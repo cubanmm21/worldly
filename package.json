@@ -1,7 +1,7 @@
 {
   "name": "worldly",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A choice-driven, text-and-image RPG in a procedurally generated open world.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "cubanmm21",
@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:pages": "vite build --mode pages",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "eslint .",

@@ -12,8 +12,8 @@ in progress. See [CLAUDE.md](../CLAUDE.md) for the workflow.
 
 | ID | Name | Playable result | Status |
 |---|---|---|---|
-| M0 | Foundation | Title screen, new game, one scene, save and load, installers on Releases | **current** |
-| M1 | A walk in the world | Create a character, travel between generated settlements, read scenes | todo |
+| M0 | Foundation | Title screen, new game, one scene, save and load, installers on Releases | done |
+| M1 | A walk in the world | Create a character, travel between generated settlements, read scenes | next |
 | M2 | Survive | Food, water, sleep, mood; items, money, and shops | todo |
 | M3 | Fight | Turn-based combat and encounters on the road | todo |
 | M4 | Companions | Generated recruits with stories, party, relationships, permanent death | todo |
@@ -37,7 +37,7 @@ Systems covered by each milestone are described in the
 | M0-06 | Asset manifest: schema, load-by-ID helper, CI check (no unlisted or missing files), generated README and credits disclosure | M0-03 | done |
 | M0-07 | Art direction: agree on the visual style with the owner; write the style guide and prompt conventions in `assets/` | none | done |
 | M0-08 | Playable shell: title screen, new game, one scene with choices, save and load from the UI | M0-05, M0-06 | done |
-| M0-09 | Releases: tagged builds for Windows, macOS, and Linux attached to GitHub Releases; browser build on GitHub Pages. The first release is `0.1.0` (see [versioning](../CHANGELOG.md#versioning)) | M0-02, M0-03 | todo |
+| M0-09 | Releases: tagged builds for Windows, macOS, and Linux attached to GitHub Releases; browser build on GitHub Pages. The first release is `0.1.0` (see [versioning](../CHANGELOG.md#versioning)) | M0-02, M0-03 | done |
 
 ## Later (unscheduled)
 

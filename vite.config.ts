@@ -2,11 +2,17 @@
  * Vite build and dev-server settings, plus Vitest test settings (Vitest reads
  * this same file, so there is no separate test config).
  *
+ * `vite build --mode pages` makes the browser build for GitHub Pages (see
+ * docs/releasing.md): it is served from /worldly/, and since Pages cannot
+ * send headers, the content security policy goes into a <meta> tag.
+ *
  * Depends on: @sveltejs/vite-plugin-svelte (compiles .svelte files, using the
- * options in svelte.config.js) and vitest.
+ * options in svelte.config.js), vitest, and src-tauri/tauri.conf.json (the
+ * release content security policy).
  */
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { defineConfig } from 'vitest/config';
+import { defineConfig, type Plugin } from 'vitest/config';
+import tauriConfig from './src-tauri/tauri.conf.json';
 
 /**
  * Content security policy for the development server, sent as an HTTP header
@@ -27,8 +33,36 @@ const devContentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join('; ');
 
-export default defineConfig({
-  plugins: [svelte()],
+/** The path the GitHub Pages site is served from (the repository name). */
+const pagesBase = '/worldly/';
+
+/**
+ * The release content security policy (from tauri.conf.json, so there is one
+ * copy), without `frame-ancestors`, which browsers ignore in a <meta> tag.
+ */
+const pagesContentSecurityPolicy = tauriConfig.app.security.csp
+  .split(';')
+  .map((rule) => rule.trim())
+  .filter((rule) => !rule.startsWith('frame-ancestors'))
+  .join('; ');
+
+/** Adds the content security policy to index.html as a <meta> tag. */
+function cspMetaTag(policy: string): Plugin {
+  return {
+    name: 'worldly-csp-meta-tag',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: policy },
+        injectTo: 'head-prepend',
+      },
+    ],
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  base: mode === 'pages' ? pagesBase : '/',
+  plugins: [svelte(), ...(mode === 'pages' ? [cspMetaTag(pagesContentSecurityPolicy)] : [])],
   server: {
     // The desktop app (src-tauri/tauri.conf.json, devUrl) expects port 5173.
     // Fail instead of silently moving to another port if it is taken.
@@ -41,4 +75,4 @@ export default defineConfig({
     // Core logic is pure and needs no browser, so tests run in Node.
     environment: 'node',
   },
-});
+}));
