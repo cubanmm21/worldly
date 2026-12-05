@@ -4,8 +4,8 @@
  * The README holds a section between two marker comments. `renderDisclosure`
  * produces its contents from the manifest, and `replaceDisclosure` puts them
  * into the README text. When no AI art remains, the section is empty and the
- * disclosure disappears. assets.test.ts fails if the README is out of date;
- * `npm run assets:update` rewrites it.
+ * disclosure disappears. generated.test.ts fails if the README is out of date;
+ * `npm run generate` rewrites it.
  *
  * Depends on: assetManifest.ts (the manifest types).
  */
@@ -13,7 +13,7 @@ import type { AssetManifest } from './assetManifest';
 
 /** Opening marker of the generated section in README.md. */
 export const DISCLOSURE_START =
-  '<!-- ART-DISCLOSURE:START (generated from assets/manifest.json by `npm run assets:update`; do not edit by hand) -->';
+  '<!-- ART-DISCLOSURE:START (generated from assets/manifest.json by `npm run generate`; do not edit by hand) -->';
 /** Closing marker of the generated section in README.md. */
 export const DISCLOSURE_END = '<!-- ART-DISCLOSURE:END -->';
 

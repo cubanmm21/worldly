@@ -37,7 +37,8 @@ Rules:
 - The version is set in `package.json` as part of the release.
 - The save-file format has its own version number, separate from this one. It
   is a counter that goes up only when the shape of the saved game state
-  changes.
+  changes. This applies from the first release (`0.1.0`) on: before then no
+  saves exist in players' hands, so the format stays at version 1.
 
 ## [Unreleased]
 
@@ -69,9 +70,21 @@ Rules:
   with its required details), with a generated JSON Schema for editors. Code
   finds images with `assetUrl(id)`. A test run in CI fails if a file is
   unlisted or missing or if generated files are stale; `npm run assets:update`
-  regenerates them. The README's AI art disclosure is now generated from the
+  (now `npm run generate`) regenerates them. The README's AI art disclosure is now generated from the
   manifest, and `aiArtCredits()` provides it for the in-game credits. The app
   icon is listed as AI art.
+- Playable shell (M0-08): a title screen with New game and the list of saved
+  characters (Continue, and Delete with a confirmation; damaged saves are
+  listed with the reason). A new game asks for a name and an optional world
+  seed, picking a readable random seed if it is left blank. The first scene,
+  "The Crossroads at Dusk", is a set of passages linked by choices, one with
+  a seeded random outcome and some that pass time. The game autosaves after
+  every choice. The look follows the open-book art direction, with an SVG
+  page divider (AI art). Scene files are validated on load and in CI: schema,
+  links to missing passages, unreachable passages, and duplicate choices. A
+  generated JSON Schema helps edit them. Game state gains the character name,
+  scene, and passage; the save format stays at version 1 until the first
+  release. `npm run assets:update` is renamed `npm run generate`.
 - Art direction (M0-07): `assets/STYLE.md` sets the look (ink and watercolour
   book illustration, late medieval and low magic, an earthy palette that
   darkens through four order stages, and an open-book interface), and

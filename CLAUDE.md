@@ -86,9 +86,10 @@ ahead of time.
   editing one manifest entry.
 - The AI art disclosure (README section and in-game credits) is generated
   from the manifest. Never write it by hand. After changing the manifest,
-  run `npm run assets:update` and commit the result; CI fails if a file in
-  `assets/` is unlisted, a listed file is missing, or the generated README
-  section or `assets/manifest.schema.json` is out of date.
+  run `npm run generate` and commit the result; CI fails if a file in
+  `assets/` is unlisted, a listed file is missing, or a generated file (the
+  README section, `assets/manifest.schema.json`, or
+  `src/content/scene.schema.json`) is out of date.
 - SVG drawn by the AI assistant counts as AI art (`source: "ai"`, with the
   request as the prompt).
 - Simple art (tiles, icons, UI frames, emblems) is drawn as SVG. Rich art

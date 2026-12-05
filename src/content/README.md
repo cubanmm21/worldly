@@ -18,4 +18,10 @@ Files:
 | `assetManifest.ts` | Schema for `assets/manifest.json` and `checkManifest`, which compares it with the files in `assets/`. |
 | `assets.ts` | Loads and checks the manifest at startup; `assetUrl(id)` and `aiArtCredits()`. |
 | `disclosure.ts` | Generates the README's AI art disclosure from the manifest. |
-| `assets.test.ts` | The manifest check run in CI, and the up-to-date check for generated files. |
+| `assets.test.ts` | The manifest check run in CI. |
+| `scenes/*.json` | Scenes: passages of story text linked by choices. The file name is the scene ID. |
+| `sceneSchema.ts` | Schema for scene files and `checkScene`, which also finds broken links and unreachable passages. |
+| `scene.schema.json` | JSON Schema for scene files, generated from `sceneSchema.ts` (for editors). |
+| `scenes.ts` | Loads and checks every scene at startup; `scenes` and `startingScene`. |
+| `scenes.test.ts` | Scene checks run in CI: the real scenes are valid and every choice works. |
+| `generated.test.ts` | Fails if a generated file is out of date; `npm run generate` rewrites them. |

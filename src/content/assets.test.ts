@@ -1,21 +1,14 @@
 /**
  * The asset manifest check, run in CI with the other tests.
  *
- * It fails if assets/manifest.json is invalid, if a file in assets/ is not
- * listed or a listed file is missing, or if a generated file is out of date:
- * the README's AI art disclosure and assets/manifest.schema.json.
+ * It fails if assets/manifest.json is invalid or if a file in assets/ is not
+ * listed or a listed file is missing. The files generated from the manifest
+ * are checked in generated.test.ts.
  *
- * Generated files are compared with Vitest file snapshots. After editing the
- * manifest, `npm run assets:update` (this test with `--update`) rewrites
- * them; commit the result.
- *
- * Depends on: vitest, assetManifest.ts, assets.ts, disclosure.ts, core/schema.ts,
- * README.md.
+ * Depends on: vitest, assetManifest.ts, assets.ts, disclosure.ts.
  */
 import { describe, expect, it } from 'vitest';
-import readme from '../../README.md?raw';
-import { z } from '../core/schema';
-import { checkManifest, manifestSchema, type AssetManifest } from './assetManifest';
+import { checkManifest, type AssetManifest } from './assetManifest';
 import { aiArtCredits, assetFileUrls, assetUrl, manifest } from './assets';
 import {
   DISCLOSURE_END,
@@ -41,21 +34,6 @@ describe('the real manifest', () => {
   it('lists AI-made assets for the in-game credits', () => {
     const aiIds = manifest.assets.filter((a) => a.source === 'ai').map((a) => a.id);
     expect(aiArtCredits().map((c) => c.id)).toEqual(aiIds);
-  });
-});
-
-describe('generated files are up to date (run `npm run assets:update` if not)', () => {
-  it('README.md AI art disclosure', async () => {
-    await expect(replaceDisclosure(readme, renderDisclosure(manifest))).toMatchFileSnapshot(
-      '../../README.md',
-    );
-  });
-
-  it('assets/manifest.schema.json', async () => {
-    const schema = z.toJSONSchema(manifestSchema);
-    await expect(`${JSON.stringify(schema, null, 2)}\n`).toMatchFileSnapshot(
-      '../../assets/manifest.schema.json',
-    );
   });
 });
 

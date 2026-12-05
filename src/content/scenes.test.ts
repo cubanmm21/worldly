@@ -1,0 +1,160 @@
+/**
+ * Tests for scene files: the real scenes load cleanly and can be played, and
+ * `checkScene` / `loadScenes` catch broken scenes.
+ *
+ * Depends on: vitest, scenes.ts, sceneSchema.ts, core (scene, state, reducer).
+ */
+import { describe, expect, it } from 'vitest';
+import { applyAction } from '../core/reducer';
+import { currentPassage } from '../core/scene';
+import { createGame } from '../core/state';
+import { checkScene } from './sceneSchema';
+import { loadScenes, scenes, startingScene, STARTING_SCENE_ID } from './scenes';
+
+describe('the real scenes', () => {
+  it('include the starting scene', () => {
+    expect(startingScene.id).toBe(STARTING_SCENE_ID);
+    expect(Object.keys(scenes).length).toBeGreaterThan(0);
+  });
+
+  it('can be played: every choice from every passage works', () => {
+    const game = createGame({ seed: 'walk', characterName: 'Ada', startScene: startingScene });
+    for (const scene of Object.values(scenes)) {
+      for (const [passageId, passage] of Object.entries(scene.passages)) {
+        const at = { ...game, sceneId: scene.id, passageId };
+        for (const choice of passage.choices) {
+          const next = applyAction(at, { type: 'choose', choiceId: choice.id }, scenes);
+          expect(currentPassage(next, scenes)).toBeDefined();
+        }
+      }
+    }
+  });
+});
+
+/** A small valid scene for the tests below to vary. */
+function validScene() {
+  return {
+    id: 'demo',
+    title: 'Demo',
+    start: 'a',
+    passages: {
+      a: {
+        text: 'A.',
+        choices: [
+          { id: 'to-b', text: 'To B', goto: 'b' },
+          {
+            id: 'roll',
+            text: 'Roll',
+            random: [
+              { passage: 'a', weight: 1 },
+              { passage: 'b', weight: 2 },
+            ],
+          },
+        ],
+      },
+      b: { text: 'B.', choices: [{ id: 'back', text: 'Back', goto: 'a', turns: 3 }] },
+    },
+  };
+}
+
+describe('checkScene', () => {
+  it('accepts a valid scene, with or without a $schema field', () => {
+    expect(checkScene(validScene(), 'demo').problems).toEqual([]);
+    const withSchema = { $schema: '../scene.schema.json', ...validScene() };
+    const result = checkScene(withSchema, 'demo');
+    expect(result.problems).toEqual([]);
+    expect(result.scene).not.toHaveProperty('$schema');
+  });
+
+  it('rejects data that does not match the schema', () => {
+    const broken = [
+      { ...validScene(), extra: true },
+      { ...validScene(), id: 'Not An ID' },
+      { ...validScene(), passages: { a: { text: 'A.', choices: [] } } },
+      {
+        ...validScene(),
+        passages: { a: { text: 'A.', choices: [{ id: 'x', text: 'X' }] } },
+      },
+      {
+        ...validScene(),
+        passages: {
+          a: { text: 'A.', choices: [{ id: 'x', text: 'X', goto: 'a', random: [] }] },
+        },
+      },
+      {
+        ...validScene(),
+        passages: {
+          a: {
+            text: 'A.',
+            choices: [
+              {
+                id: 'x',
+                text: 'X',
+                random: [
+                  { passage: 'a', weight: 0 },
+                  { passage: 'a', weight: 1 },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    ];
+    for (const data of broken) {
+      const result = checkScene(data, 'demo');
+      expect(result.scene).toBeUndefined();
+      expect(result.problems[0]).toMatch(/does not match the scene schema/);
+    }
+  });
+
+  it('reports an ID that does not match the file name', () => {
+    expect(checkScene(validScene(), 'other').problems).toEqual([
+      'src/content/scenes/other.json has the ID "demo"; it must match the file name.',
+    ]);
+  });
+
+  it('reports a missing start passage', () => {
+    const problems = checkScene({ ...validScene(), start: 'nowhere' }, 'demo').problems;
+    expect(problems[0]).toMatch(/starts at "nowhere", which is not a passage/);
+  });
+
+  it('reports links to missing passages', () => {
+    const scene = validScene();
+    scene.passages.b.choices[0] = { id: 'back', text: 'Back', goto: 'gone', turns: 1 };
+    expect(checkScene(scene, 'demo').problems).toEqual([
+      'src/content/scenes/demo.json: choice "back" in passage "b" leads to "gone", which is not a passage.',
+    ]);
+  });
+
+  it('reports duplicate choice IDs', () => {
+    const scene = validScene();
+    scene.passages.b.choices.push({ id: 'back', text: 'Again', goto: 'a', turns: 1 });
+    expect(checkScene(scene, 'demo').problems).toEqual([
+      'src/content/scenes/demo.json: passage "b" has two choices with the ID "back".',
+    ]);
+  });
+
+  it('reports passages that cannot be reached', () => {
+    const scene = {
+      ...validScene(),
+      passages: {
+        ...validScene().passages,
+        lost: { text: 'Lost.', choices: [{ id: 'back', text: 'Back', goto: 'a' }] },
+      },
+    };
+    expect(checkScene(scene, 'demo').problems).toEqual([
+      'src/content/scenes/demo.json: passage "lost" cannot be reached from the start.',
+    ]);
+  });
+});
+
+describe('loadScenes', () => {
+  it('loads valid files and reports invalid JSON', () => {
+    const { scenes: loaded, problems } = loadScenes({
+      './scenes/demo.json': JSON.stringify(validScene()),
+      './scenes/bad.json': '{ not json',
+    });
+    expect(Object.keys(loaded)).toEqual(['demo']);
+    expect(problems).toEqual(['src/content/scenes/bad.json is not valid JSON.']);
+  });
+});

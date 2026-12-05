@@ -51,7 +51,7 @@ disk, which keeps it readable, testable, and secure.
 |---|---|---|---|
 | Core | `src/core/` | All game rules as plain TypeScript functions. Seeded randomness only, so the same seed always produces the same world. No UI, storage, network, or clock access. | Zod only (schemas) |
 | Content | `src/content/` | Game data as JSON (names, cultures, items, enemies, quest templates, story beats), validated against a schema on load. | Core types and schemas |
-| UI | `src/ui/` | Svelte screens: story text and choices, map, combat, party, company. Reads state, sends actions, contains no game rules. | Core, Content |
+| UI | `src/ui/` | Svelte screens: story text and choices, map, combat, party, company. Reads state, sends actions, contains no game rules. Connects core to the save store. | Core, Content, Platform |
 | Platform | `src/platform/`, `src-tauri/` | Saving and loading, and Steam later. One interface with a browser implementation and a desktop (Tauri) implementation. | nothing |
 
 ### Data flow

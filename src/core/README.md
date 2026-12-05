@@ -17,8 +17,10 @@ Files:
 | File | Contents |
 |---|---|
 | `rng.ts` | Seeded random number generator (sfc32). Its state is stored in the game state. |
-| `state.ts` | `GameState`, `SAVE_FORMAT_VERSION`, and `createGame(seed)`. |
+| `state.ts` | `GameState`, `SAVE_FORMAT_VERSION`, and `createGame`. |
+| `scene.ts` | Scene types (passages and choices), `currentPassage`, and `resolveChoice`, which picks where a choice leads. |
 | `actions.ts` | `Action`: every action the player can take, as plain data. |
-| `reducer.ts` | `applyAction(state, action)`: the only way the game state changes. |
+| `reducer.ts` | `applyAction(state, action, scenes)`: the only way the game state changes. Scenes are passed in, because core never imports content. |
 | `schema.ts` | The project's Zod import, set to its CSP-safe mode. Import `z` from here. |
 | `save.ts` | Save files: `serializeSave`, `parseSave` (validation and upgrades), and the save schema. |
+| `testFixtures.ts` | A small test scene and `newTestGame`, shared by tests. |

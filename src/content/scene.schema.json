@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Unique scene ID. Must match the file name, e.g. \"crossroads\"."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Title shown above the text."
+    },
+    "start": {
+      "type": "string",
+      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "The passage the scene begins at."
+    },
+    "passages": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "description": "The story text. Separate paragraphs with a blank line."
+          },
+          "choices": {
+            "minItems": 1,
+            "maxItems": 9,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Identifies the choice within its passage, e.g. \"search-the-shrine\"."
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "description": "What the player reads, e.g. \"Search the shrine\"."
+                    },
+                    "turns": {
+                      "description": "Turns that pass when this choice is made. Defaults to 1.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "goto": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The passage this choice leads to."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text",
+                    "goto"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A choice that always leads to the same passage."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Identifies the choice within its passage, e.g. \"search-the-shrine\"."
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "description": "What the player reads, e.g. \"Search the shrine\"."
+                    },
+                    "turns": {
+                      "description": "Turns that pass when this choice is made. Defaults to 1.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "random": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "passage": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "A passage this choice can lead to."
+                          },
+                          "weight": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000,
+                            "description": "Relative chance: a weight of 2 is twice as likely as a weight of 1."
+                          }
+                        },
+                        "required": [
+                          "passage",
+                          "weight"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Passages to pick from at random (using the seeded RNG), by weight."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text",
+                    "random"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A choice whose result is picked at random by weight."
+                }
+              ]
+            },
+            "description": "The choices offered after the text: 1 to 9."
+          }
+        },
+        "required": [
+          "text",
+          "choices"
+        ],
+        "additionalProperties": false,
+        "description": "One page of the scene: text and the choices that follow."
+      },
+      "description": "Every passage in the scene, by ID."
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "start",
+    "passages"
+  ],
+  "additionalProperties": false,
+  "description": "A Worldly scene: passages of story text linked by choices."
+}

@@ -82,7 +82,7 @@ Size: 1216 x 832
   game shows them, to keep the repository and downloads small. Keep the
   original PNG outside the repository if you want it; the manifest records
   everything needed to make it again.
-- After adding a file, add its manifest entry and run `npm run assets:update`
+- After adding a file, add its manifest entry and run `npm run generate`
   (see [CLAUDE.md](../CLAUDE.md), "Art and assets").
 
 ## Recording an image in the manifest

@@ -10,6 +10,16 @@
         "tool": "Claude (Anthropic): SVG code written by the AI assistant",
         "prompt": "Draw a simple placeholder app icon for Worldly as SVG: a globe with meridians and parallels in a parchment colour on a dark rounded square, readable at 32x32 pixels."
       }
+    },
+    {
+      "id": "ui.divider",
+      "path": "ui/divider.svg",
+      "description": "A page divider: two hand-drawn ink rules meeting a small ochre lozenge. Separates the story text from the choices.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a simple page divider ornament as SVG for an ink-and-watercolour book interface: two slightly wavering ink rules meeting a small ochre lozenge in the middle, palette colours only, rounded strokes, no text."
+      }
     }
   ]
 }
