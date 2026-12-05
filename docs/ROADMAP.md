@@ -34,8 +34,8 @@ Systems covered by each milestone are described in the
 | M0-03 | CI on every PR: typecheck, lint, tests, build; Dependabot; CodeQL | M0-01 | done |
 | M0-04 | Core skeleton: `GameState` type with a save-format version counter (separate from the game version), seeded RNG, action and reducer pattern, determinism tests | M0-01 | done |
 | M0-05 | Save and load: platform interface, browser and Tauri implementations, schema validation on load | M0-02, M0-04 | todo |
-| M0-06 | Asset manifest: schema, load-by-ID helper, CI check (no unlisted or missing files), generated README and credits disclosure | M0-03 | todo |
-| M0-07 | Art direction: agree on the visual style with the owner; write the style guide and prompt conventions in `assets/` | none | todo |
+| M0-06 | Asset manifest: schema, load-by-ID helper, CI check (no unlisted or missing files), generated README and credits disclosure | M0-03 | next |
+| M0-07 | Art direction: agree on the visual style with the owner; write the style guide and prompt conventions in `assets/` | none | next |
 | M0-08 | Playable shell: title screen, new game, one scene with choices, save and load from the UI | M0-05, M0-06 | todo |
 | M0-09 | Releases: tagged builds for Windows, macOS, and Linux attached to GitHub Releases; browser build on GitHub Pages. The first release is `0.1.0` (see [versioning](../CHANGELOG.md#versioning)) | M0-02, M0-03 | todo |
 
