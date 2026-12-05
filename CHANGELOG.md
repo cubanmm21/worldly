@@ -21,3 +21,5 @@ new version heading with the release date.
   `Math.random`, the clock, the DOM, storage, or network, or import the UI or
   platform layers. A placeholder page shows the game's title.
 - `.gitattributes` keeps LF line endings for all text files; `.gitignore`.
+- `docs/tools.md`: a plain-language guide to each language and tool, with its
+  history and its role in Worldly.

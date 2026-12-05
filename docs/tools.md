@@ -1,0 +1,236 @@
+# Tools and languages
+
+A plain-language guide to every language and tool Worldly uses: what each one
+does, where it came from, and why it is here. For the commands that run them,
+see [Building from source](../README.md#building-from-source). For exact
+versions, see `package.json`.
+
+Keep this file current: when a tool is added or removed, update its section in
+the same pull request.
+
+## How they fit together
+
+```
+You write  .ts and .svelte files
+              │
+   ┌──────────┼───────────────┬──────────────┐
+   ▼          ▼               ▼              ▼
+svelte-check  ESLint        Prettier       Vitest
+(types)       (bugs, rules) (formatting)   (tests)
+              │
+              ▼
+            Vite ──(vite-plugin-svelte)──► plain JS/HTML/CSS the browser runs
+              │                             (wrapped by Tauri as a desktop app)
+              ▼
+        Node.js and npm run all of the above
+```
+
+Only Svelte and Worldly's own code ship to players. Everything else is a
+developer tool that checks or builds the code.
+
+| File | Tool it configures |
+|---|---|
+| `package.json`, `package-lock.json`, `.npmrc` | npm |
+| `tsconfig.json` | TypeScript, svelte-check |
+| `vite.config.ts` | Vite, Vitest |
+| `svelte.config.js` | Svelte (read by Vite, svelte-check, ESLint) |
+| `eslint.config.js` | ESLint, including the layer rules |
+| `.prettierrc.json`, `.prettierignore` | Prettier |
+| `.gitattributes`, `.gitignore` | git |
+
+## The foundation
+
+### Node.js and npm
+
+**What it does.** Node.js runs JavaScript outside a web browser. Every other
+tool here is a JavaScript program, so Node is what runs them. npm, its package
+manager, downloads libraries ("packages") from a public registry.
+
+**History.** Ryan Dahl created Node in 2009 by taking Chrome's JavaScript
+engine (V8) and giving it access to files and the network. That turned
+JavaScript from a browser-only language into a general-purpose one. npm
+followed in 2010 and is now the largest software registry in the world.
+
+**In Worldly.** `package.json` lists the tools and the commands (`npm run dev`
+and so on). `package-lock.json` records the exact version of every package,
+including the packages those depend on, so every machine and CI installs an
+identical set. `.npmrc` sets `save-exact`, so new packages are recorded as an
+exact version (`5.60.2`) rather than a range (`^5.60.2`, meaning "any 5.x from
+this one up"). Together these implement the "pin dependencies" rule in
+[CLAUDE.md](../CLAUDE.md). Use `npm ci` to install exactly what the lockfile
+says.
+
+### TypeScript
+
+**What it does.** TypeScript is JavaScript with type annotations. In
+`function heal(hp: number): number`, the checker rejects `heal("lots")` before
+the game ever runs. The types are removed at build time, so browsers still
+receive plain JavaScript.
+
+**History.** Microsoft released TypeScript in 2012. Its lead designer, Anders
+Hejlsberg, also created C#, Delphi, and Turbo Pascal. JavaScript was being used
+for ever-larger applications, and big untyped codebases were risky to change.
+TypeScript is now the default choice for serious JavaScript projects.
+TypeScript 7 is a rewrite of the compiler in Go and is roughly ten times
+faster. Worldly stays on 6.x until the linting and Svelte tools support 7.
+
+**In Worldly.** Strict mode is on, plus extra checks. The most useful is
+`noUncheckedIndexedAccess`: reading `party[3]` gives "a character *or
+undefined*", so the code must handle the missing case. For a game built on
+save files and generated data, that catches real bugs.
+
+## The UI
+
+### Svelte
+
+**What it does.** Svelte builds user interfaces from components. A `.svelte`
+file holds a component's logic, its HTML, and its CSS together:
+
+```svelte
+<script lang="ts">
+  let hunger = $state(40);
+</script>
+
+<p>Hunger: {hunger}</p>
+<button onclick={() => (hunger -= 10)}>Eat</button>
+
+<style>
+  p { color: firebrick; } /* styles apply to this component only */
+</style>
+```
+
+When `hunger` changes, the text updates by itself. The code never edits the
+page directly.
+
+**History.** Rich Harris created Svelte in 2016 while building interactive news
+graphics at The Guardian. The leading frameworks then were React (Facebook,
+2013) and Vue (Evan You, 2014). Both ship a runtime library to the browser
+that tracks changes and works out what to redraw. Svelte is instead a
+**compiler**: at build time it turns components into small, direct JavaScript
+that updates exactly the parts of the page that changed. The result is less
+code to download and less work while running. Svelte 5 (2024) introduced
+"runes" such as `$state`, which make reactivity explicit. Harris now works on
+Svelte full-time at Vercel. Svelte regularly ranks among the most-liked
+frameworks in developer surveys, though React is far more widely used.
+
+**Why Worldly uses it.** Components read like plain HTML, which suits the
+"clarity first" rule, and a text-and-choices game has simple screens that do
+not need React's large ecosystem. SvelteKit, Svelte's full website framework
+(URL routing, server rendering), was deliberately not used. A desktop game has
+one window and no server, so it would only add weight.
+
+## Building
+
+### Vite and @sveltejs/vite-plugin-svelte
+
+**What it does.** Vite has two jobs:
+
+1. `npm run dev` starts a local server with hot reload. Saving a file updates
+   the page in about a second, often without losing the current state.
+2. `npm run build` bundles everything into small, optimized files in `dist/`.
+
+**History.** Evan You, creator of Vue, released Vite in 2020 ("vite" is French
+for "quick"). Earlier tools such as webpack (2012) re-bundled the whole app on
+every change, which grew slow on large projects. Vite's insight was that
+modern browsers understand JavaScript modules natively. In development it
+serves each file as it is requested, and bundles only for production. It
+quickly became the standard build tool. Recent versions use Rolldown, a
+bundler written in Rust, for faster builds.
+
+**In Worldly.** `vite.config.ts` loads the Svelte plugin, which teaches Vite to
+compile `.svelte` files. `svelte.config.js` lets components use TypeScript.
+Vite does not check types while it compiles, so a type error never stops the
+dev server; `npm run check` is the type gate.
+
+## Checking
+
+### svelte-check
+
+**What it does.** Runs the TypeScript checker over `.svelte` files as well as
+`.ts` files. TypeScript's own checker does not understand `.svelte` files, so
+this fills the gap. `npm run check` fails on any type error or warning.
+
+### ESLint, typescript-eslint, and eslint-plugin-svelte
+
+**What it does.** ESLint is a *linter*: it reads code looking for likely bugs
+and broken rules, such as a forgotten `await`, an unused variable, or an `any`
+type that silently switches off type checking.
+
+**History.** JavaScript linting began with Douglas Crockford's JSLint (2002),
+known for being strict and opinionated, and continued with the more flexible
+JSHint (2011). Nicholas Zakas created ESLint in 2013 with a new design: every
+check is a separate, pluggable rule, so anyone can write new ones. That made it
+the standard. TypeScript once had its own linter, TSLint, which was retired in
+2019 in favor of **typescript-eslint**, which adds TypeScript-aware rules to
+ESLint. **eslint-plugin-svelte** does the same for Svelte.
+
+**In Worldly.** This is where the architecture is enforced. `eslint.config.js`
+makes `npm run lint` fail if code in `src/core/` uses `Math.random()` or the
+clock, touches the page, storage, or network, or imports UI or platform code.
+It also fails if `src/content/` imports UI or platform code. Without these
+rules, the layer rules in CLAUDE.md would rely on everyone remembering them.
+
+Helper packages: `@eslint/js` provides ESLint's recommended base rules, and
+`globals` tells ESLint which built-in names exist in each environment
+(`window` in the browser, `process` in Node).
+
+### Prettier, prettier-plugin-svelte, and eslint-config-prettier
+
+**What it does.** Prettier formats code automatically: spacing, line breaks,
+quotes, and so on, in one consistent style.
+
+**History.** James Long released Prettier in 2017, inspired by formatters in
+other languages (especially Go's `gofmt`). It deliberately offers very few
+options. That ended teams' arguments about style, because the tool decides.
+Within a few years it was used almost everywhere.
+
+**In Worldly.** `npm run format` fixes formatting; `npm run format:check` only
+reports problems. `prettier-plugin-svelte` lets Prettier format `.svelte`
+files. `eslint-config-prettier` turns off ESLint's style rules so the two tools
+never contradict each other: ESLint judges what code does, Prettier owns how it
+looks. Markdown is excluded so documents keep their hand-written line wrapping.
+
+## Testing
+
+### Vitest
+
+**What it does.** Runs automated tests: small programs that check the code
+gives the right answers, such as "the same seed always produces the same
+world."
+
+**History.** For years the standard JavaScript test runner was Jest (Facebook,
+2014). Jest needed its own separate setup for TypeScript and modern modules,
+duplicating work Vite already does. Vitest came from the Vite team in 2021. It
+reuses the Vite configuration and keeps a Jest-compatible API, so Jest
+knowledge transfers directly.
+
+**In Worldly.** Tests sit next to the code they test, named `*.test.ts`. Core
+logic is pure, so its tests run in plain Node with no browser, which keeps them
+fast. Settings are in `vite.config.ts`.
+
+## Git settings
+
+- **`.gitattributes`** makes git store every text file with LF line endings.
+  Windows traditionally ends lines with two invisible characters (CRLF, from
+  the typewriter-era "carriage return, line feed"), while Linux and macOS use
+  one (LF). Mixing them makes every line appear changed in diffs.
+- **`.gitignore`** keeps generated files (`node_modules/`, `dist/`) and secrets
+  (`.env` files) out of the repository.
+
+## Planned
+
+### Tauri (roadmap task M0-02)
+
+Tauri will package the game as a desktop app for Windows, macOS, and Linux. It
+began in 2019 as a lighter alternative to Electron, the tool behind apps such
+as Discord and VS Code. Electron bundles a full copy of Chrome, often over
+100 MB per app. Tauri instead uses the web view the operating system already
+has, plus a small backend in Rust, so installers are typically a few
+megabytes. It also denies all system access by default, which is how Worldly
+will enforce the "save folder only" security rule.
+
+## Learning more
+
+- Svelte's interactive tutorial: <https://svelte.dev/tutorial>
+- The TypeScript handbook: <https://www.typescriptlang.org/docs/handbook/>
+- Vite's guide: <https://vite.dev/guide/>

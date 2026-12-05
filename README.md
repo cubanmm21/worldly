@@ -47,6 +47,7 @@ deliberately changing a dependency.
 | [CLAUDE.md](CLAUDE.md) | Rules and workflow for anyone (human or AI) working on the code |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones and the task queue |
 | [docs/design/overview.md](docs/design/overview.md) | Game design, architecture, and recorded decisions |
+| [docs/tools.md](docs/tools.md) | What each language and tool does, its history, and why Worldly uses it |
 | [CHANGELOG.md](CHANGELOG.md) | Record of changes |
 
 ## Authorship and AI disclosure
