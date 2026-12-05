@@ -18,7 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "assets:update": "vitest run src/content/assets.test.ts --update",
+    "generate": "vitest run src/content/generated.test.ts --update",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
   },

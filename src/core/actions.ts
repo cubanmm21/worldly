@@ -15,5 +15,12 @@ export interface WaitAction {
   readonly type: 'wait';
 }
 
+/** Make one of the choices offered in the current passage. */
+export interface ChooseAction {
+  readonly type: 'choose';
+  /** The `id` of the chosen choice (see scene.ts). */
+  readonly choiceId: string;
+}
+
 /** Every action the game understands, told apart by the `type` field. */
-export type Action = WaitAction;
+export type Action = WaitAction | ChooseAction;

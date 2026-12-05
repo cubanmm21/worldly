@@ -11,10 +11,12 @@
  * described in docs/design/saves.md. Storage is not done here: the platform
  * layer stores and retrieves the text.
  *
- * Depends on: schema.ts (Zod) and state.ts (GameState and its limits).
+ * Depends on: schema.ts (Zod), state.ts (GameState and its limits), and
+ * scene.ts (the ID format).
  */
 import { z } from './schema';
-import { MAX_SEED_LENGTH, SAVE_FORMAT_VERSION, type GameState } from './state';
+import { STORY_ID_PATTERN } from './scene';
+import { MAX_NAME_LENGTH, MAX_SEED_LENGTH, SAVE_FORMAT_VERSION, type GameState } from './state';
 
 /**
  * The largest save text accepted, in characters (10 million, about 10 MB).
@@ -26,6 +28,9 @@ export const MAX_SAVE_LENGTH = 10_000_000;
 /** An unsigned 32-bit integer, the unit of RNG state. */
 const uint32 = z.int().min(0).max(0xffff_ffff);
 
+/** A scene or passage ID. */
+const storyId = z.string().regex(STORY_ID_PATTERN);
+
 /**
  * Schema for a game state in the current save format. Unknown fields are
  * rejected, so a save cannot smuggle in data the game does not expect.
@@ -36,6 +41,9 @@ export const gameStateSchema = z
       .literal(SAVE_FORMAT_VERSION)
       .describe('Version of the save format. Goes up when the shape of the game state changes.'),
     seed: z.string().max(MAX_SEED_LENGTH).describe('The seed text the world was generated from.'),
+    characterName: z.string().min(1).max(MAX_NAME_LENGTH).describe("The player character's name."),
+    sceneId: storyId.describe('The scene the player is in.'),
+    passageId: storyId.describe('The passage of that scene the player is reading.'),
     rng: z
       .tuple([uint32, uint32, uint32, uint32])
       .readonly()

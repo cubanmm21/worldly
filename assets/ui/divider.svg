@@ -1,0 +1,17 @@
+<!-- Asset ID: ui.divider. A page divider: two ink rules meeting an ochre lozenge. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 24" width="240" height="24">
+  <g fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 12 C 40 10, 70 14, 100 12" />
+    <path d="M140 12 C 170 10, 200 14, 232 12" />
+    <path d="M100 12 L 106 9 M100 12 L 106 15" />
+    <path d="M140 12 L 134 9 M140 12 L 134 15" />
+  </g>
+  <path
+    d="M120 3 L 129 12 L 120 21 L 111 12 Z"
+    fill="#C08A3E"
+    stroke="#2B2118"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+  <circle cx="120" cy="12" r="2" fill="#2B2118" />
+</svg>

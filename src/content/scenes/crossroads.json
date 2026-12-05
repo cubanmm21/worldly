@@ -1,0 +1,62 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "crossroads",
+  "title": "The Crossroads at Dusk",
+  "start": "shrine",
+  "passages": {
+    "shrine": {
+      "text": "You wake on cold stone with the taste of road dust in your mouth. A small shrine leans over you, its saint worn faceless by rain, a few wilted flowers at its foot.\n\nThe sun is low. Four roads meet here, and none of them looks like the way you came.",
+      "choices": [
+        { "id": "look-around", "text": "Look around the crossroads", "goto": "signpost" },
+        {
+          "id": "search-shrine",
+          "text": "Search the shrine",
+          "random": [
+            { "passage": "coin", "weight": 2 },
+            { "passage": "nothing", "weight": 2 },
+            { "passage": "watched", "weight": 1 }
+          ]
+        },
+        { "id": "wait", "text": "Sit and wait for nightfall", "goto": "nightfall", "turns": 4 }
+      ]
+    },
+    "signpost": {
+      "text": "A crooked signpost stands where the roads meet. Three of its arms are blank, the paint long gone. The fourth points north, toward a town whose name someone has scratched away with a knife.\n\nCart tracks, deep and recent, lead off toward the dark line of a forest.",
+      "choices": [
+        { "id": "follow-tracks", "text": "Follow the cart tracks north", "goto": "road" },
+        { "id": "back", "text": "Go back to the shrine", "goto": "shrine" }
+      ]
+    },
+    "coin": {
+      "text": "Beneath a loose stone at the shrine's foot you find a single tarnished coin, stamped with a king's head you do not recognise. Someone left it as an offering, or hid it here and never came back.",
+      "choices": [{ "id": "back", "text": "Put the stone back", "goto": "shrine" }]
+    },
+    "nothing": {
+      "text": "You find moss, old wax, and a beetle that resents the intrusion. Whatever this shrine once held, the road took it long ago.",
+      "choices": [{ "id": "back", "text": "Leave the shrine be", "goto": "shrine" }]
+    },
+    "watched": {
+      "text": "As your fingers brush the saint's feet, the air turns cold. The flowers stir, though there is no wind. You have the sudden, certain feeling that something on the forest road is watching you.",
+      "choices": [
+        { "id": "leave", "text": "Leave, quickly", "goto": "road" },
+        { "id": "stay", "text": "Stand your ground until it passes", "goto": "shrine", "turns": 2 }
+      ]
+    },
+    "nightfall": {
+      "text": "The light drains out of the sky. Stars come out over the crossroads, sharp and cold, and somewhere far off a dog barks twice and stops.\n\nNo one comes.",
+      "choices": [
+        {
+          "id": "sleep",
+          "text": "Sleep in the shelter of the shrine",
+          "goto": "shrine",
+          "turns": 8
+        },
+        { "id": "walk", "text": "Walk on in the dark", "goto": "road" }
+      ]
+    },
+    "road": {
+      "text": "The road runs north between hedges and then into the trees. Somewhere ahead is a town, and people, and whatever happened to the king on that coin.\n\nThis is as far as the story goes, for now.",
+      "choices": [{ "id": "turn-back", "text": "Turn back to the crossroads", "goto": "shrine" }]
+    }
+  }
+}
