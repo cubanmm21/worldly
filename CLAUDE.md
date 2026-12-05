@@ -92,8 +92,9 @@ ahead of time.
 - SVG drawn by the AI assistant counts as AI art (`source: "ai"`, with the
   request as the prompt).
 - Simple art (tiles, icons, UI frames, emblems) is drawn as SVG. Rich art
-  (portraits, scenes) is made by the owner in an image tool from prompts
-  written in the repo.
+  (portraits, scenes) is made by the owner in ComfyUI from prompts written in
+  the repo. All art and screens follow [assets/STYLE.md](assets/STYLE.md);
+  prompts and manifest records follow [assets/PROMPTS.md](assets/PROMPTS.md).
 
 ## Git and attribution
 
