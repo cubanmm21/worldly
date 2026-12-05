@@ -1,0 +1,105 @@
+# Worldly: working rules
+
+Worldly is a choice-driven, text-and-image RPG with a procedurally generated
+open world, turn-based combat, survival needs, and permanent death. It is
+built with TypeScript, Svelte, and Tauri, targets desktop (Steam-ready, but
+fully playable offline), and is distributed for free through GitHub Releases
+for now.
+
+**This repository is the only source of context.** A new session must be able
+to pick up the next task from these files alone. Anything decided in a
+conversation that a future session needs must be written into the repo
+(design doc, roadmap, or plan) before the session ends.
+
+## Start of every session
+
+1. Read this file.
+2. Read [docs/ROADMAP.md](docs/ROADMAP.md). Find the current milestone and the
+   first task whose status is `in progress` or, if none, `next`.
+3. If `docs/plans/<task-id>.md` exists, the task already has a plan: read it
+   and continue from it.
+4. Read [docs/design/overview.md](docs/design/overview.md), plus the design
+   doc for the system the task touches (`docs/design/<system>.md`) if one
+   exists.
+
+## Workflow for every task
+
+1. **Discuss.** Confirm the task's goal with the owner. If anything is unclear
+   or you are not certain what is wanted, stop and ask. Do not guess.
+2. **Plan.** Write `docs/plans/<task-id>.md` covering:
+   - what is being added and what it does,
+   - where it goes (files added or changed, and why each new file is needed),
+   - dependencies: new packages (name, version, reason) and links to
+     existing code,
+   - how it will be tested.
+   Keep it concise. Get the owner's approval before writing code.
+3. **Implement** on a branch named `<type>/<task-id>-<short-name>`, for
+   example `feat/m0-04-core-skeleton`. Types: `feat`, `fix`, `docs`, `chore`,
+   `refactor`, `test`.
+4. **Finish** in the same pull request: set the task to `done` in the
+   roadmap, add an entry under Unreleased in [CHANGELOG.md](CHANGELOG.md), and
+   delete the plan file (it stays in git history).
+5. **Open a PR** using the template. Never push directly to `main`.
+
+When a new system's milestone starts, its first task is writing
+`docs/design/<system>.md` with the owner. Do not write system design docs
+ahead of time.
+
+## Code rules
+
+- **Clarity first.** Every file starts with a comment explaining its purpose
+  and what it depends on. Every exported function, type, and constant has a
+  doc comment. Explain any logic that is not obvious. Data files (JSON) are
+  documented by their schema, with descriptions on each field.
+- **Layers stay separate** (see the design overview):
+  - `src/core/` holds pure game logic. It never touches the DOM, storage,
+    network, or Tauri, and never uses `Math.random()` or the system clock.
+    All randomness comes from the seeded RNG so the same seed gives the same
+    world.
+  - `src/content/` holds game data, validated against a schema on load.
+  - `src/ui/` holds Svelte screens. It reads state and sends actions; it does
+    not contain game rules.
+  - `src/platform/` holds saving, loading, and (later) Steam, behind one
+    interface with browser and desktop implementations.
+- **No unnecessary files or dependencies.** Each new file or package needs a
+  stated reason in the plan. Prefer small, focused files with one job.
+- **TypeScript strict mode.** No `any` without a comment explaining why.
+
+## Security rules
+
+- The Tauri app may only access its own save folder. Grant no other
+  capabilities without the owner's approval.
+- Strict content security policy: no remote scripts, no `eval`, nothing
+  loaded from the internet.
+- Treat save files and any loaded data as untrusted: validate against the
+  schema before use.
+- Pin dependency versions and commit the lockfile. Keep dependencies few.
+- Never commit secrets, keys, or personal data.
+
+## Art and assets
+
+- Every image is listed in `assets/manifest.json` with an ID, file path,
+  `source` (`ai`, `original`, or `licensed`), and, for AI art, the tool and
+  prompt used.
+- Code refers to assets by ID, never by file path, so art can be replaced by
+  editing one manifest entry.
+- The AI art disclosure (README section and in-game credits) is generated
+  from the manifest. Never write it by hand.
+- Simple art (tiles, icons, UI frames, emblems) is drawn as SVG. Rich art
+  (portraits, scenes) is made by the owner in an image tool from prompts
+  written in the repo.
+
+## Git and attribution
+
+- The owner, cubanmm21, is the author of all work. Commits use the owner's
+  git identity.
+- **Do not add AI co-author trailers** (such as `Co-Authored-By`) to commits,
+  and do not add any AI as a contributor anywhere.
+- AI assistance is disclosed only by the line in the README and the PR
+  template: "Authored by cubanmm21, with AI code assistance."
+- Commit messages: a short imperative summary line, then detail if needed.
+
+## Process
+
+Efficiency matters. If you notice a weakness in this process, the docs, or the
+codebase, raise it with the owner rather than working around it.
