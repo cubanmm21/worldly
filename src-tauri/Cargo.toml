@@ -1,0 +1,37 @@
+# The Rust package for the Worldly desktop app (Tauri).
+#
+# Tauri wraps the web build (dist/) in a native window. This package holds
+# only the small Rust program that starts that window; all game code is in
+# src/. Dependencies are pinned to exact versions (`=x.y.z`), and Cargo.lock
+# is committed, following the pinning rule in CLAUDE.md.
+#
+# The app's version, name, and identifier live in tauri.conf.json (the version
+# is read from package.json). The `version` below is required by Cargo but is
+# not shown to players.
+[package]
+name = "worldly"
+version = "0.0.0"
+description = "Worldly desktop app: a native window around the web build."
+authors = ["cubanmm21"]
+license-file = "../LICENSE"
+edition = "2024"
+# The oldest Rust that tauri 2.13 supports.
+rust-version = "1.92"
+publish = false
+
+[build-dependencies]
+# Reads tauri.conf.json and capabilities/ at compile time.
+tauri-build = { version = "=2.8.0", features = [] }
+
+[dependencies]
+# The desktop runtime. Default features only, and no plugins: the app gets no
+# file, shell, or network access (see capabilities/main.json).
+tauri = { version = "=2.13.0", features = [] }
+
+[lints.rust]
+# The app needs no unsafe Rust; forbid it outright.
+unsafe_code = "forbid"
+
+[lints.clippy]
+# Clippy's stricter "pedantic" checks, as warnings (CI treats warnings as errors).
+pedantic = { level = "warn", priority = -1 }

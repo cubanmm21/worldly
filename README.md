@@ -18,8 +18,8 @@ Worldly runs fully offline; no account or store is required.
 ## Building from source
 
 Prerequisites: [Node.js](https://nodejs.org/) 24 or newer (includes npm).
-The desktop build (Tauri) needs more tools; they will be listed here with
-roadmap task M0-02.
+That is enough for the browser version. The desktop version also needs the
+tools in [Desktop app](#desktop-app) below.
 
 ```sh
 npm ci          # install the exact dependency versions from package-lock.json
@@ -35,10 +35,36 @@ npm run dev     # run in a browser with live reload at http://localhost:5173
 | `npm run lint` | Lint, including the layer rules from [CLAUDE.md](CLAUDE.md) |
 | `npm run format` | Format code with Prettier (`format:check` only reports) |
 | `npm test` | Run the tests once with Vitest |
+| `npm run tauri:dev` | Open the desktop app with live reload |
+| `npm run tauri:build` | Build the desktop app and its installers into `src-tauri/target/release/` |
 
 Dependencies are pinned to exact versions (`.npmrc` sets `save-exact`), and
 the lockfile is committed. Use `npm ci`, not `npm install`, unless you are
 deliberately changing a dependency.
+
+### Desktop app
+
+The desktop app is built with [Tauri](https://tauri.app/), which needs
+[Rust](https://www.rust-lang.org/) 1.92 or newer and the operating system's
+build tools.
+
+**Windows** (in PowerShell). The web view (WebView2) is already part of
+Windows 10 and 11.
+
+```powershell
+winget install --id Microsoft.VisualStudio.BuildTools --source winget --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+winget install --id Rustlang.Rustup --source winget
+```
+
+Then open a new terminal and run `rustup default stable-msvc`.
+
+**macOS and Linux:** follow Tauri's
+[prerequisites guide](https://tauri.app/start/prerequisites/).
+
+Check the setup with `rustc --version`, then run `npm run tauri:dev`. The
+first build compiles Tauri and takes a few minutes; later builds are quick.
+To build only the app, without installers, use
+`npm run tauri:build -- --no-bundle`.
 
 ## Project documents
 

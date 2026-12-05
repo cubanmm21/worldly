@@ -3,8 +3,9 @@ node_modules/
 dist/
 coverage/
 
-# Tauri build output (added in M0-02)
+# Tauri build output and generated permission schemas
 src-tauri/target/
+src-tauri/gen/
 
 # Local environment files: never commit secrets
 .env
