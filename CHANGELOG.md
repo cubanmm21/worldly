@@ -65,3 +65,7 @@ Rules:
   the game state, and actions applied by one pure reducer. Tests pin the
   generator's exact output and check that the same seed and actions always
   give the same state.
+
+### Changed
+- Dependabot skips TypeScript 7 updates until svelte-check and
+  typescript-eslint support it.
