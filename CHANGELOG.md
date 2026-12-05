@@ -44,6 +44,11 @@ Rules:
 ### Added
 - Versioning scheme in this file: `0.Y.Z` before launch, one minor version
   per completed milestone, `1.0.0` at launch.
+- Continuous integration (M0-03): every pull request and push to `main` runs
+  the typecheck, lint, formatting check, tests, and build on GitHub Actions.
+  CodeQL scans the code and workflows on every pull request and weekly.
+  Dependabot opens weekly update pull requests for npm packages and GitHub
+  Actions. Actions are pinned to commit SHAs.
 - Project foundation documents: README, LICENSE (all rights reserved, personal
   play permitted), CLAUDE.md (working rules and session workflow), roadmap with
   milestones M0 to M8 and the M0 task queue, game design overview with recorded
