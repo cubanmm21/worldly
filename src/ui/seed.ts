@@ -79,11 +79,26 @@ const SUFFIX_LENGTH = 4;
 const MAX_SLUG_LENGTH = 40;
 
 /**
- * Picks an item from a list using a random 32-bit integer. The tiny bias from
- * the remainder does not matter for names and IDs.
+ * A random integer from 0 to `count - 1`, without bias. It keeps only the
+ * lowest bits needed to cover `count` (a bit mask) and draws again whenever
+ * the result is too large (rejection sampling), so every value is equally
+ * likely. A plain remainder (`value % count`) would favour small values.
  */
-function pick<T>(items: readonly T[], value: number): T {
-  const item = items[value % items.length];
+function randomBelow(count: number, random: RandomInts): number {
+  if (!Number.isInteger(count) || count < 1 || count > 2 ** 31) {
+    throw new RangeError(`Cannot pick a random number below ${count}.`);
+  }
+  // The smallest all-ones bit mask that covers every value below `count`.
+  const mask = 2 ** Math.ceil(Math.log2(count)) - 1;
+  for (;;) {
+    const value = (random(1)[0] ?? 0) & mask;
+    if (value < count) return value;
+  }
+}
+
+/** Picks an item from a list at random, every item equally likely. */
+function pick<T>(items: readonly T[], random: RandomInts): T {
+  const item = items[randomBelow(items.length, random)];
   if (item === undefined) {
     throw new Error('Cannot pick from an empty list.');
   }
@@ -92,8 +107,9 @@ function pick<T>(items: readonly T[], value: number): T {
 
 /** Makes a readable random seed, e.g. `amber-hollow-412`. */
 export function randomSeed(random: RandomInts = cryptoRandom): string {
-  const [a = 0, b = 0, c = 0] = random(3);
-  return `${pick(SEED_ADJECTIVES, a)}-${pick(SEED_NOUNS, b)}-${100 + (c % 900)}`;
+  const adjective = pick(SEED_ADJECTIVES, random);
+  const noun = pick(SEED_NOUNS, random);
+  return `${adjective}-${noun}-${100 + randomBelow(900, random)}`;
 }
 
 /**
@@ -119,6 +135,7 @@ export function slugify(name: string): string {
  * always passes `isValidSaveId`.
  */
 export function newSaveId(name: string, random: RandomInts = cryptoRandom): string {
-  const suffix = Array.from(random(SUFFIX_LENGTH), (value) => pick([...SUFFIX_CHARS], value));
+  const chars = [...SUFFIX_CHARS];
+  const suffix = Array.from({ length: SUFFIX_LENGTH }, () => pick(chars, random));
   return `${slugify(name)}-${suffix.join('')}`;
 }
