@@ -59,3 +59,9 @@ Rules:
   `Math.random`, the clock, the DOM, storage, or network, or import the UI or
   platform layers. A placeholder page shows the game's title.
 - `.gitattributes` keeps LF line endings for all text files; `.gitignore`.
+- Core skeleton (M0-04): `GameState` with a save format version counter
+  (separate from the game version), a seeded random number generator (sfc32,
+  seeded from shareable text such as `ashen-crown`) whose state is stored in
+  the game state, and actions applied by one pure reducer. Tests pin the
+  generator's exact output and check that the same seed and actions always
+  give the same state.
