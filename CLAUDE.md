@@ -63,6 +63,7 @@ ahead of time.
     interface with browser and desktop implementations.
 - **No unnecessary files or dependencies.** Each new file or package needs a
   stated reason in the plan. Prefer small, focused files with one job.
+  When a tool is added or removed, update [docs/tools.md](docs/tools.md).
 - **TypeScript strict mode.** No `any` without a comment explaining why.
 
 ## Security rules

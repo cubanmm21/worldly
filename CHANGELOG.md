@@ -53,6 +53,8 @@ Rules:
   play permitted), CLAUDE.md (working rules and session workflow), roadmap with
   milestones M0 to M8 and the M0 task queue, game design overview with recorded
   decisions, and a pull request template.
+- `docs/tools.md`: a plain-language guide to each language and tool, with its
+  history and its role in Worldly.
 - Toolchain (M0-01): Vite, Svelte, TypeScript in strict mode, ESLint,
   Prettier, and Vitest, with npm scripts for each and build instructions in
   the README. ESLint enforces the layer rules: `src/core/` may not use
