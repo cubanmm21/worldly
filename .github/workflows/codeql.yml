@@ -1,12 +1,11 @@
 # CodeQL security scanning.
 #
 # Scans the TypeScript/JavaScript code and the GitHub Actions workflows for
-# security problems. Results appear in the repository's Security tab and as
-# checks on pull requests. The weekly run applies newly published queries to
-# code that has not changed. Rust is added here when src-tauri/ exists
-# (roadmap task M0-02).
+# security problems, plus the desktop app's Rust code (src-tauri/). Results
+# appear in the repository's Security tab and as checks on pull requests. The
+# weekly run applies newly published queries to code that has not changed.
 #
-# Neither language needs a build, so CodeQL reads the source directly
+# No language needs a build, so CodeQL reads the source directly
 # (build-mode: none).
 #
 # Actions are pinned to full commit SHAs, with the version in a comment;
@@ -43,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [javascript-typescript, actions]
+        language: [javascript-typescript, actions, rust]
     steps:
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

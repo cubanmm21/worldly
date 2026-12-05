@@ -49,6 +49,14 @@ Rules:
   CodeQL scans the code and workflows on every pull request and weekly.
   Dependabot opens weekly update pull requests for npm packages and GitHub
   Actions. Actions are pinned to commit SHAs.
+- Desktop app shell (M0-02): Tauri 2 opens the game in a native window
+  (`npm run tauri:dev`, `npm run tauri:build`), with the permanent identifier
+  `io.github.cubanmm21.worldly`. The window is granted no system access, and a
+  strict content security policy blocks anything loaded from the internet,
+  `eval`, and inline scripts and styles. The Vite dev server sends a matching
+  policy. A placeholder globe icon (`assets/icon.svg`). CI checks the Rust code
+  with rustfmt and Clippy; CodeQL scans it and Dependabot updates its crates.
+  The README lists the desktop build prerequisites.
 - Project foundation documents: README, LICENSE (all rights reserved, personal
   play permitted), CLAUDE.md (working rules and session workflow), roadmap with
   milestones M0 to M8 and the M0 task queue, game design overview with recorded

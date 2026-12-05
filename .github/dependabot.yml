@@ -1,14 +1,13 @@
 # Dependabot: opens pull requests that update dependencies, once a week.
 #
 # - npm: the packages in package.json and package-lock.json.
+# - cargo: the Rust crates in src-tauri/Cargo.toml and Cargo.lock.
 # - github-actions: the actions used in .github/workflows/, which are pinned
 #   to commit SHAs; Dependabot updates the SHA and its version comment.
 #
 # Minor and patch updates are grouped into one pull request per ecosystem to
 # keep the number of PRs low. Major updates come one per PR, because they may
 # need code changes. Each PR still has to pass CI before merging.
-#
-# Cargo (Rust, for src-tauri/) is added with roadmap task M0-02.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -36,6 +35,16 @@ updates:
       interval: weekly
     groups:
       actions-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule:
+      interval: weekly
+    groups:
+      cargo-minor-and-patch:
         update-types: [minor, patch]
     commit-message:
       prefix: chore

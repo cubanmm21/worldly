@@ -25,8 +25,8 @@ svelte-check  ESLint        Prettier       Vitest
         Node.js and npm run all of the above
 ```
 
-Only Svelte and Worldly's own code ship to players. Everything else is a
-developer tool that checks or builds the code.
+Only Svelte, Tauri, and Worldly's own code ship to players. Everything else
+is a developer tool that checks or builds the code.
 
 | File | Tool it configures |
 |---|---|
@@ -39,6 +39,8 @@ developer tool that checks or builds the code.
 | `.gitattributes`, `.gitignore` | git |
 | `.github/workflows/ci.yml`, `.github/workflows/codeql.yml` | GitHub Actions, CodeQL |
 | `.github/dependabot.yml` | Dependabot |
+| `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` | Cargo, Clippy |
+| `src-tauri/tauri.conf.json`, `src-tauri/capabilities/` | Tauri |
 
 ## The foundation
 
@@ -236,8 +238,9 @@ happens in the repository, such as a pull request being opened.
 
 **In Worldly.** `.github/workflows/ci.yml` runs the same commands a developer
 runs locally (typecheck, lint, formatting check, tests, build) on every pull
-request and every push to `main`. A red check means the change broke one of
-them. Each action a workflow uses is pinned to an exact commit, not a version
+request and every push to `main`. A second job checks the desktop app's Rust
+code (see [Clippy and rustfmt](#clippy-and-rustfmt)). A red check means the
+change broke one of them. Each action a workflow uses is pinned to an exact commit, not a version
 tag, because a tag can later be moved to different code.
 
 ### CodeQL
@@ -250,8 +253,8 @@ over it that describe known kinds of vulnerability.
 Oxford. GitHub bought Semmle in 2019 and made CodeQL free for public
 repositories.
 
-**In Worldly.** `.github/workflows/codeql.yml` scans the TypeScript code and
-the workflow files on every pull request and once a week, so newly written
+**In Worldly.** `.github/workflows/codeql.yml` scans the TypeScript code, the
+Rust code, and the workflow files on every pull request and once a week, so newly written
 queries also check code that has not changed. Findings appear in the
 repository's Security tab.
 
@@ -264,25 +267,64 @@ reviewed like any other change.
 **History.** Dependabot began as an independent service in 2017. GitHub bought
 it in 2019 and built it into every repository.
 
-**In Worldly.** `.github/dependabot.yml` checks npm packages and the GitHub
-Actions used by the workflows once a week. Minor and patch updates are grouped
+**In Worldly.** `.github/dependabot.yml` checks npm packages, Rust crates,
+and the GitHub Actions used by the workflows once a week. Minor and patch updates are grouped
 into one pull request; major updates, which can break things, come one at a
 time.
 
-## Planned
+## The desktop app
 
-### Tauri (roadmap task M0-02)
+### Tauri
 
-Tauri will package the game as a desktop app for Windows, macOS, and Linux. It
-began in 2019 as a lighter alternative to Electron, the tool behind apps such
-as Discord and VS Code. Electron bundles a full copy of Chrome, often over
-100 MB per app. Tauri instead uses the web view the operating system already
-has, plus a small backend in Rust, so installers are typically a few
-megabytes. It also denies all system access by default, which is how Worldly
-will enforce the "save folder only" security rule.
+**What it does.** Packages the game as a desktop app for Windows, macOS, and
+Linux: a native window that shows the web build from `dist/`.
+
+**History.** Tauri began in 2019 as a lighter alternative to Electron, the
+tool behind apps such as Discord and VS Code. Electron bundles a full copy of
+Chrome, often over 100 MB per app. Tauri instead uses the web view the
+operating system already has (WebView2 on Windows, WebKit on macOS and
+Linux), plus a small backend in Rust, so apps are a few megabytes. Tauri 2
+(2024) introduced capabilities: a web page can use only the system features
+its window has been explicitly granted.
+
+**In Worldly.** `src-tauri/tauri.conf.json` sets the window, the app's
+permanent identifier (`io.github.cubanmm21.worldly`), and a strict content
+security policy, which blocks anything from the internet, `eval`, and inline
+scripts and styles. `src-tauri/capabilities/main.json` grants the window no
+permissions at all; saving (roadmap task M0-05) will add access to the app's
+own save folder and nothing else. The Vite dev server sends a matching
+policy (`vite.config.ts`), because Tauri does not apply its own to pages
+served by the dev server.
+
+### Rust and Cargo
+
+**What it does.** Rust is the language of Tauri's backend: the small program
+in `src-tauri/src/main.rs` that opens the window. Cargo is Rust's build tool
+and package manager, the equivalent of npm; packages are called "crates".
+
+**History.** Rust started as Graydon Hoare's personal project in 2006, was
+sponsored by Mozilla from 2009, and reached 1.0 in 2015. It is as fast as C
+and C++ but prevents whole classes of memory bugs at compile time, which is
+why it is used for security-sensitive code such as Tauri's backend.
+
+**In Worldly.** Worldly writes almost no Rust: game code stays in
+TypeScript. `Cargo.toml` pins the two crates (`tauri`, `tauri-build`) to exact
+versions and forbids `unsafe` code, and `Cargo.lock` is committed, as
+`package-lock.json` is for npm.
+
+### Clippy and rustfmt
+
+**What they do.** Clippy is Rust's linter, with hundreds of checks for
+mistakes and unclear code; rustfmt is its formatter. They play the roles
+ESLint and Prettier play for TypeScript. Both ship with Rust.
+
+**In Worldly.** CI runs `cargo fmt --check` and `cargo clippy` (with Clippy's
+stricter "pedantic" checks on) and fails on any warning.
 
 ## Learning more
 
 - Svelte's interactive tutorial: <https://svelte.dev/tutorial>
 - The TypeScript handbook: <https://www.typescriptlang.org/docs/handbook/>
 - Vite's guide: <https://vite.dev/guide/>
+- Tauri's documentation: <https://tauri.app/start/>
+- The Rust book: <https://doc.rust-lang.org/book/>
