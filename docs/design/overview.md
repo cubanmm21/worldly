@@ -49,8 +49,8 @@ disk, which keeps it readable, testable, and secure.
 
 | Layer | Folder | Responsibility | Depends on |
 |---|---|---|---|
-| Core | `src/core/` | All game rules as plain TypeScript functions. Seeded randomness only, so the same seed always produces the same world. No UI, storage, network, or clock access. | nothing |
-| Content | `src/content/` | Game data as JSON (names, cultures, items, enemies, quest templates, story beats), validated against a schema on load. | Core types |
+| Core | `src/core/` | All game rules as plain TypeScript functions. Seeded randomness only, so the same seed always produces the same world. No UI, storage, network, or clock access. | Zod only (schemas) |
+| Content | `src/content/` | Game data as JSON (names, cultures, items, enemies, quest templates, story beats), validated against a schema on load. | Core types and schemas |
 | UI | `src/ui/` | Svelte screens: story text and choices, map, combat, party, company. Reads state, sends actions, contains no game rules. | Core, Content |
 | Platform | `src/platform/`, `src-tauri/` | Saving and loading, and Steam later. One interface with a browser implementation and a desktop (Tauri) implementation. | nothing |
 
@@ -64,7 +64,7 @@ disk, which keeps it readable, testable, and secure.
 
 The entire game is one serializable state object. Saving writes that object
 with a format version number; loading validates it against the schema before
-use.
+use. See [saves](saves.md).
 
 ### Technology
 
@@ -73,6 +73,9 @@ use.
   HTML.
 - **Tauri** packages the desktop app. Its backend is small, Rust-based, and
   denies all system access unless explicitly allowed.
+- **Zod** defines schemas: save files and game data are validated with it, and
+  the JSON Schema files that document data are generated from it. It is pure,
+  so core may use it.
 - **Vitest** for tests. ESLint and Prettier for consistency.
 - The same code also runs in a web browser, used for fast testing and an
   optional play-in-browser build.
@@ -136,6 +139,8 @@ into GitHub Releases.
 | 2026-12-04 | Process: the repo holds all context; CLAUDE.md defines the workflow; system design docs are written when their milestone starts. |
 | 2026-12-04 | Attribution: the owner is the author; AI assistance is disclosed only in the README and PR template; no AI co-author trailers. |
 | 2026-12-05 | Versioning: `0.Y.Z` before launch, where Y counts completed milestones and Z counts fix releases; launch is `1.0.0`. The version changes only when a release is published. The save format has its own version counter. Rules are in [CHANGELOG.md](../../CHANGELOG.md#versioning). |
+| 2026-12-05 | Schemas: Zod 4 validates save files and game data, with its `eval`-based speed-up off (the CSP forbids `eval`). |
+| 2026-12-05 | Saves: one automatic save per character, no manual saves, so reloading cannot undo a death. Browser saves in IndexedDB; desktop saves through four Rust commands limited to the save folder. See [saves](saves.md). |
 
 ## Open questions
 

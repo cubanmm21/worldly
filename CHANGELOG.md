@@ -57,6 +57,13 @@ Rules:
   policy. A placeholder globe icon (`assets/icon.svg`). CI checks the Rust code
   with rustfmt and Clippy; CodeQL scans it and Dependabot updates its crates.
   The README lists the desktop build prerequisites.
+- Save and load (M0-05): one automatic save per character, so reloading
+  cannot undo a death (design in `docs/design/saves.md`). Save files are
+  validated with a Zod schema before use; unknown fields, damaged files, and
+  saves from newer versions are refused with a readable message, and older
+  formats can be upgraded. The browser version saves in IndexedDB; the desktop
+  app saves through four Rust commands that only reach its own save folder,
+  the only permissions its window has. Seeds are limited to 100 characters.
 - Project foundation documents: README, LICENSE (all rights reserved, personal
   play permitted), CLAUDE.md (working rules and session workflow), roadmap with
   milestones M0 to M8 and the M0 task queue, game design overview with recorded

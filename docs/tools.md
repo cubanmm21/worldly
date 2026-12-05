@@ -195,6 +195,28 @@ files. `eslint-config-prettier` turns off ESLint's style rules so the two tools
 never contradict each other: ESLint judges what code does, Prettier owns how it
 looks. Markdown is excluded so documents keep their hand-written line wrapping.
 
+## Validating data
+
+### Zod
+
+**What it does.** Checks that data has the expected shape: that a save file,
+say, has a whole-number `turn` that is not negative, and nothing it should
+not. A schema is written once in TypeScript; Zod derives the TypeScript type
+from it and can also produce a JSON Schema file describing it, so the code,
+the types, and the documentation cannot disagree.
+
+**History.** Colin McDonnell released Zod in 2020. TypeScript's types vanish
+when the code runs, so they cannot check data arriving from outside, such as
+files and network responses. Zod filled that gap and became the most widely
+used validation library for TypeScript. Zod 4 (2025) made it much faster and
+added built-in JSON Schema output.
+
+**In Worldly.** Save files are validated with it before the game uses them
+(`src/core/save.ts`), and so is game data. Zod normally speeds itself up by
+generating code with `new Function`, which Worldly's content security policy
+forbids, so `src/core/schema.ts` switches that off (`jitless`). Every file
+imports `z` from there.
+
 ## Testing
 
 ### Vitest
@@ -290,9 +312,10 @@ its window has been explicitly granted.
 **In Worldly.** `src-tauri/tauri.conf.json` sets the window, the app's
 permanent identifier (`io.github.cubanmm21.worldly`), and a strict content
 security policy, which blocks anything from the internet, `eval`, and inline
-scripts and styles. `src-tauri/capabilities/main.json` grants the window no
-permissions at all; saving (roadmap task M0-05) will add access to the app's
-own save folder and nothing else. The Vite dev server sends a matching
+scripts and styles. `src-tauri/capabilities/main.json` grants the window
+exactly four permissions: the save commands in `src-tauri/src/saves.rs`,
+which work only inside the app's save folder. `@tauri-apps/api` is the
+JavaScript side that calls them (`src/platform/tauriSaveStore.ts`). The Vite dev server sends a matching
 policy (`vite.config.ts`), because Tauri does not apply its own to pages
 served by the dev server.
 
