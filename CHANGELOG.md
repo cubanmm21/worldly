@@ -2,15 +2,48 @@
 
 All notable changes to Worldly are recorded here.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and the project uses [Semantic Versioning](https://semver.org/) (0.x.y while
-in development). New entries go under **Unreleased** in the same pull request
-as the change. When a version is released, the Unreleased entries move under a
-new version heading with the release date.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+New entries go under **Unreleased** in the same pull request as the change.
+When a version is released, the Unreleased entries move under a new version
+heading with the release date.
+
+## Versioning
+
+Versions have the form `X.Y.Z`, based on
+[Semantic Versioning](https://semver.org/). The version changes only when a
+release is published (a tagged build on GitHub Releases). Merging a pull
+request never changes it.
+
+**Before 1.0 (milestones M0 to M8): `0.Y.Z`**
+
+- **Y** is the number of completed milestones. Each milestone ends in a
+  playable release: the end of M0 is `0.1.0`, the end of M1 is `0.2.0`, and so
+  on up to the end of M7, which is `0.8.0`.
+- **Z** counts fix releases published between milestones. It resets to 0 when
+  Y goes up.
+- The end of M8 (release polish) is the public launch, `1.0.0`.
+
+**From 1.0: `X.Y.Z`**
+
+- **X**: major releases, such as an expansion or a change that breaks old
+  saves.
+- **Y**: feature and content updates.
+- **Z**: fixes.
+
+Rules:
+
+- Versions are numbers only, with no labels such as `-beta`. Windows installers
+  accept only numeric versions, with X and Y at most 255.
+- The version is set in `package.json` as part of the release.
+- The save-file format has its own version number, separate from this one. It
+  is a counter that goes up only when the shape of the saved game state
+  changes.
 
 ## [Unreleased]
 
 ### Added
+- Versioning scheme in this file: `0.Y.Z` before launch, one minor version
+  per completed milestone, `1.0.0` at launch.
 - Project foundation documents: README, LICENSE (all rights reserved, personal
   play permitted), CLAUDE.md (working rules and session workflow), roadmap with
   milestones M0 to M8 and the M0 task queue, game design overview with recorded
