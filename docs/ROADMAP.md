@@ -29,7 +29,7 @@ Systems covered by each milestone are described in the
 
 | ID | Task | Depends on | Status |
 |---|---|---|---|
-| M0-01 | Toolchain: Vite, TypeScript (strict), Svelte, ESLint, Prettier, Vitest, `.gitignore`, the four `src/` layer folders, build instructions in README | none | next |
+| M0-01 | Toolchain: Vite, TypeScript (strict), Svelte, ESLint, Prettier, Vitest, `.gitignore`, `.gitattributes` (LF line endings), the four `src/` layer folders, build instructions in README | none | next |
 | M0-02 | Tauri desktop shell: minimal `src-tauri/`, capabilities limited to the app save folder, strict CSP | M0-01 | todo |
 | M0-03 | CI on every PR: typecheck, lint, tests, build; Dependabot; CodeQL | M0-01 | todo |
 | M0-04 | Core skeleton: `GameState` type with version field, seeded RNG, action and reducer pattern, determinism tests | M0-01 | todo |
