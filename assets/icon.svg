@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <!--
-    Worldly app icon (placeholder). Source: original, drawn as SVG.
+    Worldly app icon (placeholder), asset ID "app-icon".
+    Source: AI (SVG written by the AI assistant); see assets/manifest.json.
     A parchment-coloured globe with meridians and parallels on a dark,
     rounded square. Replaced when the art style is agreed (roadmap M0-07).
     The platform icon files in src-tauri/icons/ are generated from this file
     with `npx tauri icon assets/icon.svg -o src-tauri/icons`.
-    To be listed in assets/manifest.json when it exists (roadmap M0-06).
   -->
   <rect x="32" y="32" width="960" height="960" rx="192" fill="#2b2118"/>
   <g fill="none" stroke="#e8d5a8" stroke-width="36" stroke-linecap="round">

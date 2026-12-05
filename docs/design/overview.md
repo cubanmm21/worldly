@@ -140,6 +140,7 @@ into GitHub Releases.
 | 2026-12-04 | Attribution: the owner is the author; AI assistance is disclosed only in the README and PR template; no AI co-author trailers. |
 | 2026-12-05 | Versioning: `0.Y.Z` before launch, where Y counts completed milestones and Z counts fix releases; launch is `1.0.0`. The version changes only when a release is published. The save format has its own version counter. Rules are in [CHANGELOG.md](../../CHANGELOG.md#versioning). |
 | 2026-12-05 | Schemas: Zod 4 validates save files and game data, with its `eval`-based speed-up off (the CSP forbids `eval`). |
+| 2026-12-05 | Assets: SVG drawn by the AI assistant is AI art (`source: "ai"`) and appears in the disclosure. |
 | 2026-12-05 | Saves: one automatic save per character, no manual saves, so reloading cannot undo a death. Browser saves in IndexedDB; desktop saves through four Rust commands limited to the save folder. See [saves](saves.md). |
 
 ## Open questions

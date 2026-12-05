@@ -1,0 +1,15 @@
+{
+  "$schema": "./manifest.schema.json",
+  "assets": [
+    {
+      "id": "app-icon",
+      "path": "icon.svg",
+      "description": "A parchment-coloured globe with meridians and parallels on a dark rounded square. The desktop app icons in src-tauri/icons/ are generated from it.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a simple placeholder app icon for Worldly as SVG: a globe with meridians and parallels in a parchment colour on a dark rounded square, readable at 32x32 pixels."
+      }
+    }
+  ]
+}

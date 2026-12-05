@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 100,
+                "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+                "description": "Unique ID that code uses to refer to this asset, e.g. \"portrait.guard-1\". Lowercase words joined by \"-\" or \".\"."
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[a-z0-9_-]+(?:\\/[a-z0-9_-]+)*\\.(?:svg|png|webp|jpg)$",
+                "description": "The image file, relative to the assets/ folder, e.g. \"portraits/guard-1.png\". Lowercase; .svg, .png, .webp, or .jpg."
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "What the image shows, in one sentence. Also used as alt text for screen readers."
+              },
+              "source": {
+                "type": "string",
+                "const": "ai",
+                "description": "Made with an AI tool. Listed in the AI art disclosure."
+              },
+              "ai": {
+                "type": "object",
+                "properties": {
+                  "tool": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The AI tool used, e.g. \"Claude (Anthropic): SVG written by the assistant\"."
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000,
+                    "description": "The prompt or request given to the tool, so the asset can be remade."
+                  }
+                },
+                "required": [
+                  "tool",
+                  "prompt"
+                ],
+                "additionalProperties": false,
+                "description": "How the asset was made."
+              }
+            },
+            "required": [
+              "id",
+              "path",
+              "description",
+              "source",
+              "ai"
+            ],
+            "additionalProperties": false,
+            "description": "An asset made with an AI tool."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 100,
+                "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+                "description": "Unique ID that code uses to refer to this asset, e.g. \"portrait.guard-1\". Lowercase words joined by \"-\" or \".\"."
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[a-z0-9_-]+(?:\\/[a-z0-9_-]+)*\\.(?:svg|png|webp|jpg)$",
+                "description": "The image file, relative to the assets/ folder, e.g. \"portraits/guard-1.png\". Lowercase; .svg, .png, .webp, or .jpg."
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "What the image shows, in one sentence. Also used as alt text for screen readers."
+              },
+              "source": {
+                "type": "string",
+                "const": "original",
+                "description": "Made by a person on the project, without AI tools."
+              },
+              "author": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Who made the asset."
+              }
+            },
+            "required": [
+              "id",
+              "path",
+              "description",
+              "source",
+              "author"
+            ],
+            "additionalProperties": false,
+            "description": "Original art made by a person on the project."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 100,
+                "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+                "description": "Unique ID that code uses to refer to this asset, e.g. \"portrait.guard-1\". Lowercase words joined by \"-\" or \".\"."
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[a-z0-9_-]+(?:\\/[a-z0-9_-]+)*\\.(?:svg|png|webp|jpg)$",
+                "description": "The image file, relative to the assets/ folder, e.g. \"portraits/guard-1.png\". Lowercase; .svg, .png, .webp, or .jpg."
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "What the image shows, in one sentence. Also used as alt text for screen readers."
+              },
+              "source": {
+                "type": "string",
+                "const": "licensed",
+                "description": "Made by someone else and used under a license."
+              },
+              "author": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Who made the asset."
+              },
+              "license": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The license name, e.g. \"CC BY 4.0\"."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Where the license or the asset page can be read."
+                  }
+                },
+                "required": [
+                  "name",
+                  "url"
+                ],
+                "additionalProperties": false,
+                "description": "The license the asset is used under."
+              }
+            },
+            "required": [
+              "id",
+              "path",
+              "description",
+              "source",
+              "author",
+              "license"
+            ],
+            "additionalProperties": false,
+            "description": "Art by someone else, used under a license."
+          }
+        ]
+      },
+      "description": "Every image in the game."
+    }
+  },
+  "required": [
+    "assets"
+  ],
+  "additionalProperties": false,
+  "description": "Worldly asset manifest: every image in the game, with its ID, file, and origin. See CLAUDE.md, \"Art and assets\"."
+}
