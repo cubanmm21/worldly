@@ -64,6 +64,14 @@ Rules:
   formats can be upgraded. The browser version saves in IndexedDB; the desktop
   app saves through four Rust commands that only reach its own save folder,
   the only permissions its window has. Seeds are limited to 100 characters.
+- Asset manifest (M0-06): `assets/manifest.json` lists every image with its
+  ID, file, description, and source (`ai`, `original`, or `licensed`, each
+  with its required details), with a generated JSON Schema for editors. Code
+  finds images with `assetUrl(id)`. A test run in CI fails if a file is
+  unlisted or missing or if generated files are stale; `npm run assets:update`
+  regenerates them. The README's AI art disclosure is now generated from the
+  manifest, and `aiArtCredits()` provides it for the in-game credits. The app
+  icon is listed as AI art.
 - Project foundation documents: README, LICENSE (all rights reserved, personal
   play permitted), CLAUDE.md (working rules and session workflow), roadmap with
   milestones M0 to M8 and the M0 task queue, game design overview with recorded
