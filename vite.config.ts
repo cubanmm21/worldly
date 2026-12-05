@@ -15,7 +15,5 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     // Core logic is pure and needs no browser, so tests run in Node.
     environment: 'node',
-    // No tests exist until roadmap task M0-04; don't fail the run before then.
-    passWithNoTests: true,
   },
 });
