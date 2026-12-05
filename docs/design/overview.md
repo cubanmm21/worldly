@@ -135,6 +135,7 @@ into GitHub Releases.
 | 2026-12-04 | Art: AI-generated placeholders tracked in a manifest with a generated, removable disclosure. SVG by the assistant, prompts run by the owner. Local image generation considered later. |
 | 2026-12-04 | Process: the repo holds all context; CLAUDE.md defines the workflow; system design docs are written when their milestone starts. |
 | 2026-12-04 | Attribution: the owner is the author; AI assistance is disclosed only in the README and PR template; no AI co-author trailers. |
+| 2026-12-05 | Versioning: `0.Y.Z` before launch, where Y counts completed milestones and Z counts fix releases; launch is `1.0.0`. The version changes only when a release is published. The save format has its own version counter. Rules are in [CHANGELOG.md](../../CHANGELOG.md#versioning). |
 
 ## Open questions
 
