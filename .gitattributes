@@ -1,0 +1,18 @@
+# Store and check out every text file with LF line endings on all platforms,
+# so diffs stay clean whatever the contributor's core.autocrlf setting.
+* text=auto eol=lf
+
+# Binary files: never convert or diff as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.icns binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.ogg binary
+*.mp3 binary
+*.wav binary
