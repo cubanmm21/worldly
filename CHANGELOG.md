@@ -72,6 +72,11 @@ Rules:
   regenerates them. The README's AI art disclosure is now generated from the
   manifest, and `aiArtCredits()` provides it for the in-game credits. The app
   icon is listed as AI art.
+- Art direction (M0-07): `assets/STYLE.md` sets the look (ink and watercolour
+  book illustration, late medieval and low magic, an earthy palette that
+  darkens through four order stages, and an open-book interface), and
+  `assets/PROMPTS.md` sets ComfyUI and SDXL prompt conventions, the licensing
+  rule for models, and what to record in the manifest.
 - Project foundation documents: README, LICENSE (all rights reserved, personal
   play permitted), CLAUDE.md (working rules and session workflow), roadmap with
   milestones M0 to M8 and the M0 task queue, game design overview with recorded
