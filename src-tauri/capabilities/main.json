@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "Permissions granted to the game window. Deliberately empty: the game page may not use files, the shell, or the network. Roadmap task M0-05 adds access to the app's own save folder, and nothing else. Any new permission needs the owner's approval (see CLAUDE.md, Security rules).",
+  "description": "Permissions granted to the game window: only the four save commands (src/saves.rs), which read and write files in the app's own save folder and nowhere else. No general file, shell, or network access. Any new permission needs the owner's approval (see CLAUDE.md, Security rules).",
   "windows": ["main"],
-  "permissions": []
+  "permissions": ["allow-list-saves", "allow-read-save", "allow-write-save", "allow-delete-save"]
 }

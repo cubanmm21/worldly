@@ -7,6 +7,16 @@ implementation and a desktop (Tauri) implementation. See the
 Rules:
 
 - Contains no game rules.
-- Treats save files as untrusted: data is validated against the save schema
-  before it reaches core.
+- Stores save text without interpreting it. Save files are untrusted: the UI
+  passes the text to core's `parseSave`, which validates it before the game
+  uses it (see [saves](../../docs/design/saves.md)).
 - The desktop implementation may only access the app's own save folder.
+
+Files:
+
+| File | Contents |
+|---|---|
+| `saveStore.ts` | The `SaveStore` interface and the save ID rule. |
+| `browserSaveStore.ts` | Saves in IndexedDB, for the browser version. |
+| `tauriSaveStore.ts` | Saves through the desktop app's Rust commands (`src-tauri/src/saves.rs`). |
+| `index.ts` | `getSaveStore()`: picks the implementation for the current platform. |

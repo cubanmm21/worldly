@@ -3,8 +3,8 @@
 # Runs the same commands a developer runs locally (see README, "Building from
 # source"): typecheck, lint (including the layer rules from CLAUDE.md),
 # formatting, tests, and the browser build. A failing step fails the check.
-# A second job checks the desktop app's Rust code (src-tauri/): formatting
-# and Clippy lints, which also compile it.
+# A second job checks the desktop app's Rust code (src-tauri/): formatting,
+# Clippy lints (which also compile it), and its tests.
 #
 # Actions are pinned to full commit SHAs (a tag can be moved, a commit cannot),
 # with the version in a comment. Dependabot keeps them up to date
@@ -66,7 +66,7 @@ jobs:
         run: npm run build
 
   rust:
-    name: Rust (format, Clippy)
+    name: Rust (format, Clippy, tests)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -112,3 +112,7 @@ jobs:
       - name: Clippy
         working-directory: src-tauri
         run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --locked

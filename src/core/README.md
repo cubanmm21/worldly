@@ -6,6 +6,7 @@ state. See the [design overview](../../docs/design/overview.md#architecture).
 Rules (enforced by `eslint.config.js` where possible):
 
 - Depends on nothing else in `src/`. Never imports from `ui/` or `platform/`.
+  The only package it uses is Zod, for schemas.
 - Never touches the DOM, storage, network, or Tauri.
 - Never uses `Math.random()` or the system clock. All randomness comes from
   the seeded RNG, so the same seed always gives the same world.
@@ -19,3 +20,5 @@ Files:
 | `state.ts` | `GameState`, `SAVE_FORMAT_VERSION`, and `createGame(seed)`. |
 | `actions.ts` | `Action`: every action the player can take, as plain data. |
 | `reducer.ts` | `applyAction(state, action)`: the only way the game state changes. |
+| `schema.ts` | The project's Zod import, set to its CSP-safe mode. Import `z` from here. |
+| `save.ts` | Save files: `serializeSave`, `parseSave` (validation and upgrades), and the save schema. |
