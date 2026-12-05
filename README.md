@@ -17,8 +17,28 @@ Worldly runs fully offline; no account or store is required.
 
 ## Building from source
 
-Build instructions will be added when the toolchain is set up (roadmap task
-M0-01).
+Prerequisites: [Node.js](https://nodejs.org/) 24 or newer (includes npm).
+The desktop build (Tauri) needs more tools; they will be listed here with
+roadmap task M0-02.
+
+```sh
+npm ci          # install the exact dependency versions from package-lock.json
+npm run dev     # run in a browser with live reload at http://localhost:5173
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Build the browser version into `dist/` |
+| `npm run preview` | Serve the contents of `dist/` locally |
+| `npm run check` | Typecheck all TypeScript and Svelte files |
+| `npm run lint` | Lint, including the layer rules from [CLAUDE.md](CLAUDE.md) |
+| `npm run format` | Format code with Prettier (`format:check` only reports) |
+| `npm test` | Run the tests once with Vitest |
+
+Dependencies are pinned to exact versions (`.npmrc` sets `save-exact`), and
+the lockfile is committed. Use `npm ci`, not `npm install`, unless you are
+deliberately changing a dependency.
 
 ## Project documents
 

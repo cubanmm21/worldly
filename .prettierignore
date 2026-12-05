@@ -1,0 +1,9 @@
+# Files Prettier must not format.
+# Generated output and the lockfile.
+node_modules/
+dist/
+coverage/
+package-lock.json
+src-tauri/target/
+# Hand-written docs keep their own line wrapping.
+*.md
