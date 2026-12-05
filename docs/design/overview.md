@@ -1,0 +1,147 @@
+# Worldly: design overview
+
+This is the top-level design. Each game system gets its own detailed design
+doc (`docs/design/<system>.md`) when its milestone starts. Milestones and
+tasks are in the [roadmap](../ROADMAP.md).
+
+## Vision
+
+A choose-your-own-adventure book with an open world. The player creates a
+character and adventures across a procedurally generated world of continents,
+countries, cities, towns, and villages. Each place offers contextual scenes and
+quests when its conditions are met. Underneath it all, a nation is falling into
+rebellion: the civil order that once kept people safe erodes, and the world
+grows more dangerous as the story moves forward.
+
+### Pillars
+
+1. **Choice over obligation.** The player chooses what to pursue. Founding a
+   company, following the main story, and taking quests are all optional.
+2. **A world that reacts.** Places, prices, danger, and quests change with
+   the state of civil order and the player's actions.
+3. **Lives that matter.** Food, water, sleep, mood, and relationships are
+   real concerns. Death is permanent. Resurrection exists but is rare,
+   incredibly expensive, and regarded much like necromancy.
+4. **Every character has a story.** Recruits are generated from an endless
+   pool, each with a backstory that can surface in play.
+
+## Systems
+
+| # | System | Covers | Milestone |
+|---|---|---|---|
+| 1 | Narrative engine | Scenes as data: text, optional image, choices, conditions for each choice, and effects. Quests, encounters, and the main story all run on it. | M1 |
+| 2 | World generation | From a seed: continents, countries, regions, cities, towns, villages, roads, cultures, factions. | M1 |
+| 3 | Travel and time | The world map, moving between places, the passage of hours and days, travel events. | M1 |
+| 4 | Characters | Stats, skills, traits; player character creation; generated characters with backstories. | M1, M4 |
+| 5 | Survival and wellbeing | Food, water, sleep, mood, fatigue. | M2 |
+| 6 | Items and economy | Inventory, money, prices, and trade, affected by local order and scarcity. | M2 |
+| 7 | Combat | Turn-based encounters in the style of classic Final Fantasy games, using Worldly's own rules (to be designed with the owner). | M3 |
+| 8 | Party and relationships | Recruiting, morale, how party members regard each other and the player, permanent death. | M4 |
+| 9 | Quests | Context-aware quests offered by settlements when their conditions are met. | M5 |
+| 10 | Company | Optional founding, a roster of heroes to draw party members from, paid missions that risk heroes' lives, resurrection. | M6 |
+| 11 | Main story and world order | The rebellion arc. Civil order decays over time and with events, changing danger, prices, quests, and settlements. | M7 |
+| 12 | Saves, settings, menus | Save slots, options, accessibility. | M0, M8 |
+
+## Architecture
+
+Four layers, each with one job. Game logic never touches the screen or the
+disk, which keeps it readable, testable, and secure.
+
+| Layer | Folder | Responsibility | Depends on |
+|---|---|---|---|
+| Core | `src/core/` | All game rules as plain TypeScript functions. Seeded randomness only, so the same seed always produces the same world. No UI, storage, network, or clock access. | nothing |
+| Content | `src/content/` | Game data as JSON (names, cultures, items, enemies, quest templates, story beats), validated against a schema on load. | Core types |
+| UI | `src/ui/` | Svelte screens: story text and choices, map, combat, party, company. Reads state, sends actions, contains no game rules. | Core, Content |
+| Platform | `src/platform/`, `src-tauri/` | Saving and loading, and Steam later. One interface with a browser implementation and a desktop (Tauri) implementation. | nothing |
+
+### Data flow
+
+1. The player makes a choice. The UI sends an action (for example "travel to
+   a settlement").
+2. Core applies the action to the current game state and returns the new
+   state.
+3. The UI redraws from the new state.
+
+The entire game is one serializable state object. Saving writes that object
+with a format version number; loading validates it against the schema before
+use.
+
+### Technology
+
+- **TypeScript** in strict mode, built with **Vite**.
+- **Svelte** for the UI, chosen because its components read close to plain
+  HTML.
+- **Tauri** packages the desktop app. Its backend is small, Rust-based, and
+  denies all system access unless explicitly allowed.
+- **Vitest** for tests. ESLint and Prettier for consistency.
+- The same code also runs in a web browser, used for fast testing and an
+  optional play-in-browser build.
+
+### Security
+
+- The desktop app may only read and write its own save folder.
+- Strict content security policy: no remote scripts, no `eval`, no content
+  loaded from the internet.
+- Save files are untrusted input (players may share or edit them) and are
+  validated before loading.
+- Dependencies are pinned, the lockfile is committed, and the number of
+  dependencies is kept low. Dependabot and CodeQL scan the repository.
+
+### Testing and CI
+
+Every pull request runs type checking, linting, unit tests (including
+same-seed, same-world determinism tests for Core), a build, and the asset
+manifest check. Tagged versions build Windows, macOS, and Linux installers
+into GitHub Releases.
+
+## Art and AI disclosure
+
+- **Placeholders first.** All art starts as AI-generated placeholders, made
+  by the owner and the AI assistant together, and can be replaced by original
+  or purchased art at any time.
+- **One manifest.** `assets/manifest.json` lists every image: an ID, the file
+  path, its `source` (`ai`, `original`, or `licensed`), and for AI art the
+  tool and prompt. Code refers to images by ID only, so replacing art means
+  swapping a file and editing one entry.
+- **Generated disclosure.** The README art section and the in-game credits are
+  generated from manifest entries whose source is `ai`. When none remain, the
+  disclosure disappears automatically. If the game is sold on Steam, the
+  manifest also tells the owner exactly what to declare in Steam's AI
+  disclosure form.
+- **How art is made.** Simple art (map tiles, icons, UI frames, emblems) is
+  drawn as SVG by the AI assistant. Rich art (portraits, scene illustrations)
+  is generated by the owner in an image tool using prompts and a style guide
+  kept in `assets/`.
+- **Large files.** Git LFS will be set up when real raster art arrives, to
+  keep the repository fast to clone.
+
+## Distribution and licensing
+
+- The repository is public. All work in it may be public.
+- License: all rights reserved, with permission to download, build, and play
+  for personal, non-commercial use (see [LICENSE](../../LICENSE)).
+- Friends download builds from GitHub Releases. The game runs entirely
+  offline with no account.
+- Steam is the eventual target if the game is ever sold. At that point the
+  repository may be made private. Nothing in the design depends on Steam.
+
+## Decision log
+
+| Date | Decision |
+|---|---|
+| 2026-12-04 | Target platform: desktop, Steam-ready, fully playable offline; free distribution through GitHub Releases for now. |
+| 2026-12-04 | Tech stack: TypeScript + Svelte + Vite, packaged with Tauri; browser build supported. |
+| 2026-12-04 | License: all rights reserved, personal play permitted. |
+| 2026-12-04 | Art: AI-generated placeholders tracked in a manifest with a generated, removable disclosure. SVG by the assistant, prompts run by the owner. Local image generation considered later. |
+| 2026-12-04 | Process: the repo holds all context; CLAUDE.md defines the workflow; system design docs are written when their milestone starts. |
+| 2026-12-04 | Attribution: the owner is the author; AI assistance is disclosed only in the README and PR template; no AI co-author trailers. |
+
+## Open questions
+
+These are settled with the owner when the relevant milestone starts.
+
+- Combat rules: stats, turn order, actions, and how damage and death work (M3).
+- Character stat and skill model (M1).
+- Time scale: how long travel, rest, and needs take in game time (M1).
+- World size and how much is generated up front versus on demand (M1).
+- Visual style for the art (M0-07).
