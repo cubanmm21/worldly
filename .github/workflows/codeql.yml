@@ -1,0 +1,62 @@
+# CodeQL security scanning.
+#
+# Scans the TypeScript/JavaScript code and the GitHub Actions workflows for
+# security problems. Results appear in the repository's Security tab and as
+# checks on pull requests. The weekly run applies newly published queries to
+# code that has not changed. Rust is added here when src-tauri/ exists
+# (roadmap task M0-02).
+#
+# Neither language needs a build, so CodeQL reads the source directly
+# (build-mode: none).
+#
+# Actions are pinned to full commit SHAs, with the version in a comment;
+# Dependabot keeps them up to date. All steps of codeql-action must use the
+# same SHA.
+#
+# Depends on: nothing in the repository besides the code it scans.
+name: CodeQL
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Mondays at 06:17 UTC (an off-peak minute, to avoid the top-of-hour rush).
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Needed to upload results to the Security tab.
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}

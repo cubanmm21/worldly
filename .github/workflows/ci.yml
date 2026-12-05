@@ -1,0 +1,64 @@
+# Continuous integration: checks every pull request and every push to main.
+#
+# Runs the same commands a developer runs locally (see README, "Building from
+# source"): typecheck, lint (including the layer rules from CLAUDE.md),
+# formatting, tests, and the browser build. A failing step fails the check.
+#
+# Actions are pinned to full commit SHAs (a tag can be moved, a commit cannot),
+# with the version in a comment. Dependabot keeps them up to date
+# (.github/dependabot.yml).
+#
+# Depends on: package.json scripts, package-lock.json (npm ci), Node 24 (the
+# version required by package.json "engines").
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only: CI only reads the code; it never writes to the repository.
+permissions:
+  contents: read
+
+# A newer push to the same pull request cancels the older run. Runs on main
+# always finish, so every merged commit gets a result.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Typecheck, lint, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # No later step pushes, so the token does not need to stay on disk.
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install exact dependency versions
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
