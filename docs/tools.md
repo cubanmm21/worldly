@@ -38,6 +38,7 @@ is a developer tool that checks or builds the code.
 | `.prettierrc.json`, `.prettierignore` | Prettier |
 | `.gitattributes`, `.gitignore` | git |
 | `.github/workflows/ci.yml`, `.github/workflows/codeql.yml` | GitHub Actions, CodeQL |
+| `.github/workflows/release.yml`, `.github/workflows/pages.yml`, `scripts/release-notes.mjs` | GitHub Actions, GitHub Releases, GitHub Pages |
 | `.github/dependabot.yml` | Dependabot |
 | `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` | Cargo, Clippy |
 | `src-tauri/tauri.conf.json`, `src-tauri/capabilities/` | Tauri |
@@ -262,8 +263,26 @@ happens in the repository, such as a pull request being opened.
 runs locally (typecheck, lint, formatting check, tests, build) on every pull
 request and every push to `main`. A second job checks the desktop app's Rust
 code (see [Clippy and rustfmt](#clippy-and-rustfmt)). A red check means the
-change broke one of them. Each action a workflow uses is pinned to an exact commit, not a version
+change broke one of them. `release.yml` builds the installers when a version
+tag is pushed, and `pages.yml` deploys the browser version when a release is
+published (see [Releasing](releasing.md)). Each action a workflow uses is pinned to an exact commit, not a version
 tag, because a tag can later be moved to different code.
+
+### GitHub Releases and GitHub Pages
+
+**What they do.** Releases attach downloadable files, such as installers, to
+a tagged version of the code, with notes. Pages hosts a static website
+straight from a repository.
+
+**History.** GitHub added Pages in 2008, mainly for project websites and
+blogs, and Releases in 2013, so projects no longer needed a separate download
+site. Since 2022 Pages can be deployed by an Actions workflow instead of from
+a branch.
+
+**In Worldly.** Each release has one installer per platform plus checksum
+files; its notes are the version's section of CHANGELOG.md, printed by
+`scripts/release-notes.mjs`. Pages serves the browser version at
+<https://cubanmm21.github.io/worldly/>, built by `npm run build:pages`.
 
 ### CodeQL
 

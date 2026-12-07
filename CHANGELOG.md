@@ -42,7 +42,17 @@ Rules:
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-05
+
+The first playable release: the end of milestone M0 (Foundation).
+
 ### Added
+- Releases (M0-09): pushing a version tag builds a Windows installer, a
+  universal macOS disk image, and a Linux AppImage, each with a SHA-256
+  checksum, and attaches them to a draft GitHub release whose notes come
+  from this file. Publishing the release deploys the browser version to
+  GitHub Pages. The README explains how to download and open the unsigned
+  installers; `docs/releasing.md` describes the release steps.
 - Versioning scheme in this file: `0.Y.Z` before launch, one minor version
   per completed milestone, `1.0.0` at launch.
 - Continuous integration (M0-03): every pull request and push to `main` runs

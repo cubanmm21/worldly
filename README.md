@@ -6,14 +6,37 @@ villages, recruit from an endless pool of generated adventurers with their own
 stories, and survive a nation sliding into rebellion. Combat is turn-based.
 Food, water, sleep, mood, and relationships all matter. Death is permanent.
 
-> **Status:** pre-alpha. The project is in its foundation milestone (M0) and
-> is not playable yet. See the [roadmap](docs/ROADMAP.md).
+> **Status:** pre-alpha. Version 0.1.0 is a first playable shell: a title
+> screen, a new game, and one short scene. See the [roadmap](docs/ROADMAP.md).
 
 ## Playing
 
-When builds exist, installers for Windows, macOS, and Linux will be attached to
-this repository's [Releases](https://github.com/cubanmm21/worldly/releases).
-Worldly runs fully offline; no account or store is required.
+Download the installer for your system from the latest
+[release](https://github.com/cubanmm21/worldly/releases/latest), or
+[play in your browser](https://cubanmm21.github.io/worldly/). Worldly runs
+fully offline once installed; no account or store is required.
+
+| System | File |
+|---|---|
+| Windows 10 or 11 | `Worldly_<version>_x64-setup.exe` |
+| macOS (Intel or Apple Silicon) | `Worldly_<version>_universal.dmg` |
+| Linux | `Worldly_<version>_amd64.AppImage` |
+
+The installers are not signed yet, so your system will warn before opening
+them:
+
+- **Windows:** "Windows protected your PC". Choose **More info**, then
+  **Run anyway**.
+- **macOS:** "Worldly cannot be opened" or "Apple could not verify". Open the
+  `.dmg`, drag Worldly to Applications, and try to open it once. Then go to
+  **System Settings → Privacy & Security** and choose **Open Anyway**.
+- **Linux:** make the file runnable (`chmod +x Worldly_*.AppImage`), then
+  open it.
+
+Each file has a `.sha256` file next to it, to check the download (for
+example `sha256sum -c Worldly_0.1.0_amd64.AppImage.sha256`).
+
+In the browser version, characters are saved in that browser only.
 
 ## Building from source
 
@@ -29,6 +52,7 @@ npm run dev     # run in a browser with live reload at http://localhost:5173
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the development server |
+| `npm run build:pages` | Build the browser version for GitHub Pages (served from `/worldly/`) |
 | `npm run build` | Build the browser version into `dist/` |
 | `npm run preview` | Serve the contents of `dist/` locally |
 | `npm run check` | Typecheck all TypeScript and Svelte files |
@@ -74,6 +98,7 @@ To build only the app, without installers, use
 | [CLAUDE.md](CLAUDE.md) | Rules and workflow for anyone (human or AI) working on the code |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones and the task queue |
 | [docs/design/overview.md](docs/design/overview.md) | Game design, architecture, and recorded decisions |
+| [docs/releasing.md](docs/releasing.md) | How to publish a release |
 | [docs/tools.md](docs/tools.md) | What each language and tool does, its history, and why Worldly uses it |
 | [CHANGELOG.md](CHANGELOG.md) | Record of changes |
 
