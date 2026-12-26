@@ -72,6 +72,8 @@ export interface FightView {
   readonly yours: boolean;
   readonly aim: Aim;
   readonly preview: Preview | undefined;
+  /** What the party is after now, if the fight has a story. */
+  readonly goal?: string | undefined;
   /** What has happened so far, at most the last 60. */
   readonly told: readonly Told[];
 }

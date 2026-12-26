@@ -124,6 +124,7 @@ function recruits(
           ...foeFighter(content, known.kind, person, at, known.side),
           ...(known.name === undefined ? {} : { name: known.name }),
           ally: known.side === 'party',
+          proper: true,
           kept: known.kept ?? false,
         },
       ];

@@ -679,6 +679,16 @@ export class Stage {
     return { x: east, y: up, z: south, glare: 1 - night * 0.8 };
   }
 
+  /** Begins a battle of the story around a spot, such as the middle of a camp. */
+  startBattle(
+    battleId: string,
+    way: string,
+    at: { readonly x: number; readonly z: number },
+    points?: Readonly<Record<string, { readonly x: number; readonly z: number }>>,
+  ): void {
+    this.#fights.startBattle(battleId, way, at, points);
+  }
+
   /** Goes over to a fight that has begun, or back from one that is over. */
   #noticeFight(game: GameState, before: GameState | undefined): void {
     if (game.fight && !before?.fight) {

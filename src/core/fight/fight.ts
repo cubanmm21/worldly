@@ -57,6 +57,10 @@ export const fighterSchema = z.strictObject({
     .boolean()
     .default(false)
     .describe('On the side of the party, but decides for themselves, as enemies do.'),
+  proper: z
+    .boolean()
+    .default(false)
+    .describe('Whether their name is their own, not that of a kind.'),
   kept: z
     .boolean()
     .default(false)

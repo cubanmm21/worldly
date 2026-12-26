@@ -21,6 +21,7 @@ import {
   act,
   currentFighter,
   decide,
+  isPlayed,
   type Fight,
   type FightEvent,
   type Spot,
@@ -65,7 +66,7 @@ export async function showFight(): Promise<Exhibit> {
 
   const wanted = Number(query.get('play') ?? 0);
   for (let i = 0; !fight.ending; i++) {
-    if (i >= wanted && (wanted === 0 || currentFighter(fight).side === 'party')) break;
+    if (i >= wanted && (wanted === 0 || isPlayed(currentFighter(fight)))) break;
     const deciding = decide({ fight, field, content: gameData });
     let step = deciding.next();
     while (!step.done) step = deciding.next();

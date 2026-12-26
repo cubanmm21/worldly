@@ -1,0 +1,9 @@
+<!-- Asset ID: fight.use. A hand that takes hold of a tied sack. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 24 C20 32 20 54 28 57 H52 C60 54 60 32 48 24 Z" fill="#C08A3E" stroke-width="3" />
+    <path d="M30 24 L27 12 L39 16 L51 11 L48 24 Z" fill="#E8D5A8" stroke-width="3" />
+    <path d="M29 24 H49" fill="none" stroke-width="4" />
+    <path d="M4 34 H16 L25 30 M16 34 L27 37 M16 40 L26 44 M4 46 H14 L22 50" fill="none" stroke-width="4" />
+  </g>
+</svg>

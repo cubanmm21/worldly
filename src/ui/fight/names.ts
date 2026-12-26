@@ -24,7 +24,10 @@ export type Names = ReadonlyMap<string, Name>;
 export function namesOf(fight: Pick<Fight, 'fighters'>): Names {
   const plain = fight.fighters.map((f) => {
     const first = f.name.split(' ')[0] ?? f.name;
-    return { id: f.id, foe: f.foeId !== null, name: f.foeId === null ? first : f.name };
+    // People of a story have a name of their own. Friends go by the first, as characters do.
+    const foe = f.foeId !== null && !f.proper;
+    const isFriend = f.foeId === null || (f.proper && f.ally);
+    return { id: f.id, foe, name: isFriend ? first : f.name };
   });
   const names = new Map<string, Name>();
   for (const { id, foe, name } of plain) {

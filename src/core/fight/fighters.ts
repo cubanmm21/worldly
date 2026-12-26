@@ -37,6 +37,7 @@ export interface Kit {
 const FRESH = {
   ally: false,
   kept: false,
+  proper: false,
   faceX: 0,
   faceZ: 1,
   grip: 0,

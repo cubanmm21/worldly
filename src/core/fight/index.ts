@@ -20,6 +20,7 @@ export {
   type FightAction,
   type ShoveOdds,
 } from './acting';
+export type { PropKind } from './props';
 export { goalOf, openBattle, placeInGroup, withoutScene } from './battle';
 export type { Battle, BattleState } from './battleData';
 export type { FightEvent, Foil, Manner, Obstacle } from './events';

@@ -133,6 +133,7 @@ list appears in the game's credits.
 | `fight.steady` | A roll of linen bandage with its end hanging. For the controls of a fight. | Claude (Anthropic): SVG code written by the AI assistant |
 | `fight.give` | A bottle in an open hand. For the controls of a fight. | Claude (Anthropic): SVG code written by the AI assistant |
 | `fight.drag` | Someone lying down, pulled along by an arrow. For the controls of a fight. | Claude (Anthropic): SVG code written by the AI assistant |
+| `fight.use` | A hand that takes hold of a tied sack. For the controls of a fight. | Claude (Anthropic): SVG code written by the AI assistant |
 | `fight.flee` | An open door, and an arrow out of it. For the controls of a fight. | Claude (Anthropic): SVG code written by the AI assistant |
 | `fight.yield` | A white flag on a staff. For the controls of a fight. | Claude (Anthropic): SVG code written by the AI assistant |
 | `fight.more` | Three lozenges in a row. For the controls of a fight. | Claude (Anthropic): SVG code written by the AI assistant |

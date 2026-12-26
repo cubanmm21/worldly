@@ -172,6 +172,16 @@
       }
     },
     {
+      "id": "fight.use",
+      "path": "ui/fight/use.svg",
+      "description": "A hand that takes hold of a tied sack. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a hand that takes hold of a tied sack. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
       "id": "fight.flee",
       "path": "ui/fight/flee.svg",
       "description": "An open door, and an arrow out of it. For the controls of a fight.",
