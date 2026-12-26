@@ -1,15 +1,21 @@
 /**
  * What is worn on legs, feet, and hands.
  *
- * Depends on: body.ts, models.ts, paint.ts, piece.ts, skeleton.ts.
+ * Depends on: body.ts, clothes.ts, models.ts, paint.ts, piece.ts, plate.ts,
+ * sculpt.ts, skeleton.ts, wrap.ts.
  */
-import { feet, hands, leggings, legSize, sleeves } from '../body';
+import { feet, hands, leggings, legRing, sleeves, SOLE } from '../body';
 import { partNames, partsOf } from '../models';
-import { cloth, fur, leather, metal, near, plain, ramp, tone, type Painter } from '../paint';
+import { cloth, creases, fur, leather, near, ramp, tone, type Painter, type Seam } from '../paint';
 import { pick, type Piece } from '../piece';
-import { patch } from '../sculpt';
+import { ringPoint } from '../sculpt';
 import { JOINT, legSpace, SIDES } from '../skeleton';
+import { aroundLeg } from '../wrap';
+import { fitting } from './clothes';
 import { gauntlets, plateLegs, sabatons } from './plate';
+
+/** Straps of the pieces here that have no colour of their own. */
+const [HIDE, DARK_HIDE] = ['#5a3a24', '#3a281c'];
 
 /** Close-fitting woollen hose. */
 const hose: Piece = {
@@ -41,35 +47,46 @@ const trousers: Piece = {
   },
 };
 
-/** Steel or lacquered plates over the shins and knees. */
+/** How many times finer than usual leather is painted: about 200 pixels to the metre. */
+const FINE = 4;
+
+/** Splinted guards over the shins and caps over the knees, strapped on over hose. */
 const greaves: Piece = {
   colours: ['#aab2ba', '#5a4c44'],
   make: ({ sculpt: s, body: m }, colours) => {
     const [steel, under] = [pick(colours, 0), pick(colours, 1)];
-    leggings(s, m, { painter: cloth(under, { folds: 3, depth: 0.7 }), grow: 0.008 });
-    const main = ramp(steel);
-    const shiny = metal(steel, { base: 0.56 });
     leggings(s, m, {
-      from: 0.09,
-      to: 0.38,
-      grow: 0.014,
-      rows: 5,
-      finish: { metal: 0.9 },
-      painter: (at) => (Math.abs(at.u - 0.5) < 0.03 ? tone(main, 0.95, at, 0) : shiny(at)),
+      painter: cloth(under, { folds: 3, depth: 0.7, woven: 2.5 }),
+      grow: 0.006,
+      fine: FINE,
     });
-    const knee = patch(14, 10, metal(steel, { base: 0.62 }), { metal: 0.9 });
+    // The straps that hold them, showing behind.
+    for (const y of [0.158, 0.286]) {
+      leggings(s, m, {
+        from: y - 0.009,
+        to: y + 0.009,
+        grow: 0.0095,
+        rows: 1,
+        fine: FINE,
+        painter: leather(HIDE, false, 0.46, {}),
+      });
+    }
+    const flat = aroundLeg(m);
+    const knee = aroundLeg(m, JOINT.knee + 0.004);
     for (const side of SIDES) {
       s.within(legSpace(side), () => {
-        const r = legSize(m, JOINT.knee);
-        s.ball([0, JOINT.knee + 0.004, 0.018], [r + 0.014, 0.056, r + 0.012], {
-          hang: ([, y]) => [
-            [`thigh${side}`, y > JOINT.knee ? 0.6 : 0.4],
-            [`shin${side}`, y > JOINT.knee ? 0.4 : 0.6],
+        fitting(s, 'shin', [steel, HIDE], `shin${side}`, ([x, y, z]) => flat([x, y, z + 0.009]));
+        fitting(
+          s,
+          'knee',
+          [steel, HIDE],
+          // Half with the thigh and half with the shin, as one stiff cap.
+          () => [
+            [`thigh${side}`, 0.5],
+            [`shin${side}`, 0.5],
           ],
-          patch: knee,
-          around: 10,
-          rows: 6,
-        });
+          ([x, y, z]) => knee([x, y, z + 0.011]),
+        );
       });
     }
   },
@@ -93,33 +110,71 @@ const shoes: Piece = {
   },
 };
 
-/** Tall boots with a turned-down cuff. */
+/** The leather of a boot's foot: a cap over the toes, a welt along the sole, and creases where the toes bend. */
+function vamp(main: string): Painter {
+  // Where the sole begins, across the picture.
+  const welt = Math.acos(SOLE) / (Math.PI * 2);
+  return leather(main, false, 0.5, {
+    bend: (at) => creases(at, 0.5, 0.13, 3, 3),
+    worn: (at) => near(at.v, 0.86, 0.16) * 0.7,
+    seams: (at) => [
+      [(at.v - 0.68 - Math.abs(at.u - 0.5) * 0.12) * at.h, at.x],
+      [(welt - Math.abs(at.u - 0.5)) * at.w, at.y],
+    ],
+  });
+}
+
+/** Tall boots with a turned-down cuff, and a buckled strap around the ankle. */
 const boots: Piece = {
   colours: ['#6e4526', '#8a6038'],
-  make: ({ sculpt, body }, colours) => {
+  make: ({ sculpt: s, body: m }, colours) => {
     const [main, cuff] = [pick(colours, 0), colours[1] ?? pick(colours, 0)];
-    feet(sculpt, leather(main), { grow: 0.004 });
-    leggings(sculpt, body, {
+    feet(s, vamp(main), { grow: 0.004, fine: FINE });
+    leggings(s, m, {
       from: 0.07,
       to: 0.36,
       grow: (y) => 0.012 + near(y, 0.1, 0.05) * 0.004,
       rows: 6,
-      painter: leather(main),
+      fine: FINE,
+      painter: leather(main, false, 0.5, {
+        // Deep creases over the ankle, softer ones where the shaft sinks.
+        bend: (at) => creases(at, 0.2, 0.18, 4, 7) + creases(at, 0.6, 0.24, 3, 8) * 0.5,
+        // A seam up the back, where the picture begins and ends.
+        seams: (at) => [[Math.min(at.x, at.w - 1 - at.x), at.y]],
+      }),
     });
-    leggings(sculpt, body, {
-      from: 0.32,
+    leggings(s, m, {
+      from: 0.318,
       to: 0.385,
       grow: 0.02,
       rows: 2,
-      painter: leather(cuff, true, 0.58),
+      fine: FINE,
+      lip: 0.009,
+      painter: leather(cuff, false, 0.58, {
+        sewn: { low: 3 },
+        seams: (at) => [[Math.min(at.x, at.w - 1 - at.x), at.y]],
+      }),
     });
-    leggings(sculpt, body, {
-      from: 0.105,
-      to: 0.13,
-      grow: 0.02,
-      rows: 2,
-      painter: plain('#3a281c'),
+    const ankle = 0.1175;
+    leggings(s, m, {
+      from: ankle - 0.011,
+      to: ankle + 0.011,
+      grow: 0.0205,
+      rows: 1,
+      fine: FINE,
+      lip: 0.006,
+      painter: leather(DARK_HIDE, false, 0.5, {}),
     });
+    for (const side of SIDES) {
+      // On the outside, a little to the front.
+      const angle = side === 'L' ? 1.05 : -1.05;
+      const { x: round } = legRing(m, ankle, 0.02);
+      s.within(legSpace(side), () => {
+        fitting(s, 'buckle', ['#d0a044', DARK_HIDE], `foot${side}`, ([x, y, z]) =>
+          ringPoint(legRing(m, ankle + y * 0.72, 0.0205 + z * 0.8), angle + (x * 0.72) / round),
+        );
+      });
+    }
   },
 };
 
@@ -175,20 +230,42 @@ export const FOOTWEAR: Readonly<Record<string, Piece>> = {
   sabatons,
 };
 
-/** Leather gloves with a short flared cuff. */
+/** Leather gloves with three lines sewn on the back of the hand, and a short flared cuff. */
 const gloves: Piece = {
   colours: ['#6e4526'],
   hides: ['hands'],
   glove: 0.003,
-  make: ({ sculpt, body }, colours) => {
-    const hide = leather(pick(colours, 0), false, 0.55);
-    hands(sculpt, body, hide, {}, 0.003);
-    sleeves(sculpt, body, {
+  make: ({ sculpt: s, body: m }, colours) => {
+    const main = pick(colours, 0);
+    // The back of the hand is a quarter of the way on from the front of the picture.
+    const BACK = 0.75;
+    const palm = leather(main, false, 0.52, {
+      bend: (at) => creases(at, 0.62, 0.14, 2, 5) * 0.8,
+      worn: (at) => near(at.u, BACK - 0.5, 0.16) * 0.7,
+      seams: (at) =>
+        at.v < 0.2 || at.v > 0.6
+          ? []
+          : [-0.075, 0, 0.075].map((off): Seam => [(at.u - BACK - off) * at.w]),
+    });
+    const finger = leather(main, false, 0.53, {
+      // Folds over both joints, and seams along the sides.
+      bend: (at) => creases(at, 0.36, 0.13, 2, 1) + creases(at, 0.7, 0.12, 2, 2),
+      worn: (at) => near(at.v, 0.92, 0.14) * 0.8,
+      seams: (at) => [[Math.min(Math.abs(at.u - 0.5), 0.5 - Math.abs(at.u - 0.5)) * at.w]],
+    });
+    hands(s, m, palm, {}, 0.003, { painter: finger, size: [20, 26] }, FINE);
+    sleeves(s, m, {
       from: 0.36,
       to: 0.448,
       grow: (d) => 0.02 + (0.448 - d) * 0.14,
       rows: 3,
-      painter: leather(pick(colours, 0), true, 0.58),
+      fine: FINE,
+      lip: 0.006,
+      painter: leather(main, false, 0.58, {
+        sewn: { high: 6 },
+        bend: (at) => creases(at, 0.3, 0.2, 2, 6) * 0.7,
+        seams: (at) => [[(at.u - 0.25) * at.w]],
+      }),
     });
   },
 };

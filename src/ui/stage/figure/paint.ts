@@ -91,6 +91,49 @@ export const speck = (at: Dab, salt = 0): number => hash(at.x, at.y, salt) * 2 -
 export const near = (value: number, middle: number, reach: number): number =>
   Math.max(0, 1 - Math.abs(value - middle) / reach);
 
+/** One pixel of a surface whose colour and relief are worked out together. */
+export interface Grain extends Touch {
+  readonly shades: Ramp;
+  /** How bright it is, 0 to 1. */
+  readonly value: number;
+  /** How strongly shades are mixed pixel by pixel. */
+  readonly dither?: number;
+}
+
+/** A painter from one function that gives colour, relief, and shine at once. */
+export const worked = (surface: (at: Dab) => Grain | null): Painter =>
+  touched(
+    (at) => {
+      const grain = surface(at);
+      return grain && tone(grain.shades, grain.value, at, grain.dither ?? 0);
+    },
+    (at) => surface(at) ?? {},
+  );
+
+/**
+ * A seam at a place: how many pixels it is away, and how many pixels along it.
+ * A line of stitches runs beside it, on the side where the distance is above 0,
+ * unless `along` is left out.
+ */
+export type Seam = readonly [off: number, along?: number];
+
+/** How long a stitch is, with the gap after it, in pixels. */
+const STITCH = 4;
+/** Whether thread shows here on a line of stitches, or the hole it goes into. */
+const threaded = (along: number): boolean =>
+  ((Math.floor(along) % STITCH) + STITCH) % STITCH < STITCH - 1;
+
+/** Creases across a limb or a foot at a height `v`, for `reach` to both sides: above 0 on folds, below in hollows. */
+export function creases(at: Dab, middle: number, reach: number, count: number, salt = 0): number {
+  const close = near(at.v, middle, reach);
+  if (close === 0) return 0;
+  const wander = (tilingNoise(at.u * 5, at.v * 9, 5, salt + 61) - 0.5) * 7;
+  const wave = Math.sin(((at.v - middle) / reach) * count * Math.PI + wander);
+  // Folds are broad and the lines between them narrow, and none goes all the way round.
+  const here = Math.max(0, tilingNoise(at.u * 4, at.v * 7, 4, salt + 71) * 1.7 - 0.3);
+  return Math.min(1, close * 1.6) * here * (wave > 0 ? wave * 0.7 : -wave * wave);
+}
+
 /** Settings for painted cloth. */
 export interface ClothOptions {
   /** Upright folds around the shape. */
@@ -107,6 +150,13 @@ export interface ClothOptions {
   readonly salt?: number;
   /** Paints over the cloth; return null to leave it as it is. */
   readonly over?: (at: Dab, value: number) => Rgb | null;
+  /**
+   * For cloth painted finely: gives folds and threads relief, and sews the hem
+   * down. The number is how high its folds stand, in pixels.
+   */
+  readonly woven?: number;
+  /** For cloth painted finely: seams. The closest one counts. */
+  readonly seams?: (at: Dab) => readonly Seam[];
 }
 
 /** How bright a fold of cloth is at a point, -1 to 1. Folds wander and fade upwards. */
@@ -119,8 +169,9 @@ function fold(at: Dab, folds: number, salt: number): number {
 
 /** Woven cloth with painted folds. */
 export function cloth(hex: string, options: ClothOptions = {}): Painter {
-  const { folds = 7, depth = 0.5, base = 0.55, hem, top, salt = 1, over } = options;
+  const { folds = 7, depth = 0.5, base = 0.55, hem, top, salt = 1, over, woven } = options;
   const main = ramp(hex);
+  if (woven !== undefined) return wovenCloth(hex, options, woven);
   return (at) => {
     const fade = 0.35 + 0.65 * (1 - at.v);
     const value =
@@ -143,8 +194,183 @@ export function cloth(hex: string, options: ClothOptions = {}): Painter {
   };
 }
 
-/** Leather: worn, blotchy, lighter along its edges, with optional stitching. */
-export function leather(hex: string, stitched = false, base = 0.5): Painter {
+/** Cloth seen from close by: soft folds with relief, single threads, and a hem sewn down. */
+function wovenCloth(hex: string, options: ClothOptions, high: number): Painter {
+  const { folds = 7, depth = 0.5, base = 0.55, hem, salt = 1, seams } = options;
+  const [main, edge] = [ramp(hex), hem ? ramp(hem.colour) : null];
+  return worked((at) => {
+    const fade = 0.35 + 0.65 * (1 - at.v);
+    const lift = fold(at, folds, salt) * depth * fade;
+    // Threads cross over and under each other; here and there one is thicker.
+    const over = ((at.x + at.y) & 1) === 0 ? 0.5 : 0;
+    const slub = hash(at.x >> 3, at.y, salt + 3) > 0.96 ? 0.05 : 0;
+    const value =
+      base -
+      0.04 +
+      lift * 0.24 +
+      (tilingNoise(at.u * 4, at.v * 3, 4, salt + 7) - 0.5) * 0.16 +
+      (at.v - 0.45) * 0.16 +
+      slub +
+      speck(at, salt) * 0.012;
+    const cloth = { shades: main, value, high: lift * high + over * 0.5 + slub * 8, dither: 0.08 };
+    if (!hem || !edge || at.y > hem.pixels + 1) {
+      for (const [off, along] of seams?.(at) ?? []) {
+        const far = Math.round(off);
+        if (far === 0) return { ...cloth, value: value - 0.32, high: cloth.high - 1.4 };
+        // Laid to one side and sewn down there.
+        if (far === 3 && along !== undefined) {
+          const thread = threaded(along);
+          return {
+            ...cloth,
+            value: value + (thread ? 0.2 : -0.24),
+            high: cloth.high + (thread ? 1 : 0),
+          };
+        }
+        if (far === 1 || far === 2)
+          return { ...cloth, value: value + 0.05, high: cloth.high + 0.8 };
+      }
+      return cloth;
+    }
+    // The hem is a second layer: rounded below, sewn on above, with a shadow over it.
+    if (at.y > hem.pixels) return { ...cloth, value: value - 0.2 };
+    const sewn = at.y === hem.pixels - 2;
+    const thread = sewn && threaded(at.x);
+    return {
+      ...cloth,
+      shades: edge,
+      value: value + (at.y === 0 ? -0.16 : sewn ? (thread ? 0.24 : -0.26) : 0.06),
+      high: cloth.high + (at.y === 0 ? 0.8 : sewn ? (thread ? 1.8 : 0.9) : 1.6),
+    };
+  });
+}
+
+/** Quilting: how far apart its lines are, in pixels, and how it is sewn. */
+export interface QuiltOptions {
+  readonly wide: number;
+  /** Lines across as well, this far apart. Left out for upright channels. */
+  readonly high?: number;
+  /** How far the padding swells between lines, in pixels. */
+  readonly swell?: number;
+  readonly base?: number;
+  /** Creases on top of the padding, as from `creases`. */
+  readonly bend?: (at: Dab) => number;
+  /** Paints over the quilting; return null to leave it as it is. */
+  readonly over?: (at: Dab, value: number) => Grain | null;
+}
+
+/** Padded linen sewn in channels or squares: round between the lines, puckered where the thread pulls. */
+export function quilting(hex: string, options: QuiltOptions): Painter {
+  const { wide, high, swell = 2.4, base = 0.5, bend, over } = options;
+  const main = ramp(hex);
+  return worked((at) => {
+    const across = at.x % wide;
+    const up = high ? at.y % high : 1;
+    const crease = bend?.(at) ?? 0;
+    const light =
+      base +
+      (at.v - 0.5) * 0.16 +
+      crease * 0.14 +
+      (tilingNoise(at.u * 5, at.v * 4, 5, 17) - 0.5) * 0.22 +
+      speck(at, 12) * 0.03;
+    const own = over?.(at, light);
+    if (own) return own;
+    const [column, row] = [Math.floor(at.x / wide), high ? Math.floor(at.y / high) : 0];
+    if (across === 0 || up === 0) {
+      const thread = threaded(across === 0 ? at.y + column * 2 : at.x + row * 2);
+      return { shades: main, value: light + (thread ? -0.2 : -0.36), high: thread ? 0.4 : 0 };
+    }
+    // Round between the lines, and drawn in a little at every stitch.
+    const roundness = (place: number, size: number): number => Math.sin((place / size) * Math.PI);
+    const body = Math.sqrt(roundness(across, wide) * (high ? roundness(up, high) : 1));
+    const beside = across === 1 || across === wide - 1;
+    const pucker = beside && !threaded(at.y + column * 2) ? 0.05 : 0;
+    // Each channel is stuffed by hand, so none is quite like the next.
+    const stuffed = (hash(column, row + (at.y >> 4) * (high ? 0 : 1), 23) - 0.5) * 0.06;
+    return {
+      shades: main,
+      value: light + (body - 0.65) * 0.34 - pucker + stuffed,
+      high: body * swell + crease * 1.2 - pucker * 8,
+      dither: 0.08,
+    };
+  });
+}
+
+/** How leather that is painted finely is worked. Distances are in pixels. */
+export interface LeatherOptions {
+  /** How far in from an edge a line of stitches runs. Left out for none. */
+  readonly sewn?: { readonly low?: number; readonly high?: number; readonly sides?: number };
+  /** Seams: the closest one counts. */
+  readonly seams?: (at: Dab) => readonly Seam[];
+  /** Creases, as from `creases`: above 0 on folds, below in hollows. */
+  readonly bend?: (at: Dab) => number;
+  /** Where it is rubbed pale and smooth, 0 to 1. */
+  readonly worn?: (at: Dab) => number;
+  /** The colour of the thread. The leather's own, but paler, if left out. */
+  readonly thread?: string;
+  /** Paints over the leather; return null to leave it as it is. */
+  readonly over?: (at: Dab, value: number) => Grain | null;
+}
+
+/** How rough leather is, and how much smoother where it is rubbed. */
+const LEATHER = { rough: 0.8, rubbed: 0.2 } as const;
+
+/** Leather seen from close by: grain, scuffs, creases, cut edges, seams, and stitches with relief. */
+function workedLeather(hex: string, base: number, options: LeatherOptions): Painter {
+  const { sewn = {}, seams, bend, worn, thread, over } = options;
+  const main = ramp(hex);
+  const cord = thread ? ramp(thread) : main;
+  return worked((at) => {
+    const [low, top] = [at.y, at.h - 1 - at.y];
+    const side = sewn.sides === undefined ? Infinity : Math.min(at.x, at.w - 1 - at.x);
+    const crease = bend?.(at) ?? 0;
+    // Edges are rubbed first.
+    const edge = Math.min(low, top, side);
+    const rubbed = Math.min(1, (worn?.(at) ?? 0) + (edge === 1 || edge === 2 ? 0.45 : 0));
+    const cloud = tilingNoise(at.u * 5, at.v * 4, 5, 31) - 0.5;
+    // Grain: small cells with dark lines between them.
+    const pore = hash(at.x + (hash(at.y >> 1, 7) > 0.5 ? 1 : 0), at.y, 5);
+    const cell = hash((at.x + (at.y >> 1)) >> 1, at.y >> 1, 6);
+    const scuff = hash(at.x >> 2, at.y, 8) > 0.99 ? 0.1 : 0;
+    const value =
+      base +
+      cloud * 0.26 +
+      (cell - 0.5) * 0.05 -
+      (pore > 0.93 ? 0.08 : 0) +
+      scuff +
+      (at.v - 0.5) * 0.12 +
+      crease * 0.18 +
+      rubbed * 0.17;
+    const own = over?.(at, value);
+    if (own) return own;
+    const grain = cell * 0.45 - (pore > 0.93 ? 0.4 : 0);
+    const rough = LEATHER.rough - rubbed * LEATHER.rubbed + (cell - 0.5) * 0.08;
+    const hide = { shades: main, value, high: grain + crease * 2 + 1, rough, dither: 0.05 };
+    // The cut edge is dark and round.
+    if (edge === 0) return { ...hide, value: value - 0.26, high: 0 };
+    const stitch = (along: number): Grain =>
+      threaded(along)
+        ? { shades: cord, value: thread ? 0.62 : value + 0.24, high: hide.high + 0.7, rough: 0.9 }
+        : { ...hide, value: value - 0.2, high: hide.high - 0.9 };
+    if (low === sewn.low || top === sewn.high) return stitch(at.x);
+    if (side === sewn.sides) return stitch(at.y);
+    for (const [off, along] of seams?.(at) ?? []) {
+      const far = Math.round(off);
+      if (far === 0) return { ...hide, value: value - 0.34, high: hide.high - 1.6 };
+      if (Math.abs(far) === 1) return { ...hide, value: value + 0.06, high: hide.high + 0.4 };
+      if (far === 3 && along !== undefined) return stitch(along);
+    }
+    return hide;
+  });
+}
+
+/**
+ * Leather: worn, blotchy, lighter along its edges, with optional stitching.
+ * With `work` it is made for a finer picture, at four or more times the usual
+ * pixels, and has relief.
+ */
+export function leather(hex: string, stitched = false, base = 0.5, work?: LeatherOptions): Painter {
+  if (work)
+    return workedLeather(hex, base, stitched ? { sewn: { low: 3, high: 3 }, ...work } : work);
   const main = ramp(hex);
   return (at) => {
     const edge = at.y === at.h - 1 ? 0.24 : at.y === 0 ? -0.2 : 0;

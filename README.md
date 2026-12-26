@@ -146,6 +146,7 @@ list appears in the game's credits.
 | `model.kabuto` | A samurai's helmet: a ridged and riveted bowl, a brim, a laced neck guard with turned-back wings, and gilt horns with a crest. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kabuto.py) |
 | `model.katana` | A curved, single-edged sword with a temper line, a brass collar, a pierced round guard, and a grip wrapped in diamonds over ray skin. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/katana.py) |
 | `model.sandals` | Straw sandals tied with rope over split-toed socks. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/sandals.py) |
+| `model.leather` | The hard parts of leather gear: a buckle with its tongue, a turned stud, splinted shin guards, and beaten knee caps. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/leather.py) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License

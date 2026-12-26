@@ -2,7 +2,7 @@
  * Everyday clothes for the body: tunic, dress, robe, kimono, deel, doublet,
  * and the plain shirt worn under everything.
  *
- * Depends on: body.ts, paint.ts, piece.ts, sculpt.ts.
+ * Depends on: body.ts, models.ts, paint.ts, piece.ts, sculpt.ts.
  */
 import {
   band,
@@ -18,7 +18,8 @@ import {
 import { cloth, leather, near, plain, ramp, tone, touched, type Dab, type Painter } from '../paint';
 import { pick, type Piece, type Workshop } from '../piece';
 import { hangArm } from '../body';
-import { patch, ringPoint, type Point, type Sculpt } from '../sculpt';
+import { partsOf } from '../models';
+import { patch, ringPoint, type Hang, type Point, type Sculpt } from '../sculpt';
 import { armSpace, SIDES } from '../skeleton';
 
 /** Height above the ground of a pixel on a full torso painting. */
@@ -52,24 +53,119 @@ export function onBody(m: Measures, y: number, angle: number, grow: number): Poi
   return [x, high, z > 0 ? z + bustAt(m, x, y, offSkin(m, grow)) : z];
 }
 
-/** A buckle at the front of a belt. */
-export function buckle(s: Sculpt, m: Measures, y: number, grow: number, colour: string): void {
-  const z = torsoAt(m, y, grow).z;
-  s.block([0, y, z + 0.012], [0.026, 0.022, 0.008], {
-    hang: hangTorso,
-    patch: patch(
-      4,
-      4,
-      (at) => {
-        const hole = at.x === 1 && (at.y === 1 || at.y === 2);
-        return tone(ramp(colour), hole ? 0.05 : at.y > 1 ? 0.9 : 0.6, at, 0);
-      },
-      { metal: 0.8 },
-    ),
-  });
+/** The hard parts of leather gear, made in Blender (tools/blender/leather.py). */
+const FITTINGS = 'model.leather';
+/** Pixels per metre on belts and straps. */
+const STRAP_PIXELS = 215;
+
+/** Puts a small hard part on a figure. `on` takes a point across, up, and off the surface to its place. */
+export function fitting(
+  s: Sculpt,
+  name: 'buckle' | 'stud' | 'shin' | 'knee',
+  colours: readonly [metal: string, hide: string],
+  hang: Hang,
+  on: (point: Point) => Point,
+): void {
+  partsOf(s, FITTINGS, colours)(name, hang, on);
 }
 
-/** A leather belt with a buckle and a hanging end. */
+/** Places on the clothed trunk around a spot, for things that lie on it: across, up, and off it in metres. */
+export function onTrunk(
+  m: Measures,
+  y: number,
+  angle: number,
+  grow: number,
+  size = 1,
+): (point: Point) => Point {
+  const round = torsoAt(m, y, grow).x;
+  return ([across, up, off]) =>
+    onBody(m, y + up * size, angle + (across * size) / round, grow + off * size);
+}
+
+/** A buckle at the front of a belt, on a strap of a colour. */
+export function buckle(
+  s: Sculpt,
+  m: Measures,
+  y: number,
+  grow: number,
+  colour: string,
+  options: { angle?: number; size?: number; hide?: string } = {},
+): void {
+  const { angle = 0, size = 1, hide = '#4a3020' } = options;
+  fitting(s, 'buckle', [colour, hide], hangTorso, onTrunk(m, y, angle, grow, size));
+}
+
+/** Gives the broad face of a flat tube most of its picture. `face` is how far its corners are from the middle. */
+export const flatFace =
+  (face: number) =>
+  (u: number): number => {
+    const from = u - 0.5;
+    const far = Math.abs(from);
+    const at = far <= face ? (far / face) * 0.38 : 0.38 + ((far - face) / (0.5 - face)) * 0.12;
+    return 0.5 + Math.sign(from) * at;
+  };
+
+/** A short strap lying on something, with a buckle in its middle. `on` is as for `fitting`. */
+export function buckled(
+  s: Sculpt,
+  options: {
+    readonly on: (point: Point) => Point;
+    readonly hang: Hang;
+    readonly long: number;
+    readonly high: number;
+    readonly metal: string;
+    readonly hide: string;
+  },
+): void {
+  const { on, hang, long, high, metal, hide } = options;
+  const THICK = 0.0035;
+  s.surface(
+    6,
+    4,
+    (u, v) => {
+      // The outermost rows are the cut edges, which run down to what is beneath.
+      const up = Math.max(-1, Math.min(1, (v - 0.5) * 3.9));
+      const cut = v < 0.02 || v > 0.98 || u < 0.02 || u > 0.98;
+      return on([(u - 0.5) * long, (up * high) / 2, cut ? -0.002 : THICK]);
+    },
+    {
+      hang,
+      rise: (v) => Math.max(0, Math.min(1, 0.5 + (v - 0.5) * 1.95)),
+      patch: patch(
+        long * STRAP_PIXELS,
+        Math.max(7, high * STRAP_PIXELS),
+        leather(hide, false, 0.5, { sewn: { low: 1, high: 1 } }),
+      ),
+    },
+  );
+  const size = high / 0.036;
+  fitting(s, 'buckle', [metal, hide], hang, ([x, y, z]) =>
+    on([x * size, y * size, z * size + THICK]),
+  );
+}
+
+/** The leather of a belt all the way round: cut edges, a line of stitches along both, and holes for the tongue. */
+function beltPaint(colour: string, edge: number, face: number): Painter {
+  const main = ramp(colour);
+  const hide = leather(colour, false, 0.44, {
+    over: (at, value) => {
+      const up = at.y - edge;
+      if (up < 0 || up >= face) return { shades: main, value: value - 0.2, high: 0 };
+      const rim = Math.min(up, face - 1 - up);
+      if (rim === 0) return { shades: main, value: value + 0.12, high: 1.2, rough: 0.66 };
+      if (rim === 1 && face > 7) {
+        const thread = at.x % 4 < 3;
+        return { shades: main, value: value + (thread ? 0.2 : -0.16), high: thread ? 2 : 0.8 };
+      }
+      const from = at.x - at.w / 2;
+      const hole = from > 9 && from < 46 && from % 6 === 0 && up === face >> 1;
+      return hole ? { shades: main, value: 0.02, high: -1 } : null;
+    },
+  });
+  return hide;
+}
+
+/** A leather belt with a buckle, and its end looped over and hanging. */
 export function belt(
   s: Sculpt,
   m: Measures,
@@ -78,16 +174,45 @@ export function belt(
   options: { y?: number; high?: number; metal?: string } = {},
 ): void {
   const { y = 0.935, high = 0.042, metal = '#d0a044' } = options;
-  band(s, m, { painter: leather(colour, true, 0.42), y, high, grow });
-  buckle(s, m, y, grow, metal);
+  // Over both edges and the face, as `band` lays out its picture.
+  const EDGE = 0.0246;
+  const [edge, face] = [Math.round(EDGE * STRAP_PIXELS), Math.round(high * STRAP_PIXELS)];
+  band(s, m, {
+    painter: beltPaint(colour, edge, face),
+    y,
+    high,
+    grow,
+    size: [192, edge * 2 + face],
+  });
+  buckle(s, m, y, grow + 0.012, metal, { size: (high * 1.28) / 0.047, hide: colour });
   const z = torsoAt(m, y, grow).z;
+  const steel = ramp(metal);
+  const TIP = 0.86;
+  const hide = leather(colour, false, 0.46, {
+    sewn: { sides: 3 },
+    // It ends in a metal tip, riveted on.
+    over: (at) => {
+      if (at.v < TIP) return null;
+      const rivet = Math.abs(at.v - TIP - 0.05) < 0.025 && Math.abs(at.u - 0.5) < 0.09;
+      const rim = at.v < TIP + 0.035;
+      return {
+        shades: steel,
+        value: rivet ? 0.85 : rim ? 0.3 : 0.55,
+        high: rivet ? 3.4 : rim ? 1.6 : 2.4,
+        metal: 1,
+        rough: 0.4,
+      };
+    },
+  });
   s.tube(
     [
-      [0.034, y - 0.006, z + 0.014],
-      [0.043, y - 0.06, z + 0.022],
+      [0.036, y + high / 2 + 0.003, z + 0.006],
+      [0.037, y + high / 2 - 0.006, z + 0.0155],
+      [0.04, y - high / 2 - 0.004, z + 0.017],
+      [0.043, y - 0.075, z + 0.022],
       [0.046, y - 0.13, z + 0.026],
     ],
-    () => [0.014, 0.005],
+    () => [0.0125, 0.003],
     {
       hang: ([, py]) =>
         py > y - 0.04
@@ -96,9 +221,13 @@ export function belt(
               ['skirtA0', 0.7],
               ['skirtA1', 0.3],
             ],
-      patch: patch(3, 8, leather(colour, false, 0.46)),
-      rows: 3,
-      around: 4,
+      patch: patch(12, 34, hide),
+      rows: 4,
+      around: 8,
+      square: 5,
+      // Its broad face, and the middle of its picture, turned outwards.
+      side: [-1, 0, 0],
+      across: flatFace(0.125),
     },
   );
 }

@@ -146,8 +146,10 @@ class Solid:
         self.name, self.fn, self.us, self.vs, self.far, self.pixels = name, fn, np.array(us, float), np.array(vs, float), far, pixels
         self.zone, self.shade, self.copies, self.closed, self.sharp, self.detail, self.alone = zone, shade, copies, closed, sharp, detail, alone
 
-def make(path, materials, base, solids, hides=(), seed=11):
-    """Builds, bakes, and paints solids, and writes them as one model. `base`: how bright each material is."""
+def make(path, materials, base, solids, hides=(), seed=11, alone=False):
+    """Builds, bakes, and paints solids, and writes them as one model. `base`: how bright each material is.
+
+    `alone`: the parts are not in their places, so they do not shade each other."""
     rng = np.random.default_rng(seed)
     gap, W, x, y, row, rects = 6, 512, 6, 6, 0, {}
     for p in sorted(solids, key=lambda p: -p.pixels[1]):
@@ -162,7 +164,7 @@ def make(path, materials, base, solids, hides=(), seed=11):
         for ob in (low, hi): tidy(ob, outward=p.closed)
         if p.sharp: low.data.set_sharp_from_angle(angle=math.radians(p.sharp))
         lows.append(low); highs.append(hi)
-    N, A = bake(sc, lows, highs, size, alone={p.name for p in solids if p.alone}, reach=0.024, lift=0.010)
+    N, A = bake(sc, lows, highs, size, alone=alone or {p.name for p in solids if p.alone}, reach=0.024, lift=0.010)
     curve, lean, long = curves(N), leans(N), streaks(rng, size)
     tones = np.zeros(size[::-1]); zones = np.zeros(size[::-1], np.uint8); parts = []
     for p, low in zip(solids, lows):
