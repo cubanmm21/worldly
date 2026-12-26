@@ -135,7 +135,7 @@ if (vTint.a > 0.01) {
   // A sliver of a face can have no direction at all, which would leave a black dot.
   if (!(dot(normal, normal) > 0.5)) normal = vec3(0.0, 0.0, 1.0);
   // Blades catch the light as the whole field does, not each by itself.
-  if (vPart.x > ${PARTS.nearCrop}.0 - 0.5) normal = normalize(mix(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.75));
+  if (vPart.x > ${PARTS.farCrop}.0 - 0.5) normal = normalize(mix(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.75));
 }`;
 
 /** The building that is cut open, if any: where its middle and floor are, and its number (0 is none). */
