@@ -9,7 +9,7 @@
     "id": {
       "type": "string",
       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-      "description": "Unique scene ID. Must match the file name, e.g. \"courier\"."
+      "description": "Unique scene ID. Must match the file name, e.g. \"road-vane\"."
     },
     "title": {
       "type": "string",

@@ -57,7 +57,7 @@ describe('createCharacter', () => {
       problemWithChoices(gameData, { ...choices, ...change });
     expect(problem({})).toBeUndefined();
     expect(problem({ classId: 'fighter' })).toMatch(/Wanderer/);
-    expect(problem({ raceId: 'hrimborn' })).toMatch(/homeland/);
+    expect(problem({ raceId: 'hrimborn' })).toMatch(/lineage/);
     expect(problem({ raceId: 'human' })).toMatch(/exactly 8/);
     expect(problem({ givenName: ' ' })).toMatch(/first name/);
     expect(problem({ familyName: 'x'.repeat(99) })).toMatch(/at most/);

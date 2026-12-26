@@ -8,7 +8,6 @@
  * time).
  */
 import type { Scene, SceneLibrary } from '../core/scene';
-import { OPENING_SCENE_ID } from '../core/state';
 import { checkScene } from './sceneChecks';
 
 /**
@@ -45,10 +44,6 @@ const loaded = loadScenes(
 );
 if (loaded.problems.length > 0) {
   throw new Error(`Scene files have problems:\n- ${loaded.problems.join('\n- ')}`);
-}
-
-if (!Object.hasOwn(loaded.scenes, OPENING_SCENE_ID)) {
-  throw new Error(`The opening scene "${OPENING_SCENE_ID}" is missing.`);
 }
 
 /** Every scene in the game, by scene ID. */

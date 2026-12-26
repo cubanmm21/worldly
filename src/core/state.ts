@@ -25,7 +25,7 @@ import { brokenFightReference } from './fight';
 import { gameFightSchema } from './fights';
 import { clearFog, exploredSchema, unexplored } from './fog';
 import { idSchema, nameSchema } from './ids';
-import { landOf, outwardFrom, roadInto, WAY_IN, worldFor } from './land';
+import { landOf, outwardFrom, roadInto, worldFor } from './land';
 import { noRemarks, remarksStateSchema } from './remarks';
 import { usedSchema } from './points';
 import { questLogSchema } from './questLog';
@@ -60,14 +60,11 @@ export const MAX_SEED_LENGTH = 100;
 /** How far around the first town the hero knows the land, in times its radius. */
 const KNOWN_HOME = 2;
 
-/** The scene of the first person met in every new game: the courier with the letter. */
-export const OPENING_SCENE_ID = 'courier';
-/** How far ahead of the hero, on the road into the first village, the courier waits, in metres. */
-const COURIER_AHEAD = 38;
-/** How far from the middle of the road the courier stands, in metres. */
-const ROADSIDE = 3.2;
-/** How close the hero comes before the courier calls out, in metres. */
-const COURIER_HAILS = 15;
+/**
+ * How far out on the road into the first village the story begins, in metres:
+ * a little way north of Stowbridge, behind the soldiers' column.
+ */
+const WAY_HOME = 325;
 
 /** What every hero sets out with. */
 const STARTING_SUPPLIES = { bandages: 2, draughts: 1 };
@@ -285,10 +282,6 @@ export function createGame(
   if (home) clearFog(state.explored, home.x, home.z, home.radius * KNOWN_HOME);
   return playTurn(state, content, (turn) => {
     moveTo(turn, state.position.x, state.position.z);
-    const at = courierSpot(seed, world);
-    turn.state.encounters = [
-      { id: OPENING_SCENE_ID, sceneId: OPENING_SCENE_ID, ...at, hails: COURIER_HAILS },
-    ];
     const { errand } = lookup(content.backgrounds, character.backgroundId, 'background');
     notice(turn, fillText(errand, turn.state, content));
   });
@@ -297,22 +290,9 @@ export function createGame(
 /** The seed text of a game's dice, for whatever draws from dice of its own. */
 export const luckOf = ({ luck, seed }: Pick<GameState, 'luck' | 'seed'>): string => luck ?? seed;
 
-/** Where the story begins: on the road into the first village, outside its checkpoint. */
+/** Where the story begins: on the road home from the lodge in the next town. */
 function startingSpot(seed: string, world: World): { x: number; z: number } {
-  return roadIn(seed, world, WAY_IN);
-}
-
-/** Where the courier waits: at the side of that road, on the hero's way in. */
-function courierSpot(seed: string, world: World): { x: number; z: number } {
-  const land = landOf({ seed, world });
-  const middle = roadIn(seed, world, WAY_IN - COURIER_AHEAD);
-  const road = land.roadAt(middle.x, middle.z);
-  if (!road) return middle;
-  const sides = [ROADSIDE, -ROADSIDE].map((side) => ({
-    x: middle.x - road.dirZ * side,
-    z: middle.z + road.dirX * side,
-  }));
-  return sides.find((s) => land.canWalk(middle.x, middle.z, s.x, s.z)) ?? middle;
+  return roadIn(seed, world, WAY_HOME);
 }
 
 /** The spot on the road into the first village that is some metres from its middle. */

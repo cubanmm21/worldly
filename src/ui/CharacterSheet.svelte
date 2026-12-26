@@ -43,7 +43,7 @@
 
   const player = $derived(playerOf(game));
   const characterClass = $derived(content.classes[player.classId]);
-  /** Why they came to the first village. It is there that `{place}` in the words means. */
+  /** Why they went to ask for help. The first village is what `{place}` in the words means. */
   const errand = $derived(
     fillText(
       content.backgrounds[player.backgroundId]?.errand ?? '',
@@ -55,8 +55,8 @@
 
 <h1>{player.name}</h1>
 <p class="line quiet">
-  {characterClass?.name} of {content.cultures[player.cultureId]?.name}, once a
-  {content.backgrounds[player.backgroundId]?.name.toLowerCase()}
+  {characterClass?.name} of Ashfield, {content.backgrounds[player.backgroundId]?.name.toLowerCase()},
+  of a {content.cultures[player.cultureId]?.name} family
 </p>
 <p>
   {#each player.traits as id (id)}

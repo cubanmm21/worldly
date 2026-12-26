@@ -4,7 +4,9 @@
     {
       "id": "morning-1",
       "text": "Up early. So is everyone who owns a cow.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 5,
       "until": 11
@@ -12,7 +14,9 @@
     {
       "id": "morning-2",
       "text": "Good morning. If it is one.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 5,
       "until": 11
@@ -20,15 +24,29 @@
     {
       "id": "morning-3",
       "text": "Bread is still warm, if you hurry.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 5,
-      "until": 10
+      "until": 10,
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "morning-4",
       "text": "You are standing where the sun comes in.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 11
@@ -36,15 +54,29 @@
     {
       "id": "day-1",
       "text": "Passing through?",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 8,
-      "until": 19
+      "until": 19,
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "day-2",
       "text": "Mind the step. It has opinions.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 8,
       "until": 19
@@ -52,7 +84,9 @@
     {
       "id": "day-3",
       "text": "Roof wants mending. It always wants mending.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 8,
       "until": 19
@@ -60,7 +94,9 @@
     {
       "id": "day-4",
       "text": "You walk like someone with somewhere to be.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 8,
       "until": 19
@@ -68,15 +104,29 @@
     {
       "id": "day-5",
       "text": "My sister saw you coming an hour ago.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 8,
-      "until": 19
+      "until": 19,
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "day-6",
       "text": "Taxes went up again. The road did not.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 8,
       "until": 19
@@ -84,15 +134,29 @@
     {
       "id": "day-7",
       "text": "If the dog follows you, it is yours now.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 8,
-      "until": 19
+      "until": 19,
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "day-8",
       "text": "Don't drink from the trough. Ask me how I know.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 8,
       "until": 19
@@ -100,7 +164,9 @@
     {
       "id": "day-9",
       "text": "Quiet week. I do not trust it.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 8,
       "until": 19
@@ -108,31 +174,69 @@
     {
       "id": "day-10",
       "text": "Boots like those have seen a few roads.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 8,
-      "until": 19
+      "until": 19,
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "evening-1",
       "text": "Long day. The good kind.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 17,
-      "until": 22
+      "until": 22,
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "evening-2",
       "text": "They will be singing at the inn by now.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 17,
-      "until": 22
+      "until": 22,
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "evening-3",
       "text": "Best be off the road before dark.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 17,
       "until": 21
@@ -140,7 +244,9 @@
     {
       "id": "evening-4",
       "text": "Smells like someone's supper is burning. Not mine, I hope.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 17,
       "until": 21
@@ -148,7 +254,9 @@
     {
       "id": "night-1",
       "text": "Late to be about, isn't it?",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 21,
       "until": 5
@@ -156,7 +264,9 @@
     {
       "id": "night-2",
       "text": "Couldn't sleep either?",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 21,
       "until": 5
@@ -164,7 +274,9 @@
     {
       "id": "night-3",
       "text": "Keep to the lamps.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 21,
       "until": 5
@@ -172,7 +284,9 @@
     {
       "id": "night-4",
       "text": "I heard something by the well. It was probably the well.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 21,
       "until": 5
@@ -180,7 +294,9 @@
     {
       "id": "to-brave",
       "text": "You are the sort who goes and looks, aren't you? Somebody has to be.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -193,7 +309,9 @@
     {
       "id": "to-ruthless",
       "text": "I have nothing you want. Good day.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -206,7 +324,9 @@
     {
       "id": "to-ruthless-2",
       "text": "Children, inside. Now, please.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -218,8 +338,10 @@
     },
     {
       "id": "to-kind",
-      "text": "You helped old Marl with the bucket. We saw.",
-      "by": ["folk"],
+      "text": "You still carry Marl’s bucket for him. We see it.",
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -232,7 +354,9 @@
     {
       "id": "to-cheerful",
       "text": "I heard the whistling before I saw you.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -245,7 +369,9 @@
     {
       "id": "to-brooding",
       "text": "Cheer up. Or don't. It suits you.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -258,7 +384,9 @@
     {
       "id": "to-greedy",
       "text": "Whatever you are about to offer for it, no.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -271,7 +399,9 @@
     {
       "id": "to-proud",
       "text": "Oh, are we meant to bow?",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -284,7 +414,9 @@
     {
       "id": "to-devout",
       "text": "Say one for us, next time you are at the shrine.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -297,7 +429,9 @@
     {
       "id": "to-curious",
       "text": "It is only a shed. You can stop looking at it.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -309,8 +443,10 @@
     },
     {
       "id": "to-elfin",
-      "text": "My grandmother knew an Elfin. Was that you?",
-      "by": ["folk"],
+      "text": "You taught my grandmother her letters. You haven’t changed.",
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -323,7 +459,9 @@
     {
       "id": "to-hrimborn",
       "text": "Mind the beam! Sorry. Habit. Mind the beam.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -335,8 +473,10 @@
     },
     {
       "id": "to-burrowen",
-      "text": "They say your people know every way under that hill.",
-      "by": ["folk"],
+      "text": "Your lot dug our cellar. Driest in Ashfield, still.",
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -348,8 +488,10 @@
     },
     {
       "id": "to-tsukari",
-      "text": "A Tsukari, and in daylight! I shall leave a lamp out.",
-      "by": ["folk"],
+      "text": "Up in daylight? I’ll leave a lamp out for you.",
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -361,8 +503,10 @@
     },
     {
       "id": "to-marenti",
-      "text": "You are a long way from the water, friend.",
-      "by": ["folk"],
+      "text": "Rain’s coming. Or you’d not be smiling like that.",
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -375,7 +519,9 @@
     {
       "id": "to-sahrim",
       "text": "Come and stand by the door. You will warm the whole house.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -388,7 +534,9 @@
     {
       "id": "to-suvarin",
       "text": "My mare has never come to anybody like that before.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -401,7 +549,9 @@
     {
       "id": "to-cautious",
       "text": "You have looked behind that cart twice. There is nothing there. I looked too.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -414,7 +564,9 @@
     {
       "id": "to-generous",
       "text": "Put that away. You paid for the last round.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -427,7 +579,9 @@
     {
       "id": "to-honest",
       "text": "Ask this one. This one will tell you straight.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -440,7 +594,9 @@
     {
       "id": "to-cunning",
       "text": "I counted my change while you were smiling at me.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -453,7 +609,9 @@
     {
       "id": "to-doubting",
       "text": "No sermon today, I promise. I saw your face.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -466,7 +624,9 @@
     {
       "id": "to-patient",
       "text": "You waited your turn! Come here, let me look at you.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -479,7 +639,9 @@
     {
       "id": "to-hot-headed",
       "text": "Whoever it was, let it go. Please. My stall is right here.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -492,7 +654,9 @@
     {
       "id": "to-humble",
       "text": "That was you? You might have said so.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -505,7 +669,9 @@
     {
       "id": "to-loyal",
       "text": "Your friends are lucky. I hope they know it.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "greeted",
       "from": 6,
       "until": 22,
@@ -518,118 +684,234 @@
     {
       "id": "new-land-1",
       "text": "New country. Same mud, by the look of it.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "new-land"
     },
     {
       "id": "new-land-2",
       "text": "So this is {country}. I expected more trumpets.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "new-land"
     },
     {
       "id": "new-land-3",
       "text": "Smile, nod, learn the word for bread.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "new-land"
     },
     {
       "id": "folk-new-land-1",
       "text": "Long road behind you, by those boots.",
-      "by": ["folk"],
-      "moment": "new-land"
+      "by": [
+        "folk"
+      ],
+      "moment": "new-land",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "new-place-1",
       "text": "{place}. Let us see what you are made of.",
-      "by": ["hero"],
-      "moment": "new-place"
+      "by": [
+        "hero"
+      ],
+      "moment": "new-place",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "new-place-2",
       "text": "First rule of a new place: find the inn.",
-      "by": ["hero"],
-      "moment": "new-place"
+      "by": [
+        "hero"
+      ],
+      "moment": "new-place",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "new-place-3",
       "text": "A small place. They will all know by supper.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "new-place",
       "when": [
         {
-          "placeKind": ["village"]
+          "placeKind": [
+            "village"
+          ]
+        },
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
         }
       ]
     },
     {
       "id": "new-place-4",
       "text": "Big enough to get lost in. Small enough not to.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "new-place",
       "when": [
         {
-          "placeKind": ["town"]
+          "placeKind": [
+            "town"
+          ]
         }
       ]
     },
     {
       "id": "new-place-5",
       "text": "So many chimneys. Somebody here must be rich.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "new-place",
       "when": [
         {
-          "placeKind": ["city"]
+          "placeKind": [
+            "city"
+          ]
         }
       ]
     },
     {
       "id": "new-place-urchin",
       "text": "New streets. Count the ways out first.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "new-place",
       "who": {
         "background": "urchin"
-      }
+      },
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "new-place-performer",
       "text": "A new crowd. They have not heard my jokes.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "new-place",
       "who": {
         "background": "performer"
-      }
+      },
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "folk-new-place-1",
       "text": "New face. The well is free. The rest is not.",
-      "by": ["folk"],
-      "moment": "new-place"
+      "by": [
+        "folk"
+      ],
+      "moment": "new-place",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "folk-new-place-2",
       "text": "You will be wanting the inn. Everyone does.",
-      "by": ["folk"],
-      "moment": "new-place"
+      "by": [
+        "folk"
+      ],
+      "moment": "new-place",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "old-place-1",
       "text": "{place} again. It has not missed me.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "old-place"
     },
     {
       "id": "old-place-2",
       "text": "Nothing has changed. Good.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "old-place"
     },
     {
       "id": "old-place-loyal",
       "text": "Back again. I said I would be.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "old-place",
       "who": {
         "trait": "loyal"
@@ -638,31 +920,54 @@
     {
       "id": "folk-old-place-1",
       "text": "Back, are you? We kept the road for you.",
-      "by": ["folk"],
-      "moment": "old-place"
+      "by": [
+        "folk"
+      ],
+      "moment": "old-place",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "folk-old-place-2",
       "text": "I said you would come back. I won a penny.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "old-place"
     },
     {
       "id": "hurt-1",
       "text": "Keep walking. Fall over later.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "hurt"
     },
     {
       "id": "hurt-2",
       "text": "Everything hurts. Good. Everything is still attached.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "hurt"
     },
     {
       "id": "hurt-soldier",
       "text": "Had worse. Had better, too.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "hurt",
       "who": {
         "background": "soldier"
@@ -671,7 +976,10 @@
     {
       "id": "hurt-novice",
       "text": "Clean it, bind it, stop complaining. I know.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "hurt",
       "who": {
         "background": "novice"
@@ -680,7 +988,10 @@
     {
       "id": "hurt-proud",
       "text": "It is nothing. Nobody look.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "hurt",
       "who": {
         "trait": "proud"
@@ -689,36 +1000,52 @@
     {
       "id": "folk-hurt-1",
       "text": "You look like you lost. Sit down a while.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "hurt"
     },
     {
       "id": "folk-hurt-2",
       "text": "There is a healer here, you know. Go.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "hurt",
       "when": [
         {
-          "placeKind": ["town", "city"]
+          "placeKind": [
+            "town",
+            "city"
+          ]
         }
       ]
     },
     {
       "id": "at-nightfall-1",
       "text": "Dark already. The day got away from me.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "nightfall"
     },
     {
       "id": "at-nightfall-2",
       "text": "Every noise gets bigger at night.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "nightfall"
     },
     {
       "id": "at-nightfall-miner",
-      "text": "Call this dark? I have worked in dark.",
-      "by": ["hero", "companion"],
+      "text": "Call this dark? I’ve dug wells.",
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "nightfall",
       "who": {
         "background": "miner"
@@ -727,7 +1054,10 @@
     {
       "id": "at-nightfall-tsukari",
       "text": "There. Now I can see properly.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "nightfall",
       "who": {
         "race": "tsukari"
@@ -736,7 +1066,10 @@
     {
       "id": "at-nightfall-elfin",
       "text": "Everyone sleeps so early. Everyone is so young.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "nightfall",
       "who": {
         "race": "elfin"
@@ -745,31 +1078,44 @@
     {
       "id": "folk-at-nightfall-1",
       "text": "That is me done. Mind you lock your door.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "nightfall"
     },
     {
       "id": "folk-at-nightfall-2",
       "text": "Dark. And I left the washing out.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "nightfall"
     },
     {
       "id": "at-morning-1",
       "text": "Morning. My back disagrees.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "morning"
     },
     {
       "id": "at-morning-2",
       "text": "The world looks almost reasonable at this hour.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "morning"
     },
     {
       "id": "at-morning-farmer",
       "text": "Up before the cows. It never leaves you.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "morning",
       "who": {
         "background": "farmer"
@@ -778,7 +1124,10 @@
     {
       "id": "at-morning-hrimborn",
       "text": "They call this cold. How sweet.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "morning",
       "who": {
         "race": "hrimborn"
@@ -787,59 +1136,84 @@
     {
       "id": "folk-at-morning-1",
       "text": "First light, and the bucket is already empty.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "morning"
     },
     {
       "id": "folk-at-morning-2",
       "text": "Morning. I was hoping for a later one.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "morning"
     },
     {
       "id": "dog-noxus-1",
       "text": "What is that small dog always late for?",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "dog",
       "dog": {
         "id": "noxus",
-        "doing": ["run"]
+        "doing": [
+          "run"
+        ]
       }
     },
     {
       "id": "dog-noxus-2",
       "text": "Those teeth. He means well, I think.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "dog",
       "dog": {
         "id": "noxus",
-        "doing": ["sit", "stand", "lie"]
+        "doing": [
+          "sit",
+          "stand",
+          "lie"
+        ]
       }
     },
     {
       "id": "dog-noxus-3",
       "text": "Yes, Noxus, I see you. Very fierce.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "dog",
       "dog": {
         "id": "noxus",
-        "doing": ["bow", "sit"]
+        "doing": [
+          "bow",
+          "sit"
+        ]
       }
     },
     {
       "id": "folk-dog-noxus-1",
       "text": "Noxus has been round that house nine times today.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "dog",
       "dog": {
         "id": "noxus",
-        "doing": ["run"]
+        "doing": [
+          "run"
+        ]
       }
     },
     {
       "id": "folk-dog-noxus-2",
       "text": "That tail never finished growing. He makes do.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "dog",
       "dog": {
         "id": "noxus"
@@ -848,27 +1222,38 @@
     {
       "id": "dog-nezuko-1",
       "text": "Nezuko is counting me. I hope I pass.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "dog",
       "dog": {
         "id": "nezuko",
-        "doing": ["sit", "stand"]
+        "doing": [
+          "sit",
+          "stand"
+        ]
       }
     },
     {
       "id": "dog-nezuko-2",
       "text": "Even lying down, she is on duty.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "dog",
       "dog": {
         "id": "nezuko",
-        "doing": ["lie"]
+        "doing": [
+          "lie"
+        ]
       }
     },
     {
       "id": "folk-dog-nezuko-1",
       "text": "Nobody gets past Nezuko. She keeps a list.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "dog",
       "dog": {
         "id": "nezuko"
@@ -877,7 +1262,9 @@
     {
       "id": "folk-dog-nezuko-2",
       "text": "Two black eyes, and she never lost a fight.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "dog",
       "dog": {
         "id": "nezuko"
@@ -886,7 +1273,9 @@
     {
       "id": "dog-toqui-1",
       "text": "One eye, and he misses nothing.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "dog",
       "dog": {
         "id": "toqui"
@@ -895,17 +1284,24 @@
     {
       "id": "dog-toqui-2",
       "text": "Follow that nose and you would find supper.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "dog",
       "dog": {
         "id": "toqui",
-        "doing": ["sniff", "walk"]
+        "doing": [
+          "sniff",
+          "walk"
+        ]
       }
     },
     {
       "id": "dog-toqui-urchin",
       "text": "Strays know which door is kind. So did I.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "dog",
       "dog": {
         "id": "toqui"
@@ -917,7 +1313,9 @@
     {
       "id": "folk-dog-toqui-1",
       "text": "Toqui had breakfast at mine. And next door.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "dog",
       "dog": {
         "id": "toqui"
@@ -926,7 +1324,9 @@
     {
       "id": "folk-dog-toqui-2",
       "text": "He belongs to nobody. He told us so himself.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "dog",
       "dog": {
         "id": "toqui"
@@ -935,140 +1335,290 @@
     {
       "id": "sight-village-1",
       "text": "A village. We could trade here.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "village"
+      "sight": "village",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-village-2",
       "text": "Small place. Someone will know the roads from here.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "village"
+      "sight": "village",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-village-3",
       "text": "People at last. Mind your manners.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "village"
+      "sight": "village",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-village-4",
       "text": "Smoke, fences, dogs. Folk live here.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "village"
     },
     {
       "id": "sight-village-5",
       "text": "Another village. I wonder what they grow here.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "village"
+      "sight": "village",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-village-6",
       "text": "There. We can rest our feet a while.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "village"
     },
     {
       "id": "sight-village-7",
       "text": "Quiet little place. I hope it stays that way.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "village"
+      "sight": "village",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-village-8",
       "text": "So that is where this road was going.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "village"
+      "sight": "village",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-village-9",
       "text": "Somebody down there must need help with something.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "village"
+      "sight": "village",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-village-10",
       "text": "Looks a bit like home.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "village"
+      "sight": "village",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-town-1",
       "text": "A town. Better prices, worse company.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "town"
     },
     {
       "id": "sight-town-2",
       "text": "That is a proper town. It should have a smith.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "town"
     },
     {
       "id": "sight-town-3",
       "text": "Keep a hand on your purse in there.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "town"
     },
     {
       "id": "sight-town-4",
       "text": "A town, at last. I could sleep for a week.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "town"
     },
     {
       "id": "sight-town-5",
       "text": "Walls and a market. That will do.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "town"
     },
     {
       "id": "sight-city-1",
       "text": "Look at those walls. What are they afraid of?",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "city"
     },
     {
       "id": "sight-city-2",
       "text": "You can buy anything in there. At twice the price.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "city"
     },
     {
       "id": "sight-city-3",
       "text": "I have never seen so many houses at once.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "city"
     },
     {
       "id": "sight-inn-1",
       "text": "An inn. The best word in any language.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "inn"
+      "sight": "inn",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-inn-performer",
       "text": "I could sing for supper there. Or for silence.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "inn",
       "who": {
@@ -1078,14 +1628,30 @@
     {
       "id": "sight-shrine-1",
       "text": "A shrine. I will behave for a moment.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "shrine"
+      "sight": "shrine",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-shrine-acolyte",
       "text": "A shrine. My knees remember the floor.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "shrine",
       "who": {
@@ -1095,7 +1661,10 @@
     {
       "id": "sight-shrine-doubting",
       "text": "Nice roof. I will leave it at that.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "shrine",
       "who": {
@@ -1105,14 +1674,30 @@
     {
       "id": "sight-smith-1",
       "text": "A smith. My knife could use the company.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "smith"
+      "sight": "smith",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-smith-fighter",
       "text": "Every good sword begins in a place like that.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "smith",
       "who": {
@@ -1122,14 +1707,30 @@
     {
       "id": "sight-healer-1",
       "text": "A healer. Good to know where.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "healer"
+      "sight": "healer",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-healer-novice",
       "text": "Boiled linen. I would know that smell anywhere.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "healer",
       "who": {
@@ -1139,21 +1740,30 @@
     {
       "id": "sight-store-1",
       "text": "I need nothing. I always find something.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "store"
     },
     {
       "id": "sight-alchemist-1",
       "text": "An alchemist. Touch nothing, lick nothing.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "alchemist"
     },
     {
       "id": "sight-alchemist-scholar",
       "text": "An alchemist! I have questions. So many.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "alchemist",
       "who": {
@@ -1163,28 +1773,50 @@
     {
       "id": "sight-hall-1",
       "text": "Big door, big hall, long speeches.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
-      "sight": "hall"
+      "sight": "hall",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "sight-well-1",
       "text": "A well. My flask says thank you.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "well"
     },
     {
       "id": "sight-board-1",
       "text": "Notices. Somebody always wants something.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "board"
     },
     {
       "id": "sight-board-scribe",
       "text": "Three spelling mistakes from here. Painful.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "board",
       "who": {
@@ -1194,49 +1826,70 @@
     {
       "id": "sight-stall-1",
       "text": "Do not look at the stall. You looked.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "stall"
     },
     {
       "id": "sight-field-1",
       "text": "Straight rows. Somebody has patience.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "field"
     },
     {
       "id": "sight-bridge-1",
       "text": "A bridge. Dry boots, for once.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "bridge"
     },
     {
       "id": "sight-bridge-2",
       "text": "A bridge. Good. Dry boots today.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "bridge"
     },
     {
       "id": "sight-bridge-3",
       "text": "Only one way across. A thief would watch it.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "bridge"
     },
     {
       "id": "sight-river-1",
       "text": "Water. And I had only just dried out.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "river"
     },
     {
       "id": "sight-river-marenti",
       "text": "Fresh water. It tastes of nothing. Poor thing.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "river",
       "who": {
@@ -1246,14 +1899,20 @@
     {
       "id": "sight-sea-1",
       "text": "There is the sea. It goes on a bit.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "sea"
     },
     {
       "id": "sight-sea-sailor",
-      "text": "There you are. We are still not speaking.",
-      "by": ["hero", "companion"],
+      "text": "There you are. I know what you taste like.",
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "sea",
       "who": {
@@ -1263,14 +1922,20 @@
     {
       "id": "sight-forest-1",
       "text": "Trees. All of them looking at me.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "forest"
     },
     {
       "id": "sight-forest-hunter",
       "text": "Good cover. For me, and for them.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "forest",
       "who": {
@@ -1280,21 +1945,30 @@
     {
       "id": "sight-mountains-1",
       "text": "Those mountains have no manners. Straight up.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "mountains"
     },
     {
       "id": "sight-marsh-1",
       "text": "A marsh. And I liked these boots.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "marsh"
     },
     {
       "id": "sight-marsh-burrowen",
       "text": "Wet ground. My grandmother would weep.",
-      "by": ["hero", "companion"],
+      "by": [
+        "hero",
+        "companion"
+      ],
       "moment": "sight",
       "sight": "marsh",
       "who": {
@@ -1304,53 +1978,79 @@
     {
       "id": "quiet-1",
       "text": "Left boot, right boot. It is a system.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet"
     },
     {
       "id": "quiet-2",
       "text": "I forgot something. I have forgotten what.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet"
     },
     {
       "id": "quiet-3",
       "text": "If I had a horse, I would name it Later.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet"
     },
     {
       "id": "quiet-4",
       "text": "I swear this road was shorter on the map.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "wild"
     },
     {
       "id": "quiet-5",
       "text": "Nobody for miles. I could sing.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "wild"
     },
     {
       "id": "quiet-6",
       "text": "My feet are writing a letter of complaint.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "wild"
     },
     {
       "id": "quiet-7",
       "text": "Something smells good. It is never free.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
-      "where": "town"
+      "where": "town",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "quiet-8",
       "text": "The dark is just the day with worse manners.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "when": [
         {
@@ -1361,22 +2061,30 @@
     {
       "id": "quiet-9",
       "text": "Mud season. The honest season.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "when": [
         {
-          "season": ["spring"]
+          "season": [
+            "spring"
+          ]
         }
       ]
     },
     {
       "id": "quiet-10",
       "text": "Warm enough to forgive the road.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "when": [
         {
-          "season": ["summer"]
+          "season": [
+            "summer"
+          ]
         },
         {
           "time": "day"
@@ -1386,39 +2094,61 @@
     {
       "id": "quiet-11",
       "text": "The year is folding up its tables.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "when": [
         {
-          "season": ["autumn"]
+          "season": [
+            "autumn"
+          ]
         }
       ]
     },
     {
       "id": "quiet-12",
       "text": "My breath goes ahead of me. Coward.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "when": [
         {
-          "season": ["winter"]
+          "season": [
+            "winter"
+          ]
         }
       ]
     },
     {
       "id": "quiet-farmer",
       "text": "Good soil here. Somebody should tell it so.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "wild",
       "who": {
         "background": "farmer"
-      }
+      },
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "quiet-artisan",
       "text": "Everything I pass, I want to mend.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "background": "artisan"
@@ -1427,7 +2157,9 @@
     {
       "id": "quiet-acolyte",
       "text": "I still count my steps in prayers.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "background": "acolyte"
@@ -1436,7 +2168,9 @@
     {
       "id": "quiet-hunter",
       "text": "Something crossed here. Small. In a hurry.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "wild",
       "who": {
@@ -1445,8 +2179,10 @@
     },
     {
       "id": "quiet-soldier",
-      "text": "No drum, and I still walk in step.",
-      "by": ["hero"],
+      "text": "Two summers on a wall. I still walk in step.",
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "background": "soldier"
@@ -1454,8 +2190,10 @@
     },
     {
       "id": "quiet-noble",
-      "text": "I was taught eleven bows. None help with walking.",
-      "by": ["hero"],
+      "text": "Grandfather’s hall. Somebody keeps hens in it now.",
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "background": "noble"
@@ -1464,7 +2202,9 @@
     {
       "id": "quiet-merchant",
       "text": "Nobody ever pays you for the walking.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "background": "merchant"
@@ -1472,18 +2212,30 @@
     },
     {
       "id": "quiet-urchin",
-      "text": "Good pockets in this town. Not that I looked.",
-      "by": ["hero"],
+      "text": "I know every loose board in this village.",
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "town",
       "who": {
         "background": "urchin"
-      }
+      },
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ]
     },
     {
       "id": "quiet-novice",
       "text": "People limp in more ways than you would think.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "town",
       "who": {
@@ -1492,8 +2244,10 @@
     },
     {
       "id": "quiet-sailor",
-      "text": "This ground does not move. I never trust it.",
-      "by": ["hero"],
+      "text": "The nets will be drying. Without me, this year.",
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "background": "sailor"
@@ -1502,7 +2256,9 @@
     {
       "id": "quiet-scribe",
       "text": "I would write this down, but for the ink.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "background": "scribe"
@@ -1510,8 +2266,10 @@
     },
     {
       "id": "quiet-performer",
-      "text": "No crowd, no coins, no falling over. Restful.",
-      "by": ["hero"],
+      "text": "No fiddle, no crowd, no falling over. Restful.",
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "wild",
       "who": {
@@ -1520,8 +2278,10 @@
     },
     {
       "id": "quiet-miner",
-      "text": "All this sky, and no roof to listen to.",
-      "by": ["hero"],
+      "text": "All this sky, and no ground to listen to.",
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "wild",
       "who": {
@@ -1530,8 +2290,10 @@
     },
     {
       "id": "quiet-guard",
-      "text": "I know a bad lock when I see one.",
-      "by": ["hero"],
+      "text": "I never thought I’d miss the rattle.",
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "town",
       "who": {
@@ -1541,7 +2303,9 @@
     {
       "id": "quiet-wanderer",
       "text": "No banner, no master. My own two feet.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "class": "wanderer"
@@ -1550,7 +2314,9 @@
     {
       "id": "quiet-fighter",
       "text": "Shoulders down. Weight forward. Somebody may be watching.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "class": "fighter"
@@ -1559,7 +2325,9 @@
     {
       "id": "quiet-ranger",
       "text": "Count the birds. When they stop, so do I.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "wild",
       "who": {
@@ -1569,7 +2337,9 @@
     {
       "id": "quiet-scholar",
       "text": "There is a word for this. An old one.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "class": "scholar"
@@ -1578,12 +2348,16 @@
     {
       "id": "quiet-burrowen",
       "text": "Good hill. I would bet it is hollow.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "wild",
       "when": [
         {
-          "terrain": ["hills"]
+          "terrain": [
+            "hills"
+          ]
         }
       ],
       "who": {
@@ -1593,7 +2367,9 @@
     {
       "id": "quiet-hrimborn",
       "text": "Who builds doors this low?",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "town",
       "who": {
@@ -1603,7 +2379,9 @@
     {
       "id": "quiet-tsukari",
       "text": "The sun again. Everyone is so pleased about it.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "when": [
         {
@@ -1617,7 +2395,9 @@
     {
       "id": "quiet-marenti",
       "text": "Dry air. Dry road. Dry jokes.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "race": "marenti"
@@ -1626,7 +2406,9 @@
     {
       "id": "quiet-sahrim",
       "text": "I slept four hours. The rest is walking.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "race": "sahrim"
@@ -1635,7 +2417,9 @@
     {
       "id": "quiet-suvarin",
       "text": "My legs want a horse. Any horse.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "race": "suvarin"
@@ -1644,7 +2428,9 @@
     {
       "id": "quiet-human",
       "text": "Short life, long road. Better step lively.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "race": "human"
@@ -1653,7 +2439,9 @@
     {
       "id": "quiet-brave",
       "text": "If nobody goes first, I suppose I do.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "brave"
@@ -1662,7 +2450,9 @@
     {
       "id": "quiet-cautious",
       "text": "That bush moved. Or I did.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "where": "wild",
       "who": {
@@ -1672,7 +2462,9 @@
     {
       "id": "quiet-generous",
       "text": "My purse has a hole. It is called kindness.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "generous"
@@ -1681,7 +2473,9 @@
     {
       "id": "quiet-greedy",
       "text": "Somewhere, somebody is overpaying. And not to me.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "greedy"
@@ -1690,7 +2484,9 @@
     {
       "id": "quiet-honest",
       "text": "I should not have said that. It was true.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "honest"
@@ -1699,7 +2495,9 @@
     {
       "id": "quiet-cunning",
       "text": "Smile first. Explain never.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "cunning"
@@ -1708,7 +2506,9 @@
     {
       "id": "quiet-kind",
       "text": "I should have given that beggar more.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "kind"
@@ -1717,7 +2517,9 @@
     {
       "id": "quiet-ruthless",
       "text": "They would have done the same. Probably.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "ruthless"
@@ -1726,7 +2528,9 @@
     {
       "id": "quiet-cheerful",
       "text": "Good road, good legs, no complaints.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "cheerful"
@@ -1735,7 +2539,9 @@
     {
       "id": "quiet-brooding",
       "text": "It is going too well. It always is.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "brooding"
@@ -1744,7 +2550,9 @@
     {
       "id": "quiet-devout",
       "text": "Saints keep the road, and my feet on it.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "devout"
@@ -1753,7 +2561,9 @@
     {
       "id": "quiet-doubting",
       "text": "If the saints are watching, they are quiet.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "doubting"
@@ -1762,7 +2572,9 @@
     {
       "id": "quiet-patient",
       "text": "No hurry. The road is not going anywhere.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "patient"
@@ -1771,7 +2583,9 @@
     {
       "id": "quiet-hot-headed",
       "text": "I had the perfect answer. An hour too late.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "hot-headed"
@@ -1780,7 +2594,9 @@
     {
       "id": "quiet-proud",
       "text": "Back straight. Somebody may be painting this.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "proud"
@@ -1789,7 +2605,9 @@
     {
       "id": "quiet-humble",
       "text": "Better people than me have walked this road.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "humble"
@@ -1798,7 +2616,9 @@
     {
       "id": "quiet-curious",
       "text": "What is behind that? And behind that?",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "curious"
@@ -1807,7 +2627,9 @@
     {
       "id": "quiet-loyal",
       "text": "I owe three people letters.",
-      "by": ["hero"],
+      "by": [
+        "hero"
+      ],
       "moment": "quiet",
       "who": {
         "trait": "loyal"
@@ -1816,37 +2638,49 @@
     {
       "id": "folk-quiet-1",
       "text": "Where did I put it? It was in my hand.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet"
     },
     {
       "id": "folk-quiet-2",
       "text": "Six eggs, she said. Or was it eight?",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet"
     },
     {
       "id": "folk-quiet-3",
       "text": "My knees say rain. They always say rain.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet"
     },
     {
       "id": "folk-quiet-4",
       "text": "One day I shall sit down. Not today.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet"
     },
     {
       "id": "folk-quiet-5",
       "text": "If anyone asks, I was at the shrine.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet"
     },
     {
       "id": "folk-quiet-6",
       "text": "Home. Soup. Chair. In that order.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet",
       "from": 17,
       "until": 22
@@ -1854,7 +2688,9 @@
     {
       "id": "folk-quiet-7",
       "text": "Shh. The baby has only just gone off.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet",
       "from": 20,
       "until": 5
@@ -1862,37 +2698,59 @@
     {
       "id": "folk-quiet-8",
       "text": "Too early for strangers. No offence.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet",
       "from": 5,
-      "until": 9
+      "until": 9,
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "folk-quiet-9",
       "text": "Everything is growing, and most of it is weeds.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet",
       "when": [
         {
-          "season": ["spring"]
+          "season": [
+            "spring"
+          ]
         }
       ]
     },
     {
       "id": "folk-quiet-10",
       "text": "Stamp your feet. It helps the rest of you.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet",
       "when": [
         {
-          "season": ["winter"]
+          "season": [
+            "winter"
+          ]
         }
       ]
     },
     {
       "id": "folk-quiet-11",
       "text": "My father built that fence. His father argued about it.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet",
       "when": [
         {
@@ -1903,7 +2761,9 @@
     {
       "id": "folk-quiet-12",
       "text": "Good weather. Only some of it is sideways.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet",
       "when": [
         {
@@ -1914,7 +2774,9 @@
     {
       "id": "folk-quiet-13",
       "text": "Forty years of sweeping. I nearly have it.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet",
       "when": [
         {
@@ -1925,7 +2787,9 @@
     {
       "id": "folk-quiet-14",
       "text": "Louder! How else will they know I am right?",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet",
       "when": [
         {
@@ -1936,18 +2800,30 @@
     {
       "id": "folk-quiet-15",
       "text": "You look thirsty. Sit, sit. You are a guest.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet",
       "when": [
         {
           "localCulture": "qasiri"
+        },
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
         }
       ]
     },
     {
       "id": "folk-quiet-16",
       "text": "You walk? On purpose?",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "quiet",
       "when": [
         {
@@ -1959,80 +2835,1344 @@
       "id": "chat-1",
       "text": "Did you lock it?",
       "answer": "I thought you locked it.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "chat"
     },
     {
       "id": "chat-2",
       "text": "Your cousin still owes me a goose.",
       "answer": "He says it was a duck.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "chat"
     },
     {
       "id": "chat-3",
       "text": "You heard about the miller?",
       "answer": "Heard it? I started it.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "chat"
     },
     {
       "id": "chat-4",
       "text": "Will it rain, do you think?",
       "answer": "It is always about to rain.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "chat"
     },
     {
       "id": "chat-5",
       "text": "How is your mother?",
       "answer": "Well. Loud, but well.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "chat"
     },
     {
       "id": "chat-6",
       "text": "New hat?",
       "answer": "Old hat. New feather.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "chat"
     },
     {
       "id": "chat-7",
       "text": "I have had an idea.",
       "answer": "Please do not.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "chat"
     },
     {
       "id": "chat-8",
       "text": "Two silver, she asked. Two!",
       "answer": "And you paid three.",
-      "by": ["folk"],
-      "moment": "chat"
+      "by": [
+        "folk"
+      ],
+      "moment": "chat",
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
     },
     {
       "id": "chat-9",
       "text": "Who is that, over there?",
       "answer": "Do not stare. Stare later.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "chat"
     },
     {
       "id": "chat-10",
       "text": "You said you fixed the gate.",
       "answer": "I said I looked at it.",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "chat"
     },
     {
       "id": "chat-11",
       "text": "Coming to the inn?",
       "answer": "When did I ever not?",
-      "by": ["folk"],
+      "by": [
+        "folk"
+      ],
       "moment": "chat",
       "from": 17,
-      "until": 22
+      "until": 22,
+      "when": [
+        {
+          "not": {
+            "near": {
+              "settlement": "ashfield"
+            },
+            "within": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-greet-1",
+      "text": "Back already! Did they give you a sword?",
+      "by": [
+        "folk"
+      ],
+      "moment": "greeted",
+      "from": 7,
+      "until": 22,
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-greet-2",
+      "text": "Your bed’s aired. I aired it.",
+      "by": [
+        "folk"
+      ],
+      "moment": "greeted",
+      "from": 7,
+      "until": 22,
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-greet-3",
+      "text": "Mind that one. He’s asleep standing up.",
+      "by": [
+        "folk"
+      ],
+      "moment": "greeted",
+      "from": 7,
+      "until": 22,
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-greet-4",
+      "text": "They pay for the eggs. I’d sooner have the eggs.",
+      "by": [
+        "folk"
+      ],
+      "moment": "greeted",
+      "from": 7,
+      "until": 22,
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-greet-5",
+      "text": "Two days gone, and you come home famous.",
+      "by": [
+        "folk"
+      ],
+      "moment": "greeted",
+      "from": 7,
+      "until": 22,
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-greet-6",
+      "text": "Nineteen? I’m forty-one. Nobody will say why.",
+      "by": [
+        "folk"
+      ],
+      "moment": "greeted",
+      "from": 7,
+      "until": 22,
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-greet-7",
+      "text": "Say ‘please’ to them. They say it first, mind.",
+      "by": [
+        "folk"
+      ],
+      "moment": "greeted",
+      "from": 7,
+      "until": 22,
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-greet-8",
+      "text": "You look thinner. Is Stowbridge that far?",
+      "by": [
+        "folk"
+      ],
+      "moment": "greeted",
+      "from": 7,
+      "until": 22,
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-greet-9",
+      "text": "I’m to stop indoors after dark. As if I didn’t.",
+      "by": [
+        "folk"
+      ],
+      "moment": "greeted",
+      "from": 7,
+      "until": 22,
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-greet-10",
+      "text": "They’ve mended my gate. I never asked.",
+      "by": [
+        "folk"
+      ],
+      "moment": "greeted",
+      "from": 7,
+      "until": 22,
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-greet-11",
+      "text": "Don’t stand in threes. They come and stand with you.",
+      "by": [
+        "folk"
+      ],
+      "moment": "greeted",
+      "from": 7,
+      "until": 22,
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-greet-12",
+      "text": "It’ll be better now. Won’t it? Now they’ve come?",
+      "by": [
+        "folk"
+      ],
+      "moment": "greeted",
+      "from": 7,
+      "until": 22,
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-folk-1",
+      "text": "No smoke in the north. That’s something.",
+      "by": [
+        "folk"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-folk-2",
+      "text": "Five eggs. There were six this morning.",
+      "by": [
+        "folk"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-folk-3",
+      "text": "I’ll count the hens again. I like counting them.",
+      "by": [
+        "folk"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-folk-4",
+      "text": "If I sing, will they mind? I’ll not sing.",
+      "by": [
+        "folk"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-folk-5",
+      "text": "I rubbed it off. It was back by noon.",
+      "by": [
+        "folk"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-folk-6",
+      "text": "He wrote it on the door. In chalk. Politely.",
+      "by": [
+        "folk"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-folk-7",
+      "text": "They took the scarecrow, last time. The *scarecrow*.",
+      "by": [
+        "folk"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-folk-8",
+      "text": "Bed before moonrise. Boots on.",
+      "by": [
+        "folk"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-chat-1",
+      "text": "Have you got a number?",
+      "by": [
+        "folk"
+      ],
+      "moment": "chat",
+      "answer": "Thirty-one. I was hoping for a low one.",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-chat-2",
+      "text": "Is it safe now, do you think?",
+      "by": [
+        "folk"
+      ],
+      "moment": "chat",
+      "answer": "It’s full, anyway.",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-chat-3",
+      "text": "He knew my name.",
+      "by": [
+        "folk"
+      ],
+      "moment": "chat",
+      "answer": "Did you tell him it?",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-chat-4",
+      "text": "What do they eat, all of them?",
+      "by": [
+        "folk"
+      ],
+      "moment": "chat",
+      "answer": "Us, by Thursday.",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-chat-5",
+      "text": "They say it’s goblins they’re after.",
+      "by": [
+        "folk"
+      ],
+      "moment": "chat",
+      "answer": "They might have read the letters, then.",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-chat-6",
+      "text": "You left your lamp lit.",
+      "by": [
+        "folk"
+      ],
+      "moment": "chat",
+      "answer": "I leave it lit now.",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "not": {
+            "place": "ashfield",
+            "is": "burnt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "home-road-1",
+      "text": "I know this ditch. I’ve slept in this ditch.",
+      "by": [
+        "hero"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "road"
+        }
+      ]
+    },
+    {
+      "id": "home-road-2",
+      "text": "Two days away. It feels longer from this end.",
+      "by": [
+        "hero"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "road"
+        }
+      ]
+    },
+    {
+      "id": "home-road-3",
+      "text": "Nearly home. My feet knew it before I did.",
+      "by": [
+        "hero"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "road"
+        }
+      ]
+    },
+    {
+      "id": "home-road-4",
+      "text": "All these spears, on our little road.",
+      "by": [
+        "hero"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "road"
+        }
+      ]
+    },
+    {
+      "id": "home-sight-1",
+      "text": "Home. Still there.",
+      "by": [
+        "hero"
+      ],
+      "moment": "sight",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ],
+      "sight": "village"
+    },
+    {
+      "id": "home-new-place",
+      "text": "Home. It’s never been so tidy.",
+      "by": [
+        "hero"
+      ],
+      "moment": "new-place",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ]
+    },
+    {
+      "id": "home-muster-1",
+      "text": "I’ve never had to ask the way in before.",
+      "by": [
+        "hero"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "muster"
+        },
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ]
+    },
+    {
+      "id": "home-muster-2",
+      "text": "I know every chimney here. That one should be smoking.",
+      "by": [
+        "hero"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "muster"
+        },
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ]
+    },
+    {
+      "id": "home-muster-3",
+      "text": "Whose washing is that? Oh. The Crown’s.",
+      "by": [
+        "hero"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "muster"
+        },
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ]
+    },
+    {
+      "id": "home-muster-4",
+      "text": "It’s so clean. Who swept?",
+      "by": [
+        "hero"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "muster"
+        },
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ]
+    },
+    {
+      "id": "home-chalk-1",
+      "text": "Thirty-one, four, nineteen. Who counts like that?",
+      "by": [
+        "hero"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "muster"
+        },
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "flag": "a1-saw-chalk-numbers"
+        }
+      ]
+    },
+    {
+      "id": "home-chalk-2",
+      "text": "I washed my sleeve. I can still see the nine.",
+      "by": [
+        "hero"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "muster"
+        },
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "flag": "a1-rubbed-chalk"
+        }
+      ]
+    },
+    {
+      "id": "home-vane-1",
+      "text": "He wrote down what I said. Nobody ever has.",
+      "by": [
+        "hero"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "muster"
+        },
+        {
+          "flag": "a1-vane-evening"
+        }
+      ]
+    },
+    {
+      "id": "home-field-1",
+      "text": "That was barley. I can still smell it.",
+      "by": [
+        "hero"
+      ],
+      "moment": "sight",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ],
+      "sight": "field"
+    },
+    {
+      "id": "home-inn-1",
+      "text": "Bessa’s smiling. She never smiles that long.",
+      "by": [
+        "hero"
+      ],
+      "moment": "sight",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "chapter": "muster"
+        }
+      ],
+      "sight": "inn"
+    },
+    {
+      "id": "home-shrine-1",
+      "text": "They never go near the shrine. Funny.",
+      "by": [
+        "hero"
+      ],
+      "moment": "sight",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        },
+        {
+          "chapter": "muster"
+        }
+      ],
+      "sight": "shrine"
+    },
+    {
+      "id": "home-hall-1",
+      "text": "Elder Wend taught me to count in there.",
+      "by": [
+        "hero"
+      ],
+      "moment": "sight",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ],
+      "sight": "hall"
+    },
+    {
+      "id": "home-well-1",
+      "text": "I fell in there once. Nearly twice.",
+      "by": [
+        "hero"
+      ],
+      "moment": "sight",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ],
+      "sight": "well"
+    },
+    {
+      "id": "home-smith-1",
+      "text": "Christian’s hammering. All’s well, then.",
+      "by": [
+        "hero"
+      ],
+      "moment": "sight",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ],
+      "sight": "smith"
+    },
+    {
+      "id": "home-healer-1",
+      "text": "That house always smells of vinegar and plums.",
+      "by": [
+        "hero"
+      ],
+      "moment": "sight",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ],
+      "sight": "healer"
+    },
+    {
+      "id": "home-crest-1",
+      "text": "I used to roll down this. It was higher.",
+      "by": [
+        "hero"
+      ],
+      "moment": "quiet",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [
+              20,
+              215
+            ]
+          },
+          "within": 50
+        }
+      ]
+    },
+    {
+      "id": "idony-1",
+      "text": "How do you spell that sort of silence?",
+      "by": [
+        "companion"
+      ],
+      "moment": "quiet",
+      "who": {
+        "companion": "idony-marsh"
+      }
+    },
+    {
+      "id": "idony-2",
+      "text": "Three people have said ‘I’m sure’. None were.",
+      "by": [
+        "companion"
+      ],
+      "moment": "quiet",
+      "who": {
+        "companion": "idony-marsh"
+      },
+      "when": [
+        {
+          "chapter": "muster"
+        },
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ]
+    },
+    {
+      "id": "idony-3",
+      "text": "Go on. I’m listening. I’m always listening.",
+      "by": [
+        "companion"
+      ],
+      "moment": "quiet",
+      "who": {
+        "companion": "idony-marsh"
+      }
+    },
+    {
+      "id": "idony-4",
+      "text": "That’s a lovely word for it. It isn’t true.",
+      "by": [
+        "companion"
+      ],
+      "moment": "sight",
+      "who": {
+        "companion": "idony-marsh"
+      },
+      "sight": "board"
+    },
+    {
+      "id": "idony-5",
+      "text": "Ow. ‘Ow.’ Two letters.",
+      "by": [
+        "companion"
+      ],
+      "moment": "hurt",
+      "who": {
+        "companion": "idony-marsh"
+      }
+    },
+    {
+      "id": "nell-1",
+      "text": "Race you. No? I’ve won, then.",
+      "by": [
+        "companion"
+      ],
+      "moment": "quiet",
+      "who": {
+        "companion": "nell-ketch"
+      }
+    },
+    {
+      "id": "nell-2",
+      "text": "We had a cart that went down this. *Fast*.",
+      "by": [
+        "companion"
+      ],
+      "moment": "quiet",
+      "who": {
+        "companion": "nell-ketch"
+      }
+    },
+    {
+      "id": "nell-3",
+      "text": "If you fall in I’ll laugh. Then I’ll help.",
+      "by": [
+        "companion"
+      ],
+      "moment": "sight",
+      "who": {
+        "companion": "nell-ketch"
+      },
+      "sight": "river"
+    },
+    {
+      "id": "nell-4",
+      "text": "I’m not laughing. It’s only my face.",
+      "by": [
+        "companion"
+      ],
+      "moment": "hurt",
+      "who": {
+        "companion": "nell-ketch"
+      }
+    },
+    {
+      "id": "nell-5",
+      "text": "Jory will have done the milking by now.",
+      "by": [
+        "companion"
+      ],
+      "moment": "nightfall",
+      "who": {
+        "companion": "nell-ketch"
+      }
+    },
+    {
+      "id": "garrick-1",
+      "text": "Eighteen again. Even the boots don’t fit.",
+      "by": [
+        "companion"
+      ],
+      "moment": "quiet",
+      "who": {
+        "companion": "garrick-stoll"
+      }
+    },
+    {
+      "id": "garrick-2",
+      "text": "Good pickets, these. I used to shout at pickets.",
+      "by": [
+        "companion"
+      ],
+      "moment": "quiet",
+      "who": {
+        "companion": "garrick-stoll"
+      },
+      "when": [
+        {
+          "chapter": "muster"
+        },
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ]
+    },
+    {
+      "id": "garrick-3",
+      "text": "I’ll take first watch. I’m up anyway.",
+      "by": [
+        "companion"
+      ],
+      "moment": "nightfall",
+      "who": {
+        "companion": "garrick-stoll"
+      }
+    },
+    {
+      "id": "garrick-4",
+      "text": "Eat when you can. Sit when you can.",
+      "by": [
+        "companion"
+      ],
+      "moment": "quiet",
+      "who": {
+        "companion": "garrick-stoll"
+      }
+    },
+    {
+      "id": "garrick-5",
+      "text": "Quiet village. I knew a quiet village.",
+      "by": [
+        "companion"
+      ],
+      "moment": "sight",
+      "who": {
+        "companion": "garrick-stoll"
+      },
+      "sight": "village"
+    },
+    {
+      "id": "sela-1",
+      "text": "Boar. Yesterday.",
+      "by": [
+        "companion"
+      ],
+      "moment": "quiet",
+      "who": {
+        "companion": "sela-thorne"
+      }
+    },
+    {
+      "id": "sela-2",
+      "text": "Too many boots.",
+      "by": [
+        "companion"
+      ],
+      "moment": "quiet",
+      "who": {
+        "companion": "sela-thorne"
+      },
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield"
+          },
+          "within": 200
+        }
+      ]
+    },
+    {
+      "id": "sela-3",
+      "text": "No birds. Hear it?",
+      "by": [
+        "companion"
+      ],
+      "moment": "sight",
+      "who": {
+        "companion": "sela-thorne"
+      },
+      "sight": "forest"
+    },
+    {
+      "id": "sela-4",
+      "text": "You’re walking on the insides again.",
+      "by": [
+        "companion"
+      ],
+      "moment": "quiet",
+      "who": {
+        "companion": "sela-thorne"
+      }
+    },
+    {
+      "id": "sela-5",
+      "text": "Good. Dark.",
+      "by": [
+        "companion"
+      ],
+      "moment": "nightfall",
+      "who": {
+        "companion": "sela-thorne"
+      }
     }
   ]
 }

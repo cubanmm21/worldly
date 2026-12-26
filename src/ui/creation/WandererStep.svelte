@@ -35,8 +35,8 @@
   <h1>{draft.wanderer.name}</h1>
   <p>{draft.wanderer.description}</p>
   <p class="dim">
-    The Company keeps a chapter at the inn of the first village. Join, and its teachers will start
-    you on your first calling: {starterClasses(draft.content)
+    The Adventurers’ Company has taken you on trial. There are people in and around Ashfield who can
+    start you on a first calling: {starterClasses(draft.content)
       .map((c) => c.name)
       .join(', ')}. What you learn as a Wanderer stays with you.
   </p>
