@@ -192,7 +192,7 @@ export const KINDS = {
   movement: { group: 'Movements', name: 'People', list: () => keys(POSES) },
   'dog-movement': { group: 'Movements', name: 'Dogs', list: () => keys(DOG_POSES) },
   'wolf-movement': { group: 'Movements', name: 'Wolves', list: () => keys(DEEDS) },
-  'scrattling-movement': { group: 'Movements', name: 'Scrattlings', list: () => keys(DEEDS) },
+  'goblin-movement': { group: 'Movements', name: 'Goblins', list: () => keys(DEEDS) },
 
   model: { group: 'Files', name: 'Models from Blender', list: () => pictures(true) },
   picture: { group: 'Files', name: 'Pictures', list: () => pictures(false) },

@@ -1,6 +1,6 @@
 /**
  * What a person is made of when they are limp (ragdoll.ts): their heavy points, and
- * how far each joint gives. Scrattlings share the skeleton, and so this list.
+ * how far each joint gives. Goblins share the skeleton, and so this list.
  *
  * What they wear makes them thicker, and what they hold falls out of their hands.
  *

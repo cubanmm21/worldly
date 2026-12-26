@@ -161,7 +161,7 @@ a clearing, level 1, no draughts; wins and average rounds):
 | All three | 5%, 5.5 | 2%, 5.0 | 0%, 4.3 | 0%, 4.8 |
 | Bandit captain | 68%, 7.4 | 52%, 9.3 | 12%, 8.7 | 18%, 9.3 |
 | Two wolves | 100%, 4.1 | 100%, 3.1 | 97%, 5.0 | 100%, 4.8 |
-| Three scrattlings | 95%, 3.4 | 95%, 4.1 | 70%, 4.4 | 85%, 4.1 |
+| Three goblins | 95%, 3.4 | 95%, 4.1 | 70%, 4.4 | 85%, 4.1 |
 
 - The goal was 85%, 50%, and rarely. One and two cannot both be met: whoever
   beats two half the time has far more than one needs. Two was held to.
@@ -262,8 +262,8 @@ what is its own; the same seed always gives the same body.
 | Enemy | Built from | What tells it apart |
 | --- | --- | --- |
 | Wolf, old wolf | The dogs' skeleton, gaits, and fur, with a wolf's measures (`animal/wolf.ts`) | Long legs, narrow chest, a ruff, a head held low, lips drawn back. The old one is bigger and grey, with scars and a torn ear. |
-| Scrattlings | The skeleton people have, with a body and stances of its own (`scrattlingBody.ts`, `scrattlingDeeds.ts`) | Wide ragged ears that open forward, pale glaring eyes, a bristling hump, long claws, splayed feet. In a hurry it goes on all fours. |
-| Scrattling slinger | The same | Full cheeks, a coloured shawl, and a sling. It spits a stone into its palm before each throw. |
+| Goblins | The skeleton people have, with a body and stances of its own (`goblinBody.ts`, `goblinDeeds.ts`) | Wide ragged ears that open forward, pale glaring eyes, a bristling hump, long claws, splayed feet. In a hurry it goes on all fours. |
+| Goblin slinger | The same | Full cheeks, a coloured shawl, and a sling. It spits a stone into its palm before each throw. |
 | Bandits | People, in the outfit of the data (`outlaw.ts`) | Stern, scarred, or sooty faces, uncut hair, faded cloth. From afar: a bare head and an axe, a wide helmet and a spear, a green hood and a bow, a red fur cloak and a shield. |
 
 - **Chosen:** new measures and coats on skeletons that already move well. A body
@@ -333,7 +333,7 @@ ours), and falls as movements (they fit neither slopes nor the side the blow cam
 - A fight that is opened again shows the dead lying already.
 
 What is particular to a kind of body is data: `figure/personLimp.ts`, `animal/dogLimp.ts`, and `LIMP`
-in `fight/scrattling.ts`. A new creature needs its points, its rods, and its limits, and no new code.
+in `fight/goblin.ts`. A new creature needs its points, its rods, and its limits, and no new code.
 
 ## How it is built
 

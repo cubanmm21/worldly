@@ -54,7 +54,7 @@ function fightItOut(state: GameState): { state: GameState; steps: number } {
 
 describe('bands', () => {
   it('are a fair match for a hero alone', () => {
-    for (const kindId of ['wolf-pack', 'scrattling-gang', 'road-bandits']) {
+    for (const kindId of ['wolf-pack', 'goblin-gang', 'road-bandits']) {
       for (let i = 0; i < 5; i++) {
         const { state, band } = nearBand(WORLDS[i % 2]!, kindId);
         const xp = band.foes.reduce((sum, f) => sum + testContent.foes[f.foeId]!.xp, 0);
@@ -128,7 +128,7 @@ describe('a fight in a game', () => {
     const ends = new Map<string, number>();
     const dice = new Dice(seedRng('ends'));
     for (let i = 0; i < 40; i++) {
-      const kindId = dice.pick(['wolf-pack', 'scrattling-gang', 'road-bandits']);
+      const kindId = dice.pick(['wolf-pack', 'goblin-gang', 'road-bandits']);
       const { state, band } = nearBand(WORLDS[i % 2]!, kindId);
       const begun = applyAction(
         { ...state, silver: 50, rng: seedRng(`end-${i}`) },

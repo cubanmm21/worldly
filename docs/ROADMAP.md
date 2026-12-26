@@ -91,7 +91,7 @@ whole game together and decide what needs review and polish before anything new 
 | M3-02 | Fights in the world: bands of enemies on the road and in the wild, beginning, aiming, playing out, and ending a fight | M3-01 | done |
 | M3-03 | The controls of a fight: order of turns, actions, odds at the pointer, how it ended | M3-01 | done |
 | M3-04 | Fighting movements for people: blows by weapon, being hit, blocking, falling, dying | M3-01 | done |
-| M3-05 | Enemies: wolves, scrattlings, bandits | M3-01 | done |
+| M3-05 | Enemies: wolves, goblins, bandits | M3-01 | done |
 | M3-06 | Injuries that weaken and heal, binding them, and the death of the hero | M3-02 | done |
 | M3-07 | Things that break, fire, and other surfaces; throwing | M3-02 | todo |
 | M3-08 | Abilities for the Scholar, the Ranger, and the Wanderer: today only the Fighter has one of their own, so the Scholar and the Wanderer are weak alone | M3-02 | in progress |

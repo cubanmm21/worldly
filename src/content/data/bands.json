@@ -22,11 +22,11 @@
       "silver": { "least": 0, "most": 0 }
     },
     {
-      "id": "scrattling-gang",
-      "name": "Scrattlings",
+      "id": "goblin-gang",
+      "name": "Goblins",
       "foes": [
-        { "foeId": "scrattling", "least": 2, "most": 5 },
-        { "foeId": "scrattling-slinger", "least": 0, "most": 3 }
+        { "foeId": "goblin", "least": 2, "most": 5 },
+        { "foeId": "goblin-slinger", "least": 0, "most": 3 }
       ],
       "lands": ["hills", "mountains", "marsh", "forest"],
       "weight": 24,
