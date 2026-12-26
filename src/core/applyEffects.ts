@@ -122,7 +122,7 @@ function applyEffect(turn: Turn, effect: Effect, who: Character): void {
     leave(turn, effect.leave);
   } else if ('gear' in effect) {
     gain(state, effect.gear);
-    notice(turn, `You have ${lookup(turn.content.gear, effect.gear, 'gear').name} now.`);
+    notice(turn, `Into the pack: ${lookup(turn.content.gear, effect.gear, 'gear').name}.`);
   } else if ('loseGear' in effect) {
     loseGear(state, effect.loseGear);
   } else if ('bandages' in effect) {
