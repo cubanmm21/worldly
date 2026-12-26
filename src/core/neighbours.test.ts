@@ -99,9 +99,9 @@ describe('the roads between the three places', () => {
       const spot = at(east, north);
       return land.heightAt(spot.x, spot.z);
     };
-    expect(height(0, -308) - height(9, -308)).toBeGreaterThan(2);
+    expect(height(0, -294) - height(9, -294)).toBeGreaterThan(2);
     for (const side of [-1, 1]) {
-      const [on, off] = [at(side * 1.6, -308), at(side * 4, -308)];
+      const [on, off] = [at(side * 1.6, -294), at(side * 4, -294)];
       expect(land.canWalk(on.x, on.z, off.x, off.z)).toBe(false);
     }
   });

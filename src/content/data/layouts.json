@@ -6999,7 +6999,7 @@
           "bare": true
         },
         {
-          "id": "house-2",
+          "id": "house-3",
           "use": "house",
           "at": [9.6, 40],
           "faces": [-1, 0.02],
@@ -7009,7 +7009,7 @@
           "bare": true
         },
         {
-          "id": "house-3",
+          "id": "house-2",
           "use": "house",
           "at": [9.9, 48],
           "faces": [-1, -0.03],
@@ -7870,7 +7870,7 @@
         },
         {
           "kind": "boarded",
-          "at": [1.68, -58.05],
+          "at": [2.18, -58.05],
           "faces": [-1, 0],
           "variety": 31
         },

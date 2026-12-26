@@ -23,7 +23,7 @@ const RUBBLE: Coat = { skin: 'rubble', tint: '#c9c0aa', low: 0.6 };
 const DARK: Coat = { skin: 'plain', tint: '#2a251e' };
 
 /** Length of one side of the bridge, how deep it is founded, and how high its arches spring, in metres. */
-const BRIDGE = { long: 13, foot: 0.6, spring: 0.9 } as const;
+const BRIDGE = { long: 13, foot: 0.6, spring: 0.75 } as const;
 /** The arches of one side: where the middle of each is, and its half width. */
 const ARCHES = [
   [-4.2, 1.45],
