@@ -20,12 +20,13 @@ import {
   type Bone,
   type BufferGeometry,
   type DataTexture,
+  type Material,
 } from 'three';
 import type { Foe } from '../../../core/fight/foes';
 import { figureMaterial } from '../figure/figure';
 import { PERSON_LIMP } from '../figure/personLimp';
 import { cadence } from '../figure/poses';
-import { SIDES, sign, type Rig, type Side } from '../figure/skeleton';
+import { SIDES, sign, type Side } from '../figure/skeleton';
 import { Solver } from '../figure/solve';
 import { blendStances, createStance } from '../figure/stance';
 import type { Look } from '../look';
@@ -57,17 +58,18 @@ const ROLLS = 0.35;
 /** How quickly the cord of the sling follows the way it is swung, per second. */
 const CORD = 30;
 
-/** What it is made of, once sculpted. */
-interface Made {
-  readonly rig: Rig;
+/** A sculpted goblin: its shapes and its paint, which several can share. */
+export interface GoblinMould {
+  readonly rank: Rank;
   readonly near: BufferGeometry;
   readonly far: BufferGeometry;
   readonly texture: DataTexture;
   readonly relief: DataTexture | null;
+  readonly material: Material;
 }
 
-/** Makes a goblin bit by bit. Its rank is told by the weapon of its body. */
-export function* raiseGoblin(foe: Foe, seed: number, look: Look): Work<Goblin> {
+/** Sculpts a goblin bit by bit. Its rank is told by the weapon of its body. This is what takes long. */
+export function* mouldGoblin(foe: Foe, seed: number, look: Look): Work<GoblinMould> {
   const rank = rankOf(foe.natural);
   const looks = goblinLooks(seed, rank);
   const rig = goblinRig();
@@ -77,9 +79,27 @@ export function* raiseGoblin(foe: Foe, seed: number, look: Look): Work<Goblin> {
   yield;
   const coarse = yield* sculptGoblin(rig, looks, COARSE);
   yield;
-  const made = { rig, near: geometry, far: coarse.shape(packed), texture, relief };
+  const material = figureMaterial(texture, look, relief);
+  return { rank, near: geometry, far: coarse.shape(packed), texture, relief, material };
+}
+
+/** Frees a mould, once no goblin uses it any more. */
+export function breakMould({ near, far, texture, relief, material }: GoblinMould): void {
+  for (const each of [near, far, texture, relief, material]) each?.dispose();
+}
+
+/**
+ * A goblin from a mould, at once. `seed` says how tall it is and how it moves. Whoever
+ * made the mould breaks it in the end, unless the goblin `owns` it.
+ */
+export function castGoblin(mould: GoblinMould, foe: Foe, seed: number, owns = false): Goblin {
   const scale = (foe.height / CROUCHED) * (1 + (hash(seed, 21) - 0.5) * 2 * VARIES);
-  return new Goblin(made, { rank, scale, self: hash(seed, 22) }, look);
+  return new Goblin(mould, { scale, self: hash(seed, 22), owns });
+}
+
+/** Makes a goblin bit by bit, with a body that is like no other. */
+export function* raiseGoblin(foe: Foe, seed: number, look: Look): Work<Goblin> {
+  return castGoblin(yield* mouldGoblin(foe, seed, look), foe, seed, true);
 }
 
 /** Used again and again, so that moving leaves nothing behind to clean up. */
@@ -114,7 +134,9 @@ export class Goblin implements FoeActor {
 
   /** Its body, which may be thrown off its place while the group stays there. */
   readonly #body = new Group();
-  readonly #made: Made;
+  readonly #mould: GoblinMould;
+  readonly #owns: boolean;
+  readonly #rig = goblinRig();
   readonly #mesh: SkinnedMesh;
   readonly #skeleton: Skeleton;
   readonly #solver: Solver;
@@ -146,24 +168,25 @@ export class Goblin implements FoeActor {
   #rolled = 0;
 
   constructor(
-    made: Made,
-    own: { readonly rank: Rank; readonly scale: number; readonly self: number },
-    look: Look,
+    mould: GoblinMould,
+    own: { readonly scale: number; readonly self: number; readonly owns: boolean },
   ) {
-    this.#made = made;
+    const { rank } = mould;
+    this.#mould = mould;
+    this.#owns = own.owns;
     this.#self = own.self;
     this.#scale = own.scale;
-    this.#rank = own.rank;
-    this.#doing = goblinDeed('ready', own.rank);
-    const reach = REACHES[own.rank];
+    this.#rank = rank;
+    this.#doing = goblinDeed('ready', rank);
+    const reach = REACHES[rank];
     const held = reach && { up: reach[0], down: reach[1], box: new Box3() };
     // The sling is held as a blade is, though it hangs from bones of its own.
     this.#holds = {
-      L: BOTH_HANDS.has(own.rank) ? 'blade' : 'empty',
-      R: held || own.rank === 'slinger' ? 'blade' : 'empty',
+      L: BOTH_HANDS.has(rank) ? 'blade' : 'empty',
+      R: held || rank === 'slinger' ? 'blade' : 'empty',
     };
     this.#stride = own.self;
-    const { rig } = made;
+    const rig = this.#rig;
     this.#body.scale.setScalar(own.scale);
     this.group.add(this.#body);
     this.#body.add(rig.list[0] as Bone);
@@ -173,7 +196,7 @@ export class Goblin implements FoeActor {
     );
     this.#solver = new Solver(rig);
     if (held) this.#solver.held = { L: held, R: held };
-    this.#mesh = new SkinnedMesh(made.near, figureMaterial(made.texture, look, made.relief));
+    this.#mesh = new SkinnedMesh(mould.near, mould.material);
     this.#mesh.castShadow = true;
     this.#mesh.receiveShadow = true;
     // Wide enough for any leap, so that it never vanishes at the edge of the view.
@@ -187,11 +210,11 @@ export class Goblin implements FoeActor {
   }
 
   get coarse(): boolean {
-    return this.#mesh.geometry === this.#made.far;
+    return this.#mesh.geometry === this.#mould.far;
   }
 
   set coarse(coarse: boolean) {
-    this.#mesh.geometry = coarse ? this.#made.far : this.#made.near;
+    this.#mesh.geometry = coarse ? this.#mould.far : this.#mould.near;
   }
 
   get triangles(): number {
@@ -208,6 +231,27 @@ export class Goblin implements FoeActor {
     else this.#doll?.stop();
     this.#begin(goblinDeed(deed, this.#rank));
     return this.#doing.timing;
+  }
+
+  /** Has it do something that no fight asks for (cast/goblinDoings.ts), until told otherwise. */
+  keep(doing: GoblinDeed): void {
+    this.#doll?.stop();
+    this.#begin(doing);
+  }
+
+  /** How big it is next to the figure that stances are written for. */
+  get scale(): number {
+    return this.#scale;
+  }
+
+  /** Where the middle of a closed hand is, in the space of the group. */
+  handAt(side: Side, out: Vector3): Vector3 {
+    const { position, quaternion, scale } = this.#body;
+    return out
+      .copy(this.#solver.place(`grip${side}`))
+      .multiply(scale)
+      .applyQuaternion(quaternion)
+      .add(position);
   }
 
   update(seconds: number): void {
@@ -251,7 +295,7 @@ export class Goblin implements FoeActor {
   /** Lets go of the body, wherever it is. */
   #goLimp(already: boolean): void {
     if (this.#limp) return;
-    this.#doll ??= new Ragdoll(this.#made.rig, LIMP);
+    this.#doll ??= new Ragdoll(this.#rig, LIMP);
     const { position, quaternion } = this.#body;
     const at = position.clone().divideScalar(this.#scale);
     const { from, force } = this.#options;
@@ -268,12 +312,7 @@ export class Goblin implements FoeActor {
   }
 
   dispose(): void {
-    this.#made.near.dispose();
-    this.#made.far.dispose();
-    this.#made.texture.dispose();
-    this.#made.relief?.dispose();
-    const { material } = this.#mesh;
-    for (const each of Array.isArray(material) ? material : [material]) each.dispose();
+    if (this.#owns) breakMould(this.#mould);
     this.#skeleton.dispose();
   }
 
@@ -397,7 +436,7 @@ export class Goblin implements FoeActor {
     // The lower half hangs a little behind.
     B.copy(this.#cord).lerp(DOWN, 0.16).normalize();
     solver.aim(SLING[1], Q.setFromUnitVectors(DOWN, B));
-    const pebble = this.#made.rig.list[solver.at(SLING[2])];
+    const pebble = this.#rig.list[solver.at(SLING[2])];
     pebble?.scale.setScalar(stone > 0.5 ? 1 : 0.0001);
   }
 
