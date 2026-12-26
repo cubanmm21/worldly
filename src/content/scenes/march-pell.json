@@ -1,0 +1,57 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-pell",
+  "title": "Pell Harker",
+  "with": "pell-harker",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a2-watching-hollow"
+        }
+      ],
+      "passage": "last"
+    },
+    {
+      "when": [
+        {
+          "flag": "a2-day-two"
+        }
+      ],
+      "passage": "wood"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"A hundred and forty to that thorn bush,\" says Pell. \"Hundred and forty-two. I'm being told it's a hundred and thirty by a man who can't see it. Do you bet?\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "\"Not with you.\"",
+          "end": true
+        }
+      ]
+    },
+    "wood": {
+      "text": "\"I'm not talking,\" says Pell. \"This is me not talking. Mara asked, and I said, 'Mara, you'll not know I'm here', and she said that would be the day.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave him to not talk",
+          "end": true
+        }
+      ]
+    },
+    "last": {
+      "text": "Pell looks at you, shuts his mouth, and points at it, to show you how well it is going.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Nod",
+          "end": true
+        }
+      ]
+    }
+  }
+}

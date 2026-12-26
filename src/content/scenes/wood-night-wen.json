@@ -1,0 +1,98 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-night-wen",
+  "title": "Feet",
+  "with": "wen-alder",
+  "start": "boots",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "wood-night-wen"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "boots": {
+      "text": "\"Boots off,\" says Wen Alder.\n\nShe does your left foot, then your right, and winds a strip of linen round the worst of it. \"There. You'll walk like a bride.\"",
+      "effects": [
+        {
+          "health": 15
+        }
+      ],
+      "choices": [
+        {
+          "id": "how",
+          "text": "\"How did you come to this?\"",
+          "goto": "how"
+        },
+        {
+          "id": "linen",
+          "text": "\"You keep counting those rolls.\"",
+          "goto": "linen"
+        },
+        {
+          "id": "thanks",
+          "text": "Thank her",
+          "effects": [
+            {
+              "setFlag": "a2-squad-bond"
+            },
+            {
+              "setFlag": "a2-night-wen"
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "how": {
+      "text": "\"I was a seamstress. The cloth complained less.\" She bites off a thread. \"Then there was a winter when they were short of a pair of hands, and mine were clean. Nobody's asked for them back.\"",
+      "effects": [
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-wen"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "text": "Thank her",
+          "end": true
+        }
+      ]
+    },
+    "linen": {
+      "text": "\"One each,\" she says, \"and one for luck.\" She sees you begin to count heads, and gives your foot a slap. \"Don't. That's my job. I don't tell people whose luck it is.\"",
+      "effects": [
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-wen"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "text": "Thank her",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Are they dry? Then leave them alone,\" says Wen.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave them alone",
+          "end": true
+        }
+      ]
+    }
+  }
+}

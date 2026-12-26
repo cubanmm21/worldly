@@ -1,0 +1,41 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-ears",
+  "title": "Any Man with a Knife",
+  "start": "ears",
+  "passages": {
+    "ears": {
+      "text": "You know what the Guild pays for, as a rule. You also know what Calt thought of it, and so does the whole of his squad, who had it by heart.",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take them",
+          "effects": [
+            {
+              "setFlag": "a3-ears-taken"
+            },
+            {
+              "evidence": "goblin-ears"
+            }
+          ],
+          "goto": "took"
+        },
+        {
+          "id": "leave",
+          "text": "Leave them their ears",
+          "end": true
+        }
+      ]
+    },
+    "took": {
+      "text": "It is soon done. You wrap them in a cloth and tie it twice. Nobody says anything about it.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Put the cloth away",
+          "end": true
+        }
+      ]
+    }
+  }
+}

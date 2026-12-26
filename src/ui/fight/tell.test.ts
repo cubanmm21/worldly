@@ -231,7 +231,7 @@ describe('what is told of a fight', () => {
         seed,
         varied(),
         [heroFighter('fighter', at, 1, 6)],
-        ['bandit', 'bandit-archer', 'scrattling'],
+        ['bandit', 'bandit-archer', 'goblin'],
       );
       const called = namesOf(start.fight);
       for (const event of playFight(start, varied(), 'random').events) {

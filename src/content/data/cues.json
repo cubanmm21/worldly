@@ -57,6 +57,766 @@
           "setFlag": "column-dispersed"
         }
       ]
+    },
+    {
+      "id": "morning-of-the-briefing",
+      "when": [
+        {
+          "chapter": "briefing"
+        },
+        {
+          "hours": {
+            "from": 17,
+            "until": 6
+          }
+        }
+      ],
+      "effects": [
+        {
+          "untilHour": 7
+        }
+      ]
+    },
+    {
+      "id": "the-records",
+      "when": [
+        {
+          "chapter": "briefing"
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "building": "hall"
+          },
+          "within": 14
+        }
+      ],
+      "sceneId": "briefing-records"
+    },
+    {
+      "id": "on-the-north-road",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "march-out"
+        },
+        {
+          "near": {
+            "site": "north-road",
+            "spot": "milestone"
+          },
+          "within": 14
+        }
+      ],
+      "sceneId": "march-calt"
+    },
+    {
+      "id": "top-of-the-rise",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "march-out"
+        },
+        {
+          "near": {
+            "site": "crest",
+            "spot": "overlook"
+          },
+          "within": 14
+        }
+      ],
+      "sceneId": "march-crest",
+      "effects": [
+        {
+          "film": "Ashfield, from the last hill.",
+          "at": {
+            "settlement": "ashfield",
+            "thing": "well"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dusk-at-the-wood",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "first-camp"
+        },
+        {
+          "near": {
+            "site": "first-camp"
+          },
+          "within": 20
+        },
+        {
+          "hours": {
+            "from": 4,
+            "until": 20
+          }
+        }
+      ],
+      "effects": [
+        {
+          "untilHour": 20
+        }
+      ]
+    },
+    {
+      "id": "orders-by-lantern",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "first-camp"
+        },
+        {
+          "near": {
+            "site": "first-camp"
+          },
+          "within": 20
+        }
+      ],
+      "sceneId": "march-orders"
+    },
+    {
+      "id": "into-the-trees",
+      "when": [
+        {
+          "flag": "a2-day-two"
+        }
+      ],
+      "sceneId": "wood-morning"
+    },
+    {
+      "id": "dusk-in-the-wood",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-small-fire"
+        },
+        {
+          "near": {
+            "site": "second-camp"
+          },
+          "within": 18
+        },
+        {
+          "hours": {
+            "from": 5,
+            "until": 20
+          }
+        }
+      ],
+      "effects": [
+        {
+          "untilHour": 20
+        }
+      ]
+    },
+    {
+      "id": "a-small-fire",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-small-fire"
+        },
+        {
+          "near": {
+            "site": "second-camp"
+          },
+          "within": 18
+        }
+      ],
+      "sceneId": "wood-fire-lit"
+    },
+    {
+      "id": "afternoon-at-the-stake",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "fourth-sign"
+        },
+        {
+          "near": {
+            "site": "the-stake"
+          },
+          "within": 14
+        },
+        {
+          "hours": {
+            "from": 5,
+            "until": 15
+          }
+        }
+      ],
+      "effects": [
+        {
+          "untilHour": 15
+        }
+      ]
+    },
+    {
+      "id": "the-stake",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "fourth-sign"
+        },
+        {
+          "near": {
+            "site": "the-stake"
+          },
+          "within": 14
+        }
+      ],
+      "sceneId": "wood-stake"
+    },
+    {
+      "id": "dusk-at-the-hollow",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "cold-camp"
+        },
+        {
+          "near": {
+            "site": "last-camp"
+          },
+          "within": 18
+        },
+        {
+          "hours": {
+            "from": 5,
+            "until": 20
+          }
+        }
+      ],
+      "effects": [
+        {
+          "untilHour": 20
+        }
+      ]
+    },
+    {
+      "id": "no-fire-tonight",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "cold-camp"
+        },
+        {
+          "near": {
+            "site": "last-camp"
+          },
+          "within": 18
+        }
+      ],
+      "sceneId": "recon-camp"
+    },
+    {
+      "id": "the-plan",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-plan"
+        },
+        {
+          "near": {
+            "site": "last-camp"
+          },
+          "within": 18
+        }
+      ],
+      "sceneId": "recon-plan"
+    },
+    {
+      "id": "before-light",
+      "when": [
+        {
+          "chapter": "hollow"
+        }
+      ],
+      "sceneId": "hollow-before"
+    },
+    {
+      "id": "fight-lookouts",
+      "when": [
+        {
+          "flag": "a3-assault"
+        },
+        {
+          "near": {
+            "site": "rooks-hollow",
+            "spot": "south-way"
+          },
+          "within": 14
+        }
+      ],
+      "effects": [
+        {
+          "fight": "hollow-lookouts"
+        }
+      ]
+    },
+    {
+      "id": "after-the-lookouts",
+      "when": [
+        {
+          "beaten": "hollow-lookouts"
+        }
+      ],
+      "sceneId": "hollow-pell"
+    },
+    {
+      "id": "fight-camp",
+      "when": [
+        {
+          "flag": "a3-stage-two"
+        },
+        {
+          "near": {
+            "site": "rooks-hollow",
+            "spot": "by-the-fire"
+          },
+          "within": 12
+        }
+      ],
+      "effects": [
+        {
+          "fight": "hollow-camp"
+        }
+      ]
+    },
+    {
+      "id": "after-the-camp",
+      "when": [
+        {
+          "beaten": "hollow-camp"
+        }
+      ],
+      "sceneId": "hollow-joss"
+    },
+    {
+      "id": "fight-platform",
+      "when": [
+        {
+          "flag": "a3-stage-three"
+        },
+        {
+          "near": {
+            "site": "rooks-hollow",
+            "spot": "on-the-platform"
+          },
+          "within": 14
+        }
+      ],
+      "effects": [
+        {
+          "fight": "hollow-platform"
+        }
+      ]
+    },
+    {
+      "id": "the-quiet",
+      "when": [
+        {
+          "beaten": "hollow-platform"
+        }
+      ],
+      "sceneId": "hollow-quiet"
+    },
+    {
+      "id": "leaving-the-hollow",
+      "when": [
+        {
+          "chapter": "walk"
+        },
+        {
+          "near": {
+            "site": "rooks-hollow",
+            "spot": "south-way"
+          },
+          "within": 14
+        }
+      ],
+      "sceneId": "walk-leaving"
+    },
+    {
+      "id": "prints-at-the-ford",
+      "when": [
+        {
+          "chapter": "walk"
+        },
+        {
+          "near": {
+            "site": "ford",
+            "spot": "south-bank"
+          },
+          "within": 14
+        }
+      ],
+      "sceneId": "walk-ford"
+    },
+    {
+      "id": "dusk-at-the-cairn",
+      "when": [
+        {
+          "flag": "a4-cairn-blaze-read"
+        },
+        {
+          "hours": {
+            "from": 5,
+            "until": 20
+          }
+        }
+      ],
+      "effects": [
+        {
+          "untilHour": 20
+        }
+      ]
+    },
+    {
+      "id": "smoke-in-the-morning",
+      "when": [
+        {
+          "flag": "a4-slept"
+        },
+        {
+          "near": {
+            "site": "first-camp"
+          },
+          "within": 40
+        }
+      ],
+      "sceneId": "walk-smoke-one"
+    },
+    {
+      "id": "the-morning-goes",
+      "when": [
+        {
+          "flag": "a4-morning"
+        },
+        {
+          "chapter": "walk"
+        },
+        {
+          "hours": {
+            "from": 4,
+            "until": 11
+          }
+        }
+      ],
+      "effects": [
+        {
+          "untilHour": 11
+        }
+      ]
+    },
+    {
+      "id": "smoke-at-midday",
+      "when": [
+        {
+          "flag": "a4-morning"
+        },
+        {
+          "near": {
+            "site": "first-camp",
+            "at": [22, -47]
+          },
+          "within": 16
+        }
+      ],
+      "effects": [
+        {
+          "place": "ashfield",
+          "becomes": "burning"
+        }
+      ],
+      "sceneId": "walk-smoke-two"
+    },
+    {
+      "id": "midday-goes",
+      "when": [
+        {
+          "flag": "a4-midday"
+        },
+        {
+          "chapter": "walk"
+        },
+        {
+          "hours": {
+            "from": 4,
+            "until": 15
+          }
+        }
+      ],
+      "effects": [
+        {
+          "untilHour": 15
+        }
+      ]
+    },
+    {
+      "id": "smoke-in-the-afternoon",
+      "when": [
+        {
+          "flag": "a4-midday"
+        },
+        {
+          "near": {
+            "site": "crest",
+            "spot": "from-the-north"
+          },
+          "within": 16
+        }
+      ],
+      "sceneId": "walk-smoke-three"
+    },
+    {
+      "id": "the-afternoon-goes",
+      "when": [
+        {
+          "flag": "a4-afternoon"
+        },
+        {
+          "chapter": "walk"
+        },
+        {
+          "hours": {
+            "from": 4,
+            "until": 18
+          }
+        }
+      ],
+      "effects": [
+        {
+          "untilHour": 18
+        }
+      ]
+    },
+    {
+      "id": "dusk-on-the-hill",
+      "when": [
+        {
+          "chapter": "hill"
+        },
+        {
+          "hours": {
+            "from": 4,
+            "until": 21
+          }
+        }
+      ],
+      "effects": [
+        {
+          "untilHour": 21
+        }
+      ]
+    },
+    {
+      "id": "the-hill",
+      "when": [
+        {
+          "chapter": "hill"
+        }
+      ],
+      "effects": [
+        {
+          "film": "There is no shouting. You listen for it.",
+          "at": {
+            "settlement": "ashfield",
+            "thing": "well"
+          }
+        },
+        {
+          "film": "They are not fighting it. They are not running from it.",
+          "at": {
+            "settlement": "ashfield",
+            "at": [-62, -40],
+            "faces": [-1, -0.4]
+          }
+        },
+        {
+          "film": "One of them stands a little ahead of the others.",
+          "at": {
+            "settlement": "ashfield",
+            "at": [-62, -40],
+            "faces": [-1, -0.4]
+          }
+        },
+        {
+          "film": "He turns. Nobody hurries.",
+          "at": {
+            "settlement": "ashfield",
+            "at": [-62, -40],
+            "faces": [-1, -0.4]
+          }
+        }
+      ]
+    },
+    {
+      "id": "hill-village",
+      "when": [
+        {
+          "chapter": "hill"
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [0, 0]
+          },
+          "within": 100
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "a5-hill-choice-village"
+        },
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "the-ash"
+        }
+      ]
+    },
+    {
+      "id": "hill-chase",
+      "when": [
+        {
+          "chapter": "hill"
+        },
+        {
+          "near": {
+            "site": "dark-fields"
+          },
+          "within": 45
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "a5-hill-choice-chase"
+        },
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "the-dark"
+        }
+      ]
+    },
+    {
+      "id": "hill-split",
+      "when": [
+        {
+          "flag": "a5-split"
+        },
+        {
+          "any": [
+            {
+              "flag": "a5-hill-choice-village"
+            },
+            {
+              "flag": "a5-hill-choice-chase"
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "a5-hill-choice-split"
+        }
+      ]
+    },
+    {
+      "id": "into-the-dark",
+      "when": [
+        {
+          "flag": "a5-hill-choice-chase"
+        },
+        {
+          "near": {
+            "site": "dark-fields"
+          },
+          "within": 45
+        }
+      ],
+      "sceneId": "ash-chase"
+    },
+    {
+      "id": "back-from-the-dark",
+      "when": [
+        {
+          "flag": "a5-chase-over"
+        }
+      ],
+      "effects": [
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "the-ash"
+        }
+      ]
+    },
+    {
+      "id": "word-from-the-dark",
+      "when": [
+        {
+          "flag": "a5-sent-to-chase"
+        },
+        {
+          "flag": "a5-hill-choice-village"
+        },
+        {
+          "flag": "a5-elder-alive"
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "thing": "well"
+          },
+          "within": 30
+        }
+      ],
+      "sceneId": "ash-word-chase"
+    },
+    {
+      "id": "word-from-the-fire",
+      "when": [
+        {
+          "flag": "a5-sent-to-village"
+        },
+        {
+          "flag": "a5-hill-choice-chase"
+        },
+        {
+          "flag": "a5-chase-over"
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "thing": "well"
+          },
+          "within": 30
+        }
+      ],
+      "sceneId": "ash-word-village"
+    },
+    {
+      "id": "nothing-more",
+      "when": [
+        {
+          "flag": "a5-hook-records"
+        },
+        {
+          "flag": "a5-hook-family"
+        },
+        {
+          "flag": "a5-hook-report"
+        }
+      ],
+      "effects": [
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "the-well"
+        }
+      ]
     }
   ]
 }

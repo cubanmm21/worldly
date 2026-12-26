@@ -1,0 +1,88 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-journal",
+  "title": "Calt's Pack",
+  "with": "calt",
+  "start": "pack",
+  "passages": {
+    "pack": {
+      "text": "A razor. A dry pair of socks, saved for something. A wooden troll, half carved, with a hat on. And the little book.",
+      "choices": [
+        {
+          "id": "read",
+          "text": "Open it where the ribbon is",
+          "effects": [
+            {
+              "read": "calts-journal"
+            },
+            {
+              "evidence": "calts-journal"
+            },
+            {
+              "setFlag": "a3-journal-taken"
+            }
+          ],
+          "goto": "read"
+        },
+        {
+          "id": "take",
+          "text": "Take it, and don't read it",
+          "effects": [
+            {
+              "evidence": "calts-journal"
+            },
+            {
+              "setFlag": "a3-journal-taken"
+            }
+          ],
+          "goto": "shut"
+        },
+        {
+          "id": "leave",
+          "text": "Do the pack up again",
+          "end": true
+        }
+      ]
+    },
+    "read": {
+      "text": "The hand is neater than you would have guessed. The last line has no full stop.",
+      "choices": [
+        {
+          "id": "troll",
+          "text": "Take the troll as well",
+          "effects": [
+            {
+              "setFlag": "a3-troll-taken"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "close",
+          "text": "Close it",
+          "end": true
+        }
+      ]
+    },
+    "shut": {
+      "text": "You put it in the pocket where the map isn't.",
+      "choices": [
+        {
+          "id": "troll",
+          "text": "Take the troll as well",
+          "effects": [
+            {
+              "setFlag": "a3-troll-taken"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "close",
+          "text": "Do the pack up again",
+          "end": true
+        }
+      ]
+    }
+  }
+}

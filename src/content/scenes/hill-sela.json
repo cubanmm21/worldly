@@ -1,0 +1,45 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "hill-sela",
+  "title": "Sela",
+  "with": "sela-thorne",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "\"Eight,\" says Sela. \"West.\"",
+      "choices": [
+        {
+          "id": "stay",
+          "text": "Look where she is looking",
+          "end": true
+        },
+        {
+          "id": "village",
+          "text": "\"Go down to them. I'll take the west.\"",
+          "effects": [
+            {
+              "setFlag": "a5-split"
+            },
+            {
+              "setFlag": "a5-sent-to-village"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "chase",
+          "text": "\"Stay on them. I'm going down.\"",
+          "effects": [
+            {
+              "setFlag": "a5-split"
+            },
+            {
+              "setFlag": "a5-sent-to-chase"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "after-end",
+  "title": "The Well",
+  "start": "stand",
+  "passages": {
+    "stand": {
+      "text": "You stand by the well, in the ash. You have goblin blood on you to the elbows, and you are carrying a map that no one will read.\n\nThe village you came home to help is behind you.",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a3-token-taken"
+            },
+            {
+              "flag": "a3-map-taken"
+            }
+          ],
+          "text": "You stand by the well, in the ash. You have goblin blood on you to the elbows. You are carrying a dead man's token, and a map that no one will read.\n\nThe village you came home to help is behind you."
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "a3-map-taken"
+              }
+            }
+          ],
+          "text": "You stand by the well, in the ash. You have goblin blood on you to the elbows, and you know something that nobody is going to ask you about.\n\nThe village you came home to help is behind you."
+        }
+      ],
+      "choices": [
+        {
+          "id": "end",
+          "text": "Stand there",
+          "effects": [
+            {
+              "setFlag": "a5-prologue-over"
+            },
+            {
+              "film": "No one is coming. No one knows you were here."
+            },
+            {
+              "film": "The fire does not care."
+            },
+            {
+              "endPrologue": true
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "not",
+          "text": "Go back to the others for now",
+          "end": true
+        }
+      ]
+    }
+  }
+}

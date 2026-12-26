@@ -1,0 +1,26 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-word-chase",
+  "title": "Word from the Dark",
+  "start": "back",
+  "passages": {
+    "back": {
+      "text": "They come back out of the dark, walking. You can tell from the walking.\n\n\"There was a gate,\" says one of them at last. \"They'd shut it.\" There is a buckle, black and plain, with a smooth place on the back.",
+      "effects": [
+        {
+          "evidence": "unmarked-buckle"
+        },
+        {
+          "setFlag": "a5-word"
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

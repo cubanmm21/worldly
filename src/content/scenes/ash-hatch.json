@@ -1,0 +1,100 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-hatch",
+  "title": "Under the Hall",
+  "start": "dog",
+  "passages": {
+    "dog": {
+      "text": "Toqui is sitting on the cellar hatch. He is black all over, and he has been barking for so long that hardly anything comes out. He sees you, and gets off it at once.\n\nA beam has come down across the hatch.",
+      "effects": [
+        {
+          "setFlag": "a5-at-the-hatch"
+        }
+      ],
+      "choices": [
+        {
+          "id": "lift",
+          "text": "Get your shoulder under it",
+          "test": {
+            "skill": "athletics",
+            "difficulty": 14,
+            "success": "up",
+            "failure": "hands"
+          }
+        },
+        {
+          "id": "lever",
+          "text": "Use something for a lever",
+          "test": {
+            "skill": "lore",
+            "difficulty": 13,
+            "success": "up",
+            "failure": "hands"
+          }
+        },
+        {
+          "id": "call",
+          "text": "Shout for help",
+          "goto": "hands"
+        }
+      ]
+    },
+    "hands": {
+      "text": "It shifts, and settles again. Then another pair of hands comes down beside yours, in studded leather, and there's a shoulder next to your shoulder, all over soot.\n\n\"On three,\" says Christian. \"You always go on two.\"",
+      "choices": [
+        {
+          "id": "three",
+          "text": "On three",
+          "goto": "up"
+        }
+      ]
+    },
+    "up": {
+      "text": "Osric Wend is on the bottom step. He is curled up round something. His hair is gone on one side, and you don't look at his hands.\n\nHe opens one eye. \"It's dry,\" he says. \"I lay on it.\"\n\nIt's the oilskin.",
+      "effects": [
+        {
+          "setFlag": "a5-elder-alive"
+        },
+        {
+          "setFlag": "a5-oilskin-recovered"
+        },
+        {
+          "count": "a5-survivor-count",
+          "by": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "carry",
+          "text": "Carry him up",
+          "goto": "out"
+        }
+      ]
+    },
+    "out": {
+      "text": "He weighs about as much as his papers. Somebody has spread a cloak in the lee of the well, and somebody else has water. He holds on to the case until you put your hand on it as well. Then he sleeps.",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a1-herbs-taken"
+            }
+          ],
+          "text": "He weighs about as much as his papers. Somebody has spread a cloak in the lee of the well, and somebody else has water. You still have Maud's herbs, and they are dry. She takes them out of your hand without a word, and starts to chew them soft.\n\nHe holds on to the case until you put your hand on it as well. Then he sleeps."
+        }
+      ],
+      "effects": [
+        {
+          "evidence": "elders-records"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "text": "Tuck the cloak in",
+          "end": true
+        }
+      ]
+    }
+  }
+}

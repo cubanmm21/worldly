@@ -174,7 +174,7 @@ letters.
 ```json
 { "id": "cart-thieves", "name": "Thieves",
   "foes": [{ "foeId": "bandit", "as": "the-thief" },
-           { "foeId": "scrattling", "place": { "site": "rooks-hollow", "spot": "by-the-fire" } }],
+           { "foeId": "goblin", "place": { "site": "rooks-hollow", "spot": "by-the-fire" } }],
   "allies": [{ "foeId": "bandit-spearman", "as": "bram", "when": [{ "flag": "bram-helps" }] }],
   "flag": "thieves-beaten", "silver": 12 }
 ```

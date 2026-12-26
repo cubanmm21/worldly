@@ -1,0 +1,80 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "hollow-joss",
+  "title": "The Spear",
+  "with": "dorran-keck",
+  "start": "joss",
+  "passages": {
+    "joss": {
+      "text": "Wen has put her cloak over him, all of him, and has tucked it in.\n\nHe had been on your left, and then he was in front of you. Nobody had told him to be. He shouted afterwards, as Had had taught him: \"point first, then shout\".",
+      "effects": [
+        {
+          "setFlag": "a3-joss-dead"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kneel",
+          "text": "Kneel down by him",
+          "goto": "kneel"
+        },
+        {
+          "id": "spear",
+          "text": "Take up his spear",
+          "effects": [
+            {
+              "setFlag": "a3-joss-spear"
+            }
+          ],
+          "goto": "spear"
+        },
+        {
+          "id": "stand",
+          "text": "Stay where you are",
+          "goto": "kneel"
+        }
+      ]
+    },
+    "kneel": {
+      "voice": "calt",
+      "text": "\"He saw it, and he picked,\" says Calt beside you. \"Don't you take that away from him. It was his.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Get up",
+          "goto": "dorran"
+        }
+      ]
+    },
+    "spear": {
+      "voice": "calt",
+      "text": "It still has a point like a spoon. \"He'd want it used,\" says Calt. Then: \"He saw it coming, and he picked. Don't you take that away from him.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Hold on to it",
+          "goto": "dorran"
+        }
+      ]
+    },
+    "dorran": {
+      "text": "Dorran Keck has not moved since. Now he stoops, and takes his own pack off, and Joss's pack, and stands them side by side against a post.\n\nUp on the platform the drum starts again. Dorran looks at it. He puts his arm through his shield, and walks to the foot of the stair.",
+      "effects": [
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "the-platform"
+        },
+        {
+          "setFlag": "a3-stage-three"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go with him",
+          "end": true
+        }
+      ]
+    }
+  }
+}

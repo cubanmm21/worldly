@@ -1,0 +1,79 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-night-garrick",
+  "title": "Old Habits",
+  "with": "garrick-stoll",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "march-night-garrick"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"My hands put the tent up,\" says Garrick. \"I only watched. Then a boy with a mallet asked if I'd be all right with my shoulder.\" He works it round. \"I told him it's on trial, like the rest of me.\"",
+      "choices": [
+        {
+          "id": "had",
+          "text": "\"You know Had Roke?\"",
+          "goto": "had"
+        },
+        {
+          "id": "army",
+          "text": "\"Do you miss it?\"",
+          "goto": "army"
+        },
+        {
+          "id": "leave",
+          "text": "Leave him to his shoulder",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Go to bed,\" says Garrick. \"That's the first thing they teach you, and the last thing you learn.\"",
+      "choices": [
+        {
+          "id": "had",
+          "text": "\"You know Had Roke?\"",
+          "goto": "had"
+        },
+        {
+          "id": "army",
+          "text": "\"Do you miss it?\"",
+          "goto": "army"
+        },
+        {
+          "id": "leave",
+          "text": "Leave him to his shoulder",
+          "end": true
+        }
+      ]
+    },
+    "had": {
+      "text": "\"He owes me for a horse. He says the horse died.\" Garrick is enjoying himself. \"I say that is precisely when a man pays for a horse.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave him to it",
+          "end": true
+        }
+      ]
+    },
+    "army": {
+      "text": "\"I miss knowing where the spoons are.\" He watches the sentry go past, and his lips move. He is counting the man's steps. \"No, I don't think I do.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave him to it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

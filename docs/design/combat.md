@@ -192,7 +192,7 @@ rank 1, no draughts; wins and average rounds. Other seeds (`SEED=again`) agree w
 | Bandit captain | 69%, 7.4 | 28%, 10.2 | 81%, 7.5 | 46%, 10.1 |
 | Two wolves | 100%, 4.1 | 99%, 3.7 | 100%, 4.5 | 100%, 4.4 |
 | Old wolf and two wolves | 64%, 6.7 | 34%, 7.8 | 41%, 6.6 | 38%, 7.4 |
-| Three scrattlings | 97%, 3.6 | 89%, 4.3 | 80%, 4.4 | 88%, 4.1 |
+| Three goblins | 97%, 3.6 | 89%, 4.3 | 80%, 4.4 | 88%, 4.1 |
 
 Before the abilities (400 fights each):
 
@@ -205,7 +205,7 @@ Before the abilities (400 fights each):
 | Bandit captain | 71% | 37% | 9% | 18% |
 | Two wolves | 100% | 100% | 98% | 100% |
 | Old wolf and two wolves | 69% | 36% | 11% | 19% |
-| Three scrattlings | 95% | 98% | 66% | 82% |
+| Three goblins | 95% | 98% | 66% | 82% |
 
 - The goal: at least 90% against one, 35 to 60% against two, and nobody far better everywhere.
 - Each class has an enemy that suits it: the Scholar undoes a captain's armour, and the Ranger,
@@ -311,8 +311,8 @@ what is its own; the same seed always gives the same body.
 | Enemy | Built from | What tells it apart |
 | --- | --- | --- |
 | Wolf, old wolf | The dogs' skeleton, gaits, and fur, with a wolf's measures (`animal/wolf.ts`) | Long legs, narrow chest, a ruff, a head held low, lips drawn back. The old one is bigger and grey, with scars and a torn ear. |
-| Scrattlings | The skeleton people have, with a body and stances of its own (`scrattlingBody.ts`, `scrattlingDeeds.ts`) | Wide ragged ears that open forward, pale glaring eyes, a bristling hump, long claws, splayed feet. In a hurry it goes on all fours. |
-| Scrattling slinger | The same | Full cheeks, a coloured shawl, and a sling. It spits a stone into its palm before each throw. |
+| Goblins | The skeleton people have, with a body and stances of its own (`goblinBody.ts`, `goblinDeeds.ts`) | Wide ragged ears that open forward, pale glaring eyes, a bristling hump, long claws, splayed feet. In a hurry it goes on all fours. |
+| Goblin slinger | The same | Full cheeks, a coloured shawl, and a sling. It spits a stone into its palm before each throw. |
 | Bandits | People, in the outfit of the data (`outlaw.ts`) | Stern, scarred, or sooty faces, uncut hair, faded cloth. From afar: a bare head and an axe, a wide helmet and a spear, a green hood and a bow, a red fur cloak and a shield. |
 
 - **Chosen:** new measures and coats on skeletons that already move well. A body
@@ -387,7 +387,7 @@ ours), and falls as movements (they fit neither slopes nor the side the blow cam
 - A fight that is opened again shows the dead lying already.
 
 What is particular to a kind of body is data: `figure/personLimp.ts`, `animal/dogLimp.ts`, and `LIMP`
-in `fight/scrattling.ts`. A new creature needs its points, its rods, and its limits, and no new code.
+in `fight/goblin.ts`. A new creature needs its points, its rods, and its limits, and no new code.
 
 ## How it is built
 

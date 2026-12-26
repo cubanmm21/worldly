@@ -1,0 +1,45 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "hill-garrick",
+  "title": "Garrick",
+  "with": "garrick-stoll",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "Garrick is standing to attention. You don't think he knows it.",
+      "choices": [
+        {
+          "id": "stay",
+          "text": "Stand beside him",
+          "end": true
+        },
+        {
+          "id": "village",
+          "text": "\"Get them out. I'm going after those men.\"",
+          "effects": [
+            {
+              "setFlag": "a5-split"
+            },
+            {
+              "setFlag": "a5-sent-to-village"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "chase",
+          "text": "\"See where they go. I'm going down.\"",
+          "effects": [
+            {
+              "setFlag": "a5-split"
+            },
+            {
+              "setFlag": "a5-sent-to-chase"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

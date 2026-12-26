@@ -1,4 +1,381 @@
 {
   "$schema": "./companions.schema.json",
-  "companions": []
+  "companions": [
+    {
+      "id": "idony-marsh",
+      "givenName": "Idony",
+      "familyName": "Marsh",
+      "cultureId": "aldermark",
+      "raceId": "human",
+      "classId": "scholar",
+      "backgroundId": "scribe",
+      "traits": ["curious", "honest"],
+      "level": 2,
+      "attributes": {
+        "might": 2,
+        "grace": 3,
+        "grit": 3,
+        "wits": 6,
+        "will": 4,
+        "charm": 3
+      },
+      "skills": {
+        "lore": 3,
+        "medicine": 1
+      },
+      "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "sceneId": "march-night-idony"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-idony"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "sceneId": "recon-night-idony"
+        },
+        {
+          "when": [
+            {
+              "chapter": "silence"
+            }
+          ],
+          "sceneId": "silence-idony"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-road-south"
+            }
+          ],
+          "sceneId": "walk-night-idony"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hill"
+            },
+            {
+              "not": {
+                "flag": "a5-split"
+              }
+            }
+          ],
+          "sceneId": "hill-idony"
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-idony"
+        }
+      ]
+    },
+    {
+      "id": "nell-ketch",
+      "givenName": "Nell",
+      "familyName": "Ketch",
+      "cultureId": "aldermark",
+      "raceId": "human",
+      "classId": "wanderer",
+      "backgroundId": "farmer",
+      "traits": ["cheerful", "loyal"],
+      "level": 2,
+      "attributes": {
+        "might": 3,
+        "grace": 5,
+        "grit": 3,
+        "wits": 3,
+        "will": 3,
+        "charm": 4
+      },
+      "skills": {
+        "athletics": 2,
+        "stealth": 1
+      },
+      "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "sceneId": "march-night-nell"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-nell"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "sceneId": "recon-night-nell"
+        },
+        {
+          "when": [
+            {
+              "chapter": "silence"
+            }
+          ],
+          "sceneId": "silence-nell"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-road-south"
+            }
+          ],
+          "sceneId": "walk-night-nell"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hill"
+            },
+            {
+              "not": {
+                "flag": "a5-split"
+              }
+            }
+          ],
+          "sceneId": "hill-nell"
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-nell"
+        }
+      ]
+    },
+    {
+      "id": "garrick-stoll",
+      "givenName": "Garrick",
+      "familyName": "Stoll",
+      "cultureId": "aldermark",
+      "raceId": "human",
+      "classId": "fighter",
+      "backgroundId": "soldier",
+      "traits": ["patient", "brooding"],
+      "level": 2,
+      "attributes": {
+        "might": 5,
+        "grace": 3,
+        "grit": 5,
+        "wits": 3,
+        "will": 4,
+        "charm": 3
+      },
+      "skills": {
+        "melee": 3,
+        "survival": 1
+      },
+      "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "sceneId": "march-night-garrick"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-garrick"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "sceneId": "recon-night-garrick"
+        },
+        {
+          "when": [
+            {
+              "chapter": "silence"
+            }
+          ],
+          "sceneId": "silence-garrick"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-road-south"
+            }
+          ],
+          "sceneId": "walk-night-garrick"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hill"
+            },
+            {
+              "not": {
+                "flag": "a5-split"
+              }
+            }
+          ],
+          "sceneId": "hill-garrick"
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-garrick"
+        }
+      ]
+    },
+    {
+      "id": "sela-thorne",
+      "givenName": "Sela",
+      "familyName": "Thorne",
+      "cultureId": "aldermark",
+      "raceId": "human",
+      "classId": "ranger",
+      "backgroundId": "hunter",
+      "traits": ["cautious", "proud"],
+      "level": 2,
+      "attributes": {
+        "might": 3,
+        "grace": 5,
+        "grit": 4,
+        "wits": 4,
+        "will": 3,
+        "charm": 2
+      },
+      "skills": {
+        "archery": 3,
+        "stealth": 2
+      },
+      "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "sceneId": "march-night-sela"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-sela"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "sceneId": "recon-night-sela"
+        },
+        {
+          "when": [
+            {
+              "chapter": "silence"
+            }
+          ],
+          "sceneId": "silence-sela"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-road-south"
+            }
+          ],
+          "sceneId": "walk-night-sela"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hill"
+            },
+            {
+              "not": {
+                "flag": "a5-split"
+              }
+            }
+          ],
+          "sceneId": "hill-sela"
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-sela"
+        }
+      ]
+    }
+  ]
 }

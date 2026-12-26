@@ -1,0 +1,39 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-garrick",
+  "title": "A Horse",
+  "with": "garrick-stoll",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "silence-garrick"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Garrick is sitting by Had. He has cleaned Had's sword and laid it straight.\n\n\"It did die,\" he says. \"The horse. I saw it. I only kept on about it because he'd buy the beer.\" He moves the sword a finger's width. \"I'll let him off, I suppose.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Stay with him a little",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"You did well,\" says Garrick. \"I know that's no use to you. I'm just telling you what I saw.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Stay with him a little",
+          "end": true
+        }
+      ]
+    }
+  }
+}
