@@ -84,6 +84,11 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+
+- The world editor, for development only (`npm run editor`). **Assets** shows every asset of the game
+  in one list, 529 so far, to turn, light, and mark as good or in need of rework, with a note.
+  **World** opens the template world to move, turn, add, and remove buildings, things, and plants by
+  hand. What is saved there is in every campaign (M3-10).
 - The camera turns to what people speak of. A settlement that comes into view for the first time
   is shown as in a film, with its name, and is then on the map; anything else out of sight gets a
   glance. Walking goes the way the camera looks. Cinematic Camera in the settings turns it off
