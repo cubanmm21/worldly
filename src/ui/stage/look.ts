@@ -184,9 +184,11 @@ void reveal(vec3 world, vec3 eye) {
   line /= far;
   float along = dot(world - eye, line);
   if (along > far - 1.6 || world.y < uPlayer.y + 0.35) return;
-  float aside = length(world - eye - line * along) - 1.1;
+  // A cone and not a tube: as wide on the screen wherever the wall is. Near the camera a tube
+  // would take away half the picture.
+  float aside = length(world - eye - line * along) * far / max(along, 0.5) - 1.15;
   float dots = fract(dot(floor(gl_FragCoord.xy / 2.0), vec2(0.5, 0.25))) + 0.12;
-  if (aside < dots * 1.8) discard;
+  if (aside < dots * 0.9) discard;
 }
 
 /** Haze, then fog of war, on a finished colour. */

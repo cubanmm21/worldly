@@ -5,12 +5,13 @@
  * floor is. What the story puts at a site (core/dressing.ts) is built and
  * dropped in the same way as the rest.
  *
- * Depends on: three.js, core/land.ts, look.ts, particles.ts, places.ts,
+ * Depends on: three.js, core/land.ts, hemmedIn.ts, look.ts, particles.ts, places.ts,
  * quality.ts, town/town.ts, town/surface.ts, work.ts.
  */
 import { Group, PointLight, Vector3, type PerspectiveCamera, type Points } from 'three';
 import type { Dressing } from '../../core/dressing';
 import type { Land } from '../../core/land';
+import { standingOf, type Standing } from './hemmedIn';
 import type { Look } from './look';
 import { buildSmoke } from './particles';
 import { dressingPlaces, placesOf, type Place } from './places';
@@ -34,6 +35,8 @@ const LAMP_REACH = 17;
 interface Built {
   readonly model: TownModel;
   readonly smoke: Points;
+  /** Its buildings, as what hides the hero from the camera. */
+  readonly standing: readonly Standing[];
 }
 
 /** The settlements near the player. */
@@ -125,6 +128,11 @@ export class Settlements {
     return undefined;
   }
 
+  /** Every building that stands, as what hides the hero from the camera. */
+  *standing(): Iterable<Standing> {
+    for (const { standing } of this.#built.values()) yield* standing;
+  }
+
   /** The nearest lamp whose light reaches a spot, if there is one. */
   lampNear(x: number, z: number): Vector3 | undefined {
     const far = (at: Vector3): number => Math.hypot(at.x - x, at.z - z);
@@ -208,13 +216,14 @@ export class Settlements {
   }
 
   *#build({ id, plan, cultureId }: Place): Work {
-    const model = yield* raiseTown(plan(), cultureId, this.#heightAt, this.#look);
+    const made = plan();
+    const model = yield* raiseTown(made, cultureId, this.#heightAt, this.#look);
     const smoke = buildSmoke(model.smoke, this.#look);
     model.group.visible = smoke.visible = this.#shown;
     model.chalked = this.#chalked;
     if (this.#stale.has(id)) this.#drop(id);
     this.group.add(model.group, smoke);
-    this.#built.set(id, { model, smoke });
+    this.#built.set(id, { model, smoke, standing: standingOf(made.buildings, this.#heightAt) });
     this.#gatherLamps();
   }
 

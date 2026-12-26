@@ -16,10 +16,11 @@
  * In a conversation (`converse`) it looks at both people from above, or from
  * wherever talk/conversation.ts found best (`frame`), until the player moves it.
  *
- * Depends on: three.js, talk/conversation.ts (views, and the way between two).
+ * Depends on: three.js, hemmedIn.ts (how near it comes among houses), talk/conversation.ts (views, and the way between two).
  */
 import { PerspectiveCamera, Vector3 } from 'three';
 import { SHEET, type Area } from './chart/sheet';
+import { COMES, HEMMED_BELOW } from './hemmedIn';
 import { between, type Direction, type Shot } from './talk/conversation';
 
 /** The nearest the camera goes to what it looks at, in metres. */
@@ -191,6 +192,10 @@ export class CameraRig {
   #turned = 0;
   /** How far up the screen the middle of the view is, in parts of its height. */
   #lift = 0;
+  /** How far it has come nearer because houses are in the way, from 0 to 1 (hemmedIn.ts). */
+  nearer = 0;
+  /** Seconds since the player last moved it. */
+  #untouched = Infinity;
 
   /** How far up it is. See the top of this file. */
   get height(): number {
@@ -205,7 +210,37 @@ export class CameraRig {
   /** The same, without regard to a view of a conversation from up close. */
   get #usualDistance(): number {
     const usual = Math.min(CLOUD_FULL, this.height) * (this.#sight === 'away' ? ALOOF : 1);
-    return this.#seen?.look === 'grand' ? usual + (GRAND.distance - usual) * this.shown : usual;
+    const free = usual * (1 - COMES.nearer * this.#nearer);
+    return this.#seen?.look === 'grand' ? free + (GRAND.distance - free) * this.shown : free;
+  }
+
+  /** How near it has come, which fades with height: from high up it sees over houses. */
+  get #nearer(): number {
+    return this.#sight === 'hero'
+      ? this.nearer * (1 - smooth(HEMMED_BELOW, CEILING, this.height))
+      : 0;
+  }
+
+  /** The view there would be if no house were in the way: how far from the hero, and how steep, in radians. */
+  get free(): { readonly distance: number; readonly tilt: number } {
+    const distance = Math.min(CLOUD_FULL, this.height);
+    return { distance, tilt: (this.#tilt(distance) * Math.PI) / 180 };
+  }
+
+  /** Seconds since the player last moved it. */
+  get untouched(): number {
+    return this.#untouched;
+  }
+
+  /** Whether it follows the hero from above, and nothing else asks for its view. */
+  get isFollowing(): boolean {
+    return this.#sight === 'hero' && !this.#other && !this.#isClose && !this.#looks && !this.#jump;
+  }
+
+  /** Turns by itself, in radians. Unlike `turn`, this is not the player's doing. */
+  drift(angle: number): void {
+    this.yaw += angle;
+    this.#yawGoal += angle;
   }
 
   /** Whether it is at a view of a conversation from up close, or on the way there or back. */
@@ -277,6 +312,7 @@ export class CameraRig {
    * the land only where that has been explored.
    */
   zoom(factor: number, at?: { readonly x: number; readonly y: number }): void {
+    this.#untouched = 0;
     this.#rising = factor > 1;
     this.#rested = 0;
     this.#homing = false;
@@ -400,6 +436,7 @@ export class CameraRig {
   /** Turns around what it looks at, in radians. */
   turn(angle: number): void {
     if (this.#sight === 'map') return;
+    this.#untouched = 0;
     this.look(undefined);
     this.#letGo();
     this.#yawGoal += angle;
@@ -466,6 +503,7 @@ export class CameraRig {
   /** Eases toward the player. `groundAt` keeps the camera out of hills. */
   update(seconds: number, target: Vector3, groundAt: (x: number, z: number) => number): void {
     const ease = (rate: number): number => 1 - Math.exp(-seconds * rate);
+    this.#untouched += seconds;
     this.#climb(seconds);
     this.#move(seconds, ease(7));
     this.#turned = this.#looks
@@ -646,7 +684,9 @@ export class CameraRig {
   #place(groundAt: (x: number, z: number) => number): void {
     const { camera, focus } = this;
     const far = this.#usualDistance;
-    const usual = this.#tilt(far);
+    const near = this.#nearer;
+    const usual =
+      this.#tilt(far / (1 - COMES.nearer * near)) + ((COMES.steeper * 180) / Math.PI) * near;
     const { flatter } = GLANCE;
     const wanted =
       this.#seen?.look === 'grand' ? GRAND.tilt : Math.max(GRAND.tilt, usual - flatter);
@@ -659,14 +699,14 @@ export class CameraRig {
     this.#view = this.#way < 1 && this.#from ? between(this.#from, goal, this.#way) : goal;
     if (this.#isClose) focus.set(this.#view.aim.x, focus.y, this.#view.aim.z);
     this.#stand(this.#view, groundAt);
-    const near = Math.max(0.4, this.#view.distance * 0.04);
+    const nearest = Math.max(0.4, this.#view.distance * 0.04);
     const lifted = camera.view?.enabled ? camera.view.offsetY : 0;
     const lifting = Math.abs(lifted - this.#lift) > 0.0005;
     // Shifting the picture, and not turning the camera, keeps the ground as tilted as it was.
     // Three.js takes the shape of the picture from the first two numbers.
     if (lifting) camera.setViewOffset(camera.aspect, 1, 0, this.#lift, camera.aspect, 1);
-    if (Math.abs(camera.near - near) > near * 0.02) {
-      camera.near = near;
+    if (Math.abs(camera.near - nearest) > nearest * 0.02) {
+      camera.near = nearest;
       camera.updateProjectionMatrix();
     }
   }

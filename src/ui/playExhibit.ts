@@ -14,7 +14,7 @@
  * choose=about,leave have been made, wait=5 seconds after each other; film=0 turns
  * Cinematic Camera off), road=130 (instead of at: metres out on the main road in), before=7 (metres in front of
  * the thing), turn=90 (the way the camera looks from, in degrees), flags=a,b (what the story has set),
- * play=5 (seconds that go by), then=c (flags set after first=4 seconds of that), mark=1 (someone waiting beside the hero), press=Escape (a key, to open a
+ * play=5 (seconds that go by), hold=KeyD (keys held meanwhile), then=c (flags set after first=4 seconds of that), mark=1 (someone waiting beside the hero), press=Escape (a key, to open a
  * panel), click=Settings (a button of that panel), and race, trait, and hair
  * for the hero. battle=rooks-camp begins a battle on open ground, with way=dawn (or
  * another of its ways), class=fighter, level=2, and three companions; minds play the
@@ -227,7 +227,10 @@ export async function showPlay(): Promise<Exhibit> {
       for (let i = 0; i < number('first', 0) * 60; i++) draw();
       session.game = told(session.game, query.get('then'));
     }
+    const held = query.get('hold')?.split(',') ?? [];
+    for (const code of held) window.dispatchEvent(new KeyboardEvent('keydown', { code }));
     for (let i = 0; i < passing * 60; i++) draw();
+    for (const code of held) window.dispatchEvent(new KeyboardEvent('keyup', { code }));
   }
   const key = query.get('press');
   if (key !== null) window.dispatchEvent(new KeyboardEvent('keydown', { code: key }));
