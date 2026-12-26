@@ -26,7 +26,7 @@
       ]
     },
     "osric": {
-      "text": "\"I'm sitting at his table and eating his eggs. I have an obligation.\" He smiles, and writes something down. It is quite possibly *eggs*.",
+      "text": "\"I'm sitting at his table and eating his eggs. I have an obligation.\" He smiles, and writes something down.",
       "choices": [
         {
           "id": "leave",

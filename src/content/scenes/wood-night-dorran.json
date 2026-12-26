@@ -59,7 +59,7 @@
       ]
     },
     "knows": {
-      "text": "\"Ploughing song. My mum's.\" It is more than he has said since the road. \"*Up with the lark and down with the sun, the field's the same size when the ploughing is done.*\" He frowns. \"There's a second verse. I lost it.\"\n\nEveryone in Ashfield knows the second verse.",
+      "text": "\"Ploughing song. My mum's.\" \"*Up with the lark and down with the sun, the field's the same size when the ploughing is done.*\" He frowns. \"There's a second verse. I lost it.\"\n\nEveryone in Ashfield knows the second verse.",
       "choices": [
         {
           "id": "verse",
@@ -82,7 +82,7 @@
       ]
     },
     "verse": {
-      "text": "*The gate wants a hinge and the roof wants a thatch, and the wind has gone off with the string of the latch.*\n\nDorran says it over without any tune, moving his lips. He goes through it three times. Then he turns his face away from the fire, and is busy with a strap.",
+      "text": "*The gate wants a hinge and the roof wants a thatch, and the wind has gone off with the string of the latch.*\n\nDorran says it over without any tune, moving his lips. Then he turns his face away from the fire, and is busy with a strap.",
       "effects": [
         {
           "setFlag": "a2-dorran-verse"

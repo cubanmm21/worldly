@@ -74,7 +74,7 @@
     },
     "mast": {
       "voice": "mast",
-      "text": "Mast comes up slowly from the floor.\n\n\"Thirty years I've been told why there's no harvest,\" he says. \"First time anyone brought paper.\" It sounds like the beginning of something. It isn't.",
+      "text": "Mast comes up slowly from the floor.\n\n\"Thirty years I've been told why there's no harvest,\" he says. \"First time anyone brought paper.\" That is all of it.",
       "choices": [
         {
           "id": "hest",
@@ -127,7 +127,7 @@
     },
     "hest": {
       "voice": "hest",
-      "text": "She does not skim. She reads the first sheet to the bottom, then the second. The others had not planned to stand this long.\n\n\"You've tallied these by moon. Walk me through the third one. I want to understand it, not just file it.\"",
+      "text": "She does not skim. She reads the first sheet to the bottom, then the second.\n\n\"You've tallied these by moon. Walk me through the third one. I want to understand it, not just file it.\"",
       "choices": [
         {
           "id": "on",
@@ -188,7 +188,7 @@
       "text": "He squares the corners before he passes them over. Six sheets, one size, one fold.\n\n\"I thought at first that my letter had gone to the wrong man,\" he says. \"I thought so until the fourth.\"\n\nHest turns one over to see if there is anything on the back.",
       "effects": [
         {
-          "read": "the-reply"
+          "read": "form-reply"
         }
       ],
       "choices": [
@@ -201,7 +201,7 @@
     },
     "vane": {
       "voice": "vane",
-      "text": "Captain Vane has stood at the end of the table all this while, and has not interrupted once.\n\n\"Master Wend, I want you to hear me say this plainly. I have read every report you sent. Every one.\" He waits until the old man looks up. \"Thank you. It can't have been easy to go on writing.\"\n\nOsric sits down. It is his own chair, and he checks first that nobody minds.",
+      "text": "Captain Vane has stood at the end of the table all this while, and has not interrupted once.\n\n\"Master Wend, I want you to hear me say this plainly. I have read every report you sent. Every one.\" He waits until the old man looks up. \"Thank you. It can't have been easy to go on writing.\"\n\nOsric sits down. It is his own chair. He checks first that nobody minds.",
       "choices": [
         {
           "id": "now",
@@ -222,7 +222,7 @@
     },
     "six": {
       "voice": "vane",
-      "text": "\"No. Nobody did.\" Vane lets that stand. He does not look away from it, or from you.\n\n\"I can't give him back half a year, {name}. What I can do is be thorough now.\" He says it to Osric as much as to you. The old man nods, several times.",
+      "text": "\"No. Nobody did.\" He does not look away from it, or from you.\n\n\"I can't give him back half a year, {name}. What I can do is be thorough now.\" He says it to Osric as much as to you. The old man nods, several times.",
       "choices": [
         {
           "id": "on",
@@ -264,7 +264,7 @@
     },
     "horns": {
       "voice": "osric-wend",
-      "text": "Three horns sound outside: north, east, and west.\n\nOsric is tying up the oilskin. He does the knot, undoes it, and does it again. \"Third moon,\" he says to himself. \"She *asked*.\"",
+      "text": "Three horns sound outside: north, east, and west.\n\nOsric is tying up the oilskin. He does the knot twice. \"Third moon,\" he says to himself. \"She *asked*.\"",
       "choices": [
         {
           "id": "go",

@@ -36,7 +36,7 @@
       ]
     },
     "again": {
-      "text": "\"Listen,\" says Sela. So you do. She nods. You seem to have said something sensible.",
+      "text": "\"Listen,\" says Sela. So you do. She nods, as if you had said something sensible.",
       "choices": [
         {
           "id": "warden",

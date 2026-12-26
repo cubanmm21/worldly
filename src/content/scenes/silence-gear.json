@@ -5,7 +5,7 @@
   "start": "gear",
   "passages": {
     "gear": {
-      "text": "Knives, slings, spears cut down to size, three crossbows, and a rack for them, with pegs. The pegs are at the height of your belt. Whoever ran this place wanted things put away.",
+      "text": "Knives, slings, spears cut down to size, three crossbows, and a rack for them, with pegs. The pegs are at the height of your belt.",
       "choices": [
         {
           "id": "take",

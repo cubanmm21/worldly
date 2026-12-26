@@ -24,7 +24,7 @@
   ],
   "passages": {
     "hello": {
-      "text": "\"You're walking on your heels,\" says Mara Venn. She does not say it unkindly. It is just what the ground told her.",
+      "text": "\"You're walking on your heels,\" says Mara Venn. It is just what the ground told her.",
       "choices": [
         {
           "id": "leave",
@@ -34,7 +34,7 @@
       ]
     },
     "wood": {
-      "text": "She holds up a hand, and you stop. She takes a breath through her nose. The hand comes down. You never do find out.",
+      "text": "She holds up a hand, and you stop. She takes a breath through her nose. The hand comes down. You never find out.",
       "choices": [
         {
           "id": "leave",

@@ -42,7 +42,7 @@
       ]
     },
     "camp": {
-      "text": "The latrine has been filled in, and the turf put back. The ashes are raked. There is not a peg left, nor a crust. South of it the grass is one wide brown road of boots, all going the same way, and all in step.\n\nIt is as good a piece of soldiering as you ever saw.",
+      "text": "The latrine has been filled in, and the turf put back. The ashes are raked. There is not a peg left. South of it the grass is one wide brown road of boots, all going the same way, and all in step.\n\nIt is as good a piece of soldiering as you ever saw.",
       "choices": [
         {
           "id": "cairn",

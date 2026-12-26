@@ -5,7 +5,7 @@
   "start": "night",
   "passages": {
     "night": {
-      "text": "No fire. There's no reason not to have one. It is just that nobody has said so.\n\nYou had it ready, what you would say to Hest, all the way through the wood. *Nobody's waiting for us.* It sounds ordinary, out loud.",
+      "text": "No fire. There's no reason not to have one. It is just that nobody has said so.\n\nYou had it ready, what you would say to Hest, all the way through the wood. *Nobody's waiting for us.*",
       "versions": [
         {
           "when": [
@@ -13,7 +13,7 @@
               "flag": "a3-token-taken"
             }
           ],
-          "text": "No fire. There's no reason not to have one. The wooden wolf turns over in your fingers by itself.\n\nYou had it ready, what you would say to Hest, all the way through the wood. *Nobody's waiting for us.* It sounds ordinary, out loud."
+          "text": "No fire. There's no reason not to have one. The wooden wolf turns over in your fingers by itself.\n\nYou had it ready, what you would say to Hest, all the way through the wood. *Nobody's waiting for us.*"
         },
         {
           "when": [

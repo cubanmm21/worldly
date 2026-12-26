@@ -293,7 +293,7 @@
       ]
     },
     "eyes": {
-      "text": "\"A man with pikes under his hay watches my hands. Your people look over my shoulder.\" He tips his head up the road. \"North. They're not angry enough, and they're much too scared, and it's not even *us* they're scared of. You've no idea how insulting that is.\"",
+      "text": "\"A man with pikes under his hay watches my hands. Your people look over my shoulder.\" He tips his head up the road. \"North. They're not angry enough, and they're much too scared, and it's not even *us* they're scared of.\"",
       "choices": [
         {
           "id": "others",
@@ -372,7 +372,7 @@
       ]
     },
     "vane": {
-      "text": "\"Captain Vane always gets results.\"\n\nHe says it as he might tell you that it rains on fair days. Then he points out a ditch.",
+      "text": "\"Captain Vane always gets results.\"\n\nThen he points out a ditch.",
       "versions": [
         {
           "when": [
@@ -380,7 +380,7 @@
               "flag": "p-soldier-praise-vane"
             }
           ],
-          "text": "\"Captain Vane always gets results.\"\n\nYou have heard those very words on the road. The other man was proud of them. Calt says it as he might tell you that it rains on fair days, and then he points out a ditch."
+          "text": "\"Captain Vane always gets results.\"\n\nYou have heard those very words on the road. The other man was proud of them. Calt says it as one says that it rains on fair days, and then he points out a ditch."
         }
       ],
       "choices": [

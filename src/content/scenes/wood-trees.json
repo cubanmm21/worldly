@@ -87,7 +87,7 @@
       ]
     },
     "birds": {
-      "text": "Pell says birds. Had says wasps. You say something yourself, and it is no better, and then Pell defends the birds with some heat.\n\nThe light has moved by the time Mara, who has been standing there all along, holds up a stalk. \"Twisted,\" she says.",
+      "text": "Pell says birds. Had says wasps. You say something yourself, and it is no better.\n\nThe light has moved by the time Mara, who has been standing there all along, holds up a stalk. \"Twisted,\" she says.",
       "effects": [
         {
           "count": "pace",

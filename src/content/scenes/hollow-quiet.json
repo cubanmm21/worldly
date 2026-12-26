@@ -6,7 +6,7 @@
   "start": "drum",
   "passages": {
     "drum": {
-      "text": "The drum has stopped. You had left off hearing it, and now you can hear that it isn't there.\n\nDorran is still on the stair. He is on one knee behind his shield, with the edge of it jammed in the wood, and nothing has got past him. Nothing has moved him, either. He is still holding it.",
+      "text": "The drum has stopped.\n\nDorran is still on the stair. He is on one knee behind his shield, with the edge of it jammed in the wood, and nothing has got past him. He is still holding it.",
       "effects": [
         {
           "setFlag": "a3-dorran-dead"
@@ -26,7 +26,7 @@
       ]
     },
     "hand": {
-      "text": "Calt lays his palm flat on the front of the shield, as you might on a horse.\n\n\"Four,\" he says. He has counted. \"All right. I'll have that map, and then we'll see to our own.\" He wipes his face, looks at his hand, and finds something to be amused at in it. \"Did you see that goat?\"",
+      "text": "Calt lays his palm flat on the front of the shield, as you might on a horse.\n\n\"Four,\" he says. He has counted. \"All right. I'll have that map, and then we'll see to our own.\" He wipes his face, and looks at his hand. \"Did you see that goat?\"",
       "choices": [
         {
           "id": "goat",
@@ -86,7 +86,7 @@
     },
     "wen": {
       "voice": "hadley-roke",
-      "text": "\"There's three of them,\" says Had. He is not joking. It is strange to hear. \"East path. They can still see her.\"\n\nHe looks at Calt for longer than he has time for. Then he runs, roaring, straight at them, and they turn round to look at *him*.\n\nIt goes on for a little. Then no more arrows come.",
+      "text": "\"There's three of them,\" says Had. He is not joking. \"East path. They can still see her.\"\n\nHe looks at Calt for longer than he has time for. Then he runs, roaring, straight at them, and they turn round to look at *him*.\n\nIt goes on for a little. Then no more arrows come.",
       "effects": [
         {
           "setFlag": "a3-mara-dead"
@@ -181,7 +181,7 @@
       ]
     },
     "slow": {
-      "text": "You find the place, and press there, and it slows. You are doing it right. He tells you so, with his eyebrows.\n\nIt is only that it goes in too far, and in the wrong direction, and there is no more of it that you can reach.",
+      "text": "You find the place, and press there, and it slows. You are doing it right.\n\nIt is only that it goes in too far, and in the wrong direction, and there is no more of it that you can reach.",
       "choices": [
         {
           "id": "pray",
@@ -303,7 +303,7 @@
       ]
     },
     "pray": {
-      "text": "You say the words. You have said them over calves and over neighbours, and you say them now with all the weight you have. His breath gets easier. It does not get longer.",
+      "text": "You say the words. You have said them over calves and over neighbours. His breath gets easier. It does not get longer.",
       "choices": [
         {
           "id": "carry",

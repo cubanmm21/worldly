@@ -5,7 +5,7 @@
   "start": "seven",
   "passages": {
     "seven": {
-      "text": "You have brought them together by the oak, where the ground is soft and it is out of the smoke. Dorran took a long time.\n\nYou could carry one of them home. You could not carry seven. You know what each of them would say about that.",
+      "text": "You have brought them together by the oak, where the ground is soft and it is out of the smoke. Dorran took a long time.\n\nYou could carry one of them home. You could not carry seven.",
       "choices": [
         {
           "id": "bury",
@@ -73,7 +73,7 @@
       ]
     },
     "cairn": {
-      "text": "You carry them from the stream bed, and there are never enough. You learn to tell the good ones by the sound. When it is done it is as high as your waist, and anyone coming this way would think that people had been putting stones on it for years.",
+      "text": "You carry them from the stream bed, and there are never enough. When it is done it is as high as your waist, and anyone coming this way would think that people had been putting stones on it for years.",
       "effects": [
         {
           "setFlag": "a4-squad-laid-to-rest"
@@ -123,7 +123,7 @@
       ]
     },
     "song": {
-      "text": "You do not sing it well. It seems wrong to.",
+      "text": "You do not sing it well.",
       "choices": [
         {
           "id": "silent",

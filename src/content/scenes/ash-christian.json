@@ -41,7 +41,7 @@
       ]
     },
     "line": {
-      "text": "You pass buckets. Neither of you says that there isn't anything left to put out. You get a good rhythm going.",
+      "text": "You pass buckets. Neither of you says that there isn't anything left to put out.",
       "choices": [
         {
           "id": "go",

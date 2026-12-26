@@ -15,7 +15,7 @@
   ],
   "passages": {
     "cairn": {
-      "text": "A heap of stones as high as your waist. Nobody built it. People going into the wood put a stone on, and some of them took one off again coming home.",
+      "text": "A heap of stones as high as your waist. People going into the wood put a stone on, and some of them took one off again coming home.",
       "choices": [
         {
           "id": "stone",

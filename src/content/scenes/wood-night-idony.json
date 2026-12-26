@@ -56,7 +56,7 @@
       ]
     },
     "keck": {
-      "text": "\"He took the pen and wrote it himself.\" She shows you. *Dorran Keck*, in a round, careful hand, like somebody carrying a full cup.",
+      "text": "\"He took the pen and wrote it himself.\" She shows you. *Dorran Keck*, in a round, careful hand.",
       "effects": [
         {
           "setFlag": "a2-names-in-ledger"

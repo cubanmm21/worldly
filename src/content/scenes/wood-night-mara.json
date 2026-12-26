@@ -36,7 +36,7 @@
       ]
     },
     "badger": {
-      "text": "\"Badger,\" says Mara. \"Going home. He's eaten.\" She draws another, and this one you get before she lifts her finger. She makes no remark. She simply goes on to a harder one, which from Mara is a speech.",
+      "text": "\"Badger,\" says Mara. \"Going home. He's eaten.\" She draws another, and this one you get before she lifts her finger. She goes on to a harder one, which from Mara is a speech.",
       "effects": [
         {
           "practise": {
@@ -82,7 +82,7 @@
       ]
     },
     "taught": {
-      "text": "\"My father drank.\" She smooths out the ash. \"You learn to read a yard. Whether he was in. Which way he'd come. Whether to go in.\" The ash is quite flat now. \"It turns out they pay for it.\"",
+      "text": "\"My father drank.\" She smooths out the ash. \"You learn to read a yard. Whether he was in. Which way he'd come. Whether to go in.\" \"It turns out they pay for it.\"",
       "effects": [
         {
           "setFlag": "a2-squad-bond"
@@ -100,7 +100,7 @@
       ]
     },
     "me": {
-      "text": "\"You're heavy on the left. You stopped once at the top of the rise, and stood.\" She thinks. \"And you go round things. Beetles. I don't believe you know that you do.\"",
+      "text": "\"You're heavy on the left. You stopped once at the top of the rise, and stood.\" \"And you go round things. Beetles.\"",
       "effects": [
         {
           "setFlag": "a2-squad-bond"

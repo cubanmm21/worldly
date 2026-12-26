@@ -46,7 +46,7 @@
       ]
     },
     "cold": {
-      "text": "You find an old boot, a wasps' nest, and Had, who has found the wasps' nest.\n\nIt is Dorran who finds it in the end, by sitting down. He gets up again rather fast, and puts his hand where he was. \"Warm,\" says Dorran.",
+      "text": "You find an old boot, a wasps' nest, and Had, who has found the wasps' nest.\n\nIt is Dorran who finds it in the end, by sitting down. He gets up again rather fast. \"Warm,\" says Dorran.",
       "effects": [
         {
           "count": "pace",

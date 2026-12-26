@@ -50,7 +50,7 @@
       ]
     },
     "up": {
-      "text": "Osric Wend is on the bottom step. He is curled up round something, like a boy with a kitten. His hair is gone on one side, and you don't look at his hands.\n\nHe opens one eye. \"It's dry,\" he says. \"I lay on it.\"\n\nIt's the oilskin.",
+      "text": "Osric Wend is on the bottom step. He is curled up round something. His hair is gone on one side, and you don't look at his hands.\n\nHe opens one eye. \"It's dry,\" he says. \"I lay on it.\"\n\nIt's the oilskin.",
       "effects": [
         {
           "setFlag": "a5-elder-alive"

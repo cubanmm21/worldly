@@ -5,7 +5,7 @@
   "start": "run",
   "passages": {
     "run": {
-      "text": "Behind you it is as light as noon, and ahead there is nothing whatever. They were at that hedge. You run at that hedge.",
+      "text": "Behind you it is as light as noon. Ahead there is nothing. They were at that hedge. You run at that hedge.",
       "effects": [
         {
           "setFlag": "a5-chased"
@@ -150,7 +150,7 @@
       ]
     },
     "broke": {
-      "text": "It is a while before he speaks. \n\n\"There's a few of us. That's all he calls it. *The Few.* You're chosen. You don't know what that's like.\" The light moves on his face. \"I had a list. It only said numbers.\"\n\nHe seems to hear himself. After that there is nobody there to talk to.",
+      "text": "It is a while before he speaks.\n\n\"There's a few of us. That's all he calls it. *The Few.* You're chosen. You don't know what that's like.\" The light moves on his face. \"I had a list. It only said numbers.\"\n\nHe hears himself. After that there is nobody there to talk to.",
       "effects": [
         {
           "setFlag": "a5-rearwatch-broke"
@@ -165,7 +165,7 @@
       ]
     },
     "held": {
-      "text": "\"I serve the one who decides,\" he says.\n\nHe does not say it to hurt you. You might have asked him the way.",
+      "text": "\"I serve the one who decides,\" he says.\n\nYou might have asked him the way.",
       "choices": [
         {
           "id": "after",

@@ -6,7 +6,7 @@
   "start": "bank",
   "passages": {
     "bank": {
-      "text": "The creek is knee-deep over gravel, and both its banks have been walked to porridge.\n\n\"Not there,\" says Mara. \"Or there.\" She looks round for somewhere you may put your feet. It is not a large place.",
+      "text": "The creek is knee-deep over gravel, and both its banks have been walked to porridge.\n\n\"Not there,\" says Mara. \"Or there.\" She looks round for somewhere you may put your feet.",
       "choices": [
         {
           "id": "sort",
@@ -64,7 +64,7 @@
       ]
     },
     "muddle": {
-      "text": "You have eleven goblins, or one who was very nervous.\n\nMara wipes out your count with the flat of her hand and starts again, with one heel, and then the next. She says each of them aloud, for your sake. The sun gets on with its day.",
+      "text": "You have eleven goblins, or one who was very nervous.\n\nMara wipes out your count with the flat of her hand and starts again, with one heel, and then the next. She says each of them aloud.",
       "effects": [
         {
           "count": "pace",
@@ -133,7 +133,7 @@
       ]
     },
     "slip": {
-      "text": "The gravel is not gravel just there. You go in to the waist, and you do it loudly.\n\nAcross the water something small stands up out of the ferns. It looks at you with its whole face. Then it is gone, north, before Pell has an arrow on the string.",
+      "text": "The gravel is not gravel just there. You go in to the waist, and you do it loudly.\n\nAcross the water something small stands up out of the ferns. It looks at you. Then it is gone, north, before Pell has an arrow on the string.",
       "effects": [
         {
           "setFlag": "a2-alerted-scout"
@@ -167,7 +167,7 @@
     },
     "calt": {
       "voice": "calt",
-      "text": "He has let the two of you work, and said nothing. Now he says it to the water.\n\n\"That's not one raiding party. That's a rotation.\"",
+      "text": "Calt says it to the water.\n\n\"That's not one raiding party. That's a rotation.\"",
       "effects": [
         {
           "count": "pace",

@@ -63,7 +63,7 @@
     },
     "joss": {
       "voice": "joss-tilney",
-      "text": "\"Would you tell it to Gwen? After?\" He has been saving it up. \"She'd believe *you*.\"",
+      "text": "\"Would you tell it to Gwen? After?\" \"She'd believe *you*.\"",
       "choices": [
         {
           "id": "yes",
@@ -131,7 +131,7 @@
       ]
     },
     "loud": {
-      "text": "A stick is a small thing. You would not have thought that it had so much to say.\n\nThe drum stops. \"Well, that's *that*,\" says Had behind you, in his ordinary voice, and gets up.",
+      "text": "It is only a stick. You would not have thought that it had so much to say.\n\nThe drum stops. \"Well, that's *that*,\" says Had behind you, in his ordinary voice, and gets up.",
       "choices": [
         {
           "id": "on",

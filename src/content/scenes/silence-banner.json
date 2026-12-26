@@ -5,7 +5,7 @@
   "start": "banner",
   "passages": {
     "banner": {
-      "text": "Crow feathers, a great many of them, sewn in rows upon a strip of army canvas. The stitches are tiny. Somebody worked on this for a whole winter, by a fire, and had opinions about the edges.",
+      "text": "Crow feathers, a great many of them, sewn in rows upon a strip of army canvas. The stitches are tiny. Somebody worked on this for a whole winter, by a fire.",
       "choices": [
         {
           "id": "take",

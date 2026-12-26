@@ -16,7 +16,7 @@
   ],
   "passages": {
     "hello": {
-      "text": "\"There you are.\" Angelle takes your chin in her hand, turns your face to the light, and wipes it with her thumb. It makes no difference whatever. \"Have you eaten?\"\n\nBehind her there are children in a row under one long cloak. Nezuko lies all along the front of them, like a wall.",
+      "text": "\"There you are.\" Angelle takes your chin in her hand, turns your face to the light, and wipes it with her thumb. \"Have you eaten?\"\n\nBehind her there are children in a row under one long cloak. Nezuko lies all along the front of them, like a wall.",
       "choices": [
         {
           "id": "no",
@@ -36,7 +36,7 @@
       ]
     },
     "eat": {
-      "text": "\"No,\" she tells you. It is an onion, baked black. She peels it for you, and stands there until it's gone. It is the best thing you have ever eaten, and you have to look at the ground.\n\nHer hand is on the back of your neck. \"I know,\" says Angelle.",
+      "text": "\"No,\" she tells you. It is an onion, baked black. She peels it for you, and stands there until it's gone. It is the best thing you have ever eaten.\n\nHer hand is on the back of your neck. \"I know,\" says Angelle.",
       "choices": [
         {
           "id": "go",

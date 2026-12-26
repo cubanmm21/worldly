@@ -5,7 +5,7 @@
   "start": "back",
   "passages": {
     "back": {
-      "text": "They come back out of the dark, walking. You can tell from the walking.\n\n\"There was a gate,\" says one of them at last. \"They'd *shut* it.\" There is a buckle, black and plain, with a smooth place on the back. It goes from hand to hand, and nobody wants to be the last to hold it.",
+      "text": "They come back out of the dark, walking. You can tell from the walking.\n\n\"There was a gate,\" says one of them at last. \"They'd *shut* it.\" There is a buckle, black and plain, with a smooth place on the back.",
       "effects": [
         {
           "evidence": "unmarked-buckle"

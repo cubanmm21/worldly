@@ -41,7 +41,7 @@
       ]
     },
     "case": {
-      "text": "\"He woke up,\" says Maud. \"He wanted to know if you still had it.\" She means the oilskin. \"Six times he wrote. He says there must be someone who'll *read* it. He says you've got good legs.\"\n\nSeveral people have stopped what they were doing.",
+      "text": "\"He woke up,\" says Maud. \"He wanted to know if you still had it.\" She means the oilskin. \"Six times he wrote. He says there must be someone who'll *read* it.\"\n\nSeveral people have stopped what they were doing.",
       "effects": [
         {
           "setFlag": "a5-hook-records"

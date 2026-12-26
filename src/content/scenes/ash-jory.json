@@ -34,7 +34,7 @@
   ],
   "passages": {
     "jory": {
-      "text": "Jory Ketch is throwing earth on something that has long since finished burning. He goes on doing it.\n\n\"A hundred and fifty of them,\" he says. \"With *buckets*. I counted those buckets. They hung them up in rows.\" The spade stops. \"Da wouldn't come out of the yard. He said he'd only just sat down. So Nell went in to fetch him.\"",
+      "text": "Jory Ketch is throwing earth on something that has long since finished burning.\n\n\"A hundred and fifty of them,\" he says. \"With *buckets*. I counted those buckets. They hung them up in rows.\" The spade stops. \"Da wouldn't come out of the yard. He said he'd only just sat down. So Nell went in to fetch him.\"",
       "effects": [
         {
           "count": "a5-survivor-count",

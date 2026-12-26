@@ -5,7 +5,7 @@
   "start": "map",
   "passages": {
     "map": {
-      "text": "A skin, two feet across, scratched with a knife point. It looks like nothing. Then it looks like home.\n\nThat ring is the houses. That square is the hall. Every farm has a sign of its own, and beside every sign there are strokes: three here, ten there. A line comes winding down out of the north, with a crow's feather drawn beside it, over and over.",
+      "text": "A skin, two feet across, scratched with a knife point. Then it looks like home.\n\nThat ring is the houses. That square is the hall. Every farm has a sign of its own, and beside every sign there are strokes: three here, ten there. A line comes winding down out of the north, with a crow's feather drawn beside it, over and over.",
       "effects": [
         {
           "read": "the-raid-map"
