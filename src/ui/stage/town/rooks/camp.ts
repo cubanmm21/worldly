@@ -128,7 +128,7 @@ const cover =
 
 /** What a fire leaves on the frame of a shelter: black rags, ash, and smoke. */
 const shelterBurnt: Maker = (site) => {
-  patch(site, 2.7, ['#2f2b29', '#5b554f']);
+  patch(site, 2.7, ['#3b3633', '#6d6154']);
   frame(site, CHARRED, false);
   const { wide, deep, front } = SHELTER;
   sheet(
@@ -229,8 +229,9 @@ const fireHigh: Maker = (site) => {
       tint: '#5d5048',
     });
   }
-  site.mason.at(0.35, 0, 0, 0, () => flames(site, 0.14, 1.15, 6));
-  site.lamp(0, 1.2, 0);
+  site.mason.at(0.35, 0, 0, 0, () => flames(site, 0.14, 1.45, 6));
+  site.lamp(0, 1.9, 0);
+  site.lamp(0.6, 1.7, 0.6);
   site.smoke(0, 1.5, 0);
 };
 
@@ -495,7 +496,7 @@ const scraps: Maker = (site) => {
 /** The rubbish of months: ash, bones, staves, and hides that went bad. */
 const midden: Maker = (site) => {
   const m = site.mason;
-  patch(site, 1.9, ['#5a5044', '#6d6252']);
+  patch(site, 1.9, ['#6f604c', '#8a7657']);
   m.at(0, foot(site, 0, 0, 0.1), 0, 0, () =>
     m.lathe(
       [
@@ -536,9 +537,9 @@ const midden: Maker = (site) => {
 };
 
 /** The mark of an old fire. */
-const ashStain: Maker = (site) => patch(site, site.between(1, 1.7), ['#4b4743', '#77706a']);
+const ashStain: Maker = (site) => patch(site, site.between(1, 1.7), ['#6e6862', '#8a7c69']);
 /** Where something burnt in the fight. */
-const scorch: Maker = (site) => patch(site, site.between(1.6, 2.3), ['#262322', '#4d4640']);
+const scorch: Maker = (site) => patch(site, site.between(1.6, 2.3), ['#3d3733', '#6d5d4c']);
 
 /** What is seen of the camp, by kind. */
 export const CAMP = {

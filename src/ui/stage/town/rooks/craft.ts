@@ -133,31 +133,56 @@ export function skull(m: Mason, x: number, y: number, z: number, size: number, t
   });
 }
 
+/** The bare ground of the camp, which every patch ends in. */
+const TRODDEN = '#a08560';
+
 /**
- * A ragged patch lying on the ground: ash, soot, trampled filth. It follows
- * the ground, and thins towards its edge in a second, lighter tint.
+ * A patch lying on the ground: ash, soot, trampled filth. It follows the
+ * ground, runs out into the colour of the earth around it, and leaves flecks
+ * beyond its edge.
  */
 export function patch(site: Site, radius: number, tints: readonly [string, string]): void {
   const m = site.mason;
   const salt = Math.floor(site.rand() * 1000);
-  const sides = 14;
-  const rings = [0.001, 0.4, 0.72, 1];
+  const sides = 20;
+  const rings = [0.001, 0.34, 0.6, 0.82, 1];
+  const last = rings.length - 1;
   const at = (ring: number, i: number): P3 => {
-    const turn = (i / sides) * Math.PI * 2;
-    const part = rings[ring] ?? 1;
-    const reach = radius * part * (1 + (hash(i % sides, salt) - 0.5) * 0.6 * part);
+    const n = i % sides;
+    const turn = (n / sides) * Math.PI * 2;
+    // Two slow waves and a little unrest, so that no two are alike and none is a star.
+    const wave = 0.16 * Math.sin(turn * 2 + salt) + 0.09 * Math.sin(turn * 3 + salt * 2);
+    const reach = radius * (rings[ring] ?? 1) * (1 + wave + (hash(n, ring, salt) - 0.5) * 0.14);
     const [x, z] = [Math.sin(turn) * reach, Math.cos(turn) * reach];
-    // The outer edge dips under the ground, so that it has no hard rim.
-    return [x, site.ground(x, z) + (ring === 3 ? -0.03 : 0.045), z];
+    return [x, site.ground(x, z) + (ring === last ? -0.02 : 0.03), z];
   };
-  for (let ring = 0; ring < 3; ring++) {
+  for (let ring = 0; ring < last; ring++) {
     for (let i = 0; i < sides; i++) {
-      const tint = ring === 2 && hash(i, ring, salt) > 0.35 ? tints[1] : tints[0];
+      const roll = hash(i, ring, salt + 5);
+      const tint = [tints[0], roll > 0.6 ? tints[1] : tints[0], tints[1], TRODDEN][ring] ?? TRODDEN;
       m.quad(at(ring + 1, i), at(ring + 1, i + 1), at(ring, i + 1), at(ring, i), {
-        skin: 'soil',
-        tint: darker(tint, 0.92 + hash(i, ring, salt + 3) * 0.16),
+        skin: 'plain',
+        tint: darker(tint, 0.9 + hash(i, ring, salt + 3) * 0.14),
       });
     }
+  }
+  for (let i = 0; i < 26; i++) {
+    const turn = hash(i, salt, 1) * Math.PI * 2;
+    const out = radius * (0.72 + hash(i, salt, 2) * 0.55);
+    const [x, z] = [Math.sin(turn) * out, Math.cos(turn) * out];
+    const size = 0.05 + hash(i, salt, 3) * 0.1;
+    m.at(x, site.ground(x, z) - 0.03, z, turn, () =>
+      m.box(
+        0,
+        0,
+        0,
+        size,
+        0.065,
+        size,
+        { skin: 'plain', tint: tints[i % 2] ?? tints[0] },
+        'noBottom',
+      ),
+    );
   }
 }
 
@@ -195,7 +220,7 @@ export function nest(site: Site, x: number, z: number, size = 1): void {
         [0.001, 0.09],
       ],
       9,
-      { skin: 'thatch', tint: '#cbb887', low: 0.7 },
+      { skin: 'thatch', tint: '#f0dca4', low: 0.8 },
       { squash: 0.74, sharp: true },
     );
     m.lathe(
