@@ -228,6 +228,10 @@
           "piece": "boots",
           "colours": ["#453024"]
         },
+        "back": {
+          "piece": "furCloak",
+          "colours": ["#7a2a24", "#4a3a30"]
+        },
         "hands": {
           "piece": "bracers",
           "colours": ["#453024", "#858c94"]

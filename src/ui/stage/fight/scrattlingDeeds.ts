@@ -48,6 +48,9 @@ export interface Extra {
   /** 1 while a stone lies in the pouch. */
   stone: number;
 }
+/** How high the hips are when it lies on its hump. The bristles under it are pressed into the grass. */
+const LYING = 0.215;
+
 /** Nothing out of the usual. */
 export const createExtra = (): Extra => ({
   aside: 0,
@@ -237,19 +240,19 @@ function run(out: Stance, more: Extra, now: Scuttle): void {
   steps(out, now, 0.05, 0.15);
   const wave = now.stride * Math.PI * 2;
   const beat = Math.sin(wave * 2);
-  out.hips.y = -0.17 + beat * 0.03;
+  out.hips.y = -0.3 + beat * 0.035;
   out.hips.z = -0.2;
-  out.tilt.x = 0.86 + beat * 0.07;
+  out.tilt.x = 1.08 + beat * 0.08;
   out.twist.set(0.42 - beat * 0.1, Math.cos(wave) * 0.22, 0);
-  out.look.set(-1.05, -Math.cos(wave) * 0.12, 0);
+  out.look.set(-1.2, -Math.cos(wave) * 0.12, 0);
   for (const side of SIDES) {
     // A hand comes down with the foot across from it.
     const phase = (now.stride + (side === 'L' ? 0.5 : 0) + 0.12) % 1;
     const down = phase < 0.5;
     const t = down ? phase * 2 : phase * 2 - 1;
     const z = down ? between(0.24, -0.16, t) : between(-0.16, 0.24, ease(t, 0, 1));
-    const y = -0.37 + (down ? 0 : Math.sin(t * Math.PI) * 0.14);
-    put(out, side, [0.07, y, z + 0.04], [0, 0.1, 1], down ? 0.12 : 0.6, [1, 0.3, -0.8]);
+    const y = -0.44 + (down ? 0 : Math.sin(t * Math.PI) * 0.14);
+    put(out, side, [0.07, y, z + 0.1], [0, 0.1, 1], down ? 0.12 : 0.6, [1, 0.3, -0.8]);
   }
   more.jaw = 0.28;
   more.ears = 0.8;
@@ -443,10 +446,10 @@ function lying(out: Stance, more: Extra, now: Scuttle, alive: number): void {
   const kick = (salt: number): number => Math.sin(now.time * 9 + salt * 2.4 + now.self * 5) * alive;
   const breath = alive > 0 ? Math.sin(now.time * 5) * 0.012 : 0;
   // It lies on its hump, so the hips are off the ground.
-  out.hips.set(0, 0.19 - JOINT.pelvis, -0.06);
+  out.hips.set(0, LYING - JOINT.pelvis, -0.06);
   out.tilt.set(-1.62, 0, 0.1);
-  out.twist.set(0.34 + breath, 0, 0.2);
-  out.look.set(-0.12 + alive * 0.35, 0.5 * (1 - alive * 0.6), 0.25);
+  out.twist.set(0.08 + alive * 0.26 + breath, 0, 0.2);
+  out.look.set(-0.45 + alive * 0.68, 0.5 * (1 - alive * 0.6), 0.25);
   SIDES.forEach((s, i) => {
     const leg = out.legs[s];
     leg.foot.set(
@@ -470,7 +473,8 @@ function lying(out: Stance, more: Extra, now: Scuttle, alive: number): void {
   more.slingX = -0.6;
   more.slingY = -0.25;
   more.slingZ = 0.5;
-  more.ears = 0.4;
+  // Folded forward over its chest, since behind it is the ground.
+  more.ears = -0.75;
 }
 function prone(out: Stance, more: Extra, now: Scuttle): void {
   lying(out, more, now, 1);
@@ -495,7 +499,7 @@ function fall(out: Stance, more: Extra, now: Scuttle): void {
   lying(out, more, now, ease(t, 0.4, 0.7));
   const over = ease(t, 0, 0.36);
   const left = 1 - over;
-  out.hips.y = between(-0.2, 0.19 - JOINT.pelvis, over);
+  out.hips.y = between(-0.2, LYING - JOINT.pelvis, over);
   out.tilt.x = between(0.2, -1.62, over);
   more.lift = arc(t, 0, 0.36) * 0.22 + arc(t, 0.36, 0.52) * 0.05;
   for (const s of SIDES) {
@@ -508,7 +512,7 @@ function fall(out: Stance, more: Extra, now: Scuttle): void {
     put(out, s, [0.36, 0.16, 0.1], [0, 0.8, 0.5], 0.1, [1, 0, -0.4], swell(t, 0, 0.1, 0.3, 0.55));
   }
   more.jaw = 0.55;
-  more.ears = 1;
+  more.ears = -0.75 * over;
 }
 
 /** Rolls over its hump and is on its feet at once. */
@@ -518,7 +522,7 @@ function rise(out: Stance, more: Extra, now: Scuttle): void {
   crouch(out, now, 1 + (1 - ease(t, 0.4, 0.8)) * 0.35);
   handsUp(out, more, now);
   out.tilt.x = between(-1.62, out.tilt.x, up);
-  out.hips.y = between(0.19 - JOINT.pelvis, out.hips.y, up);
+  out.hips.y = between(LYING - JOINT.pelvis, out.hips.y, up);
   out.look.x *= up;
   more.lift = arc(t, 0.14, 0.5) * 0.12;
   for (const s of SIDES) {

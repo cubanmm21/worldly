@@ -489,12 +489,20 @@ function head(s: Sculpt, looks: ScrattlingLooks, hide: Hide): void {
   const ivory = patch(6, 10, (at) => tone(ramp('#d8bc7c'), 0.35 + at.v * 0.45, at, 0), {
     metal: 0.3,
   });
-  // Two long digging teeth, not quite even.
+  // Two long digging teeth, curved back and not quite even.
   for (const [x, long] of [
-    [0.0125, 0.062],
-    [-0.0125, 0.052],
+    [0.011, 0.058],
+    [-0.011, 0.046],
   ] as const) {
-    s.block([x, 0.03 - long / 2, 0.252], [0.0105, long / 2, 0.005], { hang: 'head', patch: ivory });
+    s.tube(
+      [
+        [x, 0.036, 0.25],
+        [x * 1.05, 0.03 - long * 0.55, 0.256],
+        [x * 0.8, 0.03 - long, 0.246],
+      ],
+      (v) => [0.0105 - v * 0.004, 0.006 - v * 0.004],
+      { hang: 'head', around: 5, rows: 3, patch: ivory },
+    );
   }
   jaw(s, hide);
   for (const side of SIDES) eye(s, looks, hide, side);
@@ -562,6 +570,10 @@ function eye(s: Sculpt, looks: ScrattlingLooks, hide: Hide, side: Side): void {
         (at) => {
           const [ax, ay] = [(at.u - 0.5) * 2, (at.v - 0.5) * 2];
           const far = Math.hypot(ax + way * 0.12, ay);
+          // The upper lid slants down toward the nose, which makes it glare.
+          const under = 0.5 + way * ax * 0.85 - ay;
+          if (under < 0) return hide(at, { back: 0.5, light: -0.04 });
+          if (under < 0.09) return [26, 16, 18];
           if (Math.hypot(ax + 0.2, ay - 0.24) < 0.1) return [255, 253, 240];
           if (far < 0.15) return [12, 8, 10];
           if (far < 0.62) {
@@ -623,11 +635,12 @@ function ears(s: Sculpt, looks: ScrattlingLooks, hide: Hide): void {
       leaf(
         {
           path,
-          side: [-way * 0.42 * way, 0.86, 0.1],
+          // Turned over on the left, so that both open forward.
+          side: [-0.42, -way * 0.86, -way * 0.1],
           wide: (v) =>
             0.125 * looks.ears * Math.sin(Math.min(1, 0.16 + v * 0.95) * Math.PI) ** 0.75 + 0.004,
           thick: 0.007,
-          cup: 0.3 * way,
+          cup: 0.3,
         },
         rows,
       ),
@@ -638,7 +651,8 @@ function ears(s: Sculpt, looks: ScrattlingLooks, hide: Hide): void {
           [`lockA${side}`, slide(0.02, 0.24, v)],
         ],
         patch: patch(0.36 * PIXELS.head, long * PIXELS.head, (at) => {
-          const across = Math.sin((at.u - 0.5) * Math.PI * 2);
+          // Upward is positive on both.
+          const across = -way * Math.sin((at.u - 0.5) * Math.PI * 2);
           const ragged = Math.sin(at.v * 37 + looks.seed) * 0.05 + Math.sin(at.v * 71) * 0.04;
           // Its lower edge is frayed, and one ear has a bite out of it.
           if (across < -0.86 + ragged && at.v > 0.3) return null;

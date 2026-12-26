@@ -28,7 +28,13 @@ const HAIR = {
   curved: ['shaggy', 'shavedSides', 'long', 'ponytail', 'braid', 'cropped'],
 } as const;
 const BEARDS = ['stubble', 'stubble', 'full', 'short', 'braided', 'moustache'] as const;
-const MARKS = ['scar', 'scar', 'scar', 'lines', 'lines', 'paint', 'none'] as const;
+const MARKS = ['scar', 'scar', 'paint', 'paint', 'lines'] as const;
+/** By number, as facePaint.ts has them: narrow or heavy-lidded eyes, stern brows, a straight mouth. */
+const FACE = { eyes: [1, 3], brows: 2, mouth: [0, 3] } as const;
+/** The least height, as a percentage of the usual: shorter ones look like children from afar. */
+const TALL = 95;
+/** Soot across the eyes, against the glare and to be feared. The face is painted in the main colour of its clothes. */
+const SOOT = ['#241e22', '#241e22', '#5a1c18'] as const;
 
 /** What a kind of bandit is like: the bodies it has, and what may be added to what the data gives. */
 interface Kind {
@@ -42,6 +48,7 @@ const KINDS: Readonly<Record<string, Kind>> = {
   bandit: {
     builds: ['average', 'sturdy', 'sturdy', 'heavy'],
     spoils: [
+      { back: { piece: 'capelet', colours: ['#4a3a30', '#3a2c26'] } },
       { neck: { piece: 'beads', colours: ['#cfc4a4', '#7a2f28'] } },
       { back: { piece: 'satchel', colours: ['#5a4634', '#7a2f28'] } },
       null,
@@ -66,6 +73,13 @@ const PEOPLES: Readonly<Record<string, Race>> = Object.fromEntries(
   races.races.map((entry) => [entry.id, raceSchema.parse(entry)]),
 );
 
+/** Somebody of a people that is not a small one. */
+function grown(dice: Dice, home: string): Appearance {
+  let race = randomRace(dice, PEOPLES, home);
+  while ((race.looks.height[1] ?? 100) < TALL) race = randomRace(dice, PEOPLES, home);
+  return randomAppearance(dice, home, race.looks);
+}
+
 /** Skin that has slept outdoors: darker and duller by a share. */
 function weathered(hex: string, much: number): string {
   const part = (i: number, to: number): string => {
@@ -82,8 +96,8 @@ export function outlaw(foe: Foe, seed: string | number): { person: Appearance; o
   const dice = new Dice(seedRng(`outlaw ${foe.id} ${seed}`));
   const kind = KINDS[foe.id] ?? ROUGH;
   const home = dice.pick(HOMES);
-  const found = randomAppearance(dice, home, randomRace(dice, PEOPLES, home).looks);
-  const form = kind.form ?? found.form;
+  const found = grown(dice, home);
+  const form = kind.form ?? (dice.chance(70) ? 'broad' : 'curved');
   const person: Appearance = {
     ...found,
     form,
@@ -91,14 +105,22 @@ export function outlaw(foe: Foe, seed: string | number): { person: Appearance; o
     skin: weathered(found.skin, 0.1 + dice.int(0, 14) / 100),
     hair: { ...found.hair, style: dice.pick(HAIR[form]) },
     beard: form === 'broad' && dice.chance(80) ? dice.pick(BEARDS) : 'none',
-    face: { ...found.face, mark: dice.pick(MARKS) },
+    height: Math.max(TALL, found.height),
+    face: {
+      ...found.face,
+      eyes: dice.pick(FACE.eyes),
+      brows: FACE.brows,
+      mouth: dice.pick(FACE.mouth),
+      mark: dice.pick(MARKS),
+    },
+    cloth: { ...found.cloth, main: dice.pick(SOOT) },
   };
   const outfit: Outfit = { ...emptyOutfit(), ...foe.outfit, ...(dice.pick(kind.spoils) ?? {}) };
   // The captain's colours are the captain's own; everyone else wears what is left of theirs.
   if (outfit.body && !foe.leader) {
     outfit.body = {
       ...outfit.body,
-      colours: [dice.pick(FADED), ...outfit.body.colours.slice(1)],
+      colours: [dice.pick(FADED), '#3c3430', ...outfit.body.colours.slice(2)],
     };
   }
   return { person, outfit };

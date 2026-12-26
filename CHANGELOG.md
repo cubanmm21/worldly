@@ -69,6 +69,9 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- Bodies for every enemy: wolves that stalk, lunge, and slash; scrattlings that run on all fours
+  and spit the stones they sling; and bandits, each with a face, a people, and worn clothes of
+  their own (M3-05).
 - A new campaign opens over the painted map, with a few lines about the land and whoever rules it,
   and then comes down through the clouds to your character. Any key goes on. New players are shown
   how to walk, look around, run, and open the map, once each (M1-08).
