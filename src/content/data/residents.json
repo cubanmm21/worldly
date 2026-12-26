@@ -379,6 +379,1009 @@
           "sceneId": "resident-odile"
         }
       ]
+    },
+    {
+      "id": "mab-orrin",
+      "name": "Mab Orrin",
+      "appearance": {
+        "build": "sturdy",
+        "form": "curved",
+        "height": 98,
+        "ears": "round",
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "bun",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 1,
+          "nose": 2,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#a8472f",
+          "second": "#e2c078"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#a8472f", "#e2c078", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "inn-door"
+          },
+          "evening": {
+            "settlement": "stowbridge",
+            "spot": "inn-yard"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "inn",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "perrin-stagg",
+      "name": "Perrin Stagg",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 101,
+        "ears": "round",
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "short",
+          "colour": "#8d8578"
+        },
+        "beard": "moustache",
+        "face": {
+          "eyes": 0,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#7d5538",
+          "second": "#cfae70"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "longCoat",
+          "colours": ["#7d5538", "#cfae70", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#cfae70", "#7d5538"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "granary-step"
+          },
+          "evening": {
+            "settlement": "stowbridge",
+            "spot": "scales"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "house-16",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "hew-teale",
+      "name": "Hew Teale",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 106,
+        "ears": "round",
+        "skin": "#dca57c",
+        "hair": {
+          "style": "cropped",
+          "colour": "#3c2a1e"
+        },
+        "beard": "full",
+        "face": {
+          "eyes": 2,
+          "brows": 2,
+          "nose": 3,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#5c4a3a",
+          "second": "#b98234"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#5c4a3a", "#b98234", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "smith-door"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "smithy",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "hanne-loder",
+      "name": "Hanne Loder",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 97,
+        "ears": "round",
+        "skin": "#f2d0b0",
+        "hair": {
+          "style": "braid",
+          "colour": "#b9863f"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 3,
+          "brows": 1,
+          "nose": 0,
+          "mouth": 1,
+          "eyeColour": "#5d7a46",
+          "mark": "freckles"
+        },
+        "cloth": {
+          "main": "#5f7a3c",
+          "second": "#e0d2ac"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#5f7a3c", "#e0d2ac", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "patrol": [
+              {
+                "settlement": "stowbridge",
+                "spot": "healer-door"
+              },
+              {
+                "settlement": "stowbridge",
+                "spot": "stall-north"
+              }
+            ],
+            "minutes": 50
+          },
+          "evening": {
+            "settlement": "stowbridge",
+            "spot": "healer-door"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "healer",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "eadric-moss",
+      "name": "Eadric Moss",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 103,
+        "ears": "round",
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "bald",
+          "colour": "#8d8578"
+        },
+        "beard": "full",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#6b6257",
+          "second": "#d8cba8"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "longCoat",
+          "colours": ["#6b6257", "#d8cba8", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "patrol": [
+              {
+                "settlement": "stowbridge",
+                "spot": "chapel-door"
+              },
+              {
+                "settlement": "stowbridge",
+                "spot": "chapel-yard"
+              }
+            ],
+            "minutes": 60
+          },
+          "evening": {
+            "settlement": "stowbridge",
+            "spot": "chapel-door"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "shrine",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "pip-carrow",
+      "name": "Pip Carrow",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 78,
+        "ears": "round",
+        "skin": "#f2d0b0",
+        "hair": {
+          "style": "shaggy",
+          "colour": "#a4502a"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 0,
+          "nose": 0,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "freckles"
+        },
+        "cloth": {
+          "main": "#4a6a8c",
+          "second": "#e0d2ac"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#4a6a8c", "#e0d2ac", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "patrol": [
+              {
+                "settlement": "stowbridge",
+                "spot": "gate-inside"
+              },
+              {
+                "settlement": "stowbridge",
+                "spot": "gate-outside"
+              }
+            ],
+            "minutes": 30
+          },
+          "evening": {
+            "settlement": "stowbridge",
+            "spot": "gate-inside"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "house-3",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "wenna-hask",
+      "name": "Wenna Hask",
+      "appearance": {
+        "build": "slight",
+        "form": "curved",
+        "height": 89,
+        "ears": "round",
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "bun",
+          "colour": "#b8b2a6"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 1,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#4a4f63",
+          "second": "#b9b09a"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#4a4f63", "#b9b09a", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "coifCap",
+          "colours": ["#b9b09a", "#4a4f63"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "wash-line"
+          },
+          "evening": {
+            "settlement": "stowbridge",
+            "spot": "stall-south"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "house-23",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "dilys-crome",
+      "name": "Dilys Crome",
+      "appearance": {
+        "build": "sturdy",
+        "form": "curved",
+        "height": 95,
+        "ears": "round",
+        "skin": "#dca57c",
+        "hair": {
+          "style": "ponytail",
+          "colour": "#6b4426"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 3,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "stall-south"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "house-7",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "alys-pyke",
+      "name": "Alys Pyke",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 97,
+        "ears": "round",
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "bun",
+          "colour": "#a89a86"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 0,
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#4d6b82",
+          "second": "#e0d2ac"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#4d6b82", "#e0d2ac", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "coifCap",
+          "colours": ["#e0d2ac", "#4d6b82"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "kingstead",
+            "patrol": [
+              {
+                "settlement": "kingstead",
+                "spot": "reeve-yard"
+              },
+              {
+                "settlement": "kingstead",
+                "spot": "green-sweeper"
+              }
+            ],
+            "minutes": 70
+          },
+          "evening": {
+            "settlement": "kingstead",
+            "spot": "reeve-yard"
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "store",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "merrin-holt",
+      "name": "Merrin Holt",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 102,
+        "ears": "round",
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "short",
+          "colour": "#8f5a2c"
+        },
+        "beard": "short",
+        "face": {
+          "eyes": 2,
+          "brows": 1,
+          "nose": 2,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#5f7a3c",
+          "second": "#d9b566"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#5f7a3c", "#d9b566", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "kingstead",
+            "spot": "stackyard"
+          },
+          "evening": {
+            "settlement": "kingstead",
+            "spot": "house-6-door"
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-6",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "sib-harrow",
+      "name": "Sib Harrow",
+      "appearance": {
+        "build": "sturdy",
+        "form": "curved",
+        "height": 96,
+        "ears": "round",
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "braid",
+          "colour": "#a4502a"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 0,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "freckles"
+        },
+        "cloth": {
+          "main": "#a8472f",
+          "second": "#e2c078"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#a8472f", "#e2c078", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "kingstead",
+            "patrol": [
+              {
+                "settlement": "kingstead",
+                "thing": "well",
+                "aside": 1
+              },
+              {
+                "settlement": "kingstead",
+                "spot": "goat-gate"
+              }
+            ],
+            "minutes": 60
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-2",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "cuddy-lowe",
+      "name": "Cuddy Lowe",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 100,
+        "ears": "round",
+        "skin": "#c98f64",
+        "hair": {
+          "style": "shaggy",
+          "colour": "#b8b2a6"
+        },
+        "beard": "short",
+        "face": {
+          "eyes": 0,
+          "brows": 2,
+          "nose": 3,
+          "mouth": 2,
+          "eyeColour": "#4f7a9a",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#4a6a8c",
+          "second": "#cfae70"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#4a6a8c", "#cfae70", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#cfae70", "#4a6a8c"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "kingstead",
+            "spot": "fish-racks"
+          },
+          "evening": {
+            "settlement": "kingstead",
+            "spot": "boats"
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-11",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "nan-tibbet",
+      "name": "Nan Tibbet",
+      "appearance": {
+        "build": "slight",
+        "form": "curved",
+        "height": 88,
+        "ears": "round",
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "bun",
+          "colour": "#d6d0c4"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#6d5a6a",
+          "second": "#d8cba8"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#6d5a6a", "#d8cba8", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "kingstead",
+            "patrol": [
+              {
+                "settlement": "kingstead",
+                "spot": "chapel-door"
+              },
+              {
+                "settlement": "kingstead",
+                "spot": "chapel-yard"
+              }
+            ],
+            "minutes": 50
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-8",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "robin-arkle",
+      "name": "Robin Arkle",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 99,
+        "ears": "round",
+        "skin": "#dca57c",
+        "hair": {
+          "style": "bob",
+          "colour": "#6b4426"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 3,
+          "brows": 0,
+          "nose": 1,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#6d6a4a",
+          "second": "#e2c078"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#6d6a4a", "#e2c078", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "kingstead",
+            "spot": "orchard"
+          },
+          "evening": {
+            "settlement": "kingstead",
+            "spot": "pond-side"
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-10",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "hal-gedge",
+      "name": "Hal Gedge",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 80,
+        "ears": "round",
+        "skin": "#f2d0b0",
+        "hair": {
+          "style": "cropped",
+          "colour": "#b9863f"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 0,
+          "nose": 0,
+          "mouth": 3,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#7d5538",
+          "second": "#d9b566"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#7d5538", "#d9b566", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "kingstead",
+            "patrol": [
+              {
+                "settlement": "kingstead",
+                "spot": "pond-side"
+              },
+              {
+                "settlement": "kingstead",
+                "spot": "north-shutters"
+              }
+            ],
+            "minutes": 30
+          },
+          "evening": {
+            "settlement": "kingstead",
+            "spot": "pond-side"
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-3",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
     }
   ]
 }
