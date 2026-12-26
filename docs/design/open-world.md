@@ -260,8 +260,58 @@ What that asks of the world:
   its layer, so that what the player knew can be recognised, and it is as full of things to
   find as before.
 
-Today only plain wild sites stand in the land (`core/land.ts`), and most have nothing in
-them. The work is roadmap M1-17, planned with the owner first.
+Beside the places made by hand (below), plain wild sites stand in the land (`core/land.ts`), and
+most have nothing in them. The work is roadmap M1-17, planned with the owner first.
+
+## The region
+
+Everything made by hand belongs to the **template world** (`TEMPLATE_SEED` in `handwork.ts`), which
+every new campaign plays in. In any other world, such as that of an old save, sites, ways, the
+edge, and the layouts of other settlements are simply absent. A campaign's own `luck` seeds its
+dice, so that the same land plays differently.
+
+All of it is measured in metres `[east, north]` from the first village's square, where the main
+road in is south. `npm run region` prints that land as numbers: settlements with their IDs, sites,
+roads, and heights (`AT=20,890 STEP=10` for a closer look). `sites.test.ts` says what is wrong with
+the data, whoever changes it.
+
+| Data | Holds |
+|---|---|
+| `layouts.json` | A settlement each: `home` is `start`, or its ID in the template world. `name` replaces the generated one. Its map has its own square in the middle, and the same north |
+| `sites.json` | Sites: shaped ground, lanes, yards, buildings, things, plants, cleared circles, named `spots` for people and points, and a cave |
+| `region.json` | The edge, and ways drawn by hand |
+
+**Shaping the ground.** A site's `ground` is a list of shapes, laid one after another: circles,
+boxes, and bands along a line. Each levels, cuts, fills, or adds, up to a height above the site's
+level, or above the sea for water, since all water lies level with the sea. A band can have a
+height for every point of its line. Outside its outline a shape runs out over its `bank`. Drawn
+ways lie on top, so a road goes over a hill that was raised, and wades through a creek up to half a
+metre deep.
+
+**Caves.** A cave is rooms and passages cut into the ground, with rock heaped over it, too steep to
+climb. The land is a field of heights, so a cave has one storey and nobody walks over its roof.
+`heightAt` is always the floor; `coverAt` is the land with the roof on; `roofAt` says how dark a
+spot is.
+
+- The stage draws the ground open, a quarter as coarse by a cave, and puts the roof on as a shape of
+  its own. Once the hero is under it, it dissolves around them, and rock is cut off two metres
+  above the floor. Its cut face is black. Chosen over a camera inside the cave, which would change
+  how the game is played, and over hiding the whole hill, which would show everything at once.
+- Every material asks one small picture of the nearest cave how dark it is where it stands. Sun
+  and sky are dimmed by it; lamps burn there by day. A faint glimmer is left everywhere.
+
+**The edge.** A ring of points. Core refuses a step across it, and a journey by map to beyond it;
+the hero says one of its lines, at most once in twelve minutes of the game's clock, turns, and
+walks a few steps back. Whoever is outside may come back in. Its flag lifts it for good.
+
+**Found.** `found` in the state holds the hour at which each site was heard of and first seen. A
+site is seen from `seenFrom` metres, if no hill is in between. It is on the map from the start,
+once heard of, or once seen, as its `marked` says. The first sight of one with `view: "film"` is
+shown like that of a settlement; others get a glance.
+
+**Cost.** Sites are found by squares of 32 metres. Where none is near, a height costs what it did
+(1.4 to 1.8 microseconds); on the crest 1.8, in a cave 3.0. The fine ground of the Hollow's cave
+takes 0.7 seconds to build and its roof 0.2, spread over frames as one comes near.
 
 ### Keeping the world large
 

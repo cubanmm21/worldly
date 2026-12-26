@@ -54,7 +54,7 @@ describe('how far a spot is from an outline', () => {
     for (let i = 0; i < 400; i++) {
       const [east, north] = [(i % 20) * 4 - 20, Math.floor(i / 20) * 4 - 45];
       if (away(band, east, north) > 0) continue;
-      expect(Math.hypot(east - at[0], north - at[1])).toBeLessThanOrEqual(radius);
+      expect((east - at[0]) ** 2 + (north - at[1]) ** 2).toBeLessThanOrEqual(radius ** 2);
     }
   });
 });

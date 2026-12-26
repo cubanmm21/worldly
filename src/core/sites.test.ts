@@ -23,11 +23,19 @@ const game = createGame({ seed: TEMPLATE_SEED, luck: 'a test', character: testCh
 const land = landOf(game);
 const sites = land.sites.all;
 const layouts = Object.values(content.layouts);
-const apart = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.z - b.z);
-const onRing = (i: number, n: number): Spot => ({
-  x: Math.cos((i / n) * 2 * Math.PI),
-  z: Math.sin((i / n) * 2 * Math.PI),
-});
+const apart = (a: Spot, b: Spot): number => Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
+/** The way to one of `n` spots spaced around a square, one metre long. */
+const onRing = (i: number, n: number): Spot => {
+  const [side, t] = [Math.floor((i * 4) / n), ((i * 8) / n) % 2];
+  const [x, z] = [
+    [t - 1, -1],
+    [1, t - 1],
+    [1 - t, 1],
+    [-1, 1 - t],
+  ][side] as [number, number];
+  const long = Math.sqrt(x * x + z * z);
+  return { x: x / long, z: z / long };
+};
 
 /** The settlements near the first village, to choose an ID from. */
 const nearby = (): string =>
@@ -54,7 +62,7 @@ function reachable(from: Spot, within: number): Set<string> {
       [0, -1],
     ] as const) {
       const key = `${i + a}:${j + b}`;
-      if (found.has(key) || Math.hypot(i + a, j + b) > within) continue;
+      if (found.has(key) || (i + a) ** 2 + (j + b) ** 2 > within ** 2) continue;
       const [x, z] = [from.x + i, from.z + j];
       if (!land.canWalk(x, z, x + a, z + b)) continue;
       found.add(key);
@@ -282,7 +290,7 @@ describe('the edge', () => {
   /** Steps across it that nothing else stops. */
   const crossings = region.ring.flatMap(([aEast, aNorth], i) => {
     const [bEast, bNorth] = region.ring[(i + 1) % region.ring.length] ?? [0, 0];
-    const long = Math.hypot(bEast - aEast, bNorth - aNorth);
+    const long = Math.sqrt((bEast - aEast) ** 2 + (bNorth - aNorth) ** 2);
     const [dx, dy] = [(bNorth - aNorth) / long, -(bEast - aEast) / long];
     return Array.from({ length: 20 }, (_, n) => {
       const t = (n + 0.5) / 20;
