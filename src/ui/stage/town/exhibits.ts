@@ -108,7 +108,10 @@ function timed(plan: TownPlan, heightAt: (x: number, z: number) => number, look:
   return model;
 }
 
-/** Each use in a row through the middle, and houses in another behind, at z = -40. */
+/**
+ * Each use in a row through the middle, and behind it houses at z = -40, walls at -80, trades at
+ * -120, and what a farming town builds at -160.
+ */
 export function houses(look: Look): Promise<Exhibit> {
   const buildings: Building[] = [];
   const row = (
@@ -156,6 +159,26 @@ export function houses(look: Look): Promise<Exhibit> {
     ['wall', 7.3, 1.6, 2],
     ['tower', 4.4, 4.4, 3],
   ]);
+  row(-120, [
+    ['baker', 9, 7, 2],
+    ['brewer', 11, 8, 2],
+    ['tailor', 8, 7, 2],
+    ['carpenter', 10, 7, 1],
+    ['butcher', 8, 7, 2],
+    ['tanner', 9, 7, 1],
+    ['alchemist', 8, 7, 2],
+    ['chapter', 10, 8, 2],
+  ]);
+  row(-160, [
+    ['barn', 14, 20, 1],
+    ['granary', 12, 18, 2],
+    ['silo', 6.4, 6.4, 3],
+    ['windmill', 8.4, 8.4, 1],
+    ['watchtower', 4.6, 4.6, 1],
+    ['stable', 12, 7, 1],
+    ['shed', 6, 4.6, 1],
+    ['cellar', 4.4, 4.6, 1],
+  ]);
   return Promise.resolve(
     light(
       timed(planOf(buildings), () => 0, look),
@@ -164,7 +187,10 @@ export function houses(look: Look): Promise<Exhibit> {
   );
 }
 
-/** Every fixture in a row, and one field of each crop the culture grows behind them. */
+/**
+ * Every fixture in a row, with those of yards, trades, and rooms in rows before it, and one field
+ * of each crop the culture grows behind them.
+ */
 export function fixtures(look: Look): Promise<Exhibit> {
   const kinds: readonly FixtureKind[] = [
     'well',
@@ -180,14 +206,21 @@ export function fixtures(look: Look): Promise<Exhibit> {
     'trough',
     'fence',
   ];
-  const list = kinds.map((kind, i): Fixture => ({
-    kind,
-    x: (i - (kinds.length - 1) / 2) * 3.6,
-    z: 0,
-    faceX: 0,
-    faceZ: 1,
-    variety: (i * 311 + 40) % 1000,
-  }));
+  const more: readonly (readonly FixtureKind[])[] = [
+    ['hedge', 'ditch', 'gate', 'scarecrow', 'haystack', 'stooks', 'washing-line', 'garden'],
+    ['coop', 'sty', 'beehives', 'bench', 'signpost', 'gravestones', 'hides', 'sawhorse', 'vats'],
+    ['elder-table', 'hearth', 'kitchen-table', 'shelves', 'desk', 'chair', 'bed', 'dresser'],
+  ];
+  const inRow = (row: readonly FixtureKind[], z: number, gap: number): Fixture[] =>
+    row.map((kind, i) => ({
+      kind,
+      x: (i - (row.length - 1) / 2) * gap,
+      z,
+      faceX: 0,
+      faceZ: 1,
+      variety: (i * 311 + 40) % 1000,
+    }));
+  const list = [...inRow(kinds, 0, 3.6), ...more.flatMap((row, i) => inRow(row, 7 + i * 6, 5.4))];
   const fields = [0, 1, 2, 3].map((i): Field => ({
     x: (i - 1.5) * 21,
     z: -18,

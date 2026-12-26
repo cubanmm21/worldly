@@ -97,9 +97,9 @@ describe('the real land', () => {
 
   it('takes what the stage knows, such as trunks', () => {
     // Out on the open ground, clear of every house.
-    const spot = [60, 70, 80, 90, 100]
+    const spot = Array.from({ length: 40 }, (_, i) => 40 + i * 3)
       .map((away) => ({ x: home.x + away, z: home.z }))
-      .find((p) => plan.buildings.every((b) => apart(b, p) > 16) && !plan.blocks(p.x, p.z));
+      .find((p) => plan.buildings.every((b) => apart(b, p) > 12) && !plan.blocks(p.x, p.z));
     if (!spot) throw new Error('There must be open ground near the square.');
     const trunk = { kind: 'trunk', name: 'an oak', top: 8, solid: true };
     const wood = fieldOnLand(land, spot, (x, z) =>

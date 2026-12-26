@@ -120,6 +120,9 @@ The owner walked it often and finds it much too small (2026-12-26). What it need
 The fixed layout (`src/content/data/layouts.json`) and the camps around it have to grow with
 it, and the distances in [the camps](#the-camps) are measured anew. Part of M1-16.
 
+Built: 90 buildings, 60 of them homes, 114 fields and strips, and 190 named spots with those of
+the camps. The houses reach 150 m from the square, and the outermost fields 260 m.
+
 ### The hero has always lived here
 
 The owner's word (2026-12-26): the hero grew up in Ashfield and has never lived anywhere else.
@@ -152,24 +155,41 @@ entry, with a note on every field in its schema. Moving a tent needs no code.
 - **A map of its own.** Places are `[east, north]` in metres from the square.
   South is always the road in, so the whole map is turned to that road
   (`roadInto` in `land.ts`: the first road that keeps clear of other settlements
-  on its last 176 m, or else the first). The village is the same in every world;
+  on its last 236 m, or else the first). The village is the same in every world;
   only its direction, its culture's houses, and the land around it differ.
 - **The same planner.** `layout.ts` turns the map into places, and `townPlan.ts`
-  finishes it as it does any settlement. The land is levelled out to `reach`,
+  finishes it as it does any settlement. The land is levelled out to `reach` (204 m),
   and other roads go around that and come in by the north, east, or west street.
 - **Camps** are a list in the plan: ground, lanes, worn yards, things, and named
   spots. Spots (`east-officer`, `barn-sentry-west`, and so on) are for the people
   of stage 1; nothing stands there yet. A camp counts as part of the village.
-- **The checkpoint** stands on the road in at 101 m, and everything on that road
-  is within about 105 m, so that whoever arrives sees it all from outside. There
+- **The checkpoint** stands on the road in at 184 m, and everything on that road
+  is within about 190 m, so that whoever arrives sees it all from outside. There
   is no bridge or ford: the land does not promise water there, so it is a barrier
   on the open road.
-- **The cold camp** is an old sheepfold 620 to 800 m out, in a place found for
-  each world: dry, level, away from roads, and with a way there on foot.
+- **The cold camp** is an old sheepfold at (-330, -60) wherever that spot is fit for it, as in
+  the template world, and else 300 to 620 m out, in a place found for each world: dry, level, away from roads, and with a way there on foot.
 - **Building.** The army's things are in `stage/town/encampment.ts`, merged with
   the rest of the village; the barn and stables, in any culture's own wood and
   roofing, in `outbuildings.ts`. To look: `gallery.html?show=army`, and
   `show=town&place=home&camp=staging-field`.
+
+- **Beyond the levelled ground** lie the outer fields. The land there is another in every
+  world, so whatever does not suit it (too steep, too low, on a road) is left out by itself.
+- **Rooms.** A building may have an `inside`: a way in, walls, rooms, furniture, and spots, on
+  a map of its own whose north is its front. The hall has the great room with the elder's table,
+  the kitchen, and the records. When the hero is within, the roof is not drawn, and the walls
+  toward the camera are cut low (`surface.ts`, `lookInside`).
+- **Numbers in chalk.** `chalk` is the number for a building's door, in the order in which the
+  clerk goes round. They are drawn as soon as the game has the flag `a1-doors-chalked`.
+- **Fields** say what grows on them. Large ones are drawn in two finenesses (`crops.ts`): blade
+  by blade near the camera, and as long low rows beyond half the reach of the grass.
+- **One building can be changed by itself.** Every corner of the model knows its part (wall,
+  frame, roof, room) and the number of its building (`PARTS` in `mason.ts`), so a house can
+  burn without building the village anew.
+- **Seen from the crest** (20, 215): silos and granaries on the left, the hall in the middle
+  with its turret, the watchtower and shrine on the right. The `cleared` circles between keep
+  trees out of that line, and the green at (20, 99) is where eight can stand.
 
 `layout.test.ts` checks 20 worlds and 24 directions: nothing overlaps, every
 named place can be walked to from the road in, and clicking finds the way.
