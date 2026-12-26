@@ -1,22 +1,30 @@
 /**
  * Keeps the settlements and sites around the player built, with their smoke and their
  * lamplight, and drops those far behind. One is built at a time, a little in
- * each frame.
+ * each frame. Opens the building the hero walks into, and tells how high its
+ * floor is.
  *
  * Depends on: three.js, core/land.ts, look.ts, particles.ts, places.ts,
- * quality.ts, town/town.ts, work.ts.
+ * quality.ts, town/town.ts, town/surface.ts, work.ts.
  */
-import { Group, PointLight, Vector3, type Points } from 'three';
+import { Group, PointLight, Vector3, type PerspectiveCamera, type Points } from 'three';
 import type { Land } from '../../core/land';
 import type { Look } from './look';
 import { buildSmoke } from './particles';
 import { placesOf, type Place } from './places';
 import type { Quality } from './quality';
+import { CROPS_NEAR, OPENED } from './town/surface';
 import { raiseTown, type TownModel } from './town/town';
 import { finishNow, type Work } from './work';
 
 /** Lamps that light the ground at once, near the player. Others only glow. */
 const LAMPS = 7;
+/** How far crops are planted for real, as a share of how far grass is drawn. */
+const CROP_SHARE = 0.5;
+/** Set once the doors of the first village have been numbered in chalk; see docs/design/ashfield.md. */
+const CHALKED = 'a1-doors-chalked';
+/** How bright lamps are by day in a room one stands in. */
+const INDOORS = 0.55;
 /** Brightness of a lamp by night. */
 const LAMP_STRENGTH = 26;
 const LAMP_REACH = 17;
@@ -43,6 +51,10 @@ export class Settlements {
   /** The settlement being built, if any. */
   #building: { readonly id: string; readonly work: Work } | undefined;
   #shown = true;
+  #chalked = false;
+  #cropRange = 0;
+  /** Whether the hero stands in a room. */
+  #isInside = false;
   /** How many of the lights are used. */
   #most = LAMPS;
   /** The nearest lamps and how far they are, nearest first. Kept, so that no frame makes new lists. */
@@ -77,8 +89,25 @@ export class Settlements {
   }
 
   /** Takes the settings that concern lamps. */
-  configure({ lamps }: Quality): void {
+  configure({ lamps, grassRange }: Quality): void {
     this.#most = Math.min(LAMPS, lamps);
+    this.#cropRange = grassRange * CROP_SHARE;
+    CROPS_NEAR.value = this.#cropRange;
+  }
+
+  /** Shows what the story has done to the settlements. */
+  notice(flags: Readonly<Record<string, number>>): void {
+    this.#chalked = CHALKED in flags;
+    for (const { model } of this.#built.values()) model.chalked = this.#chalked;
+  }
+
+  /** How high the floor is over a spot, if it lies in a building one can walk into. */
+  floorAt(x: number, z: number): number | undefined {
+    for (const { model } of this.#built.values()) {
+      const floor = model.floorAt(x, z);
+      if (floor !== undefined) return floor;
+    }
+    return undefined;
   }
 
   /** The nearest lamp whose light reaches a spot, if there is one. */
@@ -101,7 +130,7 @@ export class Settlements {
    * Drops what is far behind, lights the nearest lamps, and builds what is
    * missing until `deadline` (as `performance.now()` counts).
    */
-  update(seconds: number, x: number, z: number, deadline: number): void {
+  update(camera: PerspectiveCamera, x: number, z: number, deadline: number): void {
     for (const place of this.#places) {
       if (place.metresTo(x, z) > place.beyond) this.#drop(place.id);
     }
@@ -112,7 +141,12 @@ export class Settlements {
     while (this.#building && performance.now() < deadline) {
       if (this.#building.work.next().done) this.#building = undefined;
     }
-    for (const { model } of this.#built.values()) model.update?.(seconds);
+    this.#isInside = false;
+    for (const { model } of this.#built.values()) {
+      model.update(camera, this.#cropRange);
+      this.#isInside ||= model.open(x, z);
+    }
+    if (!this.#isInside) OPENED.uOpenAt.value.w = 0;
     this.#light(x, z);
   }
 
@@ -144,6 +178,7 @@ export class Settlements {
     const model = yield* raiseTown(plan(), cultureId, this.#heightAt, this.#look);
     const smoke = buildSmoke(model.smoke, this.#look);
     model.group.visible = smoke.visible = this.#shown;
+    model.chalked = this.#chalked;
     if (this.#stale.has(id)) this.#drop(id);
     this.group.add(model.group, smoke);
     this.#built.set(id, { model, smoke });
@@ -174,7 +209,7 @@ export class Settlements {
 
   /** Puts the few real lights at the lamps nearest the player, fading at the edge of reach. */
   #light(x: number, z: number): void {
-    const night = this.#look.uNight.value;
+    const night = Math.max(this.#look.uNight.value, this.#isInside ? INDOORS : 0);
     if (night < 0.02 && this.#dark.size === 0) {
       for (const light of this.#lights) light.intensity = 0;
       return;

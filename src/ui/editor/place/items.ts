@@ -76,6 +76,14 @@ export interface Maps {
 /** The ground covered by things that can be walked over or past, as [width, depth]. */
 const LOOSE_SIZES: Readonly<Partial<Record<FixtureKind, At>>> = {
   lamp: [0.6, 0.6],
+  gate: [3.6, 0.5],
+  ditch: [4, 1.4],
+  scarecrow: [1.2, 0.6],
+  stooks: [2.6, 1.6],
+  garden: [4.6, 3.4],
+  gravestones: [3, 1.4],
+  'closed-notice': [0.8, 0.3],
+  chair: [0.6, 0.6],
   fence: [2.4, 0.4],
   fly: [4, 3],
   seal: [2, 0.6],
@@ -94,19 +102,44 @@ const HEIGHTS: Readonly<Partial<Record<FixtureKind, number>>> = {
   standard: 5,
   'lean-to': 2,
   bedrolls: 0.4,
+  ditch: 0.4,
+  scarecrow: 2.2,
+  haystack: 2.8,
+  'washing-line': 2,
+  garden: 0.6,
+  signpost: 2.4,
+  hides: 2,
 };
 const USUAL_HEIGHT = 1.3;
 /** The same for buildings: each floor, and the roof. */
 const FLOOR_HEIGHT = 2.9;
 const ROOF_HEIGHT = 2.6;
-const HIGH: Readonly<Partial<Record<BuildingUse, number>>> = { barn: 7.5, tower: 12, wall: 6 };
+const HIGH: Readonly<Partial<Record<BuildingUse, number>>> = {
+  barn: 7.5,
+  granary: 12,
+  silo: 12,
+  windmill: 14,
+  watchtower: 13,
+  cellar: 1.6,
+  shed: 4,
+  tower: 12,
+  wall: 6,
+};
 
 const NO_STEP: At = [0, 0];
 
 /** How near two things may come, and how near a way, a field, or someone's spot. As in layout.test.ts. */
 const GAPS = { thing: 0.1, way: 0.9, field: 0.5, fields: 1.1, fieldWay: 2, spot: 0 } as const;
 /** Pieces of these may touch each other. */
-const JOINED: readonly string[] = ['drystone', 'stakes', 'fence', 'wall', 'tower'];
+const JOINED: readonly string[] = [
+  'drystone',
+  'stakes',
+  'hedge',
+  'ditch',
+  'fence',
+  'wall',
+  'tower',
+];
 
 /** The ground a thing covers, as [width, depth]. */
 export function sizeOfThing(kind: FixtureKind): At {

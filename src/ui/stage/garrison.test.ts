@@ -62,7 +62,7 @@ describe('Marching', () => {
     const whole = Object.values(gameData.columns)[0];
     if (!whole) throw new Error('There is no column.');
     // A short one does everything a long one does.
-    const column: Column = { ...whole, from: 170, ranks: whole.ranks.slice(0, 5) };
+    const column: Column = { ...whole, from: whole.until + 58, ranks: whole.ranks.slice(0, 5) };
     const road = marchOf(game, column);
     const marching = new Marching(column, road, {
       land,

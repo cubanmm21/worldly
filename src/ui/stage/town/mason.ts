@@ -7,6 +7,11 @@
  * for a while, so a window can be described once and put on any wall. In a
  * frame, x runs to the right, y up, and z toward the viewer.
  *
+ * Every corner also remembers which building it belongs to and which part of
+ * it it is (`PARTS`), so that one building can be cut open or burn while the
+ * whole town stays one model. What is too small to be seen from afar is laid
+ * with `detail`, and is only drawn near the camera.
+ *
  * Depends on: three.js, skins.ts (the texture layers).
  */
 import type { Work } from '../work';
@@ -61,20 +66,62 @@ function tintOf(hex: string): readonly number[] {
   return found;
 }
 
+/** What a face is part of. The number goes into the model; see surface.ts. */
+export const PARTS = {
+  /** Things standing about, and whatever does not burn or open. */
+  thing: 0,
+  /** Stone and plaster: what a fire leaves standing. */
+  wall: 1,
+  /** Beams, doors, shutters: what a fire turns to charcoal. */
+  frame: 2,
+  /** Thatch, tiles, rafters: what falls in first. */
+  roof: 3,
+  /** Rooms: floors, the inner faces of walls, and what stands in them. */
+  room: 4,
+  /** Walls between rooms, cut low while someone looks in. */
+  partition: 5,
+  /** Crops as they look from afar, and up close. One gives way to the other in the distance. */
+  farCrop: 6,
+  nearCrop: 7,
+} as const;
+/** What a face is part of. */
+export type Part = keyof typeof PARTS;
+
+/** Skins that burn, wherever they are on a building. */
+const BURNS: ReadonlySet<Skin> = new Set<Skin>([
+  'timber',
+  'planks',
+  'painted',
+  'bark',
+  'cloth',
+  'leaves',
+]);
+
 /** The side of a block, in metres. Smaller ones leave out more, but each is another drawing. */
-const BLOCK = 40;
+const BLOCK = 48;
+const CROP_BLOCK = 110;
 
 /** Growing lists of the numbers that make up one mesh. */
 class Pile {
   count = 0;
   indexCount = 0;
-  #room = 65536;
-  place = new Float32Array(this.#room * 3);
-  skinUv = new Float32Array(this.#room * 2);
-  normal = new Int8Array(this.#room * 4);
-  tint = new Uint8Array(this.#room * 4);
-  skin = new Uint8Array(this.#room * 4);
-  index = new Uint32Array(this.#room * 2);
+  #room: number;
+  place: Float32Array;
+  skinUv: Float32Array;
+  normal: Int8Array;
+  tint: Uint8Array;
+  skin: Uint8Array;
+  index: Uint32Array;
+
+  constructor(room = 65536) {
+    this.#room = room;
+    this.place = new Float32Array(room * 3);
+    this.skinUv = new Float32Array(room * 2);
+    this.normal = new Int8Array(room * 4);
+    this.tint = new Uint8Array(room * 4);
+    this.skin = new Uint8Array(room * 4);
+    this.index = new Uint32Array(room * 2);
+  }
 
   /** Makes room for one more face. */
   reserve(corners: number, indices: number): void {
@@ -98,12 +145,39 @@ class Pile {
   }
 }
 
+/** A town's finished geometry, each kind as a list of blocks. */
+export interface Shapes {
+  readonly solid: BufferGeometry[];
+  /** What must be drawn from both sides. */
+  readonly thin: BufferGeometry[];
+  /** What is only worth drawing near the camera. */
+  readonly solidDetail: BufferGeometry[];
+  readonly thinDetail: BufferGeometry[];
+  readonly chalk: BufferGeometry[];
+  /** Fields from afar. They throw no shadows. */
+  readonly crops: BufferGeometry[];
+  readonly triangles: number;
+}
+
 /** Builds one town's geometry. */
 export class Mason {
   /** Closed, solid shapes. */
   readonly #solid = new Pile();
   /** Thin things seen from both sides: cloth, leaves, crops. */
   readonly #thin = new Pile();
+  /** The same for what is too small to be seen from afar. */
+  readonly #solidDetail = new Pile(4096);
+  readonly #thinDetail = new Pile(4096);
+  /** Numbers in chalk, which are not always there. */
+  readonly #chalk = new Pile(1024);
+  /** Crops as they look from afar. */
+  readonly #crops = new Pile(4096);
+  #isThin = false;
+  #isDetail = false;
+  #isChalk = false;
+  #part: Part = 'thing';
+  /** The number of the building being put up, from 1. 0 is none. */
+  building = 0;
   #pile = this.#solid;
   #frame: Frame = STILL;
   /** The colours of the coat used last, since most corners share one with the corner before. */
@@ -137,10 +211,48 @@ export class Mason {
 
   /** Runs `build` with every shape seen from both sides. For cloth and leaves. */
   thin(build: () => void): void {
-    const old = this.#pile;
-    this.#pile = this.#thin;
+    const old = this.#isThin;
+    this.#isThin = true;
+    this.#choosePile();
     build();
-    this.#pile = old;
+    this.#isThin = old;
+    this.#choosePile();
+  }
+
+  /** Runs `build` with shapes that are only drawn near the camera. */
+  detail(build: () => void): void {
+    const old = this.#isDetail;
+    this.#isDetail = true;
+    this.#choosePile();
+    build();
+    this.#isDetail = old;
+    this.#choosePile();
+  }
+
+  /** Runs `build` with shapes that are only drawn once doors have been chalked. */
+  chalk(build: () => void): void {
+    this.#isChalk = true;
+    this.#choosePile();
+    build();
+    this.#isChalk = false;
+    this.#choosePile();
+  }
+
+  /** Runs `build` with every face belonging to a part of the building. */
+  as(part: Part, build: () => void): void {
+    const old = this.#part;
+    this.#part = part;
+    this.#choosePile();
+    build();
+    this.#part = old;
+    this.#choosePile();
+  }
+
+  #choosePile(): void {
+    if (this.#isChalk) this.#pile = this.#chalk;
+    else if (this.#part === 'farCrop') this.#pile = this.#crops;
+    else if (this.#isThin) this.#pile = this.#isDetail ? this.#thinDetail : this.#thin;
+    else this.#pile = this.#isDetail ? this.#solidDetail : this.#solid;
   }
 
   /** Where a point of the current frame lies in the whole model. */
@@ -337,14 +449,27 @@ export class Mason {
   }
 
   /**
-   * The finished geometry, cut into blocks of ground so that only those in
-   * view need drawing. `thin` is what must be drawn from both sides.
+   * The finished geometry, cut into blocks of ground so that only those in view
+   * need drawing. `whole` leaves it in one piece, for what is drawn many times.
    */
-  *finish(): Work<{ solid: BufferGeometry[]; thin: BufferGeometry[]; triangles: number }> {
+  *finish(whole = false): Work<Shapes> {
+    const side = whole ? Infinity : BLOCK;
+    const piles = [
+      this.#solid,
+      this.#thin,
+      this.#solidDetail,
+      this.#thinDetail,
+      this.#chalk,
+      this.#crops,
+    ];
     return {
-      solid: yield* toBlocks(this.#solid),
-      thin: yield* toBlocks(this.#thin),
-      triangles: (this.#solid.indexCount + this.#thin.indexCount) / 3,
+      solid: yield* toBlocks(this.#solid, side),
+      thin: yield* toBlocks(this.#thin, side),
+      solidDetail: yield* toBlocks(this.#solidDetail, side),
+      thinDetail: yield* toBlocks(this.#thinDetail, side),
+      chalk: yield* toBlocks(this.#chalk, side),
+      crops: yield* toBlocks(this.#crops, CROP_BLOCK),
+      triangles: piles.reduce((sum, { indexCount }) => sum + indexCount, 0) / 3,
     };
   }
 
@@ -376,6 +501,10 @@ export class Mason {
     tint[i * 4 + 3] = (coat.lit ?? 0) * 255;
     skin[i * 4] = this.#layer;
     skin[i * 4 + 1] = (coat.sway ?? 0) * 255;
+    // On a wall, whatever is of wood or cloth burns like the frame.
+    const part = this.#part === 'wall' && BURNS.has(coat.skin) ? 'frame' : this.#part;
+    skin[i * 4 + 2] = PARTS[part];
+    skin[i * 4 + 3] = this.building;
   }
 
   #point(x: number, y: number, z: number): [number, number, number] {
@@ -397,15 +526,15 @@ export class Mason {
 }
 
 /** Cuts a pile into blocks. Each face goes whole to the block its first corner is in. */
-function* toBlocks(pile: Pile): Work<BufferGeometry[]> {
+function* toBlocks(pile: Pile, side: number): Work<BufferGeometry[]> {
   const { place, index, indexCount } = pile;
   // Which triangles each block has, by where they start in the index.
   const blocks = new Map<number, number[]>();
   for (let t = 0; t < indexCount; t += 3) {
     // Safe: every index is below `count`. Faces list their first corner first.
     const corner = (index[t] as number) * 3;
-    const column = Math.floor((place[corner] as number) / BLOCK) + 512;
-    const row = Math.floor((place[corner + 2] as number) / BLOCK) + 512;
+    const column = Math.floor((place[corner] as number) / side) + 512;
+    const row = Math.floor((place[corner + 2] as number) / side) + 512;
     const key = row * 1024 + column;
     const block = blocks.get(key);
     if (block) block.push(t);

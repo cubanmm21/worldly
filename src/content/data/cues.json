@@ -27,7 +27,7 @@
         {
           "near": {
             "settlement": "ashfield",
-            "at": [0, -115]
+            "at": [0, -198]
           },
           "within": 20
         }
@@ -47,7 +47,7 @@
         {
           "near": {
             "settlement": "ashfield",
-            "at": [0, -60]
+            "at": [0, -160]
           },
           "within": 30
         }

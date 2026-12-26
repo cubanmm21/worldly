@@ -70,6 +70,17 @@ A named figure has 6,500 to 10,000 triangles (1,900 to 2,900 from afar), a soldi
   change. Shapes level off, 814 after five trips and 743 after ten, as the
   ground lets go of squares left behind. The heap goes from 407 to 453 MB.
 
+When Ashfield grew from a small village to 90 buildings and 114 fields (2026-12-26), measured in
+a headless browser at the same size, while other work ran on the same machine:
+
+| Scene | Before: whole / work | Draws, triangles | After: whole / work | Draws, triangles |
+|---|---|---|---|---|
+| Village, noon | 18.7, 21.9 / 10.4, 12.5 | 153, 0.49 M | 13.9, 17.0 / 10.3, 13.4 | 148, 0.57 M |
+| Under the clouds | 20.1, 27.9 / 12.0, 14.1 | 301, 0.91 M | 16.6, 20.1 / 10.9, 13.1 | 293, 0.94 M |
+
+It costs about the same, because small parts (`Mason.detail`) are left out beyond 85 m, crops far
+away are one long low row each, and the model is cut into blocks that are culled by themselves.
+
 Low draws the village with 0.48 M triangles and the forest with 0.83 M. Runs
 differ by up to a millisecond or two, so the village has not changed: it is
 bound by its figures and draws, which is where to look next.

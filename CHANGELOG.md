@@ -73,6 +73,13 @@ Rules:
 - The edge of the world no longer shows beside the map (M1-09).
 
 ### Changed
+- Ashfield is a real farming town now, many times larger: lanes of homes with yards and gardens,
+  a square with the elder's hall, tradespeople's houses, huge barns, granaries and silos, a
+  windmill and a watchtower, and fields on every side, some of them scorched. The camps around
+  it have moved out to match (M1-16).
+- One can walk into the elder's hall. The roof opens, and shows the great room, the kitchen, and
+  the records (M1-16).
+- Large fields are planted blade by blade near the hero, and stay full to the horizon (M1-16).
 - Settings have their usual names and are grouped into Audio, Interface, Display, and Graphics (M1-06).
 - People's faces have real relief, finer eyes, and proper beards; hands have
   fingers; bodies, necks, and joints are better shaped (M1-08).
