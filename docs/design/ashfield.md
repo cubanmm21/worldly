@@ -177,8 +177,8 @@ named place can be walked to from the road in, and clicking finds the way.
 ## The scenario
 
 1. **Dusk before the march** (the opening). See
-   [starting.md](starting.md#the-hook): the checkpoint is why the courier
-   cannot bring the letter in, and why the hero, once in, cannot simply leave.
+   [starting.md](starting.md#the-hook): the hero comes home past the
+   checkpoint, and has a writ from the lodge for the clerk in the square.
 2. **The evening.** The tavern, the letter, and the Company chapter, where the
    Wanderer gets a first calling, and with it a place among the expeditioners.
    The camps and officers can be visited freely.

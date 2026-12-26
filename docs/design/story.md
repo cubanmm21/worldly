@@ -170,6 +170,42 @@ So that everyone building at the same time means the same thing.
 - **Sites:** `south-rise`, `north-crest`, `first-camp`, `stripped-trees`, `the-ford`, `buried-fire`,
   `the-stake`, `rooks-hollow`, `cold-camp`.
 
+### What the first half holds
+
+`src/content/prologueOne.test.ts` walks all of it with the real rules.
+
+| Bible | Scenes |
+|---|---|
+| S00 | `road-home`, `road-soldiers` |
+| S01 | `road-rider` |
+| S02 | `road-vane` |
+| S03 | `road-rise` |
+| S04 | `muster-checkpoint`, `muster-pry`, `muster-hest`, `muster-rhys`, `muster-quartermaster` |
+| S05 | `muster-elder`, `muster-maud`, `muster-tib`, `muster-jory`, `muster-nell`, `muster-bessa`, `muster-hobb`, `muster-own-door`, `muster-board` |
+| S06 | `muster-calt`, `muster-calt-field`, `muster-mara`, `muster-pell`, `muster-joss`, `muster-dorran`, `muster-wen`, `muster-had` |
+| S07 | `muster-vane-evening` |
+| S08 | `muster-mast`, `muster-scout`, and the end of `muster-calt` |
+
+- **More people:** `dispatch-rider`, `udall` and `cobb` (soldiers at the cart), `checkpoint-sergeant`,
+  `a-scout`, `sibley` (quartermaster), `tib-fennick` (Maud's grandchild), `pellam` (keeps the
+  shrine), `edda-attwood`, `avice-dunmore`; in Stowbridge `joan-tull`; in Kingstead `bryony`
+  (goatherd) and `wymond-pyke` (reeve).
+- **Side quests:** `blue-wheel` and `more-hands`; `a-pass-and-a-calling`; `the-goats-of-kingstead`
+  (speak, sell, or follow the prints); `sela-s-fine` (pay, or read the articles); `pigs-at-prayer`
+  (pigs hidden in the shrine from the quartermaster); `a-fourth-bearer` (a coffin and three
+  bearers); `the-boundary-stone` (an old woman, a lantern, and the size of her tithe);
+  `a-letter-for-joan` (read it as it is, or kinder).
+- **Papers:** `form-reply`, `joans-letter`. **Chapters:** `road`; `muster` begins at `p-saw-home`.
+- **The main quest** goes `column`, `rise`, `clerk`, `hest`, `calt`, `ready`, and is ready for the
+  second half at the flag `a1-ready`.
+- **Flags worth remembering later:** `p-told-vane-raids`, `-letters`, `-good`, `-elder`, `-nothing`;
+  `a1-vane-evening`, `a1-vane-names-learned`, `a1-vane-favour-chair`, `-ale`, `-hobb`, `-none`;
+  `a1-writ-filed`, `a1-writ-copied`, `a1-knows-elder-tally`, `a1-saw-few-scouts`; `a1-joss-ribbon`,
+  `a1-calt-family`; `a1-jory-promised` or `-honest`, `a1-promised-jory-nell`; `kingstead-spoke`,
+  `-paid`, `-tracked`, `a1-has-blue-bell`; `joan-told-truth` or `-kindly`; `a1-pigs-safe` or
+  `-taken`; `a1-stone-moved`; `a1-calling-from-christian`, `-jake`, `-mara`, or
+  `a1-calling-declined`.
+
 ## Companions
 
 Handcrafted, up to three at a time beside the hero. All are on trial with the lodge or have nothing

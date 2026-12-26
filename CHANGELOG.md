@@ -115,8 +115,13 @@ Rules:
 - A new campaign opens over the painted map, with a few lines about the land and whoever rules it,
   and then comes down through the clouds to your character. Any key goes on. New players are shown
   how to walk, look around, run, and open the map, once each (M1-08).
-- A new beginning: the hero is on the road to the first village at the end of the day, for a
-  reason that comes from their past, and a courier who knows their name brings a letter (M1-08).
+- The first half of the Prologue: the road home from Stowbridge behind the battle group, Captain
+  Vane at the halt, and Ashfield under occupation, with its people, the officers, and Sergeant
+  Calt's squad to get to know for as long as you like before the march (M1-22).
+- Four companions, Idony, Nell, Garrick, and Sela, each of whom can be asked along, sent home,
+  and asked again; and nine side quests, each with more than one way through (M1-22).
+- Everybody has lived in Ashfield all their life. Homeland is now the family's lineage, and every
+  background is a life led in the village, with its own reason to fetch help (M1-18).
 - Ashfield, the first village, is laid out by hand and is the same in every world, with the Royal
   Army around it: a checkpoint, a staging field, three company camps, a tithe barn, and a cold
   camp to find in the woods (M1-11).
