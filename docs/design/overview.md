@@ -163,6 +163,7 @@ into GitHub Releases.
 | 2026-12-26 | Combat takes place in the world where the party stands, like Divinity and Baldur's Gate 3, instead of on a separate battle screen in the style of Final Fantasy. Scenery takes part: cover, high ground, breakables, shoving, surfaces. See [combat.md](combat.md). |
 | 2026-12-26 | Starter classes: Fighter (shoving and knockback), Ranger (tracking and exploration), and Scholar (inspection and small magic) are built first. Fighter and Ranger replace Soldier and Hunter. See [characters.md](characters.md#the-starters). |
 | 2026-12-26 | Classes work like the Final Fantasy job system, in three tiers: base classes to start with, advanced ones that grow from them, and regional ones (Samurai, Faris, ...) learned from a master in that land. Nobody starts as a regional class any more. |
+| 2026-12-26 | Miguel, Angelle, Christian, and Jake are handcrafted people in the first village of every world, without exception. See [people.md](people.md). |
 
 ## Open questions
 

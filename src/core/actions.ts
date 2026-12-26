@@ -22,6 +22,8 @@ export type Action =
   | { readonly type: 'pass-time'; readonly minutes: number }
   /** Begin an encounter the player is standing beside. */
   | { readonly type: 'meet'; readonly encounterId: string }
+  /** In a settlement: talk to someone who lives there. */
+  | { readonly type: 'talk'; readonly residentId: string }
   /** On a journey: keep going. */
   | { readonly type: 'travel-on' }
   /** On a journey by land: go back the way you came. */

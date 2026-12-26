@@ -17,7 +17,7 @@ in progress. See [CLAUDE.md](../CLAUDE.md) for the workflow.
 | M2 | Survive | Food, water, sleep, mood; items, money, and shops | todo |
 | M3 | Fight | Turn-based tactical combat in the world itself: cover, height, shoving, breakables, fire; injuries and medicine | todo |
 | M4 | Companions | Generated recruits with stories, party, relationships, permanent death | todo |
-| M5 | Work | Context-aware quests offered by settlements | todo |
+| M5 | Work | Context-aware quests offered by settlements, and the secret questlines of Jake and Christian ([people.md](design/people.md)) | todo |
 | M6 | The Company | Founding a company, hero roster, paid missions, resurrection | todo |
 | M7 | Rebellion | Main story and the decay of civil order | todo |
 | M8 | Release polish | Art pass, settings, accessibility, Steam readiness | todo |
@@ -63,7 +63,7 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-05 | The land: heights, water, roads, and town layouts from the seed; walking, fog of war, and encounters as core rules (see [open world](design/open-world.md)) | M1-04 | next |
 | M1-06 | The stage: the 3D world drawn with three.js, with a walking 3D character on a shared skeleton (see [figures](design/figures.md)), one camera from street to world map, lighting, plants, and buildings | M1-05 | todo |
 | M1-07 | Life in the world: townsfolk, encounters, dialogue over the world, wild sites, and travel by map. The book screens are removed | M1-06 | todo |
-| M1-08 | Starting the game: the menu over a living scene, campaigns, making a hero in 3D, the opening descent, and settings (see [starting](design/starting.md)) | M1-07 | todo |
+| M1-08 | Starting the game: the menu over a living scene, campaigns, making a hero in 3D, the opening descent, and settings (see [starting](design/starting.md)). Go through the four friends' looks with the owner first (see [people](design/people.md)) | M1-07 | todo |
 
 ## Later (unscheduled)
 

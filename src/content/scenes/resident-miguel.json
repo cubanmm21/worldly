@@ -1,0 +1,93 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "resident-miguel",
+  "title": "Miguel",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "Miguel is pinning a notice to the board, straightens it, and turns around already grinning.\n\n\"New boots, no map, looking at everything. You are going to be an adventurer. Or you are lost. Either way, I can help.\"",
+      "choices": [
+        {
+          "id": "start",
+          "text": "Ask how a person begins",
+          "goto": "start"
+        },
+        {
+          "id": "purse",
+          "text": "Admit that you have almost nothing",
+          "goto": "purse",
+          "when": [
+            {
+              "not": {
+                "flag": "miguel-purse"
+              }
+            }
+          ]
+        },
+        {
+          "id": "angelle",
+          "text": "Ask about Angelle",
+          "goto": "angelle"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "start": {
+      "text": "\"Same as everyone. Badly.\" Miguel says it with great affection. \"Go somewhere close. Come back. Go somewhere less close. Look a long way off before you set out, and if something on the horizon makes you curious, that is the way to go.\n\n\"The ones who last are not the strongest. They are the ones who come home and ask questions.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "purse": {
+      "text": "Miguel does not make you ask twice. A small purse lands in your hand, already counted, as if it had been waiting for somebody.\n\n\"Everyone who starts from here starts with that. It is not a loan. When you have more than you need, find somebody with new boots and no map.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "miguel-purse"
+        },
+        {
+          "silver": 12
+        }
+      ]
+    },
+    "angelle": {
+      "text": "The grin turns into something quieter. \"My wife. I tell people how to leave. She makes sure they come back.\n\n\"Go and see her before you go anywhere. That is not advice, that is how it works here.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    }
+  }
+}

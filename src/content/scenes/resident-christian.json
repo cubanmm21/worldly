@@ -1,0 +1,78 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "resident-christian",
+  "title": "Christian",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "The hammer comes down twice more before Christian looks up. The work goes back in the fire. You get a nod, and a long look at whatever you are carrying.\n\n\"Who sold you that?\"",
+      "choices": [
+        {
+          "id": "work",
+          "text": "Ask about the smithy",
+          "goto": "work"
+        },
+        {
+          "id": "road",
+          "text": "Ask about life on the road",
+          "goto": "road"
+        },
+        {
+          "id": "jake",
+          "text": "Ask about Jake",
+          "goto": "jake"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "work": {
+      "text": "\"Swords, mail, hinges. Mostly hinges.\" Christian turns a blade over so that the light runs down it. There is a line of tiny leaves along the spine, far too fine for a village smithy. It goes back under a cloth.\n\n\"That one is not for sale. It is just something I do.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "road": {
+      "text": "\"Long. Good. Over.\" There is a scar on the hand that holds the tongs, and Christian sees you see it.\n\n\"High ground. Something solid at your back. If there is a ledge, make sure it is behind them and not behind you. That is twenty years, and you got it for free.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "jake": {
+      "text": "\"I carried Jake out of four burning buildings.\" The hammer comes up again. \"Jake was the reason for three.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    }
+  }
+}

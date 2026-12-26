@@ -27,6 +27,10 @@
   /** The settlement clicked on the map, if any. */
   let placeId = $state<string | undefined>();
 
+  function showPlace(id: string): void {
+    placeId = id;
+  }
+
   function onkeydown(event: KeyboardEvent): void {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.code === 'Escape') {
@@ -42,7 +46,7 @@
 <svelte:window {onkeydown} onpagehide={() => session.saveNow()} />
 
 {#if session.game}
-  <WorldView {session} onPlace={(id) => (placeId = id)}>
+  <WorldView {session} onPlace={showPlace}>
     <nav class="bar" aria-label="Panels">
       {#each PANELS as { id, name, shown } (id)}
         <button aria-pressed={panel === id} onclick={() => (panel = panel === id ? undefined : id)}>

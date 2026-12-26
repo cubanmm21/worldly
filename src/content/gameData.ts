@@ -13,12 +13,16 @@ import { backgroundSchema, classSchema, traitSchema } from '../core/character';
 import type { GameContent } from '../core/content';
 import type { Condition } from '../core/conditions';
 import { cultureSchema, TERRAINS } from '../core/culture';
+import { greetingSchema } from '../core/greeting';
+import { residentSchema } from '../core/residents';
 import { z } from '../core/schema';
 import { SETTLEMENT_KINDS, placeTextSchema } from '../core/world';
 import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
 import cultures from './data/cultures.json';
+import greetings from './data/greetings.json';
 import places from './data/places.json';
+import residents from './data/residents.json';
 import traits from './data/traits.json';
 import { scenes } from './scenes';
 
@@ -33,7 +37,9 @@ export const tables = {
   backgrounds: { entry: backgroundSchema, file: backgrounds },
   classes: { entry: classSchema, file: classes },
   cultures: { entry: cultureSchema, file: cultures },
+  greetings: { entry: greetingSchema, file: greetings },
   places: { entry: placeTextSchema, file: places },
+  residents: { entry: residentSchema, file: residents },
   traits: { entry: traitSchema, file: traits },
 } satisfies Record<string, Table>;
 
@@ -97,6 +103,9 @@ export function brokenLinks(data: GameContent): string[] {
       problems.push(`Trait "${t.id}" and its opposite "${t.opposite}" must name each other.`);
     }
   }
+  for (const r of Object.values(data.residents)) {
+    need(data.scenes, r.sceneId, `Resident "${r.id}"`);
+  }
   for (const kind of SETTLEMENT_KINDS) {
     for (const terrain of TERRAINS) need(data.places, `${kind}-${terrain}`, 'The place list');
   }
@@ -130,7 +139,9 @@ function loadGameData(): GameContent {
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
+    greetings: loadTable('greetings', greetingSchema, tables.greetings.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
+    residents: loadTable('residents', residentSchema, tables.residents.file),
     traits: loadTable('traits', traitSchema, tables.traits.file),
     scenes,
   };

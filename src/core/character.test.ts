@@ -20,6 +20,7 @@ import {
   skillBonus,
   type CharacterChoices,
 } from './character';
+import { randomAppearance } from './appearance';
 import { Dice } from './dice';
 import { seedRng } from './rng';
 
@@ -29,6 +30,7 @@ const choices: CharacterChoices = {
   cultureId: 'kaihara',
   classId: 'scholar',
   backgroundId: 'novice',
+  appearance: randomAppearance(new Dice(seedRng('looks')), 'kaihara'),
   traits: ['patient', 'curious'],
   points: { might: 2, grace: 1, grit: 1, wits: 1, will: 1, charm: 0 },
 };

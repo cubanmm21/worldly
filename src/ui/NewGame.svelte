@@ -24,6 +24,7 @@
     TRAIT_COUNT,
     type Attribute,
   } from '../core/character';
+  import { randomAppearance } from '../core/appearance';
   import { personName } from '../core/culture';
   import { Dice } from '../core/dice';
   import { seedRng } from '../core/rng';
@@ -54,6 +55,11 @@
 
   /** Dice for suggestions only. The game itself uses the world seed. */
   const dice = new Dice(seedRng(randomSeed()));
+  const looks = randomSeed();
+  /** Looks follow the homeland until the player can choose them (M1-08). */
+  const appearance = $derived(
+    randomAppearance(new Dice(seedRng(`looks:${looks}:${cultureId}`)), cultureId),
+  );
   leaveToFate();
 
   const cultures = $derived(Object.values(content.cultures));
@@ -64,6 +70,7 @@
     cultureId,
     classId,
     backgroundId,
+    appearance,
     traits,
     points,
   });
@@ -102,8 +109,9 @@
     event.preventDefault();
     starting = true;
     // $state.snapshot: core must get plain objects, not Svelte's proxies.
-    const { cultureId, classId, backgroundId, traits, points } = $state.snapshot(choices);
-    const character = { name, cultureId, classId, backgroundId, traits, points };
+    const { cultureId, classId, backgroundId, appearance, traits, points } =
+      $state.snapshot(choices);
+    const character = { name, cultureId, classId, backgroundId, appearance, traits, points };
     await session.startNewGame(character, seed);
     starting = false;
   }

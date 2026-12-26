@@ -6,8 +6,11 @@
  * Depends on: content/gameData.ts, character.ts, content.ts, scene.ts, state.ts.
  */
 import { gameData } from '../content/gameData';
+import { randomAppearance } from './appearance';
 import type { CharacterChoices } from './character';
 import type { GameContent } from './content';
+import { Dice } from './dice';
+import { seedRng } from './rng';
 import type { Scene } from './scene';
 import { playTurn } from './turn';
 import { moveTo, squareOf } from './walking';
@@ -63,6 +66,7 @@ export const testCharacter: Omit<CharacterChoices, 'id'> = {
   cultureId: 'aldermark',
   classId: 'fighter',
   backgroundId: 'peddler',
+  appearance: randomAppearance(new Dice(seedRng('Ada')), 'aldermark'),
   traits: ['kind', 'curious'],
   points: { might: 0, grace: 1, grit: 2, wits: 1, will: 1, charm: 1 },
 };

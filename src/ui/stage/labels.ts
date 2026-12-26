@@ -13,7 +13,7 @@ export interface Label {
   /** Where it is in the world, in metres. */
   readonly at: Vector3;
   readonly text: string;
-  /** Chooses its style: "country", "region", "city", "town", "village", "mark", "you". */
+  /** Chooses its style: "country", "region", "city", "town", "village", "mark", "speech", "you". */
   readonly kind: string;
   /** How visible it is at a camera distance, from 0 to 1. */
   readonly shown: (distance: number) => number;
@@ -30,6 +30,9 @@ export function between(from: number, to: number): (distance: number) => number 
     return Math.min(rise, fall);
   };
 }
+
+/** Kinds that may overlap others. */
+const FREE: ReadonlySet<string> = new Set(['mark', 'you', 'speech']);
 
 /** Draws labels in an element that covers the picture. */
 export class Labels {
@@ -74,7 +77,7 @@ export class Labels {
       const x = (p.x * 0.5 + 0.5) * width;
       const y = (0.5 - p.y * 0.5) * height;
       let shown = strength > 0.02 && p.z < 1 && Math.abs(p.x) < 1.15 && Math.abs(p.y) < 1.15;
-      if (shown && label.kind !== 'mark' && label.kind !== 'you') {
+      if (shown && !FREE.has(label.kind)) {
         const w = label.text.length * 4.6 + 8;
         const box = { x, y, w, h: 13 };
         shown = taken.every((t) => Math.abs(t.x - x) > t.w + w || Math.abs(t.y - y) > t.h + 13);

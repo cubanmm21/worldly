@@ -6,8 +6,9 @@
  * Class, background, and trait data is in src/content/data/, validated with
  * the schemas here and passed in, because core never imports content.
  *
- * Depends on: schema.ts (Zod), ids.ts, dice.ts.
+ * Depends on: schema.ts (Zod), ids.ts, dice.ts, appearance.ts.
  */
+import { appearanceSchema, type Appearance } from './appearance';
 import type { Dice } from './dice';
 import { idSchema, nameSchema } from './ids';
 import { z } from './schema';
@@ -149,6 +150,7 @@ export const characterSchema = z.strictObject({
   cultureId: idSchema.describe('The homeland.'),
   classId: idSchema,
   backgroundId: idSchema,
+  appearance: appearanceSchema,
   traits: z.array(idSchema).max(6),
   attributes: z.record(attributeSchema, z.int().min(1).max(MAX_RANK)),
   skills: z.record(
@@ -179,6 +181,7 @@ export interface CharacterChoices {
   readonly cultureId: string;
   readonly classId: string;
   readonly backgroundId: string;
+  readonly appearance: Appearance;
   readonly traits: readonly string[];
   /** Points added to each attribute, on top of `BASE_ATTRIBUTE`. */
   readonly points: Readonly<Record<Attribute, number>>;
@@ -250,6 +253,7 @@ export function createCharacter(data: CharacterData, choices: CharacterChoices):
     cultureId: choices.cultureId,
     classId: choices.classId,
     backgroundId: choices.backgroundId,
+    appearance: choices.appearance,
     traits: [...choices.traits],
     attributes,
     skills,

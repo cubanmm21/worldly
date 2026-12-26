@@ -175,7 +175,13 @@ export class Land {
     let plan = this.#plans.get(settlementId);
     if (!plan) {
       const settlement = settlementById(this.world, settlementId);
-      plan = planTown(this.#seed, settlement, this.roads, (x, z) => this.heightAt(x, z));
+      plan = planTown(
+        this.#seed,
+        settlement,
+        this.roads,
+        (x, z) => this.heightAt(x, z),
+        settlementId === this.world.startId,
+      );
       this.#plans.set(settlementId, plan);
     }
     return plan;

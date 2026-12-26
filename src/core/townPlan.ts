@@ -45,6 +45,7 @@ export const BUILDING_USES = [
   'shrine',
   'hall',
   'store',
+  'alchemist',
   'wall',
   'tower',
 ] as const;
@@ -57,6 +58,19 @@ const PUBLIC: Readonly<Record<SettlementKind, readonly BuildingUse[]>> = {
   town: ['inn', 'hall', 'shrine', 'smith', 'healer', 'store'],
   city: ['hall', 'inn', 'shrine', 'smith', 'healer', 'store', 'inn', 'store'],
 };
+/**
+ * The first village is small but has every trade a new adventurer needs, in
+ * every world: the friends' workshops, and others beside them
+ * (docs/design/people.md).
+ */
+const PUBLIC_AT_START: readonly BuildingUse[] = [
+  'inn',
+  'smith',
+  'alchemist',
+  'store',
+  'healer',
+  'shrine',
+];
 /** The size of each kind of building: width along the street, depth, and floors. */
 const SIZES: Readonly<
   Record<Exclude<BuildingUse, 'wall' | 'tower' | 'house'>, readonly [number, number, number]>
@@ -67,6 +81,7 @@ const SIZES: Readonly<
   shrine: [7, 11, 1],
   hall: [14, 10, 2],
   store: [9, 8, 2],
+  alchemist: [8, 7, 2],
 };
 
 /** Something with four walls. Nobody can walk through it. */
@@ -140,6 +155,7 @@ export function planTown(
   settlement: Settlement,
   roads: readonly RoadPath[],
   heightAt: (x: number, z: number) => number,
+  isStart = false,
 ): TownPlan {
   const { kind, id } = settlement;
   const dice = new Dice(seedRng(`town:${seed}:${id}`));
@@ -239,7 +255,7 @@ export function planTown(
     return false;
   };
 
-  for (const use of PUBLIC[kind]) {
+  for (const use of isStart ? PUBLIC_AT_START : PUBLIC[kind]) {
     // Safe: PUBLIC never lists houses or walls, which have no fixed size.
     const size = SIZES[use as keyof typeof SIZES];
     place(use, size, [...dice.shuffle(squarePlots), ...plots]);

@@ -1,0 +1,190 @@
+/**
+ * Nature: every plant and rock of the world. It keeps the land around the
+ * focus planted, building a little each frame and dropping what is left
+ * behind. This is the only file here that the rest of the stage uses.
+ *
+ * Depends on: three.js, core/land.ts, look.ts, and the other files here:
+ * species.ts (what there is), planter.ts (where it stands), forest.ts and
+ * grass.ts (drawing it), impostors.ts, materials.ts, work.ts.
+ */
+import { Group, type Color } from 'three';
+import type { Land } from '../../../core/land';
+import type { Look } from '../look';
+import { Forest, type Reaches } from './forest';
+import { Grass } from './grass';
+import { GRASS_COLUMNS, GRASS_ROWS, paintSmallPlants } from './grassSprites';
+import { bakeImpostors, type ImpostorSet } from './impostors';
+import { grassSkin, impostorSkin, modelSkin, type Ranges, type Skin } from './materials';
+import { Planter } from './planter';
+import { makeModels, type ModelSet } from './species';
+import type { Layer, Work } from './work';
+
+/** Milliseconds of building in one frame. */
+const FRAME_BUDGET = 3;
+/** How far things are drawn with the camera low, in metres. */
+const FULL_RANGE = 135;
+const FAR_RANGE = 900;
+const SCRUB_RANGE = 85;
+const GRASS_RANGE = 72;
+/** Camera distances over which real trees give way to impostors. */
+const FULL_FADE = [30, 220] as const;
+/** The same for bushes and logs, and for grass. */
+const SCRUB_FADE = [110, 300] as const;
+const GRASS_FADE = [100, 240] as const;
+/** Camera distances over which all trees shrink away, leaving the map. */
+const TREE_FADE = [900, 1600] as const;
+/** How far the focus moves before the land around it is looked at again, in metres. */
+const STRIDE = 5;
+
+/** The models and pictures, which are the same for every world. */
+let kit: { readonly set: ModelSet; readonly impostors: ImpostorSet } | undefined;
+
+/** Every plant and rock around the player. */
+export class Nature {
+  readonly group = new Group();
+  readonly #ranges: Ranges = {
+    uFull: { value: FULL_RANGE },
+    uFar: { value: FAR_RANGE },
+    uScrub: { value: SCRUB_RANGE },
+    uGrass: { value: GRASS_RANGE },
+    uTreeScale: { value: 1 },
+  };
+  readonly #reaches: Reaches = { full: FULL_RANGE, far: FAR_RANGE, scrub: SCRUB_RANGE };
+  readonly #planter: Planter;
+  readonly #forest: Forest;
+  readonly #grass: Grass;
+  readonly #layers: readonly Layer[];
+  readonly #skins: readonly Skin[];
+  readonly #owned: { dispose(): void }[] = [];
+  #work: Work | undefined;
+  /** The layer that was built last. */
+  #turn = 0;
+  /** Whether everything wanted has been built. */
+  #settled = false;
+  #x = Infinity;
+  #z = Infinity;
+  #distance = -1;
+
+  /**
+   * `cultureAt` gives the culture whose land a spot is in; it chooses the
+   * trees. `groundColour` gives the colour of the bare ground; grass takes it.
+   */
+  constructor(
+    land: Land,
+    look: Look,
+    cultureAt: (x: number, z: number) => string,
+    groundColour: (x: number, z: number, into: Color) => Color,
+  ) {
+    if (!kit) {
+      const set = makeModels();
+      kit = { set, impostors: bakeImpostors(set.models, set.atlas) };
+    }
+    const { set, impostors } = kit;
+    const sheet = set.atlas.toTexture();
+    const plants = paintSmallPlants().toTexture();
+    const tree = modelSkin(look, this.#ranges, sheet, false);
+    const scrub = modelSkin(look, this.#ranges, sheet, true);
+    const far = impostorSkin(look, this.#ranges, impostors);
+    const grass = grassSkin(look, this.#ranges, plants, GRASS_COLUMNS, GRASS_ROWS);
+    this.#skins = [tree, scrub, far];
+    this.#owned.push(sheet, plants, grass);
+
+    this.#planter = new Planter(land, cultureAt, set);
+    this.#forest = new Forest(this.#planter, set, impostors, { tree, scrub, far }, this.#reaches);
+    this.#grass = new Grass(land, this.#planter, groundColour, grass, GRASS_RANGE);
+    this.#layers = [this.#grass, this.#forest];
+    this.group.add(this.#forest.group, this.#grass.group);
+  }
+
+  /**
+   * Call every frame, with the spot in focus and how far the camera is from
+   * it. Builds what is missing for at most a few milliseconds.
+   */
+  update(focusX: number, focusZ: number, cameraDistance: number): void {
+    this.#follow(focusX, focusZ, cameraDistance);
+    this.#build(performance.now() + FRAME_BUDGET);
+  }
+
+  /**
+   * Builds everything around a spot at once. It takes a second or more, so
+   * call it only behind a loading screen or a fade, such as after fast travel.
+   */
+  prepare(focusX: number, focusZ: number, cameraDistance: number): void {
+    this.#follow(focusX, focusZ, cameraDistance);
+    this.#build(Infinity);
+  }
+
+  /** Whether a spot is inside a tree trunk or a big rock, give or take `margin` metres. */
+  trunkNear(x: number, z: number, margin = 0): boolean {
+    return this.#planter.trunkNear(x, z, margin);
+  }
+
+  /** Frees everything. The object cannot be used afterwards. */
+  dispose(): void {
+    this.#forest.dispose();
+    this.#grass.dispose();
+    for (const { material, shadow } of this.#skins) {
+      material.dispose();
+      shadow.dispose();
+    }
+    for (const thing of this.#owned) thing.dispose();
+    this.group.clear();
+  }
+
+  #follow(x: number, z: number, distance: number): void {
+    if (Math.abs(distance - this.#distance) > this.#distance * 0.01) {
+      this.#distance = distance;
+      this.#setRanges(distance);
+      this.#settled = false;
+    }
+    if (Math.hypot(x - this.#x, z - this.#z) > STRIDE) {
+      this.#x = x;
+      this.#z = z;
+      for (const layer of this.#layers) layer.follow(x, z);
+      this.#settled = false;
+    }
+  }
+
+  #setRanges(distance: number): void {
+    const { uFull, uScrub, uGrass, uTreeScale } = this.#ranges;
+    uFull.value = FULL_RANGE * (1 - ramp(FULL_FADE, distance));
+    uScrub.value = SCRUB_RANGE * (1 - ramp(SCRUB_FADE, distance));
+    uGrass.value = GRASS_RANGE * (1 - ramp(GRASS_FADE, distance));
+    uTreeScale.value = 1 - ramp(TREE_FADE, distance);
+    // A range near 0 would still draw a few things around the focus.
+    this.#reaches.full = uFull.value > 15 ? uFull.value : 0;
+    this.#reaches.scrub = uScrub.value > 8 ? uScrub.value : 0;
+    if (this.#reaches.full === 0) uFull.value = 0.001;
+    if (this.#reaches.scrub === 0) uScrub.value = 0.001;
+    this.#grass.reach = uGrass.value > 5 ? uGrass.value : 0;
+    if (this.#grass.reach === 0) uGrass.value = 0.001;
+    this.#grass.group.visible = this.#grass.reach > 0;
+    this.#forest.group.visible = uTreeScale.value > 0.01;
+    // Real models cost much more than impostors, so they go when not needed.
+    if (Number.isFinite(this.#x)) for (const l of this.#layers) l.follow(this.#x, this.#z);
+  }
+
+  #build(deadline: number): void {
+    if (this.#settled || !this.#forest.group.visible) return;
+    do {
+      if (!this.#work) {
+        // The layers take turns, so trees do not wait for the last of the grass.
+        for (let k = 0; k < this.#layers.length && !this.#work; k++) {
+          this.#turn = (this.#turn + 1) % this.#layers.length;
+          this.#work = this.#layers[this.#turn]?.next();
+        }
+        if (!this.#work) {
+          this.#settled = true;
+          return;
+        }
+      }
+      if (this.#work.next().done) this.#work = undefined;
+    } while (performance.now() < deadline);
+  }
+}
+
+/** 0 up to the first distance, 1 from the second, and a smooth change between. */
+function ramp([from, to]: readonly [number, number], value: number): number {
+  const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+}

@@ -7,31 +7,33 @@
  * Depends on: three.js, core (state, land, time, world, actions), and the
  * other files in this folder.
  */
-import {
-  ACESFilmicToneMapping,
-  CapsuleGeometry,
-  Group,
-  Mesh,
-  MeshStandardMaterial,
-  PCFShadowMap,
-  Scene,
-  Vector2,
-  Vector3,
-  WebGLRenderer,
-} from 'three';
+import { ACESFilmicToneMapping, PCFShadowMap, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import type { Action } from '../../core/actions';
-import { MEETING_DISTANCE } from '../../core/encounters';
+import {
+  emptyOutfit,
+  randomAppearance,
+  startingOutfit,
+  townsfolkOutfit,
+} from '../../core/appearance';
+import type { GameContent } from '../../core/content';
+import { Dice } from '../../core/dice';
 import { FOG_CELL, FOG_COLUMNS, FOG_ROWS, isSeen } from '../../core/fog';
 import { landOf, METRES, type Land } from '../../core/land';
+import { playerOf } from '../../core/party';
 import { SECONDS_PER_HOUR } from '../../core/passTime';
+import { residentPlaces, type ResidentPlace } from '../../core/residents';
 import type { GameState } from '../../core/state';
 import { clockAt } from '../../core/time';
+import { suits } from '../../core/greeting';
+import { seedRng } from '../../core/rng';
 import { exitsFrom } from '../../core/world';
 import { CameraRig, FARTHEST, USUAL_DISTANCE } from './cameraRig';
+import { Crowd, type Person } from './crowd';
+import { Figure } from './figure/figure';
 import { Ground } from './ground';
 import { groundColour } from './groundColour';
 import { between, Labels, type Label } from './labels';
-import { createLook, dress, showExplored } from './look';
+import { createLook, showExplored } from './look';
 import { Nature } from './nature/nature';
 import { buildMotes } from './particles';
 import { Finish } from './post';
@@ -53,8 +55,24 @@ const LEAST_VIEW = 1300;
 const BODY = 0.25;
 /** Houses are drawn up to this camera distance; beyond it names stand for them. */
 const TOWN_VIEW = 2200;
+/** How near someone must be to talk to, in metres. */
+const REACH = 3.4;
+/** How long a line said in passing stays, in seconds. */
+const SPEECH_SECONDS = 5;
+/** From this speed the hero runs, in metres a second. */
+const RUNNING = 4.4;
 /** From this camera distance, dragging moves the view over the map. */
 const MAP_DRAG = 260;
+
+/** Someone near the player who can be talked to. */
+interface Target {
+  readonly id: string;
+  readonly x: number;
+  readonly z: number;
+  /** What E would do. */
+  readonly text: string;
+  readonly use: () => void;
+}
 
 /** Something near the player that can be used, for the prompt on screen. */
 export interface Prompt {
@@ -65,6 +83,8 @@ export interface Prompt {
 export interface StageHooks {
   /** The current game state. */
   readonly game: () => GameState;
+  /** All game data. */
+  readonly content: GameContent;
   /** Applies an action to the game. */
   readonly act: (action: Action) => void;
   /** Shows what E would do now, or nothing. */
@@ -91,7 +111,11 @@ export class Stage {
   readonly #finish: Finish;
   readonly #labels: Labels;
   readonly #walker: Walker;
-  readonly #hero = new Group();
+  readonly #crowd: Crowd;
+  readonly #hero: Figure;
+  /** People waiting with something to say, by encounter. */
+  readonly #waiting = new Map<string, Figure>();
+  #residents: readonly ResidentPlace[] = [];
   readonly #heroAt = new Vector3();
   readonly #cleanUp = new AbortController();
   /** Keys held down. */
@@ -111,7 +135,9 @@ export class Stage {
     shown: between(320, 40000),
   };
   #placeLabels: Label[] = [];
-  #promptId: string | undefined;
+  #offered: Target | undefined;
+  /** What a passer-by is saying, if anyone is. */
+  #speech: { person: Person; until: number; label: Label } | undefined;
   #sinceClock = 0;
   #last = 0;
   /** The time of day last shown, which eases after jumps in time. */
@@ -143,12 +169,13 @@ export class Stage {
       (x, z) => cultureAt(this.#land, x, z),
       (x, z, into) => groundColour(this.#land.groundAt(x, z), x, z, into),
     );
-    const body = new Mesh(
-      new CapsuleGeometry(0.3, 1.1, 6, 12).translate(0, 0.85, 0),
-      dress(new MeshStandardMaterial({ color: '#8a4b32' }), this.#look, { neverHides: true }),
+    this.#crowd = new Crowd(this.#land, this.#look, surface);
+    const player = playerOf(game);
+    this.#hero = new Figure(
+      player.appearance,
+      startingOutfit(player.classId, player.cultureId),
+      this.#look,
     );
-    body.castShadow = true;
-    this.#hero.add(body);
     this.#scene.add(
       this.#sky.group,
       this.#ground.group,
@@ -157,7 +184,8 @@ export class Stage {
       buildMotes(this.#look),
       this.#settlements.group,
       this.#nature.group,
-      this.#hero,
+      this.#crowd.group,
+      this.#hero.group,
     );
     this.#look.uReveal.value = 1;
 
@@ -202,6 +230,9 @@ export class Stage {
     this.#ground.dispose();
     this.#settlements.dispose();
     this.#nature.dispose();
+    this.#crowd.dispose();
+    this.#hero.dispose();
+    for (const figure of this.#waiting.values()) figure.dispose();
     this.#finish.dispose();
     this.#renderer.dispose();
     this.#renderer.domElement.remove();
@@ -209,7 +240,7 @@ export class Stage {
 
   /** Uses whatever the prompt offers. */
   use(): void {
-    if (this.#promptId !== undefined) this.#meet(this.#promptId);
+    if (this.#offered) this.#approach(this.#offered.id);
   }
 
   /** Moves everything on to a moment, in milliseconds, and draws it. Called every frame. */
@@ -253,7 +284,17 @@ export class Stage {
       Math.min(420, Math.max(26, distance * 1.15)),
     );
 
-    this.#hero.visible = distance < 900;
+    this.#hero.group.visible = distance < 900;
+    this.#crowd.group.visible = distance < 260;
+    this.#pose(seconds, free);
+    this.#crowd.update({
+      seconds,
+      x: this.#heroAt.x,
+      z: this.#heroAt.z,
+      hour: this.#hour,
+      residents: this.#residents,
+    });
+    this.#follow();
     this.#finish.tilt = 1 - Math.min(1, Math.max(0, (distance - 60) / 500)) * 0.93;
     this.#finish.render(look.uNight.value, map);
     this.#labels.update(camera, distance, this.#host.clientWidth, this.#host.clientHeight);
@@ -290,11 +331,13 @@ export class Stage {
         rank: 0,
         shown: between(0, 110),
         onClick: () => {
-          this.#meet(e.id);
+          this.#approach(e.id);
         },
       }));
     }
-    this.#labels.set([this.#you, ...this.#placeLabels, ...this.#encounterLabels]);
+    this.#residents = residentPlaces(game, this.#hooks.content);
+    this.#placeWaiting(game);
+    this.#relabel();
   }
 
   /** How far the camera may go to see all that is known, and little more. */
@@ -371,47 +414,163 @@ export class Stage {
     const { x, z, facing } = this.#walker;
     const y = Math.max(this.#ground.surfaceAt(x, z), -0.6);
     this.#heroAt.set(x, y, z);
-    this.#hero.position.copy(this.#heroAt);
-    this.#hero.rotation.y = facing;
+    this.#hero.group.position.copy(this.#heroAt);
+    this.#hero.group.rotation.y = facing;
 
-    // Offer to talk to whoever is closest.
-    const game = this.#hooks.game();
-    let nearest: string | undefined;
-    let best = MEETING_DISTANCE - 0.4;
-    for (const e of game.scene ? [] : game.encounters) {
-      const away = Math.hypot(e.x - x, e.z - z);
-      if (away < best) [best, nearest] = [away, e.id];
+    this.#offer();
+  }
+
+  /** Offers to talk to whoever is closest. */
+  #offer(): void {
+    let nearest: Target | undefined;
+    let best = REACH;
+    for (const target of this.#hooks.game().scene ? [] : this.#targets()) {
+      const away = Math.hypot(target.x - this.#walker.x, target.z - this.#walker.z);
+      if (away < best) [best, nearest] = [away, target];
     }
-    if (nearest !== this.#promptId) {
-      this.#promptId = nearest;
-      this.#hooks.onPrompt(nearest === undefined ? undefined : { text: 'Talk' });
+    if (nearest?.id === this.#offered?.id) return;
+    this.#offered = nearest;
+    this.#hooks.onPrompt(nearest && { text: nearest.text });
+  }
+
+  /** Everyone who can be talked to now. */
+  #targets(): Target[] {
+    return [
+      ...this.#hooks.game().encounters.map((e) => ({
+        id: e.id,
+        x: e.x,
+        z: e.z,
+        text: 'Talk',
+        use: () => {
+          this.#hooks.act({ type: 'meet', encounterId: e.id });
+        },
+      })),
+      ...this.#crowd.people.map((person) => ({
+        id: `person:${person.id}`,
+        x: person.x,
+        z: person.z,
+        text: person.resident ? `Talk to ${person.resident.name}` : 'Greet',
+        use: () => {
+          this.#speakTo(person);
+        },
+      })),
+    ];
+  }
+
+  /** Talks to someone in a settlement: a dialogue for residents, a line in passing for others. */
+  #speakTo(person: Person): void {
+    const { x, z } = this.#walker;
+    this.#crowd.greet(person, x, z);
+    if (person.resident) {
+      if (this.#hooks.game().inTown) {
+        this.#hooks.act({ type: 'talk', residentId: person.resident.id });
+      }
+      return;
+    }
+    const lines = Object.values(this.#hooks.content.greetings).filter((g) =>
+      suits(g, Math.floor(this.#hour)),
+    );
+    const line = lines[Math.floor(Math.random() * lines.length)];
+    if (!line) return;
+    this.#speech = {
+      person,
+      until: this.#look.uTime.value + SPEECH_SECONDS,
+      label: {
+        at: new Vector3(),
+        text: line.text,
+        kind: 'speech',
+        rank: 0,
+        shown: between(0, 90),
+      },
+    };
+    this.#relabel();
+  }
+
+  /** Walks over to someone and talks to them. */
+  #approach(id: string): void {
+    const find = (): Target | undefined => this.#targets().find((t) => t.id === id);
+    const target = find();
+    if (!target) return;
+    const dx = this.#walker.x - target.x;
+    const dz = this.#walker.z - target.z;
+    const away = Math.hypot(dx, dz) || 1;
+    if (away < 2.4) {
+      this.#walker.settle();
+      this.#walker.facing = Math.atan2(-dx, -dz);
+      target.use();
+      return;
+    }
+    this.#rig.goTo(Math.min(this.#rig.distance, 60));
+    this.#walker.goTo({ x: target.x + (dx / away) * 1.6, z: target.z + (dz / away) * 1.6 }, () => {
+      // They may have walked on in the meantime.
+      const now = find();
+      if (!now) return;
+      const left = Math.hypot(now.x - this.#walker.x, now.z - this.#walker.z);
+      if (left < REACH) {
+        this.#walker.settle();
+        this.#walker.facing = Math.atan2(now.x - this.#walker.x, now.z - this.#walker.z);
+        now.use();
+      } else if (left < away) this.#approach(id);
+    });
+  }
+
+  /** Chooses the hero's pose from what they are doing. */
+  #pose(seconds: number, free: boolean): void {
+    const { speed } = this.#walker;
+    const hero = this.#hero;
+    if (speed > RUNNING) hero.play('run');
+    else if (speed > 0.15) hero.play('walk');
+    else if (!free) hero.play('talk', { loop: true });
+    else if (hero.pose !== 'use') hero.play('stand');
+    hero.speed = speed;
+    hero.update(seconds);
+    for (const figure of this.#waiting.values()) figure.update(seconds);
+  }
+
+  /** Keeps the names and words over people's heads in place. */
+  #follow(): void {
+    const speech = this.#speech;
+    if (speech) {
+      const { person, label, until } = speech;
+      label.at.set(person.x, this.#ground.surfaceAt(person.x, person.z) + 2.25, person.z);
+      if (this.#look.uTime.value > until) {
+        this.#speech = undefined;
+        this.#relabel();
+      }
     }
   }
 
-  /** Walks over to an encounter and begins it. */
-  #meet(id: string): void {
-    const encounter = this.#hooks.game().encounters.find((e) => e.id === id);
-    if (!encounter) return;
-    const begin = (): void => {
-      this.#walker.settle();
-      const { position, encounters, scene } = this.#hooks.game();
-      const waiting = encounters.find((e) => e.id === id);
-      if (scene || !waiting) return;
-      if (Math.hypot(waiting.x - position.x, waiting.z - position.z) > MEETING_DISTANCE) return;
-      this.#walker.facing = Math.atan2(waiting.x - position.x, waiting.z - position.z);
-      this.#hooks.act({ type: 'meet', encounterId: id });
-    };
-    const dx = this.#walker.x - encounter.x;
-    const dz = this.#walker.z - encounter.z;
-    const away = Math.hypot(dx, dz) || 1;
-    if (away < 2.4) begin();
-    else {
-      this.#rig.goTo(Math.min(this.#rig.distance, 60));
-      this.#walker.goTo(
-        { x: encounter.x + (dx / away) * 1.7, z: encounter.z + (dz / away) * 1.7 },
-        begin,
-      );
+  /** Puts a person in the world for each encounter waiting there. */
+  #placeWaiting(game: GameState): void {
+    for (const [id, figure] of this.#waiting) {
+      if (game.encounters.some((e) => e.id === id)) continue;
+      figure.dispose();
+      this.#waiting.delete(id);
     }
+    for (const { id, x, z } of game.encounters) {
+      if (this.#waiting.has(id)) continue;
+      const dice = new Dice(seedRng(`waiting:${game.seed}:${id}`));
+      const culture = cultureAt(this.#land, x, z);
+      const appearance = randomAppearance(dice, culture);
+      const figure = new Figure(
+        appearance,
+        { ...emptyOutfit(), ...townsfolkOutfit(dice, culture, appearance.form) },
+        this.#look,
+      );
+      figure.group.position.set(x, this.#ground.surfaceAt(x, z), z);
+      figure.group.rotation.y = Math.atan2(this.#walker.x - x, this.#walker.z - z);
+      this.#waiting.set(id, figure);
+      this.#scene.add(figure.group);
+    }
+  }
+
+  #relabel(): void {
+    this.#labels.set([
+      this.#you,
+      ...this.#placeLabels,
+      ...this.#encounterLabels,
+      ...(this.#speech ? [this.#speech.label] : []),
+    ]);
   }
 
   /** Which way the held keys push. */
@@ -523,8 +682,10 @@ export class Stage {
     if (game.scene || this.#rig.distance > MAP_DRAG) return;
     const spot = this.#groundUnder(event.clientX, event.clientY);
     if (!spot) return;
-    const person = game.encounters.find((e) => Math.hypot(e.x - spot.x, e.z - spot.z) < 1.8);
-    if (person) this.#meet(person.id);
+    const clicked = this.#targets()
+      .map((t) => ({ t, away: Math.hypot(t.x - spot.x, t.z - spot.z) }))
+      .sort((a, b) => a.away - b.away)[0];
+    if (clicked && clicked.away < 1.6) this.#approach(clicked.t.id);
     else this.#walker.goTo({ x: spot.x, z: spot.z });
   }
 

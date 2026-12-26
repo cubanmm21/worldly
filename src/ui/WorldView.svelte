@@ -34,6 +34,7 @@
         if (!session.game) throw new Error('No game is being played.');
         return session.game;
       },
+      content: session.content,
       act: (action) => {
         session.act(action);
       },
@@ -153,6 +154,20 @@
     border: 2px solid #f4e6bf;
     border-radius: 50%;
     box-shadow: 0 1px 5px rgb(0 0 0 / 0.6);
+  }
+
+  .labels :global(.speech) {
+    max-width: 16rem;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    white-space: normal;
+    width: max-content;
+    text-shadow: none;
+    background: #f1e3bd;
+    border: 1px solid #3a2a1e;
+    border-radius: 0.6rem;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
   }
 
   .labels :global(.mark) {

@@ -1,0 +1,67 @@
+{
+  "$schema": "./greetings.schema.json",
+  "greetings": [
+    {
+      "id": "morning-1",
+      "text": "Up early. So is everyone who owns a cow.",
+      "from": 5,
+      "until": 11
+    },
+    { "id": "morning-2", "text": "Good morning. If it is one.", "from": 5, "until": 11 },
+    { "id": "morning-3", "text": "Bread is still warm, if you hurry.", "from": 5, "until": 10 },
+    {
+      "id": "morning-4",
+      "text": "You are standing where the sun comes in.",
+      "from": 6,
+      "until": 11
+    },
+    { "id": "day-1", "text": "Passing through?", "from": 8, "until": 19 },
+    { "id": "day-2", "text": "Mind the step. It has opinions.", "from": 8, "until": 19 },
+    {
+      "id": "day-3",
+      "text": "Roof wants mending. It always wants mending.",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-4",
+      "text": "You walk like someone with somewhere to be.",
+      "from": 8,
+      "until": 19
+    },
+    { "id": "day-5", "text": "My sister saw you coming an hour ago.", "from": 8, "until": 19 },
+    { "id": "day-6", "text": "Taxes went up again. The road did not.", "from": 8, "until": 19 },
+    { "id": "day-7", "text": "If the dog follows you, it is yours now.", "from": 8, "until": 19 },
+    {
+      "id": "day-8",
+      "text": "Don't drink from the trough. Ask me how I know.",
+      "from": 8,
+      "until": 19
+    },
+    { "id": "day-9", "text": "Quiet week. I do not trust it.", "from": 8, "until": 19 },
+    { "id": "day-10", "text": "Boots like those have seen a few roads.", "from": 8, "until": 19 },
+    { "id": "evening-1", "text": "Long day. The good kind.", "from": 17, "until": 22 },
+    {
+      "id": "evening-2",
+      "text": "They will be singing at the inn by now.",
+      "from": 17,
+      "until": 22
+    },
+    { "id": "evening-3", "text": "Best be off the road before dark.", "from": 17, "until": 21 },
+    {
+      "id": "evening-4",
+      "text": "Smells like someone's supper is burning. Not mine, I hope.",
+      "from": 17,
+      "until": 21
+    },
+    { "id": "night-1", "text": "Late to be about, isn't it?", "from": 21, "until": 5 },
+    { "id": "night-2", "text": "Couldn't sleep either?", "from": 21, "until": 5 },
+    { "id": "night-3", "text": "Keep to the lamps.", "from": 21, "until": 5 },
+    {
+      "id": "night-4",
+      "text": "I heard something by the well. It was probably the well.",
+      "from": 21,
+      "until": 5
+    }
+  ]
+}
