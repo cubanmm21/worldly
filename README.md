@@ -1,9 +1,10 @@
 # Worldly
 
-A text-and-image, choice-driven RPG set in a procedurally generated open world.
-Create a character, travel across continents, countries, cities, towns, and
+A choice-driven 3D RPG set in one seamless, procedurally generated open world.
+Create a character, walk across continents, countries, cities, towns, and
 villages, recruit from an endless pool of generated adventurers with their own
-stories, and survive a nation sliding into rebellion. Combat is turn-based.
+stories, and survive a nation sliding into rebellion. Combat is turn-based and takes place in the world, where cover, height, and
+everything around you matter.
 Food, water, sleep, mood, and relationships all matter. Death is permanent.
 
 > **Status:** pre-alpha. Version 0.1.0 is a first playable shell: a title
@@ -128,6 +129,17 @@ list appears in the game's credits.
 | `places.marsh` | A marsh of pools and reeds with a dead tree, crossed by a plank track. | Claude (Anthropic): SVG code written by the AI assistant |
 | `places.steppe` | A windswept steppe with wild horses, a flagged stone cairn, and a track to the horizon. | Claude (Anthropic): SVG code written by the AI assistant |
 | `places.sea` | A cog under a striped sail riding a rolling swell. | Claude (Anthropic): SVG code written by the AI assistant |
+| `map.serpent` | A sea serpent rising from the waves in three coils, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.kraken` | A kraken with eight curling arms, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.leviathan` | A tusked whale that spouts, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.boarfish` | A fish with the head of a boar, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.wyrm` | A coiled land dragon on a rock, for unknown land on the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.turtle` | A turtle that carries a wooded island, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.ship` | A three-masted ship under sail, for the seas of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.compass` | A sixteen-pointed compass rose, for the corner of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.signs` | A sheet of map signs, eight across: mountains, hills, conifers, broadleaved trees, reeds, grass, waves, a village, a town, a city, and an anchor. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `reference.longsword` | The quality bar for gear, for whoever makes more of it; not shown in the game. In each pair, the first longsword on the left and the one the owner approved on the right. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py) |
+| `model.longsword` | A longsword with a fullered blade, a brass guard with turned rings, a grip wound in leather cord, and a wheel pommel. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License

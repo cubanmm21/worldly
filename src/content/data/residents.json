@@ -1,0 +1,329 @@
+{
+  "$schema": "./residents.schema.json",
+  "residents": [
+    {
+      "id": "miguel",
+      "name": "Miguel",
+      "home": "start",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#dca57c",
+        "hair": {
+          "style": "short",
+          "colour": "#2f2119"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 0,
+          "nose": 0,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#2f5a6b",
+          "second": "#e2c078"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#2f5a6b", "#e2c078", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "back": {
+          "piece": "cloak",
+          "colours": ["#7a3a2a", "#e2c078"]
+        },
+        "neck": {
+          "piece": "amulet",
+          "colours": ["#c9a04a", "#3f7a8a"]
+        }
+      },
+      "day": {
+        "at": "board",
+        "aside": 1.6
+      },
+      "evening": {
+        "at": "inn",
+        "aside": -2.4
+      },
+      "sceneId": "resident-miguel",
+      "night": {
+        "at": "house",
+        "aside": 0
+      }
+    },
+    {
+      "id": "angelle",
+      "name": "Angelle",
+      "home": "start",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 96,
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "long",
+          "colour": "#4a2f20"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 0,
+          "nose": 0,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#8a3f5a",
+          "second": "#ecd9a8"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#8a3f5a", "#ecd9a8", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "neck": {
+          "piece": "beads",
+          "colours": ["#ecd9a8", "#8a3f5a"]
+        },
+        "ring1": {
+          "piece": "ring",
+          "colours": ["#c9a04a"]
+        }
+      },
+      "day": {
+        "at": "house",
+        "aside": 1.4
+      },
+      "evening": {
+        "at": "inn",
+        "aside": -1.2
+      },
+      "sceneId": "resident-angelle",
+      "night": {
+        "at": "house",
+        "aside": 0
+      }
+    },
+    {
+      "id": "christian",
+      "name": "Christian",
+      "home": "start",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 103,
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "shaggy",
+          "colour": "#5b3a22"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 1,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#5f7a3c",
+          "second": "#d9b566"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#5f7a3c", "#d9b566", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "belt2": {
+          "piece": "knife",
+          "colours": ["#6b4a30", "#9aa0a8"]
+        },
+        "hands": {
+          "piece": "gloves",
+          "colours": ["#5a3d26"]
+        }
+      },
+      "day": {
+        "at": "smith",
+        "aside": 1.8
+      },
+      "evening": {
+        "at": "inn",
+        "aside": 2.4
+      },
+      "sceneId": "resident-christian",
+      "night": {
+        "at": "smith",
+        "aside": 0
+      }
+    },
+    {
+      "id": "jake",
+      "name": "Jake",
+      "home": "start",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#6b3a26", "#e2c078"]
+        }
+      },
+      "day": {
+        "at": "alchemist",
+        "aside": 1.4
+      },
+      "evening": {
+        "at": "inn",
+        "aside": 4
+      },
+      "sceneId": "resident-jake",
+      "night": {
+        "at": "alchemist",
+        "aside": 0
+      }
+    },
+    {
+      "id": "odile",
+      "name": "Odile",
+      "home": "start",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 97,
+        "ears": "round",
+        "skin": "#d9a57e",
+        "hair": {
+          "style": "bun",
+          "colour": "#8d8a88"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 3,
+          "eyeColour": "#5c6a58",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#6f3b2c",
+          "second": "#d8c088"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#6f3b2c", "#d8c088", "#3a2a1e"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#4a3524"]
+        },
+        "belt1": {
+          "piece": "book",
+          "colours": ["#5a3a24", "#c9a24a"]
+        },
+        "belt2": {
+          "piece": "pouch",
+          "colours": ["#5a3a24", "#c9a24a"]
+        }
+      },
+      "day": {
+        "at": "inn",
+        "aside": 1.8
+      },
+      "evening": {
+        "at": "inn",
+        "aside": -3.8
+      },
+      "night": {
+        "at": "inn",
+        "aside": 0
+      },
+      "sceneId": "resident-odile"
+    }
+  ]
+}

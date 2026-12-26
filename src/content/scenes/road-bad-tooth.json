@@ -95,7 +95,7 @@
           "text": "Have his friends sing something loud, and pull on the chorus",
           "when": [
             {
-              "class": "wayfarer"
+              "class": "minstrel"
             }
           ],
           "goto": "kept"

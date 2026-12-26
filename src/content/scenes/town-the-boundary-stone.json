@@ -35,7 +35,7 @@
           "text": "Look at the bean rows. Beans do not lie",
           "when": [
             {
-              "background": "farmhand"
+              "background": "farmer"
             }
           ],
           "goto": "read-true"

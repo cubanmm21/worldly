@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "animals": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique animal ID."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Name shown to the player."
+          },
+          "home": {
+            "type": "string",
+            "enum": [
+              "start"
+            ],
+            "description": "Which settlement: \"start\" is the first village."
+          },
+          "looks": {
+            "type": "object",
+            "properties": {
+              "height": {
+                "type": "integer",
+                "minimum": 20,
+                "maximum": 90,
+                "description": "Height at the shoulder, in centimetres."
+              },
+              "length": {
+                "type": "number",
+                "minimum": 0.3,
+                "maximum": 2,
+                "description": "Length of the body, as a share of the height."
+              },
+              "girth": {
+                "type": "number",
+                "minimum": 0.3,
+                "maximum": 2,
+                "description": "How stocky it is: 1 is usual."
+              },
+              "muzzle": {
+                "type": "number",
+                "minimum": 0.3,
+                "maximum": 2,
+                "description": "Length of the muzzle: 1 is usual."
+              },
+              "jaws": {
+                "type": "number",
+                "minimum": 0.3,
+                "maximum": 2,
+                "description": "Width of the muzzle: 1 is usual."
+              },
+              "ears": {
+                "type": "string",
+                "enum": [
+                  "sideways",
+                  "folded",
+                  "upright"
+                ],
+                "description": "How the ears are carried."
+              },
+              "tail": {
+                "type": "number",
+                "minimum": 0.3,
+                "maximum": 2,
+                "description": "Length of the tail: 1 is usual."
+              },
+              "tailBend": {
+                "description": "A kink in the tail, in degrees toward the right of the animal, or below 0 to its left. A tail with one is as thick at its tip as a stub. Left out for a straight tail.",
+                "type": "integer",
+                "minimum": -120,
+                "maximum": 120
+              },
+              "coat": {
+                "type": "string",
+                "enum": [
+                  "brindle",
+                  "patched",
+                  "saddle"
+                ],
+                "description": "How the coat is marked."
+              },
+              "fur": {
+                "description": "How long the fur is. \"long\" has a ruff, tufted cheeks and thighs, and a bushy tail; only the fine sculpt shows it. Left out for \"short\".",
+                "type": "string",
+                "enum": [
+                  "short",
+                  "long"
+                ]
+              },
+              "main": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$",
+                "description": "The colour of most of the coat."
+              },
+              "second": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$",
+                "description": "The colour of its markings."
+              },
+              "pale": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$",
+                "description": "The colour of the chest and other light parts."
+              },
+              "eyes": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$",
+                "description": "A colour as #rrggbb"
+              },
+              "underbite": {
+                "type": "boolean",
+                "description": "Whether the lower teeth always show."
+              },
+              "closedEye": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "left",
+                  "right"
+                ],
+                "description": "An eye that is closed for good."
+              },
+              "sculpt": {
+                "description": "How finely it is modelled. \"fine\" has a sculpted face, eyes that blink, legs with shaped joints, paws with toes, and a coat painted in finer pixels. Left out for \"plain\".",
+                "type": "string",
+                "enum": [
+                  "plain",
+                  "fine"
+                ]
+              },
+              "collar": {
+                "description": "Left out for a stray.",
+                "type": "object",
+                "properties": {
+                  "colour": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "A colour as #rrggbb"
+                  },
+                  "bow": {
+                    "description": "A bow on it.",
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  },
+                  "tag": {
+                    "description": "A tag hanging from it.",
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  }
+                },
+                "required": [
+                  "colour"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "height",
+              "length",
+              "girth",
+              "muzzle",
+              "jaws",
+              "ears",
+              "tail",
+              "coat",
+              "main",
+              "second",
+              "pale",
+              "eyes",
+              "underbite",
+              "closedEye"
+            ],
+            "additionalProperties": false,
+            "description": "How a dog is built and marked."
+          },
+          "temper": {
+            "type": "string",
+            "enum": [
+              "lively",
+              "watchful",
+              "wandering"
+            ],
+            "description": "How it spends its days."
+          },
+          "nights": {
+            "type": "string",
+            "enum": [
+              "indoors",
+              "outdoors"
+            ],
+            "description": "Where it sleeps."
+          },
+          "people": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            "description": "The residents it loves best. Empty for a stray."
+          },
+          "haunt": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string",
+                "enum": [
+                  "inn",
+                  "shrine",
+                  "house",
+                  "smith",
+                  "alchemist",
+                  "store",
+                  "healer",
+                  "well",
+                  "stall",
+                  "board"
+                ],
+                "description": "The building or thing they stand by."
+              },
+              "aside": {
+                "type": "number",
+                "minimum": -8,
+                "maximum": 8,
+                "description": "How far to the side of its door or front, in metres."
+              }
+            },
+            "required": [
+              "at",
+              "aside"
+            ],
+            "additionalProperties": false,
+            "description": "Where it belongs, and comes back to."
+          },
+          "sceneId": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "What happens when the player pets it."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "home",
+          "looks",
+          "temper",
+          "nights",
+          "people",
+          "haunt",
+          "sceneId"
+        ],
+        "additionalProperties": false,
+        "description": "An animal that is in every world."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "animals"
+  ],
+  "additionalProperties": false
+}

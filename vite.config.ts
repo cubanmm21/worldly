@@ -60,9 +60,36 @@ function cspMetaTag(policy: string): Plugin {
   };
 }
 
+/**
+ * Refuses to build while placeholder media is present. Its licence does not
+ * allow sharing it, even in a free game (docs/design/audio.md). Development
+ * is not affected.
+ */
+function noPlaceholders(): Plugin {
+  return {
+    name: 'worldly-no-placeholders',
+    apply: 'build',
+    generateBundle(_, bundle) {
+      const files = Object.values(bundle)
+        .flatMap((file) => (file.type === 'asset' ? file.originalFileNames : []))
+        .filter((name) => name.includes('placeholders/'));
+      if (files.length > 0) {
+        this.error(
+          `Placeholder music may not be released: ${files.join(', ')}. ` +
+            'Replace it, or move it away while building.',
+        );
+      }
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   base: mode === 'pages' ? pagesBase : '/',
-  plugins: [svelte(), ...(mode === 'pages' ? [cspMetaTag(pagesContentSecurityPolicy)] : [])],
+  plugins: [
+    svelte(),
+    noPlaceholders(),
+    ...(mode === 'pages' ? [cspMetaTag(pagesContentSecurityPolicy)] : []),
+  ],
   server: {
     // The desktop app (src-tauri/tauri.conf.json, devUrl) expects port 5173.
     // Fail instead of silently moving to another port if it is taken.

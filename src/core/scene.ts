@@ -181,7 +181,7 @@ function viewChoice(choice: Choice, state: GameState, content: GameContent): Cho
   return {
     ...base,
     test: {
-      who: character.name,
+      who: character.givenName,
       skill: SKILL_INFO[choice.test.skill].name,
       chance: chanceOfSuccess(bonus, choice.test.difficulty),
     },
@@ -236,20 +236,25 @@ function outcome(turn: Turn, choice: Choice): string | undefined {
   // Failure teaches more than success.
   if (practise(character, skill, won ? 1 : 2)) {
     const { name } = SKILL_INFO[skill];
-    notice(turn, `${character.name}'s ${name} is now ${character.skills[skill].rank}.`);
+    notice(turn, `${character.givenName}'s ${name} is now ${character.skills[skill].rank}.`);
   }
   return won ? success : failure;
 }
 
 /**
- * Draws a scene for a moment, from those whose conditions hold and that have
- * not happened too recently, and starts it. Returns false if none fits.
+ * Picks a scene for a moment, from those whose conditions hold and that have
+ * not happened too recently. Returns undefined if none fits. `except` lists
+ * scenes that are already waiting somewhere.
  */
-export function drawScene(turn: Turn, moment: Moment): boolean {
+export function pickScene(
+  turn: Turn,
+  moment: Moment,
+  except: readonly string[] = [],
+): string | undefined {
   const { state, content } = turn;
   const fitting = Object.values(content.scenes).filter((scene) => {
     const { event } = scene;
-    if (event?.on !== moment) return false;
+    if (event?.on !== moment || except.includes(scene.id)) return false;
     const last = state.sceneHistory[scene.id];
     if (last !== undefined) {
       const wait = (event.cooldownDays ?? DEFAULT_COOLDOWN_DAYS) * DAY;
@@ -257,7 +262,14 @@ export function drawScene(turn: Turn, moment: Moment): boolean {
     }
     return allHold(event.when, state, content);
   });
-  if (fitting.length === 0) return false;
-  startScene(turn, turn.dice.weighted(fitting, (scene) => scene.event?.weight ?? 0).id);
+  if (fitting.length === 0) return undefined;
+  return turn.dice.weighted(fitting, (scene) => scene.event?.weight ?? 0).id;
+}
+
+/** Picks a scene for a moment and starts it. Returns false if none fits. */
+export function drawScene(turn: Turn, moment: Moment): boolean {
+  const sceneId = pickScene(turn, moment);
+  if (sceneId === undefined) return false;
+  startScene(turn, sceneId);
   return true;
 }

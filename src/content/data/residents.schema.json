@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "residents": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique resident ID."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Name shown to the player."
+          },
+          "home": {
+            "type": "string",
+            "enum": [
+              "start"
+            ],
+            "description": "Which settlement: \"start\" is the first village."
+          },
+          "appearance": {
+            "type": "object",
+            "properties": {
+              "build": {
+                "type": "string",
+                "enum": [
+                  "slight",
+                  "average",
+                  "sturdy",
+                  "heavy"
+                ],
+                "description": "How heavy the body is"
+              },
+              "form": {
+                "type": "string",
+                "enum": [
+                  "broad",
+                  "curved"
+                ],
+                "description": "Broad shoulders, or narrower ones and wider hips"
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 76,
+                "maximum": 116,
+                "description": "Height as a percentage of the usual 1.75 m"
+              },
+              "ears": {
+                "default": "round",
+                "description": "Shape of the ears",
+                "type": "string",
+                "enum": [
+                  "round",
+                  "pointed",
+                  "long"
+                ]
+              },
+              "skin": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$",
+                "description": "Colour of the skin"
+              },
+              "hair": {
+                "type": "object",
+                "properties": {
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "bald",
+                      "cropped",
+                      "short",
+                      "shaggy",
+                      "bob",
+                      "long",
+                      "ponytail",
+                      "braid",
+                      "twinBraids",
+                      "topknot",
+                      "bun",
+                      "shavedSides"
+                    ],
+                    "description": "How the hair is worn"
+                  },
+                  "colour": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "Colour of hair, brows, and beard"
+                  }
+                },
+                "required": [
+                  "style",
+                  "colour"
+                ],
+                "additionalProperties": false
+              },
+              "beard": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "stubble",
+                  "moustache",
+                  "goatee",
+                  "short",
+                  "full",
+                  "braided"
+                ],
+                "description": "How the beard is worn"
+              },
+              "face": {
+                "type": "object",
+                "properties": {
+                  "eyes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3,
+                    "description": "Shape of the eyes"
+                  },
+                  "brows": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3,
+                    "description": "Shape of the brows"
+                  },
+                  "nose": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3,
+                    "description": "Shape of the nose"
+                  },
+                  "mouth": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3,
+                    "description": "Shape of the mouth"
+                  },
+                  "eyeColour": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "Colour of the eyes"
+                  },
+                  "mark": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "freckles",
+                      "scar",
+                      "lines",
+                      "paint"
+                    ],
+                    "description": "A mark on the face"
+                  }
+                },
+                "required": [
+                  "eyes",
+                  "brows",
+                  "nose",
+                  "mouth",
+                  "eyeColour",
+                  "mark"
+                ],
+                "additionalProperties": false,
+                "description": "Which variation of each part the face has"
+              },
+              "cloth": {
+                "type": "object",
+                "properties": {
+                  "main": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "Main colour of the clothes"
+                  },
+                  "second": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "Colour of trim and linings"
+                  }
+                },
+                "required": [
+                  "main",
+                  "second"
+                ],
+                "additionalProperties": false,
+                "description": "The colours this person likes to wear"
+              }
+            },
+            "required": [
+              "build",
+              "form",
+              "height",
+              "ears",
+              "skin",
+              "hair",
+              "beard",
+              "face",
+              "cloth"
+            ],
+            "additionalProperties": false
+          },
+          "outfit": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "head",
+                "body",
+                "padding",
+                "armour",
+                "straps",
+                "over",
+                "legs",
+                "feet",
+                "hands",
+                "back",
+                "mainHand",
+                "offHand",
+                "belt1",
+                "belt2",
+                "belt3",
+                "neck",
+                "ring1",
+                "ring2"
+              ]
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "piece": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Which piece it is, by id"
+                },
+                "colours": {
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "A colour as #rrggbb"
+                  },
+                  "description": "Its colours, most important first"
+                }
+              },
+              "required": [
+                "piece",
+                "colours"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What they wear."
+          },
+          "day": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string",
+                "enum": [
+                  "inn",
+                  "shrine",
+                  "house",
+                  "smith",
+                  "alchemist",
+                  "store",
+                  "healer",
+                  "well",
+                  "stall",
+                  "board"
+                ],
+                "description": "The building or thing they stand by."
+              },
+              "aside": {
+                "type": "number",
+                "minimum": -8,
+                "maximum": 8,
+                "description": "How far to the side of its door or front, in metres."
+              }
+            },
+            "required": [
+              "at",
+              "aside"
+            ],
+            "additionalProperties": false,
+            "description": "Where they are by day."
+          },
+          "evening": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string",
+                "enum": [
+                  "inn",
+                  "shrine",
+                  "house",
+                  "smith",
+                  "alchemist",
+                  "store",
+                  "healer",
+                  "well",
+                  "stall",
+                  "board"
+                ],
+                "description": "The building or thing they stand by."
+              },
+              "aside": {
+                "type": "number",
+                "minimum": -8,
+                "maximum": 8,
+                "description": "How far to the side of its door or front, in metres."
+              }
+            },
+            "required": [
+              "at",
+              "aside"
+            ],
+            "additionalProperties": false,
+            "description": "Where they are once work is done."
+          },
+          "night": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string",
+                "enum": [
+                  "inn",
+                  "shrine",
+                  "house",
+                  "smith",
+                  "alchemist",
+                  "store",
+                  "healer",
+                  "well",
+                  "stall",
+                  "board"
+                ],
+                "description": "The building or thing they stand by."
+              },
+              "aside": {
+                "type": "number",
+                "minimum": -8,
+                "maximum": 8,
+                "description": "How far to the side of its door or front, in metres."
+              }
+            },
+            "required": [
+              "at",
+              "aside"
+            ],
+            "additionalProperties": false,
+            "description": "The door behind which they sleep."
+          },
+          "sceneId": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "The dialogue that begins when the player talks to them."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "home",
+          "appearance",
+          "outfit",
+          "day",
+          "evening",
+          "night",
+          "sceneId"
+        ],
+        "additionalProperties": false,
+        "description": "A handcrafted person who is in every world."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "residents"
+  ],
+  "additionalProperties": false
+}

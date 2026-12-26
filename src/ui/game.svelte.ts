@@ -19,6 +19,7 @@ import { viewPassage, type PassageView } from '../core/scene';
 import { parseSave, serializeSave } from '../core/save';
 import { createGame, type GameState, type NewGameOptions } from '../core/state';
 import { clockAt } from '../core/time';
+import { onSolidGround } from '../core/walking';
 import { settlementById } from '../core/world';
 import type { SaveStore } from '../platform/saveStore';
 import { cryptoRandom, newSaveId, randomSeed, type RandomInts } from './seed';
@@ -52,6 +53,11 @@ export interface SessionOptions {
   readonly random?: RandomInts;
 }
 
+/** Actions that happen all the time. They are saved now and then, not every time. */
+const CONSTANT: ReadonlySet<Action['type']> = new Set(['walk', 'pass-time']);
+/** The longest a constant action waits to be saved, in milliseconds. */
+const SAVE_EVERY = 60_000;
+
 /** The game session behind the screens. */
 export class GameSession {
   /** The screen showing now. */
@@ -72,6 +78,9 @@ export class GameSession {
   readonly #random: RandomInts;
   /** The save ID of the game being played. */
   #saveId: string | undefined;
+  /** When the game was last saved, and whether it has changed since. */
+  #savedAt = 0;
+  #unsaved = false;
   /** The latest queued save write; each write waits for the one before. */
   #writes: Promise<void> = Promise.resolve();
 
@@ -141,7 +150,7 @@ export class GameSession {
       return;
     }
     this.#saveId = saveId;
-    this.game = loaded.game;
+    this.game = onSolidGround(loaded.game);
     this.screen = 'playing';
   }
 
@@ -155,7 +164,15 @@ export class GameSession {
       this.problem = describeError(error);
       return;
     }
-    this.#queueSave();
+    this.#unsaved = true;
+    // Arriving somewhere is worth saving at once; so is anything the player chose.
+    const quiet = CONSTANT.has(action.type) && this.game.notices.length === 0;
+    if (!quiet || Date.now() - this.#savedAt > SAVE_EVERY) this.#queueSave();
+  }
+
+  /** Saves now, if anything changed since the last save. */
+  saveNow(): void {
+    if (this.#unsaved) this.#queueSave();
   }
 
   /** Deletes a character's save for good, then reloads the list. */
@@ -171,6 +188,7 @@ export class GameSession {
 
   /** Waits for pending saves, then returns to the title screen. */
   async returnToTitle(): Promise<void> {
+    this.saveNow();
     await this.#writes;
     this.game = undefined;
     this.#saveId = undefined;
@@ -188,6 +206,8 @@ export class GameSession {
     const saveId = this.#saveId;
     const game = this.game;
     if (saveId === undefined || game === undefined) return;
+    this.#savedAt = Date.now();
+    this.#unsaved = false;
     const text = serializeSave(game);
     this.#writes = this.#writes.then(async () => {
       try {

@@ -4,35 +4,45 @@
  * is pure: it never changes its inputs, and the same inputs always give the
  * same result.
  *
- * What the player can do depends on the mode: reading a scene, on a journey,
- * or in a settlement. An action from another mode is refused.
+ * What the player can do depends on the mode: in a scene, on a journey by map,
+ * in a settlement, or out in the wild. An action from another mode is refused.
  *
  * Depends on: actions.ts, turn.ts, and the rules each action calls.
  */
 import type { Action } from './actions';
 import type { GameContent } from './content';
+import { meet } from './encounters';
+import { passMinutes } from './passTime';
+import { pet } from './animals';
+import { talk } from './residents';
 import { choose } from './scene';
 import type { GameState } from './state';
-import { explore, setOut, sleep, travelOn, turnBack } from './travel';
+import { setOut, sleep, travelOn, turnBack } from './travel';
 import { playTurn, type Turn } from './turn';
+import { walk } from './walking';
 
 /** What the player is doing. */
-export type Mode = 'scene' | 'journey' | 'place';
+export type Mode = 'scene' | 'journey' | 'town' | 'wild';
 
 /** What the player is doing now. A scene comes before everything else. */
 export function modeOf(state: GameState): Mode {
   if (state.scene) return 'scene';
-  return state.journey ? 'journey' : 'place';
+  if (state.journey) return 'journey';
+  return state.inTown ? 'town' : 'wild';
 }
 
 /** The modes in which each action is possible. */
 const ALLOWED: Readonly<Record<Action['type'], readonly Mode[]>> = {
   choose: ['scene'],
-  'set-out': ['place'],
-  explore: ['place'],
+  'pass-time': ['town', 'wild', 'journey'],
+  walk: ['town', 'wild', 'journey'],
+  meet: ['town', 'wild', 'journey'],
+  talk: ['town'],
+  pet: ['town'],
+  'set-out': ['town'],
   'travel-on': ['journey'],
   'turn-back': ['journey'],
-  sleep: ['journey', 'place'],
+  sleep: ['journey', 'town', 'wild'],
 };
 
 /**
@@ -56,8 +66,16 @@ function perform(turn: Turn, action: Action): void {
       return choose(turn, action.choiceId);
     case 'set-out':
       return setOut(turn, action.to);
-    case 'explore':
-      return explore(turn);
+    case 'walk':
+      return walk(turn, action.x, action.z);
+    case 'pass-time':
+      return passMinutes(turn, action.minutes);
+    case 'meet':
+      return meet(turn, action.encounterId);
+    case 'talk':
+      return talk(turn, action.residentId);
+    case 'pet':
+      return pet(turn, action.animalId);
     case 'travel-on':
       return travelOn(turn);
     case 'turn-back':

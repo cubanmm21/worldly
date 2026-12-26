@@ -148,6 +148,21 @@ compile `.svelte` files. `svelte.config.js` lets components use TypeScript.
 Vite does not check types while it compiles, so a type error never stops the
 dev server; `npm run check` is the type gate.
 
+### Blender
+
+**What it does.** Blender is a free program for making 3D models. It can also
+be run by a script without opening a window, which is how Worldly uses it.
+
+**History.** Ton Roosendaal began it in 1994 at a Dutch animation studio. When
+the company behind it closed in 2002, users raised 100,000 euros in seven
+weeks to buy it free. It has been open source ever since.
+
+**In Worldly.** Scripts in `tools/blender/` build weapons and other rigid
+things twice, once very fine and once simple, and copy the look of the first
+onto the second. Only the results ship with the game. It is a separate
+program, not a package: install 5.3 from blender.org, and only if you want to
+change a model.
+
 ## Checking
 
 ### svelte-check
@@ -235,6 +250,15 @@ knowledge transfers directly.
 **In Worldly.** Tests sit next to the code they test, named `*.test.ts`. Core
 logic is pure, so its tests run in plain Node with no browser, which keeps them
 fast. Settings are in `vite.config.ts`.
+
+### Pictures and costs
+
+**In Worldly.** Two scripts of our own, with no packages of their own.
+`npm run pictures` (`scripts/pictures.mjs`) opens the gallery in Microsoft Edge
+without a window and lays pictures of figures side by side; `npm run cost`
+(`scripts/figures.cost.ts`) times how long figures take to build, beside the last
+run. `scripts/edit_code.py` is a small Python helper for making many edits at once.
+None of them is part of the game or runs on GitHub.
 
 ## Git settings
 

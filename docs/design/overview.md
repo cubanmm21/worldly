@@ -6,10 +6,11 @@ tasks are in the [roadmap](../ROADMAP.md).
 
 ## Vision
 
-A choose-your-own-adventure book with an open world. The player creates a
-character and adventures across a procedurally generated world of continents,
-countries, cities, towns, and villages. Each place offers contextual scenes and
-quests when its conditions are met. Underneath it all, a nation is falling into
+A 3D role-playing game in the spirit of Octopath Traveler: people like
+painted miniatures in a deep, softly lit diorama world. The player creates a character and walks
+across one seamless, procedurally generated world of continents,
+countries, cities, towns, and villages. Choices are made by what the player
+does in that world, and in dialogue and cutscenes; it is not a text game. Underneath it all, a nation is falling into
 rebellion: the civil order that once kept people safe erodes, and the world
 grows more dangerous as the story moves forward.
 
@@ -29,18 +30,18 @@ grows more dangerous as the story moves forward.
 
 | # | System | Covers | Milestone |
 |---|---|---|---|
-| 1 | Narrative engine | Scenes as data: text, optional image, choices, conditions for each choice, and effects. Quests, encounters, and the main story all run on it. | M1 |
+| 1 | Narrative engine | Dialogue and cutscenes as data: text, choices, conditions for each choice, and effects. Quests, encounters, and the main story all run on it. | M1 |
 | 2 | World generation | From a seed: continents, countries, regions, cities, towns, villages, roads, cultures, factions. | M1 |
-| 3 | Travel and time | The world map, moving between places, the passage of hours and days, travel events. | M1 |
+| 3 | Open world | Walking a seamless 3D world with fog of war, from a street to the whole map; time, encounters, and travel. See [open world](open-world.md). | M1 |
 | 4 | Characters | Stats, skills, traits; player character creation; generated characters with backstories. | M1, M4 |
 | 5 | Survival and wellbeing | Food, water, sleep, mood, fatigue. | M2 |
 | 6 | Items and economy | Inventory, money, prices, and trade, affected by local order and scarcity. | M2 |
-| 7 | Combat | Turn-based encounters in the style of classic Final Fantasy games, using Worldly's own rules (to be designed with the owner). | M3 |
+| 7 | Combat | Turn-based and gridless fights in the world itself, like Divinity and Baldur's Gate: cover, height, shoving, breakable things, fire. See [combat.md](combat.md). | M3 |
 | 8 | Party and relationships | Recruiting, morale, how party members regard each other and the player, permanent death. | M4 |
 | 9 | Quests | Context-aware quests offered by settlements when their conditions are met. | M5 |
 | 10 | Company | Optional founding, a roster of heroes to draw party members from, paid missions that risk heroes' lives, resurrection. | M6 |
 | 11 | Main story and world order | The rebellion arc. Civil order decays over time and with events, changing danger, prices, quests, and settlements. | M7 |
-| 12 | Saves, settings, menus | Save slots, options, accessibility. | M0, M8 |
+| 12 | Saves, settings, menus | Launch, main menu, campaigns, the opening, options, accessibility. See [starting](starting.md). | M0, M1, M8 |
 
 ## Architecture
 
@@ -51,7 +52,7 @@ disk, which keeps it readable, testable, and secure.
 |---|---|---|---|
 | Core | `src/core/` | All game rules as plain TypeScript functions. Seeded randomness only, so the same seed always produces the same world. No UI, storage, network, or clock access. | Zod only (schemas) |
 | Content | `src/content/` | Game data as JSON (names, cultures, items, enemies, quest templates, story beats), validated against a schema on load. | Core types and schemas |
-| UI | `src/ui/` | Svelte screens: story text and choices, map, combat, party, company. Reads state, sends actions, contains no game rules. Connects core to the save store. | Core, Content, Platform |
+| UI | `src/ui/` | The 3D stage (three.js) and the Svelte screens over it: dialogue, combat, party, company. Reads state, sends actions, contains no game rules. Connects core to the save store. | Core, Content, Platform |
 | Platform | `src/platform/`, `src-tauri/` | Saving and loading, and Steam later. One interface with a browser implementation and a desktop (Tauri) implementation. | nothing |
 
 ### Data flow
@@ -71,6 +72,8 @@ use. See [saves](saves.md).
 - **TypeScript** in strict mode, built with **Vite**.
 - **Svelte** for the UI, chosen because its components read close to plain
   HTML.
+- **three.js** draws the 3D world. It is the most widely used and documented
+  WebGL library, needs no `eval`, and loads nothing from the internet.
 - **Tauri** packages the desktop app. Its backend is small, Rust-based, and
   denies all system access unless explicitly allowed.
 - **Zod** defines schemas: save files and game data are validated with it, and
@@ -111,8 +114,8 @@ into GitHub Releases.
   disclosure disappears automatically. If the game is sold on Steam, the
   manifest also tells the owner exactly what to declare in Steam's AI
   disclosure form.
-- **How art is made.** Simple art (map tiles, icons, UI frames, emblems) is
-  drawn as SVG by the AI assistant. Rich art (portraits, scene illustrations)
+- **How art is made.** Simple art (icons, UI frames, emblems) is drawn as SVG
+  by the AI assistant. The world map's art is sculpted and engraved by code. Rich art (portraits, scene illustrations)
   is generated by the owner in ComfyUI with an SDXL model, following the
   [style guide](../../assets/STYLE.md) and the
   [prompt conventions](../../assets/PROMPTS.md).
@@ -148,10 +151,37 @@ into GitHub Releases.
 | 2026-12-25 | Characters mix attributes, skills that grow with use, traits, and classes. Common classes exist everywhere; each culture has its own regional class, such as the samurai of Kaihara. Decided with the owner. See [characters](characters.md). |
 | 2026-12-25 | Combat lethality: at zero health a character is downed and can be saved for a few turns; left too long, or if the party loses, they die for good. Surviving leaves injuries, which are treated through a medical system. Decided with the owner; details in M3. |
 | 2026-12-25 | World: about 90 settlements in six countries on two continents, generated up front and stored in the save. The clock counts hours. Every game begins in the Realm, the country that will fall into rebellion. See [world](world.md). |
-| 2026-12-25 | One gigantic, seamless map: scrolling out from a settlement's streets and wilds turns it into the world map, with no switch between screens. Exploration matters both locally and across the world. Decided by the owner. See [world](world.md#exploration-one-seamless-map). |
+| 2026-12-25 | One gigantic, seamless map: scrolling out from a settlement's streets and wilds turns it into the world map, with no switch between screens (how was changed on 2026-12-26). Exploration matters both locally and across the world. Decided by the owner. See [world](open-world.md#one-land-one-scale). |
+| 2026-12-25 | **Worldly is a full 3D RPG, not a text game.** The text-based adventure book is scrapped. The world is an HD-2D style 3D diorama in the spirit of Octopath Traveler, fluid and gridless. Choices matter in play, dialogue, and cutscenes. Decided by the owner. See [open world](open-world.md). |
+| 2026-12-25 | Controls: WASD to walk freely; clicking an object walks over to it and uses it. Decided by the owner. |
+| 2026-12-25 | The clock runs constantly in real time, also in menus. It stops in dialogue and cutscenes, and jumps for fast travel and sleep. Decided by the owner. |
+| 2026-12-25 | Fog of war: places left behind go under fog and change until the player returns. Mountains, ruins, and dungeons are built into the terrain. Decided by the owner. |
+| 2026-12-25 | Characters are 3D, not sprites, on one shared skeleton with sockets, so armour, weapons, amulets, belt charms, and rings show on the body as they are equipped. Raised by the owner. See [figures](figures.md). |
+| 2026-12-25 | three.js for drawing; one map unit is 10 metres. |
+| 2026-12-26 | World and main story: a hybrid. The land, roads, and ordinary towns are generated; the main story runs through handcrafted towns, dungeons, characters, and set pieces that the generator must place in every world. The story refers to roles ("the capital"), never to fixed spots. See [open-world.md](open-world.md#handcrafted-places). |
+| 2026-12-26 | The opening must give the hero a personal reason to go to the tavern that night. See [starting.md](starting.md#the-hook). |
+| 2026-12-26 | Combat takes place in the world where the party stands, like Divinity and Baldur's Gate 3, instead of on a separate battle screen in the style of Final Fantasy. Scenery takes part: cover, high ground, breakables, shoving, surfaces. See [combat.md](combat.md). |
+| 2026-12-26 | Starter classes: Fighter (shoving and knockback), Ranger (tracking and exploration), and Scholar (inspection and small magic) are built first. Fighter and Ranger replace Soldier and Hunter. See [characters.md](characters.md#the-starters). |
+| 2026-12-26 | Classes work like the Final Fantasy job system, in three tiers: base classes to start with, advanced ones that grow from them, and regional ones (Samurai, Faris, ...) learned from a master in that land. Nobody starts as a regional class any more. |
+| 2026-12-26 | Miguel, Angelle, Christian, and Jake are handcrafted people in the first village of every world, without exception. See [people.md](people.md). |
+| 2026-12-26 | Everyone starts as a Wanderer and gets their first class from the Adventurers' Company in the first village. Replaces choosing a class at creation. See [characters.md](characters.md#the-wanderer-and-the-first-calling). |
+| 2026-12-26 | Races: humans and Elfin everywhere, and one race of our own design in each homeland. All humanoid, on one shared frame. See [characters.md](characters.md#races). |
+| 2026-12-26 | Character creation is seven full screens over the real land of the world to be played. See [starting.md](starting.md#new-campaign-making-a-hero). |
+| 2026-12-26 | Armour is worn in layers and shaped from the wearer's body. See [figures.md](figures.md#bodies-and-layered-armour). |
+| 2026-12-26 | Music is made with Suno in the style of the main theme's first draft. Placeholder tracks stay out of the repository, and builds fail while they are present. See [audio.md](audio.md). |
+| 2026-12-26 | Three dogs, Noxus, Nezuko, and Toqui, live in the first village of every world. See [people.md](people.md#the-dogs). |
+| 2026-12-26 | The first village of every world is Ashfield, held by the Royal Army on the evening the game begins, with five officers to be seen from the start. From the owner's campaign guide. See [ashfield.md](ashfield.md). |
+| 2026-12-26 | The Adventurers' Company chapter gets a house of its own beside the inn, since the inn is the officers' mess. |
+| 2026-12-26 | Graphics settings: four presets and a level for each part of the picture; only sharpness ever changes by itself. See [performance.md](performance.md). |
+| 2026-12-26 | Zooming out rises about 100 feet, passes through clouds, and opens onto a flat parchment map with sea creatures at its edges. The view stops about 2 km past what is explored, and only explored land can be zoomed into; away from the hero it is bare and grey. A new campaign knows the first town and the land around it. Decided by the owner. See [open-world.md](open-world.md#the-way-up-from-the-street-to-the-map). |
+| 2026-12-26 | Ashfield burns in every campaign and cannot be saved. It is the introduction to the main story and leaves the hero a fugitive, blamed as a rebel because they were never found. The Crown tells the world that rebels burnt it, and uses that to tighten its rule; in truth it was punished for unpaid levies, tributes, and taxes, which monsters the Crown ignored had made impossible; Captain Vane, who did it, then forgets them. Trying to save it changes a great deal and is rewarded. Decided by the owner. How it plays out was designed by the assistant. See [ashfield.md](ashfield.md#the-night-ashfield-burns). |
+| 2026-12-26 | The look is PlayStation 1 charm with modern detail: sharp pixels and chunky shapes, but fine textures with relief, real layers, and modelled detail on gear, buildings, and objects. Decided by the owner. See [STYLE.md](../../assets/STYLE.md#both-worlds-playstation-1-charm-modern-detail). |
+| 2026-12-26 | Weapons are sheathed and shields stowed unless needed, each class has its own bearing, and people have small idle movements and look at what matters. Asked for by the owner. See [figures.md](figures.md#carried-drawn-and-at-rest). |
+| 2026-12-26 | Eyes move by themselves, and short remarks appear in bubbles above people: companions, townsfolk, and the hero at landmarks. Asked for by the owner. Nothing that matters is said only there. See [narrative.md](narrative.md#remarks-short-words-above-a-head). |
+| 2026-12-26 | Weapons are stowed and drawn as they really could be: nothing floats on a back or appears in a hand. Great swords sit in a harness with an open U-shaped socket. Hiding gear is a setting, off by default. Decided by the owner. See [figures.md](figures.md#the-back-harness). |
+| 2026-12-26 | Blender makes rigid gear and small details, from scripts kept in the repository; clothes, armour on the body, bodies, and animals stay in code because they fit themselves to every build. Decided after making one sword both ways. See [the plan](../plans/m1-14.md#blender). |
 
 ## Open questions
 
 These are settled with the owner when the relevant milestone starts.
 
-- Combat rules in detail: stats, turn order, and actions (M3).

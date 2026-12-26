@@ -1,0 +1,59 @@
+# How we work: methods that proved themselves
+
+The rules are in [CLAUDE.md](../CLAUDE.md). This is the shorter, living list of
+*how* to do things quickly and well here, each learned from something that went
+slowly or wrong. The owner asked for it (2026-12-26): once an inefficiency is
+found, it is written here and not repeated.
+
+**Who reads it.** Most work happens in one long session with the owner, whose older
+parts get summarised, so what is not written down is lost. Helpers (subagents) start
+without the conversation and know only the repo's rules and their brief. So read
+this at the start of a session and after a summary, and **give every helper a link
+to it in its brief**.
+
+## After every finished task
+
+Take a minute: what was slow, redone, or judged wrong? Fix the cause, add a line
+here, or bring it to the owner if it is their decision. Take a line out once a tool
+or a test makes it unnecessary.
+
+## Build systems, not pieces
+
+- Before a second copy of anything, make the shared maker, and describe each case
+  with a few numbers or a line of data. A new hairstyle is an entry in `LOOSE`
+  (`figure/hair.ts`), a furry animal is `"fur": "long"` in its data, and a fur trim
+  is one call of `furTrim`.
+- When a maker improves, move the old uses to it in the same change, or list in
+  the plan which ones still wait and why.
+
+## Tools to use instead of writing one again
+
+| For | Use |
+|---|---|
+| Pictures of people, animals, and pieces, side by side | `npm run pictures -- out/<sheet> "<name>=<gallery query>" ...` |
+| What a figure costs to build, against the last run | `npm run cost`, once before a change and once after |
+| Frame time in a village or city | the trials in `src/ui/stage/trials.ts` |
+| Many edits by script | `scripts/edit_code.py`: ignores layout, and writes nothing unless every edit fits |
+| Shapes with real relief (weapons, plate, buckles) | Blender, `tools/blender/` |
+
+## Measuring
+
+- Take the "before" picture and numbers first; afterwards they are gone.
+- Give every measured build a look of its own. Figures that look alike are kept, so
+  the second build of the same one costs nothing and says nothing.
+- Frame times right after loading a world are up to twice as slow as settled ones.
+  Run each trial until two runs agree, with nothing else running.
+
+## Judging by eye
+
+- Look from the front, from behind, in motion, from afar, and with a hat on.
+- Show the owner one small, finished example before a look goes on everything.
+
+## Speed
+
+- Run checks that do not depend on each other at the same time: types, lint, and
+  the tests of the folders that changed. Run the whole suite before a merge.
+- Building a figure is the slow part of a test (a tenth of a second or more). Build it
+  once and try many things on it.
+- Give a helper work with files of its own, and say which those are. Work that
+  touches the same files, or that needs one eye for the look, stays in one pair of hands.

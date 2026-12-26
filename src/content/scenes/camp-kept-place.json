@@ -17,7 +17,7 @@
           "text": "It is the man who stood on your left in the line",
           "when": [
             {
-              "background": "deserter"
+              "background": "soldier"
             }
           ],
           "goto": "line"
@@ -27,7 +27,7 @@
           "text": "It is your master, still in the leather apron",
           "when": [
             {
-              "background": "apprentice"
+              "background": "artisan"
             }
           ],
           "goto": "master"
@@ -37,7 +37,7 @@
           "text": "It is the farmer, with the wages book",
           "when": [
             {
-              "background": "farmhand"
+              "background": "farmer"
             }
           ],
           "goto": "wages"
@@ -231,7 +231,7 @@
           "text": "Put a spoon up your sleeve, from habit",
           "when": [
             {
-              "background": "orphan"
+              "background": "urchin"
             }
           ],
           "effects": [
@@ -257,7 +257,7 @@
                   "background": "novice"
                 },
                 {
-                  "background": "pilgrim"
+                  "background": "acolyte"
                 },
                 {
                   "trait": "devout"

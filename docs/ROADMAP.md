@@ -13,13 +13,13 @@ in progress. See [CLAUDE.md](../CLAUDE.md) for the workflow.
 | ID | Name | Playable result | Status |
 |---|---|---|---|
 | M0 | Foundation | Title screen, new game, one scene, save and load, installers on Releases | done |
-| M1 | A walk in the world | Create a character, travel between generated settlements, read scenes | in progress |
-| M2 | Survive | Food, water, sleep, mood; items, money, and shops | todo |
-| M3 | Fight | Turn-based combat and encounters on the road | todo |
-| M4 | Companions | Generated recruits with stories, party, relationships, permanent death | todo |
-| M5 | Work | Context-aware quests offered by settlements | todo |
+| M1 | A walk in the world | Create a character and walk a seamless 3D world of generated settlements, with fog of war, people, and encounters | in progress |
+| M2 | Survive | Food, water, sleep, mood; items, money, and shops; living as a [fugitive](design/ashfield.md#the-fugitive) | todo |
+| M3 | Fight | Turn-based tactical combat in the world itself: cover, height, shoving, breakables, fire; injuries and medicine | todo |
+| M4 | Companions | Generated recruits with stories, party, relationships, [remarks](design/narrative.md#remarks-short-words-above-a-head) on the road, permanent death | todo |
+| M5 | Work | Context-aware quests offered by settlements, and the secret questlines of Jake and Christian ([people.md](design/people.md)) | todo |
 | M6 | The Company | Founding a company, hero roster, paid missions, resurrection | todo |
-| M7 | Rebellion | Main story and the decay of civil order | todo |
+| M7 | Rebellion | Main story, from [Ashfield](design/ashfield.md) on, and the decay of civil order | todo |
 | M8 | Release polish | Art pass, settings, accessibility, Steam readiness | todo |
 
 Systems covered by each milestone are described in the
@@ -60,7 +60,17 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-02 | Characters and world generation: attributes, skills, classes, cultures, and the seeded world, as core rules and content | M1-01 | done |
 | M1-03 | Narrative engine, time, and travel: conditions, effects, tests, events, journeys, and the first set of scenes | M1-02 | done |
 | M1-04 | Screens: character creation, settlements, journeys, the world map, and the character sheet, on a two-page book | M1-03 | done |
-| M1-05 | Exploration on one seamless map: zoom from streets and wild sites out to the whole world; sites in and around every settlement to walk, search, and discover (see [world](design/world.md#exploration-one-seamless-map)) | M1-04 | next |
+| M1-05 | The land: heights, water, roads, and town layouts from the seed; walking, fog of war, and encounters as core rules (see [open world](design/open-world.md)) | M1-04 | in progress |
+| M1-06 | The stage: the 3D world drawn with three.js, with a walking 3D character on a shared skeleton (see [figures](design/figures.md)), one camera from street to world map, lighting, plants, and buildings | M1-05 | in progress |
+| M1-07 | Life in the world: townsfolk, encounters, dialogue over the world, wild sites, and travel by map. The book screens are removed | M1-06 | in progress |
+| M1-08 | Starting the game: the menu over a living scene, campaigns, making a hero in 3D, the opening descent, and settings (see [starting](design/starting.md)). Go through the four friends' looks with the owner first (see [people](design/people.md)) | M1-07 | todo |
+| M1-09 | Physics and performance: research, measurements, and budgets (`docs/design/performance.md`); optimization and graphics settings; movement of hair, cloth, gear, grass, and small stones | M1-08 | todo |
+| M1-10 | Detail pass over every existing system, one at a time, by the standard in [CLAUDE.md](../CLAUDE.md#quality-bar): land and water, sky and light, plants, towns, figures and animation, animals, crowds, camera and controls, dialogue and scenes, clock and travel, saves, interface, and audio | M1-09 | todo |
+| M1-12 | The way up: clouds, the parchment world map, and looking at far places as bare grey land (see [open world](design/open-world.md#the-way-up-from-the-street-to-the-map)). Goes right after M1-09 | M1-09 | done |
+| M1-11 | Ashfield, stage 1: the first village's fixed layout, the Royal Army's camps, uniforms, and soldiers, and the five officers to be seen in it (see [Ashfield](design/ashfield.md)). Goes before M1-10, so that the detail pass covers it | M1-09 | todo |
+| M1-14 | The gear round: fine textures with relief, and modelled detail, on all armour, weapons, clothes, and accessories, for every class and background, near enough to admire (see [figures](design/figures.md#detail)). Goes before M1-11, whose uniforms are built from it | M1-09 | next |
+| M1-15 | Movement and bearing: weapons drawn and put away, stances by class and gear, small idle movements, living eyes, and looking at what matters (see [figures](design/figures.md#carried-drawn-and-at-rest)); short remarks in bubbles for townsfolk, landmarks, and the lone hero (see [narrative](design/narrative.md#remarks-short-words-above-a-head)). The dogs go first, now (part 1 of the plan); people right after M1-14. | M1-14 | in progress |
+| M1-13 | The night Ashfield burns, the end of every campaign's introduction: the stranger, the shot from the hill, the burning village and what can be saved from it, the survivors' town, and the warrant (see [Ashfield](design/ashfield.md#the-night-ashfield-burns)). Goes before M1-10 | M1-08, M1-11 | todo |
 
 ## Later (unscheduled)
 

@@ -1,0 +1,990 @@
+/**
+ * The stage: puts the 3D world together and runs it. It draws the game state
+ * and turns the player's hands into actions; it holds no rules. Each part of
+ * the picture (ground, sky, plants, towns, people) is its own file; this one
+ * only decides what is near enough to need.
+ *
+ * Depends on: three.js, core (state, land, time, world, actions), and the
+ * other files in this folder.
+ */
+import {
+  ACESFilmicToneMapping,
+  Frustum,
+  Group,
+  Matrix4,
+  PCFShadowMap,
+  Scene,
+  Sphere,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import type { Action } from '../../core/actions';
+import {
+  emptyOutfit,
+  randomAppearance,
+  startingOutfit,
+  townsfolkOutfit,
+} from '../../core/appearance';
+import type { GameContent } from '../../core/content';
+import { Dice } from '../../core/dice';
+import { FOG_CELL, isSeen } from '../../core/fog';
+import { landOf, METRES, type Land } from '../../core/land';
+import { playerOf } from '../../core/party';
+import { SECONDS_PER_HOUR } from '../../core/passTime';
+import { randomRace } from '../../core/race';
+import { animalPlaces, type AnimalPlace } from '../../core/animals';
+import { residentPlaces, type ResidentPlace } from '../../core/residents';
+import type { GameState } from '../../core/state';
+import { clockAt } from '../../core/time';
+import { suits } from '../../core/greeting';
+import { seedRng } from '../../core/rng';
+import { countryOf, exitsFrom } from '../../core/world';
+import { CameraRig, MAP_HEIGHT, USUAL_DISTANCE, type Sight } from './cameraRig';
+import { Chart, SIGN_PIXELS } from './chart/chart';
+import { Clouds } from './clouds';
+import { Gauge } from './gauge';
+import { Pack, type PackAnimal } from './animal/pack';
+import { Crowd, type Person } from './crowd';
+import { Figure } from './figure/figure';
+import { Ground } from './ground';
+import { groundColour } from './groundColour';
+import { between, Labels, type Label } from './labels';
+import { createLook, showExplored } from './look';
+import { Nature } from './nature/nature';
+import { buildMotes } from './particles';
+import { Finish } from './post';
+import type { Quality } from './quality';
+import { buildBridges } from './roads';
+import { Settlements } from './settlements';
+import { Sky } from './sky';
+import { Steady } from './steady';
+import { Walker } from './walker';
+
+/** Pixels a press may move and still be a click. */
+const CLICK_SLOP = 6;
+/** Real seconds between reports of passing time to core. */
+const CLOCK_EVERY = 1;
+/** The hour whose light falls on land far from the hero, so that its shape can be read. */
+const AWAY_HOUR = 8;
+/** From this height of the camera names show, which is to say on the map. */
+const NAMES_FROM = 1000;
+/** The hero moving farther than this at once is a journey, in metres. A shorter move is just a step. */
+const JOURNEY = 60;
+/** Half the width of a walking person, which keeps them out of trees, in metres. */
+const BODY = 0.25;
+/** How near someone must be to talk to, in metres. */
+const REACH = 3.4;
+/** How long a line said in passing stays, in seconds. */
+const SPEECH_SECONDS = 5;
+/** Metres of camera distance within which things in front of the hero open up. */
+const REVEAL_WITHIN = 140;
+/** Milliseconds of each frame for building the world, and the shares of it by which each part stops. */
+const BUILDING = 4;
+/** The same while clouds hide the view, and while the map lies over it. */
+const BUILDING_UNSEEN = 14;
+const BUILDING_MAP = 7;
+const GROUND_SHARE = 0.5;
+const TOWN_SHARE = 0.7;
+const NATURE_SHARE = 0.85;
+/** Room left around people when deciding whether they are in view, in metres. */
+const ROOM = 3;
+/** Someone to talk to is looked for every so many frames. */
+const OFFER_EVERY = 6;
+/** From this speed the hero runs, in metres a second. */
+const RUNNING = 4.4;
+
+/** Someone near the player who can be talked to. */
+interface Target {
+  readonly id: string;
+  readonly x: number;
+  readonly z: number;
+  /** What E would do. */
+  readonly text: string;
+  readonly use: () => void;
+}
+
+/** Something near the player that can be used, for the prompt on screen. */
+export interface Prompt {
+  readonly text: string;
+}
+
+/** What the stage needs from the game around it. */
+export interface StageHooks {
+  /** The current game state. */
+  readonly game: () => GameState;
+  /** All game data. */
+  readonly content: GameContent;
+  /** How finely to draw, at first. `configure` changes it. */
+  readonly quality: Quality;
+  /** Applies an action to the game. */
+  readonly act: (action: Action) => void;
+  /** Shows what E would do now, or nothing. */
+  readonly onPrompt: (prompt: Prompt | undefined) => void;
+  /** The player clicked a settlement on the map. */
+  readonly onPlace: (settlementId: string) => void;
+  /** What is seen changed: the world around the hero, the map, or bare land elsewhere. */
+  readonly onSight: (sight: Sight) => void;
+  /** Something went wrong while drawing. */
+  readonly onError: (error: unknown) => void;
+}
+
+/** The 3D world on the screen. */
+export class Stage {
+  readonly #hooks: StageHooks;
+  readonly #host: HTMLElement;
+  readonly #land: Land;
+  readonly #look = createLook();
+  readonly #renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  readonly #scene = new Scene();
+  /** Measures every frame. F3 shows it. */
+  readonly gauge: Gauge;
+  readonly #rig = new CameraRig();
+  readonly #sky: Sky;
+  readonly #ground: Ground;
+  readonly #settlements: Settlements;
+  readonly #nature: Nature;
+  readonly #finish: Finish;
+  readonly #chart: Chart;
+  readonly #clouds: Clouds;
+  /** How dark the clouds are, which eases as the view goes elsewhere. */
+  #dusk = 0;
+  /** Everything that is only seen near the hero. */
+  readonly #near = new Group();
+  /** What was seen in the last frame. */
+  #sight: Sight = 'hero';
+  readonly #labels: Labels;
+  readonly #walker: Walker;
+  readonly #crowd: Crowd;
+  /** Where everyone on foot was in the last frame. */
+  readonly #stood = new WeakMap<object, { x: number; z: number }>();
+  readonly #pack: Pack;
+  readonly #hero: Figure;
+  /** People waiting with something to say, by encounter. */
+  readonly #waiting = new Map<string, Figure>();
+  #residents: readonly ResidentPlace[] = [];
+  #animals: readonly AnimalPlace[] = [];
+  readonly #heroAt = new Vector3();
+  readonly #cleanUp = new AbortController();
+  readonly #steady = new Steady();
+  #quality: Quality;
+  readonly #view = new Frustum();
+  readonly #viewMatrix = new Matrix4();
+  readonly #ball = new Sphere(new Vector3(), ROOM);
+  #frame = 0;
+  /** Keys held down. */
+  readonly #keys = new Set<string>();
+  readonly #pointers = new Map<number, Vector2>();
+  #dragged = 0;
+  #dragButton = 0;
+  /** The state last drawn, to notice what changed. */
+  #seen: GameState | undefined;
+  #encounterLabels: Label[] = [];
+  /** Marks the player when they are too small to see. Its position is kept up to date. */
+  readonly #you: Label = {
+    at: this.#heroAt,
+    text: '',
+    kind: 'you',
+    rank: 0,
+    shown: between(NAMES_FROM, 60000),
+  };
+  #placeLabels: Label[] = [];
+  #offered: Target | undefined;
+  /** What a passer-by is saying, if anyone is. */
+  #speech: { person: Person; until: number; label: Label } | undefined;
+  #sinceClock = 0;
+  #last = 0;
+  /** The time of day last shown, which eases after jumps in time. */
+  #hour: number;
+
+  constructor(host: HTMLElement, labelHost: HTMLElement, hooks: StageHooks) {
+    this.#host = host;
+    this.#hooks = hooks;
+    this.#quality = hooks.quality;
+    const game = hooks.game();
+    this.#land = landOf(game);
+    this.#hour = hourOf(game);
+    this.#labels = new Labels(labelHost);
+
+    const renderer = this.#renderer;
+    renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.8;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = PCFShadowMap;
+    host.append(renderer.domElement);
+    this.gauge = new Gauge(renderer, labelHost);
+
+    this.#sky = new Sky(this.#look);
+    this.#ground = new Ground(this.#land, this.#look);
+    this.#finish = new Finish(renderer, this.#scene, this.#rig.camera);
+    const surface = (x: number, z: number): number => this.#ground.surfaceAt(x, z);
+    this.#settlements = new Settlements(this.#land, this.#look, surface);
+    this.#nature = new Nature(
+      this.#land,
+      this.#look,
+      (x, z) => cultureAt(this.#land, x, z),
+      (x, z, into) => groundColour(this.#land.groundAt(x, z), x, z, into),
+      surface,
+      hooks.quality,
+    );
+    this.#crowd = new Crowd(this.#land, this.#look, surface, hooks.content.races, hooks.quality);
+    this.#pack = new Pack(this.#land, this.#look, surface);
+    const player = playerOf(game);
+    this.#hero = new Figure(
+      player.appearance,
+      startingOutfit(player.classId, player.cultureId, player.appearance.cloth),
+      this.#look,
+    );
+    this.#chart = new Chart(this.#land, this.#look, game.seed);
+    this.#rig.explored = this.#chart.explored;
+    this.#clouds = new Clouds(this.#look);
+    this.#scene.add(this.#sky.group, this.#ground.group, this.#settlements.group, this.#near);
+    this.#near.add(
+      buildBridges(this.#land, this.#look),
+      buildMotes(this.#look),
+      this.#nature.group,
+      this.#crowd.group,
+      this.#pack.group,
+      this.#hero.group,
+    );
+
+    this.#walker = new Walker(
+      this.#land,
+      game.position,
+      (x, z) => this.#nature.trunkNear(x, z, BODY),
+      (x, z) => {
+        hooks.act({ type: 'walk', x, z });
+      },
+    );
+    this.#placeHero();
+    this.#rig.jumpTo(this.#heroAt);
+    this.#rig.goTo(USUAL_DISTANCE, true);
+    this.#listen();
+    this.configure(hooks.quality);
+    this.#rig.update(0, this.#heroAt, (x, z) => this.#ground.surfaceAt(x, z));
+    this.#ground.settle(this.#rig.camera.position);
+    this.#settlements.settle(this.#heroAt.x, this.#heroAt.z);
+    this.#nature.prepare(this.#heroAt.x, this.#heroAt.z, USUAL_DISTANCE);
+    this.#finish.warmUp();
+    this.#chart.warmUp(renderer);
+    renderer.setAnimationLoop((now) => {
+      try {
+        this.draw(now);
+      } catch (error) {
+        // Stop instead of failing sixty times a second.
+        renderer.setAnimationLoop(null);
+        hooks.onError(error);
+      }
+    });
+  }
+
+  /** The camera, for moves such as the opening. */
+  get rig(): CameraRig {
+    return this.#rig;
+  }
+
+  /** Changes how finely the world is drawn. */
+  configure(quality: Quality): void {
+    this.#quality = quality;
+    this.#sky.configure(quality);
+    this.#settlements.configure(quality);
+    this.#nature.configure(quality);
+    this.#crowd.configure(quality);
+    this.#finish.configure(quality);
+    this.#steady.share = 1;
+    this.#resize();
+  }
+
+  /** Whether part of what is in view is still being built. */
+  get busy(): boolean {
+    if (this.#rig.sight === 'map') return this.#chart.busy;
+    if (this.#rig.sight === 'away') return this.#ground.busy;
+    return [this.#ground, this.#settlements, this.#nature, this.#crowd].some((part) => part.busy);
+  }
+
+  /** Brings the view back to the hero. */
+  comeHome(): void {
+    this.#rig.comeHome();
+  }
+
+  /** What it draws with, for the trials to wait on. */
+  get gl(): WebGLRenderingContext | WebGL2RenderingContext {
+    return this.#renderer.getContext();
+  }
+
+  /** Stops drawing and frees everything. */
+  dispose(): void {
+    this.#walker.settle();
+    this.#cleanUp.abort();
+    this.#renderer.setAnimationLoop(null);
+    this.#labels.dispose();
+    this.#ground.dispose();
+    this.#settlements.dispose();
+    this.#nature.dispose();
+    this.#crowd.dispose();
+    this.#pack.dispose();
+    this.#hero.dispose();
+    for (const figure of this.#waiting.values()) figure.dispose();
+    this.#finish.dispose();
+    this.#chart.dispose();
+    this.#clouds.dispose();
+    this.gauge.dispose();
+    this.#renderer.dispose();
+    // Browsers allow only a few of these at once, and free them late by themselves.
+    this.#renderer.forceContextLoss();
+    this.#renderer.domElement.remove();
+  }
+
+  /** Uses whatever the prompt offers. */
+  use(): void {
+    if (this.#offered) this.#approach(this.#offered.id);
+  }
+
+  /** Moves everything on to a moment, in milliseconds, and draws it. Called every frame. */
+  draw(now: number): void {
+    // A limit leaves out frames of a faster screen; half a frame early still counts.
+    const wanted = 1000 / this.#quality.mostFrames;
+    const since = now - this.#last;
+    if (since >= 0 && since < wanted - 6) return;
+    this.gauge.begin();
+    const began = performance.now();
+    const seconds = Math.max(0, Math.min(0.1, since / 1000 || 0));
+    this.#last = now;
+    const game = this.#hooks.game();
+    const look = this.#look;
+    look.uTime.value += seconds;
+
+    if (game !== this.#seen) this.#notice(game);
+    // Dialogue holds the world still; everything else lets it run.
+    const free = game.scene === null;
+    this.#walker.update(seconds, free ? this.#steering() : STILL, this.#rig.yaw);
+    if (free) this.#runClock(seconds);
+    this.#placeHero();
+
+    const surface = (x: number, z: number): number => this.#ground.surfaceAt(x, z);
+    this.#rig.update(seconds, this.#heroAt, surface);
+    const { camera, focus, distance, sight, cloud, height } = this.#rig;
+    const near = sight === 'hero';
+    if (sight !== this.#sight) this.#lookAt(sight);
+    look.uPlayer.value.copy(this.#heroAt);
+    // Walls and roofs open up in front of the hero, for as long as the hero can be made out.
+    look.uReveal.value = near && distance < REVEAL_WITHIN ? 1 : 0;
+    look.uHazeDensity.value = 0.0011 / Math.max(1, distance / 120);
+    this.#frame += 1;
+    camera.updateMatrixWorld();
+    this.#view.setFromProjectionMatrix(
+      this.#viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    );
+    // One allowance for everything that is built, so that parts of it never add up to a late frame.
+    const start = performance.now();
+    const allowed = cloud >= 1 ? BUILDING_UNSEEN : sight === 'map' ? BUILDING_MAP : BUILDING;
+    // Under the map nothing of the land is needed. Where the hero is stays as it was.
+    // Elsewhere there is nothing but ground to build.
+    const share = near ? GROUND_SHARE : 1;
+    if (sight !== 'map') this.#ground.update(camera.position, start + allowed * share);
+    this.#settlements.update(seconds, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
+    if (near) this.#nature.update(focus.x, focus.z, distance, start + allowed * NATURE_SHARE);
+
+    // The clock can jump by hours; the sun then sweeps across instead.
+    const target =
+      hourOf(this.#hooks.game()) + (this.#sinceClock / SECONDS_PER_HOUR) * (free ? 1 : 0);
+    const gap = ((((target - this.#hour) % 24) + 36) % 24) - 12;
+    this.#hour =
+      (this.#hour + (Math.abs(gap) < 0.05 ? gap : gap * (1 - Math.exp(-seconds * 2.2))) + 24) % 24;
+    this.#sky.update(
+      sight === 'away' ? AWAY_HOUR : this.#hour,
+      focus,
+      Math.min(420, Math.max(26, distance * 1.15)),
+    );
+
+    this.#pose(seconds, free);
+    this.#crowd.update({
+      seconds,
+      x: this.#heroAt.x,
+      z: this.#heroAt.z,
+      hour: this.#hour,
+      residents: this.#residents,
+      seenFrom: this.#seenFrom,
+      deadline: start + allowed,
+    });
+    this.#pack.update({
+      seconds,
+      x: this.#heroAt.x,
+      z: this.#heroAt.z,
+      hour: this.#hour,
+      animals: this.#animals,
+      people: this.#crowd.people,
+      talking: this.#hooks.game().scene !== null,
+      deadline: start + allowed,
+    });
+    if (near) this.#tread(seconds);
+    this.#follow();
+    this.#chart.work(start + allowed);
+    this.#rig.ready = !this.busy;
+
+    const { clientWidth: wide, clientHeight: high } = this.#host;
+    if (sight === 'map') this.#chart.render(this.#renderer, focus, this.#rig.half, wide, high);
+    else {
+      const flat = near ? Math.min(1, Math.max(0, (distance - 60) / 500)) : 1;
+      this.#finish.tilt = 1 - flat * 0.93;
+      this.#finish.render(look.uNight.value);
+    }
+    const dusk = near ? look.uNight.value : 0;
+    this.#dusk += (dusk - this.#dusk) * (1 - Math.exp(-seconds * 3));
+    this.#clouds.render(this.#renderer, cloud, height, this.#dusk);
+    this.#labels.update(
+      sight === 'map' ? this.#chart.camera : camera,
+      height,
+      sight === 'away' ? 0 : 1 - cloud,
+      wide,
+      high,
+    );
+    this.gauge.end();
+    const work = performance.now() - began;
+    if (this.#steady.note(since, work, Math.max(wanted, 1000 / 60), this.#quality.leastSharpness)) {
+      this.#resize();
+    }
+  }
+
+  /** How far a spot is from the camera, or infinity if it is out of view. */
+  readonly #seenFrom = (x: number, y: number, z: number): number => {
+    if (this.#sight !== 'hero') return Infinity;
+    this.#ball.center.set(x, y + 1, z);
+    if (!this.#view.intersectsSphere(this.#ball)) return Infinity;
+    return this.#ball.center.distanceTo(this.#rig.camera.position);
+  };
+
+  /** Changes from one view to another. Clouds hide it. */
+  #lookAt(sight: Sight): void {
+    this.#sight = sight;
+    const near = sight === 'hero';
+    this.#look.uAway.value = sight === 'away' ? 1 : 0;
+    this.#near.visible = near;
+    this.#settlements.shown = near;
+    this.#offer();
+    this.#hooks.onSight(sight);
+  }
+
+  /** Reacts to a new game state. */
+  #notice(game: GameState): void {
+    const before = this.#seen;
+    this.#seen = game;
+    // Every action copies the state, so this looks at what is in it.
+    if (!before || game.explored.some((word, i) => word !== before.explored[i])) {
+      showExplored(this.#look, game.explored);
+      this.#chart.note(game);
+      this.#rig.open = this.#chart.open;
+    } else if (game.visited.length !== before.visited.length) this.#chart.note(game);
+    const { x, z } = game.position;
+    // Core moved the party farther than a walk would: a journey, for example.
+    const moved = Math.hypot(x - this.#walker.x, z - this.#walker.z);
+    if (moved > 14) this.#walker.placeAt({ x, z });
+    if (before && moved > JOURNEY) {
+      this.#rig.cutTo(new Vector3(x, Math.max(0, this.#ground.surfaceAt(x, z)), z));
+    }
+    // Something wants the hero's attention, or they have arrived.
+    if (before && ((game.scene && !before.scene) || (!game.journey && before.journey))) {
+      this.#rig.comeHome();
+    }
+    if (
+      !before ||
+      game.visited.length !== before.visited.length ||
+      game.placeId !== before.placeId
+    ) {
+      this.#placeLabels = this.#namePlaces(game);
+    }
+    if (
+      !before ||
+      game.encounters.length !== before.encounters.length ||
+      !sameEncounters(game, before)
+    ) {
+      this.#encounterLabels = game.encounters.map((e) => ({
+        at: new Vector3(e.x, this.#ground.surfaceAt(e.x, e.z) + 2.35, e.z),
+        text: '!',
+        kind: 'mark',
+        rank: 0,
+        shown: between(0, 110),
+        onClick: () => {
+          this.#approach(e.id);
+        },
+      }));
+    }
+    const player = playerOf(game);
+    this.#hero.setOutfit(startingOutfit(player.classId, player.cultureId, player.appearance.cloth));
+    this.#residents = residentPlaces(game, this.#hooks.content);
+    this.#animals = animalPlaces(game, this.#hooks.content);
+    this.#placeWaiting(game);
+    this.#relabel();
+  }
+
+  /**
+   * Names for the map: places the hero has seen, those they have heard of
+   * because a road or a ship leads there from a place they visited, and the
+   * countries and regions they have been to.
+   */
+  #namePlaces(game: GameState): Label[] {
+    const { world } = game;
+    const heardOf = new Set(
+      game.visited.flatMap((id) => exitsFrom(world, id).map(({ to }) => to.id)),
+    );
+    const visited = world.settlements.filter((s) => game.visited.includes(s.id));
+    const countries = new Set(visited.map((s) => countryOf(world, s).id));
+    const at = (p: { x: number; y: number }): Vector3 => new Vector3(p.x * METRES, 0, p.y * METRES);
+    const seen = (p: { x: number; y: number }): boolean =>
+      isSeen(
+        game.explored,
+        Math.floor((p.x * METRES) / FOG_CELL),
+        Math.floor((p.y * METRES) / FOG_CELL),
+      );
+    return [
+      ...world.countries
+        .filter((c) => countries.has(c.id))
+        .map((c) => ({
+          at: at(c.site),
+          text: c.name,
+          kind: 'country',
+          rank: 1,
+          shown: between(5200, 60000),
+        })),
+      ...world.regions
+        .filter((r) => seen(r.site))
+        .map((r) => ({
+          at: at(r.site),
+          text: r.name,
+          kind: 'region',
+          rank: 5,
+          shown: between(1500, 5200),
+        })),
+      ...world.settlements.flatMap((s): Label[] => {
+        const known = Chart.knows(game, s.id, s.x * METRES, s.y * METRES);
+        if (!known && !heardOf.has(s.id)) return [];
+        return [
+          {
+            at: at(s),
+            text: s.name,
+            kind: `${s.kind}${known ? '' : ' heard'}`,
+            rank: { city: 2, town: 3, village: 4 }[s.kind] + (known ? 0 : 2),
+            shown: between(NAMES_FROM, { city: 60000, town: 60000, village: 11000 }[s.kind]),
+            drop: known ? SIGN_PIXELS[s.kind] * 0.3 + 8 : 0,
+            onClick: () => {
+              this.#hooks.onPlace(s.id);
+            },
+          },
+        ];
+      }),
+    ];
+  }
+
+  /** Lets the game's clock run with real time. */
+  #runClock(seconds: number): void {
+    this.#sinceClock += seconds;
+    if (this.#sinceClock < CLOCK_EVERY) return;
+    const minutes = (this.#sinceClock / SECONDS_PER_HOUR) * 60;
+    this.#sinceClock = 0;
+    this.#hooks.act({ type: 'pass-time', minutes });
+  }
+
+  #placeHero(): void {
+    const { x, z, facing } = this.#walker;
+    const y = Math.max(this.#ground.surfaceAt(x, z), -0.6);
+    this.#heroAt.set(x, y, z);
+    this.#hero.group.position.copy(this.#heroAt);
+    this.#hero.group.rotation.y = facing;
+    if (this.#frame % OFFER_EVERY === 0) this.#offer();
+  }
+
+  /** Offers to talk to whoever is closest. */
+  #offer(): void {
+    let nearest: Target | undefined;
+    let best = REACH;
+    const away = this.#sight !== 'hero' || this.#hooks.game().scene !== null;
+    for (const target of away ? [] : this.#targets()) {
+      const far = Math.hypot(target.x - this.#walker.x, target.z - this.#walker.z);
+      if (far < best) [best, nearest] = [far, target];
+    }
+    if (nearest?.id === this.#offered?.id) return;
+    this.#offered = nearest;
+    this.#hooks.onPrompt(nearest && { text: nearest.text });
+  }
+
+  /** Everyone who can be talked to now. */
+  #targets(): Target[] {
+    return [
+      ...this.#hooks.game().encounters.map((e) => ({
+        id: e.id,
+        x: e.x,
+        z: e.z,
+        text: 'Talk',
+        use: () => {
+          this.#hooks.act({ type: 'meet', encounterId: e.id });
+        },
+      })),
+      ...this.#crowd.people.map((person) => ({
+        id: `person:${person.id}`,
+        x: person.x,
+        z: person.z,
+        text: person.resident ? `Talk to ${person.resident.name}` : 'Greet',
+        use: () => {
+          this.#speakTo(person);
+        },
+      })),
+      ...this.#pack.near.map((animal) => ({
+        id: `animal:${animal.id}`,
+        x: animal.x,
+        z: animal.z,
+        text: `Pet ${animal.name}`,
+        use: () => {
+          this.#pet(animal);
+        },
+      })),
+    ];
+  }
+
+  /** Pets an animal, which comes to a stop for it. */
+  #pet(animal: PackAnimal): void {
+    if (!this.#hooks.game().inTown) return;
+    this.#pack.greet(animal.id, this.#walker.x, this.#walker.z);
+    this.#hooks.act({ type: 'pet', animalId: animal.id });
+  }
+
+  /** Talks to someone in a settlement: a dialogue for residents, a line in passing for others. */
+  #speakTo(person: Person): void {
+    const { x, z } = this.#walker;
+    this.#crowd.greet(person, x, z);
+    if (person.resident) {
+      if (this.#hooks.game().inTown) {
+        this.#hooks.act({ type: 'talk', residentId: person.resident.id });
+      }
+      return;
+    }
+    const lines = Object.values(this.#hooks.content.greetings).filter((g) =>
+      suits(g, Math.floor(this.#hour), playerOf(this.#hooks.game())),
+    );
+    const line = lines[Math.floor(Math.random() * lines.length)];
+    if (!line) return;
+    this.#speech = {
+      person,
+      until: this.#look.uTime.value + SPEECH_SECONDS,
+      label: {
+        at: new Vector3(),
+        text: line.text,
+        kind: 'speech',
+        rank: 0,
+        shown: between(0, 90),
+      },
+    };
+    this.#relabel();
+  }
+
+  /** Walks over to someone and talks to them. */
+  #approach(id: string): void {
+    const find = (): Target | undefined => this.#targets().find((t) => t.id === id);
+    const target = find();
+    if (!target) return;
+    const dx = this.#walker.x - target.x;
+    const dz = this.#walker.z - target.z;
+    const away = Math.hypot(dx, dz) || 1;
+    if (away < 2.4) {
+      this.#walker.settle();
+      this.#walker.facing = Math.atan2(-dx, -dz);
+      target.use();
+      return;
+    }
+    this.#rig.goTo(Math.min(this.#rig.distance, 60));
+    this.#walker.goTo({ x: target.x + (dx / away) * 1.6, z: target.z + (dz / away) * 1.6 }, () => {
+      // They may have walked on in the meantime.
+      const now = find();
+      if (!now) return;
+      const left = Math.hypot(now.x - this.#walker.x, now.z - this.#walker.z);
+      if (left < REACH) {
+        this.#walker.settle();
+        this.#walker.facing = Math.atan2(now.x - this.#walker.x, now.z - this.#walker.z);
+        now.use();
+      } else if (left < away) this.#approach(id);
+    });
+  }
+
+  /** Chooses the hero's pose from what they are doing. */
+  #pose(seconds: number, free: boolean): void {
+    const { speed } = this.#walker;
+    const hero = this.#hero;
+    if (speed > RUNNING) hero.play('run');
+    else if (speed > 0.15) hero.play('walk');
+    else if (!free) hero.play('talk', { loop: true });
+    else if (hero.pose !== 'use') hero.play('stand');
+    hero.speed = speed;
+    hero.update(seconds);
+    for (const figure of this.#waiting.values()) figure.update(seconds);
+  }
+
+  /** Bends grass and moves stones under everyone's feet. */
+  #tread(seconds: number): void {
+    const { x, z } = this.#heroAt;
+    const list: { x: number; z: number; vx: number; vz: number; size: number }[] = [];
+    const add = (
+      key: object,
+      at: { readonly x: number; readonly z: number },
+      size: number,
+    ): void => {
+      const was = this.#stood.get(key) ?? { x: at.x, z: at.z };
+      const [dx, dz] = [at.x - was.x, at.z - was.z];
+      // A jump is not a step.
+      const pace = seconds > 0 && Math.hypot(dx, dz) < 1 ? 1 / seconds : 0;
+      if (Math.abs(at.x - x) < 16 && Math.abs(at.z - z) < 16) {
+        list.push({ x: at.x, z: at.z, vx: dx * pace, vz: dz * pace, size });
+      }
+      was.x = at.x;
+      was.z = at.z;
+      this.#stood.set(key, was);
+    };
+    add(this.#hero, this.#heroAt, 1);
+    for (const person of this.#crowd.people) add(person, person, 1);
+    for (const animal of this.#pack.near) add(animal, animal, 0.6);
+    this.#nature.tread(seconds, x, z, list);
+  }
+
+  /** Keeps the names and words over people's heads in place. */
+  #follow(): void {
+    const speech = this.#speech;
+    if (speech) {
+      const { person, label, until } = speech;
+      label.at.set(person.x, this.#ground.surfaceAt(person.x, person.z) + 2.25, person.z);
+      if (this.#look.uTime.value > until) {
+        this.#speech = undefined;
+        this.#relabel();
+      }
+    }
+  }
+
+  /** Puts a person in the world for each encounter waiting there. */
+  #placeWaiting(game: GameState): void {
+    for (const [id, figure] of this.#waiting) {
+      if (game.encounters.some((e) => e.id === id)) continue;
+      figure.group.removeFromParent();
+      figure.dispose();
+      this.#waiting.delete(id);
+    }
+    for (const { id, x, z } of game.encounters) {
+      if (this.#waiting.has(id)) continue;
+      const dice = new Dice(seedRng(`waiting:${game.seed}:${id}`));
+      const culture = cultureAt(this.#land, x, z);
+      const race = randomRace(dice, this.#hooks.content.races, culture);
+      const appearance = randomAppearance(dice, culture, race.looks);
+      const figure = new Figure(
+        appearance,
+        { ...emptyOutfit(), ...townsfolkOutfit(dice, culture, appearance.form) },
+        this.#look,
+      );
+      figure.group.position.set(x, this.#ground.surfaceAt(x, z), z);
+      figure.group.rotation.y = Math.atan2(this.#walker.x - x, this.#walker.z - z);
+      this.#waiting.set(id, figure);
+      this.#near.add(figure.group);
+    }
+  }
+
+  #relabel(): void {
+    this.#labels.set([
+      this.#you,
+      ...this.#placeLabels,
+      ...this.#encounterLabels,
+      ...(this.#speech ? [this.#speech.label] : []),
+    ]);
+  }
+
+  /** Which way the held keys push. */
+  #steering(): { right: number; up: number; running: boolean } {
+    const held = (...codes: string[]): number => (codes.some((c) => this.#keys.has(c)) ? 1 : 0);
+    return {
+      right: held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft'),
+      up: held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown'),
+      running: !!held('ShiftLeft', 'ShiftRight'),
+    };
+  }
+
+  /** Listens to the keyboard, the mouse, and touch. */
+  #listen(): void {
+    const { signal } = this.#cleanUp;
+    const canvas = this.#renderer.domElement;
+    const isTyping = (event: KeyboardEvent): boolean =>
+      event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement;
+
+    window.addEventListener(
+      'keydown',
+      (event) => {
+        if (isTyping(event) || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.code.startsWith('Arrow')) event.preventDefault();
+        this.#keys.add(event.code);
+        if (event.repeat) return;
+        if (MOVES.has(event.code) && !this.#hooks.game().scene) this.#rig.comeHome();
+        if (event.code === 'KeyE') this.use();
+        if (event.code === 'F3') {
+          event.preventDefault();
+          this.gauge.toggle();
+        }
+        if (event.code === 'KeyM') {
+          if (this.#rig.sight !== 'hero') this.#rig.comeHome();
+          else this.#rig.goTo(MAP_HEIGHT);
+        }
+      },
+      { signal },
+    );
+    window.addEventListener('keyup', (event) => this.#keys.delete(event.code), { signal });
+    window.addEventListener(
+      'blur',
+      () => {
+        this.#keys.clear();
+        this.#pointers.clear();
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      'wheel',
+      (event) => {
+        event.preventDefault();
+        const pixels =
+          event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 30 : event.deltaY;
+        this.#rig.zoom(
+          Math.exp(Math.max(-240, Math.min(240, pixels)) * 0.0022),
+          this.#onScreen(event),
+        );
+      },
+      { signal, passive: false },
+    );
+    canvas.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
+    canvas.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (this.#pointers.size === 0) {
+          this.#dragged = 0;
+          this.#dragButton = event.button;
+        }
+        this.#pointers.set(event.pointerId, new Vector2(event.clientX, event.clientY));
+        canvas.setPointerCapture(event.pointerId);
+      },
+      { signal },
+    );
+    canvas.addEventListener('pointermove', (event) => this.#drag(event), { signal });
+    const release = (event: PointerEvent): void => {
+      if (!this.#pointers.delete(event.pointerId) || this.#pointers.size > 0) return;
+      if (event.type === 'pointerup' && this.#dragged < CLICK_SLOP && event.button === 0) {
+        this.#click(event);
+      }
+    };
+    canvas.addEventListener('pointerup', release, { signal });
+    canvas.addEventListener('pointercancel', release, { signal });
+    window.addEventListener('resize', () => this.#resize(), { signal });
+  }
+
+  #drag(event: PointerEvent): void {
+    const last = this.#pointers.get(event.pointerId);
+    if (!last) return;
+    const dx = event.clientX - last.x;
+    const dy = event.clientY - last.y;
+    this.#dragged += Math.abs(dx) + Math.abs(dy);
+    const other = [...this.#pointers].find(([id]) => id !== event.pointerId)?.[1];
+    if (other) {
+      const before = Math.hypot(last.x - other.x, last.y - other.y);
+      const after = Math.hypot(event.clientX - other.x, event.clientY - other.y);
+      if (after > 0) this.#rig.zoom(before / after);
+    } else if (this.#dragButton === 2 || this.#dragButton === 1) {
+      this.#rig.turn(-dx * 0.006);
+    } else if (this.#dragged > CLICK_SLOP) {
+      const { clientHeight } = this.#host;
+      this.#rig.drag(dx / clientHeight, dy / clientHeight);
+    }
+    last.set(event.clientX, event.clientY);
+  }
+
+  /** Walks to the clicked spot, or uses the person there. */
+  #click(event: PointerEvent): void {
+    const game = this.#hooks.game();
+    const { sight, focus, half, camera } = this.#rig;
+    if (sight === 'map') {
+      const { x, y } = this.#onScreen(event);
+      const place = this.#chart.signAt(focus.x + x * half * camera.aspect, focus.z - y * half);
+      if (place !== undefined) this.#hooks.onPlace(place);
+    }
+    if (game.scene || sight !== 'hero') return;
+    const spot = this.#groundUnder(event);
+    if (!spot) return;
+    const clicked = this.#targets()
+      .map((t) => ({ t, away: Math.hypot(t.x - spot.x, t.z - spot.z) }))
+      .sort((a, b) => a.away - b.away)[0];
+    if (clicked && clicked.away < 1.6) this.#approach(clicked.t.id);
+    else this.#walker.goTo({ x: spot.x, z: spot.z });
+  }
+
+  /** Where the pointer is on the picture, from -1 to 1, right and up. */
+  #onScreen({ clientX, clientY }: MouseEvent): { x: number; y: number } {
+    const box = this.#renderer.domElement.getBoundingClientRect();
+    return {
+      x: ((clientX - box.left) / box.width) * 2 - 1,
+      y: 1 - ((clientY - box.top) / box.height) * 2,
+    };
+  }
+
+  /** The spot of ground under a point on the screen. */
+  #groundUnder(event: MouseEvent): Vector3 | undefined {
+    const { x, y } = this.#onScreen(event);
+    const { camera, distance } = this.#rig;
+    const way = new Vector3(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
+    const spot = camera.position.clone();
+    const step = Math.max(0.25, distance / 120);
+    // Walks along the line of sight until it is under the ground.
+    for (let far = 0; far < distance * 6; far += step) {
+      spot.addScaledVector(way, step);
+      if (spot.y < Math.max(0, this.#ground.surfaceAt(spot.x, spot.z))) {
+        return spot.addScaledVector(way, -step / 2);
+      }
+    }
+    return undefined;
+  }
+
+  #resize(): void {
+    const { clientWidth: width, clientHeight: height } = this.#host;
+    if (width === 0 || height === 0) return;
+    const { sharpness } = this.#quality;
+    // The canvas keeps the size of the window; only what is drawn for it gets smaller.
+    this.#renderer.setPixelRatio(Math.min(window.devicePixelRatio, Math.max(1, sharpness)));
+    this.#renderer.setSize(width, height);
+    const ratio = Math.min(window.devicePixelRatio, sharpness) * this.#steady.share;
+    this.#finish.resize(width * ratio, height * ratio);
+    this.#look.uHeight.value = height * ratio;
+    this.#rig.camera.aspect = width / height;
+    this.#rig.camera.updateProjectionMatrix();
+  }
+}
+
+/** Keys that walk, which also bring the view back to the player. */
+const MOVES = new Set([
+  'KeyW',
+  'KeyA',
+  'KeyS',
+  'KeyD',
+  'ArrowUp',
+  'ArrowLeft',
+  'ArrowDown',
+  'ArrowRight',
+]);
+const STILL = { right: 0, up: 0, running: false } as const;
+
+/** The time of day, 0 to 24, with minutes as a fraction. */
+function hourOf(game: GameState): number {
+  return clockAt(game.hour).hour + game.minute / 60;
+}
+
+/** The culture whose land a spot is in. */
+export function cultureAt({ world }: Land, x: number, z: number): string {
+  let best = Infinity;
+  let id = '';
+  for (const { site, cultureId } of world.countries) {
+    const away = (site.x * METRES - x) ** 2 + (site.y * METRES - z) ** 2;
+    if (away < best) [best, id] = [away, cultureId];
+  }
+  return id;
+}
+
+/** Whether the same people are waiting in both states. */
+function sameEncounters(a: GameState, b: GameState): boolean {
+  return a.encounters.every((e, i) => e.id === b.encounters[i]?.id);
+}

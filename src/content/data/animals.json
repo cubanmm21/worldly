@@ -1,0 +1,90 @@
+{
+  "$schema": "./animals.schema.json",
+  "animals": [
+    {
+      "id": "noxus",
+      "name": "Noxus",
+      "home": "start",
+      "looks": {
+        "height": 36,
+        "length": 1.3,
+        "girth": 1.3,
+        "muzzle": 0.62,
+        "jaws": 1.3,
+        "ears": "sideways",
+        "tail": 0.42,
+        "tailBend": 85,
+        "coat": "brindle",
+        "main": "#2c2320",
+        "second": "#7c5a3a",
+        "pale": "#e8ddcb",
+        "eyes": "#70401e",
+        "underbite": true,
+        "closedEye": "none",
+        "sculpt": "fine",
+        "collar": { "colour": "#b8302c", "bow": "#c8322e" }
+      },
+      "temper": "lively",
+      "nights": "indoors",
+      "people": ["miguel", "angelle"],
+      "haunt": { "at": "house", "aside": 2.4 },
+      "sceneId": "pet-noxus"
+    },
+    {
+      "id": "nezuko",
+      "name": "Nezuko",
+      "home": "start",
+      "looks": {
+        "height": 58,
+        "length": 1.08,
+        "girth": 1,
+        "muzzle": 0.85,
+        "jaws": 1.35,
+        "ears": "folded",
+        "tail": 1.25,
+        "coat": "patched",
+        "main": "#d9d1c4",
+        "second": "#2a2626",
+        "pale": "#e0d8cc",
+        "eyes": "#8a5a30",
+        "underbite": false,
+        "closedEye": "none",
+        "sculpt": "fine",
+        "collar": { "colour": "#c23a4a", "bow": "#e58aa0", "tag": "#3f78b8" }
+      },
+      "temper": "watchful",
+      "nights": "outdoors",
+      "people": ["miguel", "angelle"],
+      "haunt": { "at": "house", "aside": -2.2 },
+      "sceneId": "pet-nezuko"
+    },
+    {
+      "id": "toqui",
+      "name": "Toqui",
+      "home": "start",
+      "looks": {
+        "height": 36,
+        "length": 1.14,
+        "girth": 0.95,
+        "muzzle": 0.76,
+        "jaws": 1.1,
+        "ears": "upright",
+        "tail": 1.05,
+        "coat": "saddle",
+        "fur": "long",
+        "main": "#86623f",
+        "second": "#3e2c24",
+        "pale": "#eee2ce",
+        "eyes": "#7a4a26",
+        "underbite": false,
+        "closedEye": "right",
+        "sculpt": "fine"
+      },
+      "temper": "wandering",
+      "nights": "outdoors",
+      "people": [],
+      "haunt": { "at": "inn", "aside": -5 },
+      "sceneId": "pet-toqui"
+    }
+  ]
+}

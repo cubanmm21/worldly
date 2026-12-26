@@ -48,10 +48,10 @@
             {
               "any": [
                 {
-                  "class": "hunter"
+                  "class": "ranger"
                 },
                 {
-                  "background": "poacher"
+                  "background": "hunter"
                 }
               ]
             }

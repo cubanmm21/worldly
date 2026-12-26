@@ -13,12 +13,20 @@ import { backgroundSchema, classSchema, traitSchema } from '../core/character';
 import type { GameContent } from '../core/content';
 import type { Condition } from '../core/conditions';
 import { cultureSchema, TERRAINS } from '../core/culture';
+import { greetingSchema } from '../core/greeting';
+import { raceSchema } from '../core/race';
+import { animalSchema } from '../core/animals';
+import { residentSchema } from '../core/residents';
 import { z } from '../core/schema';
 import { SETTLEMENT_KINDS, placeTextSchema } from '../core/world';
 import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
 import cultures from './data/cultures.json';
+import greetings from './data/greetings.json';
 import places from './data/places.json';
+import races from './data/races.json';
+import animals from './data/animals.json';
+import residents from './data/residents.json';
 import traits from './data/traits.json';
 import { scenes } from './scenes';
 
@@ -30,10 +38,14 @@ interface Table {
 
 /** Every data file, by name. The file data/<name>.json holds a list called <name>. */
 export const tables = {
+  animals: { entry: animalSchema, file: animals },
   backgrounds: { entry: backgroundSchema, file: backgrounds },
   classes: { entry: classSchema, file: classes },
   cultures: { entry: cultureSchema, file: cultures },
+  greetings: { entry: greetingSchema, file: greetings },
   places: { entry: placeTextSchema, file: places },
+  races: { entry: raceSchema, file: races },
+  residents: { entry: residentSchema, file: residents },
   traits: { entry: traitSchema, file: traits },
 } satisfies Record<string, Table>;
 
@@ -80,7 +92,17 @@ export function brokenLinks(data: GameContent): string[] {
     if (!Object.hasOwn(table, id)) problems.push(`${where} names "${id}", which does not exist.`);
   };
   for (const c of Object.values(data.classes)) {
-    if (c.cultureId !== undefined) need(data.cultures, c.cultureId, `Class "${c.id}"`);
+    const where = `Class "${c.id}"`;
+    if (c.cultureId !== undefined) need(data.cultures, c.cultureId, where);
+    for (const id of c.from ?? []) need(data.classes, id, where);
+    if ((c.tier === 'first' || c.tier === 'base') !== (c.from === undefined)) {
+      problems.push(
+        `${where} must name the classes it grows from, unless it is a first or base class.`,
+      );
+    }
+    if ((c.tier === 'regional') !== (c.cultureId !== undefined)) {
+      problems.push(`${where} must name a culture if it is regional, and only then.`);
+    }
   }
   for (const t of Object.values(data.traits)) {
     if (t.opposite === undefined) continue;
@@ -88,6 +110,20 @@ export function brokenLinks(data: GameContent): string[] {
     if (data.traits[t.opposite]?.opposite !== t.id) {
       problems.push(`Trait "${t.id}" and its opposite "${t.opposite}" must name each other.`);
     }
+  }
+  for (const r of Object.values(data.races)) {
+    if (r.cultureId !== undefined) need(data.cultures, r.cultureId, `Race "${r.id}"`);
+  }
+  for (const g of Object.values(data.greetings)) {
+    if (g.trait !== undefined) need(data.traits, g.trait, `Greeting "${g.id}"`);
+    if (g.race !== undefined) need(data.races, g.race, `Greeting "${g.id}"`);
+  }
+  for (const r of Object.values(data.residents)) {
+    need(data.scenes, r.sceneId, `Resident "${r.id}"`);
+  }
+  for (const a of Object.values(data.animals)) {
+    need(data.scenes, a.sceneId, `Animal "${a.id}"`);
+    for (const id of a.people) need(data.residents, id, `Animal "${a.id}"`);
   }
   for (const kind of SETTLEMENT_KINDS) {
     for (const terrain of TERRAINS) need(data.places, `${kind}-${terrain}`, 'The place list');
@@ -103,6 +139,7 @@ export function brokenLinks(data: GameContent): string[] {
       if ('class' in c) need(data.classes, c.class, where);
       if ('background' in c) need(data.backgrounds, c.background, where);
       if ('culture' in c) need(data.cultures, c.culture, where);
+      if ('race' in c) need(data.races, c.race, where);
       if ('localCulture' in c) need(data.cultures, c.localCulture, where);
     }
   }
@@ -119,10 +156,14 @@ function simpleOnes(condition: Condition): Condition[] {
 /** Loads and checks everything. */
 function loadGameData(): GameContent {
   const data: GameContent = {
+    animals: loadTable('animals', animalSchema, tables.animals.file),
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
+    greetings: loadTable('greetings', greetingSchema, tables.greetings.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
+    races: loadTable('races', raceSchema, tables.races.file),
+    residents: loadTable('residents', residentSchema, tables.residents.file),
     traits: loadTable('traits', traitSchema, tables.traits.file),
     scenes,
   };

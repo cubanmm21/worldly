@@ -65,13 +65,13 @@
             {
               "any": [
                 {
-                  "class": "soldier"
+                  "class": "fighter"
                 },
                 {
                   "class": "knight"
                 },
                 {
-                  "background": "deserter"
+                  "background": "soldier"
                 }
               ]
             }

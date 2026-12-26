@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "races": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique race ID, e.g. \"elfin\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Name shown to the player."
+          },
+          "cultureId": {
+            "description": "The only homeland it is found in. Left out if it lives everywhere.",
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "Two or three sentences for the player."
+          },
+          "attributes": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "might",
+                "grace",
+                "grit",
+                "wits",
+                "will",
+                "charm"
+              ]
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            },
+            "description": "Added to starting attributes."
+          },
+          "skills": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "melee",
+                "archery",
+                "athletics",
+                "stealth",
+                "survival",
+                "medicine",
+                "persuasion",
+                "lore"
+              ]
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            },
+            "description": "Added to starting skills."
+          },
+          "extraPoints": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "More attribute points to spend at creation."
+          },
+          "looks": {
+            "type": "object",
+            "properties": {
+              "height": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 76,
+                    "maximum": 116
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 76,
+                    "maximum": 116
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "The least and greatest height, as a percentage of the usual 1.75 m."
+              },
+              "builds": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "slight",
+                    "average",
+                    "sturdy",
+                    "heavy"
+                  ]
+                },
+                "description": "Builds, repeated to make one more common."
+              },
+              "ears": {
+                "type": "string",
+                "enum": [
+                  "round",
+                  "pointed",
+                  "long"
+                ],
+                "description": "Shape of the ears."
+              },
+              "skins": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-f]{6}$",
+                  "description": "A colour as #rrggbb"
+                },
+                "description": "Skin colours. Empty: those of the homeland."
+              },
+              "hairs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-f]{6}$",
+                  "description": "A colour as #rrggbb"
+                },
+                "description": "Hair colours. Empty: those of the homeland."
+              },
+              "eyes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-f]{6}$",
+                  "description": "A colour as #rrggbb"
+                },
+                "description": "Eye colours. Empty: those of the homeland."
+              }
+            },
+            "required": [
+              "height",
+              "builds",
+              "ears",
+              "skins",
+              "hairs",
+              "eyes"
+            ],
+            "additionalProperties": false,
+            "description": "How it looks. All races share one frame, so that everything worn fits."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "attributes",
+          "skills",
+          "extraPoints",
+          "looks"
+        ],
+        "additionalProperties": false,
+        "description": "One of the peoples a character can be born to."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "races"
+  ],
+  "additionalProperties": false
+}

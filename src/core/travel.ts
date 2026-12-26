@@ -1,18 +1,20 @@
 /**
- * Travel: journeys between settlements, camping, and looking around a place.
+ * Travel by map: journeys along the roads and by ship, and sleeping.
  * The rules are in docs/design/world.md.
  *
  * Depends on: scene.ts (events), passTime.ts, time.ts, turn.ts, world.ts,
- * character.ts, party.ts.
+ * character.ts, fog.ts, land.ts, party.ts, walking.ts.
  */
 import { maxHealth } from './character';
+import { clearFog } from './fog';
 import { partyMembers } from './party';
 import { passTime } from './passTime';
 import { drawScene } from './scene';
-import type { GameState } from './state';
+import { landOf } from './land';
 import { clockAt, hoursUntil, NIGHTFALL } from './time';
 import { notice, type Turn } from './turn';
-import { exitsFrom, settlementById, type Road } from './world';
+import { moveTo, squareOf } from './walking';
+import { exitsFrom, type Road } from './world';
 
 /** Hours walked before something may happen. */
 const STRETCH_HOURS = 4;
@@ -22,12 +24,8 @@ const ROAD_EVENT_CHANCE = 35;
 const NIGHT_EVENT_CHANCE = 15;
 /** The chance that something happens after a stretch at sea. */
 const SEA_EVENT_CHANCE = 20;
-/** The chance that something happens on reaching a settlement. */
-const ARRIVE_EVENT_CHANCE = 30;
 /** The chance that something happens in camp. */
 const CAMP_EVENT_CHANCE = 30;
-/** Hours it takes to look around a settlement. */
-const EXPLORE_HOURS = 2;
 /** Hours of a night's sleep. */
 const SLEEP_HOURS = 8;
 
@@ -72,6 +70,7 @@ export function travelOn(turn: Turn): void {
       arrive(turn);
       return;
     }
+    if (!journey.sea) moveAlong(turn);
     const night = clockAt(state.hour).isNight;
     const chance = journey.sea
       ? SEA_EVENT_CHANCE
@@ -84,15 +83,34 @@ export function travelOn(turn: Turn): void {
   }
 }
 
-/** Ends the journey at its destination. */
+/** Ends the journey in the square of its destination. */
 function arrive(turn: Turn): void {
-  const { state, dice } = turn;
+  const { state } = turn;
   if (!state.journey) return;
-  state.placeId = state.journey.to;
+  const { x, z } = squareOf(state, state.journey.to);
   state.journey = null;
-  if (!state.visited.includes(state.placeId)) state.visited.push(state.placeId);
-  notice(turn, `You reach ${settlementById(state.world, state.placeId).name}.`);
-  if (dice.chance(ARRIVE_EVENT_CHANCE)) drawScene(turn, 'arrive');
+  moveTo(turn, x, z);
+}
+
+/** Moves the party to where on the road it has got to, seeing the land on the way. */
+function moveAlong(turn: Turn): void {
+  const { state } = turn;
+  const { journey, placeId } = state;
+  if (!journey) return;
+  const road = landOf(state).roads.find(
+    (r) =>
+      (r.from === placeId && r.to === journey.to) || (r.to === placeId && r.from === journey.to),
+  );
+  if (!road) return;
+  const points = road.from === placeId ? road.points : [...road.points].reverse();
+  const reached = Math.floor((journey.hoursDone / journey.hoursTotal) * (points.length - 1));
+  // The road can pass through other settlements; the journey goes on past them.
+  points.slice(0, reached + 1).forEach((p, i) => {
+    if (i % 8 === 0) clearFog(state.explored, p.x, p.z);
+  });
+  const at = points[reached];
+  if (at) state.position = { x: at.x, z: at.z };
+  state.inTown = false;
 }
 
 /** Turns around on the road and heads back. Ships do not turn back. */
@@ -122,22 +140,5 @@ export function sleep(turn: Turn): void {
     member.health = Math.min(full, member.health + Math.ceil(full / 4));
   }
   notice(turn, hurt ? 'You sleep, and wake a little stronger.' : 'You sleep, and wake rested.');
-  if (state.journey && dice.chance(CAMP_EVENT_CHANCE)) drawScene(turn, 'camp');
-}
-
-/** Spends time looking around the settlement, which may lead to a scene. */
-export function explore(turn: Turn): void {
-  passTime(turn, EXPLORE_HOURS);
-  if (!drawScene(turn, 'explore')) {
-    notice(turn, 'You wander a while, and find nothing you have not seen before.');
-  }
-}
-
-/** Where on the map the party is: at a settlement, or part of the way along a road. */
-export function mapPosition(state: GameState): { x: number; y: number } {
-  const from = settlementById(state.world, state.placeId);
-  if (!state.journey) return { x: from.x, y: from.y };
-  const to = settlementById(state.world, state.journey.to);
-  const part = state.journey.hoursDone / state.journey.hoursTotal;
-  return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
+  if (!state.inTown && dice.chance(CAMP_EVENT_CHANCE)) drawScene(turn, 'camp');
 }

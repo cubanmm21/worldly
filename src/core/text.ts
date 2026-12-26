@@ -13,7 +13,7 @@ import { countryOf, realm, regionOf, settlementById } from './world';
 
 /** What each placeholder is replaced with. */
 const PLACEHOLDERS: Readonly<Record<string, (state: GameState, content: GameContent) => string>> = {
-  name: (state) => playerOf(state).name,
+  name: (state) => playerOf(state).givenName,
   place: (state) => here(state).name,
   region: (state) => regionOf(state.world, here(state)).name,
   country: (state) => countryOf(state.world, here(state)).name,

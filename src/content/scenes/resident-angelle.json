@@ -1,0 +1,125 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "resident-angelle",
+  "title": "Angelle",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "Angelle looks at your boots first, then your hands, then your face, in that order, and seems to have learned everything she needed.\n\n\"When did you last eat? No. Do not tell me. I can see it.\"",
+      "choices": [
+        {
+          "id": "pack",
+          "text": "Let her look through your pack",
+          "goto": "pack",
+          "when": [
+            {
+              "not": {
+                "trait": "ruthless"
+              }
+            }
+          ]
+        },
+        {
+          "id": "mother",
+          "text": "Ask why they call her the adventurers' mother",
+          "goto": "mother",
+          "when": [
+            {
+              "not": {
+                "trait": "ruthless"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cold",
+          "text": "Tell her that you do not need mothering",
+          "goto": "cold",
+          "when": [
+            {
+              "trait": "ruthless"
+            }
+          ]
+        },
+        {
+          "id": "jake-christian",
+          "text": "Ask about the smith and the alchemist",
+          "goto": "jake-christian"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "pack": {
+      "text": "She has it open before you finish agreeing. The bandages go on top, where you can reach them with one hand. The wet things come out. Something wrapped in cloth, and still warm, goes in.\n\n\"There. Half the people who do not come home had what they needed at the bottom of the bag.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ],
+      "effects": [
+        {
+          "practise": {
+            "skill": "medicine",
+            "amount": 3
+          }
+        }
+      ]
+    },
+    "mother": {
+      "text": "\"Because somebody has to be.\" She laughs. \"They come through here with a sword and a song. I ask whether they have dry socks. You would be surprised how many have never been asked.\n\n\"Miguel and I have a full table most nights. Nobody who sits at it is a stranger for long.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "cold": {
+      "text": "\"No,\" says Angelle, and looks at you for a while. \"I have heard how you talk to people.\"\n\nIt is not said loudly. She folds the cloth she was holding. \"I feed anyone who is hungry. Kindness, you will have to bring some of your own. Come back when you have it. I mean that too.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "jake-christian": {
+      "text": "\"Christian and Jake? Retired, they say.\" She does not sound convinced. \"They walked further than anyone here, and now they pretend to care about hinges and cough syrup.\n\n\"They are good. So are the other shops. Go where you like, nobody here will be offended. Well. Jake will pretend to be.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    }
+  }
+}

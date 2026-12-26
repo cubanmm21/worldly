@@ -1,0 +1,98 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "resident-jake",
+  "title": "Jake",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "Something behind Jake goes *pop*. He does not turn around.\n\n\"That is meant to happen. Welcome. Touch anything you like except the blue one.\"",
+      "choices": [
+        {
+          "id": "shop",
+          "text": "Ask what he sells",
+          "goto": "shop"
+        },
+        {
+          "id": "scholar",
+          "text": "Ask how a scholar became a shopkeeper",
+          "goto": "scholar"
+        },
+        {
+          "id": "blue",
+          "text": "Ask about the blue one",
+          "goto": "blue"
+        },
+        {
+          "id": "christian",
+          "text": "Ask about Christian",
+          "goto": "christian"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "shop": {
+      "text": "\"Tonics. Salves. Lamp oil that does not smell of fish.\" Jake sets a small brass bird on the counter. It turns its head to look at you, thinks about it, and winds down. \"And a few things that are not quite finished.\n\n\"The parts are hard to come by out here. Everything interesting is a long way from this village, usually with something sitting on it.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "scholar": {
+      "text": "\"I was going to write a book about why magic works. Then I found out you could put it in a lantern.\" He shrugs, delighted all over again. \"Nobody has ever been kept warm by a footnote.\n\n\"The other scholars called it tinkering. They also asked me to fix the lantern.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "blue": {
+      "text": "You both look at the blue one.\n\n\"No,\" says Jake.",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "christian": {
+      "text": "\"The finest smith you will ever meet, and the last person who would say so. Ask about the leaves on the blade some time. Then watch the subject change.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "hello"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -53,6 +53,11 @@ export type Culture = z.infer<typeof cultureSchema>;
 export function personName(dice: Dice, culture: Culture): string {
   const given = dice.pick(culture.givenNames);
   const family = dice.pick(culture.familyNames);
+  return fullName(culture, given, family);
+}
+
+/** A first and a family name in the order a culture says them. */
+export function fullName(culture: Culture, given: string, family: string): string {
   return culture.familyFirst ? `${family} ${given}` : `${given} ${family}`;
 }
 

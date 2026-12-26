@@ -1,8 +1,10 @@
 # Worldly: working rules
 
-Worldly is a choice-driven, text-and-image RPG with a procedurally generated
-open world, turn-based combat, survival needs, and permanent death. It is
-built with TypeScript, Svelte, and Tauri, targets desktop (Steam-ready, but
+Worldly is a choice-driven 3D RPG in the spirit of Octopath Traveler: one
+seamless, procedurally generated open world, walked with WASD and the mouse,
+with turn-based combat in the world itself, survival needs, and permanent death. Text belongs in
+dialogue and cutscenes; this is **not** a text game. It is built with
+TypeScript, three.js, Svelte, and Tauri, targets desktop (Steam-ready, but
 fully playable offline), and is distributed for free through GitHub Releases
 for now.
 
@@ -21,6 +23,8 @@ conversation that a future session needs must be written into the repo
 4. Read [docs/design/overview.md](docs/design/overview.md), plus the design
    doc for the system the task touches (`docs/design/<system>.md`) if one
    exists.
+5. Read [docs/methods.md](docs/methods.md): ways of working that proved themselves,
+   and mistakes not to repeat. Every helper (subagent) gets a link to it in its brief.
 
 ## Workflow for every task
 
@@ -41,6 +45,10 @@ conversation that a future session needs must be written into the repo
    delete the plan file (it stays in git history).
 5. **Open a PR** using the template. Never push directly to `main`.
 
+Branches serve speed (the owner's word, 2026-12-26): one branch may carry several
+tasks, and a pull request does not wait for the owner's review. It is merged only
+when every automatic check has passed.
+
 When a new system's milestone starts, its first task is writing
 `docs/design/<system>.md` with the owner. Do not write system design docs
 ahead of time.
@@ -57,8 +65,9 @@ ahead of time.
     All randomness comes from the seeded RNG so the same seed gives the same
     world.
   - `src/content/` holds game data, validated against a schema on load.
-  - `src/ui/` holds Svelte screens. It reads state and sends actions; it does
-    not contain game rules.
+  - `src/ui/` holds the 3D stage (`src/ui/stage/`, three.js) and the Svelte
+    screens over it. It reads state and sends actions; it does not contain
+    game rules.
   - `src/platform/` holds saving, loading, and (later) Steam, behind one
     interface with browser and desktop implementations.
 - **Keep systems compartmentalized,** so any one can be polished or replaced
@@ -73,6 +82,10 @@ ahead of time.
   - Shared moments go through one place: time through `passTime.ts`, scene
     building blocks through `conditions.ts` and `effects.ts`, actions through
     `reducer.ts`.
+- **Reuse before rebuilding** (the owner's rule, 2026-12-26). A new idea is not
+  a reason to start over. Before changing how something works, list what
+  already does part of it, and adjust that. Say so in the plan, and tell the
+  owner if something really has to be replaced, and why.
 - **No unnecessary files or dependencies.** Each new file or package needs a
   stated reason in the plan. Prefer small, focused files with one job.
   When a tool is added or removed, update [docs/tools.md](docs/tools.md).
@@ -89,6 +102,18 @@ A milestone is not done when its tests pass. Before marking it done:
 - Review the finished code and content critically, as someone who did not
   write it would.
 - Look at every new image at the size it is shown.
+
+**Every system gets a detail pass** (the owner's standard, 2026-12-26), whether
+it exists already or is new. It is not done until all four are:
+
+1. **Research.** Look up how the industry solves it, and write down in its
+   design doc what was chosen, what was not, and why.
+2. **Performance.** Measure it in the real game before and after, against the
+   budgets in `docs/design/performance.md`. Consider culling, detail by
+   distance, and memory, and give players a setting where machines differ.
+3. **Detail.** Look at it up close and in motion, and refine it until it holds
+   up at the nearest distance a player can see it from.
+4. **Proof.** Tests for its rules, and a play-through of it in the real app.
 
 ## Security rules
 
@@ -134,4 +159,5 @@ A milestone is not done when its tests pass. Before marking it done:
 ## Process
 
 Efficiency matters. If you notice a weakness in this process, the docs, or the
-codebase, raise it with the owner rather than working around it.
+codebase, raise it with the owner rather than working around it. Whatever is learned
+goes into [docs/methods.md](docs/methods.md), so that it is not repeated.

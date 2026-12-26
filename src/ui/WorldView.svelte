@@ -1,0 +1,278 @@
+<!--
+  The 3D world on the screen, with the few things that lie over it: names,
+  the clock, a prompt for what E does, and whatever is given as children
+  (dialogue, menus). Starts the stage and stops it when it leaves the screen.
+
+  Depends on: stage/stage.ts, game.svelte.ts, graphics.svelte.ts,
+  core/time.ts.
+-->
+<script lang="ts">
+  import { untrack, type Snippet } from 'svelte';
+  import { clockAt, partOfDay } from '../core/time';
+  import type { GameSession } from './game.svelte';
+  import { graphics } from './graphics.svelte';
+  import type { Sight } from './stage/cameraRig';
+  import { Stage, type Prompt } from './stage/stage';
+
+  let {
+    session,
+    onPlace,
+    children,
+  }: {
+    session: GameSession;
+    /** Called when the player clicks a settlement on the map. */
+    onPlace: (settlementId: string) => void;
+    children?: Snippet;
+  } = $props();
+
+  let host = $state<HTMLElement | undefined>();
+  let labels = $state<HTMLElement | undefined>();
+  let prompt = $state<Prompt | undefined>();
+  let sight = $state<Sight>('hero');
+  let stage: Stage | undefined;
+  /** How often the stage was made. More than once for one screen is a bug, and a costly one. */
+  let made = 0;
+
+  $effect(() => {
+    if (!host || !labels) return;
+    const [picture, names] = [host, labels];
+    // Untracked: the stage reads the game while it is being made, and must not
+    // be made anew whenever the game changes. It watches the game by itself.
+    stage = untrack(
+      () =>
+        new Stage(picture, names, {
+          game: () => {
+            if (!session.game) throw new Error('No game is being played.');
+            return session.game;
+          },
+          content: session.content,
+          quality: graphics.quality,
+          act: (action) => {
+            session.act(action);
+          },
+          onPrompt: (next) => (prompt = next),
+          onSight: (next) => (sight = next),
+          onPlace: (id) => {
+            onPlace(id);
+          },
+          onError: (error) => {
+            session.problem = `The world could not be drawn. ${String(error)}`;
+          },
+        }),
+    );
+    if (import.meta.env.DEV && ++made > 1) {
+      session.problem = 'Bug: the 3D world was built again while playing. See WorldView.svelte.';
+    }
+    // For looking around from the browser's console while developing.
+    if (import.meta.env.DEV) Object.assign(window, { worldly: { stage, session } });
+    return () => {
+      stage?.dispose();
+      stage = undefined;
+    };
+  });
+
+  // Changes in the settings show at once.
+  $effect(() => {
+    const { quality } = graphics;
+    untrack(() => stage?.configure(quality));
+  });
+
+  const clock = $derived(clockAt(session.game?.hour ?? 0));
+</script>
+
+<div class="world">
+  <div class="picture" bind:this={host}></div>
+  <div class="labels" bind:this={labels}></div>
+  <p class="clock">
+    <span>{partOfDay(clock.hour)}</span>
+    Day {clock.dayOfSeason} of {clock.season}, year {clock.year}
+  </p>
+  {#if prompt && !session.game?.scene}
+    <button class="prompt" onclick={() => stage?.use()}><kbd>E</kbd> {prompt.text}</button>
+  {/if}
+  {#if sight !== 'hero'}
+    <button class="home" onclick={() => stage?.comeHome()}><kbd>M</kbd> Back to you</button>
+  {/if}
+  {@render children?.()}
+</div>
+
+<style>
+  .world {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: #cbbd94;
+    user-select: none;
+  }
+
+  .picture,
+  .labels {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .picture :global(canvas) {
+    display: block;
+    touch-action: none;
+  }
+
+  .labels :global(.gauge) {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    color: #f4ecd8;
+    background: rgb(20 16 12 / 75%);
+    font:
+      12px/1.4 ui-monospace,
+      monospace;
+  }
+
+  .labels {
+    pointer-events: none;
+  }
+
+  .labels :global(.label) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    white-space: nowrap;
+    color: #2b2118;
+    text-shadow:
+      0 0 3px #e8d5a8,
+      0 0 6px #e8d5a8,
+      0 0 2px #e8d5a8;
+    will-change: transform;
+  }
+
+  .labels :global(button.label) {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .labels :global(button.label:hover) {
+    color: #9a4a2a;
+  }
+
+  .labels :global(.country) {
+    font-size: 1.7rem;
+    font-style: italic;
+    letter-spacing: 0.16em;
+  }
+
+  .labels :global(.region) {
+    font-size: 1.05rem;
+    font-style: italic;
+    letter-spacing: 0.08em;
+    opacity: 0.8;
+  }
+
+  .labels :global(.city) {
+    font-size: 1.15rem;
+    font-variant-caps: small-caps;
+    letter-spacing: 0.05em;
+  }
+
+  .labels :global(.town) {
+    font-size: 1rem;
+  }
+
+  .labels :global(.village) {
+    font-size: 0.88rem;
+  }
+
+  .labels :global(.heard) {
+    font-style: italic;
+    color: #6b5540;
+  }
+
+  .labels :global(.you) {
+    width: 0.8rem;
+    height: 0.8rem;
+    background: #9a4a2a;
+    border: 2px solid #f4e6bf;
+    border-radius: 50%;
+    box-shadow: 0 1px 5px rgb(0 0 0 / 0.6);
+  }
+
+  .labels :global(.speech) {
+    max-width: 16rem;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    white-space: normal;
+    width: max-content;
+    text-shadow: none;
+    background: #f1e3bd;
+    border: 1px solid #3a2a1e;
+    border-radius: 0.6rem;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+  }
+
+  .labels :global(.mark) {
+    width: 1.7rem;
+    height: 1.7rem;
+    font-size: 1.15rem;
+    font-weight: bold;
+    line-height: 1.6rem;
+    color: #f4e6bf;
+    background: #9a4a2a;
+    border: 2px solid #f4e6bf;
+    border-radius: 50% 50% 50% 0;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+    text-shadow: none;
+  }
+
+  .clock {
+    position: absolute;
+    top: 1rem;
+    left: 1.25rem;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    color: #f4e6bf;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.75);
+    pointer-events: none;
+  }
+
+  .clock span {
+    display: block;
+    font-size: 1.15rem;
+    font-variant-caps: small-caps;
+    letter-spacing: 0.05em;
+  }
+
+  .prompt,
+  .home {
+    position: absolute;
+    left: 50%;
+    bottom: 22%;
+    padding: 0.35rem 0.9rem;
+    transform: translateX(-50%);
+    color: #2b2118;
+    background: #e8d5a8;
+    border: 1px solid #2b2118;
+    border-radius: 0.3rem;
+    box-shadow: 0 3px 10px rgb(0 0 0 / 0.4);
+    cursor: pointer;
+  }
+
+  .home {
+    bottom: 1.5rem;
+  }
+
+  kbd {
+    padding: 0 0.4rem;
+    margin-right: 0.3rem;
+    font: inherit;
+    font-weight: bold;
+    color: #e8d5a8;
+    background: #3a2a1e;
+    border-radius: 0.2rem;
+  }
+</style>

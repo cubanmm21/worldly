@@ -2,7 +2,7 @@
   "name": "worldly",
   "private": true,
   "version": "0.1.0",
-  "description": "A choice-driven, text-and-image RPG in a procedurally generated open world.",
+  "description": "A choice-driven 3D RPG in a seamless, procedurally generated open world.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "cubanmm21",
   "type": "module",
@@ -19,6 +19,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "cost": "vitest run --config scripts/cost.config.ts",
+    "pictures": "node scripts/pictures.mjs",
     "generate": "vitest run src/content/generated.test.ts --update",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
@@ -28,6 +30,7 @@
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@tauri-apps/cli": "2.13.0",
     "@tsconfig/svelte": "5.0.9",
+    "@types/three": "0.188.0",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-svelte": "3.24.1",
@@ -44,6 +47,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0",
+    "three": "0.188.0",
     "zod": "4.6.7"
   }
 }

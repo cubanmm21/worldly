@@ -70,13 +70,13 @@
             {
               "any": [
                 {
-                  "class": "wayfarer"
+                  "class": "minstrel"
                 },
                 {
-                  "background": "pilgrim"
+                  "background": "acolyte"
                 },
                 {
-                  "background": "peddler"
+                  "background": "merchant"
                 },
                 {
                   "background": "sailor"

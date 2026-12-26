@@ -130,6 +130,116 @@
         "tool": "Claude (Anthropic): SVG code written by the AI assistant",
         "prompt": "Draw a wide vignette (640x280) of a cog under sail in a swell as SVG, in the manner of an ink-and-watercolour book headpiece: loose translucent washes straying past wavering ink lines of varying weight, layered depth, ragged edges fading into a transparent page, Stable palette colours only, no text or frame."
       }
+    },
+    {
+      "id": "map.serpent",
+      "path": "map/serpent.webp",
+      "description": "A sea serpent rising from the waves in three coils, for the edges of the world map.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/)",
+        "prompt": "In the manner of a sixteenth-century copperplate, with hatching that follows the form, no colour, and a transparent ground: a scaled sea serpent with a finned crest, toothed jaws, and a fan tail, rising from the waves in three coils."
+      }
+    },
+    {
+      "id": "map.kraken",
+      "path": "map/kraken.webp",
+      "description": "A kraken with eight curling arms, for the edges of the world map.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/)",
+        "prompt": "In the manner of a sixteenth-century copperplate, with hatching that follows the form, no colour, and a transparent ground: a kraken seen from the front, warty mantle, heavy-lidded eyes, eight curling arms with suckers."
+      }
+    },
+    {
+      "id": "map.leviathan",
+      "path": "map/leviathan.webp",
+      "description": "A tusked whale that spouts, for the edges of the world map.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/)",
+        "prompt": "In the manner of a sixteenth-century copperplate, with hatching that follows the form, no colour, and a transparent ground: a huge wrinkled whale with two curved tusks, a spout, and a fanned tail, lying on the waves."
+      }
+    },
+    {
+      "id": "map.boarfish",
+      "path": "map/boarfish.webp",
+      "description": "A fish with the head of a boar, for the edges of the world map.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/)",
+        "prompt": "In the manner of a sixteenth-century copperplate, with hatching that follows the form, no colour, and a transparent ground: a fish with the head, ears, and tusk of a boar, barbels, a spined back fin, and heavy scales."
+      }
+    },
+    {
+      "id": "map.wyrm",
+      "path": "map/wyrm.webp",
+      "description": "A coiled land dragon on a rock, for unknown land on the world map.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/)",
+        "prompt": "In the manner of a sixteenth-century copperplate, with hatching that follows the form, no colour, and a transparent ground: a horned wyrm coiled on a slab of rock, belly plates, scales, and a ridge of spines."
+      }
+    },
+    {
+      "id": "map.turtle",
+      "path": "map/turtle.webp",
+      "description": "A turtle that carries a wooded island, for the edges of the world map.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/)",
+        "prompt": "In the manner of a sixteenth-century copperplate, with hatching that follows the form, no colour, and a transparent ground: a giant turtle with a wooded island growing on its shell."
+      }
+    },
+    {
+      "id": "map.ship",
+      "path": "map/ship.webp",
+      "description": "A three-masted ship under sail, for the seas of the world map.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/)",
+        "prompt": "In the manner of a sixteenth-century copperplate, with hatching that follows the form, no colour, and a transparent ground: a three-masted carrack with castles fore and aft, pennants, and a cross on the main sail."
+      }
+    },
+    {
+      "id": "map.compass",
+      "path": "map/compass.webp",
+      "description": "A sixteen-pointed compass rose, for the corner of the world map.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/)",
+        "prompt": "In the manner of a sixteenth-century copperplate, with hatching that follows the form, no colour, and a transparent ground: a sixteen-pointed compass rose with a fleur-de-lis at north and a rope border."
+      }
+    },
+    {
+      "id": "map.signs",
+      "path": "map/signs.webp",
+      "description": "A sheet of map signs, eight across: mountains, hills, conifers, broadleaved trees, reeds, grass, waves, a village, a town, a city, and an anchor.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/)",
+        "prompt": "In the manner of a sixteenth-century copperplate, with hatching that follows the form, no colour, and a transparent ground: a sheet of small map signs: three mountains, two hills, three groups of conifers, two of broadleaved trees, reeds, tufts of grass, waves, a village, a walled city, a town, and an anchor."
+      }
+    },
+    {
+      "id": "reference.longsword",
+      "path": "reference/longsword.webp",
+      "description": "The quality bar for gear, for whoever makes more of it; not shown in the game. In each pair, the first longsword on the left and the one the owner approved on the right.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py)",
+        "prompt": "The game's longsword again, with the same sizes: a fullered blade with ground edges, a brass guard with turned rings and a cut lozenge, a grip wound in leather cord with raised bands, and a wheel pommel with a star, baked onto about 670 triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.longsword",
+      "path": "models/longsword.json",
+      "description": "A longsword with a fullered blade, a brass guard with turned rings, a grip wound in leather cord, and a wheel pommel.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py)",
+        "prompt": "The game's longsword again, with the same sizes: a fullered blade with ground edges, a brass guard with turned rings and a cut lozenge, a grip wound in leather cord with raised bands, and a wheel pommel with a star, baked onto about 670 triangles in sharp pixels."
+      }
     }
   ]
 }

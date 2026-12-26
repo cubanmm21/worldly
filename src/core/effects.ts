@@ -8,7 +8,14 @@
  * Depends on: schema.ts (Zod), ids.ts, character.ts, party.ts, passTime.ts;
  * turn.ts (the turn being played).
  */
-import { gainXp, maxHealth, practise, SKILL_INFO, skillSchema } from './character';
+import {
+  gainXp,
+  maxHealth,
+  practise,
+  SKILL_INFO,
+  skillSchema,
+  takeFirstCalling,
+} from './character';
 import { idSchema } from './ids';
 import { partyMembers, playerOf } from './party';
 import { passTime } from './passTime';
@@ -36,6 +43,9 @@ export const effectSchema = z.union([
       .min(-100)
       .max(100)
       .describe('Heal or hurt the player. A scene can never kill: health stops at 1.'),
+  }),
+  z.strictObject({
+    becomeClass: idSchema.describe('The player, still a Wanderer, takes up this base class.'),
   }),
   z.strictObject({ hours: z.int().min(1).max(200).describe('Let time pass.') }),
 ]);
@@ -80,6 +90,9 @@ function applyEffect(turn: Turn, effect: Effect): void {
     );
     if (player.health > before) notice(turn, `You recover ${player.health - before} health.`);
     if (player.health < before) notice(turn, `You lose ${before - player.health} health.`);
+  } else if ('becomeClass' in effect) {
+    takeFirstCalling(turn.content, playerOf(state), effect.becomeClass);
+    notice(turn, `You are now a ${turn.content.classes[effect.becomeClass]?.name}.`);
   } else if ('hours' in effect) {
     passTime(turn, effect.hours);
   } else {

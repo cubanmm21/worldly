@@ -42,7 +42,58 @@ Rules:
 
 ## [Unreleased]
 
+### Fixed
+- The whole 3D world was built anew whenever anything in the game changed:
+  every tick of the clock and every few steps. It is now built once (M1-06).
+- Stutters when nearing a town, when many people set out at once, and when new
+  land came into view: that work is now spread over many frames (M1-09).
+- The edge of the world no longer shows beside the map (M1-09).
+
+### Changed
+- People's faces have real relief, finer eyes, and proper beards; hands have
+  fingers; bodies, necks, and joints are better shaped (M1-08).
+- The view from high up is now a flat parchment map instead of a far 3D view.
+  Scrolling out rises through clouds to it, and scrolling in goes down again,
+  onto any explored land. Away from the hero that land is bare and grey (M1-12).
+- The map's view stops about 2 km past what is explored, and grows with
+  exploring (M1-12).
+- A new campaign knows the first town and the land around it. Places that roads
+  or ships lead to from where the hero has been are known by name only (M1-12).
+
 ### Added
+- One system for hair and fur. Every hairstyle grows out of a parting, a whorl, or
+  the hairline and falls in fine strands; braids are plaited; Toqui has a long coat
+  with a ruff and a bushy tail; and collars and hats are trimmed with thick fur.
+- `npm run pictures` and `npm run cost`, to judge how figures look and what they
+  cost, and [docs/methods.md](docs/methods.md), what we learned about working well.
+- Relief and shine for each pixel of a figure: light falls on mail links, plates,
+  and wound leather, and polished metal mirrors the sky. The longsword is now the
+  finely made one from Blender (M1-14).
+- Dogs move like dogs: paws stay where they land and follow the slope, in a
+  walk, a trot, and a gallop; the back bends, shoulders slide, ears and tail
+  lag behind, and they gather speed and slow down. Sitting and lying are put
+  right (M1-15).
+- Noxus is sculpted finely, with a face, joints, toes, a mottled coat, and a
+  stub of a tail with a little bend in it.
+- Engraved sea beasts, a wyrm, a ship, a compass, and signs for land and
+  settlements on the world map (M1-12).
+- Grass bends under everyone's feet and springs back, and loose stones on the
+  roads roll away when walked into (M1-09).
+- Hair, braids, long beards, cloaks, necklaces, packs, and things on the belt
+  move by themselves, stay clear of the body, and settle (M1-09).
+- Settings, from the main menu and while playing: four graphics presets, a
+  level for each part of the picture, a frame limit, music, and full screen.
+  The first start picks a preset that suits the machine, and F3 shows how fast
+  the game runs (M1-09).
+- The design of Ashfield, the first village, held by the Royal Army on the
+  evening the game begins (docs only; M1-11).
+- Three dogs in the first village of every world: Noxus, Nezuko, and Toqui,
+  each with their own looks and habits. They can be petted (M1-08).
+- Clothes and armour in layers that follow the shape of every body (M1-08).
+- Character creation in seven full screens over the living 3D land of the
+  hero's homeland, eight races, life-long backgrounds, a recommended class,
+  and the Adventurers' Company chapter, where a Wanderer takes up their first
+  class (M1-08).
 - Screens on a two-page book: character creation, settlements, journeys, a
   character sheet, and an ink map that zooms from villages to the whole
   world, with 11 place illustrations (M1-04).

@@ -59,12 +59,16 @@ const CONTINENT_NAMES = [
 const GRID_STEP = 9;
 /** How far settlements keep from the sea. */
 const COAST_MARGIN = 9;
-/** A town or city this close to the sea has a harbour. */
+/** A town or city that would lie this close to the sea is built on the shore, as a harbour. */
 const PORT_DISTANCE = 42;
+/** How far from the coastline harbours are built. Coasts are ragged, so this is rough. */
+const HARBOUR_DISTANCE = 12;
+/** The least distance between settlements, so that there is open land between them. */
+const SETTLEMENT_GAP = 24;
 
 /** Hours per map unit on foot along a road; tracks are slower, ships faster. */
-const ROAD_PACE = 0.13;
-const TRACK_PACE = 0.16;
+const ROAD_PACE = 0.075;
+const TRACK_PACE = 0.085;
 const SEA_PACE = 0.08;
 /** The quickest any sea crossing can be. */
 const MIN_SEA_HOURS = 14;
@@ -170,6 +174,10 @@ function addCountries(b: Builder, continent: Continent, cultures: readonly Cultu
       distanceToEdge(s, continent.coast) < distanceToEdge(best, continent.coast) ? s : best,
     );
     closest.port = true;
+    const shore = land.filter(
+      (p) => distanceToEdge(p, continent.coast) <= HARBOUR_DISTANCE && isRoomy(b, p),
+    );
+    if (shore.length > 0) Object.assign(closest, rounded(nearest(shore, closest)));
   }
 }
 
@@ -198,15 +206,31 @@ function addRegions(
 
     // The town is near the middle; the villages spread out around it.
     const land = lands[i] as Point[];
-    const town = nearest(land, site);
-    const farEnough = land.filter((p) => distance(p, town) > 26);
-    const villages = spread(dice, farEnough.length > 0 ? farEnough : land, dice.int(3, 4));
+    const roomy = land.filter((p) => isRoomy(b, p));
+    const inland = nearest(roomy.length > 0 ? roomy : land, site);
+    const town = onTheShore(b, inland, roomy) ?? inland;
     const hub = addSettlement(b, culture, region.id, town, dice.chance(25) ? 'city' : 'town');
-    for (const village of villages) {
-      addSettlement(b, culture, region.id, village, 'village');
+    const wanted = dice.int(3, 4);
+    for (let v = 0; v < wanted; v++) {
+      const free = land.filter((p) => isRoomy(b, p));
+      const [village] = free.length > 0 ? spread(dice, free, 1) : [];
+      if (village) addSettlement(b, culture, region.id, village, 'village');
     }
     return hub;
   });
+}
+
+/** Whether a settlement at a point would keep its distance from all others. */
+function isRoomy(b: Builder, point: Point): boolean {
+  return b.settlements.every((s) => distance(s, point) >= SETTLEMENT_GAP);
+}
+
+/** The spot on the shore a town near the sea moves to, if it is near the sea. */
+function onTheShore(b: Builder, town: Point, land: readonly Point[]): Point | undefined {
+  const coast = b.continents[b.continents.length - 1]?.coast ?? [];
+  if (distanceToEdge(town, coast) > PORT_DISTANCE) return undefined;
+  const shore = land.filter((p) => distanceToEdge(p, coast) <= HARBOUR_DISTANCE);
+  return shore.length > 0 ? nearest(shore, town) : undefined;
 }
 
 /** Adds one settlement near a grid point. */
@@ -225,7 +249,7 @@ function addSettlement(
     name: placeName(b.dice, culture, b.takenNames),
     kind,
     regionId,
-    port: kind !== 'village' && distanceToEdge(point, coast) <= PORT_DISTANCE,
+    port: kind !== 'village' && distanceToEdge(point, coast) <= HARBOUR_DISTANCE + 5,
     x: point.x,
     y: point.y,
   };

@@ -11,12 +11,17 @@
   import { gameData } from '../content/gameData';
   import { getSaveStore } from '../platform';
   import { GameSession } from './game.svelte';
-  import NewGame from './NewGame.svelte';
+  import { music } from './music.svelte';
+  import NewGame from './creation/NewGame.svelte';
   import PlayScreen from './PlayScreen.svelte';
   import TitleScreen from './TitleScreen.svelte';
 
   const session = new GameSession({ store: getSaveStore(), content: gameData });
   void session.refresh();
+
+  $effect(() => {
+    music.play(session.screen === 'playing' ? 'world' : 'menu');
+  });
 </script>
 
 <main class="desk">
@@ -103,6 +108,21 @@
       radial-gradient(ellipse at 20% 10%, rgb(255 255 255 / 0.18), transparent 45%),
       radial-gradient(ellipse at 85% 90%, rgb(58 42 30 / 0.14), transparent 50%), var(--parchment);
     box-shadow: inset 0 0 3.5rem rgb(58 42 30 / 0.22);
+  }
+
+  /* A smaller sheet of parchment, laid over the 3D world. */
+  .desk :global(.panel) {
+    box-sizing: border-box;
+    padding: 1.1rem 1.4rem;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgb(255 255 255 / 0.2), transparent 50%), var(--parchment);
+    border: 1px solid var(--leather);
+    border-radius: 0.3rem;
+    box-shadow:
+      0 0.75rem 2.5rem rgb(0 0 0 / 0.5),
+      inset 0 0 2.5rem rgb(58 42 30 / 0.2),
+      inset 0 0 0 4px var(--parchment),
+      inset 0 0 0 5px var(--edge);
   }
 
   @media (min-width: 64rem) {

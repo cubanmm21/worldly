@@ -1,0 +1,908 @@
+{
+  "$schema": "./items.schema.json",
+  "items": [
+    {
+      "id": "bread",
+      "name": "Bread",
+      "kind": "food",
+      "description": "A round loaf, dense enough to stand on.",
+      "price": 1,
+      "weight": 1,
+      "soldIn": "village",
+      "food": {
+        "amount": 30,
+        "mood": 0
+      }
+    },
+    {
+      "id": "hard-cheese",
+      "name": "Hard cheese",
+      "kind": "food",
+      "description": "Keeps for months. Tastes like it has.",
+      "price": 3,
+      "weight": 1,
+      "soldIn": "village",
+      "food": {
+        "amount": 45,
+        "mood": 1
+      },
+      "madeIn": ["hills", "mountains", "steppe"]
+    },
+    {
+      "id": "dried-fish",
+      "name": "Dried fish",
+      "kind": "food",
+      "description": "Stiff as a shingle, and salty.",
+      "price": 2,
+      "weight": 1,
+      "soldIn": "village",
+      "food": {
+        "amount": 40,
+        "mood": -1
+      },
+      "madeIn": ["marsh"],
+      "scarceIn": ["mountains", "steppe"]
+    },
+    {
+      "id": "salt-pork",
+      "name": "Salt pork",
+      "kind": "food",
+      "description": "A slab of it, mostly fat, entirely welcome.",
+      "price": 4,
+      "weight": 1,
+      "soldIn": "village",
+      "food": {
+        "amount": 55,
+        "mood": 2
+      },
+      "madeIn": ["plains", "forest"],
+      "scarceIn": ["steppe"]
+    },
+    {
+      "id": "apples",
+      "name": "Apples",
+      "kind": "food",
+      "description": "A little bruised. So is everyone.",
+      "price": 1,
+      "weight": 1,
+      "soldIn": "village",
+      "food": {
+        "amount": 18,
+        "mood": 2
+      },
+      "madeIn": ["plains", "forest"],
+      "scarceIn": ["mountains", "marsh"]
+    },
+    {
+      "id": "meat-pie",
+      "name": "Meat pie",
+      "kind": "food",
+      "description": "Still warm. Best not to ask.",
+      "price": 5,
+      "weight": 1,
+      "soldIn": "town",
+      "food": {
+        "amount": 55,
+        "mood": 5
+      }
+    },
+    {
+      "id": "honey-cake",
+      "name": "Honey cake",
+      "kind": "food",
+      "description": "Wrapped in a clean cloth like something precious.",
+      "price": 7,
+      "weight": 1,
+      "soldIn": "town",
+      "food": {
+        "amount": 30,
+        "mood": 9
+      }
+    },
+    {
+      "id": "foraged-food",
+      "name": "Foraged food",
+      "kind": "food",
+      "description": "Roots, berries, and something that was slower than you.",
+      "price": 1,
+      "weight": 1,
+      "soldIn": "nowhere",
+      "food": {
+        "amount": 28,
+        "mood": 0
+      }
+    },
+    {
+      "id": "ale",
+      "name": "Flask of ale",
+      "kind": "drink",
+      "description": "Thin, brown, and better than the water in most places.",
+      "price": 2,
+      "weight": 1,
+      "soldIn": "village",
+      "drink": {
+        "water": 15,
+        "mood": 4
+      }
+    },
+    {
+      "id": "wine",
+      "name": "Skin of wine",
+      "kind": "drink",
+      "description": "From a slope someone is very proud of.",
+      "price": 8,
+      "weight": 1,
+      "soldIn": "town",
+      "drink": {
+        "water": 12,
+        "mood": 8
+      },
+      "madeIn": ["hills"],
+      "scarceIn": ["marsh", "steppe"]
+    },
+    {
+      "id": "spirits",
+      "name": "Bottle of spirits",
+      "kind": "drink",
+      "description": "Clears wounds, sorrows, and the back of the throat.",
+      "price": 12,
+      "weight": 1,
+      "soldIn": "town",
+      "drink": {
+        "water": 0,
+        "mood": 12
+      }
+    },
+    {
+      "id": "waterskin",
+      "name": "Waterskin",
+      "kind": "gear",
+      "description": "Holds enough for one person for a day and a half.",
+      "price": 4,
+      "weight": 1,
+      "soldIn": "village"
+    },
+    {
+      "id": "bedroll",
+      "name": "Bedroll",
+      "kind": "gear",
+      "description": "Wool, waxed underneath. The ground is still the ground, but further away.",
+      "price": 9,
+      "weight": 3,
+      "soldIn": "village"
+    },
+    {
+      "id": "cooking-pot",
+      "name": "Cooking pot",
+      "kind": "gear",
+      "description": "A dented iron pot. Everything tastes better out of it.",
+      "price": 14,
+      "weight": 4,
+      "soldIn": "town"
+    },
+    {
+      "id": "torches",
+      "name": "Bundle of torches",
+      "kind": "gear",
+      "description": "Pitch and rag. Good for an hour each, and for making a point.",
+      "price": 3,
+      "weight": 2,
+      "soldIn": "village"
+    },
+    {
+      "id": "rope",
+      "name": "Rope",
+      "kind": "gear",
+      "description": "Twenty paces of hemp. You never regret having it.",
+      "price": 6,
+      "weight": 3,
+      "soldIn": "village"
+    },
+    {
+      "id": "tent",
+      "name": "Tent",
+      "kind": "gear",
+      "description": "Oiled canvas for four, if they like each other.",
+      "price": 38,
+      "weight": 7,
+      "soldIn": "town"
+    },
+    {
+      "id": "lockpicks",
+      "name": "Lockpicks",
+      "kind": "gear",
+      "description": "Bent wire in a leather fold. Sold as clock tools.",
+      "price": 22,
+      "weight": 0,
+      "soldIn": "city"
+    },
+    {
+      "id": "bandage",
+      "name": "Clean bandages",
+      "kind": "medicine",
+      "description": "Boiled linen, rolled tight.",
+      "price": 3,
+      "weight": 0,
+      "soldIn": "village",
+      "medicine": {
+        "heal": 6,
+        "steadies": true,
+        "supplies": 1
+      }
+    },
+    {
+      "id": "healing-salve",
+      "name": "Healing salve",
+      "kind": "medicine",
+      "description": "Green, sharp-smelling, and gritty with something ground.",
+      "price": 11,
+      "weight": 0,
+      "soldIn": "town",
+      "medicine": {
+        "heal": 16,
+        "steadies": false,
+        "supplies": 2
+      },
+      "madeIn": ["forest", "marsh"]
+    },
+    {
+      "id": "surgeon-kit",
+      "name": "Surgeon's roll",
+      "kind": "medicine",
+      "description": "Needles, gut, a small saw. Everyone hopes you will not need the saw.",
+      "price": 45,
+      "weight": 2,
+      "soldIn": "city",
+      "medicine": {
+        "heal": 10,
+        "steadies": true,
+        "supplies": 4
+      }
+    },
+    {
+      "id": "poppy-draught",
+      "name": "Poppy draught",
+      "kind": "medicine",
+      "description": "Three drops for pain. Never six.",
+      "price": 18,
+      "weight": 0,
+      "soldIn": "town",
+      "medicine": {
+        "heal": 24,
+        "steadies": false,
+        "supplies": 1
+      }
+    },
+    {
+      "id": "fever-bark",
+      "name": "Fever bark",
+      "kind": "medicine",
+      "description": "Bitter strips to chew or steep. Breaks a fever, most times.",
+      "price": 16,
+      "weight": 0,
+      "soldIn": "town",
+      "medicine": {
+        "heal": 0,
+        "steadies": false,
+        "supplies": 1,
+        "curesFever": true
+      },
+      "madeIn": ["marsh"],
+      "scarceIn": ["steppe", "mountains"]
+    },
+    {
+      "id": "walking-staff",
+      "name": "Walking staff",
+      "kind": "weapon",
+      "description": "An ash pole. It has opinions about dogs.",
+      "price": 2,
+      "weight": 2,
+      "soldIn": "village",
+      "weapon": {
+        "power": 4,
+        "skill": "melee",
+        "reach": true
+      }
+    },
+    {
+      "id": "knife",
+      "name": "Knife",
+      "kind": "weapon",
+      "description": "For bread, mostly.",
+      "price": 4,
+      "weight": 0,
+      "soldIn": "village",
+      "weapon": {
+        "power": 4,
+        "skill": "melee",
+        "quick": true,
+        "critical": 10
+      }
+    },
+    {
+      "id": "woodaxe",
+      "name": "Woodaxe",
+      "kind": "weapon",
+      "description": "Made for trees. Not particular.",
+      "price": 10,
+      "weight": 3,
+      "soldIn": "village",
+      "weapon": {
+        "power": 7,
+        "skill": "melee"
+      }
+    },
+    {
+      "id": "spear",
+      "name": "Spear",
+      "kind": "weapon",
+      "description": "A long shaft and a plain leaf blade. More wars were won with these than with swords.",
+      "price": 18,
+      "weight": 3,
+      "soldIn": "village",
+      "weapon": {
+        "power": 7,
+        "skill": "melee",
+        "reach": true
+      }
+    },
+    {
+      "id": "dagger",
+      "name": "Dagger",
+      "kind": "weapon",
+      "description": "Slim, stiff, and made for gaps in things.",
+      "price": 22,
+      "weight": 1,
+      "soldIn": "town",
+      "weapon": {
+        "power": 6,
+        "skill": "melee",
+        "quick": true,
+        "critical": 18
+      }
+    },
+    {
+      "id": "mace",
+      "name": "Mace",
+      "kind": "weapon",
+      "description": "Flanged iron. Armour is not much help against it.",
+      "price": 42,
+      "weight": 4,
+      "soldIn": "town",
+      "weapon": {
+        "power": 8,
+        "skill": "melee",
+        "piercing": 2
+      }
+    },
+    {
+      "id": "arming-sword",
+      "name": "Arming sword",
+      "kind": "weapon",
+      "description": "Straight, balanced, and honest.",
+      "price": 80,
+      "weight": 3,
+      "soldIn": "town",
+      "weapon": {
+        "power": 10,
+        "skill": "melee"
+      }
+    },
+    {
+      "id": "war-axe",
+      "name": "War axe",
+      "kind": "weapon",
+      "description": "A bearded head on a long haft.",
+      "price": 68,
+      "weight": 4,
+      "soldIn": "town",
+      "weapon": {
+        "power": 11,
+        "skill": "melee",
+        "critical": 8
+      }
+    },
+    {
+      "id": "greatsword",
+      "name": "Greatsword",
+      "kind": "weapon",
+      "description": "As tall as your shoulder. Clears a room.",
+      "price": 165,
+      "weight": 6,
+      "soldIn": "city",
+      "weapon": {
+        "power": 15,
+        "skill": "melee",
+        "twoHanded": true
+      }
+    },
+    {
+      "id": "short-bow",
+      "name": "Short bow",
+      "kind": "weapon",
+      "description": "Yew, a little warped, still true enough.",
+      "price": 20,
+      "weight": 2,
+      "soldIn": "village",
+      "weapon": {
+        "power": 6,
+        "skill": "archery"
+      }
+    },
+    {
+      "id": "long-bow",
+      "name": "Long bow",
+      "kind": "weapon",
+      "description": "It takes years to learn and all your back to draw.",
+      "price": 60,
+      "weight": 3,
+      "soldIn": "town",
+      "weapon": {
+        "power": 9,
+        "skill": "archery",
+        "critical": 8,
+        "twoHanded": true
+      }
+    },
+    {
+      "id": "crossbow",
+      "name": "Crossbow",
+      "kind": "weapon",
+      "description": "Slow to wind, and hard to argue with.",
+      "price": 95,
+      "weight": 5,
+      "soldIn": "town",
+      "weapon": {
+        "power": 13,
+        "skill": "archery",
+        "piercing": 3,
+        "twoHanded": true,
+        "slow": true
+      }
+    },
+    {
+      "id": "throwing-knives",
+      "name": "Throwing knives",
+      "kind": "weapon",
+      "description": "A bandolier of five.",
+      "price": 30,
+      "weight": 1,
+      "soldIn": "town",
+      "weapon": {
+        "power": 6,
+        "skill": "archery",
+        "quick": true
+      }
+    },
+    {
+      "id": "knights-longsword",
+      "name": "Knight's longsword",
+      "kind": "weapon",
+      "description": "Pattern-welded, with a prayer cut into the fuller.",
+      "price": 190,
+      "weight": 4,
+      "soldIn": "city",
+      "weapon": {
+        "power": 13,
+        "skill": "melee",
+        "critical": 8
+      },
+      "cultureId": "aldermark"
+    },
+    {
+      "id": "skerrin-dane-axe",
+      "name": "Long axe of Skerrin",
+      "kind": "weapon",
+      "description": "A blade like a ship's prow on a man-high haft.",
+      "price": 175,
+      "weight": 5,
+      "soldIn": "city",
+      "weapon": {
+        "power": 15,
+        "skill": "melee",
+        "twoHanded": true,
+        "reach": true
+      },
+      "cultureId": "skerrin"
+    },
+    {
+      "id": "katana",
+      "name": "Katana",
+      "kind": "weapon",
+      "description": "Folded, polished, and never drawn to make conversation.",
+      "price": 210,
+      "weight": 3,
+      "soldIn": "city",
+      "weapon": {
+        "power": 13,
+        "skill": "melee",
+        "critical": 15
+      },
+      "cultureId": "kaihara"
+    },
+    {
+      "id": "rapier",
+      "name": "Valdoran rapier",
+      "kind": "weapon",
+      "description": "A needle with a silver basket hilt.",
+      "price": 180,
+      "weight": 2,
+      "soldIn": "city",
+      "weapon": {
+        "power": 11,
+        "skill": "melee",
+        "critical": 14,
+        "quick": true
+      },
+      "cultureId": "valdoro"
+    },
+    {
+      "id": "qasiri-scimitar",
+      "name": "Watered scimitar",
+      "kind": "weapon",
+      "description": "The steel ripples like a pond in wind.",
+      "price": 185,
+      "weight": 3,
+      "soldIn": "city",
+      "weapon": {
+        "power": 12,
+        "skill": "melee",
+        "critical": 12,
+        "piercing": 1
+      },
+      "cultureId": "qasiri"
+    },
+    {
+      "id": "horn-bow",
+      "name": "Oruuni horn bow",
+      "kind": "weapon",
+      "description": "Horn, sinew, and patience. Small enough for the saddle.",
+      "price": 185,
+      "weight": 2,
+      "soldIn": "city",
+      "weapon": {
+        "power": 11,
+        "skill": "archery",
+        "critical": 12
+      },
+      "cultureId": "oruun"
+    },
+    {
+      "id": "padded-coat",
+      "name": "Padded coat",
+      "kind": "armour",
+      "description": "Quilted linen, stuffed with wool. Hot, stiff, and better than skin.",
+      "price": 16,
+      "weight": 3,
+      "soldIn": "village",
+      "armour": {
+        "armour": 1,
+        "burden": 0
+      }
+    },
+    {
+      "id": "leather-jerkin",
+      "name": "Leather jerkin",
+      "kind": "armour",
+      "description": "Boiled hide, scuffed by its last three owners.",
+      "price": 34,
+      "weight": 4,
+      "soldIn": "town",
+      "armour": {
+        "armour": 2,
+        "burden": 0
+      }
+    },
+    {
+      "id": "mail-shirt",
+      "name": "Mail shirt",
+      "kind": "armour",
+      "description": "Ten thousand rings, all of them riveted by somebody bored.",
+      "price": 110,
+      "weight": 9,
+      "soldIn": "town",
+      "armour": {
+        "armour": 4,
+        "burden": 1
+      }
+    },
+    {
+      "id": "brigandine",
+      "name": "Brigandine",
+      "kind": "armour",
+      "description": "Steel plates hidden under good cloth.",
+      "price": 170,
+      "weight": 9,
+      "soldIn": "city",
+      "armour": {
+        "armour": 5,
+        "burden": 1
+      }
+    },
+    {
+      "id": "half-plate",
+      "name": "Half-plate",
+      "kind": "armour",
+      "description": "Breast, back, and shoulders in bright steel.",
+      "price": 290,
+      "weight": 14,
+      "soldIn": "city",
+      "armour": {
+        "armour": 7,
+        "burden": 3
+      }
+    },
+    {
+      "id": "lamellar",
+      "name": "Kaiharan lamellar",
+      "kind": "armour",
+      "description": "Lacquered scales laced with silk cord.",
+      "price": 230,
+      "weight": 10,
+      "soldIn": "city",
+      "armour": {
+        "armour": 6,
+        "burden": 1
+      },
+      "cultureId": "kaihara"
+    },
+    {
+      "id": "riders-coat",
+      "name": "Rider's coat",
+      "kind": "armour",
+      "description": "Scaled leather, split for the saddle.",
+      "price": 120,
+      "weight": 5,
+      "soldIn": "city",
+      "armour": {
+        "armour": 4,
+        "burden": 0
+      },
+      "cultureId": "oruun"
+    },
+    {
+      "id": "lucky-charm",
+      "name": "Lucky charm",
+      "kind": "trinket",
+      "description": "A holed stone on a string. It has worked so far.",
+      "price": 12,
+      "weight": 0,
+      "soldIn": "village",
+      "skills": {
+        "survival": 1
+      }
+    },
+    {
+      "id": "soft-boots",
+      "name": "Soft boots",
+      "kind": "trinket",
+      "description": "Felt-soled. You keep startling people.",
+      "price": 26,
+      "weight": 0,
+      "soldIn": "town",
+      "skills": {
+        "stealth": 1
+      }
+    },
+    {
+      "id": "fine-cloak",
+      "name": "Fine cloak",
+      "kind": "trinket",
+      "description": "Doors open a little wider for it.",
+      "price": 48,
+      "weight": 0,
+      "soldIn": "town",
+      "skills": {
+        "persuasion": 1
+      }
+    },
+    {
+      "id": "herbal",
+      "name": "Physic's herbal",
+      "kind": "trinket",
+      "description": "Pressed leaves and cramped notes in four hands.",
+      "price": 55,
+      "weight": 0,
+      "soldIn": "city",
+      "skills": {
+        "medicine": 1
+      }
+    },
+    {
+      "id": "silver-ring",
+      "name": "Signet ring",
+      "kind": "trinket",
+      "description": "Someone else's family crest. People do not look closely.",
+      "price": 70,
+      "weight": 0,
+      "soldIn": "city",
+      "skills": {
+        "persuasion": 1,
+        "lore": 1
+      }
+    },
+    {
+      "id": "archers-glove",
+      "name": "Archer's glove",
+      "kind": "trinket",
+      "description": "Three fingers of stiff deerskin.",
+      "price": 30,
+      "weight": 0,
+      "soldIn": "town",
+      "skills": {
+        "archery": 1
+      }
+    },
+    {
+      "id": "climbing-spikes",
+      "name": "Climbing spikes",
+      "kind": "trinket",
+      "description": "Iron teeth that buckle to your boots.",
+      "price": 24,
+      "weight": 0,
+      "soldIn": "town",
+      "skills": {
+        "athletics": 1
+      },
+      "madeIn": ["mountains"]
+    },
+    {
+      "id": "book-of-saints",
+      "name": "Book of saints",
+      "kind": "trinket",
+      "description": "Every one of them came to a bad end, beautifully drawn.",
+      "price": 60,
+      "weight": 0,
+      "soldIn": "city",
+      "skills": {
+        "lore": 2
+      }
+    },
+    {
+      "id": "grain",
+      "name": "Sack of grain",
+      "kind": "goods",
+      "description": "Heavy, dull, and worth more every week.",
+      "price": 6,
+      "weight": 5,
+      "soldIn": "village",
+      "madeIn": ["plains"],
+      "scarceIn": ["mountains", "steppe", "marsh"]
+    },
+    {
+      "id": "wool",
+      "name": "Bale of wool",
+      "kind": "goods",
+      "description": "Greasy, and it still smells of sheep.",
+      "price": 11,
+      "weight": 5,
+      "soldIn": "village",
+      "madeIn": ["hills", "steppe"],
+      "scarceIn": ["marsh", "forest"]
+    },
+    {
+      "id": "timber",
+      "name": "Seasoned timber",
+      "kind": "goods",
+      "description": "Straight oak, two years dried.",
+      "price": 9,
+      "weight": 7,
+      "soldIn": "village",
+      "madeIn": ["forest"],
+      "scarceIn": ["steppe", "plains"]
+    },
+    {
+      "id": "salt",
+      "name": "Block of salt",
+      "kind": "goods",
+      "description": "Grey and gritty. No one eats well without it.",
+      "price": 14,
+      "weight": 4,
+      "soldIn": "village",
+      "madeIn": ["marsh"],
+      "scarceIn": ["mountains", "hills", "forest"]
+    },
+    {
+      "id": "iron-bars",
+      "name": "Iron bars",
+      "kind": "goods",
+      "description": "Rough from the bloomery.",
+      "price": 20,
+      "weight": 8,
+      "soldIn": "town",
+      "madeIn": ["mountains"],
+      "scarceIn": ["plains", "marsh", "steppe"]
+    },
+    {
+      "id": "furs",
+      "name": "Bundle of furs",
+      "kind": "goods",
+      "description": "Marten and fox, winter coats.",
+      "price": 32,
+      "weight": 4,
+      "soldIn": "town",
+      "madeIn": ["forest", "mountains"],
+      "scarceIn": ["plains", "steppe", "hills"]
+    },
+    {
+      "id": "horsehide",
+      "name": "Horsehide",
+      "kind": "goods",
+      "description": "Tanned with smoke, supple as cloth.",
+      "price": 18,
+      "weight": 4,
+      "soldIn": "town",
+      "madeIn": ["steppe"],
+      "scarceIn": ["forest", "mountains"]
+    },
+    {
+      "id": "dyed-cloth",
+      "name": "Dyed cloth",
+      "kind": "goods",
+      "description": "Madder red and woad blue, folded in paper.",
+      "price": 36,
+      "weight": 3,
+      "soldIn": "town",
+      "madeIn": ["plains", "hills"],
+      "scarceIn": ["mountains", "forest", "steppe"]
+    },
+    {
+      "id": "spices",
+      "name": "Box of spices",
+      "kind": "goods",
+      "description": "Sealed with wax. You can smell it anyway.",
+      "price": 58,
+      "weight": 1,
+      "soldIn": "town",
+      "madeIn": ["steppe"],
+      "scarceIn": ["forest", "marsh", "hills"]
+    },
+    {
+      "id": "silver-ore",
+      "name": "Silver ore",
+      "kind": "goods",
+      "description": "Dark lumps with a grey gleam at the edges.",
+      "price": 50,
+      "weight": 6,
+      "soldIn": "town",
+      "madeIn": ["mountains"],
+      "scarceIn": ["plains", "marsh"]
+    },
+    {
+      "id": "old-coins",
+      "name": "Pouch of old coins",
+      "kind": "treasure",
+      "description": "Nobody alive remembers the king on them.",
+      "price": 25,
+      "weight": 0,
+      "soldIn": "nowhere"
+    },
+    {
+      "id": "gold-locket",
+      "name": "Gold locket",
+      "kind": "treasure",
+      "description": "Inside, a curl of hair and no name.",
+      "price": 45,
+      "weight": 0,
+      "soldIn": "nowhere"
+    },
+    {
+      "id": "carved-idol",
+      "name": "Carved idol",
+      "kind": "treasure",
+      "description": "Walrus ivory, rubbed smooth by hands.",
+      "price": 60,
+      "weight": 0,
+      "soldIn": "nowhere"
+    },
+    {
+      "id": "uncut-garnet",
+      "name": "Uncut garnet",
+      "kind": "treasure",
+      "description": "A dull red pebble until you hold it to the sun.",
+      "price": 85,
+      "weight": 0,
+      "soldIn": "nowhere"
+    }
+  ]
+}

@@ -22,8 +22,8 @@
               "path": {
                 "type": "string",
                 "maxLength": 200,
-                "pattern": "^[a-z0-9_-]+(?:\\/[a-z0-9_-]+)*\\.(?:svg|png|webp|jpg)$",
-                "description": "The image file, relative to the assets/ folder, e.g. \"portraits/guard-1.png\". Lowercase; .svg, .png, .webp, or .jpg."
+                "pattern": "^(?:[a-z0-9_-]+(?:\\/[a-z0-9_-]+)*\\.(?:svg|png|webp|jpg)|models\\/[a-z0-9_-]+\\.json)$",
+                "description": "The image file, relative to the assets/ folder, e.g. \"portraits/guard-1.png\". Lowercase; .svg, .png, .webp, or .jpg. Models made in Blender are \"models/<name>.json\"."
               },
               "description": {
                 "type": "string",
@@ -82,8 +82,8 @@
               "path": {
                 "type": "string",
                 "maxLength": 200,
-                "pattern": "^[a-z0-9_-]+(?:\\/[a-z0-9_-]+)*\\.(?:svg|png|webp|jpg)$",
-                "description": "The image file, relative to the assets/ folder, e.g. \"portraits/guard-1.png\". Lowercase; .svg, .png, .webp, or .jpg."
+                "pattern": "^(?:[a-z0-9_-]+(?:\\/[a-z0-9_-]+)*\\.(?:svg|png|webp|jpg)|models\\/[a-z0-9_-]+\\.json)$",
+                "description": "The image file, relative to the assets/ folder, e.g. \"portraits/guard-1.png\". Lowercase; .svg, .png, .webp, or .jpg. Models made in Blender are \"models/<name>.json\"."
               },
               "description": {
                 "type": "string",
@@ -125,8 +125,8 @@
               "path": {
                 "type": "string",
                 "maxLength": 200,
-                "pattern": "^[a-z0-9_-]+(?:\\/[a-z0-9_-]+)*\\.(?:svg|png|webp|jpg)$",
-                "description": "The image file, relative to the assets/ folder, e.g. \"portraits/guard-1.png\". Lowercase; .svg, .png, .webp, or .jpg."
+                "pattern": "^(?:[a-z0-9_-]+(?:\\/[a-z0-9_-]+)*\\.(?:svg|png|webp|jpg)|models\\/[a-z0-9_-]+\\.json)$",
+                "description": "The image file, relative to the assets/ folder, e.g. \"portraits/guard-1.png\". Lowercase; .svg, .png, .webp, or .jpg. Models made in Blender are \"models/<name>.json\"."
               },
               "description": {
                 "type": "string",

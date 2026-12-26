@@ -1,40 +1,121 @@
 # Worldly style guide
 
-How Worldly looks. Every image and screen follows this guide, so the game
-reads as one illustrated book. Prompt conventions for generated art are in
-[PROMPTS.md](PROMPTS.md). Decisions were agreed with the owner on 2026-12-05
-(roadmap task M0-07); change them only with the owner.
+How Worldly looks. Every image, model, and screen follows this guide. Prompt
+conventions for generated art are in [PROMPTS.md](PROMPTS.md). The owner set
+the direction on 2026-12-25 and sharpened it on 2026-12-26 ("both worlds",
+below); change it only with the owner.
 
 ## The idea in one line
 
-An old, well-used adventure book, illustrated in ink and watercolour, whose
-pages grow greyer and colder as the realm falls apart.
+A hand-built diorama at golden hour, peopled by painted miniatures, that turns
+into an old painted map as the camera rises, and grows greyer and colder as
+the realm falls apart.
 
-## Illustration style (portraits and scenes)
+## The 3D world: a diorama with HD-2D light
 
-**Ink and watercolour book illustration.**
+- **Depth.** A low, tilted camera with a narrow lens. Near and far ground fall
+  softly out of focus, like a photographed model.
+- **Light does the work.** Low sun, long soft shadows, warm highlights and
+  cool shade, haze in the distance. At night, moonlight, and warm windows and
+  lamps that glow.
+- **Pixels on real shapes.** Textures are pixel art, about 16 to 24 pixels per
+  metre, always sharp, never smoothed. Buildings, trees, and cliffs are true
+  3D shapes wearing them.
+- **People are painted miniatures:** 3D figures about five heads tall, with
+  readable silhouettes and pixel-art textures. What they wear and carry shows
+  on them. See [figures](../docs/design/figures.md).
+- **Nothing on a grid.** Roads curve, houses sit at angles, trees cluster, and
+  the ground is never flat or evenly tiled.
+- **Always moving.** Grass and leaves sway, water glints, smoke rises, dust
+  and fireflies drift. The camera eases; it never snaps.
+- **The map is the world.** Rising up, clouds close and part again over a flat
+  parchment map in ink and wash: inked coasts, and bare parchment where the
+  player has not been. See [the world map](#the-world-map-an-engraved-chart).
 
-Do:
+Don't: photorealism, smooth plastic low-poly, neon, visible tiles, hard cuts
+between views, or cluttered screens.
 
-- Confident ink linework, drawn with a pen or brush, of varying weight; it
-  defines the forms.
-- Loose, transparent watercolour washes that do not always stay inside the
-  lines.
-- Visible paper texture (cold-press watercolour paper), and soft vignetted
-  edges that fade into the page.
-- Limited colour: three or four colours from the current palette stage
-  (below), plus ink.
-- Natural, slightly weathered people: lived-in clothes, uneven faces, real
-  proportions.
-- Simple compositions that read at small sizes, with one clear subject.
+Textures and models made by code in `src/ui/stage/` come from the AI
+assistant and are covered by the code assistance line in the README. Image
+files are listed in the manifest as always.
 
-Don't:
+## Both worlds: PlayStation 1 charm, modern detail
 
-- Photorealism, 3D renders, glossy digital painting, or anime styles.
-- Saturated or neon colours, lens flares, glowing effects.
-- Text, lettering, signatures, borders, or frames inside the image (the
-  interface supplies frames).
-- Busy backgrounds that compete with the subject.
+The owner's direction, 2026-12-26: keep the look of the first PlayStation,
+which they love, and give it fine textures, real layers, and true 3D detail on
+everything: armour, weapons, clothes, accessories, buildings, objects. If the
+two ever clash, detail may go beyond what that console could do.
+
+| Keep from then | Take from now |
+|---|---|
+| Sharp, visible pixels, never smoothed | Many more of them: the closer a thing can be seen, the finer |
+| Clear, chunky shapes and strong silhouettes | Edges, straps, rims, rivets, and folds that are really there, not painted on |
+| Few, strong colours per material | Light that answers the material: steel glints, leather has a dull shine, wool has none |
+| Painted shading | Relief in the texture, so that stitches, links, and dents catch the moving light |
+
+- **If it sticks out more than about a centimetre, model it. If less, give it
+  relief. Only colour is merely painted.**
+- **Faking it is welcome** (the owner's word). Small things such as buckles,
+  pins, belt holes, and stitches may be tricks of light instead of polygons, as
+  long as they hold up at the nearest view and keep the same sharp pixels.
+- **Layers are visible as layers:** an edge, a thickness, and a shadow between
+  each and the one beneath.
+- **Every piece has something to find up close:** a maker's stamp, a repair, a
+  worn grip, a knot. Things look used by somebody.
+- **Materials are told apart at a glance**, without colour: steel, iron, brass,
+  leather, wool, linen, silk, fur, wood, bone.
+- Finer by distance: this detail is for the hero, companions, and whoever is
+  near. The crowd and the far side of the street stay cheap.
+- Not: wobbling corners, swimming textures, or low resolution for its own sake.
+
+### The bar: the longsword
+
+![Two pairs of longswords. The right one of each is the bar.](reference/longsword.webp)
+
+The sword on the right of each pair is, in the owner's words, "the perfect mix
+of polygons and detail but the PS1 look" (2026-12-26). **All gear is held to
+it**, whether made in Blender or in code. Put new work next to it and compare:
+
+- **Few triangles, plain outline.** About 670 for a whole sword. The outline is
+  simple but shaped: it swells, narrows, and ends in something.
+- **Fine, sharp pixels.** About 450 to the metre along the sword, never
+  smoothed, in five or six tones a material.
+- **The small things are in the relief:** the cord's windings, the rings, the
+  cut lozenge and star, the nicks. They catch the light as it moves.
+- **Dark in every hollow, bright on every worn edge.** That is what makes it
+  read from afar.
+- **One calm place.** The blade is quiet, so that the hilt can be rich.
+
+It is made by `tools/blender/longsword.py`. How such pieces reach the game:
+[the gear plan](../docs/plans/m1-14.md#blender).
+
+## Painted art (portraits and scenes)
+
+**Ink and watercolour.** Confident ink lines of varying weight, loose
+transparent washes, visible paper, three or four palette colours, and
+natural, weathered people. No photorealism, glossy digital painting, anime, or
+text inside images.
+
+## The world map: an engraved chart
+
+An old printed chart, coloured by hand, in the manner of Ortelius and the Carta
+Marina.
+
+- **Engraved, not sketched.** Beasts, the ship, the compass, and the signs look
+  cut in copper: hatching follows the form, lines swell in the shade, thin out
+  in the light, and cross where it is darkest. No outlines filled with flat
+  colour.
+- **Ink only, on a transparent ground.** The parchment shows through. Colour
+  comes from the map itself, as thin washes over explored land; the sea leans
+  toward the colour of paper.
+- **Few and large.** One big beast with room around it, never clutter. They
+  live where nothing is known, and fade as the land becomes known.
+- **Flat.** Seen from straight above, north up. No 3D table, no tilt.
+- **Names** are page text, never part of an image. Places only heard of are in
+  italics, without a sign.
+
+Away from the hero, explored land in 3D is bare and grey, and what lies
+unexplored beyond it is dark.
 
 ## Setting
 
@@ -52,8 +133,12 @@ not a historical period).
 - **Magic** is rare and feared. When it appears it is subtle: a faint
   unnatural light, frost, smoke, a wrong colour. Never fireballs or glowing
   runes. Resurrection is treated like necromancy and is shown as unsettling.
-- **Avoid:** elves, dwarves, and other fantasy peoples; dragons and other
-  monsters unless the design calls for them; modern objects.
+- **Peoples** are all humanoid and grounded: humans, the Elfin, and races of our
+  own, listed in [characters](../docs/design/characters.md#races). Never exact
+  copies of traditional fantasy races.
+- **Avoid:** dragons and other
+  monsters unless the design calls for them (the beasts on the world map are
+  mapmakers' tales); modern objects.
 
 ## Palette and order stages
 
@@ -87,18 +172,17 @@ Light and weather words for each stage, used in prompts:
 | Fractured | Cold grey light, haze or smoke |
 | Collapsed | Dim, ash-grey, rain or ash |
 
-## Interface: an open book on a dark desk
+## Interface: quiet, over the world
 
-- The game sits on a dark desk (`#1E1712`). The story is set on a parchment
-  page, framed by a leather or dark wood surround.
-- **Body text:** ink colour on parchment, a serif book typeface, generous
-  line height (about 1.6), and a comfortable line length (about 60 to 70
-  characters).
-- **Choices** look like entries in the book: a plain list, not glossy
-  buttons. They underline or take the rust colour on hover and focus, and are
-  always reachable by keyboard.
-- **Ornaments** (dividers, corner flourishes, initials) are simple SVG,
-  following the rules below.
+- The world fills the screen. Interface sits lightly over it and only when it
+  is needed.
+- **Panels** (dialogue, character sheet, menus) are parchment with an ink
+  rule and a leather edge, dark text, and generous spacing.
+- **Dialogue** sits along the bottom, with the speaker's name on a small tab.
+  The world stays visible and the camera leans in.
+- **Choices** are a plain list. They take the rust colour on hover and focus,
+  and are always reachable by keyboard.
+- **Ornaments** (dividers, corners) are simple SVG, following the rules below.
 - **Typeface:** for now the system's serif book fonts
   (`Georgia, 'Iowan Old Style', 'Palatino Linotype', serif`). No font files
   are bundled yet; an open-licence book typeface is a release-polish (M8)

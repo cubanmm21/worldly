@@ -1,0 +1,216 @@
+# The open world
+
+How Worldly is played: a character walking a living 3D world. This is the
+core of the game; every other system plugs into it. What the world contains
+is in [world](world.md); how it looks is in [STYLE.md](../../assets/STYLE.md).
+
+## What the player does
+
+- **Walks** with WASD or the arrow keys. Shift runs.
+- **Clicks** the ground to walk there. Clicking a person, door, or object
+  walks over to it and uses it. **E** uses whatever is nearest.
+- **Scrolls** to move the camera, from over the character's shoulder up about
+  100 feet, through clouds, and out onto a parchment world map. Scrolling in
+  goes down through the clouds again, onto any land that is explored. See
+  [the way up](#the-way-up-from-the-street-to-the-map).
+- **Talks** in a dialogue box over the living world. Choices are made in
+  dialogue and cutscenes, and in where the player goes and what they do. There
+  is no separate book or text mode.
+
+## One land, one scale
+
+One unit of the world map is **10 metres**, so the world is 10 by 6.4 km, with
+neighbouring settlements one to two minutes' run apart. There are no loading
+screens or separate local maps.
+
+`src/core/land.ts` answers questions about any spot, from the seed alone:
+height, water, kind of ground, roads, and whether it can be walked on.
+
+- **Terrain** follows each region: plains roll, marshes hold pools, mountains
+  rise past a hundred metres. Regions melt into each other.
+- **Roads** find their own way around steep ground and water, and the land is
+  levelled under them.
+- **Settlements** are laid out from the seed (`townPlan.ts`): a square, streets
+  toward each road, houses along them, and the buildings that offer services.
+- **Wild sites** (ruins, standing stones, caves, shrines) are set into the
+  terrain that suits them. Dungeons open from cave mouths and ruins (M3).
+
+The land is worked out again from the seed on loading, not saved. Until 1.0 an
+update may reshape it; a party left somewhere impassable is moved to its last
+settlement.
+
+## Time never stops
+
+The clock runs in real time, whatever the player is doing: **one hour every 40
+seconds**, so a day and night last 16 minutes. The sun, the sky, and the lamps
+in windows move with it.
+
+| Situation | The clock |
+|---|---|
+| Walking, standing, menus open | Runs |
+| Dialogue and cutscenes | Stops, unless the story skips ahead |
+| Fast travel, sleep | Jumps ahead by whole hours |
+| Combat (M3) | Stops |
+
+The stage measures real time and sends core a `pass-time` action about once a
+second. Core never reads a clock itself, so games stay reproducible. Walking
+to a neighbouring settlement takes about as many hours as travelling there by
+map.
+
+## The way up: from the street to the map
+
+The owner's design (2026-12-26). It keeps the best part of the zoom that came
+before it: **one unbroken movement of the scroll wheel**, both ways,
+that can be stopped or turned around at any point. No cut, no loading screen,
+and no separate screen to open. Only what is seen from high up changes, from a
+far 3D view into the map.
+
+1. **The land in 3D.** Scrolling out lifts the camera about 100 feet above
+   where it usually is.
+2. **Clouds.** The camera rises on through cloud, which thickens with height
+   until it is all there is, and thins again above.
+3. **The world map.** The cloud opens onto a **flat parchment map**: a drawing,
+   not a 3D view. It can be dragged and zoomed.
+
+**The map** looks like an old chart. What the party does not know is bare
+parchment, and the **edges always** carry sea creatures, strange beasts, and
+half-guessed drawings of things nobody has seen.
+
+**What is known.** A new campaign knows the first town and the land around it.
+Settlements that a visited place's roads or ships lead to are **heard of**:
+their names are on the map, in italics, but without a sign. What else is known
+at the start (coasts, countries) is decided later, with the owner.
+
+**How far the view goes.** It stops about **2 km past what is explored**, both
+when dragging and when zooming out, and grows with exploring. Nobody scrolls
+over endless empty parchment, and the size of the world is not given away.
+
+**Down again, onto explored land only.** Scrolling in goes through the clouds
+and into the 3D land under the pointer. Blank parchment cannot be entered: the
+map comes nearer, then stops above the clouds. (The owner's decision; it
+replaces "down again, anywhere".)
+
+| Where | What is seen |
+|---|---|
+| Around the hero | Everything, in full colour and life |
+| Explored land elsewhere | Only the bare shape of the land, in grey, as in the fog of war of older games: no towns, roads, plants, people, or names |
+| Unexplored land beyond it | Darkness. The view cannot be dragged there |
+
+While looking elsewhere the hero stays put, the clock runs, and a key or button
+goes back to them; so does walking. Being attacked or spoken to does too.
+
+### Staying fast in a world that is all uncovered
+
+The cost must follow **what is on the screen**, never how much is known.
+
+| Question | Answer |
+|---|---|
+| How is a place remembered? | It is not stored. The seed gives the same land every time (`core/land.ts`), so only what cannot be worked out again is saved |
+| What is saved, then? | One bit for each explored square (`core/fog.ts`), the hour each settlement was last seen, and later only what has *changed* somewhere |
+| What does the map draw from? | A **survey**: one picture of 1000 x 640 dots, a dot for every 10 m. The land is looked up from the seed only for explored squares and those that touch them, nearest first, a little each frame. Nothing of it is saved |
+| What does drawing the map cost? | The same however much is explored: each point of the screen reads the survey, and signs for woods and hills are worked out there too |
+| When is land made in 3D? | Only once the view comes down through the clouds, around the spot looked at, nearest first, within the frame's building allowance (`stage.ts`) |
+| When is it let go? | As the view leaves, as `ground.ts` already does with squares left behind. Above the clouds no 3D is drawn at all |
+| What does a far place skip? | Towns, plants, people, and lamps are never made there; it is bare ground in grey |
+
+| Part | Where (`src/ui/stage/`) |
+|---|---|
+| The one line of heights, and what is in sight | `cameraRig.ts` |
+| The clouds | `clouds.ts` |
+| The size of the sheet, and how far the view goes | `chart/sheet.ts` |
+| The survey | `chart/survey.ts` |
+| Parchment, ink, washes, beasts, signs, and roads | `chart/paper.ts`, put together by `chart/chart.ts` |
+| Making the map's art, in development only | `chart/studio/` (see [PROMPTS.md](../../assets/PROMPTS.md#engraved-map-art)) |
+
+The far 3D map view that came before (map colours in the ground's shader, road
+ribbons over the land) is removed.
+
+**Proof:** a trial in `trials.ts` on a world that is wholly uncovered: map,
+zooming in far away, and coming back stay within the budgets of
+[performance.md](performance.md), and memory is the same after ten such trips
+as after one.
+
+### How others do it, and what was chosen
+
+The owner asked for Europa Universalis V and games like it as the reference.
+
+- **Crusader Kings 3 and Europa Universalis** let a paper map take over from
+  the terrain when zoomed far out, and shift the sea toward the colour of
+  paper. They use a few large monsters instead of clutter.
+- **Old charts** (Ortelius, the Carta Marina) show their beasts as engraved
+  specimens, with light colouring by hand.
+
+| | Why |
+|---|---|
+| **Chosen:** engraved art under thin washes of colour, a sea near the colour of paper, few and large beasts | Looks like a real old chart, and stays readable |
+| **Not chosen:** hand-drawn SVG | Looked childish |
+| **Not chosen:** a map on a table in 3D | The owner wants it flat |
+
+## Fog of war
+
+Each part of the world is in one of three states:
+
+| State | Seen as |
+|---|---|
+| Unknown | On the map, blank parchment, which cannot be zoomed into. Beyond explored land seen from afar, darkness |
+| Remembered | On the map, drawn as it was when last seen. Zoomed in on, bare grey land. On foot, muted and still at the edge of sight |
+| In sight | Full colour and life |
+
+The world goes on under the fog. The game keeps the hour each settlement was
+last seen; systems use it to work out what has changed since (prices in M2,
+people in M4, the state of order in M7), and the player finds out by going
+back.
+
+## People and encounters
+
+- **Townsfolk** stand and walk in settlements by day, drawn from the local
+  culture. Those with work to offer are found where they work.
+- **Encounters** are scenes that wait in the world: a traveller by the road, a
+  cart, a grave. They appear ahead of the player as they walk, marked when
+  close. The player can walk over to them or walk on by.
+- Coming up to one opens its [scene](narrative.md) as dialogue.
+
+## Travel by map
+
+On the map, clicking a settlement the player has been to, or one a road leads
+to from here, offers to travel there. The party goes by road, hours pass, and
+encounters can stop them on the way. Ships sail between harbours.
+
+## Handcrafted places
+
+The world is generated, but the main story is written. The two meet in
+**story places**: handcrafted towns, dungeons, characters, and set pieces that
+every world must contain.
+
+- A story place is data in `src/content/`: its layout, its people, its scenes,
+  and **what kind of spot it needs** (terrain, distance from the start, near a
+  coast, in the capital's country). World generation finds the best spot for
+  each and builds the land around it. A world that cannot hold them all is
+  generated again.
+- Scenes and quests name places by **role** ("the capital", "the old
+  monastery"), and the text gets the name that world gave it.
+- A test generates many worlds and checks that every story place is present
+  and can be reached.
+- Story places are built with M5 (quests) and M7 (the main story).
+
+### Keeping the world large
+
+- The far map must not give the world away. Beyond what the party has seen or
+  heard of there is only blank parchment and the mapmaker's monsters.
+- The opening starts from the hero's own country, not from the whole world.
+- Landmarks that can be seen from afar and are worth the walk matter more than
+  size. Every hour of walking should bring something into view.
+
+## How it is built
+
+| Part | Where | Job |
+|---|---|---|
+| Land | `core/land.ts` and helpers | What is where. Pure and seeded |
+| Walking | `core/walking.ts` | Checks each step, clears fog, meets encounters |
+| Stage | `ui/stage/` | Draws the land and everything on it with three.js. No rules |
+| Overlays | `ui/*.svelte` | Dialogue, prompts, character sheet, menus |
+
+The stage moves the character smoothly every frame and sends core a `walk`
+action every few metres. Core checks it and has the last word. Each kind of
+thing drawn (ground, water, plants, buildings, people, sky) is its own file
+with one small interface, so any can be redrawn without touching the rest.

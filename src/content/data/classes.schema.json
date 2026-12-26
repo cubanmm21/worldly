@@ -23,8 +23,28 @@
             "maxLength": 80,
             "description": "Name shown to the player."
           },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "first",
+              "base",
+              "advanced",
+              "regional"
+            ],
+            "description": "Everyone starts in the one first class; the others are learned later."
+          },
+          "from": {
+            "description": "The classes that must be practised first. Left out for first and base classes.",
+            "minItems": 1,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
           "cultureId": {
-            "description": "For a regional class: the culture that teaches it. Left out for common classes.",
+            "description": "For a regional class: the culture whose masters teach it.",
             "type": "string",
             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
@@ -45,6 +65,23 @@
               "charm"
             ],
             "description": "Starts one higher, and grows with every second level."
+          },
+          "secondAttribute": {
+            "description": "Also useful to it, when a class is recommended.",
+            "type": "string",
+            "enum": [
+              "might",
+              "grace",
+              "grit",
+              "wits",
+              "will",
+              "charm"
+            ]
+          },
+          "starter": {
+            "description": "The Adventurers' Company offers it to a Wanderer who joins.",
+            "type": "boolean",
+            "const": true
           },
           "skills": {
             "type": "object",
@@ -72,6 +109,7 @@
         "required": [
           "id",
           "name",
+          "tier",
           "description",
           "mainAttribute",
           "skills"

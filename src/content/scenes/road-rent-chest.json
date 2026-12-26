@@ -191,7 +191,7 @@
             {
               "any": [
                 {
-                  "class": "soldier"
+                  "class": "fighter"
                 },
                 {
                   "class": "knight"
@@ -269,7 +269,7 @@
                   "trait": "ruthless"
                 },
                 {
-                  "background": "orphan"
+                  "background": "urchin"
                 }
               ]
             }

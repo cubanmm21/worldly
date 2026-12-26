@@ -1,0 +1,71 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "resident-odile",
+  "title": "The Adventurers' Company",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "A brass plate by the inn door reads THE ADVENTURERS' COMPANY, and under it, in chalk, CHAPTER OF {place}. The woman beneath it has a ledger on one arm and a pen behind each ear.\n\n\"Odile. I keep the book. If you are here about the drains, it's the next door along.\"",
+      "choices": [
+        {
+          "id": "join",
+          "text": "Ask to join the Company",
+          "goto": "join",
+          "when": [{ "class": "wanderer" }]
+        },
+        { "id": "about", "text": "Ask what the Company does", "goto": "about" },
+        {
+          "id": "member",
+          "text": "Ask how your page is looking",
+          "goto": "member",
+          "when": [{ "flag": "company-member" }]
+        },
+        { "id": "leave", "text": "Say goodbye", "end": true }
+      ]
+    },
+    "about": {
+      "text": "\"Somebody has trouble. They pay us a little. We send a person who is not yet dead.\" She turns a page. \"There is a chapter in most towns, and each one knows what the others know, about a month late. We teach you a calling. You bring back a tenth, and the truth about what was down there.\n\n\"The second part matters more. People do lie about the first.\"",
+      "choices": [
+        {
+          "id": "join",
+          "text": "Ask to join",
+          "goto": "join",
+          "when": [{ "class": "wanderer" }]
+        },
+        { "id": "leave", "text": "Thank her and go", "end": true }
+      ]
+    },
+    "join": {
+      "text": "Odile finds a clean page and writes *{name}* at the top without asking how to spell it.\n\n\"Calling: Wanderer. Everyone's first line says that. Mine does.\" She looks at your hands, your boots, and the staff, in that order. \"We have three teachers in this chapter. You may take up one of their callings today. You can learn others later, but nobody forgets their first. So?\"",
+      "choices": [
+        { "id": "fighter", "text": "Fighter: to stand in front", "goto": "fighter" },
+        { "id": "ranger", "text": "Ranger: to see it first, and shoot it", "goto": "ranger" },
+        { "id": "scholar", "text": "Scholar: to know what it is", "goto": "scholar" },
+        { "id": "wait", "text": "Say you need to think about it", "goto": "wait" }
+      ]
+    },
+    "wait": {
+      "text": "\"Good.\" She blots the page and leaves the line empty. \"The ones who answer at once tend to be the ones I cross out. I am here until the lamps go out, most days.\"",
+      "choices": [{ "id": "leave", "text": "Say goodbye", "end": true }]
+    },
+    "fighter": {
+      "text": "The teacher is a wide, quiet man who hands you a sword by the blade, to see how you take it. By evening your arms do not belong to you. By the end you have stopped looking at the sword and started looking at him, and he nods, once.\n\nOdile writes *Fighter*, and turns the ledger so that you can sign.",
+      "effects": [{ "hours": 4 }, { "becomeClass": "fighter" }, { "setFlag": "company-member" }],
+      "choices": [{ "id": "sign", "text": "Sign your name", "end": true }]
+    },
+    "ranger": {
+      "text": "The teacher takes you out past the last fence, sits down in the grass, and tells you to find her. It takes an hour. She was four steps away. After that she gives you the bow, and it is somehow the easier half of the lesson.\n\nOdile writes *Ranger*, and turns the ledger so that you can sign.",
+      "effects": [{ "hours": 4 }, { "becomeClass": "ranger" }, { "setFlag": "company-member" }],
+      "choices": [{ "id": "sign", "text": "Sign your name", "end": true }]
+    },
+    "scholar": {
+      "text": "The teacher asks you eleven questions, and is pleased only when you say that you do not know. Then a candle, a word, and a long afternoon of nothing. When the flame finally leans toward your hand, there is no draught in the room.\n\nOdile writes *Scholar*, and turns the ledger so that you can sign.",
+      "effects": [{ "hours": 4 }, { "becomeClass": "scholar" }, { "setFlag": "company-member" }],
+      "choices": [{ "id": "sign", "text": "Sign your name", "end": true }]
+    },
+    "member": {
+      "text": "She finds it without looking. \"Mostly white. That is what new pages are like.\" She taps the notice board through the window. \"Bring me something to write down.\"",
+      "choices": [{ "id": "leave", "text": "Say goodbye", "end": true }]
+    }
+  }
+}

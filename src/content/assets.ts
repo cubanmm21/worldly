@@ -10,10 +10,14 @@
  * Vite bundles every file in assets/ and gives each a URL with a content hash,
  * so browsers and the desktop app never show a stale image after an update.
  *
- * Depends on: assetManifest.ts; Vite (`import.meta.glob` and `?raw`/`?url`
+ * Models (assets/models/) are built into the program instead, as other game data
+ * is, and are found with `assetModel('model.longsword')`.
+ *
+ * Depends on: assetManifest.ts, model.ts; Vite (`import.meta.glob` and `?raw`/`?url`
  * imports, resolved at build time).
  */
 import manifestText from '../../assets/manifest.json?raw';
+import { readModel, type Model } from './model';
 import { checkManifest, type AssetEntry, type AssetManifest } from './assetManifest';
 
 /** Prefix of the glob keys below; stripped to get paths relative to assets/. */
@@ -31,11 +35,25 @@ export const assetFileUrls: Readonly<Record<string, string>> = Object.fromEntrie
         '!../../assets/manifest.json',
         '!../../assets/manifest.schema.json',
         '!../../assets/**/*.md',
+        '!../../assets/models/*',
       ],
       { eager: true, query: '?url', import: 'default' },
     ),
   ).map(([key, url]) => [key.slice(ASSETS_PREFIX.length), url]),
 );
+
+/** The unread contents of every model file, keyed by path relative to assets/. */
+const modelFiles: Readonly<Record<string, unknown>> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<unknown>('../../assets/models/*.json', { eager: true, import: 'default' }),
+  ).map(([key, data]) => [key.slice(ASSETS_PREFIX.length), data]),
+);
+
+/** The path of every asset file, relative to assets/. */
+export const assetFiles: readonly string[] = [
+  ...Object.keys(assetFileUrls),
+  ...Object.keys(modelFiles),
+];
 
 /** The validated manifest. Loading this module throws if the manifest is invalid. */
 export const manifest: AssetManifest = loadManifest();
@@ -52,6 +70,20 @@ export function assetUrl(id: string): string {
     throw new Error(`Unknown asset ID "${id}". Is it listed in assets/manifest.json?`);
   }
   return url;
+}
+
+const readModels = new Map<string, Model>();
+
+/** Returns a model, reading it the first time it is asked for. Throws if there is none with this ID. */
+export function assetModel(id: string): Model {
+  let model = readModels.get(id);
+  if (!model) {
+    const data = modelFiles[entriesById.get(id)?.path ?? ''];
+    if (data === undefined) throw new Error(`"${id}" is not a model in assets/manifest.json.`);
+    model = readModel(data);
+    readModels.set(id, model);
+  }
+  return model;
 }
 
 /** One line of the in-game credits for AI-made art. */
@@ -81,7 +113,7 @@ function loadManifest(): AssetManifest {
   } catch {
     throw new Error('assets/manifest.json is not valid JSON.');
   }
-  const { manifest: checked, problems } = checkManifest(data, Object.keys(assetFileUrls));
+  const { manifest: checked, problems } = checkManifest(data, assetFiles);
   if (!checked || problems.length > 0) {
     throw new Error(`The asset manifest has problems:\n- ${problems.join('\n- ')}`);
   }
