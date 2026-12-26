@@ -3,8 +3,9 @@
  * and flower boxes. Upper floors lean out over the street.
  *
  * Depends on: the town's building kit (mason, parts, roofs, site, trade,
- * chalk, indoors).
+ * chalk, indoors), core/interior.ts (how thick walls are).
  */
+import { WALL } from '../../../../core/interior';
 import type { BuildingUse } from '../../../../core/townPlan';
 import { chalkNumber } from '../chalk';
 import { firewood, pot } from '../clutter';
@@ -311,7 +312,7 @@ function openFloor(site: Site, height: number, walls: Coat, wood: Coat): void {
   buildRooms(site, rooms, wood);
 }
 
-/** The way into a house with rooms: a lintel on two jambs, its leaves standing open inside. */
+/** The way into a house with rooms: a lintel on two jambs, its leaves folded back against the wall inside. */
 function openDoor(site: Site, height: number, way: number): void {
   const { mason: m } = site;
   const high = 2.4;
@@ -319,8 +320,10 @@ function openDoor(site: Site, height: number, way: number): void {
   m.box(0, high, 0.03, way + 0.7, 0.3, 0.14, DRESSED);
   for (const side of [-1, 1]) {
     m.box(side * (way / 2 + 0.14), 0, 0, 0.3, high, 0.2, DRESSED);
-    const leaf: Coat = { skin: 'planks', tint: '#6f8458', upright: true };
-    m.box(side * (way / 2 + 0.02), 0, -0.4 - way / 4, 0.08, high - 0.08, way / 2, leaf);
+    m.as('room', () => {
+      const leaf: Coat = { skin: 'planks', tint: '#6f8458', upright: true };
+      m.box(side * way * 0.75, 0.02, -WALL - 0.06, way / 2, high - 0.1, 0.08, leaf);
+    });
   }
 }
 
@@ -390,7 +393,7 @@ function dwelling(site: Site): void {
   // One walks into rooms by the middle.
   const doorX = way ? 0 : beside;
   const stoneBelow = floors > 1 && site.chance(0.6);
-  site.footing(STONE, { height: 0.12 });
+  site.footing(STONE, { height: way ? 0 : 0.12 });
 
   const low = floors > 1 ? FLOOR : 2.65;
   if (way) {
