@@ -1,4 +1,94 @@
 {
   "$schema": "./cues.schema.json",
-  "cues": []
+  "cues": [
+    {
+      "id": "idony-hails",
+      "when": [
+        {
+          "chapter": "road"
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [2.6, -307]
+          },
+          "within": 13
+        }
+      ],
+      "sceneId": "road-home"
+    },
+    {
+      "id": "rider-hails",
+      "when": [
+        {
+          "chapter": "road"
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [-9, -281]
+          },
+          "within": 11
+        }
+      ],
+      "sceneId": "road-rider"
+    },
+    {
+      "id": "vane-hails",
+      "when": [
+        {
+          "chapter": "road"
+        },
+        {
+          "not": {
+            "flag": "p-met-vane"
+          }
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [14.4, -236.5]
+          },
+          "within": 10
+        }
+      ],
+      "sceneId": "road-vane"
+    },
+    {
+      "id": "first-sight-of-home",
+      "when": [
+        {
+          "not": {
+            "flag": "p-saw-home"
+          }
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [20, -194]
+          },
+          "within": 12
+        }
+      ],
+      "sceneId": "road-rise"
+    },
+    {
+      "id": "home-another-way",
+      "when": [
+        {
+          "chapter": "road"
+        },
+        {
+          "near": {
+            "settlement": "ashfield"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "p-saw-home"
+        }
+      ]
+    }
+  ]
 }

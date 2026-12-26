@@ -1,4 +1,20 @@
 {
   "$schema": "./papers.schema.json",
-  "papers": []
+  "papers": [
+    {
+      "id": "form-reply",
+      "title": "The Administrator’s reply to Elder Wend",
+      "hand": "official",
+      "heading": "Office of the Regional Administrator",
+      "text": "Your communication of this date is received and acknowledged. Your concerns have been noted and will be given appropriate consideration in due course.\n\nThis acknowledgment does not constitute a commitment to any particular action.\n\nPlease continue to meet your obligations to the Crown."
+    },
+    {
+      "id": "joans-letter",
+      "title": "The letter to Joan Tull",
+      "hand": "official",
+      "heading": "Eastern Command. Notice to kin",
+      "text": "It is regretted that  WAT TULL,  of the  FOURTH FOOT,  died of  FEVER  in the service of the Crown.\n\nHe was attended, and was without pain.\n\nMoney owing to him has been applied to the cost of his coat.",
+      "signed": "For the Paymaster"
+    }
+  ]
 }

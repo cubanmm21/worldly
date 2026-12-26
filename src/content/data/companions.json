@@ -1,4 +1,122 @@
 {
   "$schema": "./companions.schema.json",
-  "companions": []
+  "companions": [
+    {
+      "id": "idony-marsh",
+      "givenName": "Idony",
+      "familyName": "Marsh",
+      "cultureId": "aldermark",
+      "raceId": "human",
+      "classId": "scholar",
+      "backgroundId": "scribe",
+      "traits": ["honest", "curious"],
+      "level": 1,
+      "attributes": {
+        "might": 2,
+        "grace": 3,
+        "grit": 3,
+        "wits": 6,
+        "will": 5,
+        "charm": 4
+      },
+      "skills": {
+        "lore": 3,
+        "persuasion": 1,
+        "medicine": 1
+      },
+      "scenes": [
+        {
+          "sceneId": "companion-idony"
+        }
+      ]
+    },
+    {
+      "id": "nell-ketch",
+      "givenName": "Nell",
+      "familyName": "Ketch",
+      "cultureId": "aldermark",
+      "raceId": "human",
+      "classId": "wanderer",
+      "backgroundId": "farmer",
+      "traits": ["brave", "cheerful"],
+      "level": 1,
+      "attributes": {
+        "might": 3,
+        "grace": 5,
+        "grit": 4,
+        "wits": 3,
+        "will": 3,
+        "charm": 5
+      },
+      "skills": {
+        "archery": 1,
+        "athletics": 2,
+        "stealth": 1,
+        "survival": 1
+      },
+      "scenes": [
+        {
+          "sceneId": "companion-nell"
+        }
+      ]
+    },
+    {
+      "id": "garrick-stoll",
+      "givenName": "Garrick",
+      "familyName": "Stoll",
+      "cultureId": "aldermark",
+      "raceId": "human",
+      "classId": "fighter",
+      "backgroundId": "soldier",
+      "traits": ["patient", "brooding"],
+      "level": 2,
+      "attributes": {
+        "might": 5,
+        "grace": 3,
+        "grit": 5,
+        "wits": 3,
+        "will": 4,
+        "charm": 3
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 1,
+        "survival": 1
+      },
+      "scenes": [
+        {
+          "sceneId": "companion-garrick"
+        }
+      ]
+    },
+    {
+      "id": "sela-thorne",
+      "givenName": "Sela",
+      "familyName": "Thorne",
+      "cultureId": "aldermark",
+      "raceId": "human",
+      "classId": "ranger",
+      "backgroundId": "hunter",
+      "traits": ["cautious", "honest"],
+      "level": 1,
+      "attributes": {
+        "might": 3,
+        "grace": 6,
+        "grit": 4,
+        "wits": 4,
+        "will": 4,
+        "charm": 2
+      },
+      "skills": {
+        "archery": 2,
+        "stealth": 3,
+        "survival": 2
+      },
+      "scenes": [
+        {
+          "sceneId": "companion-sela"
+        }
+      ]
+    }
+  ]
 }

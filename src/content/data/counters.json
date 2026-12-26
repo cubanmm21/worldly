@@ -1,4 +1,10 @@
 {
   "$schema": "./counters.schema.json",
-  "counters": []
+  "counters": [
+    {
+      "id": "a1-calt-bond",
+      "name": "Calt's trust",
+      "most": 3
+    }
+  ]
 }

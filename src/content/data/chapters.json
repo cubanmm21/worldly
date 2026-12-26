@@ -1,4 +1,18 @@
 {
   "$schema": "./chapters.schema.json",
-  "chapters": []
+  "chapters": [
+    {
+      "id": "road",
+      "title": "Road"
+    },
+    {
+      "id": "muster",
+      "title": "Muster",
+      "when": [
+        {
+          "flag": "p-saw-home"
+        }
+      ]
+    }
+  ]
 }

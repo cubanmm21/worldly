@@ -1,4 +1,82 @@
 {
   "$schema": "./points.schema.json",
-  "points": []
+  "points": [
+    {
+      "id": "own-door",
+      "name": "Your own door",
+      "does": "Look at your door",
+      "place": {
+        "settlement": "ashfield",
+        "building": "house-5",
+        "aside": 0
+      },
+      "sceneId": "muster-own-door"
+    },
+    {
+      "id": "notice-board",
+      "name": "The notice board",
+      "does": "Read the notices",
+      "place": {
+        "settlement": "ashfield",
+        "thing": "board",
+        "aside": -0.8
+      },
+      "sceneId": "muster-board"
+    },
+    {
+      "id": "field-prints",
+      "name": "The burnt field",
+      "does": "Look at the ash",
+      "place": {
+        "settlement": "ashfield",
+        "at": [-31, 71]
+      },
+      "sceneId": "muster-field-prints"
+    },
+    {
+      "id": "chalk-inn",
+      "name": "The number on the inn",
+      "does": "Look at the chalk",
+      "place": {
+        "settlement": "ashfield",
+        "building": "inn",
+        "aside": -0.9
+      },
+      "once": true,
+      "says": "4. The house beside it is 31.",
+      "effects": [
+        {
+          "setFlag": "a1-saw-chalk-numbers"
+        }
+      ]
+    },
+    {
+      "id": "barn-seal",
+      "name": "The tithe barn",
+      "does": "Look at the seal",
+      "place": {
+        "settlement": "ashfield",
+        "building": "tithe-barn",
+        "aside": 1.2
+      },
+      "once": true,
+      "says": "A sun in red wax, on the door of an empty barn."
+    },
+    {
+      "id": "goat-stake",
+      "name": "The goat stake",
+      "does": "Look at the stake",
+      "place": {
+        "settlement": "ashfield",
+        "at": [-48, 262]
+      },
+      "when": [
+        {
+          "flag": "a1-knows-goat-stake"
+        }
+      ],
+      "once": true,
+      "sceneId": "king-stake"
+    }
+  ]
 }
