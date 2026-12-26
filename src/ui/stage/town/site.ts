@@ -10,8 +10,9 @@
  */
 import type { Vector3 } from 'three';
 import type { Building, BuildingUse } from '../../../core/townPlan';
+import type { GoatPlace } from '../animal/goatHerd';
 import { sequence } from '../random';
-import type { Coat, Mason } from './mason';
+import type { Coat, Mason, P3 } from './mason';
 
 /** The height of one floor, in metres. */
 export const FLOOR = 2.9;
@@ -27,6 +28,8 @@ export interface Marks {
   readonly smoke: Vector3[];
   /** The hubs of windmills, and the way their sails face, as an angle around the upright axis. */
   readonly sails: { readonly at: Vector3; readonly turn: number; readonly size: number }[];
+  /** Goats, which move and so are not built but live in a herd. */
+  readonly goats: GoatPlace[];
 }
 
 /** The rooms of a building, in its own frame. */
@@ -98,6 +101,27 @@ export class Site {
   /** Marks a light at a spot of the current frame. */
   lamp(x: number, y: number, z: number): void {
     this.marks.lamps.push(this.mason.spot(x, y, z));
+  }
+
+  /** Marks where a goat lives, facing a way of the current frame. `peg` is where it is tied. */
+  goat(
+    x: number,
+    z: number,
+    turn: number,
+    more: { peg?: P3; sort?: GoatPlace['sort'] } = {},
+  ): void {
+    const { mason } = this;
+    const at = mason.spot(x, 0, z);
+    const ahead = mason.spot(x + Math.sin(turn), 0, z + Math.cos(turn));
+    const peg = more.peg && mason.spot(...more.peg);
+    this.marks.goats.push({
+      x: at.x,
+      z: at.z,
+      facing: Math.atan2(ahead.x - at.x, ahead.z - at.z),
+      seed: Math.floor(this.rand() * 100000),
+      ...(peg && { peg: { x: peg.x, z: peg.z } }),
+      ...(more.sort && { sort: more.sort }),
+    });
   }
 
   /** Marks the top of a chimney. */

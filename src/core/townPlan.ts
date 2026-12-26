@@ -115,6 +115,8 @@ export interface Building {
   readonly floors: number;
   /** A number from 0 to 999 for the stage to vary its looks by. */
   readonly variety: number;
+  /** For walls and towers of poor towns: how far they have come down, 0 hardly, 1 almost gone. */
+  readonly worn?: number;
   /** What a clerk chalks on its door, once he has been round. */
   readonly chalk?: number;
   /** Its rooms, if one can walk into it. */
@@ -161,6 +163,17 @@ export const FIXTURE_KINDS = [
   'chair',
   'bed',
   'dresser',
+  // Of the elder's great room.
+  'harvest-garland',
+  'hall-hanging',
+  'harvest-crown',
+  'name-board',
+  'trestle-table',
+  'harvest-prizes',
+  'chest',
+  'candle-stand',
+  'elder-seat',
+  'rushes',
   // An army's things.
   'tent',
   'bell-tent',
@@ -227,6 +240,7 @@ export const FIXTURE_KINDS = [
   'bridge-side',
   'bare-stall',
   'grain-scales',
+  'old-gate',
   'boarded',
   'pond',
   'fish-rack',
@@ -706,6 +720,12 @@ export const SOLID_SIZES: Readonly<Partial<Record<FixtureKind, readonly [number,
   desk: [1.6, 0.8],
   bed: [1.2, 2.1],
   dresser: [1.7, 0.55],
+  'name-board': [2.9, 0.2],
+  'trestle-table': [2.9, 0.75],
+  'harvest-prizes': [2.9, 0.75],
+  chest: [1.1, 0.6],
+  'candle-stand': [0.4, 0.4],
+  'elder-seat': [0.6, 0.55],
   barrels: [1.4, 1.2],
   tent: [2.7, 3.5],
   'bell-tent': [4.6, 4.6],

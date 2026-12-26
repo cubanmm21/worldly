@@ -360,55 +360,10 @@ const boat: Maker = (site) => {
   m.beam([-1.5, 0.1, 1], [1.4, 0.12, 1.05], 0.06, WOOD);
 };
 
-/** A goat on its peg, standing, grazing, or lying down. */
+/** A goat on its peg. Only the peg is built: the goat and its rope move (animal/goatHerd.ts). */
 const goat: Maker = (site) => {
-  const { mason: m } = site;
-  const tint = site.pick(['#ece4d2', '#d8cbb0', '#8a7258', '#c9b492', '#5f5246']);
-  const coat: Coat = { skin: 'cloth', tint, low: 0.75 };
-  const dark: Coat = { skin: 'plain', tint: darker(tint, 0.6) };
-  const lies = site.chance(0.3);
-  const grazes = !lies && site.chance(0.55);
-  const size = site.between(0.82, 1.05);
-  m.at(0, lies ? -0.36 * size : 0, 0, 0, () => {
-    // Body, chest, and belly, from tail to shoulders.
-    m.placed(0, 0.62 * size, -0.44 * size, [1, 0, 0], [0, 0, 1], () =>
-      m.lathe(
-        [
-          [0.001, -0.03],
-          [0.13 * size, 0],
-          [0.175 * size, 0.1 * size],
-          [0.182 * size, 0.72 * size],
-          [0.13 * size, 0.84 * size],
-          [0.001, 0.88 * size],
-        ],
-        8,
-        coat,
-      ),
-    );
-    if (!lies) {
-      for (const x of [-0.1, 0.1]) {
-        for (const z of [-0.36, 0.28]) m.box(x * size, 0, z * size, 0.075, 0.46 * size, 0.08, coat);
-      }
-    }
-    const [hy, hz] = grazes ? [0.14, 0.72] : [0.98, 0.6];
-    m.beam([0, 0.68 * size, 0.32 * size], [0, hy * size + 0.06, hz * size - 0.06], 0.14, coat);
-    m.box(0, hy * size - 0.02, hz * size, 0.13, 0.16, 0.28, coat);
-    m.detail(() => {
-      for (const way of [-1, 1]) {
-        m.beam(
-          [way * 0.05, hy * size + 0.12, hz * size - 0.08],
-          [way * 0.1, hy * size + 0.3, hz * size - 0.24],
-          0.035,
-          dark,
-        );
-        m.box(way * 0.12, hy * size + 0.06, hz * size - 0.08, 0.12, 0.04, 0.06, coat);
-      }
-      m.box(0, hy * size - 0.12, hz * size + 0.08, 0.04, 0.12, 0.04, dark);
-      m.beam([0, 0.74 * size, -0.44 * size], [0, 0.9 * size, -0.54 * size], 0.06, coat);
-    });
-  });
-  peg(m, 0.75, site.ground(0.75, 0.2), 0.2);
-  m.detail(() => m.beam([0.75, 0.1, 0.2], [0.1, 0.5 * size, 0.38 * size], 0.025, ROPE));
+  peg(site.mason, 0.75, site.ground(0.75, 0.2), 0.2);
+  site.goat(0, 0, 0, { peg: [0.75, 0, 0.2] });
 };
 
 /** A tethering peg, driven into the ground. */
