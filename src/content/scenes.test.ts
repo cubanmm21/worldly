@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../core/reducer';
-import { MOMENTS, viewPassage } from '../core/scene';
+import { viewPassage } from '../core/scene';
 import { newTestGame } from '../core/testFixtures';
 import { gameData } from './gameData';
 import { checkScene } from './sceneChecks';
@@ -25,13 +25,6 @@ describe('the real scenes', () => {
         const next = applyAction(at, { type: 'choose', choiceId: choice.id }, gameData);
         if (next.scene) expect(viewPassage(next, gameData)).toBeDefined();
       }
-    }
-  });
-
-  it('offer something for every moment', () => {
-    for (const moment of MOMENTS) {
-      const count = Object.values(scenes).filter((s) => s.event?.on === moment).length;
-      expect(count, moment).toBeGreaterThan(0);
     }
   });
 });

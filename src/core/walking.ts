@@ -5,7 +5,7 @@
  * Depends on: encounters.ts, fog.ts, land.ts, time.ts, turn.ts,
  * world.ts; state.ts (type).
  */
-import { addEncounterAhead, addTownEncounters, dropDistantEncounters } from './encounters';
+import { addEncounterAhead, addTownEncounters, dropDistantEncounters, hail } from './encounters';
 import { clearFog } from './fog';
 import { landOf } from './land';
 import type { GameState } from './state';
@@ -36,7 +36,7 @@ export function walk(turn: Turn, toX: number, toZ: number): void {
   state.journey = null;
   moveTo(turn, toX, toZ);
 
-  if (state.inTown) return;
+  if (hail(turn) || state.inTown) return;
   state.wandered += length;
   if (state.wandered < ENCOUNTER_DISTANCE) return;
   state.wandered = 0;

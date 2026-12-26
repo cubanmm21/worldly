@@ -3,10 +3,11 @@
  * the design (every culture has one regional class), and broken files are
  * refused.
  *
- * Depends on: vitest, gameData.ts, core/character.ts.
+ * Depends on: vitest, gameData.ts, core/character.ts, core/text.ts.
  */
 import { describe, expect, it } from 'vitest';
 import { backgroundSchema, starterClasses } from '../core/character';
+import { unknownPlaceholders } from '../core/text';
 import { brokenLinks, gameData, loadTable } from './gameData';
 
 describe('the real game data', () => {
@@ -20,6 +21,17 @@ describe('the real game data', () => {
     }
   });
 
+  it('gives every past its own reason to come, with placeholders that exist', () => {
+    const pasts = Object.values(gameData.backgrounds);
+    expect(new Set(pasts.map((b) => b.errand)).size).toBe(pasts.length);
+    expect(new Set(pasts.map((b) => b.seal)).size).toBe(pasts.length);
+    for (const { id, errand, seal } of pasts) {
+      expect(errand, id).toContain('{place}');
+      expect(unknownPlaceholders(errand + seal), id).toEqual([]);
+      expect(errand + seal, id).not.toMatch(/\{(errand|seal)\}/);
+    }
+  });
+
   it('has no repeated names within a culture', () => {
     for (const c of Object.values(gameData.cultures)) {
       for (const list of [c.givenNames, c.familyNames, c.placeStarts, c.placeEnds]) {
@@ -30,7 +42,15 @@ describe('the real game data', () => {
 });
 
 describe('checks', () => {
-  const entry = { id: 'miller', name: 'Miller', description: 'Flour.', skills: {}, silver: 1 };
+  const entry = {
+    id: 'miller',
+    name: 'Miller',
+    description: 'Flour.',
+    skills: {},
+    silver: 1,
+    errand: 'E.',
+    seal: 'S.',
+  };
 
   it('refuses entries that do not match, and repeated IDs', () => {
     const load = (...entries: unknown[]) =>

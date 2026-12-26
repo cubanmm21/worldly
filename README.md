@@ -118,17 +118,6 @@ list appears in the game's credits.
 |---|---|---|
 | `app-icon` | A parchment-coloured globe with meridians and parallels on a dark rounded square. The desktop app icons in src-tauri/icons/ are generated from it. | Claude (Anthropic): SVG code written by the AI assistant |
 | `ui.divider` | A page divider: two hand-drawn ink rules meeting a small ochre lozenge. Separates the story text from the choices. | Claude (Anthropic): SVG code written by the AI assistant |
-| `places.village` | A thatched village: two cottages with smoking chimneys, a stone well, and a dirt road between them. | Claude (Anthropic): SVG code written by the AI assistant |
-| `places.town` | A cobbled street of timber-framed houses leading to the towers of the town gate. | Claude (Anthropic): SVG code written by the AI assistant |
-| `places.city` | A walled city with towers and a gatehouse, a keep rising above its crowded roofs. | Claude (Anthropic): SVG code written by the AI assistant |
-| `places.port` | A harbour with timber-framed houses, a crane on a stone quay, and two cogs at anchor. | Claude (Anthropic): SVG code written by the AI assistant |
-| `places.plains` | Open farmland under a wide sky, with a road winding past fields to a distant windmill. | Claude (Anthropic): SVG code written by the AI assistant |
-| `places.forest` | A road leading between tall trees into a deep forest. | Claude (Anthropic): SVG code written by the AI assistant |
-| `places.hills` | Rolling green hills with grazing sheep and a road winding over them. | Claude (Anthropic): SVG code written by the AI assistant |
-| `places.mountains` | Steep mountain peaks above pine trees, with a track climbing towards a pass. | Claude (Anthropic): SVG code written by the AI assistant |
-| `places.marsh` | A marsh of pools and reeds with a dead tree, crossed by a plank track. | Claude (Anthropic): SVG code written by the AI assistant |
-| `places.steppe` | A windswept steppe with wild horses, a flagged stone cairn, and a track to the horizon. | Claude (Anthropic): SVG code written by the AI assistant |
-| `places.sea` | A cog under a striped sail riding a rolling swell. | Claude (Anthropic): SVG code written by the AI assistant |
 | `map.serpent` | A sea serpent rising from the waves in three coils, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
 | `map.kraken` | A kraken with eight curling arms, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
 | `map.leviathan` | A tusked whale that spouts, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |

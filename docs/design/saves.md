@@ -58,7 +58,8 @@ Players may edit or share save files, and files can be damaged, so
 2. The text is valid JSON describing an object.
 3. The format version is known: upgraded if older, refused if newer.
 4. Every field matches the schema; unknown fields are refused.
-5. Everything it names (places, scenes, classes, traits) exists.
+5. Everything it names (places, classes, traits) exists. A scene that is gone is only
+   left, so that a story taken out of the game never costs anyone a campaign.
 
 A failed load returns a readable message for the player.
 

@@ -290,3 +290,27 @@ describe('coming down with pauses and drags', () => {
     }
   });
 });
+
+describe('a conversation', () => {
+  it('is seen from the side, higher on the screen, and then leaves the view as it was', () => {
+    const rig = newRig();
+    rig.goTo(USUAL_DISTANCE, true);
+    run(rig, 0.5);
+    const row = (x: number, z: number) => new Vector3(x, 1, z).project(rig.camera);
+    const other = { x: HERO.x, z: HERO.z - 1.9 };
+    rig.converse(other);
+    run(rig, 4);
+    expect(rig.height).toBeLessThan(USUAL_DISTANCE * 0.6);
+    const [hero, them] = [row(HERO.x, HERO.z), row(other.x, other.z)];
+    expect(hero.y).toBeGreaterThan(0.15);
+    expect(them.y).toBeLessThan(0.75);
+    // Side by side, not one behind the other.
+    expect(Math.abs(hero.x - them.x)).toBeGreaterThan(0.1);
+
+    rig.converse(undefined);
+    run(rig, 4);
+    expect(rig.height).toBeCloseTo(USUAL_DISTANCE, 1);
+    expect(rig.yaw).toBeCloseTo(0, 2);
+    expect(row(HERO.x, HERO.z).y).toBeCloseTo(0, 1);
+  });
+});

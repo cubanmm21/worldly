@@ -100,6 +100,12 @@ export const backgroundSchema = z
       .partialRecord(skillSchema, z.int().min(1).max(3))
       .describe('Skill ranks added to those from the class.'),
     silver: z.int().min(0).max(500).describe('Money the character starts with.'),
+    errand: text.describe(
+      'Why they are on the road to the first village, said as the game starts. Written to the player; may use {placeholders}.',
+    ),
+    seal: text.describe(
+      "What the seal on the courier's letter means to them, as a sentence or two in the courier scene. May use {placeholders}.",
+    ),
   })
   .describe('What a character did before the story began.');
 /** What a character did before the story began. */

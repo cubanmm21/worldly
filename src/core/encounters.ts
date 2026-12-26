@@ -27,6 +27,12 @@ export const encounterSchema = z.strictObject({
   sceneId: idSchema,
   x: z.number().describe('Where it waits, in metres.'),
   z: z.number(),
+  hails: z
+    .number()
+    .positive()
+    .max(50)
+    .optional()
+    .describe('They call out, and the scene begins by itself, when the player is this close.'),
 });
 /** A scene waiting in the world. */
 export type Encounter = z.infer<typeof encounterSchema>;
@@ -95,6 +101,18 @@ export function dropDistantEncounters(state: GameState): void {
   );
 }
 
+/** Begins the encounter of whoever calls out to the player here. Returns whether anyone does. */
+export function hail(turn: Turn): boolean {
+  const { state } = turn;
+  const { x, z } = state.position;
+  const caller = state.encounters.find(
+    (e) => e.hails !== undefined && (e.x - x) ** 2 + (e.z - z) ** 2 <= e.hails ** 2,
+  );
+  if (!caller) return false;
+  begin(turn, caller);
+  return true;
+}
+
 /** Begins an encounter the player is standing beside. */
 export function meet(turn: Turn, encounterId: string): void {
   const { state } = turn;
@@ -104,6 +122,11 @@ export function meet(turn: Turn, encounterId: string): void {
   if ((encounter.x - x) ** 2 + (encounter.z - z) ** 2 > MEETING_DISTANCE ** 2) {
     throw new Error('That is too far away.');
   }
-  state.encounters = state.encounters.filter((e) => e !== encounter);
+  begin(turn, encounter);
+}
+
+/** Takes an encounter off the list and starts its scene. */
+function begin(turn: Turn, encounter: Encounter): void {
+  turn.state.encounters = turn.state.encounters.filter((e) => e.id !== encounter.id);
   startScene(turn, encounter.sceneId);
 }

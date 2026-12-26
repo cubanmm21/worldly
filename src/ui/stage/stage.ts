@@ -29,6 +29,7 @@ import {
 import type { GameContent } from '../../core/content';
 import { Dice } from '../../core/dice';
 import { FOG_CELL, isSeen } from '../../core/fog';
+import { squareOf } from '../../core/walking';
 import { landOf, METRES, type Land } from '../../core/land';
 import { playerOf } from '../../core/party';
 import { SECONDS_PER_HOUR } from '../../core/passTime';
@@ -71,6 +72,11 @@ const AWAY_HOUR = 8;
 const NAMES_FROM = 1000;
 /** The hero moving farther than this at once is a journey, in metres. A shorter move is just a step. */
 const JOURNEY = 60;
+/** How near someone who called out comes to talk, in metres, and how fast. */
+const TALKING_DISTANCE = 1.9;
+const WALKING_UP = 2.6;
+/** How far the hero goes before someone they have talked to is taken out of the world, in metres. */
+const LEFT_BEHIND = 90;
 /** Half the width of a walking person, which keeps them out of trees, in metres. */
 const BODY = 0.25;
 /** How near someone must be to talk to, in metres. */
@@ -162,6 +168,10 @@ export class Stage {
   readonly #hero: Figure;
   /** People waiting with something to say, by encounter. */
   readonly #waiting = new Map<string, Figure>();
+  /** Who of them the hero is talking to, who comes closer to do so. */
+  #talking: Figure | undefined;
+  /** Where whoever the hero is talking to is, for the camera. */
+  #partner: { readonly x: number; readonly z: number } | undefined;
   #residents: readonly ResidentPlace[] = [];
   #animals: readonly AnimalPlace[] = [];
   readonly #heroAt = new Vector3();
@@ -256,6 +266,13 @@ export class Stage {
         hooks.act({ type: 'walk', x, z });
       },
     );
+    // Outside a settlement, begin by looking the way on: to whoever is about to call out, or
+    // to the nearest settlement.
+    if (!game.inTown) {
+      const way = game.encounters.find((e) => e.hails) ?? squareOf(game, game.placeId);
+      this.#walker.facing = Math.atan2(way.x - this.#walker.x, way.z - this.#walker.z);
+      this.#rig.face(this.#walker.facing + Math.PI);
+    }
     this.#placeHero();
     this.#rig.jumpTo(this.#heroAt);
     this.#rig.goTo(USUAL_DISTANCE, true);
@@ -362,6 +379,7 @@ export class Stage {
     this.#placeHero();
 
     const surface = (x: number, z: number): number => this.#ground.surfaceAt(x, z);
+    this.#rig.converse(game.scene ? this.#partner : undefined);
     this.#rig.update(seconds, this.#heroAt, surface);
     const { camera, focus, distance, sight, cloud, height } = this.#rig;
     const near = sight === 'hero';
@@ -426,6 +444,7 @@ export class Stage {
     if (sight === 'map') this.#chart.render(this.#renderer, focus, this.#rig.half, wide, high);
     else {
       const flat = near ? Math.min(1, Math.max(0, (distance - 60) / 500)) : 1;
+      this.#finish.centre = this.#rig.centre;
       this.#finish.tilt = 1 - flat * 0.93;
       this.#finish.render(look.uNight.value);
     }
@@ -513,7 +532,7 @@ export class Stage {
     this.#hero.setOutfit(startingOutfit(player.classId, player.cultureId, player.appearance.cloth));
     this.#residents = residentPlaces(game, this.#hooks.content);
     this.#animals = animalPlaces(game, this.#hooks.content);
-    this.#placeWaiting(game);
+    this.#placeWaiting(game, before);
     this.#relabel();
   }
 
@@ -644,6 +663,7 @@ export class Stage {
   #pet(animal: PackAnimal): void {
     if (!this.#hooks.game().inTown) return;
     this.#pack.greet(animal.id, this.#walker.x, this.#walker.z);
+    this.#partner = animal;
     this.#hooks.act({ type: 'pet', animalId: animal.id });
   }
 
@@ -653,6 +673,7 @@ export class Stage {
     this.#crowd.greet(person, x, z);
     if (person.resident) {
       if (this.#hooks.game().inTown) {
+        this.#partner = person;
         this.#hooks.act({ type: 'talk', residentId: person.resident.id });
       }
       return;
@@ -714,7 +735,29 @@ export class Stage {
     else if (hero.pose !== 'use') hero.play('stand');
     hero.speed = speed;
     hero.update(seconds);
+    this.#comeCloser(seconds);
     for (const figure of this.#waiting.values()) figure.update(seconds);
+  }
+
+  /** Brings whoever is talking to the hero within a few steps, and then lets them talk. */
+  #comeCloser(seconds: number): void {
+    const figure = this.#talking;
+    if (!figure) return;
+    const { position, rotation } = figure.group;
+    const [dx, dz] = [this.#walker.x - position.x, this.#walker.z - position.z];
+    const far = Math.hypot(dx, dz);
+    const step = Math.min(far - TALKING_DISTANCE, WALKING_UP * seconds);
+    const [x, z] = [position.x + (dx / far) * step, position.z + (dz / far) * step];
+    if (step > 0.001 && this.#land.canWalk(position.x, position.z, x, z)) {
+      position.set(x, this.#ground.surfaceAt(x, z), z);
+      figure.speed = WALKING_UP;
+      figure.play('walk');
+    } else {
+      figure.speed = 0;
+      figure.play('talk', { loop: true });
+      this.#talking = undefined;
+    }
+    rotation.y = Math.atan2(dx, dz);
   }
 
   /** Bends grass and moves stones under everyone's feet. */
@@ -756,10 +799,28 @@ export class Stage {
     }
   }
 
-  /** Puts a person in the world for each encounter waiting there. */
-  #placeWaiting(game: GameState): void {
+  /**
+   * Puts a person in the world for each encounter waiting there. Whoever is
+   * talked to turns to the hero, and stays where they are until left behind.
+   */
+  #placeWaiting(game: GameState, before: GameState | undefined): void {
     for (const [id, figure] of this.#waiting) {
       if (game.encounters.some((e) => e.id === id)) continue;
+      const { x, z } = figure.group.position;
+      const [dx, dz] = [this.#walker.x - x, this.#walker.z - z];
+      if (dx * dx + dz * dz < LEFT_BEHIND ** 2) {
+        if (!game.scene) {
+          figure.speed = 0;
+          figure.play('stand');
+          this.#talking = undefined;
+        } else if (before?.encounters.some((e) => e.id === id)) {
+          this.#talking = figure;
+          this.#partner = figure.group.position;
+          this.#walker.stop();
+          this.#walker.facing = Math.atan2(-dx, -dz);
+        }
+        continue;
+      }
       figure.group.removeFromParent();
       figure.dispose();
       this.#waiting.delete(id);

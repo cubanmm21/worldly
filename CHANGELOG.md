@@ -42,7 +42,15 @@ Rules:
 
 ## [Unreleased]
 
+### Removed
+- The scenes of the old text game: the opening at the shrine, and 31 encounters on roads, in
+  settlements, in camp, and at sea that described things nobody could see. Pages no longer open
+  by themselves on a journey. Saves that stand in one of them still load (M1-08).
+
 ### Fixed
+- Whoever the player talked to on the road vanished as soon as they spoke (M1-08).
+- Conversations hid the hero behind the text. The camera now comes down beside the two who
+  talk, and shows them above the words (M1-08).
 - The whole 3D world was built anew whenever anything in the game changed:
   every tick of the clock and every few steps. It is now built once (M1-06).
 - Stutters when nearing a town, when many people set out at once, and when new
@@ -61,6 +69,8 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- A new beginning: the hero is on the road to the first village at the end of the day, for a
+  reason that comes from their past, and a courier who knows their name brings a letter (M1-08).
 - Finely made kettle helm, mace, and arming sword (M1-14).
 - A finely made great helm and heater shield, and finer mail hoods (M1-14).
 - A full suit of plate for the knight, finely made in Blender and laid around every

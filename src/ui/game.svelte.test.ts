@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { parseSave } from '../core/save';
-import { STARTING_SCENE_ID } from '../core/state';
+import { OPENING_SCENE_ID } from '../core/state';
 import { testCharacter, testContent } from '../core/testFixtures';
 import type { SaveStore } from '../platform/saveStore';
 import { GameSession } from './game.svelte';
@@ -37,6 +37,15 @@ function sessionFor(store: SaveStore): GameSession {
   return new GameSession({ store, content: testContent });
 }
 
+/** Puts the hero of a new game in front of the courier, who starts talking. */
+function meetCourier(session: GameSession): void {
+  const { game } = session;
+  const courier = game?.encounters[0];
+  if (!game || !courier) throw new Error('No courier.');
+  session.game = { ...game, position: { x: courier.x, z: courier.z } };
+  session.act({ type: 'meet', encounterId: courier.id });
+}
+
 /** Shorthand for a choose action. */
 const choose = (choiceId: string) => ({ type: 'choose', choiceId }) as const;
 
@@ -46,8 +55,8 @@ describe('GameSession', () => {
     const session = sessionFor(store);
     expect(await session.startNewGame(testCharacter, 'fixed-seed')).toBe(true);
     expect(session.screen).toBe('playing');
-    expect(session.mode).toBe('scene');
-    expect(session.game?.scene?.sceneId).toBe(STARTING_SCENE_ID);
+    expect(session.mode).toBe('wild');
+    expect(session.game?.encounters.map((e) => e.sceneId)).toEqual([OPENING_SCENE_ID]);
     expect(store.saves.size).toBe(1);
 
     await session.returnToTitle();
@@ -75,11 +84,12 @@ describe('GameSession', () => {
     const store = memoryStore();
     const session = sessionFor(store);
     await session.startNewGame(testCharacter, 'seed');
-    session.act(choose('look-around'));
+    meetCourier(session);
+    session.act(choose('how'));
     await session.whenSaved();
     const [saveId] = [...store.saves.keys()];
     const saved = parseSave(store.saves.get(saveId ?? '') ?? '', testContent);
-    expect(saved.ok && saved.state.scene?.passageId).toBe('signpost');
+    expect(saved.ok && saved.state.scene?.passageId).toBe('who');
 
     const later = sessionFor(store);
     await later.continueGame(saveId ?? '');
@@ -91,12 +101,13 @@ describe('GameSession', () => {
     const store = memoryStore();
     const session = sessionFor(store);
     await session.startNewGame(testCharacter, 'seed');
-    session.act(choose('look-around'));
-    session.act(choose('back'));
-    session.act(choose('wait'));
+    meetCourier(session);
+    session.act(choose('how'));
+    session.act(choose('letter'));
+    session.act(choose('refuse'));
     await session.whenSaved();
     const saved = parseSave([...store.saves.values()][0] ?? '', testContent);
-    expect(saved.ok && saved.state.hour).toBe(4);
+    expect(saved.ok && saved.state.scene?.passageId).toBe('refuse');
   });
 
   it('lists damaged saves with a readable problem, and can delete them', async () => {
@@ -118,14 +129,17 @@ describe('GameSession', () => {
     expect(session.characters.map((c) => c.saveId)).toEqual(['lost']);
   });
 
-  it('refuses a save at a passage the story no longer has', async () => {
+  it('keeps a campaign whose save stands at a passage the story no longer has', async () => {
     const store = memoryStore();
     const session = sessionFor(store);
     await session.startNewGame(testCharacter, 'seed');
-    const [saveId, text] = [...store.saves.entries()][0] ?? ['', ''];
-    store.saves.set(saveId, text.replace('"passageId":"shrine"', '"passageId":"gone"'));
+    meetCourier(session);
     await session.returnToTitle();
-    expect(session.characters[0]).toMatchObject({ ok: false, problem: /does not exist/ });
+    const [saveId, text] = [...store.saves.entries()][0] ?? ['', ''];
+    store.saves.set(saveId, text.replace('"passageId":"hail"', '"passageId":"gone"'));
+    await session.continueGame(saveId);
+    expect(session.problem).toBeUndefined();
+    expect(session.mode).toBe('wild');
   });
 
   it('reports a failed save without losing the game', async () => {
@@ -133,7 +147,8 @@ describe('GameSession', () => {
     expect(await session.startNewGame(testCharacter, 'seed')).toBe(false);
     expect(session.problem).toMatch(/could not be saved.*Disk full/);
     expect(session.screen).toBe('playing');
-    session.act(choose('look-around'));
-    expect(session.game?.scene?.passageId).toBe('signpost');
+    meetCourier(session);
+    session.act(choose('how'));
+    expect(session.game?.scene?.passageId).toBe('who');
   });
 });

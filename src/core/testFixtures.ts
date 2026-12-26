@@ -90,7 +90,7 @@ function makeGame(seed: string): GameState {
   const game = createGame({ seed, character: testCharacter }, testContent);
   const { x, z } = squareOf(game, game.placeId);
   // One step from the square's middle, so the game knows it is in town.
-  const arrived = playTurn({ ...game, scene: null }, { ...testContent, scenes: {} }, (turn) =>
+  const arrived = playTurn({ ...game, encounters: [] }, { ...testContent, scenes: {} }, (turn) =>
     moveTo(turn, x, z),
   );
   return { ...arrived, notices: [], rng: game.rng };

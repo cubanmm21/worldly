@@ -4,16 +4,16 @@ import { FOG_CELL, isSeen } from './fog';
 import { landOf } from './land';
 import { applyAction } from './reducer';
 import type { GameState } from './state';
-import { newTestGame, testContent } from './testFixtures';
+import { newTestGame, testContent, testScene } from './testFixtures';
 import { onSolidGround } from './walking';
 
 /** Follows the first road out of the starting village. Collects what waits on the way. */
-function followRoad(game: GameState): GameState {
+function followRoad(game: GameState, content = testContent): GameState {
   const road = landOf(game).roads.find((r) => r.from === game.placeId || r.to === game.placeId);
   if (!road) throw new Error('No road.');
   const points = road.from === game.placeId ? road.points : [...road.points].reverse();
   return points.reduce(
-    (state, p) => applyAction(state, { type: 'walk', x: p.x, z: p.z }, testContent),
+    (state, p) => applyAction(state, { type: 'walk', x: p.x, z: p.z }, content),
     game,
   );
 }
@@ -78,14 +78,25 @@ describe('the clock', () => {
 
 describe('encounters', () => {
   it('wait to be met, and only up close', () => {
+    // Several people who may be found by the road and in settlements.
+    const waiting = (['road', 'arrive', 'explore'] as const).flatMap((on) =>
+      ['one', 'two'].map((n) => {
+        const id = `${on}-${n}`;
+        return [id, { ...testScene, id, event: { on, weight: 1 } }] as const;
+      }),
+    );
+    const content = {
+      ...testContent,
+      scenes: { ...testContent.scenes, ...Object.fromEntries(waiting) },
+    };
     let met = 0;
     for (const seed of ['a', 'b', 'c', 'd', 'e', 'f']) {
-      const end = followRoad(newTestGame(seed));
+      const end = followRoad(newTestGame(seed), content);
       for (const e of end.encounters) {
         const meet = { type: 'meet', encounterId: e.id } as const;
         const far = { ...end, position: { x: e.x + 30, z: e.z } };
-        expect(() => applyAction(far, meet, testContent)).toThrow(/too far/);
-        const near = applyAction({ ...end, position: { x: e.x + 1, z: e.z } }, meet, testContent);
+        expect(() => applyAction(far, meet, content)).toThrow(/too far/);
+        const near = applyAction({ ...end, position: { x: e.x + 1, z: e.z } }, meet, content);
         expect(near.scene?.sceneId).toBe(e.sceneId);
         expect(near.encounters).not.toContainEqual(e);
         met += 1;

@@ -111,8 +111,19 @@ describe('parseSave rejects bad input', () => {
 
   it('refuses saves that name things this version does not have', () => {
     const lost = (change: Record<string, unknown>) => kindOf({ ...validSaveObject(), ...change });
-    expect(lost({ scene: { sceneId: 'crossroads', passageId: 'gone' } })).toBe('invalid');
     expect(lost({ placeId: 'atlantis' })).toBe('invalid');
     expect(lost({ party: ['nobody'] })).toBe('invalid');
+  });
+
+  it('leaves scenes that this version no longer has, and keeps the campaign', () => {
+    const load = (change: Record<string, unknown>) => {
+      const result = parseSave(JSON.stringify({ ...validSaveObject(), ...change }), testContent);
+      if (!result.ok) throw new Error(result.error.message);
+      return result.state;
+    };
+    expect(load({ scene: { sceneId: 'crossroads', passageId: 'shrine' } }).scene).toBeNull();
+    expect(load({ scene: { sceneId: 'courier', passageId: 'gone' } }).scene).toBeNull();
+    const waiting = { id: 'old', sceneId: 'road-bad-tooth', x: 1, z: 1 };
+    expect(load({ encounters: [waiting] }).encounters).toEqual([]);
   });
 });

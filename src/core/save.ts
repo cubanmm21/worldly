@@ -4,7 +4,7 @@
  * Save files are untrusted input. Players may edit or share them, and they
  * can be damaged. `parseSave` checks everything before the game uses it:
  * size, JSON syntax, format version, every field against the schema, and that
- * everything it names (places, scenes, classes) exists.
+ * everything it names (places, classes) exists. A scene that is gone is left.
  * Saves from older format versions are upgraded step by step. Saves from a
  * newer version of the game are refused, never guessed at.
  *
@@ -17,7 +17,13 @@
  */
 import type { GameContent } from './content';
 import { z } from './schema';
-import { brokenReference, gameStateSchema, SAVE_FORMAT_VERSION, type GameState } from './state';
+import {
+  brokenReference,
+  gameStateSchema,
+  SAVE_FORMAT_VERSION,
+  withoutLostScenes,
+  type GameState,
+} from './state';
 
 /**
  * The largest save text accepted, in characters (10 million, about 10 MB).
@@ -114,7 +120,7 @@ export function parseSave(text: string, content: GameContent): ParseSaveResult {
   if (missing !== undefined) {
     return fail('invalid', `This save uses ${missing} that does not exist in this version.`);
   }
-  return { ok: true, state: result.data };
+  return { ok: true, state: withoutLostScenes(result.data, content) };
 }
 
 /** Builds a failed `ParseSaveResult`. */
