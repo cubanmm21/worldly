@@ -42,7 +42,14 @@ Rules:
 
 ## [Unreleased]
 
+### Fixed
+- The whole 3D world was built anew whenever anything in the game changed:
+  every tick of the clock and every few steps. It is now built once (M1-06).
+
 ### Added
+- Three dogs in the first village of every world: Noxus, Nezuko, and Toqui,
+  each with their own looks and habits. They can be petted (M1-08).
+- Clothes and armour in layers that follow the shape of every body (M1-08).
 - Character creation in seven full screens over the living 3D land of the
   hero's homeland, eight races, life-long backgrounds, a recommended class,
   and the Adventurers' Company chapter, where a Wanderer takes up their first

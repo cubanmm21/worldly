@@ -196,7 +196,7 @@ function sculptPerson(rig: Rig, person: Appearance, outfit: Outfit): Sculpt {
 }
 
 /** The material all figures share the code of: pixel art, painted metal, and a soft rim of light. */
-function figureMaterial(texture: DataTexture, look: Look): MeshStandardMaterial {
+export function figureMaterial(texture: DataTexture, look: Look): MeshStandardMaterial {
   return dress(
     new MeshStandardMaterial({ map: texture, roughness: 1, side: DoubleSide, alphaTest: 0.5 }),
     look,

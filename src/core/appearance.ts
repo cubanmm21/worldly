@@ -8,8 +8,8 @@
 import type { Dice } from './dice';
 import { z } from './schema';
 
-/** A colour written as "#rrggbb". */
-const colourSchema = z
+/** Schema for a colour, such as "#a8472f". */
+export const colourSchema = z
   .string()
   .regex(/^#[0-9a-f]{6}$/i)
   .describe('A colour as #rrggbb');

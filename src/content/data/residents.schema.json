@@ -215,6 +215,10 @@
               "enum": [
                 "head",
                 "body",
+                "padding",
+                "armour",
+                "straps",
+                "over",
                 "legs",
                 "feet",
                 "hands",

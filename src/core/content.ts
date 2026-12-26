@@ -5,6 +5,7 @@
  *
  * Depends on: the types of each kind of data.
  */
+import type { Animal } from './animals';
 import type { CharacterData } from './character';
 import type { Greeting } from './greeting';
 import type { Resident } from './residents';
@@ -18,6 +19,8 @@ export interface GameContent extends CharacterData {
   readonly scenes: SceneLibrary;
   /** Lines townsfolk say in passing. */
   readonly greetings: Readonly<Record<string, Greeting>>;
+  /** Animals that are in every world. */
+  readonly animals: Readonly<Record<string, Animal>>;
   /** People who are in every world. */
   readonly residents: Readonly<Record<string, Resident>>;
 }

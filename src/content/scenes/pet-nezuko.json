@@ -1,0 +1,53 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "pet-nezuko",
+  "title": "Nezuko",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "The white dog by the house has been watching you since before you looked up. A black patch over each eye, a blue tag on the collar, and the look of someone deciding whether to write your name down.",
+      "choices": [
+        {
+          "id": "hand",
+          "text": "Hold out your hand and wait",
+          "goto": "hand"
+        },
+        {
+          "id": "talk",
+          "text": "Say that you come in peace",
+          "goto": "talk"
+        },
+        {
+          "id": "leave",
+          "text": "Nod and move along",
+          "end": true
+        }
+      ]
+    },
+    "hand": {
+      "text": "Nezuko lets you wait. Then a cold nose goes over your palm, your sleeve, and the hem of your coat.\n\nWhatever the nose was looking for, you do not have it, and that is good. A whole dog's weight leans against your leg, once, and then it is back to watching the road.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave the guard to it",
+          "end": true
+        }
+      ]
+    },
+    "talk": {
+      "text": "One folded ear lifts. Nezuko looks past you at the road, then at the door of the house, and then at you again, to show you what is being guarded, and from whom.\n\nA long tail sweeps the dust. Twice. You are allowed.",
+      "choices": [
+        {
+          "id": "hand",
+          "text": "Hold out your hand",
+          "goto": "hand"
+        },
+        {
+          "id": "leave",
+          "text": "Give thanks for the good work",
+          "end": true
+        }
+      ]
+    }
+  }
+}

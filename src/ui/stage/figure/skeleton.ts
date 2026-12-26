@@ -51,7 +51,7 @@ export const HIP_WIDE = 0.088;
 export type BoneName = string;
 
 /** One bone: its name, its parent, and its place relative to its parent. */
-interface BoneSpec {
+export interface BoneSpec {
   readonly name: BoneName;
   readonly parent: BoneName | null;
   readonly at: readonly [number, number, number];
@@ -156,11 +156,16 @@ export interface Rig {
 
 /** Makes the bones of one figure, in the bind pose. */
 export function createRig(shoulder: number): Rig {
+  return buildRig(boneSpecs(shoulder));
+}
+
+/** Makes any skeleton from its list of bones, parents before children. */
+export function buildRig(specs: readonly BoneSpec[]): Rig {
   const list: Bone[] = [];
   const index: Record<BoneName, number> = {};
   const parents: number[] = [];
   const bind: Matrix4[] = [];
-  for (const { name, parent, at, pitch = 0, roll = 0 } of boneSpecs(shoulder)) {
+  for (const { name, parent, at, pitch = 0, roll = 0 } of specs) {
     const bone = new Bone();
     bone.name = name;
     bone.position.set(...at);

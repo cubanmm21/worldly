@@ -15,6 +15,7 @@ import type { Condition } from '../core/conditions';
 import { cultureSchema, TERRAINS } from '../core/culture';
 import { greetingSchema } from '../core/greeting';
 import { raceSchema } from '../core/race';
+import { animalSchema } from '../core/animals';
 import { residentSchema } from '../core/residents';
 import { z } from '../core/schema';
 import { SETTLEMENT_KINDS, placeTextSchema } from '../core/world';
@@ -24,6 +25,7 @@ import cultures from './data/cultures.json';
 import greetings from './data/greetings.json';
 import places from './data/places.json';
 import races from './data/races.json';
+import animals from './data/animals.json';
 import residents from './data/residents.json';
 import traits from './data/traits.json';
 import { scenes } from './scenes';
@@ -36,6 +38,7 @@ interface Table {
 
 /** Every data file, by name. The file data/<name>.json holds a list called <name>. */
 export const tables = {
+  animals: { entry: animalSchema, file: animals },
   backgrounds: { entry: backgroundSchema, file: backgrounds },
   classes: { entry: classSchema, file: classes },
   cultures: { entry: cultureSchema, file: cultures },
@@ -118,6 +121,10 @@ export function brokenLinks(data: GameContent): string[] {
   for (const r of Object.values(data.residents)) {
     need(data.scenes, r.sceneId, `Resident "${r.id}"`);
   }
+  for (const a of Object.values(data.animals)) {
+    need(data.scenes, a.sceneId, `Animal "${a.id}"`);
+    for (const id of a.people) need(data.residents, id, `Animal "${a.id}"`);
+  }
   for (const kind of SETTLEMENT_KINDS) {
     for (const terrain of TERRAINS) need(data.places, `${kind}-${terrain}`, 'The place list');
   }
@@ -149,6 +156,7 @@ function simpleOnes(condition: Condition): Condition[] {
 /** Loads and checks everything. */
 function loadGameData(): GameContent {
   const data: GameContent = {
+    animals: loadTable('animals', animalSchema, tables.animals.file),
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),

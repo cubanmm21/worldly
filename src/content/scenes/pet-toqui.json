@@ -1,0 +1,53 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "pet-toqui",
+  "title": "Toqui",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "A small brown dog with enormous ears trots up as if you had an appointment. One eye closed for good a long time ago. The other is brown and bright, and has already found the pocket with the bread in it.\n\nThere is no collar, and no need of one: three different people have called \"Toqui!\" since you stopped.",
+      "choices": [
+        {
+          "id": "pet",
+          "text": "Crouch down and say hello",
+          "goto": "pet"
+        },
+        {
+          "id": "ask",
+          "text": "Ask someone whose dog this is",
+          "goto": "ask"
+        },
+        {
+          "id": "leave",
+          "text": "Let the rounds go on",
+          "end": true
+        }
+      ]
+    },
+    "pet": {
+      "text": "The big ears swing round to you, and the grey muzzle follows, straight into your hand. The fur under the chin is the softest thing in {place}.\n\nWhen you stop, a white paw lands on your knee. You had not finished, it turns out.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Finish properly, then go",
+          "end": true
+        }
+      ]
+    },
+    "ask": {
+      "text": "\"Toqui? Ours,\" says a woman with a basket.\n\n\"Mine. Sleeps at mine,\" says a man at the well.\n\n\"Has breakfast here,\" someone calls from the inn. \"And at the smithy. And I'd not ask how many suppers.\"\n\nToqui listens to all of this with great patience.",
+      "choices": [
+        {
+          "id": "pet",
+          "text": "Crouch down and say hello",
+          "goto": "pet"
+        },
+        {
+          "id": "leave",
+          "text": "Leave Toqui to those many homes",
+          "end": true
+        }
+      ]
+    }
+  }
+}

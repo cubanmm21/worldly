@@ -22,6 +22,7 @@ import { landOf, METRES, type Land } from '../../core/land';
 import { playerOf } from '../../core/party';
 import { SECONDS_PER_HOUR } from '../../core/passTime';
 import { randomRace } from '../../core/race';
+import { animalPlaces, type AnimalPlace } from '../../core/animals';
 import { residentPlaces, type ResidentPlace } from '../../core/residents';
 import type { GameState } from '../../core/state';
 import { clockAt } from '../../core/time';
@@ -29,6 +30,7 @@ import { suits } from '../../core/greeting';
 import { seedRng } from '../../core/rng';
 import { exitsFrom } from '../../core/world';
 import { CameraRig, FARTHEST, USUAL_DISTANCE } from './cameraRig';
+import { Pack, type PackAnimal } from './animal/pack';
 import { Crowd, type Person } from './crowd';
 import { Figure } from './figure/figure';
 import { Ground } from './ground';
@@ -113,10 +115,12 @@ export class Stage {
   readonly #labels: Labels;
   readonly #walker: Walker;
   readonly #crowd: Crowd;
+  readonly #pack: Pack;
   readonly #hero: Figure;
   /** People waiting with something to say, by encounter. */
   readonly #waiting = new Map<string, Figure>();
   #residents: readonly ResidentPlace[] = [];
+  #animals: readonly AnimalPlace[] = [];
   readonly #heroAt = new Vector3();
   readonly #cleanUp = new AbortController();
   /** Keys held down. */
@@ -171,6 +175,7 @@ export class Stage {
       (x, z, into) => groundColour(this.#land.groundAt(x, z), x, z, into),
     );
     this.#crowd = new Crowd(this.#land, this.#look, surface, hooks.content.races);
+    this.#pack = new Pack(this.#land, this.#look, surface);
     const player = playerOf(game);
     this.#hero = new Figure(
       player.appearance,
@@ -186,6 +191,7 @@ export class Stage {
       this.#settlements.group,
       this.#nature.group,
       this.#crowd.group,
+      this.#pack.group,
       this.#hero.group,
     );
     this.#look.uReveal.value = 1;
@@ -232,6 +238,7 @@ export class Stage {
     this.#settlements.dispose();
     this.#nature.dispose();
     this.#crowd.dispose();
+    this.#pack.dispose();
     this.#hero.dispose();
     for (const figure of this.#waiting.values()) figure.dispose();
     this.#finish.dispose();
@@ -287,6 +294,7 @@ export class Stage {
 
     this.#hero.group.visible = distance < 900;
     this.#crowd.group.visible = distance < 260;
+    this.#pack.group.visible = distance < 200;
     this.#pose(seconds, free);
     this.#crowd.update({
       seconds,
@@ -294,6 +302,15 @@ export class Stage {
       z: this.#heroAt.z,
       hour: this.#hour,
       residents: this.#residents,
+    });
+    this.#pack.update({
+      seconds,
+      x: this.#heroAt.x,
+      z: this.#heroAt.z,
+      hour: this.#hour,
+      animals: this.#animals,
+      people: this.#crowd.people,
+      talking: this.#hooks.game().scene !== null,
     });
     this.#follow();
     this.#finish.tilt = 1 - Math.min(1, Math.max(0, (distance - 60) / 500)) * 0.93;
@@ -339,6 +356,7 @@ export class Stage {
     const player = playerOf(game);
     this.#hero.setOutfit(startingOutfit(player.classId, player.cultureId, player.appearance.cloth));
     this.#residents = residentPlaces(game, this.#hooks.content);
+    this.#animals = animalPlaces(game, this.#hooks.content);
     this.#placeWaiting(game);
     this.#relabel();
   }
@@ -457,7 +475,23 @@ export class Stage {
           this.#speakTo(person);
         },
       })),
+      ...this.#pack.near.map((animal) => ({
+        id: `animal:${animal.id}`,
+        x: animal.x,
+        z: animal.z,
+        text: `Pet ${animal.name}`,
+        use: () => {
+          this.#pet(animal);
+        },
+      })),
     ];
+  }
+
+  /** Pets an animal, which comes to a stop for it. */
+  #pet(animal: PackAnimal): void {
+    if (!this.#hooks.game().inTown) return;
+    this.#pack.greet(animal.id, this.#walker.x, this.#walker.z);
+    this.#hooks.act({ type: 'pet', animalId: animal.id });
   }
 
   /** Talks to someone in a settlement: a dialogue for residents, a line in passing for others. */

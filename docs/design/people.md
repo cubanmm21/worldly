@@ -30,12 +30,25 @@ gift, not a joke: treat them warmly.
 - They never die, turn on the hero, or become victims of the story without the
   owner's word.
 - **First names only.** The repository is public.
-- **Looks are stand-ins. Stop and ask before finalizing them.** The owner has
-  distinct looks in mind for each. When the work reaches character visuals
-  (faces, hair, clothes; M1-08's character creation at the latest), go through
-  all four with the owner, one by one.
+- **Looks** come from the owner (2026-12-26), who shared private photos of
+  three of them in costume. The photos stay out of the repository; what
+  matters in them is under "Their looks". Show the owner each one before
+  calling it final.
 - The text avoids pronouns for Miguel and Christian, which the owner has not
   said.
+
+### Their looks
+
+| Who | Head and face | Body and clothes |
+|---|---|---|
+| **Miguel** | An elf's long pointed ears with small gold rings on one. Bald. Full, neat, dark brown beard and moustache; strong dark brows, brown eyes, a warm open smile. Light olive skin. Dark rectangular glasses, thin below | Tall and lean. Pale grey shirt with a laced neck, dark trousers and shoes, a long dark brown hooded robe worn open, a string of dark wooden beads |
+| **Angelle** | A cat's upright black ears, hung with fine gold chain: a crescent moon at the brow, stars at the sides. Very long, straight, near-black hair past the waist. Fair skin, round soft face, grey-green eyes, rose lips. Large round-cornered glasses, clear taupe above and tortoiseshell below | Shorter, soft and curvy. Black dress with small ruffled sleeves and a layered ruffled skirt, shorter in front; layers of fine gold necklaces; a tooled brown leather belt bag; brown laced boots |
+| **Christian** | Large ridged brown horns that curl back and down like a ram's. Medium brown hair to the ears, parted and swept to the sides. Thin moustache with short stubble along the jaw; straight brows, hazel eyes, a sidelong half smile. Fair, warm skin | Average height and build. All in black: a full-sleeved shirt, a draped scarf-hood at the neck, studded leather bracers and belt, dark trousers, black boots |
+| **Jake** | Human, with a Nordic look: bald, with a long, heavy beard. No photo | Slightly heavyset |
+
+This needs pieces the game does not have yet: horns, cat's ears, glasses, head
+chains, stubble with a moustache, a laced shirt, and an open hooded robe. Build
+them as pieces anyone can wear or be given at creation, not for these four alone.
 
 ### Their secret questlines
 
@@ -77,4 +90,13 @@ and stay out of this public repository, so what matters in them is here:
 |---|---|---|---|
 | **Noxus** | Miguel and Angelle | Small and stocky, short legs. Dark brindle: near-black with tawny streaks; almost black muzzle and feet, a small white patch on the chest. Short, broad muzzle with an **underbite: a row of small lower teeth always shows**. Ears fold over and out to the sides. Red collar with a bow | Energetic. Tears around the house and around both of them |
 | **Nezuko** | Miguel and Angelle | The biggest. White, short-coated, with a few small dark specks. **Black patches over both eyes and ears, with a wide white blaze between**. Black nose, speckled muzzle, ears folded over, long tail that is black at the root. Red and pink collar with a bow and a blue tag | Lives outside. Sits, watches, and guards the house; now and then comes over to both of them for affection |
-| **Toqui** | Nobody, so everybody | Small and foxy. Dark brown back, warm tan face and legs, **big upright pointed ears**, greying muzzle, white chest and paws, tail carried up. **One eye is closed for good (the right one)**; the other is clouded with age | The village stray. Wanders the square and the shops, and is fed and looked after by all |
+| **Toqui** | Nobody, so everybody | Small and foxy. Dark brown back, warm tan face and legs, **big upright pointed ears**, greying muzzle, white chest and paws, tail carried up. **One eye is closed for good (the right one)**; the other is a normal, bright brown eye (the owner's word) | The village stray. Wanders the square and the shops, and is fed and looked after by all |
+
+- They are data: `src/content/data/animals.json` (schema in
+  `src/core/animals.ts`), with a petting scene each. A `temper` picks how one
+  spends its days, and `src/ui/stage/animal/pack.ts` plays it out. Nothing
+  they do changes the game.
+- At night Noxus is indoors; Nezuko lies by the door, and Toqui by the inn.
+- The text avoids pronouns for them, which the owner has not said.
+- What is there is a first version. Their joints and faces are due in the art
+  pass over all characters.

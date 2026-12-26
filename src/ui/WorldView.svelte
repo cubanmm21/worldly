@@ -6,7 +6,7 @@
   Depends on: stage/stage.ts, game.svelte.ts, core/time.ts.
 -->
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { clockAt, partOfDay } from '../core/time';
   import type { GameSession } from './game.svelte';
   import { Stage, type Prompt } from './stage/stage';
@@ -29,23 +29,29 @@
 
   $effect(() => {
     if (!host || !labels) return;
-    stage = new Stage(host, labels, {
-      game: () => {
-        if (!session.game) throw new Error('No game is being played.');
-        return session.game;
-      },
-      content: session.content,
-      act: (action) => {
-        session.act(action);
-      },
-      onPrompt: (next) => (prompt = next),
-      onPlace: (id) => {
-        onPlace(id);
-      },
-      onError: (error) => {
-        session.problem = `The world could not be drawn. ${String(error)}`;
-      },
-    });
+    const [picture, names] = [host, labels];
+    // Untracked: the stage reads the game while it is being made, and must not
+    // be made anew whenever the game changes. It watches the game by itself.
+    stage = untrack(
+      () =>
+        new Stage(picture, names, {
+          game: () => {
+            if (!session.game) throw new Error('No game is being played.');
+            return session.game;
+          },
+          content: session.content,
+          act: (action) => {
+            session.act(action);
+          },
+          onPrompt: (next) => (prompt = next),
+          onPlace: (id) => {
+            onPlace(id);
+          },
+          onError: (error) => {
+            session.problem = `The world could not be drawn. ${String(error)}`;
+          },
+        }),
+    );
     // For looking around from the browser's console while developing.
     if (import.meta.env.DEV) Object.assign(window, { worldly: { stage, session } });
     return () => {

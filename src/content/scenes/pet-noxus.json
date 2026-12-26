@@ -1,0 +1,53 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "pet-noxus",
+  "title": "Noxus",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "Something low, dark, and very fast goes round you twice and stops on your foot.\n\nIt is a small dog with a big chest, a red bow, and a row of tiny bottom teeth that stay out, smiling or not. This appears to be smiling.",
+      "choices": [
+        {
+          "id": "pet",
+          "text": "Scratch those ears",
+          "goto": "pet"
+        },
+        {
+          "id": "race",
+          "text": "Pretend to run",
+          "goto": "race"
+        },
+        {
+          "id": "leave",
+          "text": "Give back the running room",
+          "end": true
+        }
+      ]
+    },
+    "pet": {
+      "text": "Both ears go flat and out to the sides, like a small bat being told a secret. One back leg starts to thump. For almost four seconds, Noxus is completely still.\n\nThen comes the thought that the house has another side, and that nobody has checked it lately.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Watch the inspection begin",
+          "end": true
+        }
+      ]
+    },
+    "race": {
+      "text": "You take one step. Noxus takes thirty: past you, around the house, past you again from behind, and into a long skid that ends chest down, tail up.\n\nBy any fair reckoning, you lost.",
+      "choices": [
+        {
+          "id": "pet",
+          "text": "Congratulate the winner",
+          "goto": "pet"
+        },
+        {
+          "id": "leave",
+          "text": "Get your breath back",
+          "end": true
+        }
+      ]
+    }
+  }
+}

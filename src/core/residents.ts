@@ -35,7 +35,8 @@ const WORK_FROM = 7;
 const WORK_UNTIL = 18;
 const BED_FROM = 23;
 
-const hauntSchema = z.strictObject({
+/** Schema for a spot beside a building or thing. */
+export const hauntSchema = z.strictObject({
   at: z.enum(HAUNTS).describe('The building or thing they stand by.'),
   aside: z.number().min(-8).max(8).describe('How far to the side of its door or front, in metres.'),
 });
@@ -57,15 +58,18 @@ export const residentSchema = z
 /** A handcrafted person who is in every world. */
 export type Resident = z.infer<typeof residentSchema>;
 
-/** A resident and where they are now. */
-export interface ResidentPlace {
-  readonly resident: Resident;
-  readonly settlementId: string;
+/** A spot where someone can stand, and the way they face there, as a unit vector. */
+export interface Spot {
   readonly x: number;
   readonly z: number;
-  /** The way they face, as a unit vector. */
   readonly faceX: number;
   readonly faceZ: number;
+}
+
+/** A resident and where they are now. */
+export interface ResidentPlace extends Spot {
+  readonly resident: Resident;
+  readonly settlementId: string;
   /** Whether they are in bed, so that nobody can see or talk to them. */
   readonly indoors: boolean;
 }
@@ -97,11 +101,11 @@ export function talk(turn: Turn, residentId: string): void {
 }
 
 /** The spot beside a building or thing of a settlement, on ground where one can stand. */
-function hauntSpot(
+export function hauntSpot(
   state: GameState,
   settlementId: string,
   { at, aside }: Resident['day'],
-): Omit<ResidentPlace, 'resident' | 'settlementId' | 'indoors'> {
+): Spot {
   const land = landOf(state);
   const plan = land.planOf(settlementId);
   const building = plan.buildings.find((b) => b.use === at);
