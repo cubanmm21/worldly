@@ -10,7 +10,7 @@
  * (TypeScript reports an error until it is handled).
  *
  * Depends on: schema.ts (Zod), ids.ts, character.ts, culture.ts, world.ts,
- * time.ts, guardLog.ts, keepsakes.ts, party.ts, places.ts, questLog.ts, said.ts; state.ts and content.ts (types).
+ * time.ts, gear.ts, guardLog.ts, keepsakes.ts, party.ts, places.ts, questLog.ts, said.ts; state.ts and content.ts (types).
  */
 import {
   attributeSchema,
@@ -23,9 +23,10 @@ import {
 import type { GameContent } from './content';
 import { terrainSchema } from './culture';
 import { idSchema } from './ids';
-import { areBeaten } from './guardLog';
+import { has } from './gear';
+import { areBeaten, isDead } from './guardLog';
 import { countOf } from './keepsakes';
-import { bestAt, speakerOf, thoseWith } from './party';
+import { COMPANION_STATES, companionIs, hasRoom, bestAt, speakerOf, thoseWith } from './party';
 import { areaSchema, isAt, PLACE_STATES, placeState } from './places';
 import { ENDINGS, questState } from './questLog';
 import { saidKeySchema, whoSaid } from './said';
@@ -112,6 +113,19 @@ const simpleConditions = [
       atMost: z.int().min(0).optional(),
     })
     .refine((c) => (c.atLeast ?? c.atMost) !== undefined, 'Say "atLeast", "atMost", or both.'),
+  z.strictObject({
+    companion: idSchema.describe('A companion, by their ID.'),
+    is: z
+      .enum(COMPANION_STATES)
+      .describe('They are with the party, were with it and are away, or died with it.'),
+  }),
+  z.strictObject({
+    partyRoom: z.boolean().describe('Whether another companion can join.'),
+  }),
+  z.strictObject({
+    dead: idSchema.describe('This resident died, in a fight against the party or beside it.'),
+  }),
+  z.strictObject({ has: idSchema.describe('The party has this gear, worn or in the pack.') }),
   z.strictObject({ evidence: idSchema.describe('This piece of evidence is in the ledger.') }),
   z.strictObject({ read: idSchema.describe('This paper was read.') }),
   z
@@ -205,6 +219,10 @@ export function holds(
     const count = countOf(state, content, condition.count);
     return count >= (condition.atLeast ?? 0) && count <= (condition.atMost ?? Infinity);
   }
+  if ('companion' in condition) return companionIs(state, condition.companion, condition.is);
+  if ('partyRoom' in condition) return hasRoom(state) === condition.partyRoom;
+  if ('dead' in condition) return isDead(state, content, condition.dead);
+  if ('has' in condition) return has(state, condition.has);
   if ('evidence' in condition) return Object.hasOwn(state.evidence, condition.evidence);
   if ('read' in condition) return Object.hasOwn(state.papers, condition.read);
   if ('heard' in condition) return Object.hasOwn(state.sceneHistory, condition.heard);

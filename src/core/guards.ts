@@ -13,10 +13,21 @@ import { distanceTo, isGuards, noticeDistance, type Band } from './bands';
 import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
 import { effectSchema } from './effects';
-import { areBeaten, knownOf, noteOf } from './guardLog';
+import {
+  allyId,
+  areBeaten,
+  bandIdOf,
+  guardMemberId,
+  isElsewhere,
+  knownOf,
+  noteOf,
+  residentBehind,
+} from './guardLog';
+import { foeFighter, type Fighter } from './fight';
 import { idSchema, nameSchema } from './ids';
 import { landOf } from './land';
 import { findPlace, placeSchema, type Spot } from './places';
+import { residentPlace } from './residents';
 import { startScene } from './scene';
 import { z } from './schema';
 import type { GameState } from './state';
@@ -57,6 +68,30 @@ export const guardSchema = z
       .min(1)
       .max(12)
       .describe('Each of them.'),
+    allies: z
+      .array(
+        z.strictObject({
+          foeId: idSchema.describe('How they fight: a kind of fighter from foes.json.'),
+          as: idSchema
+            .optional()
+            .describe('The resident who this is. They fight from where they stand, if it is near.'),
+          when: z
+            .array(conditionSchema)
+            .min(1)
+            .optional()
+            .describe('They help only if all of these hold.'),
+          mayDie: z
+            .literal(true)
+            .optional()
+            .describe(
+              'They can die in this fight for good. If left out, they live whatever happens.',
+            ),
+        }),
+      )
+      .min(1)
+      .max(8)
+      .optional()
+      .describe('Those who fight at the side of the party, and decide for themselves.'),
     when: z
       .array(conditionSchema)
       .min(1)
@@ -85,9 +120,6 @@ export type Guard = z.infer<typeof guardSchema>;
 
 type Member = Band['foes'][number];
 
-/** The ID of the band that some guards are. */
-const bandIdOf = (guardId: string): string => `guard-${guardId}`;
-
 /** The guards that a band is, if this version of the game knows them. */
 export function guardOf(content: GameContent, band: { readonly id: string }): Guard | undefined {
   return Object.values(content.guards).find((g) => bandIdOf(g.id) === band.id);
@@ -96,22 +128,6 @@ export function guardOf(content: GameContent, band: { readonly id: string }): Gu
 /** What the player sees above a band. */
 export function bandName(content: GameContent, band: Band): string {
   return guardOf(content, band)?.name ?? content.bands[band.kindId]?.name ?? '';
-}
-
-/** Whether a resident is among enemies now, or died as one, and so is nowhere else. */
-export function isEnemyNow(state: GameState, content: GameContent, residentId: string): boolean {
-  return Object.values(content.guards).some((guard) =>
-    guard.foes.some(({ as }, i) => {
-      if (as !== residentId) return false;
-      const bandId = bandIdOf(guard.id);
-      const id = `${bandId}-${i + 1}`;
-      return (
-        knownOf(state, guard.id)?.dead.includes(id) === true ||
-        state.fight?.bandId === bandId ||
-        state.bands.some((b) => b.foes.some((f) => f.id === id))
-      );
-    }),
-  );
 }
 
 /** Puts guards in the world who should be there, and takes away those who should not. */
@@ -127,10 +143,10 @@ export function postGuards(turn: Turn): void {
     }
     if (isThere) continue;
     const known = knownOf(state, guard.id);
-    const foes = guard.foes.flatMap(({ foeId, place, as }, i) => {
-      const memberId = `${id}-${i + 1}`;
+    const foes = guard.foes.flatMap(({ foeId, place }, i) => {
+      const memberId = guardMemberId(guard.id, i);
       const spot = place && findPlace(state, content, place);
-      return spot && !known?.dead.includes(memberId) ? [memberAt(memberId, foeId, as, spot)] : [];
+      return spot && !known?.dead.includes(memberId) ? [memberAt(memberId, foeId, spot)] : [];
     });
     const band = bandOf(guard, foes);
     if (!band) continue;
@@ -143,9 +159,8 @@ export function postGuards(turn: Turn): void {
   }
 }
 
-function memberAt(id: string, foeId: string, as: string | undefined, spot: Spot): Member {
-  const { x, z, faceX, faceZ } = spot;
-  return { id, foeId, x, z, faceX, faceZ, ...(as !== undefined && { as }) };
+function memberAt(id: string, foeId: string, { x, z, faceX, faceZ }: Spot): Member {
+  return { id, foeId, x, z, faceX, faceZ };
 }
 
 function bandOf({ id }: Guard, foes: Member[]): Band | undefined {
@@ -183,23 +198,47 @@ export function callGuards(turn: Turn, guardId: string): void {
   known.spoke = true;
   known.away = false;
   const id = bandIdOf(guardId);
-  const { x, z } = state.position;
   const there = state.bands.find((b) => b.id === id);
   const foes: Member[] = [];
-  guard.foes.forEach(({ foeId, place, as }, i) => {
-    const memberId = `${id}-${i + 1}`;
+  guard.foes.forEach(({ foeId, place }, i) => {
+    const memberId = guardMemberId(guardId, i);
     if (known.dead.includes(memberId)) return;
     const own = there?.foes.find((f) => f.id === memberId);
     const spot = own
       ? { x: own.x, z: own.z, faceX: own.faceX ?? 0, faceZ: own.faceZ ?? 1 }
       : place && findPlace(state, content, place);
-    const isNear = spot && (spot.x - x) ** 2 + (spot.z - z) ** 2 < COMES_FROM ** 2;
-    foes.push(memberAt(memberId, foeId, as, isNear ? spot : comingFrom(turn, foes)));
+    foes.push(memberAt(memberId, foeId, isClose(state, spot) ? spot : comingFrom(turn, foes)));
   });
   const band = bandOf(guard, foes);
   if (!band) return;
   state.bands = [...state.bands.filter((b) => b.id !== id), band];
   state.call = id;
+}
+
+const isClose = ({ position: { x, z } }: GameState, spot: Spot | undefined): spot is Spot =>
+  spot !== undefined && (spot.x - x) ** 2 + (spot.z - z) ** 2 < COMES_FROM ** 2;
+
+/** Those who fight at the side of the party against some guards, as fighters. */
+export function alliesAgainst(turn: Turn, guard: Guard): Fighter[] {
+  const { state, content } = turn;
+  const known = knownOf(state, guard.id);
+  const beside: Member[] = [];
+  return (guard.allies ?? []).flatMap(({ foeId, as, when }, i) => {
+    const id = allyId(guard.id, i);
+    const isGone = known?.dead.includes(id) === true || (as && isElsewhere(state, content, as));
+    if (isGone || !allHold(when, state, content)) return [];
+    const resident = as === undefined ? undefined : content.residents[as];
+    const spot = resident && residentPlace(state, content, resident);
+    const member = memberAt(id, foeId, isClose(state, spot) ? spot : comingFrom(turn, beside));
+    beside.push(member);
+    return [named(content, foeFighter(content, foeId, id, member, 'party'))];
+  });
+}
+
+/** A fighter by the name of the resident they are, if they are one. */
+export function named(content: GameContent, fighter: Fighter): Fighter {
+  const name = content.residents[residentBehind(content, fighter.id) ?? '']?.name;
+  return name === undefined ? fighter : { ...fighter, name };
 }
 
 /** Somewhere around the party, with nothing in between if possible, and apart from others. */
@@ -222,10 +261,20 @@ function comingFrom({ state, dice }: Turn, others: readonly Member[]): Spot {
 }
 
 /** Works out what became of some guards after a fight with them, and what that brings. */
-export function afterGuards(turn: Turn, guard: Guard, dead: readonly string[], won: boolean): void {
+export function afterGuards(
+  turn: Turn,
+  guard: Guard,
+  fighters: readonly Fighter[],
+  won: boolean,
+): void {
   const { state } = turn;
   const known = noteOf(state, guard.id);
-  known.dead = [...new Set([...known.dead, ...dead])];
+  const lives = (guard.allies ?? []).flatMap((a, i) => (a.mayDie ? [] : [allyId(guard.id, i)]));
+  const dead = fighters.filter(
+    (f) => f.foeId !== null && f.state === 'dead' && !lives.includes(f.id),
+  );
+  known.dead = [...new Set([...known.dead, ...dead.map((f) => f.id)])];
+  for (const { side, name } of dead) if (side === 'party') notice(turn, `${name} is dead.`);
   if (!won) {
     known.away = true;
     return;

@@ -4,17 +4,24 @@
  * game imports it, except the address `?story=sample` while developing.
  *
  * Wren, by the inn, has lost a satchel at the well. Whoever brings it back can
- * have Wren come along.
+ * have Wren come along. Bram, by the board, comes for the asking. Under the cart
+ * hide two thieves: whoever beats them finds a tally, a hood, and a film of the
+ * village burning, which ends the sample.
  *
  * Depends on: content/gameData.ts and the schemas of what it holds, so that the
  * sample is written exactly as data files are.
  */
 import { gameData } from '../content/gameData';
+import { companionSchema } from './companions';
 import type { GameContent } from './content';
+import { gearSchema } from './gear';
+import { guardSchema } from './guards';
+import { counterSchema, evidenceSchema, paperSchema } from './keepsakes';
 import { pointSchema } from './points';
 import { questSchema } from './quests';
 import { residentSchema } from './residents';
 import { sceneSchema } from './scene';
+import { chapterSchema, cueSchema } from './story';
 import type { z } from './schema';
 
 const byId = <T extends { readonly id: string }>(list: readonly T[]): Record<string, T> =>
@@ -39,6 +46,132 @@ const residents = read(residentSchema, [
       { sceneId: 'wren' },
     ],
   },
+  {
+    id: 'bram',
+    name: 'Bram Holt',
+    appearance: gameData.residents['jake']?.appearance,
+    outfit: { ...gameData.residents['jake']?.outfit, mainHand: { piece: 'spear', colours: [] } },
+    stays: [{ day: { settlement: 'ashfield', thing: 'board', aside: 2 } }],
+    scenes: [{ sceneId: 'bram' }],
+  },
+  {
+    id: 'the-thief',
+    name: 'Sly Tam',
+    appearance: gameData.residents['christian']?.appearance,
+    outfit: gameData.residents['christian']?.outfit,
+    stays: [],
+    scenes: [],
+  },
+]);
+
+const companions = read(companionSchema, [
+  {
+    id: 'wren',
+    givenName: 'Wren',
+    familyName: 'Alder',
+    cultureId: 'aldermark',
+    raceId: 'human',
+    classId: 'ranger',
+    backgroundId: Object.keys(gameData.backgrounds)[0],
+    traits: [Object.keys(gameData.traits)[0]],
+    level: 2,
+    attributes: { might: 3, grace: 5, grit: 4, wits: 4, will: 3, charm: 4 },
+    skills: { archery: 3, stealth: 2 },
+    scenes: [{ sceneId: 'wren-after' }],
+  },
+  {
+    id: 'bram',
+    givenName: 'Bram',
+    familyName: 'Holt',
+    cultureId: 'aldermark',
+    raceId: 'human',
+    classId: 'fighter',
+    backgroundId: Object.keys(gameData.backgrounds)[0],
+    traits: [Object.keys(gameData.traits)[1]],
+    level: 2,
+    attributes: { might: 5, grace: 3, grit: 6, wits: 3, will: 4, charm: 3 },
+    skills: { melee: 2 },
+    scenes: [{ sceneId: 'bram-with-you' }],
+  },
+]);
+
+const gear = read(gearSchema, [
+  {
+    id: 'thiefs-hood',
+    name: "Thief's Hood",
+    about: 'Dark wool, and deep enough to hide a face.',
+    slot: 'head',
+    worn: { piece: 'hood', colours: ['#3a3634'] },
+  },
+]);
+
+const chapters = read(chapterSchema, [
+  { id: 'before', title: 'Before the thieves', effects: [{ setFlag: 'begun' }] },
+  { id: 'after', title: 'After them', when: [{ beaten: 'cart-thieves' }] },
+]);
+
+const cues = read(cueSchema, [
+  {
+    id: 'the-burning',
+    when: [{ chapter: 'after' }, { read: 'tally' }],
+    effects: [
+      { place: 'ashfield', becomes: 'burning' },
+      {
+        film: 'By nightfall it was seen from the coast.',
+        at: { settlement: 'ashfield', thing: 'well' },
+      },
+      { film: 'Nobody rang the bell.', title: 'The End of the Sample' },
+      { endPrologue: true },
+    ],
+  },
+]);
+
+const guards = read(guardSchema, [
+  {
+    id: 'cart-thieves',
+    name: 'Thieves',
+    foes: [{ foeId: 'bandit', as: 'the-thief' }, { foeId: 'scrattling' }],
+    allies: [{ foeId: 'bandit-spearman', as: 'bram' }],
+    flag: 'thieves-beaten',
+    silver: 12,
+  },
+]);
+
+const counters = read(counterSchema, [
+  { id: 'patience', name: 'Patience', start: 3, most: 5, shownIn: ['before'] },
+]);
+
+const papers = read(paperSchema, [
+  {
+    id: 'tally',
+    title: 'The thieves\u2019 tally',
+    hand: 'handwritten',
+    rows: [
+      ['Taken', 'Of'],
+      ['1 satchel', '1'],
+      ['2 geese', '9'],
+    ],
+    text: 'More when the moon is down.',
+    signed: 'T.',
+  },
+  {
+    id: 'notice',
+    title: 'A notice on the board',
+    hand: 'official',
+    heading: 'By order of the Crown',
+    text: 'No cart is to stand on the green after dark.\n\nWhoever sees one is to say so.',
+    signed: 'The Provost',
+  },
+]);
+
+const evidence = read(evidenceSchema, [
+  {
+    id: 'the-tally',
+    name: 'The tally',
+    proves: 'They have been taking from the village since spring.',
+    from: 'Under the cart',
+    paperId: 'tally',
+  },
 ]);
 
 const points = read(pointSchema, [
@@ -51,6 +184,21 @@ const points = read(pointSchema, [
     once: true,
     says: 'A satchel, wet but whole.',
     effects: [{ setFlag: 'has-satchel' }],
+  },
+  {
+    id: 'the-cart',
+    name: 'The cart',
+    does: 'Look under the cart',
+    place: { settlement: 'ashfield', thing: 'cart' },
+    when: [{ not: { beaten: 'cart-thieves' } }],
+    sceneId: 'under-the-cart',
+  },
+  {
+    id: 'the-notice',
+    name: 'The notice',
+    does: 'Read the notice',
+    place: { settlement: 'ashfield', thing: 'board', aside: -1 },
+    effects: [{ read: 'notice' }],
   },
 ]);
 
@@ -123,7 +271,95 @@ const scenes = read(sceneSchema, [
       thanks: {
         text: 'Thank you, {name}.',
         effects: [{ endQuest: 'lost-satchel', as: 'done' }],
-        choices: [{ id: 'leave', text: 'Farewell.', end: true }],
+        choices: [
+          {
+            id: 'come',
+            text: 'Come with me.',
+            when: [{ partyRoom: true }],
+            effects: [{ join: 'wren' }],
+            end: true,
+          },
+          { id: 'leave', text: 'Farewell.', end: true },
+        ],
+      },
+    },
+  },
+  {
+    id: 'bram',
+    title: 'Bram',
+    start: 'hello',
+    passages: {
+      hello: {
+        text: 'A quiet morning. Do you need a spear?',
+        choices: [
+          {
+            id: 'come',
+            text: 'Come with me.',
+            when: [{ partyRoom: true }],
+            effects: [{ join: 'bram' }],
+            end: true,
+          },
+          {
+            id: 'wait',
+            text: 'Wait a little.',
+            effects: [{ count: 'patience', by: -1 }],
+            end: true,
+          },
+        ],
+      },
+    },
+  },
+  {
+    id: 'bram-with-you',
+    title: 'Bram',
+    start: 'hello',
+    passages: {
+      hello: {
+        text: 'Where to?',
+        choices: [
+          { id: 'on', text: 'On.', end: true },
+          { id: 'go', text: 'Go home, Bram.', effects: [{ leave: 'bram' }], end: true },
+        ],
+      },
+    },
+  },
+  {
+    id: 'under-the-cart',
+    title: 'Under the Cart',
+    start: 'look',
+    passages: {
+      look: {
+        text: 'Two pairs of eyes look back.',
+        choices: [
+          {
+            id: 'drag',
+            text: 'Drag them out.',
+            fight: 'cart-thieves',
+            won: 'won',
+            otherwise: 'lost',
+          },
+          { id: 'leave', text: 'Leave them.', end: true },
+        ],
+      },
+      won: {
+        text: 'Where they lay there is a hood, and a tally.',
+        choices: [
+          {
+            id: 'take',
+            text: 'Take both.',
+            effects: [
+              { gear: 'thiefs-hood' },
+              { bandages: 2 },
+              { evidence: 'the-tally' },
+              { read: 'tally' },
+            ],
+            end: true,
+          },
+        ],
+      },
+      lost: {
+        text: 'They are gone, and so is the cart\u2019s wheel.',
+        choices: [{ id: 'leave', text: 'Go.', end: true }],
       },
     },
   },
@@ -151,4 +387,12 @@ export const storyContent: GameContent = {
   points: { ...gameData.points, ...points },
   quests: { ...gameData.quests, ...quests },
   scenes: { ...gameData.scenes, ...scenes },
+  companions,
+  gear,
+  chapters,
+  cues,
+  guards,
+  counters,
+  papers,
+  evidence,
 };

@@ -80,6 +80,24 @@ export const effectSchema = tagged('an effect', [
     by: z.int().min(-20).max(20).describe('By how much, up or down. It stays within its limits.'),
   }),
   z.strictObject({
+    join: idSchema.describe(
+      'This companion joins the party. If it is full, nothing happens: ask for "partyRoom" first.',
+    ),
+  }),
+  z.strictObject({
+    leave: idSchema.describe('This companion leaves the party. They can join again.'),
+  }),
+  z.strictObject({ gear: idSchema.describe('The party gets this. It goes into the pack.') }),
+  z.strictObject({
+    loseGear: idSchema.describe('It is taken from the party, worn or not.'),
+  }),
+  z.strictObject({
+    bandages: z.int().min(-99).max(99).describe('Bandages to give, or to take if negative.'),
+  }),
+  z.strictObject({
+    draughts: z.int().min(-99).max(99).describe('Draughts to give, or to take if negative.'),
+  }),
+  z.strictObject({
     evidence: idSchema.describe('This piece of evidence goes into the ledger.'),
   }),
   z.strictObject({

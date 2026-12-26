@@ -13,6 +13,7 @@ import type { Action } from './actions';
 import type { GameContent } from './content';
 import { meet } from './encounters';
 import { fightOn, isOver, leaveFight, startFight } from './fights';
+import { takeOff, wear } from './gear';
 import { treat } from './medicine';
 import { passMinutes } from './passTime';
 import { pet } from './animals';
@@ -73,6 +74,8 @@ const ALLOWED: Readonly<Record<Action['type'], readonly Mode[]>> = {
   watched: ['film'],
   read: ['reading', 'town', 'wild', 'journey'],
   'walk-on': ['ending'],
+  wear: ['town', 'wild', 'journey'],
+  'take-off': ['town', 'wild', 'journey'],
   'fight-on': ['fight'],
   'leave-fight': ['fight'],
   treat: ['town', 'wild', 'journey'],
@@ -131,6 +134,10 @@ function perform(turn: Turn, action: Action): void {
       return;
     case 'read':
       return readAgain(turn, action.paperId);
+    case 'wear':
+      return wear(turn, action.gearId, action.by);
+    case 'take-off':
+      return takeOff(turn, action.slot, action.by);
     case 'walk-on':
       turn.state.ending = false;
       return;
@@ -141,7 +148,7 @@ function perform(turn: Turn, action: Action): void {
     case 'remark':
       return remark(turn, action.around, action.pace);
     case 'fight':
-      return startFight(turn, action.bandId, action.by, action.things);
+      return startFight(turn, action.bandId, action.by, action.things, action.places);
     case 'fight-on':
       return fightOn(turn, action.action);
     case 'leave-fight':

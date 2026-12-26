@@ -9,6 +9,8 @@ import type { Animal } from './animals';
 import type { BandKind } from './bands';
 import type { CharacterData } from './character';
 import type { Layout } from './layout';
+import type { Companion } from './companions';
+import type { Gear } from './gear';
 import type { Guard } from './guards';
 import type { Counter, Evidence, Paper } from './keepsakes';
 import type { Point } from './points';
@@ -33,6 +35,8 @@ export interface GameContent extends CharacterData, FightContent {
   readonly chapters: Readonly<Record<string, Chapter>>;
   /** What happens by itself, once. */
   readonly cues: Readonly<Record<string, Cue>>;
+  readonly companions: Readonly<Record<string, Companion>>;
+  readonly gear: Readonly<Record<string, Gear>>;
   readonly guards: Readonly<Record<string, Guard>>;
   readonly counters: Readonly<Record<string, Counter>>;
   readonly evidence: Readonly<Record<string, Evidence>>;

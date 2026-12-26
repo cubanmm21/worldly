@@ -10,10 +10,11 @@
  * To add an action: add it to the `Action` union below, then handle it in
  * reducer.ts (TypeScript reports an error until it is handled).
  *
- * Depends on: fight/, fights.ts, and remarks.ts (types).
+ * Depends on: appearance.ts, fight/, fights.ts, and remarks.ts (types).
  */
+import type { OutfitSlot } from './appearance';
 import type { FightAction } from './fight';
-import type { Beginner, Thing } from './fights';
+import type { Beginner, Places, Thing } from './fights';
 import type { Around, Pace } from './remarks';
 
 /** Every action the game understands, told apart by the `type` field. */
@@ -36,6 +37,9 @@ export type Action =
   | { readonly type: 'watched' }
   /** Open a paper that was read before, or close the one that is open. */
   | { readonly type: 'read'; readonly paperId: string | null }
+  /** Someone of the party puts on something from the pack, or takes something off. */
+  | { readonly type: 'wear'; readonly gearId: string; readonly by?: string }
+  | { readonly type: 'take-off'; readonly slot: OutfitSlot; readonly by?: string }
   /** Walk on after the end of the Prologue. */
   | { readonly type: 'walk-on' }
   /** Talk to a handcrafted person who is near. */
@@ -52,6 +56,8 @@ export type Action =
       readonly bandId: string;
       readonly by: Beginner;
       readonly things: readonly Thing[];
+      /** Where the others of the party stand. Left out, they are beside the hero. */
+      readonly places?: Places;
     }
   /** In a fight: the one whose turn it is does something. */
   | { readonly type: 'fight-on'; readonly action: FightAction }

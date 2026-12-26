@@ -11,7 +11,7 @@
 import { appearanceSchema, OUTFIT_SLOTS, wornSchema } from './appearance';
 import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
-import { isEnemyNow } from './guards';
+import { isElsewhere } from './guardLog';
 import { idSchema, nameSchema } from './ids';
 import { landOf } from './land';
 import { beside, findPlace, placeFields, placeProblem, placeSchema, settlementOf } from './places';
@@ -134,7 +134,7 @@ export function residentPlace(
   content: GameContent,
   resident: Resident,
 ): ResidentPlace | undefined {
-  if (isEnemyNow(state, content, resident.id)) return undefined;
+  if (isElsewhere(state, content, resident.id)) return undefined;
   const stay = stayOf(state, content, resident);
   const place = stay?.patrol ? stay.patrol[turnOfRound(state, stay)] : stay;
   const spot = place && findPlace(state, content, place);
@@ -171,7 +171,11 @@ export function sceneWith(
   resident: Resident,
   who?: Parameters<typeof allHold>[3],
 ): string | undefined {
-  return resident.scenes.find((s) => allHold(s.when, state, content, who))?.sceneId;
+  // Whoever is with the party has things to say of their own.
+  const scenes = state.party.includes(resident.id)
+    ? (content.companions[resident.id]?.scenes ?? [])
+    : resident.scenes;
+  return scenes.find((s) => allHold(s.when, state, content, who))?.sceneId;
 }
 
 /** Begins the dialogue of a resident who is near. */
@@ -182,10 +186,11 @@ export function talk(turn: Turn, residentId: string, by?: string): void {
     ? content.residents[residentId]
     : undefined;
   const place = resident && residentPlace(state, content, resident);
-  if (!place || place.indoors || !isNear(state, place)) {
+  const isHere = place && !place.indoors && isNear(state, place);
+  if (!resident || (!isHere && !state.party.includes(residentId))) {
     throw new Error(`"${residentId}" is not here.`);
   }
-  const sceneId = sceneWith(state, content, place.resident, speaker);
+  const sceneId = sceneWith(state, content, resident, speaker);
   if (sceneId === undefined) throw new Error(`"${residentId}" has nothing to say.`);
   startScene(turn, sceneId, { by: speaker.id, with: { kind: 'person', id: residentId } });
 }

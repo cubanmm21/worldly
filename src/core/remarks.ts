@@ -25,7 +25,7 @@ import { Dice } from './dice';
 import { idSchema } from './ids';
 import { clearFog } from './fog';
 import { landOf, type Land } from './land';
-import { playerOf } from './party';
+import { partyMembers, playerOf } from './party';
 import { seedRng } from './rng';
 import { z } from './schema';
 import type { GameState } from './state';
@@ -81,7 +81,7 @@ const RIVER = { depth: 0.3, inland: 80 } as const;
 /** How many times likelier a line is for each thing about the speaker that it asks for. */
 const OWN_VOICE = 2;
 
-/** Who can say a remark. Companions join in milestone M4; their lines may be written before. */
+/** Who can say a remark. */
 export const REMARK_SPEAKERS = ['hero', 'companion', 'folk'] as const;
 /** When a remark can be said. */
 export const REMARK_MOMENTS = [
@@ -148,7 +148,7 @@ export const remarkSchema = z
       .array(z.enum(REMARK_SPEAKERS))
       .min(1)
       .describe(
-        'Who can say it: "hero" to themselves, a "companion" (from M4 on), or "folk", the people of a settlement.',
+        'Who can say it: "hero" to themselves, a "companion" who is with them, or "folk", the people of a settlement.',
       ),
     moment: z
       .enum(REMARK_MOMENTS)
@@ -182,6 +182,7 @@ export const remarkSchema = z
       .describe('Every condition must hold. They are about the world and the player.'),
     who: z
       .strictObject({
+        companion: idSchema.optional().describe('Only this companion.'),
         background: idSchema.optional().describe('They have this background.'),
         class: idSchema.optional().describe('They have this class.'),
         race: idSchema.optional().describe('They are of this race.'),
@@ -431,7 +432,13 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
     .filter((person) => person.away <= EARSHOT)
     .sort((a, b) => a.away - b.away);
   const [closest] = near;
-  const everyone = closest ? [hero, folk(closest.id)] : [hero];
+  const party = [
+    hero,
+    ...partyMembers(state)
+      .filter((m) => m.id !== PLAYER_ID)
+      .map((character): Speaker => ({ id: character.id, kind: 'companion', character })),
+  ];
+  const everyone = closest ? [...party, folk(closest.id)] : party;
   const { hour } = clockAt(state.hour);
   const { arrival } = state.remarks;
   const list: Happening[] = [{ moment: 'quiet', speakers: everyone }];
@@ -467,7 +474,7 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
   for (const { sight, ...rest } of state.inTown
     ? sightsInTown(state, around.facing)
     : sightsInTheWild(state, around.facing)) {
-    list.push({ moment: 'sight', speakers: [hero], fits: (r) => r.sight === sight, ...rest });
+    list.push({ moment: 'sight', speakers: party, fits: (r) => r.sight === sight, ...rest });
   }
   for (const [i, a] of near.entries()) {
     const other = near.slice(i + 1).find((b) => apart(a, b) <= TOGETHER);
@@ -587,6 +594,7 @@ function isLike(who: Remark['who'], character: Character | undefined): boolean {
   if (!who) return true;
   if (!character) return false;
   return (
+    (who.companion === undefined || character.id === who.companion) &&
     (who.background === undefined || character.backgroundId === who.background) &&
     (who.class === undefined || character.classId === who.class) &&
     (who.race === undefined || character.raceId === who.race) &&

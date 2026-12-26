@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "gear": {
+      "minItems": 0,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique ID, e.g. \"calts-knife\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Name shown to the player."
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A sentence about it: what can be seen."
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "head",
+              "body",
+              "padding",
+              "armour",
+              "straps",
+              "over",
+              "legs",
+              "feet",
+              "hands",
+              "back",
+              "mainHand",
+              "offHand",
+              "belt1",
+              "belt2",
+              "belt3",
+              "neck",
+              "ring1",
+              "ring2"
+            ],
+            "description": "Where it is worn."
+          },
+          "worn": {
+            "type": "object",
+            "properties": {
+              "piece": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Which piece it is, by id"
+              },
+              "colours": {
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-f]{6}$",
+                  "description": "A colour as #rrggbb"
+                },
+                "description": "Its colours, most important first"
+              }
+            },
+            "required": [
+              "piece",
+              "colours"
+            ],
+            "additionalProperties": false,
+            "description": "The piece and its colours, as in an outfit."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "about",
+          "slot",
+          "worn"
+        ],
+        "additionalProperties": false,
+        "description": "Something to wear or to hold."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "gear"
+  ],
+  "additionalProperties": false
+}

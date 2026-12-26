@@ -3,7 +3,7 @@
  * apart from them because the parts it reaches, such as walking and guards,
  * have data with effects of their own.
  *
- * Depends on: effects.ts (types), character.ts, guards.ts, keepsakes.ts, party.ts,
+ * Depends on: effects.ts (types), character.ts, companions.ts, gear.ts, guards.ts, keepsakes.ts, party.ts,
  * passTime.ts, places.ts, questLog.ts, text.ts, time.ts, turn.ts, walking.ts.
  */
 import {
@@ -16,7 +16,9 @@ import {
   takeFirstCalling,
   type Character,
 } from './character';
+import { join, leave } from './companions';
 import type { Effect } from './effects';
+import { gain, loseGear } from './gear';
 import { callGuards } from './guards';
 import { countOf } from './keepsakes';
 import { partyMembers, speakerOf } from './party';
@@ -30,6 +32,8 @@ import { moveTo } from './walking';
 
 /** The most pictures of a film that wait to be shown. */
 const MOST_FILM = 16;
+/** The most bandages or draughts the party can carry. */
+const MOST_SUPPLIES = 99;
 
 /** Applies a list of effects in order, for whoever is acting. A missing list does nothing. */
 export function applyEffects(
@@ -109,6 +113,19 @@ function applyEffect(turn: Turn, effect: Effect, who: Character): void {
     const { most } = lookup(turn.content.counters, effect.count, 'counter');
     const now = countOf(state, turn.content, effect.count) + effect.by;
     state.counters[effect.count] = Math.max(0, Math.min(most, now));
+  } else if ('join' in effect) {
+    join(turn, effect.join);
+  } else if ('leave' in effect) {
+    leave(turn, effect.leave);
+  } else if ('gear' in effect) {
+    gain(state, effect.gear);
+    notice(turn, `You have ${lookup(turn.content.gear, effect.gear, 'gear').name} now.`);
+  } else if ('loseGear' in effect) {
+    loseGear(state, effect.loseGear);
+  } else if ('bandages' in effect) {
+    supply(turn, 'bandages', effect.bandages);
+  } else if ('draughts' in effect) {
+    supply(turn, 'draughts', effect.draughts);
   } else if ('evidence' in effect) {
     const { name } = lookup(turn.content.evidence, effect.evidence, 'evidence');
     if (Object.hasOwn(state.evidence, effect.evidence)) return;
@@ -144,6 +161,17 @@ export function awardXp(turn: Turn, amount: number): void {
       notice(turn, `${member.name} reaches level ${member.level}.`);
     }
   }
+}
+
+/** Gives or takes supplies. */
+function supply(turn: Turn, what: 'bandages' | 'draughts', amount: number): void {
+  const { supplies } = turn.state;
+  const before = supplies[what];
+  supplies[what] = Math.max(0, Math.min(MOST_SUPPLIES, before + amount));
+  const change = supplies[what] - before;
+  const words = Math.abs(change) === 1 ? what.slice(0, -1) : what;
+  if (change > 0) notice(turn, `You get ${change} ${words}.`);
+  if (change < 0) notice(turn, `You lose ${-change} ${words}.`);
 }
 
 /** Makes `applyEffect` exhaustive: TypeScript reports an error here if one is not handled. */

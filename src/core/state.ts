@@ -29,6 +29,7 @@ import { firstLayout, landOf, outwardFrom, roadInto, WAY_IN } from './land';
 import { noRemarks, remarksStateSchema } from './remarks';
 import { usedSchema } from './points';
 import { questLogSchema } from './questLog';
+import { packSchema } from './gear';
 import { guardsStateSchema } from './guardLog';
 import { guardOf } from './guards';
 import { keptSchema } from './keepsakes';
@@ -159,6 +160,14 @@ export const gameStateSchema = z
       .record(idSchema, z.enum(PLACE_STATES))
       .default({})
       .describe('Settlements (by layout) and sites that the story has changed.'),
+    companions: z
+      .record(
+        idSchema,
+        z.strictObject({ joined: hour, left: hour.nullable(), died: hour.nullable() }),
+      )
+      .default({})
+      .describe('The companions who ever joined, and when they did, last left, or died.'),
+    pack: packSchema.default({}).describe('Gear that nobody wears.'),
     counters: z.record(idSchema, z.int().min(0)).default({}).describe('What the story counts.'),
     evidence: keptSchema.default({}).describe('What is in the ledger, with who put it there.'),
     papers: keptSchema.default({}).describe('The papers that were read, with who did so first.'),
@@ -246,6 +255,8 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     chapter: null,
     cues: {},
     places: {},
+    companions: {},
+    pack: {},
     counters: {},
     evidence: {},
     papers: {},

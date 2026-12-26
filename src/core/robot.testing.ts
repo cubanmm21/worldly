@@ -12,6 +12,7 @@
  * remarks.ts, save.ts, scene.ts, travel.ts, wayfinding.ts, world.ts, testFixtures.ts.
  */
 import type { Action } from './actions';
+import { OUTFIT_SLOTS } from './appearance';
 import type { GameContent } from './content';
 import { animalPlaces } from './animals';
 import { Dice } from './dice';
@@ -94,6 +95,20 @@ function peopleAndPoints(state: GameState, content: GameContent): Action[] {
   const isBeside = ({ x, z }: Step): boolean =>
     (x - state.position.x) ** 2 + (z - state.position.z) ** 2 <= POINT_REACH ** 2;
   return partyMembers(state).flatMap((who) => [
+    ...Object.values(content.residents)
+      .filter(
+        (r) =>
+          r.id !== who.id &&
+          state.party.includes(r.id) &&
+          sceneWith(state, content, r, who) !== undefined,
+      )
+      .map((r): Action => ({ type: 'talk', residentId: r.id, by: who.id })),
+    ...Object.keys(state.pack).map((gearId): Action => ({ type: 'wear', gearId, by: who.id })),
+    ...OUTFIT_SLOTS.filter((slot) => who.worn[slot] !== undefined).map((slot): Action => ({
+      type: 'take-off',
+      slot,
+      by: who.id,
+    })),
     ...residentPlaces(state, content)
       .filter(
         (p) =>

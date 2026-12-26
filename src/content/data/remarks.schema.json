@@ -40,7 +40,7 @@
                 "folk"
               ]
             },
-            "description": "Who can say it: \"hero\" to themselves, a \"companion\" (from M4 on), or \"folk\", the people of a settlement."
+            "description": "Who can say it: \"hero\" to themselves, a \"companion\" who is with them, or \"folk\", the people of a settlement."
           },
           "moment": {
             "type": "string",
@@ -725,6 +725,71 @@
                 {
                   "type": "object",
                   "properties": {
+                    "companion": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "A companion, by their ID."
+                    },
+                    "is": {
+                      "type": "string",
+                      "enum": [
+                        "with",
+                        "away",
+                        "dead"
+                      ],
+                      "description": "They are with the party, were with it and are away, or died with it."
+                    }
+                  },
+                  "required": [
+                    "companion",
+                    "is"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "partyRoom": {
+                      "type": "boolean",
+                      "description": "Whether another companion can join."
+                    }
+                  },
+                  "required": [
+                    "partyRoom"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "dead": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This resident died, in a fight against the party or beside it."
+                    }
+                  },
+                  "required": [
+                    "dead"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "has": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The party has this gear, worn or in the pack."
+                    }
+                  },
+                  "required": [
+                    "has"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
                     "evidence": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -1397,6 +1462,71 @@
                           },
                           "required": [
                             "count"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "companion": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "A companion, by their ID."
+                            },
+                            "is": {
+                              "type": "string",
+                              "enum": [
+                                "with",
+                                "away",
+                                "dead"
+                              ],
+                              "description": "They are with the party, were with it and are away, or died with it."
+                            }
+                          },
+                          "required": [
+                            "companion",
+                            "is"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "partyRoom": {
+                              "type": "boolean",
+                              "description": "Whether another companion can join."
+                            }
+                          },
+                          "required": [
+                            "partyRoom"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "dead": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This resident died, in a fight against the party or beside it."
+                            }
+                          },
+                          "required": [
+                            "dead"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "has": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The party has this gear, worn or in the pack."
+                            }
+                          },
+                          "required": [
+                            "has"
                           ],
                           "additionalProperties": false
                         },
@@ -2093,6 +2223,71 @@
                           {
                             "type": "object",
                             "properties": {
+                              "companion": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "A companion, by their ID."
+                              },
+                              "is": {
+                                "type": "string",
+                                "enum": [
+                                  "with",
+                                  "away",
+                                  "dead"
+                                ],
+                                "description": "They are with the party, were with it and are away, or died with it."
+                              }
+                            },
+                            "required": [
+                              "companion",
+                              "is"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "partyRoom": {
+                                "type": "boolean",
+                                "description": "Whether another companion can join."
+                              }
+                            },
+                            "required": [
+                              "partyRoom"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "dead": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This resident died, in a fight against the party or beside it."
+                              }
+                            },
+                            "required": [
+                              "dead"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "has": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The party has this gear, worn or in the pack."
+                              }
+                            },
+                            "required": [
+                              "has"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
                               "evidence": {
                                 "type": "string",
                                 "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -2199,6 +2394,11 @@
             "description": "Only someone like this says it. For the hero and companions.",
             "type": "object",
             "properties": {
+              "companion": {
+                "description": "Only this companion.",
+                "type": "string",
+                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
               "background": {
                 "description": "They have this background.",
                 "type": "string",

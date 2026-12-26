@@ -61,6 +61,12 @@ export function allConditions(data: GameContent): Asked[] {
       where: `Guards "${g.id}"`,
       conditions: g.when ?? [],
     })),
+    ...Object.values(data.guards).flatMap((g) =>
+      (g.allies ?? []).map((a) => ({ where: `Guards "${g.id}"`, conditions: a.when ?? [] })),
+    ),
+    ...Object.values(data.companions).flatMap((c) =>
+      c.scenes.map((s) => ({ where: `Companion "${c.id}"`, conditions: s.when ?? [] })),
+    ),
     ...Object.values(data.chapters).map((c) => ({
       where: `Chapter "${c.id}"`,
       conditions: c.when ?? [],
@@ -331,6 +337,9 @@ export function storyProblems(data: GameContent): string[] {
           problems.push(`${where} asks for ${c.atLeast} of "${c.count}", which stops at ${most}.`);
         }
       }
+      if ('companion' in c) need(data.companions, c.companion, where);
+      if ('dead' in c) need(data.residents, c.dead, where);
+      if ('has' in c) need(data.gear, c.has, where);
       if ('evidence' in c) need(data.evidence, c.evidence, where);
       if ('evidence' in c && !caused.some((e) => 'evidence' in e && e.evidence === c.evidence)) {
         problems.push(`${where} asks for the evidence "${c.evidence}", which nothing ever gives.`);
@@ -353,6 +362,10 @@ export function storyProblems(data: GameContent): string[] {
       if ('becomes' in e) needPlace(e.place, where);
       if ('fight' in e) need(data.guards, e.fight, where);
       if ('count' in e) need(data.counters, e.count, where);
+      if ('join' in e) need(data.companions, e.join, where);
+      if ('leave' in e) need(data.companions, e.leave, where);
+      if ('gear' in e) need(data.gear, e.gear, where);
+      if ('loseGear' in e) need(data.gear, e.loseGear, where);
       if ('evidence' in e) need(data.evidence, e.evidence, where);
       if ('loseEvidence' in e) need(data.evidence, e.loseEvidence, where);
       if ('read' in e) need(data.papers, e.read, where);
@@ -408,7 +421,7 @@ export function storyProblems(data: GameContent): string[] {
   for (const g of Object.values(data.guards)) {
     const where = `Guards "${g.id}"`;
     if (g.sceneId !== undefined) need(data.scenes, g.sceneId, where);
-    for (const { foeId, as } of g.foes) {
+    for (const { foeId, as } of [...g.foes, ...(g.allies ?? [])]) {
       need(data.foes, foeId, where);
       if (as !== undefined) need(data.residents, as, where);
     }
@@ -423,6 +436,25 @@ export function storyProblems(data: GameContent): string[] {
       problems.push(
         `${where} can never be met. Give one of them a "place", or have a "fight" name them.`,
       );
+    }
+  }
+  for (const c of Object.values(data.companions)) {
+    const where = `Companion "${c.id}"`;
+    need(data.residents, c.id, where);
+    need(data.classes, c.classId, where);
+    need(data.races, c.raceId, where);
+    need(data.cultures, c.cultureId, where);
+    need(data.backgrounds, c.backgroundId, where);
+    for (const id of c.traits) need(data.traits, id, where);
+    for (const { sceneId } of c.scenes) need(data.scenes, sceneId, where);
+    problems.push(...neverReached(c.scenes, 'scenes', where));
+    if (!caused.some((e) => 'join' in e && e.join === c.id)) {
+      problems.push(`${where} never joins. An effect "join" must name them.`);
+    }
+  }
+  for (const r of Object.values(data.remarks)) {
+    if (r.who?.companion !== undefined) {
+      need(data.companions, r.who.companion, `Remark "${r.id}"`);
     }
   }
   Object.values(data.chapters).forEach((c, i) => {

@@ -18,6 +18,8 @@ import { abilitySchema } from '../core/fight/abilities';
 import { foeSchema } from '../core/fight/foes';
 import { armourSchema, FISTS, weaponSchema } from '../core/fight/gear';
 import { injurySchema } from '../core/fight/injuries';
+import { companionSchema } from '../core/companions';
+import { gearSchema } from '../core/gear';
 import { guardSchema } from '../core/guards';
 import { counterSchema, evidenceSchema, paperSchema } from '../core/keepsakes';
 import { chapterSchema, cueSchema } from '../core/story';
@@ -52,6 +54,8 @@ import cues from './data/cues.json';
 import evidence from './data/evidence.json';
 import guards from './data/guards.json';
 import papers from './data/papers.json';
+import companions from './data/companions.json';
+import gear from './data/gear.json';
 import points from './data/points.json';
 import quests from './data/quests.json';
 import races from './data/races.json';
@@ -104,6 +108,8 @@ export const tables = {
   evidence: { entry: evidenceSchema, file: evidence, mayBeEmpty: true },
   guards: { entry: guardSchema, file: guards, mayBeEmpty: true },
   papers: { entry: paperSchema, file: papers, mayBeEmpty: true },
+  companions: { entry: companionSchema, file: companions, mayBeEmpty: true },
+  gear: { entry: gearSchema, file: gear, mayBeEmpty: true },
   points: { entry: pointSchema, file: points, mayBeEmpty: true },
   quests: { entry: questSchema, file: quests, mayBeEmpty: true },
   races: { entry: raceSchema, file: races },
@@ -280,6 +286,8 @@ function loadGameData(): GameContent {
     evidence: loadTable('evidence', evidenceSchema, tables.evidence.file, true),
     guards: loadTable('guards', guardSchema, tables.guards.file, true),
     papers: loadTable('papers', paperSchema, tables.papers.file, true),
+    companions: loadTable('companions', companionSchema, tables.companions.file, true),
+    gear: loadTable('gear', gearSchema, tables.gear.file, true),
     points: loadTable('points', pointSchema, tables.points.file, true),
     quests: loadTable('quests', questSchema, tables.quests.file, true),
     races: loadTable('races', raceSchema, tables.races.file),

@@ -79,7 +79,6 @@ const bandSchema = z.strictObject({
         z: z.number(),
         faceX: z.number().optional().describe('The way they look, if it matters.'),
         faceZ: z.number().optional(),
-        as: idSchema.optional().describe('The resident this is, if any.'),
       }),
     )
     .min(1)

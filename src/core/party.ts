@@ -9,6 +9,27 @@ import { lookup, skillBonus, type Character, type Skill } from './character';
 import type { GameContent } from './content';
 import type { GameState } from './state';
 
+/** The most in one party, with the player. */
+export const MOST_IN_PARTY = 4;
+
+/** What a companion can be to the party. */
+export const COMPANION_STATES = ['with', 'away', 'dead'] as const;
+/** What a companion can be to the party. */
+type CompanionState = (typeof COMPANION_STATES)[number];
+
+/** Whether another can join. */
+export function hasRoom({ party }: Pick<GameState, 'party'>): boolean {
+  return party.length < MOST_IN_PARTY;
+}
+
+/** Whether a companion is with the party, was with it and is away, or died with it. */
+export function companionIs(state: GameState, id: string, what: CompanionState): boolean {
+  const known = Object.hasOwn(state.companions, id) ? state.companions[id] : undefined;
+  if (!known) return false;
+  if (known.died !== null) return what === 'dead';
+  return what === (state.party.includes(id) ? 'with' : 'away');
+}
+
 /** Everyone in the party, the player first. */
 export function partyMembers(state: GameState): Character[] {
   return state.party.map((id) => lookup(state.characters, id, 'character'));
