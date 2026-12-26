@@ -109,6 +109,22 @@ a great sword slots down into, and is pulled up out of, over the head.
 - It is a piece like any other, shaped by the wearer's measurements and the
   layers beneath. Exact shapes are settled with the owner by looking at them.
 
+#### Ways of drawing
+
+How a weapon is drawn is a **named way in its data**, separate from the weapon's
+shape. Each kind has a usual one, and any single item may name another, so a
+special weapon can be known by how it comes out (the owner's idea, 2026-12-26;
+for later items, not needed for the first ones).
+
+- **Yank and catch:** the blade is pulled halfway, let go with a tug, and caught
+  again farther down to finish the draw. This also lets a long blade leave a
+  closed scabbard, which one pull of the arm could not do. Catching it by the
+  blade needs a glove or an unsharpened stretch above the guard.
+- Others to consider: a draw that is already a cut, the scabbard pulled away from
+  the blade, a slow draw meant to be seen, two blades at once.
+- A way of drawing is only movement. If one should ever matter in a fight, that
+  is a rule for M3 and belongs in the item's data.
+
 **Stances** depend on three things, each a small change laid over the one before:
 
 1. **What is held or worn:** hand on the pommel, thumbs in the belt, arms
