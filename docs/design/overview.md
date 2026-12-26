@@ -145,12 +145,12 @@ into GitHub Releases.
 | 2026-12-05 | Rich art is generated locally in ComfyUI with SDXL base 1.0 (or other models whose licence allows commercial use), with full settings recorded in the manifest. See [PROMPTS.md](../../assets/PROMPTS.md). |
 | 2026-12-05 | Assets: SVG drawn by the AI assistant is AI art (`source: "ai"`) and appears in the disclosure. |
 | 2026-12-05 | Saves: one automatic save per character, no manual saves, so reloading cannot undo a death. Browser saves in IndexedDB; desktop saves through four Rust commands limited to the save folder. See [saves](saves.md). |
+| 2026-12-25 | Characters mix attributes, skills that grow with use, traits, and classes. Common classes exist everywhere; each culture has its own regional class, such as the samurai of Kaihara. Decided with the owner. See [characters](characters.md). |
+| 2026-12-25 | Combat lethality: at zero health a character is downed and can be saved for a few turns; left too long, or if the party loses, they die for good. Surviving leaves injuries, which are treated through a medical system. Decided with the owner; details in M3. |
+| 2026-12-25 | World: about 90 settlements in six countries on two continents, generated up front and stored in the save. The clock counts hours. Every game begins in the Realm, the country that will fall into rebellion. See [world](world.md). |
 
 ## Open questions
 
 These are settled with the owner when the relevant milestone starts.
 
-- Combat rules: stats, turn order, actions, and how damage and death work (M3).
-- Character stat and skill model (M1).
-- Time scale: how long travel, rest, and needs take in game time (M1).
-- World size and how much is generated up front versus on demand (M1).
+- Combat rules in detail: stats, turn order, and actions (M3).

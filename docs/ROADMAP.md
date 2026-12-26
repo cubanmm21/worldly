@@ -13,7 +13,7 @@ in progress. See [CLAUDE.md](../CLAUDE.md) for the workflow.
 | ID | Name | Playable result | Status |
 |---|---|---|---|
 | M0 | Foundation | Title screen, new game, one scene, save and load, installers on Releases | done |
-| M1 | A walk in the world | Create a character, travel between generated settlements, read scenes | next |
+| M1 | A walk in the world | Create a character, travel between generated settlements, read scenes | in progress |
 | M2 | Survive | Food, water, sleep, mood; items, money, and shops | todo |
 | M3 | Fight | Turn-based combat and encounters on the road | todo |
 | M4 | Companions | Generated recruits with stories, party, relationships, permanent death | todo |
@@ -38,6 +38,28 @@ Systems covered by each milestone are described in the
 | M0-07 | Art direction: agree on the visual style with the owner; write the style guide and prompt conventions in `assets/` | none | done |
 | M0-08 | Playable shell: title screen, new game, one scene with choices, save and load from the UI | M0-05, M0-06 | done |
 | M0-09 | Releases: tagged builds for Windows, macOS, and Linux attached to GitHub Releases; browser build on GitHub Pages. The first release is `0.1.0` (see [versioning](../CHANGELOG.md#versioning)) | M0-02, M0-03 | done |
+
+## Continuous run (from 2026-12-25)
+
+The owner asked for M1 to M7 to be built without stopping. For this run only:
+
+- The assistant makes design and plan decisions itself and records them in the
+  design docs and the [decision log](design/overview.md#decision-log), instead
+  of waiting for approval of each plan. The owner can change any of them later.
+- The assistant merges its own pull requests once every check passes.
+- Publishing releases stays with the owner. Until the next release is
+  published, the save format stays at version 2 while the state grows.
+
+Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
+
+## M1: A walk in the world
+
+| ID | Task | Depends on | Status |
+|---|---|---|---|
+| M1-01 | Design docs for characters, world and travel, and the narrative engine | none | done |
+| M1-02 | Characters and world generation: attributes, skills, classes, cultures, and the seeded world, as core rules and content | M1-01 | next |
+| M1-03 | Narrative engine, time, and travel: conditions, effects, tests, events, journeys, and the first set of scenes | M1-02 | todo |
+| M1-04 | Screens: character creation, settlements, journeys, the world map, and the character sheet, on a two-page book | M1-03 | todo |
 
 ## Later (unscheduled)
 
