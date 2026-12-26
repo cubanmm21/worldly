@@ -95,7 +95,7 @@ and stay out of this public repository, so what matters in them is here:
 
 | Dog | Whose | Looks | Behaviour |
 |---|---|---|---|
-| **Noxus** | Miguel and Angelle | Small and stocky, short legs. Dark brindle: near-black with tawny streaks; almost black muzzle and feet, a small white patch on the chest. Short, broad muzzle with an **underbite: a row of small lower teeth always shows**. Ears fold over and out to the sides. Red collar with a bow | Energetic. Tears around the house and around both of them |
+| **Noxus** | Miguel and Angelle | Small and stocky, short legs. Dark brindle: near-black with tawny streaks; almost black muzzle and feet, a small white patch on the chest. Short, broad muzzle with an **underbite: a row of small lower teeth always shows**. Ears fold over and out to the sides. **A short stub of a tail with a little bend to his right.** Red collar with a bow | Energetic. Tears around the house and around both of them |
 | **Nezuko** | Miguel and Angelle | The biggest. White, short-coated, with a few small dark specks. **Black patches over both eyes and ears, with a wide white blaze between**. Black nose, speckled muzzle, ears folded over, long tail that is black at the root. Red and pink collar with a bow and a blue tag | Lives outside. Sits, watches, and guards the house; now and then comes over to both of them for affection |
 | **Toqui** | Nobody, so everybody | Small and foxy. Dark brown back, warm tan face and legs, **big upright pointed ears**, greying muzzle, white chest and paws, tail carried up. **One eye is closed for good (the right one)**; the other is a normal, bright brown eye (the owner's word) | The village stray. Wanders the square and the shops, and is fed and looked after by all |
 
@@ -104,7 +104,10 @@ and stay out of this public repository, so what matters in them is here:
   spends its days, and `src/ui/stage/animal/pack.ts` plays it out. Nothing
   they do changes the game.
 - At night Noxus is indoors; Nezuko lies by the door, and Toqui by the inn.
-- The text avoids pronouns for them, which the owner has not said.
+- Noxus is "he" (the owner's word, 2026-12-26). The text avoids pronouns for the
+  other two, which the owner has not said.
+- A tail can have a kink (`looks.tailBend`). It is bent by the tail's own bones, so
+  it wags and swings like any other.
 - They have two levels of sculpture, chosen by `looks.sculpt`. `plain` is the
   first version. `fine` has a sculpted face with eyelids that blink, shaped
   joints, toes and claws, and a coat painted by its place on the body. Noxus

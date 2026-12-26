@@ -375,7 +375,8 @@ function tail(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize): void {
   s.tube(
     path,
     (v) => {
-      const size = bushy ? 0.55 + Math.sin(v * Math.PI) * 0.65 : 1.2 - v * 0.85;
+      const thin = looks.tailBend === undefined ? 0.85 : 0.45;
+      const size = bushy ? 0.55 + Math.sin(v * Math.PI) * 0.65 : 1.2 - v * thin;
       return [thick * size, thick * size];
     },
     {

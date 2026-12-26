@@ -65,7 +65,8 @@ Rules:
   walk, a trot, and a gallop; the back bends, shoulders slide, ears and tail
   lag behind, and they gather speed and slow down. Sitting and lying are put
   right (M1-15).
-- Noxus is sculpted finely, with a face, joints, toes, and a mottled coat.
+- Noxus is sculpted finely, with a face, joints, toes, a mottled coat, and a
+  stub of a tail with a little bend in it.
 - Engraved sea beasts, a wyrm, a ship, a compass, and signs for land and
   settlements on the world map (M1-12).
 - Grass bends under everyone's feet and springs back, and loose stones on the

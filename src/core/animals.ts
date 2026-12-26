@@ -37,6 +37,14 @@ export const dogLooksSchema = z
     jaws: share('Width of the muzzle: 1 is usual.'),
     ears: z.enum(EAR_KINDS).describe('How the ears are carried.'),
     tail: share('Length of the tail: 1 is usual.'),
+    tailBend: z
+      .int()
+      .min(-120)
+      .max(120)
+      .optional()
+      .describe(
+        'A kink in the tail, in degrees toward the right of the animal, or below 0 to its left. A tail with one is as thick at its tip as a stub. Left out for a straight tail.',
+      ),
     coat: z.enum(COATS).describe('How the coat is marked.'),
     main: colourSchema.describe('The colour of most of the coat.'),
     second: colourSchema.describe('The colour of its markings.'),

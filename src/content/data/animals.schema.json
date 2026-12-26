@@ -78,6 +78,12 @@
                 "maximum": 2,
                 "description": "Length of the tail: 1 is usual."
               },
+              "tailBend": {
+                "description": "A kink in the tail, in degrees toward the right of the animal, or below 0 to its left. A tail with one is as thick at its tip as a stub. Left out for a straight tail.",
+                "type": "integer",
+                "minimum": -120,
+                "maximum": 120
+              },
               "coat": {
                 "type": "string",
                 "enum": [

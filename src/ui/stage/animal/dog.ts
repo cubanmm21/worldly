@@ -65,6 +65,8 @@ const STANDING: ReadonlySet<DogPose> = new Set(['stand', 'walk', 'run', 'sniff',
 const SPRING = { stiff: 130, damped: 9, most: 0.9 } as const;
 /** How strongly they answer the body's movement up and down, and its turning. */
 const LAG = { ears: 0.045, tail: 0.03, sway: 0.2 } as const;
+/** How a kink in the tail is shared out over its links, from the root. */
+const KINK = [0, 0.45, 0.55, 0];
 /** The axes the two upper lids turn about: across each eye. */
 const LID_AXIS = {
   left: new Vector3(Math.cos(LID_SWING), 0, -Math.sin(LID_SWING)),
@@ -152,6 +154,8 @@ export class Dog {
   /** How much weight each leg carries, eased. */
   readonly #weight = [1, 1];
   readonly #ears = new Loose();
+  /** How far the tail is bent to the right, in radians. */
+  readonly #kink: number;
   readonly #tailUp = new Loose();
   readonly #tailSide = new Loose();
   /** The height of its chest a frame ago, and how fast that was changing. */
@@ -165,6 +169,7 @@ export class Dog {
     this.size = sizeOf(looks);
     this.#self = self;
     this.#fine = looks.sculpt === 'fine';
+    this.#kink = ((looks.tailBend ?? 0) * Math.PI) / 180;
     const d = this.size;
     const toe = hindRest(d)[3]?.[1] ?? 0;
     this.#footing = new Footing({
@@ -349,7 +354,8 @@ export class Dog {
       const late = (i + 1) / TAIL_LINKS;
       const wag =
         Math.sin(this.#wag - i * 0.7) * s.tailWag * (0.5 + i * 0.18) +
-        this.#tailSide.at * 0.4 * late;
+        this.#tailSide.at * 0.4 * late +
+        this.#kink * (KINK[i] ?? 0);
       const lift =
         (i === 0 ? s.tailLift * 1.1 - 0.25 - (pitch + tips.rump) * 0.8 : s.tailLift * 0.32) +
         this.#tailUp.at * 0.5 * late;
