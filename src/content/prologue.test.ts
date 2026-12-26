@@ -42,6 +42,8 @@ interface Walk {
   readonly pace: number;
 }
 
+/** Everyone who can come along. */
+const FOUR = ['idony-marsh', 'nell-ketch', 'garrick-stoll', 'sela-thorne'];
 const QUEST = 'the-silent-village';
 /** More steps than any walk needs. */
 const MOST_STEPS = 3000;
@@ -158,6 +160,13 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
   prefers = [...companions.map((c) => `muster-calt/ready/${c.split('-')[0]}`), ...prefers];
   now = { ...now, chapter: 'muster' };
   go({ settlement: 'ashfield', spot: 'north-squad-leader' });
+  // Whoever is not asked along stays at home.
+  never = [
+    ...never,
+    ...FOUR.filter((c) => !companions.includes(c)).map(
+      (c) => `muster-calt/ready/${c.split('-')[0]}`,
+    ),
+  ];
   act({ type: 'talk', residentId: 'calt' });
   for (let step = 0; step < MOST_STEPS; step++) {
     const mode = modeOf(now);
@@ -189,7 +198,6 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
   throw new Error(`It does not end. Chapter ${now.chapter}, stage ${now.quests[QUEST]?.stage}.`);
 }
 
-const FOUR = ['idony-marsh', 'nell-ketch', 'garrick-stoll', 'sela-thorne'];
 const BOND = [
   'march-calt/point/why',
   'march-calt/why/how',
@@ -201,6 +209,7 @@ describe('the second half of the Prologue', () => {
   it('can be walked to its end alone, down into the village', () => {
     const { end, scenes, pace } = read({ companions: [], prefers: BOND, down: 'village' });
     expect(end.chapter).toBe('after');
+    expect(end.party).toHaveLength(1);
     expect(end.flags).toHaveProperty('a5-hill-choice-village');
     expect(end.flags).not.toHaveProperty('a5-hill-choice-chase');
     expect(end.flags).toHaveProperty('a3-calt-last-words-cord');
