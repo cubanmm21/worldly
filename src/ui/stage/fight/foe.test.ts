@@ -28,7 +28,7 @@ const DEEPEST = 0.08;
 /** The height those depths are meant for, in metres. */
 const USUAL = 0.95;
 /** The same for one that lies on its back: the bristles there are pressed flat. */
-const BRISTLES = 0.21;
+const BRISTLES = 0.24;
 const LYING = new Set<Deed>(['prone', 'downed', 'dead', 'fall', 'rise']);
 const FRAME = 1 / 30;
 

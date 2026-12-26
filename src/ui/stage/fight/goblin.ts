@@ -48,6 +48,8 @@ const COARSE = 0.5;
 const LAID = { back: 0.95, down: 0.35 } as const;
 /** How strongly ears and rags are held, and damped, and how they answer speed and turning. */
 const SPRING = { stiff: 90, damped: 8, speed: 0.05, bob: 0.02, most: 0.8 } as const;
+/** Hips tilted back further than this mean that it lies on its back, in radians. */
+const ON_ITS_BACK = -0.9;
 /** How quickly the cord of the sling follows the way it is swung, per second. */
 const CORD = 30;
 
@@ -324,7 +326,7 @@ export class Goblin implements FoeActor {
       solver.bend(bone, Q.setFromEuler(E.set(-bowed * 0.8 + loose.at * sway * 2 + sway, 0, 0)));
     }
     if (this.#rank === 'slinger') this.#swing(seconds);
-    if (this.#limp) this.#drop();
+    if (this.#limp || this.#now.tilt.x < ON_ITS_BACK) this.#drop();
   }
 
   /** What a limp hand held lies flat beside it, rather than in the ground. */

@@ -753,7 +753,7 @@ function crest(s: Sculpt, looks: GoblinLooks): void {
     fringe(s, (u) => ({ at: at(u), out: [aside * 0.4, 0, -1], lie: [0, -0.8, -0.1] }), {
       paint: paint(3 + i),
       round: 0.46,
-      long: (0.19 - Math.abs(aside) * 0.07) * looks.mane,
+      long: (0.17 - Math.abs(aside) * 0.06) * Math.min(1, looks.mane),
       lift: 1.15 - Math.abs(aside) * 0.4,
       wild: 0.6,
       pieces: 9,
@@ -805,7 +805,7 @@ function quills(s: Sculpt, looks: GoblinLooks, hatted: boolean, singed: number):
     } else {
       at = ringPoint(trunkRing(1.34 - ((share - 0.42) / 0.58) * 0.36), Math.PI + aside * 0.24);
     }
-    const [up, back] = onHead ? [0.85, -0.55] : [0.1, -0.95];
+    const [up, back] = onHead ? [0.85, -0.55] : [-0.6, -0.75];
     const [x, y, z] = at;
     s.tube(
       [
