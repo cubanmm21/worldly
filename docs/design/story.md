@@ -1,0 +1,132 @@
+# The story of the Prologue, in the game
+
+The owner's [story bible](story-bible.md) is the source of truth. This page says how it is carried
+out in Worldly, act by act, and where the two had to be joined. **Read the bible's section before
+writing any scene of it**: voices, order, and who knows what are there and are not repeated here.
+Its words marked [PROPOSED] may be used as they are, and mostly should be.
+
+Nothing past the Prologue is built: sections 11.5 and 12 are for later.
+
+## What was joined, and how
+
+For the owner's review. "Bible" and "earlier word" are both the owner's.
+
+| Question | Bible | Earlier word | In the game |
+|---|---|---|---|
+| **Who is the hero?** | An expeditioner who joins the column two days from Ashfield | Has lived in Ashfield all their life | Both. The hero walked to the lodge in the next town to be taken on, and comes **home with the column**. Vane is delighted: "You grew up here? Then you must tell me about it." It is their own village that burns |
+| **The Guild** | A Pathfinder's Guild; the lodge keeps a ledger line | The Adventurers' Company; the hero is not accepted yet | One and the same. Its lodge gives people **on trial** a writ of attachment as *expeditioners*. A countersigned writ makes them members. The clerk takes the writ "for filing", so it is never countersigned |
+| **What waits in the north** | A raiding camp in a hollow | A main cave, as a main quest | One place, **the Rooks' Hollow**. The camp is as written. Its command platform stands before the mouth of a cave, where the band keeps its loot, its prisoners' goats, and the raid map |
+| **The monsters** | Goblins, the Rooks | "Scrattlings", a name of the assistant's | **Goblins.** The small raiders already built are they |
+| **What the world is told of the hero** | Nothing: they are ghosts, and only a *category* waits for them | A bounty on the hero, a rebel | The Prologue ends as the bible has it: nobody knows they were there. The bounty comes after it, when they first speak up and fall into the box Vane prepared |
+| **Why Ashfield burns** | Decided before the march | The same | As the bible has it |
+| **The four friends and three dogs** | Not in it | Live in Ashfield, never die | They get out every time, and are among those found in the ash, whatever the player chose |
+| **The first calling** | - | Learned at the start, from Fighter, Ranger, and Scholar | From people who are there: Christian (Fighter), Jake (Scholar), and Corporal Mara Venn (Ranger) |
+| **How long the evening lasts** | One evening, then the briefing | Explore the village, the wild land, and the neighbours | The army rests and takes on stores until **the player tells Calt they are ready**. Then the night, the briefing, and the march follow. Nothing runs out before that |
+
+**Taken out**, since the bible tells it differently: the lame courier's letter to the hero, the
+hooded stranger in the tavern, Noxus on the hill as the reason to be away, being named in the
+warrant that same night, and saving houses in the fire one by one.
+
+**Added by the assistant**, to keep or to cut:
+
+1. The cave behind the camp.
+2. Four companions (below), one of whom is Jory's sister, so that the blue wheel is hers too.
+3. The hero's own house has a chalked number like all the others.
+4. Side quests and places in the wild land that show the same thing from other sides: an empty
+   farm, a neighbour who pays the goblins in goats, a milestone where the tithe carts were counted.
+5. Garrick served under Vane at the second of Calt's four villages, and will not speak of it until
+   the second night.
+
+## The days
+
+The clock runs, and nights are slept through at camp. The army's track is the bible's section 6.
+"Day 0" is the arrival. The days before the march are as many as the player takes; the day of the
+march counts as Day 1 from then on.
+
+| Chapter (`chapter`) | When | Where | What the player does | Ends when |
+|---|---|---|---|---|
+| `road` | Day 0, afternoon to golden hour | The south road | Walks beside the column; the dispatch rider; soldiers' talk; the Captain at the halt; the first sight of home | They reach the checkpoint |
+| `muster` | From dusk on, free | Ashfield, its camps, the wild land, the neighbours | Hands over the writ; meets the villagers, Hest, Calt, and the squad; learns a calling; finds companions; side quests; may visit the pavilion | They tell Calt they are ready |
+| `briefing` | The next morning | Elder's hall | The records | The horns |
+| `march` | Day 1 | The north road | Walks point with Calt; the camp at the edge of the wood; the cairn | They sleep |
+| `wood` | Days 2 and 3 | The North Wood | The four signs, the pace clock, the night by the small fire | Calt decides to go on |
+| `recon` | Night of day 3 | Above the Hollow | Goes ahead with Mara; the plan | The plan is chosen |
+| `hollow` | Day 4, dawn | The Rooks' Hollow and its cave | The fight in stages; the quiet | Calt is dead |
+| `silence` | Day 4 to 5 | The Hollow | The evidence; the dead; rest | They leave |
+| `walk` | Days 5 and 6 | Back through the wood | The blaze on the cairn; the empty camp; smoke | The crest |
+| `hill` | Day 6, dusk | The crest | They see it. The figures turn and go. The choice | They choose |
+| `ash` | That night | Ashfield, burning | Survivors and the oilskin; or the chase and the rear-watch; or both, with companions sent the other way | The ending beat |
+| `after` | - | Ashfield, burnt | The closing words, then the end of the Prologue. They may walk in the ash; nothing more is told | - |
+
+**The invisible wall** stands all the time. Until the march: "I should turn back before I miss my
+chance." In the wood: Calt, or the thought of him. On the way back: "Home first." In the ash: "Not
+yet. Not like this."
+
+## Places
+
+`[east, north]` in metres from the square, in Ashfield's own directions; the road in is the south.
+
+| Place | What it is for |
+|---|---|
+| **Ashfield**, far bigger than today | [ashfield.md](ashfield.md); elder's hall, square, tithe barn, shrine, inn, smithy, checkpoint, scorched north fields |
+| **The staging field and three camps** | As in the bible, 8.1. The cold camp half a mile off |
+| **The rise by the south road** | The first sight of Ashfield |
+| **The crest by the north road** | About 120 to 150 m from the northern houses and well above them, with nothing between. The bible's 300 to 500 feet |
+| **The rendezvous cairn** | At the southern edge of the North Wood, by the company's first camp |
+| **The North Wood** | Four signs on the way north: stripped fruit trees, the ford, the buried fire, the stake. Denser and quieter with every sign; no birds in the north half |
+| **The Rooks' Hollow** | The bible's 10.1, and behind the platform the cave |
+| **Stowbridge**, a small town on the south road | The lodge. The hero comes from here at the start |
+| **Kingstead**, a village to the east | Its people have made a quiet bargain with the goblins |
+
+## Systems the story asks for
+
+The bible's 14.4, and what carries each.
+
+| System | How |
+|---|---|
+| **Pace clock** | Eight marks at the edge of the screen in chapter `wood`. A sign costs one, a failed test one more, a great success gives one back. At the fourth sign it has always run out: what is left over is spent there, and the words say so |
+| **Evidence ledger** | A page of the journal: each thing carried, what it proves, who gave it or where it lay. The second column, *the Record*, stays empty in the Prologue, with its heading there to be wondered at |
+| **Calt's bond** | 0 to 3, never shown as a number. It rises by asking and listening. It decides what he tells and his last words |
+| **The squad** | Six people with their own faces, places by the fire, and lines. They fight beside the party **by themselves**. Their deaths are the bible's and happen at set points of the fight, in the world, not in a text |
+| **Documents** | Read on paper: the tally, the form replies, the orders, the notice board, the blaze, the journal page, the raid map. Calm, and always in the same official type for what is official |
+| **Chalked doors** | Numbers on real doors, drawn by Clerk Pry as he walks. The fire follows them |
+| **Scripted loss** | Attempts are allowed, tested, and answered. Nothing says "failed" |
+
+Facts are kept as flags with the bible's names (14.3), with a dash for the underscore:
+`a1-met-maud`, `a2-sign1-found`, `a3-map-taken`. Every scene that the bible lists in 14.2 names its
+number in its `title`'s note, so that nothing is lost.
+
+## Companions
+
+Handcrafted, up to three at a time beside the hero. All are on trial with the lodge or have nothing
+to lose. They remark on what happens, have a scene on each night of the way, and may fall in a
+fight like anybody. None can speak for the hero.
+
+| Who | Calling | Where | Who they are |
+|---|---|---|---|
+| **Idony Marsh** | Scholar | On the road with the column, from the first minute | A copyist who was let go for writing down what was said and not what was meant. Writes everything down. Keeps the ledger of evidence. Precise, curious, brave by mistake |
+| **Nell Ketch** | Wanderer; takes up what the hero did not | Ashfield, at the Ketch farm | Jory's younger sister, and the hero's friend since childhood. Wants the cart back. Laughs at the wrong moments. Going with the hero is why she lives |
+| **Garrick Stoll** | Fighter | The lodge in the town | Fifty, once a sergeant. Left the army after a village whose name he will not say. On trial like a boy of eighteen, and finds that funny |
+| **Sela Thorne** | Ranger | The wild land, on the edge of the wood | A poacher. Signed the trial writ to be rid of a fine. Has seen the goblins, told a warden, and was fined for being there |
+
+Relationships: Garrick knows Had Roke. Idony and Clerk Pry have the same handwriting, from the same
+school, and she dislikes it. Sela and Mara understand each other without speaking.
+
+## The rules of tone
+
+From the bible, and binding for every line and picture:
+
+- Vane is never cruel, never threatens, never gloats. The player should like him. No music, light, or
+  remark may hint otherwise. **No text or file shown to a player gives it away.**
+- Nobody explains the chalk numbers, the scouts who never eat, or the smoke.
+- The dead are people first. No jokes at a death, and no reward sound.
+- Harm to villagers is never shown, only what is left.
+- The player did nothing wrong. No line may say or suggest that they were too slow.
+- Procedure is the horror: forms, seals, calm voices.
+
+## Open, for the owner
+
+The bible's section 16. Until decided: the elder lives, burnt, in his cellar with the oilskin; the
+ears may be taken and mean nothing; the journal is there to be found; the Few are only men and women,
+very well trained; the Crown's voice and the administrator have no name; the garrison town is not
+named.

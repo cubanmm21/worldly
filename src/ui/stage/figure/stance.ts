@@ -58,7 +58,7 @@ export interface Stance {
    */
   join: number;
   joinAt: number;
-  /** 1 when the eyes are shut, or the mouth open. */
+  /** 1 when the eyes are shut, or the mouth wide open. It is a little open around 0.5. */
   lids: number;
   mouth: number;
   /** How far a bow is drawn, 0 to 1, and how far its arrow has flown, in metres. */

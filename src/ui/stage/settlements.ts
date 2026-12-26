@@ -80,6 +80,14 @@ export class Settlements {
     this.#most = Math.min(LAMPS, lamps);
   }
 
+  /** The nearest lamp whose light reaches a spot, if there is one. */
+  lampNear(x: number, z: number): Vector3 | undefined {
+    const far = (at: Vector3): number => Math.hypot(at.x - x, at.z - z);
+    return this.#lamps
+      .filter((at) => far(at) < LAMP_REACH * 0.7)
+      .reduce<Vector3 | undefined>((a, b) => (a && far(a) <= far(b) ? a : b), undefined);
+  }
+
   /** Builds everything near a spot at once, for the first frame. */
   settle(x: number, z: number): void {
     for (let town = this.#missing(x, z); town; town = this.#missing(x, z)) {

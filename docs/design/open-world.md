@@ -228,6 +228,42 @@ Chosen over two other ways: a camera always lower and farther back, which would 
 from above that the game is built around; and a marker at the edge of the screen, which says
 that there is something, not what. Places of interest (M1-17) are to use the same view.
 
+### Showing a conversation
+
+The owner's direction (2026-12-26): the camera comes down to the two who talk, wherever they
+stand, near enough to see their faces and no nearer, and moves between them. It is in
+`stage/talk/`: `conversation.ts` decides and knows nothing of the stage, `surroundings.ts` says
+what stands around, `voice.ts` moves mouths, and `talkStage.ts` joins them.
+
+- **Where it stands.** It tries places behind the hero's shoulder on both sides, around to the
+  side, higher, and farther off, and takes the best. Walls, trunks, rocks, tents, and carts may
+  not come between it and the face, nor touch it. People in the way, leaves, a low sun in the
+  lens, and a face lit from behind count against a place. By night the nearest lamp is the light.
+- **The words are left out.** The panel tells how much of the window it covers, and both heads
+  stay in what is left, on wide and narrow windows.
+- **When it changes.** It is on whoever speaks. When they have finished it turns to the hero, who
+  chooses, if there is a good place for that; with their back to a house there often is none, and
+  it stays. A view lasts at least 4 seconds. The camera never crosses the line between the two, so
+  that nobody seems to change sides. It glides if the way is free, and cuts if not.
+- **No good place at all** (a pit, a narrow yard): the view from above, as it was before.
+- **The player comes first.** Scrolling or turning gives them the camera for the rest of the
+  conversation. With Cinematic Camera off it holds one good view.
+- **Walls stay whole** from down there. Only leaves and signs right before a face open up.
+- **Either of the two may be anyone**, so that co-op can show a conversation to those who watch.
+
+Chosen over views set by hand for every scene, which is how films work and what The Witcher 3
+adds on top of generated ones: conversations here can occur anywhere in a land that is made from a
+seed. The rules are the usual ones of film: over the shoulder, its reverse, and one side of the
+line. Not chosen: asking the finished models what is in the way, which costs far more than
+asking the plans they were built from. Finding a place takes about 0.5 ms, once for each view.
+
+**Mouths** have three shapes, shut, a little open, and wide, which follow the letters of what is
+said, and rest at commas and stops. Only words in quotation marks are spoken. They are part of the
+head's own model and texture, so they cost no draw call. Whoever listens looks at the other's
+face and nods now and then. Dogs say nothing. Behind a closed helm only gestures show.
+
+Not known to the camera yet: bushes, signs, and things inside buildings, once there are any.
+
 ## Places of interest
 
 The owner's direction (2026-12-26): exploring should feel like The Witcher 3, not like a
