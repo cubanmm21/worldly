@@ -236,6 +236,8 @@ The scenario goes on without them.
 
 ## The night Ashfield burns
 
+How the fire is made, and what it costs: [fire.md](fire.md).
+
 **The owner's word (2026-12-26):** Ashfield burns in every campaign, no matter
 what. The player cannot prevent it. It is the campaign's introduction and the
 hook for the main story and its great enemy. A player who tries to save it

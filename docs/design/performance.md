@@ -124,6 +124,9 @@ Found by measuring, and worth remembering:
 - Shaders were thrown away with the last town in reach, and compiled again at
   the next. Materials shared by many are now kept as long as the world is.
 
+**The great fire** costs no more than the village before it: its numbers are in
+[fire.md](fire.md#measured).
+
 ## What we do, in order
 
 Done: 1 to 5, 7 to 9, and most of 6 and 11. Left of 6: a simple version of a

@@ -196,3 +196,10 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
 - Flags that choose a scene's text must be set before the scene, not by its first passage.
 - Two banks close together turn a creek into a gorge: cut a wide, shallow valley first and the creek
   inside it. Whoever moves the ground checks trees placed by hand against the ways.
+- **A shader that Direct3D cannot take** fails without a message, and then every WebGL context of the
+  browser is lost. Link halves of it in a bare context until the line is found; ours was one `else if`.
+  Restart the headless browser afterwards.
+- Judge a great picture on the finished land. The dark grass of the crest did more for the fire than any
+  flame. What is right before the eyes of someone who looks into a fire is black.
+- Flat dark rectangles on grass look like graves. Fray the edge, and mix three tints.
+- Rerun the tests of `storyFixtures.ts` after adding a data table: the sample shares the real ones.
