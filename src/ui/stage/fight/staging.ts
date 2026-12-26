@@ -17,8 +17,17 @@ const PACE = { walk: 4.6, run: 6.5, swim: 1.6, jump: 7, charge: 9.5, drag: 1.7 }
 const RUNS = 3;
 /** How quickly someone who is pushed slides, in metres a second. */
 const PUSHED = 7;
-/** How high a jump goes for each metre of its length, and how fast things fall. */
+/**
+ * When the feet leave the ground in a jump, as a share of the time until it
+ * lands. Jumpers raise their own bodies by `HOP`; only a jump that must go
+ * higher, by `ARC` for each metre of its length, is lifted further.
+ */
+const LEAVES = 0.4;
+const HOP = 0.45;
 const ARC = 0.16;
+/** How long before a blow someone begins to block it or leap aside, in seconds. */
+const FORESEEN = 0.19;
+/** How fast things fall. */
 const GRAVITY = 14;
 /** How fast arrows and stones fly, in metres a second. */
 const FLIGHT = 34;
@@ -425,13 +434,13 @@ export class Staging {
       if (who.doing !== 'whirl') {
         const deed = event.ranged ? 'shoot' : event.hand === 'off' ? 'strike-off' : 'strike';
         const { lands } = this.#do(who, deed, { variant: this.#blows++ });
-        yield* wait(lands);
+        yield* this.#foresee(event, lands, !event.ranged);
       }
     }
     if (event.ranged) {
       const flight = Math.hypot(event.at.x - event.from.x, event.at.z - event.from.z) / FLIGHT;
       fly(event.from, event.at, flight, event.weapon);
-      yield* wait(flight);
+      yield* this.#foresee(event, flight, true);
     }
     shown();
     if (target) {
@@ -444,12 +453,6 @@ export class Staging {
         if (!LYING.has(target.doing)) {
           this.#do(target, event.critical ? 'stagger' : 'hurt', { ...options, force });
         }
-      } else if (!LYING.has(target.doing)) {
-        if (event.by === 'dodge' || !(event.by in FOILS)) this.#do(target, 'dodge', options);
-        else {
-          this.#face(target, event.from);
-          this.#do(target, FOILS[event.by as keyof typeof FOILS], options);
-        }
       }
     }
     if (event.type === 'struck') {
@@ -457,6 +460,25 @@ export class Staging {
       this.#say(event.target, words, event.critical ? 'grave' : 'harm');
     } else this.#say(event.target, MISS_WORDS[event.by], 'miss');
     yield* wait(BEAT.blow);
+  }
+
+  /** Waits for a blow. If it is going to miss, whoever it is meant for begins to foil it in time. */
+  *#foresee(
+    event: Extract<FightEvent, { type: 'struck' | 'missed' }>,
+    seconds: number,
+    isLast: boolean,
+  ): Script {
+    const target = event.type === 'missed' && isLast ? this.#host.seat(event.target) : undefined;
+    if (event.type !== 'missed' || !target || LYING.has(target.doing)) return yield* wait(seconds);
+    yield* wait(seconds - FORESEEN);
+    if (event.by === 'dodge' || !(event.by in FOILS)) {
+      const from = Math.atan2(event.from.x - target.x, event.from.z - target.z);
+      this.#do(target, 'dodge', { from: from - target.actor.group.rotation.y });
+    } else {
+      this.#face(target, event.from);
+      this.#do(target, FOILS[event.by as keyof typeof FOILS]);
+    }
+    yield* wait(Math.min(seconds, FORESEEN));
   }
 
   /** Walks someone along a way. */
@@ -495,16 +517,18 @@ export class Staging {
     if (!start || !end || length < 0.05) return;
     this.#face(who, end);
     const { lands } = this.#do(who, 'jump');
-    yield* wait(lands);
+    yield* wait(lands * LEAVES);
+    const pace = Math.max(PACE.jump, length / (lands * (1 - LEAVES)));
     const from = this.#host.heightAt(start.x, start.z);
     const to = this.#host.heightAt(end.x, end.z);
     for (let gone = 0; gone < length;) {
-      gone = Math.min(length, gone + (yield) * PACE.jump);
+      gone = Math.min(length, gone + (yield) * pace);
       const part = gone / length;
       const { spot } = along(way, gone);
       who.x = spot.x;
       who.z = spot.z;
-      const height = from + (to - from) * part + 4 * part * (1 - part) * (0.5 + length * ARC);
+      const lift = Math.max(0, 0.5 + length * ARC - HOP);
+      const height = from + (to - from) * part + 4 * part * (1 - part) * lift;
       who.up = Math.max(0, height - this.#host.heightAt(who.x, who.z));
       this.#host.watch(who);
     }
