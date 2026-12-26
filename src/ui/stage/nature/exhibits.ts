@@ -19,7 +19,7 @@ import {
 } from 'three';
 import { gameData } from '../../../content/gameData';
 import { TERRAINS, type Terrain } from '../../../core/culture';
-import { Land, LAND_HEIGHT, LAND_WIDTH, METRES } from '../../../core/land';
+import { firstLayout, Land, LAND_HEIGHT, LAND_WIDTH, METRES } from '../../../core/land';
 import { smoothstep } from '../../../core/noise';
 import { regionOf } from '../../../core/world';
 import { generateWorld } from '../../../core/worldgen';
@@ -90,7 +90,11 @@ export function showNature(look: Look): Promise<Exhibit> {
   const query = new URLSearchParams(location.search);
   const seed = query.get('seed') ?? 'gallery';
   const terrain = TERRAINS.find((t) => t === query.get('terrain')) ?? 'forest';
-  const world = generateWorld(seed, Object.values(gameData.cultures));
+  const world = generateWorld(
+    seed,
+    Object.values(gameData.cultures),
+    firstLayout(gameData.layouts).name,
+  );
   const land = new Land(seed, world);
   const homes = land.towns.map(({ settlement, x, z }) => {
     const region = regionOf(world, settlement);

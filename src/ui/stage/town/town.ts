@@ -1,6 +1,6 @@
 /**
- * Towns: turns a town plan into one 3D model. All buildings, fixtures,
- * and fields are joined, then cut into blocks of ground, so that what is out
+ * Towns: turns a town plan into one 3D model. All buildings, fixtures, fields,
+ * and camps are joined, then cut into blocks of ground, so that what is out
  * of view is not drawn.
  *
  * Depends on: three.js, core/townPlan.ts (the layout), look.ts, and the
@@ -14,10 +14,14 @@ import type { Work } from '../work';
 import { layField } from './fields';
 import { placeFixture } from './fixtures';
 import { Mason } from './mason';
+import { buildBarn, buildStable } from './outbuildings';
 import { Site, type Marks } from './site';
 import { styleOf } from './styles';
 import { townMaterials } from './surface';
 import { buildTower, buildWall } from './walls';
+
+/** Small things built between two pauses. */
+const FIXTURES_AT_ONCE = 12;
 
 /** A settlement, ready to be put in the scene. */
 export interface TownModel {
@@ -76,11 +80,18 @@ export function* raiseTown(
     const mean = corners.reduce((sum, h) => sum + h, 0) / 4;
     const floor = Math.max(mean, ground(0, d + 0.6), Math.max(...corners) - 0.6) + 0.12;
     const site = new Site(mason, marks, b, seed, groundAround(b, floor));
-    inFrame(b, floor, () => (b.use === 'tower' ? buildTower(site, style) : style.build(site)));
+    inFrame(b, floor, () => {
+      if (b.use === 'tower') buildTower(site, style);
+      else if (b.use === 'barn') buildBarn(site, style);
+      else if (b.use === 'stable') buildStable(site, style);
+      else style.build(site);
+    });
   }
 
   yield;
-  for (const f of plan.fixtures) {
+  const fixtures = [...plan.fixtures, ...plan.camps.flatMap((c) => c.fixtures)];
+  for (const [i, f] of fixtures.entries()) {
+    if (i % FIXTURES_AT_ONCE === FIXTURES_AT_ONCE - 1) yield;
     const y = heightAt(f.x, f.z);
     const site = new Site(
       mason,

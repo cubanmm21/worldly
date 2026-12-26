@@ -18,7 +18,7 @@ import {
   Vector3,
 } from 'three';
 import type { Land } from '../../core/land';
-import type { Building } from '../../core/townPlan';
+import type { Box, Building } from '../../core/townPlan';
 import { groundColour } from './groundColour';
 import { paintGround, TILE_METRES } from './groundTextures';
 import { dress, type Look } from './look';
@@ -419,7 +419,7 @@ export class Ground {
     if (node.size > 420) return [];
     const middle = node.size / 2;
     const near = this.#land.towns.filter((t) => {
-      const reach = t.radius * 2.2 + middle;
+      const reach = t.extent + middle;
       return Math.abs(t.x - node.x - middle) < reach && Math.abs(t.z - node.z - middle) < reach;
     });
     return near.map((t) => {
@@ -432,7 +432,10 @@ export class Ground {
         ...t,
         paved: { village: 0, town: 0.75, city: 1 }[t.settlement.kind],
         squareRadius: plan.squareRadius,
-        streets: plan.streets.flat().filter(close(STREET_REACH)),
+        streets: [...plan.streets, ...plan.camps.flatMap((c) => c.lanes)]
+          .flat()
+          .filter(close(STREET_REACH)),
+        yards: plan.camps.flatMap((c) => c.yards).filter(close(YARD_REACH)),
         doors: plan.buildings
           .filter((b) => b.use !== 'wall' && b.use !== 'tower')
           .map((b) => ({
@@ -481,10 +484,13 @@ interface TownGround {
   readonly x: number;
   readonly z: number;
   readonly radius: number;
+  readonly extent: number;
   readonly paved: number;
   readonly squareRadius: number;
   /** Spots along the streets, the worn ground before doors, and the fields, near the square. */
   readonly streets: readonly { readonly x: number; readonly z: number }[];
+  /** The bare ground of camps. */
+  readonly yards: readonly Box[];
   readonly doors: readonly Pick<Building, 'x' | 'z' | 'faceX' | 'faceZ'>[];
   readonly fields: ReturnType<Land['planOf']>['fields'];
 }
@@ -493,6 +499,7 @@ interface TownGround {
 const STREET_REACH = 12;
 const DOOR_REACH = 8;
 const FIELD_REACH = 22;
+const YARD_REACH = 24;
 
 /** Adds the square, streets, yards, and fields of a settlement at a spot. */
 function shapeStreets(
@@ -502,11 +509,18 @@ function shapeStreets(
   place: { path: number; paved: number; soil: number },
 ): void {
   const away = Math.hypot(x - town.x, z - town.z);
-  if (away < town.radius * 1.1) {
+  if (away < town.extent) {
     place.path = Math.min(place.path, away - town.squareRadius);
     for (const p of town.streets) {
       const d = Math.hypot(p.x - x, p.z - z) - 2.1;
       if (d < place.path) place.path = d;
+    }
+    for (const yard of town.yards) {
+      const dx = x - yard.x;
+      const dz = z - yard.z;
+      const ahead = Math.abs(dx * yard.faceX + dz * yard.faceZ) - yard.depth / 2;
+      const aside = Math.abs(dx * yard.faceZ - dz * yard.faceX) - yard.width / 2;
+      place.path = Math.min(place.path, Math.max(ahead, aside));
     }
     // Feet have worn the grass away around the houses.
     for (const b of town.doors) {

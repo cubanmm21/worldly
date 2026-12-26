@@ -5,6 +5,9 @@
  *
  * Address options: culture=aldermark, and for towns kind=village|town|city
  * and nth=0 to see others. Houses stand in a second row, at z=-40.
+ * show=town&place=home is the first village with its camps, its road in coming
+ * from the front of the picture; camp=staging-field (or north-camp, east-camp,
+ * west-camp, checkpoint, cold-camp) puts that camp in the middle.
  *
  * Depends on: three.js, core (worlds and plans), content (cultures), town.ts.
  */
@@ -18,8 +21,15 @@ import {
   PointLight,
   Vector3,
 } from 'three';
-import { Land } from '../../../core/land';
-import type { Building, BuildingUse, Field, Fixture, TownPlan } from '../../../core/townPlan';
+import { firstLayout, Land } from '../../../core/land';
+import type {
+  Building,
+  BuildingUse,
+  Field,
+  Fixture,
+  FixtureKind,
+  TownPlan,
+} from '../../../core/townPlan';
 import { countryOf } from '../../../core/world';
 import { generateWorld } from '../../../core/worldgen';
 import type { Exhibit } from '../gallery';
@@ -31,14 +41,18 @@ import { finishNow } from '../work';
 const query = new URLSearchParams(location.search);
 const culture = query.get('culture') ?? 'aldermark';
 
+const UP = new Vector3(0, 1, 0);
+
 /** Real lights at the lamps nearest the view, since only the game's stage has its own. */
-function light(model: TownModel, look: Look, away = new Vector3()): Exhibit {
+function light(model: TownModel, look: Look, away = new Vector3(), turn = 0): Exhibit {
   const group = new Group();
+  group.rotation.y = turn;
   group.add(model.group);
   const at = new Vector3(Number(query.get('x') ?? 0), 1, Number(query.get('z') ?? 0));
+  const turned = (p: Vector3): Vector3 => p.clone().applyAxisAngle(UP, turn);
   const near = [...model.lamps]
     .map((p) => p.clone().sub(away))
-    .sort((a, b) => a.distanceTo(at) - b.distanceTo(at))
+    .sort((a, b) => turned(a).distanceTo(at) - turned(b).distanceTo(at))
     .slice(0, 10);
   const lights = near.map((p) => {
     const lamp = new PointLight('#ff9d4a', 0, 13, 1.8);
@@ -66,6 +80,8 @@ function planOf(buildings: Building[], fixtures: Fixture[] = [], fields: Field[]
     buildings,
     fixtures,
     fields,
+    spots: [],
+    camps: [],
     blocks: () => false,
   };
 }
@@ -141,7 +157,7 @@ export function houses(look: Look): Promise<Exhibit> {
 
 /** Every fixture in a row, and one field of each crop the culture grows behind them. */
 export function fixtures(look: Look): Promise<Exhibit> {
-  const kinds = [
+  const kinds: readonly FixtureKind[] = [
     'well',
     'stall',
     'stall',
@@ -154,7 +170,7 @@ export function fixtures(look: Look): Promise<Exhibit> {
     'board',
     'trough',
     'fence',
-  ] as const;
+  ];
   const list = kinds.map((kind, i): Fixture => ({
     kind,
     x: (i - (kinds.length - 1) / 2) * 3.6,
@@ -180,23 +196,58 @@ export function fixtures(look: Look): Promise<Exhibit> {
   );
 }
 
+/** Everything an army or a hideout brings, in rows, with room between. */
+export function army(look: Look): Promise<Exhibit> {
+  const rows: readonly (readonly FixtureKind[])[] = [
+    ['lean-to', 'bedrolls', 'drystone', 'stakes', 'barrier', 'seal', 'rack', 'pell'],
+    ['cook-fire', 'brazier', 'table', 'map-table', 'stores', 'horse-line'],
+    ['tent', 'tent', 'standard', 'bell-tent', 'fly', 'pavilion'],
+  ];
+  const list = rows.flatMap((kinds, row) => {
+    const gap = row === 2 ? 8 : row === 1 ? 5.5 : 4.2;
+    return kinds.map((kind, i): Fixture => ({
+      kind,
+      x: (i - (kinds.length - 1) / 2) * gap,
+      z: 7 - row * 8,
+      faceX: 0,
+      faceZ: 1,
+      variety: (i * 311 + row * 77) % 1000,
+    }));
+  });
+  return Promise.resolve(
+    light(
+      timed(planOf([], list), () => 0, look),
+      look,
+    ),
+  );
+}
+
 /** A whole settlement from a real world, moved to the middle. */
 export async function town(look: Look): Promise<Exhibit> {
   // Loaded only here, so the other exhibits work while game data is being changed.
   const { gameData } = await import('../../../content/gameData');
   const kind = query.get('kind') ?? 'village';
   const seed = query.get('seed') ?? 'gallery';
-  const world = generateWorld(seed, Object.values(gameData.cultures));
-  const land = new Land(seed, world);
+  const layout = firstLayout(gameData.layouts);
+  const world = generateWorld(seed, Object.values(gameData.cultures), layout.name);
+  const land = new Land(seed, world, layout);
+  const isHome = query.get('place') === 'home';
   const all = world.settlements.filter((s) => s.kind === kind);
   const own = all.filter((s) => countryOf(world, s).cultureId === culture);
   const list = own.length > 0 ? own : all;
-  const settlement = list[Number(query.get('nth') ?? 0) % list.length];
+  const settlement = isHome
+    ? all.find((s) => s.id === world.startId)
+    : list[Number(query.get('nth') ?? 0) % list.length];
   if (!settlement) throw new Error(`This world has no ${kind}.`);
   const plan = land.planOf(settlement.id);
   const heightAt = (x: number, z: number): number => land.heightAt(x, z);
   const model = timed(plan, heightAt, look);
   const level = model.group.position.y;
+
+  // The first camp stands on the road in and faces the village.
+  const [first] = plan.camps;
+  const turn = isHome && first ? Math.atan2(first.faceX, -first.faceZ) : 0;
+  const focus = plan.camps.find((c) => c.id === query.get('camp')) ?? plan;
 
   const size = plan.radius * 5;
   const cells = Math.min(220, Math.round(size / 1.5));
@@ -204,12 +255,13 @@ export async function town(look: Look): Promise<Exhibit> {
   const place = ground.getAttribute('position') as BufferAttribute;
   const colours = new Float32Array(place.count * 3);
   const colour = new Color();
+  const ways = [...plan.streets, ...plan.camps.flatMap((c) => c.lanes)];
   for (let i = 0; i < place.count; i++) {
-    const [x, z] = [place.getX(i) + plan.x, place.getZ(i) + plan.z];
+    const [x, z] = [place.getX(i) + focus.x, place.getZ(i) + focus.z];
     const { height, road } = land.groundAt(x, z);
     place.setY(i, height - level - 0.03);
     const inSquare = Math.hypot(x - plan.x, z - plan.z) < plan.squareRadius;
-    const onStreet = plan.streets.some((s) => s.some((p) => Math.hypot(p.x - x, p.z - z) < 2.6));
+    const onStreet = ways.some((s) => s.some((p) => Math.hypot(p.x - x, p.z - z) < 2.6));
     colour.set(height < 0 ? '#54788a' : road < 0 || inSquare || onStreet ? '#b09a72' : '#8d9a58');
     colour.toArray(colours, i * 3);
   }
@@ -220,8 +272,8 @@ export async function town(look: Look): Promise<Exhibit> {
     dress(new MeshStandardMaterial({ vertexColors: true, roughness: 1 }), look),
   );
   floor.receiveShadow = true;
-  model.group.position.set(0, 0, 0);
-  const shown = light(model, look, new Vector3(plan.x, level, plan.z));
+  model.group.position.set(plan.x - focus.x, 0, plan.z - focus.z);
+  const shown = light(model, look, new Vector3(focus.x, level, focus.z), turn);
   shown.group.add(floor);
   return {
     ...shown,

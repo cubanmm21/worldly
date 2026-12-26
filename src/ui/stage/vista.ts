@@ -285,6 +285,8 @@ export class Vista {
     const land = this.#land;
     const rank = { town: 0, village: 1, city: 2 } as const;
     const towns = land.towns
+      // The first village has an army camped around it, which is not what a homeland looks like.
+      .filter((t) => t.settlement.id !== land.world.startId)
       .filter((t) => countryOf(land.world, t.settlement).cultureId === cultureId)
       .sort((a, b) => rank[a.settlement.kind] - rank[b.settlement.kind])
       .slice(0, 5);
