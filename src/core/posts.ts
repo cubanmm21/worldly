@@ -307,13 +307,23 @@ function onRing(
   radius: number,
   apart: number,
 ): Spot {
-  const start = Math.atan2(spot.x - thing.x, spot.z - thing.z);
-  const turn = Math.ceil(index / 2) * (index % 2 ? 1 : -1) * (apart / radius);
+  const [awayX, awayZ] = [spot.x - thing.x, spot.z - thing.z];
+  const away = Math.sqrt(awayX * awayX + awayZ * awayZ) || 1;
+  const side = index % 2 ? 1 : -1;
+  let way: readonly [number, number] = [awayX / away, awayZ / away];
+  for (let i = 0; i < Math.ceil(index / 2); i++) way = turned(way, (side * apart) / radius);
   for (const more of ASIDE) {
-    const angle = start + turn + (index % 2 ? 0.3 : -0.3) * more;
-    const [dx, dz] = [Math.sin(angle), Math.cos(angle)];
+    const [dx, dz] = turned(way, side * 0.3 * more);
     const [x, z] = [thing.x + dx * radius, thing.z + dz * radius];
     if (land.canStand(x, z)) return { x, z, faceX: -dx, faceZ: -dz };
   }
   return spot;
+}
+
+/** A direction turned by about so many radians, exactly alike on every machine. Good up to about 1. */
+function turned([x, z]: readonly [number, number], angle: number): readonly [number, number] {
+  const half = angle / 2;
+  const whole = 1 + half * half;
+  const [cos, sin] = [(1 - half * half) / whole, (2 * half) / whole];
+  return [x * cos + z * sin, z * cos - x * sin];
 }

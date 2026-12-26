@@ -14,6 +14,8 @@ import { newTestGame } from './testFixtures';
 const game = newTestGame('posts');
 /** The game at an hour of the day. The clock starts at 17:00. */
 const at = (hour: number): GameState => ({ ...game, scene: null, hour: (hour - 17 + 24) % 24 });
+/** How far apart two things are, given how far along each axis. */
+const gap = (a: number, b: number): number => Math.sqrt(a * a + b * b);
 const column = Object.values(gameData.columns)[0];
 
 describe('posts', () => {
@@ -25,7 +27,7 @@ describe('posts', () => {
     const still = out.filter((p) => !p.round);
     for (const [i, a] of still.entries()) {
       for (const b of still.slice(i + 1)) {
-        expect(Math.hypot(a.x - b.x, a.z - b.z), `${a.id} and ${b.id}`).toBeGreaterThan(0.6);
+        expect(gap(a.x - b.x, a.z - b.z), `${a.id} and ${b.id}`).toBeGreaterThan(0.6);
       }
     }
   });
@@ -89,7 +91,7 @@ describe('columns', () => {
     expect(length).toBeLessThan(60);
     for (const [i, a] of people.entries()) {
       for (const b of people.slice(i + 1)) {
-        expect(Math.hypot(a.back - b.back, a.side - b.side)).toBeGreaterThan(0.8);
+        expect(gap(a.back - b.back, a.side - b.side)).toBeGreaterThan(0.8);
       }
     }
   });

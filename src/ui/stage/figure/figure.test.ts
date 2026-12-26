@@ -5,9 +5,11 @@
  * Depends on: vitest, core/appearance.ts, core/dice.ts, core/rng.ts, the
  * class, culture, and resident data, and this folder.
  */
+import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import classData from '../../../content/data/classes.json';
 import cultureData from '../../../content/data/cultures.json';
+import { gameData } from '../../../content/gameData';
 import residentData from '../../../content/data/residents.json';
 import {
   emptyOutfit,
@@ -18,6 +20,7 @@ import {
   type Outfit,
 } from '../../../core/appearance';
 import { Dice } from '../../../core/dice';
+import { outfitOf } from '../../../core/looks';
 import { seedRng } from '../../../core/rng';
 import { createLook } from '../look';
 import { clippingOf, holdingOf } from './clipping.testing';
@@ -54,6 +57,49 @@ describe('pieces', () => {
         expect(missing(townsfolkOutfit(dice, culture, i % 2 ? 'broad' : 'curved'))).toEqual([]);
       }
     }
+  });
+});
+
+describe('looks', () => {
+  it.each(Object.values(gameData.looks).map((look) => [look.id, look] as const))(
+    'shows %s with every piece, within budget, and at ease in the way they stand',
+    (id, look) => {
+      expect(missing(outfitOf(look))).toEqual([]);
+      const figure = new Figure(look.appearance, outfitOf(look), createLook());
+      figure.manner = look.manner ?? 'ease';
+      // Those who are many must cost much less than those with a name.
+      const most = id.startsWith('soldier') ? 7000 : MOST_TRIANGLES.near;
+      expect(figure.triangles).toBeLessThan(most);
+      for (const pose of ['stand', 'talk'] as const) {
+        figure.play(pose, { loop: true });
+        for (let i = 0; i < 20; i++) figure.update(1 / 15);
+        expect(clippingOf(figure).hands, pose).toBeLessThan(DEEPEST);
+      }
+      figure.coarse = true;
+      expect(figure.triangles).toBeLessThan(MOST_TRIANGLES.far);
+      figure.dispose();
+    },
+  );
+
+  it('puts both hands of whoever pulls or pushes a cart where the cart is', () => {
+    const look = gameData.looks['soldier-groom'];
+    if (!look) throw new Error('There is no groom.');
+    const figure = new Figure(look.appearance, outfitOf(look), createLook());
+    for (const [cart, isAhead] of [
+      ['haul', false],
+      ['push', true],
+    ] as const) {
+      figure.cart = cart;
+      figure.speed = 1.4;
+      figure.play('walk', { loop: true });
+      for (let i = 0; i < 20; i++) figure.update(1 / 15);
+      for (const hand of [figure.sockets.handL, figure.sockets.handR]) {
+        const at = figure.group.worldToLocal(hand.getWorldPosition(new Vector3()));
+        expect(at.z > 0.15, cart).toBe(isAhead);
+        expect(at.y).toBeGreaterThan(0.6);
+      }
+    }
+    figure.dispose();
   });
 });
 
