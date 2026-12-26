@@ -46,6 +46,59 @@ Poses are keyframes on the shared skeleton, blended smoothly: stand, walk, run,
 use, talk, sit, sleep, and in M3 ready, strike, shoot, cast, guard, hurt,
 downed. Cloaks, hair, and belt charms swing with movement.
 
+### Carried, drawn, and at rest
+
+The owner's direction, 2026-12-26: weapons are sheathed and shields stowed when
+not in use, stances have character, and nobody just stands there holding a
+weapon. The work is roadmap M1-15; the holders themselves are made in M1-14.
+
+**Where things go when put away.** Each held piece says in its data where it
+rests, and brings its own holder, which stays visible when it is empty.
+
+| Carried | At rest | Holder |
+|---|---|---|
+| Sword, sabre | Left hip, hilt forward | Scabbard on the belt |
+| Second blade, dagger | Right hip, or small of the back | Sheath |
+| Great sword, long axe | Slanted across the back | Straps, or a back scabbard |
+| Axe, mace, hammer | Hip | Belt loop or ring |
+| Bow | Across the back, by the quiver | Strap |
+| Shield | On the back, over the cloak | Its own strap |
+| Spear, staff, halberd | Stays in the hand as a walking stick, or is leaned on | None |
+| Tools, torch, book | Belt or pack | Loop, satchel |
+
+- **Peaceful by default.** In towns, on the road, and in talk, weapons are away.
+  They come out for a fight, when danger is near, or when the player says so.
+  People notice a drawn blade in a village.
+- Drawing and putting away are movements of their own: the hand goes to the
+  hilt, and the weapon changes place at the moment the hand meets it.
+- Two things never rest in one place. What is worn decides: a pack moves the
+  shield to the arm, and a cloak lies beneath a shield and over a scabbard.
+- Things at rest swing and settle by the same springs as other gear
+  ([performance](performance.md)), and clear the legs when walking and sitting.
+
+**Stances** depend on three things, each a small change laid over the one before:
+
+1. **What is held or worn:** hand on the pommel, thumbs in the belt, arms
+   crossed, leaning on a staff, shield resting against the leg.
+2. **Who it is:** each class has a bearing. A fighter stands square; a ranger
+   is loose, with the weight on one leg; a scholar holds a book; a samurai
+   rests a hand on the hilt. In a fight, each has its own guard.
+3. **How they feel:** tired, hurt, cold, wary, at ease. It follows the state of
+   the body once needs and injuries exist (M2, M3).
+
+**Small life.** After some seconds of standing, one of a set of short movements
+plays, never the same twice running: looks round, rolls a shoulder, shifts the
+weight, tightens a strap, checks an edge, warms the hands, brushes off dust,
+stretches. Which ones depends on the class, the gear, the weather, and the hour.
+
+- **They look at things that matter:** whoever speaks, a passer-by, a dog, a
+  sound, the way ahead, the weapon someone has drawn. Eyes go first, then the
+  head, then the shoulders.
+- Any of it gives way at once when the player moves. Control never waits for
+  an animation.
+- Townsfolk share the same set, with their trades' own. People far off play
+  only the simplest, by the usual limits on distance.
+
 ## Faces and bodies
 
 - **Skull and face are one shape** (`skull.ts`) with real relief: brow, sockets,
