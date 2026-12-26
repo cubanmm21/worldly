@@ -38,6 +38,7 @@ const EXHIBITS: Readonly<Record<string, (look: Look) => Promise<Exhibit>>> = {
   figure: async (l) => (await import('./figure/exhibits')).showFigure(l),
   fit: async (l) => (await import('./figure/exhibits')).showFit(l),
   walk: async (l) => (await import('./figure/exhibits')).showWalk(l),
+  foe: async (l) => (await import('./fight/exhibits')).showFoes(l),
   dogs: async (l) => (await import('./animal/exhibits')).showDogs(l),
   houses: async (l) => (await import('./town/exhibits')).houses(l),
   fixtures: async (l) => (await import('./town/exhibits')).fixtures(l),

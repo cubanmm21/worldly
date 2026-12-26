@@ -75,11 +75,13 @@ Rules:
 - The controls of a fight: whose turn comes when, what can be done, and the chance to hit with
   every reason for it, shown at the pointer (M3-03).
 - Fighting movements: blows by weapon, blocks, dodges, blows taken, falls, and death (M3-04).
-- Wolves and scrattlings as creatures of their own, and bandits in three trades (M3-05).
 - Injuries from going down in a fight. They weaken skills until they heal, and heal three times
   as fast when bound. Health comes back slowly with time (M3-06).
 - Death is for good: a hero who dies has their story closed, and the title screen remembers
   where they fell (M3-06).
+- Bodies for every enemy: wolves that stalk, lunge, and slash; scrattlings that run on all fours
+  and spit the stones they sling; and bandits, each with a face, a people, and worn clothes of
+  their own (M3-05).
 - A new campaign opens over the painted map, with a few lines about the land and whoever rules it,
   and then comes down through the clouds to your character. Any key goes on. New players are shown
   how to walk, look around, run, and open the map, once each (M1-08).

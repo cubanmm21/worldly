@@ -8,7 +8,7 @@
  * and is as long again as the body (dogFine.ts).
  *
  * Depends on: three.js, core/animals.ts, dogCoat.ts, dogForm.ts, dogRig.ts,
- * figure (fur, paint, sculpt), work.ts.
+ * wolfFace.ts, figure (fur, paint, sculpt), work.ts.
  */
 import { Matrix4 } from 'three';
 import type { DogLooks } from '../../../core/animals';
@@ -30,7 +30,8 @@ import {
   type LeafShape,
   type Station,
 } from './dogForm';
-import { eyeOf, headAt, type DogSize } from './dogRig';
+import { eyeOf, headAt, type BeastLooks, type DogSize } from './dogRig';
+import { tornAway, WOLF_EARS, WOLF_EYE, WOLF_OPEN, wolfSkull, wolfTeeth } from './wolfFace';
 
 /** Pixels per metre on the head of a small dog (see `fineness`), and how many across an eye. */
 const PIXELS = 380;
@@ -51,8 +52,14 @@ const SOCKET_DEEP = 0.8;
 /** The iris and the pupil, as shares of the half of the eyeball that is made. */
 const IRIS = 0.68;
 const PUPIL = 0.42;
+/** How far the lids of an animal stand open. */
+const openOf = (looks: BeastLooks): { side: number; top: number; bottom: number; tilt: number } =>
+  looks.wild ? WOLF_OPEN : OPEN;
 /** How far the upper lid turns to shut the eye, in radians. */
-export const LID_SWEEP = OPEN.top + OPEN.bottom + 0.07;
+export const lidSweep = (looks: BeastLooks): number => {
+  const { top, bottom } = openOf(looks);
+  return top + bottom + 0.07;
+};
 /**
  * How far outward the axis a lid turns about is swung, in radians: a little
  * more than the eye itself, so that a half-shut lid is level or droops at its
@@ -97,10 +104,12 @@ interface Head {
   readonly pixels: number;
   /** Whether the lower jaw stands ahead of the upper, so that the mouth shows. */
   readonly under: boolean;
+  /** Whether it is the head of a wolf (wolfFace.ts). */
+  readonly wolf: boolean;
 }
 
 /** Sculpts the head, in steps. */
-export function* sculptFace(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize): Work {
+export function* sculptFace(s: Sculpt, looks: BeastLooks, coat: Coat, d: DogSize): Work {
   const k = d.skull;
   const head: Head = {
     k,
@@ -110,20 +119,22 @@ export function* sculptFace(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize):
     lip: -k * 0.26 - d.jaws * 0.52,
     pixels: PIXELS * fineness(d.shoulder),
     under: looks.underbite,
+    wolf: looks.wild !== undefined,
   };
   const space = new Matrix4().makeTranslation(0, ...headAt(d));
   // The two large pictures are painted first, in steps; then the shapes are made in place.
   const long = looks.fur === 'long';
-  const skin = yield* painted(skullSkin(coat, head, d, long));
+  const skin = yield* painted(skullSkin(coat, head, d, long), s.far);
   s.within(space, () => {
     skull(s, skin, head, d);
-    if (long) cheeks(s, coat, head);
+    if (long) cheeks(s, coat, head, looks.wild?.shaggy);
   });
   yield;
-  const chin = yield* painted(jawSkin(looks, coat, head));
+  const chin = yield* painted(jawSkin(looks, coat, head), s.far);
   s.within(space, () => {
     nose(s, head);
     jaw(s, looks, chin, head);
+    if (looks.wild) wolfTeeth(s, head, jawReach(looks, head)[0], looks.wild.scarred);
   });
   yield;
   for (const side of [1, -1] as const) {
@@ -153,7 +164,9 @@ const far = (p: Point, to: Point): number =>
 const browOf = (k: number): Point => [k * 0.5, k * 0.54, k * 0.82];
 
 /** The skull and the upper jaw, as one shape from the nape to the nose. */
-function skullForm({ k, jaw, root, tip, lip }: Head): Form {
+function skullForm(head: Head): Form {
+  if (head.wolf) return hull(wolfSkull(head), 2);
+  const { k, jaw, root, tip, lip } = head;
   const muzzle = (t: number): number => root + (tip - root) * t;
   return hull(
     [
@@ -212,6 +225,7 @@ function skullSkin(coat: Coat, head: Head, d: DogSize, long: boolean): Patch {
         // Measured down the forehead as well as along the head, so that they stay short on the brow.
         grain: [u * shape.girth * FLECK.fine, (z - y * 0.9) * FLECK.short],
         head: [side / k, y / k, z / k],
+        left: x > 0,
         // Tawny over the eyes and on the cheeks; dark around the eyes and down the middle.
         warm:
           hill(far(p, brow), 0, k * 0.32) * 0.5 +
@@ -241,7 +255,7 @@ function skullSkin(coat: Coat, head: Head, d: DogSize, long: boolean): Patch {
 const CHEEKS = { rows: [0.33, 0.25], from: 0.62, to: 0.97, long: 0.55, lift: 0.42 } as const;
 
 /** Tufts from the cheeks back over the ruff. */
-function cheeks(s: Sculpt, coat: Coat, head: Head): void {
+function cheeks(s: Sculpt, coat: Coat, head: Head, shaggy = 1): void {
   const shape = skullForm(head);
   const { k } = head;
   for (const side of [0, 1]) {
@@ -275,7 +289,7 @@ function cheeks(s: Sculpt, coat: Coat, head: Head): void {
               { ...clumps, wide: 6, salt: 60 + i },
             ),
           round: shape.girth * (CHEEKS.to - CHEEKS.from),
-          long: k * CHEEKS.long,
+          long: k * CHEEKS.long * shaggy,
           lift: CHEEKS.lift,
           pieces: 6,
           hang: 'head',
@@ -358,10 +372,11 @@ function nose(s: Sculpt, { k, jaw, tip }: Head): void {
 }
 
 /** How far ahead the lower jaw reaches, and how high its top is. */
-function jawReach(looks: DogLooks, { k, tip, lip }: Head): readonly [number, number] {
+function jawReach(looks: DogLooks, head: Head): readonly [number, number] {
+  const { k, tip, lip } = head;
   // An undershot jaw reaches as far as the upper lip, so that its teeth stand in front of it.
   // Its top is inside the upper jaw, so that the lips overlap and no gap shows.
-  return [looks.underbite ? tip - k * 0.01 : tip - k * 0.3, lip + k * 0.07];
+  return [looks.underbite ? tip - k * 0.01 : tip - k * (head.wolf ? 0.2 : 0.3), lip + k * 0.07];
 }
 
 /** The lower jaw, from under the cheeks to the chin. */
@@ -445,12 +460,15 @@ function jaw(s: Sculpt, looks: DogLooks, skin: Patch, head: Head): void {
   });
 }
 
-/** How far the upper lid stands open over a place across the eye, as an angle. */
-const lidEdge = (across: number): number =>
-  OPEN.top * Math.sqrt(Math.max(0, 1 - (across / OPEN.side) ** 2));
-
 /** One eye: the ball, the socket of fur around it, and the upper lid that slides over it. */
-function eye(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, side: 1 | -1): void {
+function eye(s: Sculpt, looks: BeastLooks, coat: Coat, d: DogSize, side: 1 | -1): void {
+  const wolf = looks.wild !== undefined;
+  const open = openOf(looks);
+  const [inIris, inPupil] = wolf ? [WOLF_EYE.iris, WOLF_EYE.pupil] : [IRIS, PUPIL];
+  /** How far the upper lid stands open over a place across the eye, as an angle. A slanted eye has a slanted lid. */
+  const lidEdge = (across: number): number =>
+    open.top * Math.sqrt(Math.max(0, 1 - (across / open.side) ** 2)) +
+    (wolf ? across * side * open.tilt * 0.8 : 0);
   const { at: middle, radius: r } = eyeOf(d, side);
   const shut = looks.closedEye === (side > 0 ? 'left' : 'right');
   const iris = ramp(looks.eyes);
@@ -530,16 +548,16 @@ function eye(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, side: 1 | -1): 
               // Light from a window, on the same side of both eyes, and its faint echo below.
               if (Math.hypot(x + 0.17, y - 0.2) < 0.11) return [255, 253, 246];
               const lidShade = slide(0.2, 0.55, y) * 0.22;
-              if (far < PUPIL) return BLACK;
-              if (far < IRIS) {
+              if (far < inPupil) return BLACK;
+              if (far < inIris) {
                 // Lit through from above, so that it glows below, with fine rays.
                 const rays = Math.sin(Math.atan2(y, x) * 9) * 0.05;
                 return tone(iris, 0.4 - y * 0.4 + rays - lidShade, at, 0.18);
               }
-              if (far < IRIS + 0.07) return tone(iris, 0.02, at, 0);
+              if (far < inIris + 0.07) return tone(iris, 0.02, at, 0);
               return tone(white, 0.5 - lidShade * 1.6 - Math.abs(x) * 0.14, at, 0.1);
             },
-            { metal: 0.6 },
+            wolf ? { metal: 0.4, glow: WOLF_EYE.glow } : { metal: 0.6 },
           ),
         },
       );
@@ -550,11 +568,11 @@ function eye(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, side: 1 | -1): 
       3,
       (u, v) => {
         const turn = u * Math.PI * 2;
-        const [cos, sin] = [Math.cos(turn - side * OPEN.tilt), Math.sin(turn - side * OPEN.tilt)];
-        const tall = sin > 0 ? OPEN.top : OPEN.bottom;
-        const open = (OPEN.side * tall) / Math.hypot(tall * cos, OPEN.side * sin);
+        const [cos, sin] = [Math.cos(turn - side * open.tilt), Math.sin(turn - side * open.tilt)];
+        const tall = sin > 0 ? open.top : open.bottom;
+        const edge = (open.side * tall) / Math.hypot(tall * cos, open.side * sin);
         const row = Math.round(v * 3);
-        const angle = open + (SOCKET.angle[row] ?? 0);
+        const angle = edge + (SOCKET.angle[row] ?? 0);
         const reach = r * (SOCKET.reach[row] ?? 1);
         return [
           Math.sin(angle) * Math.cos(turn) * reach,
@@ -584,8 +602,8 @@ function eye(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, side: 1 | -1): 
       6,
       3,
       (u, v) => {
-        const across = (u - 0.5) * 2 * (OPEN.side + 0.16);
-        const up = lidEdge(across) + 0.07 + v * (LID_SWEEP + 0.12);
+        const across = (u - 0.5) * 2 * (open.side + 0.16);
+        const up = lidEdge(across) + 0.07 + v * (lidSweep(looks) + 0.12);
         const reach = r * 1.03;
         return [
           reach * Math.sin(across) * Math.cos(up),
@@ -682,9 +700,10 @@ const EARS: Readonly<
 };
 
 /** One ear: a leaf of some thickness, furred outside and bare inside, that curls at its edges. */
-function ear(s: Sculpt, looks: DogLooks, coat: Coat, head: Head, side: 1 | -1): void {
+function ear(s: Sculpt, looks: BeastLooks, coat: Coat, head: Head, side: 1 | -1): void {
   const { k } = head;
-  const kind = EARS[looks.ears];
+  const kind = looks.wild ? WOLF_EARS : EARS[looks.ears];
+  const torn = looks.wild?.scarred === true && side < 0;
   // The right ear is the left one mirrored; the inside is the face toward +Z of the leaf.
   const flip = kind.turned ? side : 1;
   const root = kind.path[0] ?? [0, 0, 0];
@@ -714,6 +733,7 @@ function ear(s: Sculpt, looks: DogLooks, coat: Coat, head: Head, side: 1 | -1): 
     hang: (_, __, v) => chain(['head', bone], slide(0.04, 0.3, v)),
     patch: patch(k * 1.1 * head.pixels, long * head.pixels, (at) => {
       const edge = Math.abs(at.u - 0.5) * 4;
+      if (torn && tornAway(Math.sin((at.u - 0.5) * Math.PI * 2), at.v)) return null;
       // Bare skin in the middle of the inner face, deepest toward the root.
       if (edge < 0.72 - at.v * 0.4 && at.v < 0.8) {
         return tone(inside, 0.4 + at.v * 0.2 + edge * 0.12 + speck(at, 3) * 0.04, at, 0.2);

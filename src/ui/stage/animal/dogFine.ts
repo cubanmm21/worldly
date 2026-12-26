@@ -10,7 +10,7 @@
  * as long as the first, and each can be read and tuned alone.
  *
  * Depends on: three.js, core/animals.ts, dogCoat.ts, dogFace.ts, dogForm.ts,
- * dogRig.ts, figure (fur, paint, sculpt), work.ts.
+ * dogRig.ts, wolfFur.ts, figure (fur, paint, sculpt), work.ts.
  */
 import { Matrix4, Vector3 } from 'three';
 import type { DogLooks } from '../../../core/animals';
@@ -40,8 +40,11 @@ import {
   TAIL_LINKS,
   tailRoot,
   trunkAt,
+  type BeastLooks,
   type DogSize,
+  type Wild,
 } from './dogRig';
+import { wolfMane } from './wolfFur';
 
 /** Pixels per metre on the body and legs of a small dog (see `fineness`). */
 const PIXELS = 250;
@@ -65,6 +68,12 @@ const BREECHES = { along: [0.12, 0.46], long: 0.5, lift: 0.5 } as const;
 /** The plume of a bushy tail: how many rings of fur, how long against the thickness of the tail, and how far they stand off. */
 const PLUME = { rings: 7, long: 1.7, lift: 0.42 } as const;
 
+/** A wolf against a dog: how deep its belly is behind the ribs, how much fuller its neck, the size of its paws for its legs, and how thick its tail. */
+const WOLF_TUCK = 0.8;
+const WOLF_NECK = 0.24;
+const WOLF_PAW = 0.86;
+const WOLF_BRUSH = 1.35;
+
 /** A patch the size of a form's surface. */
 const skin = (form: Form, painter: Painter, pixels: number): Patch =>
   patch(form.girth * pixels, form.long * pixels, painter);
@@ -73,11 +82,11 @@ const skin = (form: Form, painter: Painter, pixels: number): Patch =>
 const pixelsOf = (d: DogSize): number => PIXELS * fineness(d.shoulder);
 
 /** Sculpts a whole dog finely, part by part. */
-export function* sculptFine(s: Sculpt, looks: DogLooks, d: DogSize): Work {
+export function* sculptFine(s: Sculpt, looks: BeastLooks, d: DogSize): Work {
   const coat = fineCoat(looks);
   const long = looks.fur === 'long';
-  yield* trunk(s, coat, d, long);
-  yield* neck(s, coat, d, long);
+  yield* trunk(s, coat, d, long, looks.wild);
+  yield* neck(s, coat, d, long, looks.wild);
   for (const front of [true, false]) yield* legs(s, looks, coat, d, front);
   tail(s, looks, coat, d);
   yield;
@@ -86,7 +95,9 @@ export function* sculptFine(s: Sculpt, looks: DogLooks, d: DogSize): Work {
 }
 
 /** The trunk: rump, loin, tucked belly, ribs, deep chest, and forechest. */
-function* trunk(s: Sculpt, coat: Coat, d: DogSize, long: boolean): Work {
+function* trunk(s: Sculpt, coat: Coat, d: DogSize, long: boolean, wild?: Wild): Work {
+  // A wolf's belly is drawn up behind its ribs.
+  const tuck = wild ? WOLF_TUCK : 1;
   const back = -d.half - d.deep * 0.72;
   const front = d.half + d.deep * 0.62;
   const ring = (t: number, wide: number, up: number, down: number, lift: number): Station => ({
@@ -101,8 +112,8 @@ function* trunk(s: Sculpt, coat: Coat, d: DogSize, long: boolean): Work {
       ring(0, 0, 0, 0, 0.3),
       ring(0.02, 0.44, 0.32, 0.4, 0.24),
       ring(0.1, 0.84, 0.72, 0.8, 0.08),
-      ring(0.25, 0.94, 0.8, 0.88, 0.02),
-      ring(0.43, 0.87, 0.78, 0.7, 0),
+      ring(0.25, 0.94, 0.8, 0.88 * tuck, 0.02),
+      ring(0.43, 0.87, 0.78, 0.7 * tuck, 0),
       ring(0.62, 1, 0.84, 0.98, 0),
       ring(0.8, 1.04, 0.9, 1.1, -0.02),
       ring(0.92, 0.84, 0.82, 0.98, -0.04),
@@ -126,7 +137,8 @@ function* trunk(s: Sculpt, coat: Coat, d: DogSize, long: boolean): Work {
         // Streaks run down the sides, leaning back toward the belly.
         grain: [p[2] + p[1] * 0.4, u * body.girth],
         grey: slide(0.88, 0.98, along) * (1 - slide(0.4, 0.7, high)) * 0.2,
-        spot,
+        spot: wild ? 0 : spot,
+        left: p[0] > 0,
         // The hollow of the flank, and shade between the legs.
         light: -0.07 * hill(along, 0.43, 0.14) * hill(high, 0.3, 0.3),
       },
@@ -137,8 +149,9 @@ function* trunk(s: Sculpt, coat: Coat, d: DogSize, long: boolean): Work {
     closed: true,
     rise: body.rise,
     hang: ([, , z]) => trunkAt(d, z),
-    patch: yield* painted(skin(body, long ? clumped(fur, FURRY) : fur, pixelsOf(d))),
+    patch: yield* painted(skin(body, long ? clumped(fur, FURRY) : fur, pixelsOf(d)), s.far),
   });
+  if (wild) wolfMane(s, coat, d, body, wild.shaggy);
   yield;
 }
 
@@ -175,8 +188,8 @@ function neckJoints(d: DogSize, grow = 0): Joint[] {
 }
 
 /** The neck: short and thick, fuller at the throat. */
-function* neck(s: Sculpt, coat: Coat, d: DogSize, long: boolean): Work {
-  const shape = limb(neckJoints(d), 2);
+function* neck(s: Sculpt, coat: Coat, d: DogSize, long: boolean, wild?: Wild): Work {
+  const shape = limb(neckJoints(d, wild ? WOLF_NECK : 0), 2);
   const fur: Painter = (at) => {
     const { u, v } = shape.spot(at);
     const high = Math.abs(u - 0.5) * 2;
@@ -199,14 +212,15 @@ function* neck(s: Sculpt, coat: Coat, d: DogSize, long: boolean): Work {
     hang: (_, __, v) => chain(['head', 'neck', 'chest'], slide(0.12, 0.4, v) + slide(0.5, 0.9, v)),
     patch: yield* painted(
       skin(shape, long ? clumped(fur, { ...FURRY, toward: 'end' }) : fur, pixelsOf(d)),
+      s.far,
     ),
   });
-  if (long) ruff(s, coat, d, shape);
+  if (long) ruff(s, coat, d, shape, wild?.shaggy);
   yield;
 }
 
 /** The ruff of a long coat: rings of fur down the neck, longest at the throat, over the collar and the chest. */
-function ruff(s: Sculpt, coat: Coat, d: DogSize, shape: Form): void {
+function ruff(s: Sculpt, coat: Coat, d: DogSize, shape: Form, shaggy = 1): void {
   for (const [i, v] of RUFF.rings.entries()) {
     const bones = chain(['head', 'neck', 'chest'], slide(0.12, 0.4, v) + slide(0.5, 0.9, v));
     const middle = mid(shape.point(0, v), shape.point(0.5, v));
@@ -232,7 +246,7 @@ function ruff(s: Sculpt, coat: Coat, d: DogSize, shape: Form): void {
             { ...clumps, salt: 30 + i },
           ),
         round: shape.girth,
-        long: d.skull * RUFF.long,
+        long: d.skull * RUFF.long * shaggy,
         lift: RUFF.lift,
         pieces: 14,
         closed: true,
@@ -243,7 +257,7 @@ function ruff(s: Sculpt, coat: Coat, d: DogSize, shape: Form): void {
 }
 
 /** The breeches of a long coat: fur that stands out behind the thighs. */
-function breeches(s: Sculpt, coat: Coat, d: DogSize, shape: Form, hang: Hang): void {
+function breeches(s: Sculpt, coat: Coat, d: DogSize, shape: Form, hang: Hang, shaggy = 1): void {
   const [from, to] = BREECHES.along;
   for (const [i, aside] of [-0.3, 0.3].entries()) {
     fringe(
@@ -270,7 +284,7 @@ function breeches(s: Sculpt, coat: Coat, d: DogSize, shape: Form, hang: Hang): v
             { ...clumps, salt: 40 + i },
           ),
         round: shape.long * (to - from),
-        long: d.skull * BREECHES.long,
+        long: d.skull * BREECHES.long * shaggy,
         lift: BREECHES.lift,
         pieces: 5,
         hang,
@@ -287,10 +301,10 @@ const mid = (a: Point, b: Point): Point => [
 ];
 
 /** Both front legs, or both hind legs. One shape and one picture serve a pair, mirrored. */
-function* legs(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, front: boolean): Work {
+function* legs(s: Sculpt, looks: BeastLooks, coat: Coat, d: DogSize, front: boolean): Work {
   // Half the thickness of a leg at its thickest, and half the width of a paw.
   const t = d.wide * 0.36 + 0.006;
-  const paw = t * 0.72;
+  const paw = t * (looks.wild ? WOLF_PAW : 0.72);
   const top = d.middle + d.deep * 0.5;
   const lean = -d.apart * 0.4;
   const [hip, knee, hock, toe] = hindRest(d);
@@ -398,10 +412,16 @@ function* legs(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, front: boolea
   const long = looks.fur === 'long';
   const worn = yield* painted(
     skin(shape, long ? clumped(fur, { ...SLEEK, toward: 'end' }) : fur, pixelsOf(d)),
+    s.far,
   );
-  const horn = patch(3, 4, plain(looks.coat === 'brindle' ? '#231c1c' : '#d8ccb8', 0.5), {
-    metal: 0.3,
-  });
+  const horn = patch(
+    3,
+    4,
+    plain(looks.coat === 'brindle' || looks.wild ? '#231c1c' : '#d8ccb8', 0.5),
+    {
+      metal: 0.3,
+    },
+  );
   const toeSkin = patch(8, 8, (at) =>
     coat({ part: 'paw', high: at.v, along: 1, grain: [at.x * 0.004, at.y * 0.004] }, at),
   );
@@ -436,7 +456,7 @@ function* legs(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, front: boolea
           hang,
           patch: worn,
         });
-        if (long && !front) breeches(s, coat, d, shape, hang);
+        if (long && !front) breeches(s, coat, d, shape, hang, looks.wild?.shaggy);
         toes(s, paw, stand, names[names.length - 1] ?? 'body', toeSkin, horn);
       },
     );
@@ -470,10 +490,10 @@ function toes(s: Sculpt, paw: number, stand: number, hang: string, fur: Patch, h
 }
 
 /** The tail: bushy for a long coat, a tapering whip for a short one. */
-function tail(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize): void {
+function tail(s: Sculpt, looks: BeastLooks, coat: Coat, d: DogSize): void {
   const [y, z] = tailRoot(d);
   const bushy = looks.fur === 'long';
-  const thick = d.skull * (bushy ? 0.34 : 0.19);
+  const thick = d.skull * (bushy ? 0.34 * (looks.wild ? WOLF_BRUSH : 1) : 0.19);
   const link = d.tail / TAIL_LINKS;
   const path = Array.from({ length: TAIL_LINKS + 2 }, (_, i): Point => [0, y, z + link * (1 - i)]);
   const round = thick * Math.PI * 2;

@@ -7,15 +7,8 @@
  * Depends on: three.js, core (appearance, dice, fight, race, rng), figure/,
  * actor.ts, look.ts, work.ts.
  */
-import { emptyOutfit, randomAppearance } from '../../../core/appearance';
-import type { GameContent } from '../../../core/content';
-import { Dice } from '../../../core/dice';
-import { randomRace } from '../../../core/race';
-import { seedRng } from '../../../core/rng';
-import { Figure } from '../figure/figure';
+import type { Figure } from '../figure/figure';
 import { ONCE, type Pose } from '../figure/poses';
-import type { Look } from '../look';
-import type { Work } from '../work';
 import type { Actor, Deed, Timing } from './actor';
 
 /** The pose that comes nearest to each deed. */
@@ -75,31 +68,4 @@ export class PersonStandIn implements Actor {
   dispose(): void {
     // The figure belongs to whoever made it.
   }
-}
-
-/** Someone from a band, looking as the data and their own seed say. */
-export function* castFoe(
-  content: GameContent,
-  foeId: string,
-  id: string,
-  cultureId: string,
-  look: Look,
-): Work<Actor> {
-  yield;
-  const foe = content.foes[foeId];
-  if (!foe) throw new Error(`There is no enemy "${foeId}".`);
-  const dice = new Dice(seedRng(`foe:${id}`));
-  const race = randomRace(dice, content.races, cultureId);
-  const figure = new Figure(
-    randomAppearance(dice, cultureId, race.looks),
-    // Slots that are not named are empty.
-    { ...emptyOutfit(), ...foe.outfit },
-    look,
-  );
-  if (foe.kind !== 'person') figure.group.scale.setScalar(foe.height / 1.75);
-  const actor = new PersonStandIn(figure);
-  actor.dispose = () => {
-    figure.dispose();
-  };
-  return actor;
 }

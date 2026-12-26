@@ -25,9 +25,11 @@ const PAINT_STEP = { plain: 1200, fur: 400 } as const;
 /**
  * Paints a patch ahead of time, pausing often, and gives a patch that only
  * copies what was painted. So a large picture never holds up a frame when it
- * is packed with the others. Holes are kept.
+ * is packed with the others. Holes are kept. With `skip`, for shapes that wear
+ * a picture painted before, nothing is painted.
  */
-export function* painted(worn: Patch): Work<Patch> {
+export function* painted(worn: Patch, skip = false): Work<Patch> {
+  if (skip) return worn;
   const { width, height } = worn;
   const kept: (Rgb | null)[] = [];
   const touches: Touch[] = [];

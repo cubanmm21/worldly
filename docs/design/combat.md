@@ -253,6 +253,29 @@ drawn hangs on `FightControls.svelte`, which fills whatever lies over the world.
 **Trying it without the 3D stage:** `gallery.html?show=fight` plays a real fight
 on a flat map; `fightExhibit.ts` lists what the address can ask for.
 
+## Enemies' looks
+
+`raiseFoe` (`src/ui/stage/fight/foe.ts`) makes the body of any enemy in
+`foes.json`, bit by bit, and gives back an actor (`actor.ts`). A seed decides
+what is its own; the same seed always gives the same body.
+
+| Enemy | Built from | What tells it apart |
+| --- | --- | --- |
+| Wolf, old wolf | The dogs' skeleton, gaits, and fur, with a wolf's measures (`animal/wolf.ts`) | Long legs, narrow chest, a ruff, a head held low, lips drawn back. The old one is bigger and grey, with scars and a torn ear. |
+| Scrattlings | The skeleton people have, with a body and stances of its own (`scrattlingBody.ts`, `scrattlingDeeds.ts`) | Wide ragged ears that open forward, pale glaring eyes, a bristling hump, long claws, splayed feet. In a hurry it goes on all fours. |
+| Scrattling slinger | The same | Full cheeks, a coloured shawl, and a sling. It spits a stone into its palm before each throw. |
+| Bandits | People, in the outfit of the data (`outlaw.ts`) | Stern, scarred, or sooty faces, uncut hair, faded cloth. From afar: a bare head and an axe, a wide helmet and a spear, a green hood and a bow, a red fur cloak and a shield. |
+
+- **Chosen:** new measures and coats on skeletons that already move well. A body
+  modelled by hand would need its own movements, and would not match the rest.
+- **Nobody small is a bandit.** People of the short races look like children
+  from the height of the camera, so bandits are at least 95% of the usual height.
+- **Nothing added for looks may count in a fight**: only pieces that are neither
+  weapons nor armour.
+- Limits: 11,000 triangles near and 3,500 far (`coarse`). `npm run cost` lists all.
+- To look at them: `gallery.html?show=foe&foe=wolf&deed=strike&at=0.3&seed=2`; the
+  other options are at the top of `fight/exhibits.ts`.
+
 ## How it is built
 
 | Part | Job |

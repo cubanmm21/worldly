@@ -34,7 +34,7 @@ import type { Look } from '../look';
 import { finishNow, type Work } from '../work';
 import type { Actor } from './actor';
 import { aimAt, type Aimed, type Pointed } from './aiming';
-import { castFoe } from './cast';
+import { raiseFoe, type FoeActor } from './foe';
 import { Marks } from './marks';
 import { showEvent } from './shown';
 import { Staging, type Seat, type WordKind } from './staging';
@@ -59,6 +59,9 @@ const RUNS_OFF = 7;
 const RUNNING = 5.5;
 /** How far the hero goes before the fallen are taken away, in metres. */
 const LEFT_BEHIND = 80;
+/** From how far enemies are drawn with fewer points, in metres; in a fight, the camera goes to them. */
+const COARSE_FROM = 22;
+const COARSE_IN_FIGHTS = 45;
 /** From how near a band's name shows, in metres of the camera's height. */
 const NAMED = 120;
 
@@ -69,7 +72,6 @@ export interface FightHost {
   /** The hero as an actor. The stage owns the figure. */
   readonly hero: Actor;
   readonly heightAt: (x: number, z: number) => number;
-  readonly cultureAt: (x: number, z: number) => string;
   readonly thingsNear: (x: number, z: number, reach: number) => Thing[];
   readonly act: (action: Action) => void;
   readonly onView: (view: FightView | undefined) => void;
@@ -97,6 +99,8 @@ export class FightStage {
   readonly group = new Group();
   /** What the camera should follow while a fight goes on. */
   readonly watched = new Vector3();
+  /** The enemies among the actors. */
+  readonly #foes = new Map<string, FoeActor>();
   readonly controls: FightControls;
   readonly #host: FightHost;
   readonly #seats = new Map<string, Seat>();
@@ -275,6 +279,12 @@ export class FightStage {
   /** Moves everything on. `deadline` is when this frame's time for making things is over. */
   update(seconds: number, hero: Spot, deadline: number): void {
     this.#cast(Math.min(deadline, performance.now() + CASTING));
+    for (const [id, foe] of this.#foes) {
+      const { x, z } = foe.group.position;
+      foe.coarse =
+        Math.hypot(x - hero.x, z - hero.z) > (this.#bout ? COARSE_IN_FIGHTS : COARSE_FROM);
+      if (!this.#seats.has(id)) this.#foes.delete(id);
+    }
     this.#staging.update(seconds, this.#seats.values());
     this.#runOff(seconds);
     this.#raise(seconds);
@@ -318,18 +328,19 @@ export class FightStage {
   /** Begins to make an actor, if there is none yet. */
   #expect(id: string, foeId: string, { x, z }: Spot): void {
     if (this.#seats.has(id) || this.#coming.has(id)) return;
-    const { content, look, cultureAt } = this.#host;
-    this.#coming.set(
-      id,
-      this.#raise1(id, castFoe(content, foeId, id, cultureAt(x, z), look), x, z),
-    );
+    const { content, look } = this.#host;
+    const foe = content.foes[foeId];
+    if (!foe) throw new Error(`There is no enemy "${foeId}".`);
+    this.#coming.set(id, this.#raise1(id, raiseFoe(foe, id, id, look), x, z));
   }
 
-  *#raise1(id: string, work: Work<Actor>, x: number, z: number): Work<Actor> {
+  *#raise1(id: string, work: Work<FoeActor>, x: number, z: number): Work<FoeActor> {
     const actor = yield* work;
+    actor.heightAt = this.#host.heightAt;
     // Each looks its own way until there is something to look at.
     const facing = ((x * 12.9898 + z * 78.233) % 1) * Math.PI * 2;
     this.#seat(id, actor, { x, z }, facing);
+    this.#foes.set(id, actor);
     this.group.add(actor.group);
     return actor;
   }

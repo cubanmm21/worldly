@@ -5,7 +5,7 @@
  * them, whatever the back does above. `new Dog`
  * makes one at once; `raiseDog` makes one bit by bit, while someone is playing.
  *
- * Depends on: three.js, core/animals.ts, dogFace.ts (how far a lid turns),
+ * Depends on: three.js, dogFace.ts (how far a lid turns),
  * dogGait.ts, dogModel.ts, dogPoses.ts, dogRig.ts, figure/figure.ts (its material),
  * look.ts, random.ts, work.ts.
  */
@@ -13,6 +13,7 @@ import {
   Bone,
   Group,
   Matrix4,
+  Quaternion,
   Skeleton,
   SkinnedMesh,
   Sphere,
@@ -20,17 +21,27 @@ import {
   type BufferGeometry,
   type DataTexture,
 } from 'three';
-import type { DogLooks } from '../../../core/animals';
 import { figureMaterial } from '../figure/figure';
 import type { Rig } from '../figure/skeleton';
 import type { Look } from '../look';
 import { hash } from '../random';
 import type { Work } from '../work';
-import { LID_SWEEP, LID_SWING } from './dogFace';
+import { LID_SWING, lidSweep } from './dogFace';
 import { sculptDog, sculptDogSlowly } from './dogModel';
 import { Footing, type Foot, type Footfall } from './dogGait';
-import { createDogStance, easeStance, writePose, type DogPose } from './dogPoses';
-import { bend, bendsAt, dogRig, hindRest, LEGS, sizeOf, TAIL_LINKS, type DogSize } from './dogRig';
+import { createDogStance, easeStance, writePose, type DogAct, type DogPose } from './dogPoses';
+import {
+  bend,
+  bendsAt,
+  dogRig,
+  hindRest,
+  LEGS,
+  sizeOf,
+  snarlAt,
+  TAIL_LINKS,
+  type BeastLooks,
+  type DogSize,
+} from './dogRig';
 
 /** How quickly it changes from one pose to another, per second. */
 const EASE = 9;
@@ -81,20 +92,30 @@ interface Made {
   readonly geometry: BufferGeometry;
   readonly texture: DataTexture;
   readonly relief: DataTexture | null;
+  /** The same shape from fewer points, for far away. Only wild beasts have one. */
+  readonly coarse?: BufferGeometry;
 }
+
+/** The share of points along each side of a shape that a wild beast far away has. */
+const COARSE = 0.5;
+/** Where the teeth of a snarl are while the lips are shut: up inside the muzzle, in skull radii, and drawn in. */
+const HIDDEN = { up: 0.2, size: 0.72 } as const;
 
 /**
  * Makes a dog bit by bit, for one that appears while someone is playing.
  * `new Dog` does it all at once.
  */
-export function* raiseDog(looks: DogLooks, look: Look, self: number): Work<Dog> {
+export function* raiseDog(looks: BeastLooks, look: Look, self: number): Work<Dog> {
   const size = sizeOf(looks);
   const rig = dogRig(size);
   const sculpt = yield* sculptDogSlowly(rig, looks, size);
   yield;
   const model = yield* sculpt.finishSlowly();
   yield;
-  return new Dog(looks, look, self, { rig, ...model });
+  if (!looks.wild) return new Dog(looks, look, self, { rig, ...model });
+  const far = yield* sculptDogSlowly(rig, looks, size, COARSE);
+  yield;
+  return new Dog(looks, look, self, { rig, ...model, coarse: far.shape(model.packed) });
 }
 
 /** Something loose that swings after what it hangs on. */
@@ -134,6 +155,8 @@ export class Dog {
   joy = 0.3;
   /** Where to look, from the way it faces, in radians; null to look about. */
   gaze: number | null = null;
+  /** Changes what it plays, for what no pose has; null for nothing. */
+  act: DogAct | null = null;
 
   readonly size: DogSize;
   readonly #rig: Rig;
@@ -143,6 +166,10 @@ export class Dog {
   readonly #self: number;
   /** Whether it is finely sculpted: then its elbows rest on the ground, not in it. */
   readonly #fine: boolean;
+  /** How far its upper lids turn to shut its eyes, in radians. */
+  readonly #sweep: number;
+  readonly #near: BufferGeometry;
+  readonly #far: BufferGeometry | null;
   readonly #goal = createDogStance();
   readonly #now = createDogStance();
   #pose: DogPose = 'stand';
@@ -167,10 +194,11 @@ export class Dog {
   #blinks = 0;
 
   /** `made` is for `raiseDog`, which has sculpted it already. */
-  constructor(looks: DogLooks, look: Look, self: number, made?: Made) {
+  constructor(looks: BeastLooks, look: Look, self: number, made?: Made) {
     this.size = sizeOf(looks);
     this.#self = self;
     this.#fine = looks.sculpt === 'fine';
+    this.#sweep = lidSweep(looks);
     this.#kink = ((looks.tailBend ?? 0) * Math.PI) / 180;
     const d = this.size;
     const toe = hindRest(d)[3]?.[1] ?? 0;
@@ -187,6 +215,8 @@ export class Dog {
     this.#blinkAt = 1 + (self % 1) * BLINK.least;
     this.#rig = made?.rig ?? dogRig(this.size);
     const { geometry, texture, relief } = made ?? sculptDog(this.#rig, looks, this.size).finish();
+    this.#near = geometry;
+    this.#far = made?.coarse ?? null;
     this.group.add(this.#rig.list[0] as Bone);
     this.#skeleton = new Skeleton(
       [...this.#rig.list],
@@ -208,6 +238,15 @@ export class Dog {
   /** How many triangles it has. */
   get triangles(): number {
     return (this.#mesh.geometry.index?.count ?? 0) / 3;
+  }
+
+  /** Whether it is drawn with fewer points, for when it is far away. Dogs have no such shape, and stay as they are. */
+  get coarse(): boolean {
+    return this.#mesh.geometry === this.#far;
+  }
+
+  set coarse(coarse: boolean) {
+    this.#mesh.geometry = coarse && this.#far ? this.#far : this.#near;
   }
 
   /** What it is doing. */
@@ -232,17 +271,18 @@ export class Dog {
     const at = ground ?? this.#spot;
     this.#footing.update({ ...at, seconds, speed });
     const { stride, gait } = this.#footing;
-    writePose(this.#goal, this.#pose, {
-      time: this.#time,
-      stride,
-      gait,
-      joy: this.joy,
-      self: this.#self,
-    });
+    const moment = { time: this.#time, stride, gait, joy: this.joy, self: this.#self };
+    writePose(this.#goal, this.#pose, moment);
+    const act = this.act?.(this.#goal, moment);
     if (this.gaze !== null) this.#goal.headYaw = Math.max(-1.1, Math.min(1.1, this.gaze));
-    easeStance(this.#now, this.#goal, 1 - Math.exp(-seconds * (going ? EASE_MOVING : EASE)));
+    easeStance(
+      this.#now,
+      this.#goal,
+      1 - Math.exp(-seconds * (act?.ease ?? (going ? EASE_MOVING : EASE))),
+    );
     this.#stands +=
-      ((STANDING.has(this.#pose) ? 1 : 0) - this.#stands) * (1 - Math.exp(-seconds * EASE));
+      ((act?.planted ?? (STANDING.has(this.#pose) ? 1 : 0)) - this.#stands) *
+      (1 - Math.exp(-seconds * Math.max(EASE, act?.ease ?? 0)));
     this.#wag += seconds * this.#now.wagSpeed * Math.PI * 2;
     this.#weight.forEach((weight, i) => {
       const goal = this.#footing.feet[i]?.lifted ? 0 : 1;
@@ -254,7 +294,8 @@ export class Dog {
 
   /** Frees what it uses. Take its group out of the scene as well. */
   dispose(): void {
-    this.#mesh.geometry.dispose();
+    this.#near.dispose();
+    this.#far?.dispose();
     const { material } = this.#mesh;
     for (const each of Array.isArray(material) ? material : [material]) {
       if ('map' in each) (each.map as { dispose(): void } | null)?.dispose();
@@ -351,7 +392,7 @@ export class Dog {
     const flop = this.#ears.at;
     this.#bone('earL').rotation.set(-s.ears * 0.5 + flop * 0.5, 0, -s.ears * 0.35 - flop);
     this.#bone('earR').rotation.set(-s.ears * 0.5 + flop * 0.5, 0, s.ears * 0.35 + flop);
-    const lids = Math.min(1, s.lids + this.#blink()) * LID_SWEEP;
+    const lids = Math.min(1, s.lids + this.#blink()) * this.#sweep;
     this.#bone('lidL').quaternion.setFromAxisAngle(LID_AXIS.left, lids);
     this.#bone('lidR').quaternion.setFromAxisAngle(LID_AXIS.right, lids);
     for (let i = 0; i < TAIL_LINKS; i++) {
@@ -365,6 +406,29 @@ export class Dog {
         this.#tailUp.at * 0.5 * late;
       this.#bone(`tail${i}`).rotation.set(lift, wag, 0, 'YXZ');
     }
+    if (d.snarls) this.#lips(s.snarl);
+    if (s.tip || s.aside || s.lift || s.leap) this.#toss(body);
+  }
+
+  /** Draws the lips back: the teeth wait inside the muzzle until then. */
+  #lips(snarl: number): void {
+    const bone = this.#bone('snarl');
+    const [x, y, z] = snarlAt(this.size);
+    bone.position.set(x, y + (1 - snarl) * HIDDEN.up * this.size.skull, z);
+    bone.scale.setScalar(HIDDEN.size + (1 - HIDDEN.size) * snarl);
+  }
+
+  /** Moves the whole animal off its place, and tips it over onto its side. All bones hang on `body`. */
+  #toss(body: Bone): void {
+    const { aside, lift, leap, tip } = this.#now;
+    const [sin, cos] = [Math.sin(tip), Math.cos(tip)];
+    const { y } = body.position;
+    // On its side it lies on its ribs, and still over its place.
+    body.position.x = aside;
+    body.position.y = y * cos + Math.abs(sin) * this.size.wide + lift;
+    body.position.z += leap;
+    TIP.setFromAxisAngle(AHEAD, tip);
+    body.quaternion.premultiply(TIP);
   }
 
   /** Puts `FOOT` where a paw goes, from the dog: on the ground of the world, or as the pose lays it out. */
@@ -486,4 +550,5 @@ const SWUNG = (t: number): number => Math.sin(Math.PI * t) * 0.6;
 
 /** Used again and again, so that moving dogs leave nothing behind to clean up. */
 const [HOME, BACK, CHEST, RUMP] = [new Matrix4(), new Matrix4(), new Matrix4(), new Matrix4()];
+const [TIP, AHEAD] = [new Quaternion(), new Vector3(0, 0, 1)];
 const [FOOT, LAID, REACH, TOP] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];

@@ -272,7 +272,6 @@ export class Stage {
       look: this.#look,
       hero: new PersonStandIn(this.#hero),
       heightAt: surface,
-      cultureAt: (x, z) => cultureAt(this.#land, x, z),
       thingsNear: (x, z, reach) => this.#nature.thingsNear(x, z, reach),
       act: hooks.act,
       onView: hooks.onFight,
