@@ -52,6 +52,19 @@
     };
   });
 
+  /** The panel's height, and the window's. The camera keeps faces above the panel. */
+  let panel = $state<HTMLElement | undefined>();
+  let high = $state(0);
+  let windowHigh = $state(0);
+  $effect(() => {
+    // Read so that this runs again when either changes. The panel's place says the rest.
+    if (!panel || high === 0 || windowHigh === 0) return;
+    session.covered = Math.max(0, 1 - panel.offsetTop / windowHigh);
+    return () => {
+      session.covered = 0;
+    };
+  });
+
   function choose(id: string): void {
     session.act({ type: 'choose', choiceId: id });
   }
@@ -68,10 +81,15 @@
   }
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} bind:innerHeight={windowHigh} />
 
 {#if passage}
-  <section class="dialogue panel" aria-label={passage.title}>
+  <section
+    class="dialogue panel"
+    aria-label={passage.title}
+    bind:this={panel}
+    bind:offsetHeight={high}
+  >
     <h1>
       {passage.title}
       {#if passage.speaker.id !== PLAYER_ID}<small>with {passage.speaker.name}</small>{/if}

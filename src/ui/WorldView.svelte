@@ -67,6 +67,7 @@
           quality: graphics.quality,
           remarks: () => remarks.choices.often,
           cinematic: () => remarks.choices.cinematic,
+          covered: () => session.covered,
           onCinema: (next) => {
             cinema = next;
             last = next ?? last;

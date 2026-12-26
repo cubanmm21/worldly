@@ -29,10 +29,10 @@ import { FIXTURE_KINDS } from './townPlan';
  * The seed of the template world: the one that the editor opens, and that
  * handcrafted land is made in, so that it is always the same place. Handwork
  * is measured from the middle of its settlement, so it holds in every other
- * world too. Chosen among 24 for its land around the first village: plains
- * and hills, no sea near, and no other settlement within 500 metres.
+ * world too. Chosen among some 40,000 for the land of the Prologue:
+ * farmland, a town on the main road, and a great wood to the north.
  */
-export const TEMPLATE_SEED = 'worldly-template-19';
+export const TEMPLATE_SEED = 'worldly-template-1101976';
 
 /** How far apart two places may be and still be the same one, in metres. */
 const SAME = 0.06;

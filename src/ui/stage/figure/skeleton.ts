@@ -78,6 +78,9 @@ export const skirtAngle = (column: number): number => (column / SKIRT_COLUMNS) *
 /** Half the width and depth of the ring the skirt columns hang from. */
 export const SKIRT_RING = { x: 0.125, z: 0.095 } as const;
 
+/** Where a beard hangs from, seen from the head. */
+export const BEARD_AT = [0, 0.005, 0.125] as const;
+
 /** Lists every bone, parents before children, for shoulders of a given half width. */
 function boneSpecs(shoulder: number): BoneSpec[] {
   const bones: BoneSpec[] = [
@@ -88,10 +91,11 @@ function boneSpecs(shoulder: number): BoneSpec[] {
     { name: 'head', parent: 'neck', at: [0, JOINT.head - JOINT.neck, 0] },
     { name: 'lids', parent: 'head', at: [0, 0, 0] },
     { name: 'mouth', parent: 'head', at: [0, 0, 0] },
+    { name: 'mouthWide', parent: 'head', at: [0, 0, 0] },
     { name: 'hair1', parent: 'head', at: [0, 0.1, -0.13] },
     { name: 'hair2', parent: 'hair1', at: [0, -0.14, 0] },
     { name: 'hair3', parent: 'hair2', at: [0, -0.14, 0] },
-    { name: 'beard', parent: 'head', at: [0, 0.005, 0.125] },
+    { name: 'beard', parent: 'head', at: BEARD_AT },
     { name: 'back', parent: 'chest', at: [0, 0.07, -0.13] },
     { name: 'necklace', parent: 'chest', at: [0, 0.2, 0.08] },
   ];

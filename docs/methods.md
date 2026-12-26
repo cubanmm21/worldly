@@ -31,6 +31,7 @@ or a test makes it unnecessary.
 | For | Use |
 |---|---|
 | Pictures of people, animals, and pieces, side by side | `npm run pictures -- out/<sheet> "<name>=<gallery query>" ...` |
+| A conversation, at any moment, with anyone | `gallery.html?show=play&talk=miguel&hour=22&second=6`; the options are in `playExhibit.ts` |
 | What a figure costs to build, against the last run | `npm run cost`, once before a change and once after |
 | Arms, hands, and weapons that pass through the body | `npm run clipping`; `GEAR=two` or `GEAR=shield` for one of them, both at once in two shells |
 | Frame time in a village or city | the trials in `src/ui/stage/trials.ts` |
@@ -129,3 +130,24 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
 - A change that gives other worlds from the same seed is worth a look over 40 seeds at once: it
   found a broken bridge and a camp in a pond that three seeds never showed.
 - A mind that plays the hero as well (`decide`) lets a whole fight be watched in seconds.
+
+## With several helpers and the editor (2026-12-26)
+
+- **The browser pane keeps about three tabs.** A fourth closes someone else's. Let at most three
+  helpers look at pages at once; the others work on rules and data first.
+- **Give looks a name, not a place in a row.** Dice thrown one after the other mean that adding one
+  thing changes all that come after it. Seed each thing by its own name.
+- **Contracts first, then helpers.** The shared schema, files, and saving were written and tested before
+  the two rooms were begun side by side. They joined without a conflict.
+- **What the owner changes by hand is never refused by a test.** Tests check what was built; the editor
+  warns, and the owner decides.
+- Measure a posed figure only after updating its matrices and skeleton, point by point. Keep one
+  WebGL renderer for the life of a page, and a fixed number of lamps.
+- Scripted clicks come without a movement first, so a press must read its own position.
+- On Windows, stopping `npx vite` can leave its process on the port. Check, and stop only your own.
+- Stop the stage's own draw loop when taking pictures at set moments, or the same second looks
+  different each time. A tab in the background draws no frames: drive `stage.draw` by hand there.
+- Run at most three headless browsers at once. With six, pictures time out.
+- **Search cheaply first.** Building the land of a world takes over a second, its map a few
+  thousandths. Looking for a world for the story went from 60 to 1,800 worlds in the same time by
+  asking the map before the land.

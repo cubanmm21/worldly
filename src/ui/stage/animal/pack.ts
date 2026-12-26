@@ -62,6 +62,8 @@ export interface PackAnimal {
   readonly name: string;
   readonly x: number;
   readonly z: number;
+  /** Its height at the shoulder, in metres. */
+  readonly tall: number;
   /** What it is doing now. */
   readonly doing: DogPose;
 }
@@ -197,6 +199,7 @@ export class Pack {
       spot: next,
       x: next.x,
       z: next.z,
+      tall: animal.looks.height / 100,
       doing: 'stand',
       facing: Math.atan2(next.faceX, next.faceZ),
       speed: 0,

@@ -52,6 +52,7 @@ Rules:
 ### Fixed
 - By night, lamps no longer burn the wall behind them white, and the bloom no longer washes over
   what is next to a light. Lamps, fires, and windows keep a small, soft halo.
+- The picture was stretched for moments while the camera moved to or from a conversation (M1-19).
 - Scrolling out quickly no longer shoots past the highest view of the land into the clouds. It
   stops there, and only scrolling on for about a second leads up to the map, with the clouds
   rolling in from the edges. Scrolling back in arrives at the highest view, and the clouds
@@ -84,6 +85,14 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+
+- The world editor, for development only (`npm run editor`). **Assets** shows every asset of the game
+  in one list, 529 so far, to turn, light, and mark as good or in need of rework, with a note.
+  **World** opens the template world to move, turn, add, and remove buildings, things, and plants by
+  hand. What is saved there is in every campaign (M3-10).
+- In a conversation the camera comes down behind the hero's shoulder, or wherever both faces can be
+  seen best, and turns to the hero when it is their turn. Mouths move with what is said, and the
+  two look at each other, blink, and nod. Scrolling or turning takes the camera back (M1-19).
 - The camera turns to what people speak of. A settlement that comes into view for the first time
   is shown as in a film, with its name, and is then on the map; anything else out of sight gets a
   glance. Walking goes the way the camera looks. Cinematic Camera in the settings turns it off

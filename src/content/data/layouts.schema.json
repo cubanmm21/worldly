@@ -919,13 +919,19 @@
                   "type": "number",
                   "minimum": 0,
                   "maximum": 360,
-                  "description": "How far it is turned, in degrees."
+                  "description": "How far it is turned from north, clockwise, in degrees."
                 },
                 "size": {
                   "type": "number",
                   "minimum": 0.3,
                   "maximum": 3,
                   "description": "1 is the usual size of its kind."
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
                 }
               },
               "required": [

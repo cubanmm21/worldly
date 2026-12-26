@@ -38,7 +38,8 @@ import { skinTexture } from './skins';
 import { raiseTown, type TownModel } from './town';
 import { finishNow } from '../work';
 
-const query = new URLSearchParams(location.search);
+// Tests read this file without a page around it.
+const query = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
 const culture = query.get('culture') ?? 'aldermark';
 
 const UP = new Vector3(0, 1, 0);
@@ -70,7 +71,11 @@ function light(model: TownModel, look: Look, away = new Vector3(), turn = 0): Ex
 }
 
 /** A made-up plan with these things on level ground. */
-function planOf(buildings: Building[], fixtures: Fixture[] = [], fields: Field[] = []): TownPlan {
+export function planOf(
+  buildings: Building[],
+  fixtures: Fixture[] = [],
+  fields: Field[] = [],
+): TownPlan {
   return {
     x: 0,
     z: 0,
