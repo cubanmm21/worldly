@@ -35,7 +35,7 @@ interface Light {
 /** How much of the sun and of the sky's light the thick of a wood keeps out, from 0 to 1. */
 const GLOOM = { sun: 0.5, fill: 0.3 } as const;
 /** How much more of the sky's light there is in the thick of a wood by night, to see the path by. */
-const NIGHT_WOOD = 0.55;
+const NIGHT_WOOD = 1.5;
 
 /** The day in colours, from midnight to midnight. Times between are blended. */
 const DAY_LIGHTS: readonly Light[] = [
