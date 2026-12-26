@@ -30,6 +30,8 @@ const ARCHES = [
   [0, 1.75],
   [3.7, 1.35],
 ] as const;
+/** How high an arch is over where it springs, for each metre of half its width. */
+const ARCH_RISE = 0.82;
 
 /**
  * One side of an old stone bridge: a parapet on the road, and under it the wall
@@ -41,25 +43,36 @@ const bridgeSide: Maker = (site) => {
   // The road over it rises a little; the parapet follows it.
   const deck = (x: number): number => site.ground(x, -0.9);
   const spring = -BRIDGE.drop + 0.75;
-  const crown = (x: number): number => {
-    const arch = ARCHES.find(([at, wide]) => Math.abs(x - at) < wide);
-    if (!arch) return -BRIDGE.drop - 0.5;
-    const t = (x - arch[0]) / arch[1];
-    return spring + Math.sqrt(1 - t * t) * arch[1] * 0.82;
-  };
-  const cuts = 52;
-  for (let i = 0; i < cuts; i++) {
-    const [a, b] = [-half + (i / cuts) * BRIDGE.long, -half + ((i + 1) / cuts) * BRIDGE.long];
-    const [ya, yb] = [crown(a + 0.01), crown(b - 0.01)];
+  const wall = (a: number, b: number, ya: number, yb: number): void => {
     m.quad([a, ya, 0.3], [b, yb, 0.3], [b, deck(b) + 0.1, 0.3], [a, deck(a) + 0.1, 0.3], OLD_STONE);
+  };
+  // Piers down to the bed, and between them what is over each arch.
+  let pier = -half;
+  for (const [at, wide] of ARCHES) {
+    wall(pier, at - wide, -BRIDGE.drop - 0.5, -BRIDGE.drop - 0.5);
+    pier = at + wide;
+    const steps = 12;
+    const edge = (i: number): [number, number] => {
+      const angle = (i / steps) * Math.PI;
+      return [at - Math.cos(angle) * wide, spring + Math.sin(angle) * wide * ARCH_RISE];
+    };
+    for (let i = 0; i < steps; i++) {
+      const [[xa, ya], [xb, yb]] = [edge(i), edge(i + 1)];
+      wall(xa, xb, ya, yb);
+    }
   }
+  wall(pier, half, -BRIDGE.drop - 0.5, -BRIDGE.drop - 0.5);
   for (const [at, wide] of ARCHES) {
     // The arch goes back into the dark, and a ring of cut stones stands out around it.
     m.box(at, -BRIDGE.drop - 0.4, -0.55, wide * 2 + 0.1, BRIDGE.drop + 0.1, 0.1, DARK, 'post');
     const stones = 9;
     const on = (i: number, r: number): P3 => {
       const angle = (i / stones) * Math.PI;
-      return [at - Math.cos(angle) * wide * r, spring + Math.sin(angle) * wide * 0.82 * r, 0.36];
+      return [
+        at - Math.cos(angle) * wide * r,
+        spring + Math.sin(angle) * wide * ARCH_RISE * r,
+        0.36,
+      ];
     };
     for (let i = 0; i < stones; i++) {
       const tint = darker('#ded4bc', 0.9 + rand() * 0.16);

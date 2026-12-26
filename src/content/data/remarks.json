@@ -2387,7 +2387,7 @@
     },
     {
       "id": "robin-arkle-1",
-      "text": "Take an apple. Take two. Please take them.",
+      "text": "Last year’s apples. Take two. Please take them.",
       "by": ["folk"],
       "moment": "greeted",
       "who": {
@@ -2473,7 +2473,7 @@
     },
     {
       "id": "stow-greet-3",
-      "text": "North gate’s that way. It’s the one that’s falling down.",
+      "text": "North gate’s that way. Nobody’s shut it in years.",
       "by": ["folk"],
       "moment": "greeted",
       "from": 7,
