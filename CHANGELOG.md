@@ -49,7 +49,18 @@ Rules:
   land came into view: that work is now spread over many frames (M1-09).
 - The edge of the world no longer shows beside the map (M1-09).
 
+### Changed
+- The view from high up is now a flat parchment map instead of a far 3D view.
+  Scrolling out rises through clouds to it, and scrolling in goes down again,
+  onto any explored land. Away from the hero that land is bare and grey (M1-12).
+- The map's view stops about 2 km past what is explored, and grows with
+  exploring (M1-12).
+- A new campaign knows the first town and the land around it. Places that roads
+  or ships lead to from where the hero has been are known by name only (M1-12).
+
 ### Added
+- Engraved sea beasts, a wyrm, a ship, a compass, and signs for land and
+  settlements on the world map (M1-12).
 - Grass bends under everyone's feet and springs back, and loose stones on the
   roads roll away when walked into (M1-09).
 - Hair, braids, long beards, cloaks, necklaces, packs, and things on the belt

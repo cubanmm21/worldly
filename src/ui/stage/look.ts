@@ -31,8 +31,8 @@ export interface Look {
   readonly uPlayer: { value: Vector3 };
   /** Which squares have been seen: 1 seen, 0 not, with soft edges. */
   readonly uSeen: { value: DataTexture };
-  /** 0 on the ground, 1 when the camera is so high that the world is a map. */
-  readonly uMap: { value: number };
+  /** 1 while looking at land far from the hero: only its bare shape is seen, in grey. */
+  readonly uAway: { value: number };
   /** 0 by day, 1 at night. Windows and lamps glow by it. */
   readonly uNight: { value: number };
   /** The colour far things fade into, and how thick the haze is per metre. */
@@ -65,7 +65,7 @@ export function createLook(): Look {
     uHeight: { value: 900 },
     uPlayer: { value: new Vector3() },
     uSeen: { value: seen },
-    uMap: { value: 0 },
+    uAway: { value: 0 },
     uNight: { value: 0 },
     uHaze: { value: new Color('#c9cdbf') },
     uHazeDensity: { value: 0.0016 },
@@ -93,7 +93,7 @@ export const LOOK_GLSL = /* glsl */ `
 uniform float uTime;
 uniform vec3 uPlayer;
 uniform sampler2D uSeen;
-uniform float uMap;
+uniform float uAway;
 uniform float uNight;
 uniform vec3 uHaze;
 uniform float uHazeDensity;
@@ -132,8 +132,18 @@ void reveal(vec3 world, vec3 eye) {
 /** Haze, then fog of war, on a finished colour. */
 vec3 applyLook(vec3 colour, vec3 world, vec3 eye) {
   float away = distance(world, eye);
-  // Haze thins with height above the ground, and is left out of the map view.
-  float haze = (1.0 - exp(-away * uHazeDensity)) * (1.0 - uMap);
+  float haze = 1.0 - exp(-away * uHazeDensity);
+  if (uAway > 0.5) {
+    // Nobody is there to see it: the bare shape of the land, under a drifting gloom.
+    float light = dot(colour, vec3(0.3, 0.55, 0.15));
+    float gloom = lookNoise(world.xz * 0.011 + uTime * 0.02) * 0.6 + lookNoise(world.xz * 0.034 - uTime * 0.015) * 0.4;
+    vec3 bare = vec3(0.95, 0.97, 1.0) * light * (1.05 + 0.2 * gloom);
+    vec3 dark = vec3(0.17, 0.18, 0.19) * (0.8 + 0.4 * gloom);
+    // What nobody has explored cannot be made out at all.
+    vec2 rough = vec2(lookNoise(world.xz * 0.02 + uTime * 0.03), lookNoise(world.xz * 0.02 + 40.0)) - 0.5;
+    float seen = texture2D(uSeen, (world.xz + rough * 60.0) / vec2(${LAND_WIDTH.toFixed(1)}, ${LAND_HEIGHT.toFixed(1)})).r;
+    return mix(dark, bare, smoothstep(0.35, 0.95, seen) * (1.0 - haze * 0.92));
+  }
   colour = mix(colour, uHaze, haze * 0.92);
   if (uShroud > 0.5) {
     vec2 at = world.xz / vec2(${LAND_WIDTH.toFixed(1)}, ${LAND_HEIGHT.toFixed(1)});
@@ -145,7 +155,7 @@ vec3 applyLook(vec3 colour, vec3 world, vec3 eye) {
     // Out of sight, the world is as it is remembered: muted and dim.
     float gone = smoothstep(${(SIGHT * 0.95).toFixed(1)}, ${(SIGHT * 1.5).toFixed(1)}, distance(world.xz, uPlayer.xz));
     float grey = dot(colour, vec3(0.3, 0.55, 0.15));
-    colour = mix(colour, mix(vec3(grey), colour, 0.52) * 0.86 + uMist * 0.05, gone * mix(0.85, 0.0, uMap));
+    colour = mix(colour, mix(vec3(grey), colour, 0.52) * 0.86 + uMist * 0.05, gone * 0.85);
     float cloud = lookNoise(world.xz * 0.02 + uTime * 0.03) * 0.6 + lookNoise(world.xz * 0.006) * 0.4;
     vec3 mist = uMist * (0.9 + 0.16 * cloud);
     colour = mix(mist, colour, seen);

@@ -30,8 +30,6 @@ const FULL_FADE = [30, 220] as const;
 /** The same for bushes and logs, and for grass. */
 const SCRUB_FADE = [110, 300] as const;
 const GRASS_FADE = [100, 240] as const;
-/** Camera distances over which all trees shrink away, leaving the map. */
-const TREE_FADE = [900, 1600] as const;
 /** How far the focus moves before the land around it is looked at again, in metres. */
 const STRIDE = 5;
 
@@ -46,7 +44,6 @@ export class Nature {
     uFar: { value: 1 },
     uScrub: { value: 1 },
     uGrass: { value: 1 },
-    uTreeScale: { value: 1 },
   };
   readonly #reaches: Reaches = { full: 0, far: 0, scrub: 0 };
   #quality: Quality;
@@ -110,7 +107,7 @@ export class Nature {
 
   /** Whether something in reach is still to be planted. */
   get busy(): boolean {
-    return !this.#settled && this.#forest.group.visible;
+    return !this.#settled;
   }
 
   /** Takes the settings that concern plants. */
@@ -191,12 +188,11 @@ export class Nature {
   }
 
   #setRanges(distance: number): void {
-    const { uFull, uScrub, uGrass, uTreeScale } = this.#ranges;
+    const { uFull, uScrub, uGrass } = this.#ranges;
     const { treeRange, grassRange } = this.#quality;
     uFull.value = treeRange * (1 - ramp(FULL_FADE, distance));
     uScrub.value = treeRange * SCRUB_SHARE * (1 - ramp(SCRUB_FADE, distance));
     uGrass.value = grassRange * (1 - ramp(GRASS_FADE, distance));
-    uTreeScale.value = 1 - ramp(TREE_FADE, distance);
     // A range near 0 would still draw a few things around the focus.
     this.#reaches.full = uFull.value > 15 ? uFull.value : 0;
     this.#reaches.scrub = uScrub.value > 8 ? uScrub.value : 0;
@@ -205,13 +201,12 @@ export class Nature {
     this.#grass.reach = uGrass.value > 5 ? uGrass.value : 0;
     if (this.#grass.reach === 0) uGrass.value = 0.001;
     this.#grass.group.visible = this.#grass.reach > 0;
-    this.#forest.group.visible = uTreeScale.value > 0.01;
     // Real models cost much more than impostors, so they go when not needed.
     if (Number.isFinite(this.#x)) for (const l of this.#layers) l.follow(this.#x, this.#z);
   }
 
   #build(deadline: number): void {
-    if (this.#settled || !this.#forest.group.visible) return;
+    if (this.#settled) return;
     while (performance.now() < deadline) {
       if (!this.#work) {
         // The layers take turns, so trees do not wait for the last of the grass.

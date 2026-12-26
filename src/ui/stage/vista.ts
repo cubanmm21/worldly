@@ -447,7 +447,7 @@ export class Vista {
     });
     this.#sky.update(hour, this.#middle, 30);
     this.#finish.tilt = shot.tilt;
-    this.#finish.render(look.uNight.value, 0);
+    this.#finish.render(look.uNight.value);
   }
 
   /** Notes how long a frame took that began at a moment, if anyone asked. */

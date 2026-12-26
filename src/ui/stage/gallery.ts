@@ -109,5 +109,5 @@ renderer.setAnimationLoop((now) => {
   look.uTime.value = now / 1000;
   exhibit?.update?.(seconds, now / 1000);
   sky.update(number('hour', 16), target, Math.max(12, distance * 1.2));
-  finish.render(look.uNight.value, 0);
+  finish.render(look.uNight.value);
 });

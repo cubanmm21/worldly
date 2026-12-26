@@ -1,0 +1,292 @@
+/**
+ * Tests that one scroll of the wheel leads from the hero up to the map and
+ * down again, and that it never shows more than the party has explored.
+ *
+ * Depends on: vitest, three.js, cameraRig.ts, chart/sheet.ts.
+ */
+import { Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { CameraRig, MAP_HEIGHT, USUAL_DISTANCE } from './cameraRig';
+import { openArea, SHEET, type Area } from './chart/sheet';
+
+const FRAME = 1 / 60;
+const HERO = new Vector3(5000, 0, 3200);
+/** One notch of the wheel, outward and inward. */
+const OUT = Math.exp(0.22);
+const IN = 1 / OUT;
+/** A new party's map: a small explored box around the hero, and what may be seen past it. */
+const SMALL = openArea({ x: 4800, z: 3000, width: 400, height: 400 });
+
+function newRig(open: Area = SHEET, aspect = 1.6): CameraRig {
+  const rig = new CameraRig();
+  rig.camera.aspect = aspect;
+  rig.open = open;
+  rig.jumpTo(HERO);
+  run(rig, 0.1);
+  return rig;
+}
+
+/** A rig that already rests over the map. */
+function overMap(height = MAP_HEIGHT, open: Area = SHEET): CameraRig {
+  const rig = newRig(open);
+  rig.goTo(height, true);
+  run(rig, 1);
+  return rig;
+}
+
+/** Runs some seconds. `each` is called after every frame. */
+function run(rig: CameraRig, seconds: number, each?: () => void): void {
+  for (let i = 0; i < Math.round(seconds / FRAME); i++) {
+    rig.update(FRAME, HERO, () => 0);
+    each?.();
+  }
+}
+
+/** Turns the wheel some notches, 20 a second, and waits until all is still. */
+function scroll(rig: CameraRig, factor: number, notches: number, at = { x: 0, y: 0 }): void {
+  for (let i = 0; i < notches; i++) {
+    rig.zoom(factor, at);
+    run(rig, 0.05);
+  }
+  run(rig, 5);
+}
+
+/** The spot of the map under a point of the screen. */
+function under(rig: CameraRig, at: { x: number; y: number }): { x: number; z: number } {
+  return {
+    x: rig.focus.x + at.x * rig.half * rig.camera.aspect,
+    z: rig.focus.z - at.y * rig.half,
+  };
+}
+
+/** Lands on far land, away from the hero. */
+function farAway(): CameraRig {
+  const rig = overMap();
+  scroll(rig, IN, 20, { x: 0.5, y: 0.4 });
+  expect(rig.sight).toBe('away');
+  return rig;
+}
+
+/** Expects the hero in sight, in the middle, with no cloud. */
+function expectHome(rig: CameraRig): void {
+  expect(rig.sight).toBe('hero');
+  expect(rig.cloud).toBe(0);
+  expect(rig.focus.distanceTo(HERO)).toBeLessThan(0.01);
+}
+
+describe('the way up and down', () => {
+  it('leads from the hero to the map without a stop, and back to the hero', () => {
+    const rig = newRig();
+    const seen = [rig.sight];
+    let height = rig.height;
+    for (let i = 0; i < 40; i++) {
+      rig.zoom(OUT);
+      run(rig, 0.05, () => {
+        expect(rig.height).toBeGreaterThanOrEqual(height);
+        height = rig.height;
+        if (rig.sight !== seen.at(-1)) seen.push(rig.sight);
+      });
+    }
+    run(rig, 3);
+    expect(seen).toEqual(['hero', 'map']);
+    expect(rig.cloud).toBe(0);
+    scroll(rig, IN, 40);
+    expectHome(rig);
+  });
+
+  it('changes the view only behind full cloud', () => {
+    const rig = newRig();
+    let last = rig.sight;
+    const watch = (): void => {
+      if (rig.sight !== last) expect(rig.cloud).toBe(1);
+      last = rig.sight;
+    };
+    rig.goTo(MAP_HEIGHT);
+    run(rig, 4, watch);
+    expect(last).toBe('map');
+    rig.comeHome();
+    run(rig, 4, watch);
+    expect(last).toBe('hero');
+  });
+
+  it('never rests in thick cloud, whichever way it was going', () => {
+    for (let notches = 1; notches < 60; notches++) {
+      const up = newRig();
+      up.zoom(Math.exp(notches * 0.06));
+      run(up, 6);
+      expect(up.cloud).toBeLessThan(0.5);
+      const down = overMap(2500);
+      down.zoom(Math.exp(notches * -0.06));
+      run(down, 6);
+      expect(down.cloud).toBeLessThan(0.5);
+    }
+  });
+
+  it('waits behind cloud for the land to be ready, but not for long', () => {
+    const rig = overMap();
+    rig.ready = false;
+    rig.goTo(USUAL_DISTANCE);
+    while (rig.sight === 'map') run(rig, FRAME);
+    run(rig, 2);
+    expect(rig.cloud).toBe(1);
+    run(rig, 3);
+    expect(rig.cloud).toBe(0);
+  });
+
+  it('parts the cloud soon once the land is ready', () => {
+    const rig = overMap();
+    rig.ready = false;
+    rig.goTo(USUAL_DISTANCE);
+    run(rig, 2);
+    expect(rig.cloud).toBe(1);
+    rig.ready = true;
+    run(rig, 0.8);
+    expect(rig.cloud).toBe(0);
+  });
+});
+
+describe('landing somewhere else', () => {
+  it('comes down on the explored spot under the pointer', () => {
+    for (const at of [
+      { x: 0.5, y: 0.4 },
+      { x: -0.8, y: -0.7 },
+    ]) {
+      const rig = overMap();
+      const spot = under(rig, at);
+      scroll(rig, IN, 20, at);
+      expect(rig.sight).toBe('away');
+      expect(rig.cloud).toBe(0);
+      expect(Math.hypot(rig.focus.x - spot.x, rig.focus.z - spot.z)).toBeLessThan(20);
+    }
+  });
+
+  it('stays on the map over unexplored land', () => {
+    const rig = overMap();
+    rig.explored = () => false;
+    scroll(rig, IN, 40, { x: 0.5, y: 0.4 });
+    expect(rig.sight).toBe('map');
+    expect(rig.cloud).toBeLessThan(0.01);
+  });
+
+  it('does not leave explored land when dragged', () => {
+    const rig = farAway();
+    const edge = rig.focus.x + 60;
+    rig.explored = (x) => x < edge;
+    const start = rig.focus.x;
+    for (let i = 0; i < 200; i++) {
+      rig.drag(-0.05, 0);
+      run(rig, FRAME);
+      expect(rig.focus.x).toBeLessThan(edge);
+    }
+    // It did move, up to the edge.
+    expect(rig.focus.x).toBeGreaterThan(start + 30);
+    expect(rig.sight).toBe('away');
+  });
+});
+
+describe('the open part of the map', () => {
+  it('sets how high the view goes', () => {
+    const small = overMap(MAP_HEIGHT, SMALL);
+    scroll(small, OUT, 40);
+    expect(small.height).toBeLessThanOrEqual(small.highest * 1.0001);
+    const wide = overMap();
+    scroll(wide, OUT, 40);
+    expect(wide.height).toBeLessThanOrEqual(wide.highest * 1.0001);
+    expect(wide.height).toBeGreaterThan(small.height * 1.5);
+  });
+
+  it('holds the view inside it, however far it is dragged', () => {
+    const rig = overMap(2500, SMALL);
+    const [wide, high] = [rig.half * rig.camera.aspect, rig.half];
+    for (const [right, down] of [
+      [1, 1],
+      [-1, -1],
+    ] as const) {
+      for (let i = 0; i < 30; i++) {
+        rig.drag(right, down);
+        run(rig, FRAME);
+        expect(rig.focus.x - wide).toBeGreaterThanOrEqual(SMALL.x - 0.01);
+        expect(rig.focus.x + wide).toBeLessThanOrEqual(SMALL.x + SMALL.width + 0.01);
+        expect(rig.focus.z - high).toBeGreaterThanOrEqual(SMALL.z - 0.01);
+        expect(rig.focus.z + high).toBeLessThanOrEqual(SMALL.z + SMALL.height + 0.01);
+      }
+    }
+  });
+
+  it('never leaves the sheet', () => {
+    const [right, bottom] = [SHEET.x + SHEET.width, SHEET.z + SHEET.height];
+    for (const explored of [
+      { x: 0, z: 0, width: 40, height: 40 },
+      { x: 9960, z: 6360, width: 40, height: 40 },
+      { x: 0, z: 0, width: 10000, height: 6400 },
+      { x: 5000, z: 3000, width: 400, height: 400 },
+    ]) {
+      const open = openArea(explored);
+      expect(open.x).toBeGreaterThanOrEqual(SHEET.x);
+      expect(open.z).toBeGreaterThanOrEqual(SHEET.z);
+      expect(open.x + open.width).toBeLessThanOrEqual(right);
+      expect(open.z + open.height).toBeLessThanOrEqual(bottom);
+      // And all that is explored may be seen.
+      expect(open.x).toBeLessThanOrEqual(explored.x);
+      expect(open.x + open.width).toBeGreaterThanOrEqual(explored.x + explored.width);
+    }
+  });
+});
+
+describe('coming home', () => {
+  it('ends at the hero from anywhere on the map', () => {
+    const rig = overMap();
+    for (let i = 0; i < 5; i++) rig.drag(-0.5, 0.3);
+    run(rig, 0.5);
+    expect(rig.focus.distanceTo(HERO)).toBeGreaterThan(1000);
+    rig.comeHome();
+    run(rig, 5);
+    expectHome(rig);
+  });
+
+  it('ends at the hero from far land', () => {
+    const rig = farAway();
+    rig.comeHome();
+    run(rig, 5);
+    expectHome(rig);
+    expect(rig.height).toBeCloseTo(USUAL_DISTANCE, 0);
+  });
+});
+
+describe('coming down with pauses and drags', () => {
+  it('lands on what was under the pointer, also when scrolling slowly', () => {
+    for (const height of [2000, 3000, 4200]) {
+      const rig = overMap(height);
+      const at = { x: 0.5, y: 0.4 };
+      const spot = under(rig, at);
+      for (let i = 0; i < 25 && rig.sight === 'map'; i++) {
+        rig.zoom(IN, at);
+        run(rig, 0.8);
+      }
+      expect(rig.sight).toBe('away');
+      expect(Math.hypot(rig.focus.x - spot.x, rig.focus.z - spot.z)).toBeLessThan(30);
+    }
+  });
+
+  it('never lands on unexplored land, however the map is dragged on the way down', () => {
+    const edge = HERO.x + 1500;
+    for (let notches = 3; notches < 14; notches++) {
+      const rig = overMap(4000);
+      rig.explored = (x) => x < edge;
+      const at = { x: 0.8, y: 0 };
+      for (let i = 0; i < notches; i++) {
+        rig.zoom(IN, at);
+        run(rig, 0.05);
+      }
+      for (let i = 0; i < 60; i++) {
+        rig.drag(-0.05, 0);
+        run(rig, FRAME);
+        if (rig.sight === 'away') expect(rig.focus.x).toBeLessThan(edge);
+      }
+      run(rig, 5, () => {
+        if (rig.sight === 'away') expect(rig.focus.x).toBeLessThan(edge);
+      });
+      expect(rig.cloud).toBeLessThan(0.5);
+    }
+  });
+});

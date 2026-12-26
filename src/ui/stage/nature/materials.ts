@@ -30,8 +30,6 @@ export interface Ranges {
   readonly uScrub: { value: number };
   /** Metres to which grass is drawn. */
   readonly uGrass: { value: number };
-  /** The size of all trees, from 0 to 1. They shrink away as the view becomes a map. */
-  readonly uTreeScale: { value: number };
 }
 
 /** A material and the one that draws its shadow. */
@@ -50,7 +48,6 @@ uniform float uFull;
 uniform float uFar;
 uniform float uScrub;
 uniform float uGrass;
-uniform float uTreeScale;
 `;
 
 /** An even scatter of thresholds over the screen, for dissolving. */
@@ -129,7 +126,7 @@ export function modelSkin(look: Look, ranges: Ranges, map: Texture, scrub: boole
   const uniforms = { ...ranges };
   const grow = scrub
     ? /* glsl */ `transformed *= 1.0 - smoothstep(uScrub * 0.72, uScrub, away);`
-    : /* glsl */ `transformed *= uTreeScale;`;
+    : '';
   const flutter = /* glsl */ `
     vec3 rootAt = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
     float away = distance(rootAt.xz, uPlayer.xz);
@@ -197,7 +194,7 @@ export function impostorSkin(look: Look, ranges: Ranges, set: ImpostorSet): Skin
   const place = (shadow: boolean): string => /* glsl */ `
     vec3 rootAt = (modelMatrix * vec4(aSpot.xyz, 1.0)).xyz;
     float away = distance(rootAt.xz, uPlayer.xz);
-    float grown = uTreeScale * aSpot.w * (1.0 - smoothstep(uFar * 0.84, uFar, away));
+    float grown = aSpot.w * (1.0 - smoothstep(uFar * 0.84, uFar, away));
     vec3 middle = vec3(0.0, aFrame.w * grown, 0.0);
     mat3 turned = transpose(mat3(viewMatrix));
     vec3 toward = ${

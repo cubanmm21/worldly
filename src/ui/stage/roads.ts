@@ -6,17 +6,15 @@
  */
 import {
   BoxGeometry,
-  BufferAttribute,
   BufferGeometry,
   Group,
   Mesh,
   MeshStandardMaterial,
-  ShaderMaterial,
   type Texture,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ROAD_HALF_WIDTH, type Land } from '../../core/land';
-import { dress, LOOK_GLSL, type Look } from './look';
+import { dress, type Look } from './look';
 import { Painting, rgb, shade, tilingNoise } from './pixels';
 import { hash } from './random';
 
@@ -118,65 +116,5 @@ function bridge(
   mesh.position.set(origin.x, origin.height, origin.z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  return mesh;
-}
-
-/** Roads as ink lines of a steady width on the screen, seen only from high above. */
-export function buildRoadLines(land: Land, look: Look): Mesh {
-  const positions: number[] = [];
-  const sides: number[] = [];
-  const index: number[] = [];
-  for (const road of land.roads) {
-    // Every fourth point is plenty from so far away.
-    const points = road.points.filter((_, i) => i % 4 === 0 || i === road.points.length - 1);
-    let along = 0;
-    points.forEach((p, i) => {
-      const a = points[Math.max(0, i - 1)] ?? p;
-      const b = points[Math.min(points.length - 1, i + 1)] ?? p;
-      const length = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-      const nx = -(b.z - a.z) / length;
-      const nz = (b.x - a.x) / length;
-      along += Math.hypot(p.x - a.x, p.z - a.z);
-      const n = positions.length / 3;
-      for (const side of [-1, 1]) {
-        positions.push(p.x, p.height + 6, p.z);
-        sides.push(nx * side, nz * side, along, road.kind === 'road' ? 1 : 0);
-      }
-      if (i > 0) index.push(n - 2, n - 1, n, n - 1, n + 1, n);
-    });
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
-  geometry.setAttribute('aSide', new BufferAttribute(new Float32Array(sides), 4));
-  geometry.setIndex(index);
-  const material = new ShaderMaterial({
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    side: 2,
-    uniforms: { ...look },
-    vertexShader: /* glsl */ `
-      attribute vec4 aSide;
-      varying vec3 vWorld; varying vec2 vLine;
-      void main() {
-        float width = distance(position, cameraPosition) * mix(0.0009, 0.0015, aSide.w);
-        vWorld = position + vec3(aSide.x, 0.0, aSide.y) * width;
-        vLine = vec2(aSide.z / width, aSide.w);
-        gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
-      }`,
-    fragmentShader: /* glsl */ `
-      varying vec3 vWorld; varying vec2 vLine;
-      ${LOOK_GLSL}
-      void main() {
-        // Tracks are dashed; roads are solid.
-        if (vLine.y < 0.5 && fract(vLine.x / 9.0) > 0.6) discard;
-        vec2 at = vWorld.xz / vec2(10000.0, 6400.0);
-        float seen = smoothstep(0.45, 0.8, texture2D(uSeen, at).r);
-        gl_FragColor = vec4(vec3(0.075, 0.04, 0.022), 0.78 * uMap * max(seen, 1.0 - uShroud));
-      }`,
-  });
-  const mesh = new Mesh(geometry, material);
-  mesh.frustumCulled = false;
-  mesh.renderOrder = 5;
   return mesh;
 }

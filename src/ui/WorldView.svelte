@@ -11,6 +11,7 @@
   import { clockAt, partOfDay } from '../core/time';
   import type { GameSession } from './game.svelte';
   import { graphics } from './graphics.svelte';
+  import type { Sight } from './stage/cameraRig';
   import { Stage, type Prompt } from './stage/stage';
 
   let {
@@ -27,6 +28,7 @@
   let host = $state<HTMLElement | undefined>();
   let labels = $state<HTMLElement | undefined>();
   let prompt = $state<Prompt | undefined>();
+  let sight = $state<Sight>('hero');
   let stage: Stage | undefined;
   /** How often the stage was made. More than once for one screen is a bug, and a costly one. */
   let made = 0;
@@ -49,6 +51,7 @@
             session.act(action);
           },
           onPrompt: (next) => (prompt = next),
+          onSight: (next) => (sight = next),
           onPlace: (id) => {
             onPlace(id);
           },
@@ -86,6 +89,9 @@
   </p>
   {#if prompt && !session.game?.scene}
     <button class="prompt" onclick={() => stage?.use()}><kbd>E</kbd> {prompt.text}</button>
+  {/if}
+  {#if sight !== 'hero'}
+    <button class="home" onclick={() => stage?.comeHome()}><kbd>M</kbd> Back to you</button>
   {/if}
   {@render children?.()}
 </div>
@@ -180,6 +186,11 @@
     font-size: 0.88rem;
   }
 
+  .labels :global(.heard) {
+    font-style: italic;
+    color: #6b5540;
+  }
+
   .labels :global(.you) {
     width: 0.8rem;
     height: 0.8rem;
@@ -236,7 +247,8 @@
     letter-spacing: 0.05em;
   }
 
-  .prompt {
+  .prompt,
+  .home {
     position: absolute;
     left: 50%;
     bottom: 22%;
@@ -248,6 +260,10 @@
     border-radius: 0.3rem;
     box-shadow: 0 3px 10px rgb(0 0 0 / 0.4);
     cursor: pointer;
+  }
+
+  .home {
+    bottom: 1.5rem;
   }
 
   kbd {

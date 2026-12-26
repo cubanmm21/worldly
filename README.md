@@ -129,6 +129,15 @@ list appears in the game's credits.
 | `places.marsh` | A marsh of pools and reeds with a dead tree, crossed by a plank track. | Claude (Anthropic): SVG code written by the AI assistant |
 | `places.steppe` | A windswept steppe with wild horses, a flagged stone cairn, and a track to the horizon. | Claude (Anthropic): SVG code written by the AI assistant |
 | `places.sea` | A cog under a striped sail riding a rolling swell. | Claude (Anthropic): SVG code written by the AI assistant |
+| `map.serpent` | A sea serpent rising from the waves in three coils, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.kraken` | A kraken with eight curling arms, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.leviathan` | A tusked whale that spouts, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.boarfish` | A fish with the head of a boar, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.wyrm` | A coiled land dragon on a rock, for unknown land on the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.turtle` | A turtle that carries a wooded island, for the edges of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.ship` | A three-masted ship under sail, for the seas of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.compass` | A sixteen-pointed compass rose, for the corner of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
+| `map.signs` | A sheet of map signs, eight across: mountains, hills, conifers, broadleaved trees, reeds, grass, waves, a village, a town, a city, and an anchor. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License

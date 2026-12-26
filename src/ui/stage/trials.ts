@@ -70,8 +70,9 @@ export function runTrials(only?: string): Result[] {
     { name: 'city, night', ...city, hour: 23, distance: 34 },
     { name: 'forest', ...wood, hour: 10, distance: 40 },
     { name: 'running', x: wood.x, z: wood.z + 60, hour: 10, distance: 40, pace: 0.1 },
-    { name: 'from afar', ...start, hour: 12, distance: 900 },
-    { name: 'the map', ...start, hour: 12, distance: 12000 },
+    { name: 'under the clouds', ...start, hour: 12, distance: 75 },
+    { name: 'map, near', ...start, hour: 12, distance: 2400 },
+    { name: 'map, whole', ...start, hour: 12, distance: 15000 },
   ];
   const gl = stage.gl;
   const pixel = new Uint8Array(4);

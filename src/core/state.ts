@@ -20,7 +20,7 @@ import {
 } from './character';
 import type { GameContent } from './content';
 import { encountersSchema } from './encounters';
-import { exploredSchema, unexplored } from './fog';
+import { clearFog, exploredSchema, unexplored } from './fog';
 import { idSchema } from './ids';
 import { landOf } from './land';
 import { seedRng } from './rng';
@@ -43,6 +43,9 @@ export const SAVE_FORMAT_VERSION = 2;
  * and shareable; the limit also keeps save files from holding huge strings.
  */
 export const MAX_SEED_LENGTH = 100;
+
+/** How far around the first town the hero knows the land, in times its radius. */
+const KNOWN_HOME = 2;
 
 /** The scene every new game begins in. */
 export const STARTING_SCENE_ID = 'crossroads';
@@ -158,6 +161,10 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     flags: {},
     notices: [],
   };
+  // Of the whole world, the hero knows the first town and the land around it.
+  const land = landOf(state);
+  const home = land.towns.find((t) => t.settlement.id === world.startId);
+  if (home) clearFog(state.explored, home.x, home.z, home.radius * KNOWN_HOME);
   return playTurn(state, content, (turn) => {
     moveTo(turn, state.position.x, state.position.z);
     startScene(turn, STARTING_SCENE_ID);

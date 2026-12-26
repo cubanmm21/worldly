@@ -1,155 +1,404 @@
 /**
- * The camera: one lens for everything, from over the player's shoulder to
- * the whole world. Only its distance changes; the angle and the view follow
- * from that, smoothly, so near and far are one unbroken movement.
+ * The camera: one movement of the scroll wheel, from over the player's
+ * shoulder, up through the clouds, to a map of the whole world, and down again
+ * anywhere on it.
  *
- * Depends on: three.js, ground.ts (how far there is ground).
+ * Its `height` says how far up that line it is. Below the clouds, that is the
+ * distance to what it looks at in the 3D world. Above them it is the same for
+ * the flat map (chart/chart.ts). In between nothing can be seen, so a notch of
+ * the wheel goes farther there. The rig decides what is seen; it draws nothing.
+ *
+ * Depends on: three.js.
  */
 import { PerspectiveCamera, Vector3 } from 'three';
-import { GROUND } from './ground';
+import { SHEET, type Area } from './chart/sheet';
 
-/** The nearest and farthest the camera goes from what it looks at, in metres. */
+/** The nearest the camera goes to what it looks at, in metres. */
 export const NEAREST = 7;
-export const FARTHEST = 13500;
-/** Where it is when a game begins. */
+/** Where it is when a game begins, and the height at which the M key opens the map. */
 export const USUAL_DISTANCE = 27;
-/** From about this distance the world starts to look like a map, and here it fully does. */
-const MAP_FROM = 420;
-const MAP_FULL = 2200;
+export const MAP_HEIGHT = 4200;
+/** The clouds begin at the first height, and at the second hide everything. */
+const CLOUD_FROM = 58;
+const CLOUD_FULL = 135;
+/** Between these heights they part again over the map. */
+const MAP_FROM = 900;
+const MAP_CLEAR = 1700;
+/** Inside the clouds the view changes from the land to the map here. */
+const CHANGE = Math.sqrt(CLOUD_FULL * MAP_FROM);
+/** One notch of the wheel goes this many times farther in full cloud. */
+const RUSH = 5;
+/** The fastest it moves along the line, in notches of `Math.E` a second. */
+const FASTEST = 4;
+/** Resting inside the clouds for this many seconds, it goes on by itself. */
+const REST = 0.35;
+/** Cloud thicker than this, of 1, is no place to rest. */
+const THICK = 0.45;
+/** Landing this near the hero, in metres, is coming home. */
+const HOME = 260;
+/** Far from the hero the camera stays this many times farther up, where the shape of the land shows. */
+const ALOOF = 6;
+/** Its lowest height there. */
+const LOWEST_AWAY = 30;
+/** Seconds the clouds take to close when the view jumps, and to part. */
+const CLOSING = 0.28;
+const PARTING = 0.55;
+/** The longest the clouds wait for the land below to be built, in seconds. */
+const PATIENCE = 2.5;
+/** Frames before the land's own word that it is ready counts. */
+const SETTLING = 3;
 /** A narrow lens, like a photograph of a model. */
 const LENS = 28;
+const HALF_LENS = Math.tan((LENS * Math.PI) / 360);
 /** How tilted the camera is, in degrees, at some distances. Between them it is blended. */
 const TILTS: readonly (readonly [distance: number, degrees: number])[] = [
   [NEAREST, 17],
   [14, 26],
   [27, 36],
   [70, 43],
-  [300, 50],
-  [1200, 64],
-  [4000, 80],
-  [FARTHEST, 86],
+  [CLOUD_FULL, 47],
 ];
+
+/** What is seen: the world around the hero, the map, or bare land somewhere else. */
+export type Sight = 'hero' | 'map' | 'away';
+
+/** Where a height lies on the line that the wheel moves along, and back. */
+const onLine = (height: number): number => {
+  const [low, high] = [Math.log(CLOUD_FULL), Math.log(MAP_FROM)];
+  const h = Math.log(height);
+  if (h <= low) return h;
+  return h <= high ? low + (h - low) / RUSH : low + (high - low) / RUSH + h - high;
+};
+const heightAt = (line: number): number => {
+  const [low, high] = [Math.log(CLOUD_FULL), Math.log(MAP_FROM)];
+  const wide = (high - low) / RUSH;
+  if (line <= low) return Math.exp(line);
+  return Math.exp(line <= low + wide ? low + (line - low) * RUSH : high + line - low - wide);
+};
+const smooth = (from: number, to: number, value: number): number => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
 
 /** Moves the camera. Set what it should do; `update` eases it there. */
 export class CameraRig {
-  readonly camera = new PerspectiveCamera(LENS, 1, 0.5, 40000);
+  readonly camera = new PerspectiveCamera(LENS, 1, 0.5, 6000);
   /** What the camera looks at, in metres. */
   readonly focus = new Vector3();
-  /** The compass direction the camera looks from, in radians. 0 looks north. */
+  /** The compass direction the camera looks from, in radians. 0 looks north. The map is always north up. */
   yaw = 0;
-  /** How far the view is moved away from the player, for looking around the map. */
-  readonly offset = new Vector3();
-  /** The farthest it may go now. The stage widens it as the world becomes known. */
-  farthest = FARTHEST;
-  /** The distance it is easing toward. */
-  #goal = USUAL_DISTANCE;
-  #distance = USUAL_DISTANCE;
+  /** Set by the stage: whether the land in view has been built. */
+  ready = true;
+  /** Set by the stage: the part of the map that may be looked at, and what of it is explored. */
+  open: Area = SHEET;
+  explored: (x: number, z: number) => boolean = () => true;
+  #sight: Sight = 'hero';
+  /** How far the view is from the player. Always 0 while the hero is in sight. */
+  readonly #offset = new Vector3();
+  /** Where it is on the line of heights, and where it is going. */
+  #line = onLine(USUAL_DISTANCE);
+  #goal = this.#line;
   #yawGoal = 0;
   readonly #follow = new Vector3();
+  /** The point of the screen the map is zoomed in on, from -1 to 1 each way. */
+  #aim: { readonly x: number; readonly y: number } | undefined;
+  /** Going back to the hero over the map. */
+  #homing = false;
+  /** What to do once the clouds have closed. */
+  #jump: (() => void) | undefined;
+  /** How closed the clouds are for a jump or for land that is not ready. */
+  #veil = 0;
+  #waited = PATIENCE;
+  #frames = SETTLING;
+  #rested = 0;
+  #rising = false;
 
-  /** Metres from the camera to what it looks at. */
+  /** How far up it is. See the top of this file. */
+  get height(): number {
+    return heightAt(this.#line);
+  }
+
+  /** Metres from the camera to what it looks at in the 3D world. It never leaves the clouds. */
   get distance(): number {
-    return this.#distance;
+    return Math.min(CLOUD_FULL, this.height) * (this.#sight === 'away' ? ALOOF : 1);
   }
 
-  /** 0 on the ground, 1 when the world is seen as a map. */
-  get map(): number {
-    const t = Math.max(
-      0,
-      Math.min(1, Math.log(this.#distance / MAP_FROM) / Math.log(MAP_FULL / MAP_FROM)),
+  /** What is seen now. */
+  get sight(): Sight {
+    return this.#sight;
+  }
+
+  /** How much cloud is before the view: 0 for none, 1 if nothing else can be seen. */
+  get cloud(): number {
+    return Math.max(this.#veil, this.#cloudAt(this.height));
+  }
+
+  /** Metres of the map from the middle of the screen to its upper edge. */
+  get half(): number {
+    return this.height * HALF_LENS;
+  }
+
+  /** The highest it goes: just enough to see all of the map that is open. */
+  get highest(): number {
+    const { width, height } = this.open;
+    return Math.max(
+      MAP_HEIGHT,
+      (Math.max(height, width / this.camera.aspect) / 2 / HALF_LENS) * 1.04,
     );
-    return t * t * (3 - 2 * t);
   }
 
-  /** Moves closer (below 1) or farther (above 1). */
-  zoom(factor: number): void {
-    this.#goal = Math.max(NEAREST, Math.min(this.farthest, this.#goal * factor));
+  /**
+   * Moves closer (below 1) or farther (above 1). Over the map, closing in goes
+   * toward `at`, a point of the screen from -1 to 1 each way. It goes down into
+   * the land only where that has been explored.
+   */
+  zoom(factor: number, at?: { readonly x: number; readonly y: number }): void {
+    this.#rising = factor > 1;
+    this.#rested = 0;
+    this.#homing = false;
+    let lowest = onLine(this.#sight === 'hero' ? NEAREST : LOWEST_AWAY);
+    if (this.#sight === 'map') {
+      this.#aim = this.#rising ? undefined : (at ?? { x: 0, y: 0 });
+      if (!this.#canLand()) lowest = Math.min(this.#line, onLine(MAP_CLEAR));
+    }
+    this.#goal = Math.max(lowest, Math.min(onLine(this.highest), this.#goal + Math.log(factor)));
   }
 
-  /** Goes to a distance, easing or at once. */
-  goTo(distance: number, atOnce = false): void {
-    this.#goal = distance;
-    if (atOnce) this.#distance = distance;
+  /** Goes to a height, easing or at once. */
+  goTo(height: number, atOnce = false): void {
+    this.#aim = undefined;
+    this.#goal = onLine(Math.min(height, this.highest));
+    this.#rising = this.#goal > this.#line;
+    this.#rested = 0;
+    if (!atOnce) return;
+    this.#line = this.#goal;
+    this.#sight = height > CHANGE ? 'map' : 'hero';
+    if (this.#sight === 'hero') this.#offset.set(0, 0, 0);
   }
 
   /** Turns around what it looks at, in radians. */
   turn(angle: number): void {
-    this.#yawGoal += angle;
+    if (this.#sight !== 'map') this.#yawGoal += angle;
   }
 
-  /** Puts the camera over a spot without easing. */
+  /** Moves the view over the map or over far land by a part of the screen's height, right and down. */
+  drag(right: number, down: number): void {
+    if (this.#sight === 'hero') return;
+    this.#aim = undefined;
+    this.#homing = false;
+    const map = this.#sight === 'map';
+    const [x, z] = [this.#offset.x, this.#offset.z];
+    const metres = map ? this.half * 2 : this.distance * HALF_LENS * 2;
+    const yaw = map ? 0 : this.yaw;
+    this.#offset.x -= (right * Math.cos(yaw) + down * Math.sin(yaw)) * metres;
+    this.#offset.z -= (-right * Math.sin(yaw) + down * Math.cos(yaw)) * metres;
+    if (map) return;
+    if (!this.explored(this.#follow.x + this.#offset.x, this.#follow.z + this.#offset.z)) {
+      this.#offset.set(x, 0, z);
+    } else if (Math.hypot(this.#offset.x, this.#offset.z) < HOME * 0.7) this.comeHome();
+  }
+
+  /** Goes back to the hero from wherever it is. */
+  comeHome(): void {
+    if (this.#sight === 'hero') {
+      if (this.#goal > onLine(CLOUD_FULL * 0.9)) this.goTo(USUAL_DISTANCE);
+      return;
+    }
+    if (this.#sight === 'map') {
+      this.goTo(USUAL_DISTANCE);
+      this.#homing = true;
+      return;
+    }
+    this.#jump ??= () => {
+      this.#offset.set(0, 0, 0);
+      this.#sight = 'hero';
+      this.goTo(USUAL_DISTANCE);
+    };
+  }
+
+  /** Puts the camera over a spot at once, for the first frame. */
   jumpTo(target: Vector3): void {
     this.#follow.copy(target);
-    this.offset.set(0, 0, 0);
+    this.#offset.set(0, 0, 0);
+    if (this.#sight === 'away') this.#sight = 'hero';
+  }
+
+  /** The hero is somewhere else all at once: clouds hide the change, and the map stays where it is. */
+  cutTo(target: Vector3): void {
+    const to = target.clone();
+    if (this.#sight === 'map') {
+      this.#offset.add(this.#follow).sub(to);
+      this.#follow.copy(to);
+      return;
+    }
+    this.#jump = () => {
+      this.jumpTo(to);
+    };
   }
 
   /** Eases toward the player. `groundAt` keeps the camera out of hills. */
   update(seconds: number, target: Vector3, groundAt: (x: number, z: number) => number): void {
     const ease = (rate: number): number => 1 - Math.exp(-seconds * rate);
-    this.#distance = Math.exp(
-      Math.log(this.#distance) + (Math.log(this.#goal) - Math.log(this.#distance)) * ease(7),
-    );
+    this.#move(seconds, ease(7));
+    this.#part(seconds);
     this.yaw += (this.#yawGoal - this.yaw) * ease(9);
-    this.#follow.x += (target.x - this.#follow.x) * ease(9);
-    this.#follow.z += (target.z - this.#follow.z) * ease(9);
-    this.#follow.y += (target.y - this.#follow.y) * ease(5);
-    this.focus.copy(this.#follow).add(this.offset);
+    if (!this.#jump) {
+      this.#follow.x += (target.x - this.#follow.x) * ease(9);
+      this.#follow.z += (target.z - this.#follow.z) * ease(9);
+      this.#follow.y += (target.y - this.#follow.y) * ease(5);
+    }
+    if (this.#homing) this.#offset.multiplyScalar(1 - ease(6));
     this.#stayInside();
-    if (this.offset.lengthSq() > 1)
-      this.focus.y = Math.max(0, groundAt(this.focus.x, this.focus.z));
+    this.focus.copy(this.#follow).add(this.#offset);
+    if (this.#sight !== 'hero') this.focus.y = Math.max(0, groundAt(this.focus.x, this.focus.z));
+    this.#place(groundAt);
+  }
 
-    const tilt = (this.#tilt() * Math.PI) / 180;
-    const { camera, focus } = this;
+  /** Moves along the line of heights, and changes what is seen on the way. */
+  #move(seconds: number, ease: number): void {
+    const before = this.half;
+    const step = (this.#goal - this.#line) * ease;
+    this.#line += Math.min(FASTEST * seconds, Math.max(-FASTEST * seconds, step));
+    // Thick cloud is not a place to stay.
+    const { height } = this;
+    this.#rested += seconds;
+    if (this.#rested > REST && this.#cloudAt(heightAt(this.#goal)) > THICK) {
+      // It keeps to what is under the pointer.
+      this.#goal = onLine(this.#rising ? MAP_CLEAR : CLOUD_FROM * 1.25);
+      this.#rested = 0;
+    }
+
+    const map = this.#sight === 'map';
+    if (map && this.#aim) {
+      // What is under the pointer stays there, down to where the map ends.
+      const closer = before - Math.max(height, CHANGE) * HALF_LENS;
+      this.#offset.x += this.#aim.x * this.camera.aspect * closer;
+      this.#offset.z -= this.#aim.y * closer;
+      if (height <= CHANGE) {
+        this.#offset.x += this.#aim.x * this.camera.aspect * CHANGE * HALF_LENS;
+        this.#offset.z -= this.#aim.y * CHANGE * HALF_LENS;
+      }
+    }
+    if (height > CHANGE === map) return;
+    const homing = this.#homing;
+    const far = Math.hypot(this.#offset.x, this.#offset.z) > HOME;
+    const { x, z } = this.#follow;
+    if (map && !homing && far && !this.explored(x + this.#offset.x, z + this.#offset.z)) {
+      // The view was moved onto bare parchment on the way down. Nobody can land there.
+      this.#aim = undefined;
+      this.#rising = true;
+      this.#goal = onLine(MAP_CLEAR);
+      this.#line = onLine(CHANGE * 1.01);
+      return;
+    }
+    this.#aim = undefined;
+    this.#homing = false;
+    this.#hide();
+    if (!map) this.#sight = 'map';
+    else if (!homing && far) this.#sight = 'away';
+    else {
+      this.#offset.set(0, 0, 0);
+      this.#sight = 'hero';
+    }
+  }
+
+  /** Whether what is under the pointer on the map is explored land, or near the hero. */
+  #canLand(): boolean {
+    const { x, y } = this.#aim ?? { x: 0, y: 0 };
+    const right = this.#offset.x + x * this.half * this.camera.aspect;
+    const down = this.#offset.z - y * this.half;
+    return (
+      Math.hypot(right, down) < HOME || this.explored(this.#follow.x + right, this.#follow.z + down)
+    );
+  }
+
+  /** Closes the clouds for a jump, and parts them once what is below is ready. */
+  #part(seconds: number): void {
+    if (this.#jump) {
+      this.#veil = Math.min(1, this.#veil + seconds / CLOSING);
+      if (this.#veil < 1) return;
+      this.#jump();
+      this.#jump = undefined;
+      this.#hide();
+      return;
+    }
+    if (this.#cloudAt(this.height) >= 1) {
+      this.#veil = 1;
+      return;
+    }
+    this.#waited += seconds;
+    this.#frames += 1;
+    const ready = this.#sight === 'map' || (this.ready && this.#frames > SETTLING);
+    if (ready || this.#waited > PATIENCE) this.#veil = Math.max(0, this.#veil - seconds / PARTING);
+  }
+
+  /** Closes the clouds at once, until what is below is ready. */
+  #hide(): void {
+    this.#veil = 1;
+    this.#waited = 0;
+    this.#frames = 0;
+  }
+
+  /** How thick the clouds are at a height, from 0 to 1. */
+  #cloudAt(height: number): number {
+    const h = Math.log(height);
+    return height < CHANGE
+      ? smooth(Math.log(CLOUD_FROM), Math.log(CLOUD_FULL), h)
+      : 1 - smooth(Math.log(MAP_FROM), Math.log(MAP_CLEAR), h);
+  }
+
+  /** Puts the camera where it belongs above the 3D world. */
+  #place(groundAt: (x: number, z: number) => number): void {
+    const { camera, focus, distance } = this;
+    const tilt = (this.#tilt(distance) * Math.PI) / 180;
     // Up close, look at the chest instead of the feet.
-    const lift = 1.15 * Math.min(1, 40 / this.#distance);
-    const flat = Math.cos(tilt) * this.#distance;
+    const lift = 1.15 * Math.min(1, 40 / distance);
+    const flat = Math.cos(tilt) * distance;
     camera.position.set(
       focus.x + Math.sin(this.yaw) * flat,
-      focus.y + lift + Math.sin(tilt) * this.#distance,
+      focus.y + lift + Math.sin(tilt) * distance,
       focus.z + Math.cos(this.yaw) * flat,
     );
     // Above every bit of ground between here and there.
-    if (this.#distance < 600) {
-      let raise = 0;
-      for (let i = 2; i <= 8; i++) {
-        const t = i / 8;
-        const x = focus.x + (camera.position.x - focus.x) * t;
-        const z = focus.z + (camera.position.z - focus.z) * t;
-        const line = focus.y + lift + (camera.position.y - focus.y - lift) * t;
-        raise = Math.max(raise, (groundAt(x, z) + 1.2 - line) / t);
-      }
-      camera.position.y += raise;
+    let raise = 0;
+    for (let i = 2; i <= 8; i++) {
+      const t = i / 8;
+      const x = focus.x + (camera.position.x - focus.x) * t;
+      const z = focus.z + (camera.position.z - focus.z) * t;
+      const line = focus.y + lift + (camera.position.y - focus.y - lift) * t;
+      raise = Math.max(raise, (groundAt(x, z) + 1.2 - line) / t);
     }
+    camera.position.y += raise;
     camera.lookAt(focus.x, focus.y + lift, focus.z);
-    const near = Math.max(0.4, this.#distance * 0.04);
+    const near = Math.max(0.4, distance * 0.04);
     if (Math.abs(camera.near - near) > near * 0.02) {
       camera.near = near;
-      camera.far = Math.max(6000, this.#distance * 4);
       camera.updateProjectionMatrix();
     }
   }
 
-  /** Keeps the view of the map off the edge of the sea, beyond which there is nothing. */
+  /** Keeps the view of the map on its sheet, and the view of far land on the land. */
   #stayInside(): void {
-    if (this.#distance < 2000) return;
-    const high = this.#distance * Math.tan((LENS * Math.PI) / 360);
-    const { x, z, size } = GROUND;
-    const within = (at: number, from: number, half: number): number =>
+    if (this.#sight === 'hero') return;
+    const map = this.#sight === 'map';
+    const { x, z, width, height } = map ? this.open : SHEET;
+    const high = map ? this.half : 0;
+    const wide = high * this.camera.aspect;
+    const within = (at: number, from: number, size: number, half: number): number =>
       half * 2 >= size ? from + size / 2 : Math.min(from + size - half, Math.max(from + half, at));
-    this.focus.x = within(this.focus.x, x, high * this.camera.aspect * 1.05);
-    this.focus.z = within(this.focus.z, z, high * 1.15);
+    this.#offset.x = within(this.#follow.x + this.#offset.x, x, width, wide) - this.#follow.x;
+    this.#offset.z = within(this.#follow.z + this.#offset.z, z, height, high) - this.#follow.z;
   }
 
-  /** The tilt for the current distance, blended between the listed ones. */
-  #tilt(): number {
-    const d = this.#distance;
+  /** The tilt for a distance, blended between the listed ones. */
+  #tilt(distance: number): number {
     for (let i = 1; i < TILTS.length; i++) {
       const [to, toTilt] = TILTS[i] as readonly [number, number];
-      if (d > to) continue;
+      if (distance > to) continue;
       const [from, fromTilt] = TILTS[i - 1] as readonly [number, number];
-      const t = Math.log(d / from) / Math.log(to / from);
+      const t = Math.log(distance / from) / Math.log(to / from);
       return fromTilt + (toTilt - fromTilt) * Math.max(0, t);
     }
-    return TILTS[TILTS.length - 1]?.[1] ?? 80;
+    return TILTS[TILTS.length - 1]?.[1] ?? 45;
   }
 }

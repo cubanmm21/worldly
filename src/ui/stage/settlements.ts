@@ -40,6 +40,7 @@ export class Settlements {
   #lamps: Vector3[] = [];
   /** The settlement being built, if any. */
   #building: { readonly id: string; readonly work: Work } | undefined;
+  #shown = true;
   /** How many of the lights are used. */
   #most = LAMPS;
   /** The nearest lamps and how far they are, nearest first. Kept, so that no frame makes new lists. */
@@ -57,6 +58,14 @@ export class Settlements {
       this.#lights.push(light);
       this.group.add(light);
     }
+  }
+
+  /** Shows or hides the houses. The lamps' lights stay, as their number must never change. */
+  set shown(shown: boolean) {
+    if (shown === this.#shown) return;
+    this.#shown = shown;
+    for (const { model, smoke } of this.#built.values())
+      model.group.visible = smoke.visible = shown;
   }
 
   /** Whether a settlement is still being built. */
@@ -123,6 +132,7 @@ export class Settlements {
       this.#look,
     );
     const smoke = buildSmoke(model.smoke, this.#look);
+    model.group.visible = smoke.visible = this.#shown;
     this.group.add(model.group, smoke);
     this.#built.set(settlement.id, { model, smoke });
     this.#lamps = [...this.#built.values()].flatMap((b) => b.model.lamps);

@@ -10,6 +10,7 @@
 import {
   ACESFilmicToneMapping,
   Frustum,
+  Group,
   Matrix4,
   PCFShadowMap,
   Scene,
@@ -27,7 +28,7 @@ import {
 } from '../../core/appearance';
 import type { GameContent } from '../../core/content';
 import { Dice } from '../../core/dice';
-import { FOG_CELL, FOG_COLUMNS, FOG_ROWS, isSeen } from '../../core/fog';
+import { FOG_CELL, isSeen } from '../../core/fog';
 import { landOf, METRES, type Land } from '../../core/land';
 import { playerOf } from '../../core/party';
 import { SECONDS_PER_HOUR } from '../../core/passTime';
@@ -38,8 +39,10 @@ import type { GameState } from '../../core/state';
 import { clockAt } from '../../core/time';
 import { suits } from '../../core/greeting';
 import { seedRng } from '../../core/rng';
-import { exitsFrom } from '../../core/world';
-import { CameraRig, FARTHEST, USUAL_DISTANCE } from './cameraRig';
+import { countryOf, exitsFrom } from '../../core/world';
+import { CameraRig, MAP_HEIGHT, USUAL_DISTANCE, type Sight } from './cameraRig';
+import { Chart, SIGN_PIXELS } from './chart/chart';
+import { Clouds } from './clouds';
 import { Gauge } from './gauge';
 import { Pack, type PackAnimal } from './animal/pack';
 import { Crowd, type Person } from './crowd';
@@ -52,7 +55,7 @@ import { Nature } from './nature/nature';
 import { buildMotes } from './particles';
 import { Finish } from './post';
 import type { Quality } from './quality';
-import { buildBridges, buildRoadLines } from './roads';
+import { buildBridges } from './roads';
 import { Settlements } from './settlements';
 import { Sky } from './sky';
 import { Steady } from './steady';
@@ -62,21 +65,23 @@ import { Walker } from './walker';
 const CLICK_SLOP = 6;
 /** Real seconds between reports of passing time to core. */
 const CLOCK_EVERY = 1;
-/** The hour whose light falls on the world seen as a map. */
-const MAP_HOUR = 11;
-/** The camera may go this many times farther than the party has seen, and at least so far, in metres. */
-const KNOWN_VIEW = 5;
-const LEAST_VIEW = 1300;
+/** The hour whose light falls on land far from the hero, so that its shape can be read. */
+const AWAY_HOUR = 8;
+/** From this height of the camera names show, which is to say on the map. */
+const NAMES_FROM = 1000;
+/** The hero moving farther than this at once is a journey, in metres. A shorter move is just a step. */
+const JOURNEY = 60;
 /** Half the width of a walking person, which keeps them out of trees, in metres. */
 const BODY = 0.25;
-/** Houses are drawn up to this camera distance; beyond it names stand for them. */
-const TOWN_VIEW = 2200;
 /** How near someone must be to talk to, in metres. */
 const REACH = 3.4;
 /** How long a line said in passing stays, in seconds. */
 const SPEECH_SECONDS = 5;
 /** Milliseconds of each frame for building the world, and the shares of it by which each part stops. */
 const BUILDING = 4;
+/** The same while clouds hide the view, and while the map lies over it. */
+const BUILDING_UNSEEN = 14;
+const BUILDING_MAP = 7;
 const GROUND_SHARE = 0.5;
 const TOWN_SHARE = 0.7;
 const NATURE_SHARE = 0.85;
@@ -86,8 +91,6 @@ const ROOM = 3;
 const OFFER_EVERY = 6;
 /** From this speed the hero runs, in metres a second. */
 const RUNNING = 4.4;
-/** From this camera distance, dragging moves the view over the map. */
-const MAP_DRAG = 260;
 
 /** Someone near the player who can be talked to. */
 interface Target {
@@ -118,6 +121,8 @@ export interface StageHooks {
   readonly onPrompt: (prompt: Prompt | undefined) => void;
   /** The player clicked a settlement on the map. */
   readonly onPlace: (settlementId: string) => void;
+  /** What is seen changed: the world around the hero, the map, or bare land elsewhere. */
+  readonly onSight: (sight: Sight) => void;
   /** Something went wrong while drawing. */
   readonly onError: (error: unknown) => void;
 }
@@ -138,6 +143,14 @@ export class Stage {
   readonly #settlements: Settlements;
   readonly #nature: Nature;
   readonly #finish: Finish;
+  readonly #chart: Chart;
+  readonly #clouds: Clouds;
+  /** How dark the clouds are, which eases as the view goes elsewhere. */
+  #dusk = 0;
+  /** Everything that is only seen near the hero. */
+  readonly #near = new Group();
+  /** What was seen in the last frame. */
+  #sight: Sight = 'hero';
   readonly #labels: Labels;
   readonly #walker: Walker;
   readonly #crowd: Crowd;
@@ -171,7 +184,7 @@ export class Stage {
     text: '',
     kind: 'you',
     rank: 0,
-    shown: between(320, 40000),
+    shown: between(NAMES_FROM, 60000),
   };
   #placeLabels: Label[] = [];
   #offered: Target | undefined;
@@ -220,19 +233,18 @@ export class Stage {
       startingOutfit(player.classId, player.cultureId, player.appearance.cloth),
       this.#look,
     );
-    this.#scene.add(
-      this.#sky.group,
-      this.#ground.group,
+    this.#chart = new Chart(this.#land, this.#look, game.seed);
+    this.#rig.explored = this.#chart.explored;
+    this.#clouds = new Clouds(this.#look);
+    this.#scene.add(this.#sky.group, this.#ground.group, this.#settlements.group, this.#near);
+    this.#near.add(
       buildBridges(this.#land, this.#look),
-      buildRoadLines(this.#land, this.#look),
       buildMotes(this.#look),
-      this.#settlements.group,
       this.#nature.group,
       this.#crowd.group,
       this.#pack.group,
       this.#hero.group,
     );
-    this.#look.uReveal.value = 1;
 
     this.#walker = new Walker(
       this.#land,
@@ -252,6 +264,7 @@ export class Stage {
     this.#settlements.settle(this.#heroAt.x, this.#heroAt.z);
     this.#nature.prepare(this.#heroAt.x, this.#heroAt.z, USUAL_DISTANCE);
     this.#finish.warmUp();
+    this.#chart.warmUp(renderer);
     renderer.setAnimationLoop((now) => {
       try {
         this.draw(now);
@@ -280,9 +293,16 @@ export class Stage {
     this.#resize();
   }
 
-  /** Whether part of the world in reach is still being built. */
+  /** Whether part of what is in view is still being built. */
   get busy(): boolean {
+    if (this.#rig.sight === 'map') return this.#chart.busy;
+    if (this.#rig.sight === 'away') return this.#ground.busy;
     return [this.#ground, this.#settlements, this.#nature, this.#crowd].some((part) => part.busy);
+  }
+
+  /** Brings the view back to the hero. */
+  comeHome(): void {
+    this.#rig.comeHome();
   }
 
   /** What it draws with, for the trials to wait on. */
@@ -304,6 +324,8 @@ export class Stage {
     this.#hero.dispose();
     for (const figure of this.#waiting.values()) figure.dispose();
     this.#finish.dispose();
+    this.#chart.dispose();
+    this.#clouds.dispose();
     this.gauge.dispose();
     this.#renderer.dispose();
     // Browsers allow only a few of these at once, and free them late by themselves.
@@ -339,10 +361,10 @@ export class Stage {
 
     const surface = (x: number, z: number): number => this.#ground.surfaceAt(x, z);
     this.#rig.update(seconds, this.#heroAt, surface);
-    const { camera, focus, distance, map } = this.#rig;
-    look.uMap.value = map;
+    const { camera, focus, distance, sight, cloud, height } = this.#rig;
+    const near = sight === 'hero';
+    if (sight !== this.#sight) this.#lookAt(sight);
     look.uPlayer.value.copy(this.#heroAt);
-    look.uReveal.value = distance < 140 ? 1 : 0;
     look.uHazeDensity.value = 0.0011 / Math.max(1, distance / 120);
     this.#frame += 1;
     camera.updateMatrixWorld();
@@ -351,15 +373,13 @@ export class Stage {
     );
     // One allowance for everything that is built, so that parts of it never add up to a late frame.
     const start = performance.now();
-    this.#ground.update(camera.position, start + BUILDING * GROUND_SHARE);
-    this.#settlements.update(
-      seconds,
-      this.#heroAt.x,
-      this.#heroAt.z,
-      start + BUILDING * TOWN_SHARE,
-    );
-    this.#settlements.group.visible = distance < TOWN_VIEW;
-    this.#nature.update(focus.x, focus.z, distance, start + BUILDING * NATURE_SHARE);
+    const allowed = cloud >= 1 ? BUILDING_UNSEEN : sight === 'map' ? BUILDING_MAP : BUILDING;
+    // Under the map nothing of the land is needed. Where the hero is stays as it was.
+    // Elsewhere there is nothing but ground to build.
+    const share = near ? GROUND_SHARE : 1;
+    if (sight !== 'map') this.#ground.update(camera.position, start + allowed * share);
+    this.#settlements.update(seconds, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
+    if (near) this.#nature.update(focus.x, focus.z, distance, start + allowed * NATURE_SHARE);
 
     // The clock can jump by hours; the sun then sweeps across instead.
     const target =
@@ -367,17 +387,12 @@ export class Stage {
     const gap = ((((target - this.#hour) % 24) + 36) % 24) - 12;
     this.#hour =
       (this.#hour + (Math.abs(gap) < 0.05 ? gap : gap * (1 - Math.exp(-seconds * 2.2))) + 24) % 24;
-    this.#sky.shadows = distance < 700;
-    // A map is read by daylight, whatever the hour.
     this.#sky.update(
-      this.#hour + (MAP_HOUR - this.#hour) * map,
+      sight === 'away' ? AWAY_HOUR : this.#hour,
       focus,
       Math.min(420, Math.max(26, distance * 1.15)),
     );
 
-    this.#hero.group.visible = distance < 900;
-    this.#crowd.group.visible = distance < 260;
-    this.#pack.group.visible = distance < 200;
     this.#pose(seconds, free);
     this.#crowd.update({
       seconds,
@@ -386,7 +401,7 @@ export class Stage {
       hour: this.#hour,
       residents: this.#residents,
       seenFrom: this.#seenFrom,
-      deadline: start + BUILDING,
+      deadline: start + allowed,
     });
     this.#pack.update({
       seconds,
@@ -397,11 +412,28 @@ export class Stage {
       people: this.#crowd.people,
       talking: this.#hooks.game().scene !== null,
     });
-    if (distance < 140) this.#tread(seconds);
+    if (near) this.#tread(seconds);
     this.#follow();
-    this.#finish.tilt = 1 - Math.min(1, Math.max(0, (distance - 60) / 500)) * 0.93;
-    this.#finish.render(look.uNight.value, map);
-    this.#labels.update(camera, distance, this.#host.clientWidth, this.#host.clientHeight);
+    this.#chart.work(start + allowed);
+    this.#rig.ready = !this.busy;
+
+    const { clientWidth: wide, clientHeight: high } = this.#host;
+    if (sight === 'map') this.#chart.render(this.#renderer, focus, this.#rig.half, wide, high);
+    else {
+      const flat = near ? Math.min(1, Math.max(0, (distance - 60) / 500)) : 1;
+      this.#finish.tilt = 1 - flat * 0.93;
+      this.#finish.render(look.uNight.value);
+    }
+    const dusk = near ? look.uNight.value : 0;
+    this.#dusk += (dusk - this.#dusk) * (1 - Math.exp(-seconds * 3));
+    this.#clouds.render(this.#renderer, cloud, height, this.#dusk);
+    this.#labels.update(
+      sight === 'map' ? this.#chart.camera : camera,
+      height,
+      sight === 'away' ? 0 : 1 - cloud,
+      wide,
+      high,
+    );
     this.gauge.end();
     const work = performance.now() - began;
     if (this.#steady.note(since, work, Math.max(wanted, 1000 / 60), this.#quality.leastSharpness)) {
@@ -411,10 +443,22 @@ export class Stage {
 
   /** How far a spot is from the camera, or infinity if it is out of view. */
   readonly #seenFrom = (x: number, y: number, z: number): number => {
+    if (this.#sight !== 'hero') return Infinity;
     this.#ball.center.set(x, y + 1, z);
     if (!this.#view.intersectsSphere(this.#ball)) return Infinity;
     return this.#ball.center.distanceTo(this.#rig.camera.position);
   };
+
+  /** Changes from one view to another. Clouds hide it. */
+  #lookAt(sight: Sight): void {
+    this.#sight = sight;
+    const near = sight === 'hero';
+    this.#look.uAway.value = sight === 'away' ? 1 : 0;
+    this.#near.visible = near;
+    this.#settlements.shown = near;
+    this.#offer();
+    this.#hooks.onSight(sight);
+  }
 
   /** Reacts to a new game state. */
   #notice(game: GameState): void {
@@ -423,11 +467,20 @@ export class Stage {
     // Every action copies the state, so this looks at what is in it.
     if (!before || game.explored.some((word, i) => word !== before.explored[i])) {
       showExplored(this.#look, game.explored);
-      this.#rig.farthest = this.#viewOf(game);
-    }
+      this.#chart.note(game);
+      this.#rig.open = this.#chart.open;
+    } else if (game.visited.length !== before.visited.length) this.#chart.note(game);
     const { x, z } = game.position;
     // Core moved the party farther than a walk would: a journey, for example.
-    if (Math.hypot(x - this.#walker.x, z - this.#walker.z) > 14) this.#walker.placeAt({ x, z });
+    const moved = Math.hypot(x - this.#walker.x, z - this.#walker.z);
+    if (moved > 14) this.#walker.placeAt({ x, z });
+    if (before && moved > JOURNEY) {
+      this.#rig.cutTo(new Vector3(x, Math.max(0, this.#ground.surfaceAt(x, z)), z));
+    }
+    // Something wants the hero's attention, or they have arrived.
+    if (before && ((game.scene && !before.scene) || (!game.journey && before.journey))) {
+      this.#rig.comeHome();
+    }
     if (
       !before ||
       game.visited.length !== before.visited.length ||
@@ -459,64 +512,61 @@ export class Stage {
     this.#relabel();
   }
 
-  /** How far the camera may go to see all that is known, and little more. */
-  #viewOf(game: GameState): number {
-    const { x, z } = game.position;
-    let farthest = 0;
-    for (let row = 0; row < FOG_ROWS; row++) {
-      for (let column = 0; column < FOG_COLUMNS; column++) {
-        if (!isSeen(game.explored, column, row)) continue;
-        farthest = Math.max(farthest, Math.hypot(column * FOG_CELL - x, row * FOG_CELL - z));
-      }
-    }
-    return Math.max(LEAST_VIEW, Math.min(FARTHEST, farthest * KNOWN_VIEW));
-  }
-
-  /** Names for the places the player knows, and for every country in sight. */
+  /**
+   * Names for the map: places the hero has seen, those they have heard of
+   * because a road or a ship leads there from a place they visited, and the
+   * countries and regions they have been to.
+   */
   #namePlaces(game: GameState): Label[] {
     const { world } = game;
-    const known = new Set([
-      ...game.visited,
-      ...game.visited.flatMap((id) => exitsFrom(world, id).map((e) => e.to.id)),
-      ...world.settlements.filter((s) => s.kind === 'city').map((s) => s.id),
-    ]);
-    const at = (p: { x: number; y: number }, up: number): Vector3 =>
-      new Vector3(p.x * METRES, up, p.y * METRES);
+    const heardOf = new Set(
+      game.visited.flatMap((id) => exitsFrom(world, id).map(({ to }) => to.id)),
+    );
+    const visited = world.settlements.filter((s) => game.visited.includes(s.id));
+    const countries = new Set(visited.map((s) => countryOf(world, s).id));
+    const at = (p: { x: number; y: number }): Vector3 => new Vector3(p.x * METRES, 0, p.y * METRES);
+    const seen = (p: { x: number; y: number }): boolean =>
+      isSeen(
+        game.explored,
+        Math.floor((p.x * METRES) / FOG_CELL),
+        Math.floor((p.y * METRES) / FOG_CELL),
+      );
     return [
-      ...world.countries.map((c) => ({
-        at: at(c.site, 30),
-        text: c.name,
-        kind: 'country',
-        rank: 1,
-        shown: between(5200, 30000),
-      })),
+      ...world.countries
+        .filter((c) => countries.has(c.id))
+        .map((c) => ({
+          at: at(c.site),
+          text: c.name,
+          kind: 'country',
+          rank: 1,
+          shown: between(5200, 60000),
+        })),
       ...world.regions
-        .filter((r) =>
-          isSeen(
-            game.explored,
-            Math.floor((r.site.x * METRES) / FOG_CELL),
-            Math.floor((r.site.y * METRES) / FOG_CELL),
-          ),
-        )
+        .filter((r) => seen(r.site))
         .map((r) => ({
-          at: at(r.site, 30),
+          at: at(r.site),
           text: r.name,
           kind: 'region',
           rank: 5,
-          shown: between(1500, 4600),
+          shown: between(1500, 5200),
         })),
-      ...world.settlements
-        .filter((s) => known.has(s.id))
-        .map((s) => ({
-          at: at(s, 26),
-          text: s.name,
-          kind: `${s.kind}${game.visited.includes(s.id) ? ' visited' : ''}`,
-          rank: { city: 2, town: 3, village: 4 }[s.kind],
-          shown: between(190, { city: 30000, town: 7500, village: 3400 }[s.kind]),
-          onClick: () => {
-            this.#hooks.onPlace(s.id);
+      ...world.settlements.flatMap((s): Label[] => {
+        const known = Chart.knows(game, s.id, s.x * METRES, s.y * METRES);
+        if (!known && !heardOf.has(s.id)) return [];
+        return [
+          {
+            at: at(s),
+            text: s.name,
+            kind: `${s.kind}${known ? '' : ' heard'}`,
+            rank: { city: 2, town: 3, village: 4 }[s.kind] + (known ? 0 : 2),
+            shown: between(NAMES_FROM, { city: 60000, town: 60000, village: 11000 }[s.kind]),
+            drop: known ? SIGN_PIXELS[s.kind] * 0.3 + 8 : 0,
+            onClick: () => {
+              this.#hooks.onPlace(s.id);
+            },
           },
-        })),
+        ];
+      }),
     ];
   }
 
@@ -542,9 +592,10 @@ export class Stage {
   #offer(): void {
     let nearest: Target | undefined;
     let best = REACH;
-    for (const target of this.#hooks.game().scene ? [] : this.#targets()) {
-      const away = Math.hypot(target.x - this.#walker.x, target.z - this.#walker.z);
-      if (away < best) [best, nearest] = [away, target];
+    const away = this.#sight !== 'hero' || this.#hooks.game().scene !== null;
+    for (const target of away ? [] : this.#targets()) {
+      const far = Math.hypot(target.x - this.#walker.x, target.z - this.#walker.z);
+      if (far < best) [best, nearest] = [far, target];
     }
     if (nearest?.id === this.#offered?.id) return;
     this.#offered = nearest;
@@ -722,7 +773,7 @@ export class Stage {
       figure.group.position.set(x, this.#ground.surfaceAt(x, z), z);
       figure.group.rotation.y = Math.atan2(this.#walker.x - x, this.#walker.z - z);
       this.#waiting.set(id, figure);
-      this.#scene.add(figure.group);
+      this.#near.add(figure.group);
     }
   }
 
@@ -759,17 +810,15 @@ export class Stage {
         if (event.code.startsWith('Arrow')) event.preventDefault();
         this.#keys.add(event.code);
         if (event.repeat) return;
-        if (MOVES.has(event.code)) this.#rig.offset.set(0, 0, 0);
+        if (MOVES.has(event.code) && !this.#hooks.game().scene) this.#rig.comeHome();
         if (event.code === 'KeyE') this.use();
         if (event.code === 'F3') {
           event.preventDefault();
           this.gauge.toggle();
         }
         if (event.code === 'KeyM') {
-          this.#rig.offset.set(0, 0, 0);
-          this.#rig.goTo(
-            this.#rig.distance > MAP_DRAG ? USUAL_DISTANCE : Math.min(this.#rig.farthest, 2600),
-          );
+          if (this.#rig.sight !== 'hero') this.#rig.comeHome();
+          else this.#rig.goTo(MAP_HEIGHT);
         }
       },
       { signal },
@@ -789,7 +838,10 @@ export class Stage {
         event.preventDefault();
         const pixels =
           event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 30 : event.deltaY;
-        this.#rig.zoom(Math.exp(Math.max(-240, Math.min(240, pixels)) * 0.0022));
+        this.#rig.zoom(
+          Math.exp(Math.max(-240, Math.min(240, pixels)) * 0.0022),
+          this.#onScreen(event),
+        );
       },
       { signal, passive: false },
     );
@@ -831,13 +883,9 @@ export class Stage {
       if (after > 0) this.#rig.zoom(before / after);
     } else if (this.#dragButton === 2 || this.#dragButton === 1) {
       this.#rig.turn(-dx * 0.006);
-    } else if (this.#rig.distance > MAP_DRAG && this.#dragged > CLICK_SLOP) {
-      // One pixel of drag moves the map by one pixel.
-      const metres =
-        (this.#rig.distance * 2 * Math.tan((14 * Math.PI) / 180)) / this.#host.clientHeight;
-      const { yaw, offset } = this.#rig;
-      offset.x -= (dx * Math.cos(yaw) + dy * Math.sin(yaw)) * metres;
-      offset.z -= (-dx * Math.sin(yaw) + dy * Math.cos(yaw)) * metres;
+    } else if (this.#dragged > CLICK_SLOP) {
+      const { clientHeight } = this.#host;
+      this.#rig.drag(dx / clientHeight, dy / clientHeight);
     }
     last.set(event.clientX, event.clientY);
   }
@@ -845,8 +893,14 @@ export class Stage {
   /** Walks to the clicked spot, or uses the person there. */
   #click(event: PointerEvent): void {
     const game = this.#hooks.game();
-    if (game.scene || this.#rig.distance > MAP_DRAG) return;
-    const spot = this.#groundUnder(event.clientX, event.clientY);
+    const { sight, focus, half, camera } = this.#rig;
+    if (sight === 'map') {
+      const { x, y } = this.#onScreen(event);
+      const place = this.#chart.signAt(focus.x + x * half * camera.aspect, focus.z - y * half);
+      if (place !== undefined) this.#hooks.onPlace(place);
+    }
+    if (game.scene || sight !== 'hero') return;
+    const spot = this.#groundUnder(event);
     if (!spot) return;
     const clicked = this.#targets()
       .map((t) => ({ t, away: Math.hypot(t.x - spot.x, t.z - spot.z) }))
@@ -855,18 +909,20 @@ export class Stage {
     else this.#walker.goTo({ x: spot.x, z: spot.z });
   }
 
-  /** The spot of ground under a point on the screen. */
-  #groundUnder(clientX: number, clientY: number): Vector3 | undefined {
+  /** Where the pointer is on the picture, from -1 to 1, right and up. */
+  #onScreen({ clientX, clientY }: MouseEvent): { x: number; y: number } {
     const box = this.#renderer.domElement.getBoundingClientRect();
+    return {
+      x: ((clientX - box.left) / box.width) * 2 - 1,
+      y: 1 - ((clientY - box.top) / box.height) * 2,
+    };
+  }
+
+  /** The spot of ground under a point on the screen. */
+  #groundUnder(event: MouseEvent): Vector3 | undefined {
+    const { x, y } = this.#onScreen(event);
     const { camera, distance } = this.#rig;
-    const way = new Vector3(
-      ((clientX - box.left) / box.width) * 2 - 1,
-      1 - ((clientY - box.top) / box.height) * 2,
-      0.5,
-    )
-      .unproject(camera)
-      .sub(camera.position)
-      .normalize();
+    const way = new Vector3(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
     const spot = camera.position.clone();
     const step = Math.max(0.25, distance / 120);
     // Walks along the line of sight until it is under the ground.

@@ -1,7 +1,7 @@
 /**
- * Names on the world: countries and regions from high above, settlements as
- * the camera nears, and marks over people with something to say. They are
- * ordinary page elements moved over the 3D picture, so text stays sharp.
+ * Names on the map: countries and regions from high above, settlements as the
+ * view nears; and in the world, marks over people with something to say. They
+ * are ordinary page elements moved over the picture, so text stays sharp.
  *
  * Depends on: three.js, core/world.ts and core/land.ts; styles in
  * WorldView.svelte.
@@ -15,8 +15,10 @@ export interface Label {
   readonly text: string;
   /** Chooses its style: "country", "region", "city", "town", "village", "mark", "speech", "you". */
   readonly kind: string;
-  /** How visible it is at a camera distance, from 0 to 1. */
-  readonly shown: (distance: number) => number;
+  /** How visible it is with the camera at a height (see cameraRig.ts), from 0 to 1. */
+  readonly shown: (height: number) => number;
+  /** Pixels it hangs below its place, such as under a sign on the map. */
+  readonly drop?: number;
   /** Names with a lower rank win when two would overlap. */
   readonly rank: number;
   readonly onClick?: () => void;
@@ -67,16 +69,19 @@ export class Labels {
     }
   }
 
-  /** Moves every label to its place on the screen. */
-  update(camera: Camera, distance: number, width: number, height: number): void {
+  /**
+   * Moves every label to its place on the screen. `up` is the height of the
+   * camera, and `strength` how much of any label is seen, from 0 to 1.
+   */
+  update(camera: Camera, up: number, strength: number, width: number, height: number): void {
     const taken: { x: number; y: number; w: number; h: number }[] = [];
     const ordered = [...this.#elements].sort(([a], [b]) => a.rank - b.rank);
     for (const [label, element] of ordered) {
-      const strength = label.shown(distance);
+      const share = label.shown(up) * strength;
       const p = this.#spot.copy(label.at).project(camera);
       const x = (p.x * 0.5 + 0.5) * width;
-      const y = (0.5 - p.y * 0.5) * height;
-      let shown = strength > 0.02 && p.z < 1 && Math.abs(p.x) < 1.15 && Math.abs(p.y) < 1.15;
+      const y = (0.5 - p.y * 0.5) * height + (label.drop ?? 0);
+      let shown = share > 0.02 && p.z < 1 && Math.abs(p.x) < 1.15 && Math.abs(p.y) < 1.15;
       if (shown && !FREE.has(label.kind)) {
         const w = label.text.length * 4.6 + 8;
         const box = { x, y, w, h: 13 };
@@ -85,7 +90,7 @@ export class Labels {
       }
       element.hidden = !shown;
       if (!shown) continue;
-      element.style.opacity = strength.toFixed(2);
+      element.style.opacity = share.toFixed(2);
       element.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
   }

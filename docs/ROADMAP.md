@@ -66,7 +66,7 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-08 | Starting the game: the menu over a living scene, campaigns, making a hero in 3D, the opening descent, and settings (see [starting](design/starting.md)). Go through the four friends' looks with the owner first (see [people](design/people.md)) | M1-07 | todo |
 | M1-09 | Physics and performance: research, measurements, and budgets (`docs/design/performance.md`); optimization and graphics settings; movement of hair, cloth, gear, grass, and small stones | M1-08 | todo |
 | M1-10 | Detail pass over every existing system, one at a time, by the standard in [CLAUDE.md](../CLAUDE.md#quality-bar): land and water, sky and light, plants, towns, figures and animation, animals, crowds, camera and controls, dialogue and scenes, clock and travel, saves, interface, and audio | M1-09 | todo |
-| M1-12 | The way up: clouds, the parchment world map, and looking at far places as bare grey land (see [open world](design/open-world.md#the-way-up-from-the-street-to-the-map)). Goes right after M1-09 | M1-09 | next |
+| M1-12 | The way up: clouds, the parchment world map, and looking at far places as bare grey land (see [open world](design/open-world.md#the-way-up-from-the-street-to-the-map)). Goes right after M1-09 | M1-09 | done |
 | M1-11 | Ashfield, stage 1: the first village's fixed layout, the Royal Army's camps, uniforms, and soldiers, and the five officers to be seen in it (see [Ashfield](design/ashfield.md)). Goes before M1-10, so that the detail pass covers it | M1-09 | todo |
 
 ## Later (unscheduled)

@@ -11,7 +11,7 @@ is in [world](world.md); how it looks is in [STYLE.md](../../assets/STYLE.md).
   walks over to it and uses it. **E** uses whatever is nearest.
 - **Scrolls** to move the camera, from over the character's shoulder up about
   100 feet, through clouds, and out onto a parchment world map. Scrolling in
-  goes down through the clouds again, anywhere on the map. See
+  goes down through the clouds again, onto any land that is explored. See
   [the way up](#the-way-up-from-the-street-to-the-map).
 - **Talks** in a dialogue box over the living world. Choices are made in
   dialogue and cutscenes, and in where the player goes and what they do. There
@@ -59,8 +59,8 @@ map.
 
 ## The way up: from the street to the map
 
-The owner's design (2026-12-26). It refines the zoom that is there already and
-keeps its best part: **one unbroken movement of the scroll wheel**, both ways,
+The owner's design (2026-12-26). It keeps the best part of the zoom that came
+before it: **one unbroken movement of the scroll wheel**, both ways,
 that can be stopped or turned around at any point. No cut, no loading screen,
 and no separate screen to open. Only what is seen from high up changes, from a
 far 3D view into the map.
@@ -74,17 +74,27 @@ far 3D view into the map.
 
 **The map** looks like an old chart. What the party does not know is bare
 parchment, and the **edges always** carry sea creatures, strange beasts, and
-half-guessed drawings of things nobody has seen. A new campaign knows only the
-first town. What else is known at the start (coasts, countries, neighbours) is
-decided later, with the owner.
+half-guessed drawings of things nobody has seen.
 
-**Down again, anywhere.** Scrolling in on any spot goes through the clouds and
-into the 3D land there.
+**What is known.** A new campaign knows the first town and the land around it.
+Settlements that a visited place's roads or ships lead to are **heard of**:
+their names are on the map, in italics, but without a sign. What else is known
+at the start (coasts, countries) is decided later, with the owner.
+
+**How far the view goes.** It stops about **2 km past what is explored**, both
+when dragging and when zooming out, and grows with exploring. Nobody scrolls
+over endless empty parchment, and the size of the world is not given away.
+
+**Down again, onto explored land only.** Scrolling in goes through the clouds
+and into the 3D land under the pointer. Blank parchment cannot be entered: the
+map comes nearer, then stops above the clouds. (The owner's decision; it
+replaces "down again, anywhere".)
 
 | Where | What is seen |
 |---|---|
 | Around the hero | Everything, in full colour and life |
-| Anywhere else | Only the bare shape of the land, in grey, as in the fog of war of older games: no towns, roads, plants, people, or names |
+| Explored land elsewhere | Only the bare shape of the land, in grey, as in the fog of war of older games: no towns, roads, plants, people, or names |
+| Unexplored land beyond it | Darkness. The view cannot be dragged there |
 
 While looking elsewhere the hero stays put, the clock runs, and a key or button
 goes back to them; so does walking. Being attacked or spoken to does too.
@@ -97,22 +107,44 @@ The cost must follow **what is on the screen**, never how much is known.
 |---|---|
 | How is a place remembered? | It is not stored. The seed gives the same land every time (`core/land.ts`), so only what cannot be worked out again is saved |
 | What is saved, then? | One bit for each explored square (`core/fog.ts`), the hour each settlement was last seen, and later only what has *changed* somewhere |
-| What does the map draw from? | The outline of the world that a campaign already keeps: coasts, countries, settlements, roads. A flat drawing, made again only when more is explored or the view moves |
+| What does the map draw from? | A **survey**: one picture of 1000 x 640 dots, a dot for every 10 m. The land is looked up from the seed only for explored squares and those that touch them, nearest first, a little each frame. Nothing of it is saved |
+| What does drawing the map cost? | The same however much is explored: each point of the screen reads the survey, and signs for woods and hills are worked out there too |
 | When is land made in 3D? | Only once the view comes down through the clouds, around the spot looked at, nearest first, within the frame's building allowance (`stage.ts`) |
 | When is it let go? | As the view leaves, as `ground.ts` already does with squares left behind. Above the clouds no 3D is drawn at all |
 | What does a far place skip? | Towns, plants, people, and lamps are never made there; it is bare ground in grey |
 
-**What is reused:** the camera rig and its scrolling, the squares of `ground.ts`
-and their levels of detail, the explored bits and the fog in `look.ts`, and the
-world data. **What is new:** the cloud, the parchment drawing, and the grey
-view away from the hero. The far 3D map view (map colours in the ground's
-shader, road ribbons, far trees above the clouds) is no longer needed once the
-parchment works, and is then removed.
+| Part | Where (`src/ui/stage/`) |
+|---|---|
+| The one line of heights, and what is in sight | `cameraRig.ts` |
+| The clouds | `clouds.ts` |
+| The size of the sheet, and how far the view goes | `chart/sheet.ts` |
+| The survey | `chart/survey.ts` |
+| Parchment, ink, washes, beasts, signs, and roads | `chart/paper.ts`, put together by `chart/chart.ts` |
+| Making the map's art, in development only | `chart/studio/` (see [PROMPTS.md](../../assets/PROMPTS.md#engraved-map-art)) |
+
+The far 3D map view that came before (map colours in the ground's shader, road
+ribbons over the land) is removed.
 
 **Proof:** a trial in `trials.ts` on a world that is wholly uncovered: map,
 zooming in far away, and coming back stay within the budgets of
 [performance.md](performance.md), and memory is the same after ten such trips
 as after one.
+
+### How others do it, and what was chosen
+
+The owner asked for Europa Universalis V and games like it as the reference.
+
+- **Crusader Kings 3 and Europa Universalis** let a paper map take over from
+  the terrain when zoomed far out, and shift the sea toward the colour of
+  paper. They use a few large monsters instead of clutter.
+- **Old charts** (Ortelius, the Carta Marina) show their beasts as engraved
+  specimens, with light colouring by hand.
+
+| | Why |
+|---|---|
+| **Chosen:** engraved art under thin washes of colour, a sea near the colour of paper, few and large beasts | Looks like a real old chart, and stays readable |
+| **Not chosen:** hand-drawn SVG | Looked childish |
+| **Not chosen:** a map on a table in 3D | The owner wants it flat |
 
 ## Fog of war
 
@@ -120,7 +152,7 @@ Each part of the world is in one of three states:
 
 | State | Seen as |
 |---|---|
-| Unknown | On the map, blank parchment. Zoomed in on, bare grey land |
+| Unknown | On the map, blank parchment, which cannot be zoomed into. Beyond explored land seen from afar, darkness |
 | Remembered | On the map, drawn as it was when last seen. Zoomed in on, bare grey land. On foot, muted and still at the edge of sight |
 | In sight | Full colour and life |
 

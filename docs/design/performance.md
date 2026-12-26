@@ -40,6 +40,23 @@ the stage.
 | From afar | 6.8, 8.6 / 2.8, 4.1 | 84, 0.37 M | 6.2, 8.8 / 2.5, 3.5 | 104, 0.18 M |
 | The map | 5.2, 7.4 / 2.3, 3.4 | 39, 0.06 M | 4.7, 7.6 / 2.1, 3.2 | 38, 0.06 M |
 
+*From afar* and *The map* measured the old far 3D view, which is gone. These
+took their place on 2026-12-26, on a **wholly uncovered world**:
+
+| Scene | Whole / work | Draws, triangles |
+|---|---|---|
+| Under the clouds | 10.2, 13.0 / 6.2, 7.9 | 364, 1.05 M |
+| Map, near | 3.6, 6.1 / 0.6, 1.0 | 4, 0.01 M |
+| Map, whole | 2.8, 5.4 / 0.6, 1.2 | 4, 0.01 M |
+
+- Surveying the whole world for the map takes about a second of work in all,
+  spread over some 140 frames, and happens once per sitting.
+- Scrolling from the street to the map and back, three times over: usual frame
+  8.3 ms, slowest 1% above 13.6 ms.
+- Ten trips to far places and back: textures (59) and programs (37) do not
+  change. Shapes level off, 814 after five trips and 743 after ten, as the
+  ground lets go of squares left behind. The heap goes from 407 to 453 MB.
+
 Low draws the village with 0.48 M triangles and the forest with 0.83 M. Runs
 differ by up to a millisecond or two, so the village has not changed: it is
 bound by its figures and draws, which is where to look next.

@@ -27,8 +27,9 @@ the realm falls apart.
   the ground is never flat or evenly tiled.
 - **Always moving.** Grass and leaves sway, water glints, smoke rises, dust
   and fireflies drift. The camera eases; it never snaps.
-- **The map is the world.** Rising up, detail gives way to a painted map in
-  ink and wash: inked coasts, parchment where the player has not been.
+- **The map is the world.** Rising up, clouds close and part again over a flat
+  parchment map in ink and wash: inked coasts, and bare parchment where the
+  player has not been. See [the world map](#the-world-map-an-engraved-chart).
 
 Don't: photorealism, smooth plastic low-poly, neon, visible tiles, hard cuts
 between views, or cluttered screens.
@@ -37,12 +38,33 @@ Textures and models made by code in `src/ui/stage/` come from the AI
 assistant and are covered by the code assistance line in the README. Image
 files are listed in the manifest as always.
 
-## Painted art (portraits and the far map)
+## Painted art (portraits and scenes)
 
 **Ink and watercolour.** Confident ink lines of varying weight, loose
 transparent washes, visible paper, three or four palette colours, and
 natural, weathered people. No photorealism, glossy digital painting, anime, or
 text inside images.
+
+## The world map: an engraved chart
+
+An old printed chart, coloured by hand, in the manner of Ortelius and the Carta
+Marina.
+
+- **Engraved, not sketched.** Beasts, the ship, the compass, and the signs look
+  cut in copper: hatching follows the form, lines swell in the shade, thin out
+  in the light, and cross where it is darkest. No outlines filled with flat
+  colour.
+- **Ink only, on a transparent ground.** The parchment shows through. Colour
+  comes from the map itself, as thin washes over explored land; the sea leans
+  toward the colour of paper.
+- **Few and large.** One big beast with room around it, never clutter. They
+  live where nothing is known, and fade as the land becomes known.
+- **Flat.** Seen from straight above, north up. No 3D table, no tilt.
+- **Names** are page text, never part of an image. Places only heard of are in
+  italics, without a sign.
+
+Away from the hero, explored land in 3D is bare and grey, and what lies
+unexplored beyond it is dark.
 
 ## Setting
 
@@ -64,7 +86,8 @@ not a historical period).
   own, listed in [characters](../docs/design/characters.md#races). Never exact
   copies of traditional fantasy races.
 - **Avoid:** dragons and other
-  monsters unless the design calls for them; modern objects.
+  monsters unless the design calls for them (the beasts on the world map are
+  mapmakers' tales); modern objects.
 
 ## Palette and order stages
 

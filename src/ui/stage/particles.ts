@@ -69,7 +69,7 @@ function smokeMaterial(look: Look): ShaderMaterial {
         void main() {
           vec2 p = floor((gl_PointCoord - 0.5) * 9.0) / 9.0;
           if (length(p) > 0.46) discard;
-          float fade = smoothstep(0.0, 0.12, vAge) * (1.0 - vAge) * 0.42 * vNear * (1.0 - uMap);
+          float fade = smoothstep(0.0, 0.12, vAge) * (1.0 - vAge) * 0.42 * vNear;
           vec3 colour = mix(vec3(0.62, 0.6, 0.57), vec3(0.16, 0.18, 0.27), uNight);
           gl_FragColor = vec4(applyLook(colour * (0.85 - p.y * 0.4), vWorld, cameraPosition), fade);
         }`,
@@ -118,10 +118,10 @@ export function buildMotes(look: Look): Points {
         }`,
       fragmentShader: /* glsl */ `
         varying float vLight;
-        uniform float uNight; uniform float uMap;
+        uniform float uNight;
         void main() {
           vec3 colour = mix(vec3(1.0, 0.86, 0.6), vec3(0.85, 1.6, 0.35) * 1.7, uNight);
-          gl_FragColor = vec4(colour, vLight * (1.0 - uMap));
+          gl_FragColor = vec4(colour, vLight);
         }`,
     }),
   );

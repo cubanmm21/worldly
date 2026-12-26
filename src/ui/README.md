@@ -18,15 +18,18 @@ Files:
 
 | File | Contents |
 |---|---|
-| `App.svelte` | The desk and the open book; switches screens and holds page-wide styles and the palette. |
+| `App.svelte` | Switches screens and holds page-wide styles and the palette. |
 | `game.svelte.ts` | `GameSession`: the current screen, the character list, the game being played, and autosaving. |
 | `TitleScreen.svelte` | New game and the saved characters (Continue, Delete with confirmation). |
 | `creation/` | Character creation: `NewGame.svelte` holds the picture and the way between the steps, `draft.svelte.ts` the hero being made, and each `*Step.svelte` one screen. |
 | `music.svelte.ts` | Plays the music, fading between tracks. |
 | `stage/vista.ts` | The living view of a homeland behind character creation. |
-| `PlayScreen.svelte` | The game: the story page beside the companion pages (tabs). |
-| `SceneView.svelte`, `JourneyView.svelte`, `PlaceView.svelte` | The story page in each mode. |
-| `Notices.svelte` | What the last action changed. |
-| `MapView.svelte`, `camera.svelte.ts` | The one seamless map, and the camera that zooms and moves over it. |
+| `PlayScreen.svelte` | The game: the 3D world, with dialogue, panels, and menus over it. |
+| `WorldView.svelte` | Puts the 3D stage on the screen, with the clock, names, and prompts. |
+| `Dialogue.svelte`, `JourneyPanel.svelte`, `PlacePanel.svelte`, `News.svelte` | Talking, travelling, a settlement picked on the map, and what the last action changed. |
+| `Settings.svelte`, `graphics.svelte.ts` | The settings, and what they mean for drawing. |
+| `stage/cameraRig.ts` | The camera: one movement of the wheel from the street, through clouds, to the map. |
+| `stage/clouds.ts` | The clouds between the world and its map. |
+| `stage/chart/` | The parchment world map: its sheet, the survey of explored land, and how it is painted. `studio/` engraves its art, in development only. |
 | `CharacterSheet.svelte` | The player's attributes, skills, and progress. |
 | `seed.ts` | Readable random seeds and save IDs. |

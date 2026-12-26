@@ -86,7 +86,7 @@ void main() {
 const FINISH = /* glsl */ `
 varying vec2 vUv;
 uniform sampler2D tGlow; uniform sampler2D tBlurred;
-uniform float uNight; uniform float uMap; uniform float uGlow;
+uniform float uNight; uniform float uGlow;
 ${MEND}
 ${FOCUS}
 void main() {
@@ -96,10 +96,10 @@ void main() {
   float light = dot(c, vec3(0.3, 0.55, 0.15));
   vec3 cool = vec3(0.93, 0.98, 1.1);
   vec3 warm = vec3(1.04, 1.0, 0.94);
-  c *= mix(mix(cool, warm, smoothstep(0.02, 0.6, light)), vec3(1.0), uMap * 0.7);
+  c *= mix(cool, warm, smoothstep(0.02, 0.6, light));
   c = mix(vec3(light), c, 1.14);
   vec2 d = (vUv - 0.5) * vec2(1.1, 1.0);
-  c *= 1.0 - smoothstep(0.35, 0.95, length(d)) * mix(0.42, 0.28, uMap);
+  c *= 1.0 - smoothstep(0.35, 0.95, length(d)) * 0.42;
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -142,7 +142,6 @@ export class Finish {
   readonly #pixel = { value: new Vector2(1, 1) };
   readonly #amount = { value: 1 };
   readonly #night = { value: 0 };
-  readonly #map = { value: 0 };
   readonly #glow = { value: 1 };
   readonly #stepAcross = { value: new Vector2() };
   readonly #stepDown = { value: new Vector2() };
@@ -177,7 +176,6 @@ export class Finish {
         tBlurred: { value: this.#down.texture },
         uAmount: this.#amount,
         uNight: this.#night,
-        uMap: this.#map,
         uGlow: this.#glow,
       },
       true,
@@ -217,7 +215,7 @@ export class Finish {
   }
 
   /** Draws one frame. */
-  render(night: number, map: number): void {
+  render(night: number): void {
     const renderer = this.#renderer;
     const blurred = this.#hasBlur && this.tilt > 0.01;
     const radius = 0.0135 * this.tilt;
@@ -225,14 +223,13 @@ export class Finish {
     this.#stepDown.value.set(0, radius);
     this.#amount.value = blurred ? this.tilt : 0;
     this.#night.value = night;
-    this.#map.value = map;
     this.#glow.value = this.#hasGlow ? 1 : 0;
 
     renderer.setRenderTarget(this.#world);
     renderer.render(this.#scene, this.#camera);
     if (this.#hasGlow || blurred) this.#draw(this.#halve, this.#half);
     if (this.#hasGlow) {
-      this.#bloom.strength = (0.24 + night * 0.4) * (1 - map * 0.8);
+      this.#bloom.strength = 0.24 + night * 0.4;
       // Adds the glow to the half-size copy, so that the blurred parts glow too.
       this.#bloom.render(renderer, this.#half, this.#half, 0, false);
     }

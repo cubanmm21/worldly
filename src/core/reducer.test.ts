@@ -4,10 +4,13 @@
  * an action never changes the state it was given, and a robot that plays at
  * random never gets stuck.
  *
- * Depends on: vitest, state.ts, reducer.ts, actions.ts, testFixtures.ts.
+ * Depends on: vitest, state.ts, reducer.ts, actions.ts, fog.ts, land.ts,
+ * testFixtures.ts.
  */
 import { describe, expect, it } from 'vitest';
 import type { Action } from './actions';
+import { FOG_CELL, FOG_COLUMNS, FOG_ROWS, isSeen, SIGHT } from './fog';
+import { landOf } from './land';
 import { applyAction, modeOf } from './reducer';
 import { playRandomly } from './robot.testing';
 import { MAX_NAME_PART } from './character';
@@ -35,6 +38,28 @@ describe('createGame', () => {
   it('gives identical games for the same seed, and others for other seeds', () => {
     expect(newTestGame('ashen-crown')).toEqual(newTestGame('ashen-crown'));
     expect(newTestGame('ashen-crown').world).not.toEqual(newTestGame('iron-tide').world);
+  });
+
+  it('knows the land around its first town, and little else', () => {
+    const game = createGame({ seed: 'ashen-crown', character: testCharacter }, testContent);
+    const home = landOf(game).towns.find((t) => t.settlement.id === game.world.startId);
+    if (!home) throw new Error('No first town.');
+    const start = game.position;
+    let seen = 0;
+    for (let row = 0; row < FOG_ROWS; row++) {
+      for (let column = 0; column < FOG_COLUMNS; column++) {
+        const [x, z] = [(column + 0.5) * FOG_CELL, (row + 0.5) * FOG_CELL];
+        const away = Math.sqrt((x - home.x) ** 2 + (z - home.z) ** 2);
+        const known = isSeen(game.explored, column, row);
+        if (known) seen += 1;
+        if (away < home.radius) expect(known).toBe(true);
+        // What the hero sees from where the story begins is known too.
+        if (away > home.radius * 3 && (x - start.x) ** 2 + (z - start.z) ** 2 > SIGHT ** 2) {
+          expect(known).toBe(false);
+        }
+      }
+    }
+    expect(seen).toBeLessThan((FOG_ROWS * FOG_COLUMNS) / 100);
   });
 
   it('trims the name and refuses bad names and seeds', () => {

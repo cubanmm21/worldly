@@ -53,6 +53,8 @@ interface Square {
 /** GLSL that paints the ground from its textures. */
 const PAINT = /* glsl */ `
 {
+  // How near a path is, how wooded, how paved, how tilled. Far from the hero none of it is known.
+  vec4 place = uAway > 0.5 ? vec4(9.0, 0.0, 0.0, 0.0) : vPlace;
   vec2 at = vWorld.xz / ${TILE_METRES.toFixed(1)};
   // Up close pixels are crisp; far away the jitter would only shimmer.
   float near = 1.0 - smoothstep(60.0, 220.0, distance(vWorld, cameraPosition));
@@ -69,19 +71,19 @@ const PAINT = /* glsl */ `
   vec3 blades = mix(vec3(0.225), LAYER(0.0), mix(0.25, 1.0, 1.0 - smoothstep(70.0, 330.0, distance(vWorld, cameraPosition))));
   vec3 grass = blades * tint * 2.35;
   vec3 litter = LAYER(6.0) * mix(tint * 3.0, vec3(0.62, 0.5, 0.34), 0.45) * 1.25;
-  vec3 colour = mix(grass, litter, step(0.5, vPlace.y * (0.75 + broad * 0.6) + grain * 0.5 + lump * 0.3));
+  vec3 colour = mix(grass, litter, step(0.5, place.y * (0.75 + broad * 0.6) + grain * 0.5 + lump * 0.3));
 
   float steep = 1.0 - normalize(vSlope).y;
-  float dirtEdge = vPlace.x + lump * 1.1 + grain * 0.55;
+  float dirtEdge = place.x + lump * 1.1 + grain * 0.55;
   vec3 dirt = LAYER(1.0);
   // Trodden grass beside the path, then the path, then wheel ruts.
   colour = mix(colour, mix(dirt, colour, 0.45), smoothstep(1.7, 0.4, dirtEdge) * 0.75);
   float path = near > 0.01 ? step(dirtEdge, 0.0) : smoothstep(0.8, -0.8, dirtEdge);
-  vec3 paving = mix(dirt, LAYER(2.0), step(0.5, vPlace.z + grain * 0.25 + lump * 0.25));
+  vec3 paving = mix(dirt, LAYER(2.0), step(0.5, place.z + grain * 0.25 + lump * 0.25));
   colour = mix(colour, paving, mix(smoothstep(0.8, -0.8, dirtEdge), path, near));
-  colour = mix(colour, LAYER(7.0), step(0.5, vPlace.w + grain * 0.3));
+  colour = mix(colour, LAYER(7.0), step(0.5, place.w + grain * 0.3));
 
-  float sandy = smoothstep(1.3, 0.9, vWorld.y + (lookNoise(vWorld.xz * 0.31) - 0.5) * 0.35 + grain * 0.2) * step(vPlace.x, 90.0);
+  float sandy = smoothstep(1.3, 0.9, vWorld.y + (lookNoise(vWorld.xz * 0.31) - 0.5) * 0.35 + grain * 0.2) * step(place.x, 90.0);
   colour = mix(colour, LAYER(4.0), step(0.5, sandy) * (1.0 - path));
   // Wet at the waterline, darker below it.
   colour *= mix(1.0, 0.66, smoothstep(0.28, 0.02, vWorld.y));
@@ -95,18 +97,25 @@ const PAINT = /* glsl */ `
 float drift = lookNoise(vWorld.xz * 0.045) * 0.7 + lookNoise(vWorld.xz * 0.21) * 0.3;
   float snowy = smoothstep(96.0, 122.0, vWorld.y + drift * 26.0 + grain * 5.0) * smoothstep(0.42, 0.2, steep + grain * 0.1);
   // Feet and carts keep streets clear.
-  snowy *= smoothstep(0.6, 2.6, vPlace.x + drift * 1.5);
+  snowy *= smoothstep(0.6, 2.6, place.x + drift * 1.5);
   colour = mix(colour, LAYER(5.0), mix(snowy, step(0.5, snowy), near));
 
   // Broad light and dark patches keep large fields from looking flat.
   colour *= 0.88 + 0.24 * lookNoise(vWorld.xz * 0.021);
-
-  // From high above, the land is a painted map: washes of colour and ink coasts.
-  vec3 wash = mix(vec3(0.80, 0.69, 0.45), tint * 1.75, 0.5) * (0.92 + 0.16 * lookNoise(vWorld.xz * 0.004));
-  wash = mix(wash, vec3(0.62, 0.55, 0.46), smoothstep(35.0, 95.0, vWorld.y) * 0.7);
-  float coast = 1.0 - smoothstep(0.0, 1.6, abs(vWorld.y - 0.15) / max(fwidth(vWorld.y), 0.02));
-  wash = mix(wash, vec3(0.06, 0.04, 0.03), coast * 0.85);
-  diffuseColor.rgb = mix(colour, wash, uMap);
+  // Far from the hero only the shape of the land is known: bare earth, and rock where it is steep.
+  if (uAway > 0.5) {
+    vec3 earth = vec3(0.34) * (0.86 + 0.28 * lookNoise(vWorld.xz * 0.06)) * (0.94 + 0.12 * lookNoise(vWorld.xz * 0.9));
+    // Slopes are shaded as if they were much steeper, with light from the upper left.
+    vec3 leaning = normalize(vec3(vSlope.x * 6.0, vSlope.y, vSlope.z * 6.0));
+    earth *= 0.42 + 0.95 * clamp(dot(leaning, vec3(-0.53, 0.66, -0.53)), 0.0, 1.0);
+    colour = mix(earth, rock * 1.15, rocky);
+    colour = mix(colour, vec3(0.62), snowy * 0.7);
+    // Faint lines join what is equally high, as on a surveyor's sheet.
+    float rise = vWorld.y / 5.0, line = abs(fract(rise) - 0.5), thin = fwidth(rise);
+    colour *= 1.0 - 0.3 * smoothstep(thin * 1.4, thin * 0.5, 0.5 - line) * smoothstep(0.5, 0.2, thin) * step(1.0, vWorld.y);
+    colour *= mix(1.0, 0.7, smoothstep(0.28, 0.02, vWorld.y));
+  }
+  diffuseColor.rgb = colour;
 }
 `;
 
@@ -117,7 +126,7 @@ const RIPPLES = /* glsl */ `
   float t = uTime * 0.7;
   float a = lookNoise(p * 0.55 + vec2(t, t * 0.6)) - lookNoise(p * 0.55 + vec2(0.7 + t, t * 0.6));
   float b = lookNoise(p * 0.55 - vec2(t * 0.5, t)) - lookNoise(p * 0.55 + vec2(-t * 0.5, 0.7 - t));
-  float calm = (1.0 - uMap) * exp(-distance(vWorld, cameraPosition) * 0.004);
+  float calm = exp(-distance(vWorld, cameraPosition) * 0.004);
   normal = normalize(normal + mat3(viewMatrix) * vec3(a, 0.0, b) * 0.55 * calm);
 }
 `;
@@ -134,13 +143,10 @@ const WATER = /* glsl */ `
   float lap = sin(uTime * 0.9 + lookNoise(p * 0.3) * 9.0) * 0.07;
   float foam = step(depth + lookNoise(p * 2.2 + uTime * 0.12) * 0.22 + lap, 0.21) * step(0.0, depth);
   float streak = step(0.80, lookNoise(vec2(p.x * 0.35 + uTime * 0.18, p.y * 1.9))) * smoothstep(0.4, 1.4, depth) * 0.13;
-  float detail = (1.0 - uMap) * (1.0 - smoothstep(90.0, 320.0, distance(vWorld, cameraPosition)));
+  float detail = 1.0 - smoothstep(90.0, 320.0, distance(vWorld, cameraPosition));
   colour = mix(colour, vec3(0.86, 0.9, 0.84), clamp(foam * 0.8 + streak, 0.0, 1.0) * detail);
   opacity = mix(opacity, 0.92, foam * detail);
-  // On the map the sea is a pale wash with rings of shallows.
-  vec3 wash = mix(vec3(0.42, 0.50, 0.50), vec3(0.20, 0.30, 0.34), smoothstep(0.0, 14.0, depth));
-  wash *= 0.93 + 0.14 * lookNoise(vWorld.xz * 0.003);
-  diffuseColor = vec4(mix(colour, wash, uMap), mix(opacity, 1.0, uMap));
+  diffuseColor = vec4(colour, opacity);
 }
 `;
 
@@ -148,7 +154,7 @@ const WATER = /* glsl */ `
 const SHEEN = /* glsl */ `
 {
   float glancing = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 4.0);
-  totalEmissiveRadiance += uHaze * glancing * 0.5 * (1.0 - uMap);
+  totalEmissiveRadiance += uHaze * glancing * 0.5;
 }
 `;
 

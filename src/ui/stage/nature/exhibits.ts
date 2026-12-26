@@ -43,7 +43,6 @@ function rows(look: Look, ids: readonly SpeciesId[], gapX: number, gapZ: number)
     uFar: still(1e5),
     uScrub: still(1e5),
     uGrass: still(1e5),
-    uTreeScale: still(1),
   };
   const skin = modelSkin(look, ranges, set.atlas.toTexture(), false);
   const group = new Group();
