@@ -2663,7 +2663,8 @@
             "const": true
           },
           "people": {
-            "minItems": 1,
+            "default": [],
+            "description": "Everybody in it.",
             "maxItems": 24,
             "type": "array",
             "items": {
@@ -2974,8 +2975,326 @@
               ],
               "additionalProperties": false,
               "description": "Somebody in the picture."
-            },
-            "description": "Everybody in it."
+            }
+          },
+          "creatures": {
+            "default": [],
+            "description": "Creatures in it. Nobody can greet, fight, or click them.",
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "The same ID in the tableaux of two pictures is the same creature.",
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "foe": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "What it is, by its ID in foes.json. So far goblins only."
+                },
+                "place": {
+                  "type": "object",
+                  "properties": {
+                    "settlement": {
+                      "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "site": {
+                      "description": "Or the site it is in, by its ID.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "spot": {
+                      "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "building": {
+                      "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "thing": {
+                      "description": "In front of the first thing of this kind, such as \"well\".",
+                      "type": "string",
+                      "enum": [
+                        "well",
+                        "stall",
+                        "lamp",
+                        "barrels",
+                        "cart",
+                        "woodpile",
+                        "board",
+                        "trough",
+                        "fence",
+                        "gate",
+                        "hedge",
+                        "ditch",
+                        "scarecrow",
+                        "haystack",
+                        "stooks",
+                        "washing-line",
+                        "coop",
+                        "sty",
+                        "beehives",
+                        "garden",
+                        "bench",
+                        "signpost",
+                        "gravestones",
+                        "hides",
+                        "sawhorse",
+                        "vats",
+                        "closed-notice",
+                        "elder-table",
+                        "hearth",
+                        "kitchen-table",
+                        "shelves",
+                        "desk",
+                        "chair",
+                        "bed",
+                        "dresser",
+                        "harvest-garland",
+                        "hall-hanging",
+                        "harvest-crown",
+                        "name-board",
+                        "trestle-table",
+                        "harvest-prizes",
+                        "chest",
+                        "candle-stand",
+                        "elder-seat",
+                        "rushes",
+                        "tent",
+                        "bell-tent",
+                        "pavilion",
+                        "fly",
+                        "standard",
+                        "horse-line",
+                        "cook-fire",
+                        "brazier",
+                        "stores",
+                        "rack",
+                        "pell",
+                        "table",
+                        "map-table",
+                        "barrier",
+                        "stakes",
+                        "seal",
+                        "drystone",
+                        "lean-to",
+                        "bedrolls",
+                        "shelter-frame",
+                        "shelter-hides",
+                        "shelter-canvas",
+                        "shelter-burnt",
+                        "spit-fire",
+                        "fire-high",
+                        "fire-low",
+                        "washing",
+                        "goat-pen",
+                        "goats",
+                        "tree-floor",
+                        "crow-stake",
+                        "scraps",
+                        "midden",
+                        "ash-stain",
+                        "scorch",
+                        "marked-sacks",
+                        "tool-bundle",
+                        "blue-wheel",
+                        "weapon-heap",
+                        "war-drum",
+                        "crow-banner",
+                        "loot-heap",
+                        "spoils",
+                        "timber-deck",
+                        "chief-shelter",
+                        "store-frame",
+                        "store-roof",
+                        "store-fallen",
+                        "mouth-props",
+                        "fat-lamp",
+                        "sleepers",
+                        "tally-stone",
+                        "still-pool",
+                        "blank-door",
+                        "feather-rows",
+                        "cave-shelf",
+                        "seven-graves",
+                        "seven-cairn",
+                        "seven-cloaks",
+                        "bridge-side",
+                        "bare-stall",
+                        "grain-scales",
+                        "old-gate",
+                        "boarded",
+                        "pond",
+                        "fish-rack",
+                        "boat",
+                        "goat",
+                        "empty-peg",
+                        "new-turf",
+                        "bucket",
+                        "wagon",
+                        "milestone",
+                        "wayside-shrine",
+                        "standing-stone",
+                        "fallen-stone",
+                        "turnip-lantern",
+                        "barrow-door",
+                        "broken-tower",
+                        "coin-well",
+                        "rowing-boat",
+                        "charcoal-stack",
+                        "drowned-posts",
+                        "plank-walk",
+                        "charred-tree",
+                        "shut-gate",
+                        "barred-way",
+                        "herb-beds",
+                        "cairn",
+                        "blaze",
+                        "turf",
+                        "rope-line",
+                        "tied-branch",
+                        "sacking-scrap",
+                        "prints",
+                        "boot-prints",
+                        "wheel-scrapes",
+                        "hat-fire",
+                        "buried-embers",
+                        "tailboard",
+                        "fallen-giant",
+                        "den",
+                        "flat-stone",
+                        "log-seat",
+                        "brace",
+                        "goat-stake",
+                        "cold-hearth",
+                        "bone-cord",
+                        "rim-grass"
+                      ]
+                    },
+                    "aside": {
+                      "description": "For a building or thing: how far to the side of its front, in metres.",
+                      "type": "number",
+                      "minimum": -8,
+                      "maximum": 8
+                    },
+                    "at": {
+                      "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "faces": {
+                      "description": "For \"at\": the way they look there, as [east, north].",
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "Where it is, and by \"faces\" which way it looks. With \"at\" it is exactly there, even on a log or in a bed."
+                },
+                "high": {
+                  "description": "How far above the ground it is, in metres: on a log, or on a floor in a tree.",
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 6
+                },
+                "doing": {
+                  "type": "string",
+                  "enum": [
+                    "stand",
+                    "watch",
+                    "talk",
+                    "scold",
+                    "stir",
+                    "drum",
+                    "dangle",
+                    "sit",
+                    "eat",
+                    "sleep",
+                    "busy",
+                    "haul"
+                  ],
+                  "description": "What it does there. On its feet: \"stand\", \"watch\" as a guard, \"talk\", \"scold\" somebody before it, \"stir\" the pot before it, \"drum\", \"busy\" with something at its feet, \"haul\" a sack there and drop it. On its seat: \"sit\", \"eat\", \"dangle\" its legs over an edge. \"sleep\" on its back, with its head away from where it faces."
+                },
+                "by": {
+                  "description": "Spots it passes on its way here from another place, as [east, north].",
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -2500,
+                        "maximum": 2500
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -2500,
+                        "maximum": 2500
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "pace": {
+                  "description": "How fast it goes to a new place, in metres a second. 1.4 if left out.",
+                  "type": "number",
+                  "minimum": 0.4,
+                  "maximum": 4
+                },
+                "after": {
+                  "description": "Seconds until it takes notice of a new tableau. At once if left out.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                }
+              },
+              "required": [
+                "foe",
+                "place",
+                "doing"
+              ],
+              "additionalProperties": false,
+              "description": "A creature that is only to be looked at."
+            }
           },
           "cloaks": {
             "description": "Cloaks spread over them.",
@@ -3251,7 +3570,8 @@
         "required": [
           "id",
           "note",
-          "people"
+          "people",
+          "creatures"
         ],
         "additionalProperties": false,
         "description": "People whom the story puts somewhere, each doing one thing."

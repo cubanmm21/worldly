@@ -264,6 +264,11 @@ export class CameraRig {
     return this.#film !== undefined;
   }
 
+  /** How much farther off things look than through the usual lens: less than 1 through a long one. */
+  get remoteness(): number {
+    return Math.tan((this.camera.fov * Math.PI) / 360) / HALF_LENS;
+  }
+
   /** Whether it is at a view of a conversation from up close, or on the way there or back. */
   get #isClose(): boolean {
     return this.#sight === 'hero' && (this.#shot !== undefined || this.#way < 1);

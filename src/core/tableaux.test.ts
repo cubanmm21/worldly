@@ -16,7 +16,14 @@ import { atMoment } from './staging.testing';
 import type { GameState } from './state';
 import { settleStory } from './story';
 import { playTurn } from './turn';
-import { castPlaces, cloakPlaces, DEAD_DOINGS, tableauProblems, tableauSchema } from './tableaux';
+import {
+  castPlaces,
+  cloakPlaces,
+  creaturePlaces,
+  DEAD_DOINGS,
+  tableauProblems,
+  tableauSchema,
+} from './tableaux';
 
 const apart = (a: { x: number; z: number }, b: { x: number; z: number }): number =>
   Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
@@ -109,6 +116,46 @@ describe('tableaux', () => {
       (p, i) => p.faceX * (stand?.[i]?.faceX ?? 0) + p.faceZ * (stand?.[i]?.faceZ ?? 0) < 0,
     );
     expect(turned).toHaveLength(1);
+  });
+
+  it('has twenty-five goblins in the camp while the hero is on its rim, and only then', () => {
+    const rim = atMoment({ chapter: 'recon', stage: 'the-rim' });
+    const camp = creaturePlaces(rim, gameData);
+    // As many as the scene counts.
+    expect(camp).toHaveLength(25);
+    expect(new Set(camp.map((c) => c.id)).size).toBe(25);
+    const middle = findPlace(rim, gameData, { site: 'rooks-hollow', at: [0, 0] })!;
+    for (const one of camp) expect(apart(one, middle), one.id).toBeLessThan(35);
+    for (const [i, one] of camp.entries()) {
+      for (const other of camp.slice(i + 1)) {
+        expect(apart(one, other), `${one.id} and ${other.id}`).toBeGreaterThan(0.45);
+      }
+    }
+    for (const stage of ['the-lookouts', 'the-plan']) {
+      expect(creaturePlaces(atMoment({ chapter: 'recon', stage }), gameData)).toEqual([]);
+    }
+    // Nobody can meet them.
+    expect(castPlaces(rim, gameData)).toEqual([]);
+    const people = residentPlaces(rim, gameData).map((p) => p.resident.id);
+    for (const { id, creature } of camp) {
+      expect(people).not.toContain(id);
+      expect(people).not.toContain(creature.foe);
+    }
+  });
+
+  it('has the warchief come out in the picture that shows it, and still twenty-five', () => {
+    const rim = atMoment({ chapter: 'recon', stage: 'the-rim' });
+    const film = { ...rim, film: [{ words: 'Look.', shows: 'hollow-she-comes' }] };
+    const [before, during] = [rim, film].map((game) => creaturePlaces(game, gameData));
+    expect(new Set(during?.map((c) => c.id))).toEqual(new Set(before?.map((c) => c.id)));
+    const chief = (list: typeof before) => list?.find((c) => c.creature.foe === 'skreel');
+    expect(chief(during)).toMatchObject({ id: chief(before)?.id, creature: { doing: 'haul' } });
+    expect(apart(chief(before)!, chief(during)!)).toBeGreaterThan(3);
+    // Every scene that tells of it has the picture that shows it.
+    const told = JSON.stringify(gameData.scenes['recon-look']);
+    expect(told.split('"film":"The big shelter').length).toBe(
+      told.split('"shows":"hollow-she-comes"').length,
+    );
   });
 
   it('empties the village as it burns, and leaves the few who are left', () => {

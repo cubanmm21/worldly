@@ -41,6 +41,12 @@
       ]
     },
     {
+      "id": "hollow-pile",
+      "site": "rooks-hollow",
+      "when": [{ "quest": "the-silent-village", "stage": "the-rim" }],
+      "things": [{ "kind": "marked-sacks", "at": [23.9, 908.5], "faces": [0, -1] }]
+    },
+    {
       "id": "hollow-goats",
       "site": "rooks-hollow",
       "when": [

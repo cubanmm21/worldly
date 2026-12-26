@@ -463,6 +463,10 @@ export const storyContent: GameContent = {
   columns: {},
   escorts: {},
   tableaux: {},
+  // The real region, without the grounds that its own story closes.
+  region: Object.fromEntries(
+    Object.entries(gameData.region).map(([id, region]) => [id, { ...region, closed: [] }]),
+  ),
   dressings: {},
   guards,
   counters,

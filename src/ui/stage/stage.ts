@@ -41,7 +41,14 @@ import { columnNow, marchOf, tentsFor } from '../../core/column';
 import { pointPlaces, type PointPlace } from '../../core/points';
 import { postPlaces, type PostPlace } from '../../core/posts';
 import { placeState, settlementOf } from '../../core/places';
-import { castPlaces, cloakPlaces, type CastPlace, type CloakPlace } from '../../core/tableaux';
+import {
+  castPlaces,
+  cloakPlaces,
+  creaturePlaces,
+  type CastPlace,
+  type CloakPlace,
+  type CreaturePlace,
+} from '../../core/tableaux';
 import { escortNow } from '../../core/escorts';
 import { goalOf, hasQuestToGive } from '../../core/quests';
 import { residentPlaces, sceneWith, type ResidentPlace } from '../../core/residents';
@@ -61,6 +68,7 @@ import { EdgeGuard } from './edge';
 import { Followers, type Handed } from './followers';
 import { Gauge } from './gauge';
 import { Pack, type PackAnimal } from './animal/pack';
+import { Camp } from './cast/camp';
 import { Cast } from './cast/cast';
 import { Crowd, type Person } from './crowd';
 import { Escorting } from './escort';
@@ -253,6 +261,7 @@ export class Stage {
   readonly #followers: Followers;
   readonly #garrison: Garrison;
   readonly #cast: Cast;
+  readonly #camp: Camp;
   readonly #escort: Escorting;
   /** Where everyone on foot was in the last frame. */
   readonly #stood = new WeakMap<object, { x: number; z: number }>();
@@ -272,6 +281,7 @@ export class Stage {
   #residents: readonly ResidentPlace[] = [];
   #posts: readonly PostPlace[] = [];
   #castAt: readonly CastPlace[] = [];
+  #creaturesAt: readonly CreaturePlace[] = [];
   #cloaksAt: readonly CloakPlace[] = [];
   #marching: Marching | undefined;
   #marchingDoes: 'march' | 'halt' | 'disperse' | undefined;
@@ -385,6 +395,7 @@ export class Stage {
       cultureOfHome(this.#land, game),
       hooks.quality,
     );
+    this.#camp = new Camp(this.#look, surface, hooks.content.foes, hooks.quality.figureRange);
     this.#escort = new Escorting(
       this.#land,
       this.#look,
@@ -444,6 +455,7 @@ export class Stage {
       this.#followers.group,
       this.#garrison.group,
       this.#cast.group,
+      this.#camp.group,
       this.#escort.group,
       this.#pack.group,
       this.#fights.group,
@@ -521,6 +533,7 @@ export class Stage {
     this.#crowd.configure(quality);
     this.#garrison.configure(quality);
     this.#cast.configure(quality);
+    this.#camp.configure(quality.figureRange);
     this.#escort.configure(quality);
     this.#marching?.configure(quality);
     this.#finish.configure(quality);
@@ -541,6 +554,7 @@ export class Stage {
       this.#crowd,
       this.#garrison,
       this.#cast,
+      this.#camp,
       this.#escort,
     ];
     return parts.some((part) => part.busy) || (this.#marching?.busy ?? false);
@@ -571,6 +585,7 @@ export class Stage {
     this.#followers.dispose();
     this.#garrison.dispose();
     this.#cast.dispose();
+    this.#camp.dispose();
     this.#escort.dispose();
     this.#marching?.dispose();
     this.#pack.dispose();
@@ -722,6 +737,7 @@ export class Stage {
       cloaks: this.#cloaksAt,
       filmed: this.#filmed,
     });
+    this.#camp.update({ ...soldiers, places: this.#creaturesAt, isHidden: cloud > 0.4 });
     if (!fighting) {
       this.#escort.update({
         ...soldiers,
@@ -805,12 +821,15 @@ export class Stage {
     return this.#settlements.floorAt(x, z) ?? this.#ground.surfaceAt(x, z);
   }
 
-  /** How far a spot is from the camera, or infinity if it is out of view. */
+  /**
+   * How far a spot is from the camera, or infinity if it is out of view. Through the long
+   * lens of a film it counts as nearer, as it looks: people there are not to be drawn coarsely.
+   */
   readonly #seenFrom = (x: number, y: number, z: number): number => {
     if (this.#sight !== 'hero') return Infinity;
     this.#ball.center.set(x, y + 1, z);
     if (!this.#view.intersectsSphere(this.#ball)) return Infinity;
-    return this.#ball.center.distanceTo(this.#rig.camera.position);
+    return this.#ball.center.distanceTo(this.#rig.camera.position) * this.#rig.remoteness;
   };
 
   /** Changes from one view to another. Clouds hide it. */
@@ -887,6 +906,7 @@ export class Stage {
     this.#residents = residentPlaces(game, this.#hooks.content);
     this.#castAt = castPlaces(game, this.#hooks.content);
     this.#cloaksAt = cloakPlaces(game, this.#hooks.content);
+    this.#creaturesAt = creaturePlaces(game, this.#hooks.content);
     this.#escort.attend(
       escortNow(game, this.#hooks.content),
       this.#hooks.content.residents,

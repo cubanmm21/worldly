@@ -76,17 +76,21 @@ export interface GoblinDeed {
   readonly blend: number;
 }
 
-const ease = (t: number, from: number, to: number): number => {
+/** From 0 to 1 between two moments, beginning and ending softly. */
+export const ease = (t: number, from: number, to: number): number => {
   const s = Math.max(0, Math.min(1, (t - from) / (to - from)));
   return s * s * (3 - 2 * s);
 };
-const swell = (t: number, a: number, b: number, c: number, d: number): number =>
+/** Up from 0 to 1 between the first two moments, and down again between the others. */
+export const swell = (t: number, a: number, b: number, c: number, d: number): number =>
   ease(t, a, b) - ease(t, c, d);
 const arc = (t: number, from: number, to: number): number =>
   Math.sin(Math.PI * Math.max(0, Math.min(1, (t - from) / (to - from))));
-const between = (a: number, b: number, t: number): number => a + (b - a) * t;
+/** The value between two others; `t` runs from 0 to 1. */
+export const between = (a: number, b: number, t: number): number => a + (b - a) * t;
 
-type Spot = readonly [number, number, number];
+/** A place or a way: out to its side, up, and ahead. */
+export type Spot = readonly [number, number, number];
 
 /** How far the chest is bowed forward, in radians. */
 const bowed = (out: Stance): number => out.tilt.x + out.twist.x;
@@ -96,7 +100,7 @@ const bowed = (out: Stance): number => out.tilt.x + out.twist.x;
  * seen from outside, however far the chest is bowed. The thumb and the elbow
  * point ways given the same way. `share` moves it only part of the way there.
  */
-function put(
+export function put(
   out: Stance,
   side: Side,
   hand: Spot,
@@ -121,7 +125,7 @@ function put(
 }
 
 /** A twitch: holds still at one value, then jumps to another. */
-function twitch(time: number, every: number, salt: number): number {
+export function twitch(time: number, every: number, salt: number): number {
   const beat = time / every;
   const at = (i: number): number => hash(i, salt, 77) * 2 - 1;
   const i = Math.floor(beat);
@@ -129,7 +133,7 @@ function twitch(time: number, every: number, salt: number): number {
 }
 
 /** The crouch everything begins from. `low` is 1 as usual, more when lower. */
-function crouch(out: Stance, now: Scuttle, low = 1): void {
+export function crouch(out: Stance, now: Scuttle, low = 1): void {
   const breath = Math.sin(now.time * 5 + now.self * 9);
   out.hips.set(0, -0.2 * low + breath * 0.004, -0.09);
   out.tilt.set(0.38 * low, 0, 0);
@@ -147,7 +151,7 @@ function crouch(out: Stance, now: Scuttle, low = 1): void {
 }
 
 /** Nervous little turns of the head. */
-function fidget(out: Stance, more: Extra, now: Scuttle, much = 1): void {
+export function fidget(out: Stance, more: Extra, now: Scuttle, much = 1): void {
   const t = now.time + now.self * 40;
   out.look.y += twitch(t, 0.7, 1) * 0.28 * much;
   out.look.z += twitch(t, 0.93, 2) * 0.3 * much;
@@ -156,7 +160,7 @@ function fidget(out: Stance, more: Extra, now: Scuttle, much = 1): void {
 }
 
 /** Whatever the hands do at rest: claws spread before it, or a sling idly swinging. */
-function handsUp(out: Stance, more: Extra, now: Scuttle): void {
+export function handsUp(out: Stance, more: Extra, now: Scuttle): void {
   const t = now.time + now.self * 40;
   const work = Math.sin(t * 7);
   put(out, 'L', [0.12, -0.12 + work * 0.012, 0.25], [-0.2, 0.75, 0.6], 0.32 + work * 0.12);
@@ -234,7 +238,7 @@ function ready(out: Stance, more: Extra, now: Scuttle): void {
 }
 
 /** Steps of a crouched body: feet wide, high-lifted, and slapped down flat. */
-function steps(out: Stance, now: Scuttle, wide: number, high: number): void {
+export function steps(out: Stance, now: Scuttle, wide: number, high: number): void {
   const share = groundShare(now.speed);
   const reach = strideLength(now.speed) * 0.95;
   for (const side of SIDES) {
