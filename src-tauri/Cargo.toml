@@ -21,7 +21,7 @@ publish = false
 
 [build-dependencies]
 # Reads tauri.conf.json and capabilities/ at compile time.
-tauri-build = { version = "=2.8.0", features = [] }
+tauri-build = { version = "=2.8.1", features = [] }
 
 [dependencies]
 # The desktop runtime. Default features only, and no plugins: the app gets no
