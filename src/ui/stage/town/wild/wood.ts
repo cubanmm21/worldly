@@ -471,7 +471,7 @@ const RIM = { blades: 9, tufts: 26, wide: 4, deep: 1.4 } as const;
  */
 const rimGrass: Maker = (site) => {
   const m = site.mason;
-  const tints = ['#e6c878', '#f0d58a', '#d4b466', '#f6e2a0'] as const;
+  const tints = ['#f2c35c', '#ffd672', '#dba84a', '#ffe490'] as const;
   m.thin(() => {
     for (let i = 0; i < RIM.tufts; i++) {
       const x = site.between(-RIM.wide / 2, RIM.wide / 2);
