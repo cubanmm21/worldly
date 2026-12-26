@@ -175,7 +175,7 @@ describe('arriving', () => {
     const { x, z } = game.position;
     const outside = { ...game, inTown: false, ...changes };
     const inside = applyAction(outside, { type: 'walk', x: x + 1, z }, testContent);
-    return nextRemark(inside, arrivals, NOBODY, 'normal')?.id;
+    return inside.remarks.arrival?.moment;
   }
 
   it('tells a new land, a new place, and an old one apart', () => {
@@ -194,6 +194,36 @@ describe('arriving', () => {
     expect(walkIn({ visited: [placeId], lastSeen: { [placeId]: hour - 15 } })).toBe('old-place');
     // Only stepped outside for a moment.
     expect(walkIn({ visited: [placeId], lastSeen: { [placeId]: hour - 1 } })).toBeUndefined();
+  });
+
+  it('says nothing of a home the hero has always known, but speaks of coming back to it', () => {
+    const game = quietGame();
+    const { startId, settlements } = game.world;
+    const said = (placeId: string, moment: 'new-place' | 'old-place') => {
+      const arrival = { moment, at: Math.round(game.hour * 60) };
+      const there = { ...game, placeId, remarks: { ...game.remarks, arrival } };
+      return nextRemark(there, arrivals, NOBODY, 'normal')?.id;
+    };
+    expect(said(startId, 'new-place')).toBeUndefined();
+    expect(said(startId, 'old-place')).toBe('old-place');
+    const other = settlements.find((t) => t.id !== startId)?.id ?? '';
+    expect(said(other, 'new-place')).toBe('new-place');
+  });
+
+  it('points out other settlements on the road, and never the one the hero is from', () => {
+    const game = quietGame();
+    const land = landOf(game);
+    const lines = only(line('seen', { moment: 'sight', sight: 'village' }));
+    const spotted = (id: string) => {
+      const t = land.towns.find((town) => town.settlement.id === id) ?? expect.fail(id);
+      const position = { x: t.x, z: t.z - t.radius - 20 };
+      return nextRemark({ ...game, inTown: false, position }, lines, NOBODY, 'normal')?.id;
+    };
+    const other = game.world.settlements.find(
+      (t) => t.id !== game.world.startId && t.kind === 'village',
+    );
+    expect(spotted(game.world.startId)).toBeUndefined();
+    expect(spotted(other?.id ?? '')).toBe('seen');
   });
 });
 

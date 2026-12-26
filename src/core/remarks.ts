@@ -422,7 +422,9 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
   const { arrival } = state.remarks;
   const list: Happening[] = [{ moment: 'quiet', speakers: everyone }];
 
-  if (arrival && state.inTown && minutesOf(state) - arrival.at <= NEWS) {
+  // The hero grew up in the first village: nothing about it is new to them, nor they to it.
+  const isStranger = state.placeId !== state.world.startId || arrival?.moment === 'old-place';
+  if (arrival && isStranger && state.inTown && minutesOf(state) - arrival.at <= NEWS) {
     list.push({ moment: arrival.moment, speakers: everyone });
   }
   if (player.health <= maxHealth(player) * HURT) {
@@ -490,12 +492,17 @@ function sightsInTown(state: GameState, facing: Spot): Seen[] {
   });
 }
 
-/** Settlements, water, bridges, and new kinds of land ahead of someone outside. */
+/** Settlements but the hero's own, water, bridges, and new kinds of land ahead of someone outside. */
 function sightsInTheWild(state: GameState, facing: Spot): Seen[] {
   const land = landOf(state);
   const { position } = state;
   const seen = land.towns
-    .filter((t) => apart(t, position) <= t.radius + NOTICE_TOWN && isAhead(position, facing, t))
+    .filter(
+      (t) =>
+        t.settlement.id !== state.world.startId &&
+        apart(t, position) <= t.radius + NOTICE_TOWN &&
+        isAhead(position, facing, t),
+    )
     .map(({ settlement, x, z }): Seen => ({
       sight: settlement.kind,
       key: settlement.id,

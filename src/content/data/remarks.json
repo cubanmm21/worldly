@@ -622,7 +622,7 @@
     },
     {
       "id": "old-place-2",
-      "text": "Same roofs. Same smoke. Good.",
+      "text": "Nothing has changed. Good.",
       "by": ["hero"],
       "moment": "old-place"
     },
@@ -934,14 +934,49 @@
     },
     {
       "id": "sight-village-1",
-      "text": "Roofs ahead. Somebody is cooking.",
+      "text": "A village. We could trade here.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "village"
+    },
+    {
+      "id": "sight-village-2",
+      "text": "Small place. Someone will know the roads from here.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "village"
+    },
+    {
+      "id": "sight-village-3",
+      "text": "People at last. Mind your manners.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "village"
+    },
+    {
+      "id": "sight-village-4",
+      "text": "Smoke, fences, dogs. Folk live here.",
       "by": ["hero", "companion"],
       "moment": "sight",
       "sight": "village"
     },
     {
       "id": "sight-town-1",
-      "text": "Rooftops. And with luck, a bath.",
+      "text": "A town. Better prices, worse company.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "town"
+    },
+    {
+      "id": "sight-town-2",
+      "text": "That is a proper town. It should have a smith.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "town"
+    },
+    {
+      "id": "sight-town-3",
+      "text": "Keep a hand on your purse in there.",
       "by": ["hero", "companion"],
       "moment": "sight",
       "sight": "town"
@@ -949,6 +984,20 @@
     {
       "id": "sight-city-1",
       "text": "Look at those walls. What are they afraid of?",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "city"
+    },
+    {
+      "id": "sight-city-2",
+      "text": "You can buy anything in there. At twice the price.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "city"
+    },
+    {
+      "id": "sight-city-3",
+      "text": "I have never seen so many houses at once.",
       "by": ["hero", "companion"],
       "moment": "sight",
       "sight": "city"
@@ -1103,6 +1152,20 @@
     {
       "id": "sight-bridge-1",
       "text": "A bridge. Dry boots, for once.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "bridge"
+    },
+    {
+      "id": "sight-bridge-2",
+      "text": "A bridge. Good. Dry boots today.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "bridge"
+    },
+    {
+      "id": "sight-bridge-3",
+      "text": "Only one way across. A thief would watch it.",
       "by": ["hero", "companion"],
       "moment": "sight",
       "sight": "bridge"
