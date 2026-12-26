@@ -33,6 +33,8 @@ interface Light {
 
 /** How much of the sun and of the sky's light the thick of a wood keeps out, from 0 to 1. */
 const GLOOM = { sun: 0.5, fill: 0.3 } as const;
+/** How much more of the sky's light there is in the thick of a wood by night, to see the path by. */
+const NIGHT_WOOD = 0.55;
 
 /** The day in colours, from midnight to midnight. Times between are blended. */
 const DAY_LIGHTS: readonly Light[] = [
@@ -242,6 +244,10 @@ export class Sky {
       into.set(a[key]).lerp(SCRATCH.set(b[key]), t);
     const number = (key: 'sunStrength' | 'fill'): number => a[key] + (b[key] - a[key]) * t;
 
+    const night = 1 - smooth(4.8, 6.4, hour) * (1 - smooth(18.8, 20.6, hour));
+    // By night a wood is dark enough without its gloom: the path must still be seen.
+    const dim = gloom * (1 - night);
+
     const day = hour > SUNRISE && hour < SUNSET;
     const stepped = Math.min(SUNSET, Math.round(hour / SUN_STEP) * SUN_STEP);
     const moon = Math.round(hour / SUN_STEP) * SUN_STEP;
@@ -256,10 +262,11 @@ export class Sky {
     blend('sun', this.#sun.color);
     // Light fades to nothing as the sun and moon change places.
     const edge = Math.min(Math.abs(hour - SUNRISE), Math.abs(hour - SUNSET));
-    this.#sun.intensity = number('sunStrength') * Math.min(1, edge / 0.5) * (1 - gloom * GLOOM.sun);
+    this.#sun.intensity = number('sunStrength') * Math.min(1, edge / 0.5) * (1 - dim * GLOOM.sun);
     blend('sky', this.#fill.color);
     blend('ground', this.#fill.groundColor);
-    this.#fill.intensity = number('fill') * (1 - gloom * GLOOM.fill);
+    this.#fill.intensity =
+      number('fill') * (1 - dim * GLOOM.fill) * (1 + gloom * night * NIGHT_WOOD);
 
     const { uniforms } = this.#dome.material;
     blend('zenith', uniforms['uZenith']?.value as Color);
@@ -268,9 +275,9 @@ export class Sky {
 
     const look = this.#look;
     look.uHaze.value.copy(uniforms['uHorizon']?.value as Color);
-    look.uHaze.value.lerp(SCRATCH.copy(look.uHaze.value).multiply(UNDER_TREES), gloom);
+    look.uHaze.value.lerp(SCRATCH.copy(look.uHaze.value).multiply(UNDER_TREES), dim);
     look.uGloom.value = gloom;
-    look.uNight.value = 1 - smooth(4.8, 6.4, hour) * (1 - smooth(18.8, 20.6, hour));
+    look.uNight.value = night;
     look.uMist.value.set('#d9c79c').lerp(SCRATCH.set('#3c4568'), look.uNight.value * 0.85);
 
     // The shadow camera moves in whole pixels, or shadow edges would shimmer.
