@@ -115,10 +115,26 @@ export function* raiseTown(
     inFrame(f, y, () => layField(mason, f, style, groundAround(f, y)));
   }
 
-  const { solid, thin, triangles } = yield* mason.finish();
-  const group = new Group();
+  const { group, triangles, dispose } = yield* raiseShapes(mason, look);
   group.name = `town-${cultureId}`;
   group.position.set(plan.x, level, plan.z);
+  const inWorld = (p: Vector3): Vector3 => p.clone().add(group.position);
+  return {
+    group,
+    lamps: marks.lamps.map(inWorld),
+    smoke: marks.smoke.map(inWorld),
+    triangles,
+    dispose,
+  };
+}
+
+/** Turns everything a mason has built into meshes that wear the materials of towns. */
+export function* raiseShapes(
+  mason: Mason,
+  look: Look,
+): Work<Pick<TownModel, 'group' | 'triangles' | 'dispose'>> {
+  const { solid, thin, triangles } = yield* mason.finish();
+  const group = new Group();
   const materials = townMaterials(look);
   const meshes = [
     ...solid.map((block) => new Mesh(block, materials.solid)),
@@ -129,11 +145,8 @@ export function* raiseTown(
     mesh.receiveShadow = true;
     group.add(mesh);
   }
-  const inWorld = (p: Vector3): Vector3 => p.clone().add(group.position);
   return {
     group,
-    lamps: marks.lamps.map(inWorld),
-    smoke: marks.smoke.map(inWorld),
     triangles,
     dispose: () => {
       for (const { geometry } of meshes) geometry.dispose();

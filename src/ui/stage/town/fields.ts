@@ -89,7 +89,8 @@ const along =
     }
   };
 
-const CROPS: Readonly<Record<Crop, Planting>> = {
+/** How each crop is planted. */
+export const CROPS: Readonly<Record<Crop, Planting>> = {
   wheat: { rows: 0.9, ridge: 0.1, soil: SOIL, plantRow: blades(1, 0.48, '#d8c078', '#ffe28c') },
   barley: { rows: 0.9, ridge: 0.1, soil: SOIL, plantRow: blades(0.85, 0.48, '#9aa650', '#dcd07c') },
   rice: {
