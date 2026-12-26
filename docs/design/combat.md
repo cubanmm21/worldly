@@ -93,6 +93,117 @@ leave a scar.
   that show the player their odds. Enemies never know more than they can see.
 - Beasts are simpler, and fear fire.
 
+## What others do, and what was chosen
+
+Written for M3-01 from knowledge of the genre, not from a new search.
+
+| Question | Others | Chosen | Why |
+|---|---|---|---|
+| **What a turn holds** | D&D 5e and Baldur's Gate 3: movement, an action, a bonus action, a reaction. Original Sin 2: points for everything. XCOM: two actions, and shooting ends the turn | The first | Moving never competes with acting, so people walk about and use the ground. Points reward standing still and doing sums |
+| **Hitting** | 5e: a d20 against armour. XCOM: a percentage with a list of reasons. Original Sin 2: nearly always hits | A percentage with reasons, from 5 to 95 | The player sees the whole sum before choosing. Certain hits would make cover and height worth nothing |
+| **Armour** | 5e: harder to hit. Original Sin 2: a second bar of health that blocks conditions | Taken off damage; shields make hitting harder | Plate and a shield feel different. A second bar forbids tactics until it is gone |
+| **Height** | Baldur's Gate 3: +2 or −2. Original Sin 2: more damage and range | ±10% and a quarter more range, for shots only | Worth a walk, never the only answer |
+| **Cover** | XCOM: attached to squares, half and full. Original Sin 2: line of sight only | Half and full, found by lines from the eyes to legs, chest, and head | Gridless, and what the eye sees is what the rules say |
+| **Flanking** | 5e: optional, a large bonus. XCOM: cancels cover | +10% in close fighting, from an angle of 120° | Rewards surrounding without deciding the fight |
+| **Leaving reach** | 5e: one strike, once a round. Original Sin 2: only with a talent | As 5e, but not with a bow in hand | Makes a front line possible without a grid |
+| **Going down** | 5e: death saves by dice. XCOM: a countdown | A countdown of 3 turns | Friends can plan around a number, not around luck |
+| **Who acts when** | Baldur's Gate 3: friends in a row act in any order. Original Sin 2: sides take turns one by one | One by one, by initiative | Simple to show and to save. Friends in a row could share their turns later without changing the state |
+
+## The rules as built
+
+Built in M3-01, in `src/core/fight/`. All numbers are named constants at the top
+of their file, or fields in the data. Where the design above was open:
+
+- **Reach and shots.** Every weapon has a reach, or a good and a farthest range.
+  A long shot is 15% harder, and so is one at someone lying down; an enemy within
+  2 m makes any shot 20% harder. At night nobody unlit is seen beyond 16 m.
+- **Run** is an action that gives a turn's movement again. **Flee** is the same
+  and marks the runner: they are out when they come to the edge of the
+  battlefield, or begin their next turn 16 m or more from every enemy.
+- **A second weapon** strikes as the quick action, without the strength of skill.
+- **Guard** makes a fighter 12% harder to hit until their next turn.
+- **Shoving** can be done by anyone, 1 to 2 m. The Fighter's training makes it up
+  to 4 m and 15% surer, for 1 stamina; without stamina they shove like others.
+- **Falls** beyond 1 m do 3 damage a metre, and from 2 m on leave one lying down.
+  A jump saves a metre. Running into something does 2, and 2 for each metre of
+  the push that was left.
+- **Deep water.** Nobody walks in by choice. Whoever is in it swims at three
+  times the cost, cannot shoot, and tests Athletics each turn against going under.
+- **Light weapons** (dagger, rapier, sabre, staff) use Grace if it is higher.
+- **A held line** strikes and stops everyone who comes into reach or leaves it.
+- **Beasts** die at 0; people and creatures are downed like anyone.
+- **Quiet.** After 8 rounds in which nobody is hurt, both sides draw off
+  (`parted`), so that every fight ends.
+- **Losing to robbers** leaves everyone alive with 1 health and an injury.
+- **Class rank** is not stored in a character yet, so `characterFighter` takes it
+  (1 if left out): a new Fighter only knows Shove.
+
+### Minds
+
+A mind weighs up to about 60 places with `strikeOdds` and `shoveOdds`, takes off
+what each place risks, works out the way to the best six, and adds a doubt that is
+smaller the more cunning the enemy. An enemy that has gone out of sight and is
+more than 10 m away is where it was last seen. Its doubt is not drawn from the
+fight's dice, so it cannot foresee a roll. It never strikes the downed. Fear is
+what they have lost, how the sides compare, and a little chance, against their
+`nerve`.
+
+### Balance
+
+`npm run fights` plays and prints this (2026-12-26, 60 fights each, 14 m apart in
+a clearing, level 1, no draughts; wins and average rounds):
+
+| Alone against | Fighter | Ranger | Scholar | Wanderer |
+|---|---|---|---|---|
+| A bandit | 100%, 4.2 | 100%, 3.9 | 90%, 5.8 | 97%, 5.6 |
+| Bandit and archer | 48%, 6.9 | 55%, 7.1 | 17%, 6.2 | 20%, 6.9 |
+| Bandit and spearman | 53%, 6.3 | 83%, 7.4 | 10%, 6.1 | 25%, 7.1 |
+| All three | 5%, 5.5 | 2%, 5.0 | 0%, 4.3 | 0%, 4.8 |
+| Bandit captain | 68%, 7.4 | 52%, 9.3 | 12%, 8.7 | 18%, 9.3 |
+| Two wolves | 100%, 4.1 | 100%, 3.1 | 97%, 5.0 | 100%, 4.8 |
+| Three scrattlings | 95%, 3.4 | 95%, 4.1 | 70%, 4.4 | 85%, 4.1 |
+
+- The goal was 85%, 50%, and rarely. One and two cannot both be met: whoever
+  beats two half the time has far more than one needs. Two was held to.
+- The Scholar and the Wanderer are weak alone until their own abilities exist.
+- A decision takes about 1 ms on average and under 7 ms at worst on the owner's
+  computer (budget: 10 ms), and pauses on the way.
+
+## Connecting it
+
+Everything is exported from `src/core/fight/index.ts`; use nothing behind it.
+
+1. **Begin.** Make a field with `fieldOnLand(land, centre, more)`, where `more`
+   tells what the stage planted (trunks, by `Standing`). Make fighters with
+   `characterFighter` and `foeFighter`, and call `beginFight` with the game's
+   dice. Keep the returned `fight` in the game state under `fightSchema`, and
+   check a loaded one with `brokenFightReference`. The field is never saved: make
+   the same one again, with the same trunks.
+2. **Play events.** Every step returns `events`: play them in order
+   (`events.ts` says how), then show the new state.
+3. **The player's turn.** `currentFighter(fight).side` is `party`. For hovering:
+   `reachOf` once a turn, then `planMove`, `strikeOdds`, `shoveOdds`,
+   `planCharge`, `whirlTargets`; each gives a `problem` in words, or the result
+   with its reasons. `problemWith` says whether any action is allowed now, and
+   `act` does it.
+4. **Everyone else's turn.** Run the generator `decide`, a pause at a time, over
+   as many frames as it needs. `act` on each action it returns, in order. Stop and
+   ask again when `problemWith` refuses one, or when the list is done and it is
+   still their turn. Drop the rest of the list as soon as the turn has passed.
+5. **The end.** `fight.ending` is set. `aftermath` says who lives, with what
+   health and injury, the experience, and whether they were robbed; put its `rng`
+   back into the game.
+
+In the reducer, an action holds one `FightAction`; the state it returns holds the
+new fight, and its events travel beside the state, not in the save.
+
+**Left for later, and where it fits:** surfaces and breaking things change the
+field, so wrap `Battlefield` with what the fight has changed and keep those
+changes in the fight's state; `Standing.kind` is where an object's data will
+hang. Throwing is an action. New abilities of the four kinds are only data.
+The real land is gentle: apart from bridges and mountains it has hardly a ledge,
+so places meant for shoving must be built by hand.
+
 ## How it is built
 
 | Part | Job |
@@ -105,6 +216,6 @@ The fight reads the world through one interface (height, what blocks walking
 or sight, what stands where), so it can be tested on small made-up
 battlefields, and handcrafted places can shape their own.
 
-Order of work: movement and basic attacks in the world first; then cover,
+Order of work (the rules of the first two steps, and part of the last, are done): movement and basic attacks in the world first; then cover,
 height, and shoving; then objects and surfaces; then abilities, injuries, and
 cleverer enemies.

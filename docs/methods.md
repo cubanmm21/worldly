@@ -34,6 +34,7 @@ or a test makes it unnecessary.
 | What a figure costs to build, against the last run | `npm run cost`, once before a change and once after |
 | Arms, hands, and weapons that pass through the body | `npm run clipping`; `GEAR=two` or `GEAR=shield` for one of them, both at once in two shells |
 | Frame time in a village or city | the trials in `src/ui/stage/trials.ts` |
+| How often heroes win fights, and how fast enemies decide | `npm run fights`, before and after changing a weapon or foe |
 | Many edits by script | `scripts/edit_code.py`: ignores layout, and writes nothing unless every edit fits |
 | Shapes with real relief (weapons, plate, buckles) | Blender, `tools/blender/` |
 
