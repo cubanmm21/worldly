@@ -63,6 +63,20 @@ or a test makes it unnecessary.
 - Dark, ragged patches on a finished model mean that the fine shape stands out further
   from the simple one than the bake looks (`lift`). They are not dirt or clipping.
 
+## Side by side by default
+
+The owner's rule (2026-12-26): one thing after another is too slow, so work is split
+among helpers whenever it can be. One suit of plate took most of an hour alone.
+
+- Make **one** finished example and the shared tools first. Then give out all the rest
+  at once, and judge it together.
+- At the start of every task, ask: which parts touch different files and do not wait
+  for each other? Those go to helpers in worktrees of their own, on branches of their own.
+- Write one brief in the plan, with the measure, limits, files, and what done means,
+  and give each helper only what is special about its part.
+- While helpers work, the main session does something else that is on the roadmap.
+- At most five at once that use Blender or take pictures: they share one graphics card.
+
 ## Speed
 
 - Run checks that do not depend on each other at the same time: types, lint, and
