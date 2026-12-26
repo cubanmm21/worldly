@@ -53,4 +53,6 @@ taiko and frame drums, felt piano in low octaves, wooden flute and solo violin
 trading a short catchy melody, French horn answers. Live acoustic instruments,
 D minor, 140 BPM, steady tempo. Starts at full energy with no intro, keeps even
 intensity throughout, seamless loop, no fade out, no ending, no slow section.
-It repeats without a pause, so its end is cut to a bar if the join is heard.
+The owner chose the second draft (2026-12-26), led by the flute. It repeats without a
+pause: `LOOPS` in `music.svelte.ts` jumps back on the first beat of a bar, before the
+piece begins to end.
