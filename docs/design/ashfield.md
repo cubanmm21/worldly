@@ -87,6 +87,45 @@ assessment of obligations".
 The four friends and the three dogs live here as before
 ([people.md](people.md)), and the healer and general store stay open.
 
+### How it should look
+
+The owner's word (2026-12-26), with a picture from the hills of The Witcher 3,
+which stays out of the repository:
+
+- A **medieval farming village of wood and stone**, the same in every world: timber
+  frames, fieldstone, thatch and shingle. Never the houses of another culture.
+- **Huge granaries**, seen from far off, and **large fields** around the village. It
+  feeds the Realm, which is why the Crown is here.
+- **Hills at the outer edges with few trees.** From the picture: open, stony slopes of
+  dry golden grass with bare rock and patches of moss; low round bushes in loose
+  groups; tall, slender trees standing well apart, thicker down in the valleys; now and
+  then one great old broad-crowned tree on a knoll, with a small camp under it; and
+  behind it all, wooded ridges going blue with distance under a wide, cloudy sky.
+- **The whole region is handcrafted**, for many kilometres around, so that every new
+  player's first hours are as strong as they can be. See
+  [open-world.md](open-world.md#handcrafted-places). Planned as M1-16.
+
+### Far bigger than today
+
+The owner walked it often and finds it much too small (2026-12-26). What it needs:
+
+| Part | What it is |
+|---|---|
+| **Homes** | A real residential area: lanes of cottages and longhouses with yards, gardens, wells, washing lines, animals, and people who live in them |
+| **Fields** | Massive, on every side of the town, with the roads running between them: strips, hedges, ditches, mills, carts, scarecrows, and people at work |
+| **Stores** | Huge silos, granaries, and barns, the tallest things for miles beside the church tower |
+| **Square** | A solid town square that everything leads to: well, market, notice board, church, and inn |
+| **Trades** | A lively quarter of small businesses: smith, baker, brewer, tailor, carpenter, butcher, tanner by the water, stalls, and their noise |
+
+The fixed layout (`src/content/data/layouts.json`) and the camps around it have to grow with
+it, and the distances in [the camps](#the-camps) are measured anew. Part of M1-16.
+
+### The hero has always lived here
+
+The owner's word (2026-12-26): the hero grew up in Ashfield and has never lived anywhere else.
+So the town knows them: neighbours use their name, someone taught them their trade, and they
+have a door of their own. When it burns, it is their home that burns.
+
 ## The camps
 
 | Camp | Where | Feel |
@@ -340,6 +379,3 @@ lines, cook fires, a barrier, wax seals, chalk marks. Horses are new animals.
 1. **Who is the stranger?** Read here as one of the Obsidian Few, since the
    picture matches the guide's description of them, and as the person waiting at
    the tavern.
-2. **Is the Realm always the same land?** Today any of the six cultures may be
-   the Realm, which would put Ashfield and the crimson army in, say, Kaihara.
-   *Proposed:* the Realm always has the culture nearest the guide's.

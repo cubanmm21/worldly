@@ -48,6 +48,8 @@ import { Clouds } from './clouds';
 import { Gauge } from './gauge';
 import { Pack, type PackAnimal } from './animal/pack';
 import { Crowd, type Person } from './crowd';
+import { Person as PersonActor } from './fight/person';
+import { FightStage } from './fight/fightStage';
 import { Figure } from './figure/figure';
 import { Ground } from './ground';
 import { groundColour } from './groundColour';
@@ -56,6 +58,7 @@ import { createLook, showExplored } from './look';
 import { Nature } from './nature/nature';
 import { buildMotes } from './particles';
 import { Finish } from './post';
+import type { FightControls, FightView } from '../fight/view';
 import type { Quality } from './quality';
 import { buildBridges } from './roads';
 import { Settlements } from './settlements';
@@ -76,6 +79,8 @@ const NAMES_FROM = 1000;
 const JOURNEY = 60;
 /** Where the opening is told from: over the map, near enough to read it, in metres. */
 const OPENING_HEIGHT = 1900;
+/** How far the camera is in a fight: a little higher than usual, in metres. */
+const FIGHT_DISTANCE = 23;
 /** How near someone who called out comes to talk, in metres. */
 const TALKING_DISTANCE = 1.9;
 /** How far the hero goes before someone they have talked to is taken out of the world, in metres. */
@@ -138,6 +143,8 @@ export interface StageHooks {
   readonly onPlace: (settlementId: string) => void;
   /** What is seen changed: the world around the hero, the map, or bare land elsewhere. */
   readonly onSight: (sight: Sight) => void;
+  /** What the player sees of a fight changed. Nothing when there is none. */
+  readonly onFight: (view: FightView | undefined) => void;
   /** Something went wrong while drawing. */
   readonly onError: (error: unknown) => void;
 }
@@ -175,6 +182,7 @@ export class Stage {
   /** Where everyone on foot was in the last frame. */
   readonly #stood = new WeakMap<object, { x: number; z: number }>();
   readonly #pack: Pack;
+  readonly #fights: FightStage;
   readonly #hero: Figure;
   readonly #heroSpeaks: Speaker;
   /** People waiting with something to say, by encounter. */
@@ -257,8 +265,21 @@ export class Stage {
       startingOutfit(player.classId, player.cultureId, player.appearance.cloth),
       this.#look,
     );
+    this.#hero.heightAt = surface;
     // `heroAt` is moved every frame, so this always says where the hero is.
     this.#heroSpeaks = new HeroSpeaker(this.#hero, this.#heroAt);
+    this.#fights = new FightStage({
+      content: hooks.content,
+      look: this.#look,
+      hero: new PersonActor(this.#hero),
+      heightAt: surface,
+      thingsNear: (x, z, reach) => this.#nature.thingsNear(x, z, reach),
+      act: hooks.act,
+      onView: hooks.onFight,
+      onLabels: () => {
+        this.#relabel();
+      },
+    });
     this.#chart = new Chart(this.#land, this.#look, game.seed);
     this.#rig.explored = this.#chart.explored;
     this.#clouds = new Clouds(this.#look);
@@ -269,6 +290,7 @@ export class Stage {
       this.#nature.group,
       this.#crowd.group,
       this.#pack.group,
+      this.#fights.group,
       this.#hero.group,
     );
 
@@ -314,6 +336,11 @@ export class Stage {
     return this.#rig;
   }
 
+  /** What the controls of a fight can do. */
+  get fight(): FightControls {
+    return this.#fights.controls;
+  }
+
   /** Changes how finely the world is drawn. */
   configure(quality: Quality): void {
     this.#quality = quality;
@@ -354,6 +381,7 @@ export class Stage {
     this.#nature.dispose();
     this.#crowd.dispose();
     this.#pack.dispose();
+    this.#fights.dispose();
     this.#hero.dispose();
     for (const figure of this.#waiting.values()) figure.dispose();
     this.#finish.dispose();
@@ -387,18 +415,22 @@ export class Stage {
 
     if (game !== this.#seen) this.#notice(game);
     // Dialogue holds the world still; everything else lets it run.
-    const free = game.scene === null && !this.#hooks.waits();
+    const fighting = this.#fights.isOn;
+    const free = game.scene === null && !this.#hooks.waits() && !fighting;
     this.#walker.update(seconds, free ? this.#steering() : STILL, this.#rig.yaw);
-    if (free) this.#runClock(seconds);
+    if (free) {
+      this.#runClock(seconds);
+      if (this.#fights.checkNoticed(game)) this.#walker.stop();
+    }
     this.#placeHero();
 
     const surface = (x: number, z: number): number => this.#ground.surfaceAt(x, z);
     this.#rig.converse(game.scene ? this.#partner : undefined);
-    this.#rig.update(seconds, this.#heroAt, surface);
+    this.#rig.update(seconds, fighting ? this.#fights.watched : this.#heroAt, surface);
     const { camera, focus, distance, sight, cloud, height } = this.#rig;
     const near = sight === 'hero';
     if (sight !== this.#sight) this.#lookAt(sight);
-    look.uPlayer.value.copy(this.#heroAt);
+    look.uPlayer.value.copy(fighting ? this.#fights.watched : this.#heroAt);
     // Walls and roofs open up in front of the hero, for as long as the hero can be made out.
     look.uReveal.value = near && distance < REVEAL_WITHIN ? 1 : 0;
     look.uHazeDensity.value = 0.0011 / Math.max(1, distance / 120);
@@ -429,7 +461,9 @@ export class Stage {
       Math.min(420, Math.max(26, distance * 1.15)),
     );
 
-    this.#pose(seconds, free);
+    this.#fights.update(seconds, this.#heroAt, start + allowed);
+    if (!fighting) this.#pose(seconds, free);
+    else this.#heroAt.copy(this.#hero.group.position);
     this.#crowd.update({
       seconds,
       x: this.#heroAt.x,
@@ -509,6 +543,7 @@ export class Stage {
       this.#chart.note(game);
       this.#rig.open = this.#chart.open;
     } else if (game.visited.length !== before.visited.length) this.#chart.note(game);
+    this.#noticeFight(game, before);
     const { x, z } = game.position;
     // Core moved the party farther than a walk would: a journey, for example.
     const moved = Math.hypot(x - this.#walker.x, z - this.#walker.z);
@@ -551,6 +586,21 @@ export class Stage {
     if (game.scene) this.#speech.hush();
     else if (before && game.remarks.count !== before.remarks.count) this.#hear(game);
     this.#relabel();
+  }
+
+  /** Goes over to a fight that has begun, or back from one that is over. */
+  #noticeFight(game: GameState, before: GameState | undefined): void {
+    if (game.fight && !before?.fight) {
+      this.#walker.stop();
+      this.#speech.hush();
+      this.#rig.comeHome();
+      this.#rig.goTo(FIGHT_DISTANCE);
+    }
+    this.#fights.notice(game);
+    if (game.fight || !before?.fight) return;
+    this.#walker.placeAt(game.position);
+    this.#walker.facing = this.#hero.group.rotation.y;
+    this.#rig.goTo(USUAL_DISTANCE);
   }
 
   /**
@@ -663,6 +713,10 @@ export class Stage {
   }
 
   #placeHero(): void {
+    if (this.#fights.isOn) {
+      if (this.#offered) this.#offer();
+      return;
+    }
     const { x, z, facing } = this.#walker;
     const y = Math.max(this.#ground.surfaceAt(x, z), -0.6);
     this.#heroAt.set(x, y, z);
@@ -675,7 +729,7 @@ export class Stage {
   #offer(): void {
     let nearest: Target | undefined;
     let best = REACH;
-    const away = this.#sight !== 'hero' || this.#hooks.game().scene !== null;
+    const away = this.#sight !== 'hero' || this.#hooks.game().scene !== null || this.#fights.isOn;
     for (const target of away ? [] : this.#targets()) {
       const far = Math.hypot(target.x - this.#walker.x, target.z - this.#walker.z);
       if (far < best) [best, nearest] = [far, target];
@@ -824,6 +878,7 @@ export class Stage {
     };
     add(this.#hero, this.#heroAt, 1);
     for (const person of this.#crowd.people) add(person, person, 1);
+    for (const seat of this.#fights.walkers) add(seat, seat, 1);
     for (const animal of this.#pack.near) add(animal, animal, 0.6);
     this.#nature.tread(seconds, x, z, list);
   }
@@ -893,6 +948,7 @@ export class Stage {
       this.#you,
       ...this.#placeLabels,
       ...this.#encounterLabels,
+      ...this.#fights.labels,
       ...(this.#bubble ? [this.#bubble] : []),
     ]);
   }
@@ -984,6 +1040,7 @@ export class Stage {
   }
 
   #drag(event: PointerEvent): void {
+    if (this.#fights.isOn) this.#aim(event);
     const last = this.#pointers.get(event.pointerId);
     if (!last) return;
     const dx = event.clientX - last.x;
@@ -1004,6 +1061,19 @@ export class Stage {
     last.set(event.clientX, event.clientY);
   }
 
+  /** Tells the fight where the pointer is. */
+  #aim(event: PointerEvent): void {
+    const { x, y } = this.#onScreen(event);
+    const box = this.#renderer.domElement.getBoundingClientRect();
+    const { camera } = this.#rig;
+    const way = new Vector3(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
+    this.#fights.point(
+      { x: event.clientX - box.left, y: event.clientY - box.top },
+      this.#groundUnder(event),
+      { from: camera.position, way },
+    );
+  }
+
   /** Walks to the clicked spot, or uses the person there. */
   #click(event: PointerEvent): void {
     const game = this.#hooks.game();
@@ -1014,8 +1084,19 @@ export class Stage {
       if (place !== undefined) this.#hooks.onPlace(place);
     }
     if (game.scene || sight !== 'hero') return;
+    if (this.#fights.isOn) {
+      this.#aim(event);
+      this.#fights.click();
+      return;
+    }
     const spot = this.#groundUnder(event);
     if (!spot) return;
+    const hostile = this.#fights.bandAt(spot, game);
+    if (hostile && hostile.away <= FightStage.near) {
+      this.#walker.settle();
+      this.#fights.start(this.#hooks.game(), hostile.band.id, 'party');
+      return;
+    }
     const clicked = this.#targets()
       .map((t) => ({ t, away: Math.hypot(t.x - spot.x, t.z - spot.z) }))
       .sort((a, b) => a.away - b.away)[0];

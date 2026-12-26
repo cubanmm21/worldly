@@ -180,6 +180,14 @@ into GitHub Releases.
 | 2026-12-26 | Eyes move by themselves, and short remarks appear in bubbles above people: companions, townsfolk, and the hero at landmarks. Asked for by the owner. Nothing that matters is said only there. See [narrative.md](narrative.md#remarks-short-words-above-a-head). |
 | 2026-12-26 | Weapons are stowed and drawn as they really could be: nothing floats on a back or appears in a hand. Great swords sit in a harness with an open U-shaped socket. Hiding gear is a setting, off by default. Decided by the owner. See [figures.md](figures.md#the-back-harness). |
 | 2026-12-26 | Blender makes rigid gear and small details, from scripts kept in the repository; clothes, armour on the body, bodies, and animals stay in code because they fit themselves to every build. Decided after making one sword both ways. See [the plan](../plans/m1-14.md#blender). |
+| 2026-12-26 | Ashfield and the Realm look the same in every world: a wood and stone medieval farming country with huge granaries, wide fields, and hills with few trees. The whole region around Ashfield is handcrafted for many kilometres; generation is for first drafts and for land without main story. Decided by the owner. See [ashfield.md](ashfield.md#how-it-should-look). |
+| 2026-12-26 | The game gets a visual world editor: look at every asset, mark what needs rework, and place things by hand in a world that is saved as a layout file. Asked for by the owner; roadmap M3-10. |
+| 2026-12-26 | The dead fall limp instead of playing a movement (`ui/stage/ragdoll.ts`). Asked for by the owner. See [combat.md](combat.md#the-dead). |
+| 2026-12-26 | The world is explored like The Witcher 3's: full of places of interest worth a detour, each with a story of its own, between a handcrafted main story and generated lands. Decided by the owner. See [open-world.md](open-world.md#places-of-interest). |
+| 2026-12-26 | Players cannot see a box for, type in, or change the world's seed. It is made with the campaign and kept in its save. Decided by the owner. See [starting.md](starting.md). |
+| 2026-12-26 | The main story is the owner's own homebrew campaign, made by hand with its places, people, and set pieces. What the seed makes is the filler around it. Which regions are handcrafted follows from the owner's notes on that campaign, which are still to come: ask for them before planning M5 and M7. |
+| 2026-12-26 | The hero has lived in Ashfield all their life. The homeland chosen in creation becomes their **Lineage**, the family's origin. A game begins knowing only Ashfield and the land around it. Decided by the owner; roadmap M1-18. See [starting.md](starting.md#lineage-not-homeland). |
+| 2026-12-26 | Ashfield becomes far bigger: homes, massive fields on every side, huge silos and barns, a solid square, and a lively quarter of trades. Decided by the owner; roadmap M1-16. See [ashfield.md](ashfield.md#far-bigger-than-today). |
 
 ## Open questions
 

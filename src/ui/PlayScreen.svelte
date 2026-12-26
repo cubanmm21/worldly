@@ -5,12 +5,14 @@
 
   To add a panel: add it to `PANELS` and to the {#if} chain below.
 
-  Depends on: WorldView (the 3D world), Dialogue, News, PlacePanel,
+  Depends on: WorldView (the 3D world), Dialogue, Fallen, News, PlacePanel,
   JourneyPanel, CharacterSheet, Settings, and game.svelte.ts (the session).
 -->
 <script lang="ts">
   import CharacterSheet from './CharacterSheet.svelte';
   import Dialogue from './Dialogue.svelte';
+  import type { Action } from '../core/actions';
+  import Fallen from './Fallen.svelte';
   import type { GameSession } from './game.svelte';
   import JourneyPanel from './JourneyPanel.svelte';
   import News from './News.svelte';
@@ -33,6 +35,7 @@
   }
 
   function onkeydown(event: KeyboardEvent): void {
+    if (session.mode === 'over') return;
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.code === 'Escape') {
       if (placeId !== undefined) placeId = undefined;
@@ -47,7 +50,7 @@
 <svelte:window {onkeydown} onpagehide={() => session.saveNow()} />
 
 {#if session.game}
-  <WorldView {session} onPlace={showPlace}>
+  <WorldView {session} onPlace={showPlace} quiet={panel !== undefined}>
     <nav class="bar" aria-label="Panels">
       {#each PANELS as { id, name, shown } (id)}
         <button aria-pressed={panel === id} onclick={() => (panel = panel === id ? undefined : id)}>
@@ -59,7 +62,9 @@
       </button>
     </nav>
 
-    <News {session} />
+    {#if !session.game.fight}
+      <News {session} />
+    {/if}
 
     {#if session.problem}
       <p class="problem" role="alert">{session.problem}</p>
@@ -71,7 +76,11 @@
 
     {#if panel === 'character'}
       <section class="panel side" aria-label="Character">
-        <CharacterSheet game={session.game} content={session.content} />
+        <CharacterSheet
+          game={session.game}
+          content={session.content}
+          act={(action: Action) => session.act(action)}
+        />
       </section>
     {:else if panel === 'menu'}
       <div class="veil">
@@ -79,7 +88,7 @@
           <h1>Worldly</h1>
           <button class="link-button" onclick={() => (panel = undefined)}>Resume</button>
           <button class="link-button" onclick={() => (panel = 'character')}>Character</button>
-          {#if !session.game.scene && !session.game.journey}
+          {#if !session.game.scene && !session.game.journey && !session.game.fight}
             <button
               class="link-button"
               onclick={() => {
@@ -111,12 +120,15 @@
     {:else if panel === 'settings'}
       <!-- No veil: changes should be seen as they will be. -->
       <section class="panel side" aria-label="Settings">
-        <Settings close={() => (panel = 'menu')} />
+        <Settings close={() => (panel = 'menu')} world={session.game?.seed} />
       </section>
     {/if}
 
     <JourneyPanel {session} />
     <Dialogue {session} />
+    {#if session.mode === 'over'}
+      <Fallen {session} />
+    {/if}
   </WorldView>
 {/if}
 

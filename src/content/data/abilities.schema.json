@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "abilities": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique ability ID, e.g. \"whirl\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Name shown to the player."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "One or two sentences for the player."
+          },
+          "classId": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "The class that teaches it."
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6,
+            "description": "The class rank at which it is learned."
+          },
+          "does": {
+            "type": "string",
+            "enum": [
+              "shove",
+              "whirl",
+              "charge",
+              "hold"
+            ],
+            "description": "Which rule it follows."
+          },
+          "stamina": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "What it costs."
+          },
+          "metres": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 12,
+            "description": "How far it pushes, runs, or reaches, in metres. 0 if it does not."
+          },
+          "damage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Its damage as a share of an ordinary hit. 0 if it does none."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "classId",
+          "rank",
+          "does",
+          "stamina",
+          "metres",
+          "damage"
+        ],
+        "additionalProperties": false,
+        "description": "Something a class teaches for a fight."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "abilities"
+  ],
+  "additionalProperties": false
+}

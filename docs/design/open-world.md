@@ -195,6 +195,51 @@ every world must contain.
   and can be reached.
 - Story places are built with M5 (quests) and M7 (the main story).
 
+- **Handcrafted regions** (the owner's word, 2026-12-26): Ashfield and the land for many
+  kilometres around it are made by hand, not only the village. The generator makes the
+  first draft of the world, and the stretches between and beyond that carry no part of
+  the main story. Where a story region lies, its own map takes over, and the edges are
+  joined.
+- The assistant generates and builds the first full version of such a region. Then the
+  owner polishes and finishes it in a **world editor** (M3-10), in the running game. Their
+  edits are saved in the repository as a layer of their own on top of what was built, so
+  that improving what lies beneath never undoes them.
+
+### Places of interest
+
+The owner's direction (2026-12-26): exploring should feel like The Witcher 3, not like a
+board of set encounters. The world is full of places worth a detour, there is a story to
+follow, and there are companies to meet in deadly combat. The player goes either way, at
+any time:
+
+- **Build a company and go exploring.** Its people may be lost for good, or not.
+- **Follow the story:** clear one's name, and find who is behind the warrant.
+
+The story is the owner's own homebrew campaign, told by hand; the seed fills the land around
+it. The owner's notes on it decide which regions and story places are made by hand.
+
+What that asks of the world:
+
+| | Main story and its regions | Lands between |
+|---|---|---|
+| Made by | Hand: Ashfield's region and every story place | The seed |
+| Places | Each one of a kind | Ruins, camps, shrines, lairs, caves, wrecks, watchtowers: built from handmade pieces, laid out by the seed |
+| Story | Written | A small one each, told by what is there: who lived here, what happened, who holds it now |
+
+- **Seen before it is marked.** A place shows itself from afar: a tower, smoke, crows, a
+  light at night. The map marks it once it has been seen or heard of.
+- **No two alike in a row.** Neighbouring places differ in kind, holder, and reward, and a
+  place that was cleared stays cleared or is taken over by somebody else.
+- **A company of enemies has a home.** Bands met on the road come from a camp or lair that
+  can be found.
+- **After the Prologue** Ashfield's region is another place: burned fields, ruins, refugees,
+  patrols, and new holders of old places. It is the same land with a **second version** of
+  its layer, so that what the player knew can be recognised, and it is as full of things to
+  find as before.
+
+Today only plain wild sites stand in the land (`core/land.ts`), and most have nothing in
+them. The work is roadmap M1-17, planned with the owner first.
+
 ### Keeping the world large
 
 - The far map must not give the world away. Beyond what the party has seen or

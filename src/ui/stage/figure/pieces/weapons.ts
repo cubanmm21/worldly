@@ -23,6 +23,7 @@ function fromModel(shop: Workshop, id: string, colours: readonly string[]): void
 const armingSword: Piece = {
   colours: ['#c4ccd4', '#d0a044', '#5a3a24'],
   hold: 'blade',
+  style: 'sword',
   make: (shop, colours) => {
     fromModel(shop, 'model.armingsword', colours);
   },
@@ -31,6 +32,8 @@ const armingSword: Piece = {
 const longsword: Piece = {
   colours: ['#c4ccd4', '#d0a044', '#5a3a24'],
   hold: 'long',
+  style: 'sword',
+  bothHands: 'great',
   make: (shop, colours) => {
     fromModel(shop, 'model.longsword', colours);
   },
@@ -39,6 +42,7 @@ const longsword: Piece = {
 const dagger: Piece = {
   colours: ['#c4ccd4', '#d0a044', '#453024'],
   hold: 'blade',
+  style: 'knife',
   make: (shop, colours) => {
     fromModel(shop, 'model.dagger', colours);
   },
@@ -48,6 +52,7 @@ const dagger: Piece = {
 const sabre: Piece = {
   colours: ['#c4ccd4', '#d0a044', '#5a2a2a'],
   hold: 'blade',
+  style: 'curved',
   make: (shop, colours) => {
     fromModel(shop, 'model.sabre', colours);
   },
@@ -57,6 +62,8 @@ const sabre: Piece = {
 const katana: Piece = {
   colours: ['#c4ccd4', '#d0a044', '#33405e', '#e8dcc0'],
   hold: 'long',
+  style: 'curved',
+  bothHands: 'katana',
   handle: 0.0145,
   make: (shop, colours) => {
     const [steel, brass, wrap] = [pick(colours, 0), pick(colours, 1), pick(colours, 2)];
@@ -69,6 +76,7 @@ const rapier: Piece = {
   // Its blade and the wire of its grip, its hilt, and the leather under the wire.
   colours: ['#c4ccd4', '#d0a044', '#453024'],
   hold: 'blade',
+  style: 'fence',
   make: (shop, colours) => {
     fromModel(shop, 'model.rapier', colours);
   },
@@ -79,6 +87,7 @@ const axe: Piece = {
   // Its head, haft, fittings, and the leather around the grip.
   colours: ['#b4bcc4', '#85592f', '#d0a044', '#5a3a24'],
   hold: 'blade',
+  style: 'chop',
   handle: 0.0155,
   make: (shop, colours) => {
     const { sculpt: s, side } = shop;
@@ -101,6 +110,8 @@ const spear: Piece = {
   // Its haft, its steel, the ribbons, and the leather around the grip.
   colours: ['#85592f', '#c4ccd4', '#a8472f', '#5a3a24'],
   hold: 'pole',
+  style: 'spear',
+  bothHands: 'pike',
   make: (shop, colours) => {
     fromModel(shop, 'model.spear', colours);
   },
@@ -111,6 +122,7 @@ const mace: Piece = {
   // Its head, haft, fittings, and the leather around the grip.
   colours: ['#aab2ba', '#85592f', '#d0a044', '#5a3a24'],
   hold: 'blade',
+  style: 'chop',
   make: (shop, colours) => {
     fromModel(shop, 'model.mace', colours);
   },
@@ -176,6 +188,8 @@ const staff: Piece = {
   // Its wood, its fittings, and the leather around the grip.
   colours: ['#85592f', '#d0a044', '#5a3a24'],
   hold: 'pole',
+  style: 'spear',
+  bothHands: 'staff',
   make: (shop, colours) => {
     fromModel(shop, 'model.staff', colours);
   },
@@ -186,6 +200,7 @@ const torch: Piece = {
   // Its wood, the flame, the iron collar, the rags, and the cord around them.
   colours: ['#85592f', '#ff9a3c', '#6e6a66', '#5a4632', '#a8895a'],
   hold: 'torch',
+  style: 'chop',
   make: (shop, colours) => {
     const { sculpt: s, side } = shop;
     const hang = `grip${side}`;

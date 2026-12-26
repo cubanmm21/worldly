@@ -3,8 +3,9 @@
  * time (needs, wounds, prices, the state of the Realm) is called from here,
  * hour by hour, so nothing can be skipped.
  *
- * Depends on: turn.ts.
+ * Depends on: medicine.ts, turn.ts.
  */
+import { healForAnHour } from './medicine';
 import type { Turn } from './turn';
 
 /** Real seconds in one hour of the game. The stage uses it to run the clock. */
@@ -16,6 +17,7 @@ export const MAX_MINUTES = 60;
 export function passTime(turn: Turn, hours: number): void {
   for (let i = 0; i < hours; i++) {
     turn.state.hour += 1;
+    healForAnHour(turn);
   }
 }
 

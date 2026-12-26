@@ -52,7 +52,9 @@
               <li>
                 {#if character.ok}
                   <span class="name">{character.name}</span>
-                  <span class="quiet">near {character.place}, day {character.day}</span>
+                  <span class="quiet">
+                    {character.fallen ? 'fell' : ''} near {character.place}, day {character.day}
+                  </span>
                 {:else}
                   <span class="name">{character.saveId}</span>
                   <span class="quiet">Cannot be played. {character.problem}</span>
@@ -78,7 +80,7 @@
                         class="link-button"
                         onclick={() => void session.continueGame(character.saveId)}
                       >
-                        Continue
+                        {character.fallen ? 'Look back' : 'Continue'}
                       </button>
                     {/if}
                     <button class="link-button" onclick={() => (confirming = character.saveId)}>

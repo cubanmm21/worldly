@@ -116,7 +116,10 @@ export function generateWorld(seed: string, cultures: readonly Culture[], homeNa
     sizes: new Map(),
   };
 
-  const shuffledCultures = dice.shuffle(cultures);
+  // The Realm's culture comes first, so that it is on the first continent.
+  const shuffledCultures = dice
+    .shuffle(cultures)
+    .sort((a, z) => Number(z.realm ?? false) - Number(a.realm ?? false));
   const names = dice.shuffle(CONTINENT_NAMES);
   for (const plan of CONTINENTS) {
     const continent: Continent = {
@@ -153,8 +156,17 @@ function addCountries(b: Builder, continent: Continent, cultures: readonly Cultu
   const land = gridInside(continent.coast, GRID_STEP, COAST_MARGIN);
   const sites = spreadEvenly(b.dice, land, cultures.length).map(rounded);
   const areas = groupByNearest(land, sites);
+  // The Realm is the largest country, so its culture goes there.
+  const own = cultures.findIndex((culture) => culture.realm);
+  const largest = areas.reduce(
+    (best, area, i) => (area.length > (areas[best]?.length ?? 0) ? i : best),
+    0,
+  );
+  const settled = [...cultures];
+  if (own >= 0)
+    [settled[own], settled[largest]] = [cultures[largest] as Culture, cultures[own] as Culture];
 
-  cultures.forEach((culture, i) => {
+  settled.forEach((culture, i) => {
     const id = `country-${b.countries.length + 1}`;
     // Safe: `sites` and `areas` have one entry per culture.
     const site = sites[i] as Point;

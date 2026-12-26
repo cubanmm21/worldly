@@ -8,17 +8,21 @@
  *
  * When an action is added to the game, add it to `possibleActions` too.
  *
- * Depends on: actions.ts, animals.ts, dice.ts, encounters.ts, land.ts, passTime.ts, reducer.ts,
+ * Depends on: actions.ts, animals.ts, bands.ts, dice.ts, encounters.ts, fight/, fights.ts, land.ts, passTime.ts, reducer.ts,
  * remarks.ts, save.ts, scene.ts, travel.ts, wayfinding.ts, world.ts, testFixtures.ts.
  */
 import type { Action } from './actions';
 import { animalPlaces } from './animals';
 import { Dice } from './dice';
+import { distanceTo, STARTING_DISTANCE } from './bands';
 import { MEETING_DISTANCE } from './encounters';
+import { decide, problemWith } from './fight';
+import { boutOf } from './fights';
 import { landOf } from './land';
 import { SECONDS_PER_HOUR } from './passTime';
 import { applyAction, modeOf } from './reducer';
 import { DOINGS, isRemarkDue, nextRemark, type Around, type Pace } from './remarks';
+import { partyMembers } from './party';
 import { seedRng } from './rng';
 import { parseSave, serializeSave } from './save';
 import { viewPassage } from './scene';
@@ -31,6 +35,10 @@ import { exitsFrom } from './world';
 /** Everything the player could do now. */
 export function possibleActions(state: GameState): Action[] {
   switch (modeOf(state)) {
+    case 'over':
+      return [];
+    case 'fight':
+      return fightingIn(state);
     case 'scene':
       return (viewPassage(state, testContent)?.choices ?? []).map((c) => ({
         type: 'choose',
@@ -44,6 +52,7 @@ export function possibleActions(state: GameState): Action[] {
       return [
         ...stepsFrom(state),
         ...remarksIn(state),
+        ...treatmentsIn(state),
         { type: 'pass-time', minutes: 30 },
         { type: 'sleep' },
       ];
@@ -51,6 +60,7 @@ export function possibleActions(state: GameState): Action[] {
       return [
         ...stepsFrom(state),
         ...remarksIn(state),
+        ...treatmentsIn(state),
         { type: 'greet', personId: 'folk-1' },
         { type: 'pass-time', minutes: 30 },
         { type: 'sleep' },
@@ -59,6 +69,27 @@ export function possibleActions(state: GameState): Action[] {
           .map((e): Action => ({ type: 'set-out', to: e.to.id })),
       ];
   }
+}
+
+/** The injuries that could be bound now. */
+function treatmentsIn(state: GameState): Action[] {
+  if (state.supplies.bandages < 1) return [];
+  return partyMembers(state).flatMap((member) =>
+    member.injuries
+      .filter((injury) => !injury.treated)
+      .map((injury): Action => ({ type: 'treat', characterId: member.id, injuryId: injury.id })),
+  );
+}
+
+/** What a mind would do in the fight now, for either side. */
+function fightingIn(state: GameState): Action[] {
+  const bout = boutOf(state, testContent);
+  if (!bout || bout.fight.ending) return [{ type: 'leave-fight' }];
+  const thinking = decide(bout);
+  let next = thinking.next();
+  while (!next.done) next = thinking.next();
+  const action = next.value.find((a) => problemWith(bout, a) === undefined) ?? { type: 'end' };
+  return [{ type: 'fight-on', action }];
 }
 
 /** Someone beside the hero, and the animals of the first village, for remarks. */
@@ -93,7 +124,10 @@ function stepsFrom(state: GameState): Action[] {
   const near = state.encounters
     .filter((e) => (e.x - x) ** 2 + (e.z - z) ** 2 < MEETING_DISTANCE ** 2)
     .map((e): Action => ({ type: 'meet', encounterId: e.id }));
-  return [...steps, ...near];
+  const bands = state.bands
+    .filter((b) => distanceTo(b, state) < STARTING_DISTANCE)
+    .map((b): Action => ({ type: 'fight', bandId: b.id, by: 'party', things: [] }));
+  return [...steps, ...near, ...bands];
 }
 
 /** Plays `steps` random actions and returns the final state. Throws on any problem. */
@@ -103,6 +137,7 @@ export function playRandomly(seed: string, steps: number, start = newTestGame(se
   let state = start;
   for (let step = 0; step < steps; step++) {
     const actions = possibleActions(state);
+    if (modeOf(state) === 'over') return state;
     if (actions.length === 0) {
       throw new Error(`Stuck at step ${step}: ${JSON.stringify(state.scene ?? state.journey)}`);
     }

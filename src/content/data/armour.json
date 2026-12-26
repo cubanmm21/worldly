@@ -1,0 +1,173 @@
+{
+  "$schema": "./armour.schema.json",
+  "armour": [
+    {
+      "id": "gambeson",
+      "name": "Gambeson",
+      "slot": "padding",
+      "armour": 1,
+      "defence": 0,
+      "weight": 4
+    },
+    {
+      "id": "jerkin",
+      "name": "Leather jerkin",
+      "slot": "padding",
+      "armour": 1,
+      "defence": 0,
+      "weight": 2.5
+    },
+    {
+      "id": "mail",
+      "name": "Mail shirt",
+      "slot": "padding",
+      "armour": 2,
+      "defence": 0,
+      "weight": 11
+    },
+    {
+      "id": "scale",
+      "name": "Scale coat",
+      "slot": "armour",
+      "armour": 1.5,
+      "defence": 0,
+      "weight": 10
+    },
+    {
+      "id": "lamellar",
+      "name": "Lamellar coat",
+      "slot": "armour",
+      "armour": 2,
+      "defence": 0,
+      "weight": 12
+    },
+    {
+      "id": "samuraiArmour",
+      "name": "Laced armour",
+      "slot": "armour",
+      "armour": 2.5,
+      "defence": 0,
+      "weight": 14
+    },
+    {
+      "id": "plate",
+      "name": "Plate cuirass",
+      "slot": "armour",
+      "armour": 2.5,
+      "defence": 0,
+      "weight": 13
+    },
+    {
+      "id": "armingCoat",
+      "name": "Arming coat",
+      "slot": "body",
+      "armour": 0.5,
+      "defence": 0,
+      "weight": 2.5
+    },
+    {
+      "id": "coif",
+      "name": "Mail coif",
+      "slot": "head",
+      "armour": 0.5,
+      "defence": 0,
+      "weight": 1.5
+    },
+    {
+      "id": "kettleHelm",
+      "name": "Kettle helm",
+      "slot": "head",
+      "armour": 0.5,
+      "defence": 0,
+      "weight": 1.8
+    },
+    {
+      "id": "norseHelm",
+      "name": "Ringed helm",
+      "slot": "head",
+      "armour": 0.5,
+      "defence": 0,
+      "weight": 2
+    },
+    {
+      "id": "greatHelm",
+      "name": "Great helm",
+      "slot": "head",
+      "armour": 1,
+      "defence": 0,
+      "weight": 2.8
+    },
+    {
+      "id": "kabuto",
+      "name": "Kabuto",
+      "slot": "head",
+      "armour": 1,
+      "defence": 0,
+      "weight": 2.6
+    },
+    {
+      "id": "greaves",
+      "name": "Greaves",
+      "slot": "legs",
+      "armour": 0.5,
+      "defence": 0,
+      "weight": 2.5
+    },
+    {
+      "id": "plateLegs",
+      "name": "Plate legs",
+      "slot": "legs",
+      "armour": 1,
+      "defence": 0,
+      "weight": 6
+    },
+    {
+      "id": "sabatons",
+      "name": "Sabatons",
+      "slot": "feet",
+      "armour": 0.5,
+      "defence": 0,
+      "weight": 2
+    },
+    {
+      "id": "bracers",
+      "name": "Bracers",
+      "slot": "hands",
+      "armour": 0.5,
+      "defence": 0,
+      "weight": 0.8
+    },
+    {
+      "id": "gauntlets",
+      "name": "Gauntlets",
+      "slot": "hands",
+      "armour": 0.5,
+      "defence": 0,
+      "weight": 1.4
+    },
+    {
+      "id": "buckler",
+      "name": "Buckler",
+      "slot": "offHand",
+      "armour": 0,
+      "defence": 2,
+      "weight": 1.2
+    },
+    {
+      "id": "roundShield",
+      "name": "Round shield",
+      "slot": "offHand",
+      "armour": 0,
+      "defence": 3,
+      "weight": 3.5
+    },
+    {
+      "id": "heaterShield",
+      "name": "Heater shield",
+      "slot": "offHand",
+      "armour": 0,
+      "defence": 3,
+      "weight": 3
+    }
+  ]
+}

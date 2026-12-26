@@ -23,6 +23,11 @@
             "maxLength": 80,
             "description": "The homeland as people speak of it, e.g. \"Kaihara\"."
           },
+          "realm": {
+            "description": "Set for one culture only: the Realm, where every game begins, always has it.",
+            "type": "boolean",
+            "const": true
+          },
           "people": {
             "type": "string",
             "minLength": 1,

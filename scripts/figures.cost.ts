@@ -8,12 +8,14 @@
  * Each build gets a colour of its own, since the game keeps figures that look
  * alike and would otherwise hand back the first.
  *
- * Depends on: vitest, the figures and dogs of the stage, core/appearance.ts.
+ * Depends on: vitest, the figures, dogs, and enemies of the stage,
+ * core/appearance.ts, foes.json.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { SkinnedMesh, type MeshStandardMaterial } from 'three';
 import { it } from 'vitest';
 import animalData from '../src/content/data/animals.json';
+import foeData from '../src/content/data/foes.json';
 import {
   emptyOutfit,
   randomAppearance,
@@ -23,8 +25,10 @@ import {
 } from '../src/core/appearance';
 import { dogLooksSchema } from '../src/core/animals';
 import { Dice } from '../src/core/dice';
+import { foeSchema } from '../src/core/fight/foes';
 import { seedRng } from '../src/core/rng';
 import { raiseDog, type Dog } from '../src/ui/stage/animal/dog';
+import { raiseFoe, type FoeActor } from '../src/ui/stage/fight/foe';
 import { raiseFigure, type Figure } from '../src/ui/stage/figure/figure';
 import { createLook } from '../src/ui/stage/look';
 import type { Work } from '../src/ui/stage/work';
@@ -43,7 +47,7 @@ const cloaked = (i: number): Outfit => ({
   back: { piece: 'furCloak', colours: [tint(i), '#7a2e2a'] },
 });
 
-const CASES: Readonly<Record<string, (i: number) => Work<Figure | Dog>>> = {
+const CASES: Readonly<Record<string, (i: number) => Work<Figure | Dog | FoeActor>>> = {
   'short hair': (i) => figure(i, emptyOutfit(), 'short'),
   'long hair': (i) => figure(i, emptyOutfit(), 'long'),
   'twin braids': (i) => figure(i, emptyOutfit(), 'twinBraids'),
@@ -53,6 +57,12 @@ const CASES: Readonly<Record<string, (i: number) => Work<Figure | Dog>>> = {
     animalData.animals.map(({ id, looks }) => [
       id,
       () => raiseDog(dogLooksSchema.parse(looks), look, 0.1),
+    ]),
+  ),
+  ...Object.fromEntries(
+    foeData.foes.map((entry) => [
+      entry.id,
+      (i: number) => raiseFoe(foeSchema.parse(entry), entry.id, i, look),
     ]),
   ),
 };
@@ -70,7 +80,7 @@ it('measures', { timeout: 120_000 }, () => {
   for (const [name, make] of Object.entries(CASES)) {
     const longest: number[] = [];
     const whole: number[] = [];
-    let made: Figure | Dog | undefined;
+    let made: Figure | Dog | FoeActor | undefined;
     for (let i = 0; i < TIMES; i++) {
       const work = make(i);
       let [top, sum] = [0, 0];

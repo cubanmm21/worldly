@@ -34,6 +34,7 @@ or a test makes it unnecessary.
 | What a figure costs to build, against the last run | `npm run cost`, once before a change and once after |
 | Arms, hands, and weapons that pass through the body | `npm run clipping`; `GEAR=two` or `GEAR=shield` for one of them, both at once in two shells |
 | Frame time in a village or city | the trials in `src/ui/stage/trials.ts` |
+| How often heroes win fights, and how fast enemies decide | `npm run fights`, before and after changing a weapon or foe |
 | Many edits by script | `scripts/edit_code.py`: ignores layout, and writes nothing unless every edit fits |
 | Shapes with real relief (weapons, plate, buckles) | Blender, `tools/blender/` |
 
@@ -99,9 +100,32 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
 
 ## Speed
 
+- Before a push, run the very commands CI runs (`npm run check`, `lint`, `format:check`, `test`):
+  `svelte-check` alone calls warnings a success, and CI does not.
 - Run checks that do not depend on each other at the same time: types, lint, and
   the tests of the folders that changed. Run the whole suite before a merge.
 - Building a figure is the slow part of a test (a tenth of a second or more). Build it
   once and try many things on it.
 - Give a helper work with files of its own, and say which those are. Work that
   touches the same files, or that needs one eye for the look, stays in one pair of hands.
+
+## Fights, and anything else that is played from events
+
+- Test the showing against the rules: play whole fights with stand-in actors that only note
+  what they are told, and after every action compare what is shown with what core says
+  (`staging.test.ts`). It found nothing the day it was written, and will later.
+- Agree on the contract between the parts first (`actor.ts`, `view.ts`), with a stand-in for
+  each part that is not there yet. Then rules, movements, creatures, and controls can be built
+  at the same time, and the whole can be played long before they are done.
+- Put the parts together early and look at **when** things happen: a jump that raised itself was
+  also raised by the stage, and a block began when the blow had already landed. Both parts were
+  right alone, and every test passed.
+- Judge a movement as a strip of moments beside each other, and measure every blow by a test at
+  exactly the moment it lands. Stills chosen by hand hide the bad ones.
+- Joint limits of a ragdoll must take speed away. If they only push back, the dead jump up.
+- To blend from one pose to another, never blend towards the bone's own place unless something puts
+  it there again each frame: it then walks towards itself and never arrives. A shield ended up
+  floating beside the hand.
+- A change that gives other worlds from the same seed is worth a look over 40 seeds at once: it
+  found a broken bridge and a camp in a pond that three seeds never showed.
+- A mind that plays the hero as well (`decide`) lets a whole fight be watched in seconds.

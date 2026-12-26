@@ -11,7 +11,14 @@
   import { PRESET_NAMES, type PresetName } from './stage/quality';
 
   /** Called to go back. */
-  let { close }: { close: () => void } = $props();
+  let {
+    close,
+    world,
+  }: {
+    close: () => void;
+    /** The seed of the world being played, for reports of what went wrong in it. */
+    world?: string | undefined;
+  } = $props();
 
   const LEVELS: Record<PresetName, string> = {
     low: 'Low',
@@ -29,19 +36,19 @@
     medium: 'Medium',
     large: 'Large',
   };
-  /** What each part is called, and what it changes. */
-  const PARTS: Record<Part, { name: string; about: string }> = {
-    sharpness: { name: 'Sharpness', about: 'Pixels drawn, and how smooth edges are' },
-    shadows: { name: 'Shadows', about: 'How fine shadows are' },
-    lamps: { name: 'Lamplight', about: 'How many lamps light the ground at night' },
-    grass: { name: 'Grass', about: 'How thick it grows, and how far away' },
-    trees: { name: 'Trees', about: 'How far away they are seen' },
-    people: { name: 'People', about: 'How many are about, and how detailed from afar' },
+  /** The usual name of each part, as other games call it. */
+  const PARTS: Record<Part, string> = {
+    sharpness: 'Resolution & Anti-Aliasing',
+    shadows: 'Shadow Quality',
+    lamps: 'Dynamic Lights',
+    grass: 'Grass Density',
+    trees: 'Tree Draw Distance',
+    people: 'Crowd Density',
   };
   const SWITCHES = [
-    { key: 'glow', name: 'Glow around bright things' },
-    { key: 'focusBlur', name: 'Blur near and far, like a miniature' },
-    { key: 'steady', name: 'Lower sharpness when the game slows down' },
+    { key: 'glow', name: 'Bloom' },
+    { key: 'focusBlur', name: 'Depth of Field' },
+    { key: 'steady', name: 'Dynamic Resolution' },
   ] as const;
 
   let filling = $state(document.fullscreenElement !== null);
@@ -62,8 +69,9 @@
   <h2>Settings</h2>
 
   {#if music.available}
+    <h3>Audio</h3>
     <label class="row">
-      <span>Music</span>
+      <span>Music Volume</span>
       <input
         type="range"
         min="0"
@@ -77,8 +85,9 @@
     </label>
   {/if}
 
+  <h3>Interface</h3>
   <label class="row">
-    <span>Remarks <small>Short words above people's heads as you go</small></span>
+    <span>Ambient Dialogue</span>
     <select
       value={remarks.choices.often}
       onchange={(event) => {
@@ -90,7 +99,7 @@
     </select>
   </label>
   <label class="row">
-    <span>Size of their words</span>
+    <span>Speech Bubble Font Size</span>
     <select
       value={remarks.choices.size}
       onchange={(event) => {
@@ -102,19 +111,44 @@
     </select>
   </label>
 
+  <h3>Display</h3>
+  <label class="row">
+    <span>Fullscreen</span>
+    <input
+      type="checkbox"
+      checked={filling}
+      onchange={(event) => void fill(event.currentTarget.checked)}
+    />
+  </label>
+  <label class="row">
+    <span>Frame Rate Limit</span>
+    <select
+      value={graphics.choices.mostFrames}
+      onchange={(event) => {
+        const wanted = Number(event.currentTarget.value);
+        graphics.set({ mostFrames: FRAME_LIMITS.find((n) => n === wanted) ?? 240 });
+      }}
+    >
+      {#each FRAME_LIMITS as limit (limit)}
+        <option value={limit}>{limit === 240 ? 'Unlimited' : limit}</option>
+      {/each}
+    </select>
+  </label>
+
+  <h3>Graphics</h3>
   <fieldset class="presets">
-    <legend>Graphics</legend>
+    <legend>Quality Preset</legend>
     {#each PRESET_NAMES as name (name)}
       <button aria-pressed={graphics.preset === name} onclick={() => graphics.use(name)}>
         {LEVELS[name]}
       </button>
     {/each}
-    {#if !graphics.preset}<span class="own">Your own mix</span>{/if}
+    {#if !graphics.preset}<span class="own">Custom</span>{/if}
   </fieldset>
 
   {#each PART_NAMES as part (part)}
     <label class="row">
-      <span>{PARTS[part].name} <small>{PARTS[part].about}</small></span>
+      <span>{PARTS[part]}</span>
       <select
         value={graphics.choices[part]}
         onchange={(event) => {
@@ -125,21 +159,6 @@
       </select>
     </label>
   {/each}
-
-  <label class="row">
-    <span>Most frames a second <small>Fewer save battery and heat</small></span>
-    <select
-      value={graphics.choices.mostFrames}
-      onchange={(event) => {
-        const wanted = Number(event.currentTarget.value);
-        graphics.set({ mostFrames: FRAME_LIMITS.find((n) => n === wanted) ?? 240 });
-      }}
-    >
-      {#each FRAME_LIMITS as limit (limit)}
-        <option value={limit}>{limit === 240 ? 'No limit' : limit}</option>
-      {/each}
-    </select>
-  </label>
 
   {#each SWITCHES as { key, name } (key)}
     <label class="row">
@@ -153,17 +172,9 @@
       />
     </label>
   {/each}
-  <label class="row">
-    <span>Fill the whole screen</span>
-    <input
-      type="checkbox"
-      checked={filling}
-      onchange={(event) => void fill(event.currentTarget.checked)}
-    />
-  </label>
-
-  <p class="quiet">F3 shows how fast the game is running.</p>
+  <p class="quiet">FPS Counter: F3</p>
   <button class="link-button" onclick={close}>Back</button>
+  {#if world !== undefined}<small>World Seed: {world}</small>{/if}
 </div>
 
 <style>
@@ -175,6 +186,11 @@
 
   h2 {
     margin: 0;
+  }
+
+  h3 {
+    margin: 0.5rem 0 0;
+    font-size: 0.95rem;
   }
 
   .row {

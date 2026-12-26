@@ -20,6 +20,7 @@ import {
   type Skill,
 } from './attributes';
 import { fullName } from './culture';
+import type { Injury } from './fight/injuries';
 import type { Culture } from './culture';
 import type { Dice } from './dice';
 import { idSchema, nameSchema } from './ids';
@@ -151,6 +152,17 @@ export const characterSchema = z.strictObject({
   level: z.int().min(1).max(MAX_LEVEL),
   xp: z.int().min(0).describe('Experience toward the next level.'),
   health: z.int().min(0).describe('Current health. At 0 the character is down.'),
+  injuries: z
+    .array(
+      z.strictObject({
+        id: idSchema,
+        hoursLeft: z.int().min(1).max(3000).describe('Hours until it has healed, untreated.'),
+        treated: z.boolean().describe('Whether it has been cleaned and bound.'),
+      }),
+    )
+    .max(40)
+    .default([])
+    .describe('What going down in fights has left.'),
 });
 /** A person: the player, or someone they meet. */
 export type Character = z.infer<typeof characterSchema>;
@@ -162,6 +174,7 @@ export interface CharacterData {
   readonly traits: Readonly<Record<string, Trait>>;
   readonly cultures: Readonly<Record<string, Culture>>;
   readonly races: Readonly<Record<string, Race>>;
+  readonly injuries: Readonly<Record<string, Injury>>;
 }
 
 /** What is needed to make a character. */
@@ -358,6 +371,7 @@ export function createCharacter(data: CharacterData, choices: CharacterChoices):
     level: 1,
     xp: 0,
     health: 1,
+    injuries: [],
   };
   character.health = maxHealth(character);
   return character;
@@ -402,15 +416,18 @@ export function maxHealth(character: Pick<Character, 'attributes' | 'level'>): n
   return 16 + 4 * character.attributes.grit + 4 * (character.level - 1);
 }
 
-/** What a character adds to the d20 in a test of a skill: rank, attribute, and traits. */
+/** What a character adds to the d20 in a test of a skill: rank, attribute, traits, and injuries. */
 export function skillBonus(data: CharacterData, character: Character, skill: Skill): number {
   const fromTraits = character.traits.reduce(
     (sum, id) => sum + (lookup(data.traits, id, 'trait').skills[skill] ?? 0),
     0,
   );
-  return (
-    character.skills[skill].rank + character.attributes[SKILL_INFO[skill].attribute] + fromTraits
+  const fromInjuries = character.injuries.reduce(
+    (sum, { id }) => sum + (lookup(data.injuries, id, 'injury').skills[skill] ?? 0),
+    0,
   );
+  const { rank } = character.skills[skill];
+  return rank + character.attributes[SKILL_INFO[skill].attribute] + fromTraits + fromInjuries;
 }
 
 /**

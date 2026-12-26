@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "foes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique ID, e.g. \"bandit-archer\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Name shown to the player."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "A sentence or two for the player, saying only what can be seen."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "beast",
+              "creature"
+            ],
+            "description": "People and creatures are downed and may yield; a beast that goes down is dead. Only people can rob or be talked to."
+          },
+          "attributes": {
+            "type": "object",
+            "properties": {
+              "might": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "grace": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "grit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "wits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "will": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "charm": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "might",
+              "grace",
+              "grit",
+              "wits",
+              "will",
+              "charm"
+            ],
+            "additionalProperties": false,
+            "description": "The six attributes, as characters have them."
+          },
+          "skills": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "melee",
+                "archery",
+                "athletics",
+                "stealth",
+                "survival",
+                "medicine",
+                "persuasion",
+                "lore"
+              ]
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "description": "Skill ranks. Those left out are 0."
+          },
+          "health": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 400,
+            "description": "Health when unhurt."
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 20,
+            "description": "Metres it moves in a turn, before its load."
+          },
+          "height": {
+            "type": "number",
+            "minimum": 0.3,
+            "maximum": 4,
+            "description": "Height of the body in metres."
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 1.5,
+            "description": "Half the width of the body in metres."
+          },
+          "outfit": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "head",
+                "body",
+                "padding",
+                "armour",
+                "straps",
+                "over",
+                "legs",
+                "feet",
+                "hands",
+                "back",
+                "mainHand",
+                "offHand",
+                "belt1",
+                "belt2",
+                "belt3",
+                "neck",
+                "ring1",
+                "ring2"
+              ]
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "piece": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Which piece it is, by id"
+                },
+                "colours": {
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "A colour as #rrggbb"
+                  },
+                  "description": "Its colours, most important first"
+                }
+              },
+              "required": [
+                "piece",
+                "colours"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What it wears and holds, as pieces of a figure. Empty for beasts."
+          },
+          "natural": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The weapon that is part of its body, such as \"jaws\". Null for people."
+          },
+          "hide": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Armour that is part of its body."
+          },
+          "nerve": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "How long it stays when losing: 0 runs at the first blood, 100 never."
+          },
+          "cunning": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "How well it picks what to do: 100 always takes what it thinks best."
+          },
+          "leader": {
+            "type": "boolean",
+            "description": "Others of its side stand firmer while it stands."
+          },
+          "fearsFire": {
+            "type": "boolean",
+            "description": "Whether it keeps away from anyone who carries fire."
+          },
+          "robs": {
+            "type": "boolean",
+            "description": "Whether it would rather rob a beaten hero than kill them."
+          },
+          "xp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "Experience for beating it."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "kind",
+          "attributes",
+          "skills",
+          "health",
+          "speed",
+          "height",
+          "radius",
+          "outfit",
+          "natural",
+          "hide",
+          "nerve",
+          "cunning",
+          "leader",
+          "fearsFire",
+          "robs",
+          "xp"
+        ],
+        "additionalProperties": false,
+        "description": "A kind of enemy."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "foes"
+  ],
+  "additionalProperties": false
+}

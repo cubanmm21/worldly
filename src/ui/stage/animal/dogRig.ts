@@ -43,10 +43,33 @@ export interface DogSize {
   /** Lengths of the parts of the legs, from the top down. */
   readonly front: readonly [number, number];
   readonly hind: readonly [number, number, number];
+  /** Where the left eye is, from the middle of the skull, and its radius, if not where a dog has it (see `eyeOf`). */
+  readonly eye?: { readonly at: readonly [number, number, number]; readonly radius: number };
+  /** Whether its lips draw back from its teeth: then there is a bone for them, "snarl". */
+  readonly snarls?: true;
 }
 
+/**
+ * What makes a wild beast of a dog. It is not part of a dog's data: only the
+ * stage knows it (wolf.ts), and an animal without it is sculpted exactly as ever.
+ */
+export interface Wild {
+  /** Its measures, instead of those worked out from its height. */
+  readonly size: DogSize;
+  /** How much longer the fur of its ruff, back, and tail is than a long-haired dog's. */
+  readonly shaggy: number;
+  /** How far its face has gone grey, 0 to 1. */
+  readonly grey: number;
+  /** Old scars across its face and shoulder, and a torn right ear. */
+  readonly scarred: boolean;
+}
+
+/** The looks of a dog, or of a wild beast built like one. */
+export type BeastLooks = DogLooks & { readonly wild?: Wild };
+
 /** Works out a dog's size. Heads are a little large, like those of people here. */
-export function sizeOf(looks: DogLooks): DogSize {
+export function sizeOf(looks: BeastLooks): DogSize {
+  if (looks.wild) return looks.wild.size;
   const h = looks.height / 100;
   const deep = h * 0.25 * (0.55 + 0.45 * looks.girth);
   const shoulder = h * 0.74;
@@ -111,10 +134,19 @@ export const headAt = (d: DogSize): readonly [number, number] => {
 export const eyeOf = (
   d: DogSize,
   side: 1 | -1,
-): { readonly at: readonly [number, number, number]; readonly radius: number } => ({
-  at: [side * d.skull * 0.6, d.skull * 0.2, d.skull * 0.64],
-  radius: d.skull * 0.265,
-});
+): { readonly at: readonly [number, number, number]; readonly radius: number } =>
+  d.eye
+    ? { at: [side * d.eye.at[0], d.eye.at[1], d.eye.at[2]], radius: d.eye.radius }
+    : {
+        at: [side * d.skull * 0.6, d.skull * 0.2, d.skull * 0.64],
+        radius: d.skull * 0.265,
+      };
+/** The middle of the line where the lips meet, from the middle of the skull: the lips draw back from here. */
+export const snarlAt = (d: DogSize): readonly [number, number, number] => [
+  0,
+  -d.skull * 0.26 - d.jaws * 0.52,
+  d.skull * 0.85 + d.muzzle * 0.5,
+];
 /** Where the tail begins, as [height, forward]. */
 export const tailRoot = (d: DogSize): readonly [number, number] => [
   d.middle + d.deep * 0.55,
@@ -186,5 +218,6 @@ export function dogRig(d: DogSize): Rig {
       );
     }
   }
+  if (d.snarls) bones.push({ name: 'snarl', parent: 'head', at: snarlAt(d) });
   return buildRig(bones);
 }

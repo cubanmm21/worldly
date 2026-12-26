@@ -4,7 +4,7 @@
  * is pure: it never changes its inputs, and the same inputs always give the
  * same result.
  *
- * What the player can do depends on the mode: in a scene, on a journey by map,
+ * What the player can do depends on the mode: in a fight, in a scene, on a journey by map,
  * in a settlement, or out in the wild. An action from another mode is refused.
  *
  * Depends on: actions.ts, turn.ts, and the rules each action calls.
@@ -12,6 +12,8 @@
 import type { Action } from './actions';
 import type { GameContent } from './content';
 import { meet } from './encounters';
+import { fightOn, isOver, leaveFight, startFight } from './fights';
+import { treat } from './medicine';
 import { passMinutes } from './passTime';
 import { pet } from './animals';
 import { greet, remark } from './remarks';
@@ -23,10 +25,12 @@ import { playTurn, type Turn } from './turn';
 import { walk } from './walking';
 
 /** What the player is doing. */
-export type Mode = 'scene' | 'journey' | 'town' | 'wild';
+export type Mode = 'over' | 'fight' | 'scene' | 'journey' | 'town' | 'wild';
 
-/** What the player is doing now. A scene comes before everything else. */
+/** What the player is doing now. Death, a fight, and a scene come before everything else. */
 export function modeOf(state: GameState): Mode {
+  if (isOver(state)) return 'over';
+  if (state.fight) return 'fight';
   if (state.scene) return 'scene';
   if (state.journey) return 'journey';
   return state.inTown ? 'town' : 'wild';
@@ -42,6 +46,10 @@ const ALLOWED: Readonly<Record<Action['type'], readonly Mode[]>> = {
   pet: ['town'],
   greet: ['town', 'wild', 'journey'],
   remark: ['town', 'wild'],
+  fight: ['town', 'wild', 'journey'],
+  'fight-on': ['fight'],
+  'leave-fight': ['fight'],
+  treat: ['town', 'wild', 'journey'],
   'set-out': ['town'],
   'travel-on': ['journey'],
   'turn-back': ['journey'],
@@ -83,6 +91,14 @@ function perform(turn: Turn, action: Action): void {
       return greet(turn, action.personId);
     case 'remark':
       return remark(turn, action.around, action.pace);
+    case 'fight':
+      return startFight(turn, action.bandId, action.by, action.things);
+    case 'fight-on':
+      return fightOn(turn, action.action);
+    case 'leave-fight':
+      return leaveFight(turn);
+    case 'treat':
+      return treat(turn, action.characterId, action.injuryId);
     case 'travel-on':
       return travelOn(turn);
     case 'turn-back':

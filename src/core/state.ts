@@ -20,8 +20,11 @@ import {
 } from './character';
 import type { GameContent } from './content';
 import { encountersSchema } from './encounters';
+import { bandsSchema } from './bands';
+import { brokenFightReference } from './fight';
+import { gameFightSchema } from './fights';
 import { clearFog, exploredSchema, unexplored } from './fog';
-import { idSchema } from './ids';
+import { idSchema, nameSchema } from './ids';
 import { firstLayout, landOf, outwardFrom, roadInto, WAY_IN } from './land';
 import { noRemarks, remarksStateSchema } from './remarks';
 import { seedRng } from './rng';
@@ -56,6 +59,9 @@ const COURIER_AHEAD = 38;
 const ROADSIDE = 3.2;
 /** How close the hero comes before the courier calls out, in metres. */
 const COURIER_HAILS = 15;
+
+/** What every hero sets out with. */
+const STARTING_SUPPLIES = { bandages: 2, draughts: 1 };
 
 /** An unsigned 32-bit integer, the unit of RNG state. */
 const uint32 = z.int().min(0).max(0xffff_ffff);
@@ -95,6 +101,17 @@ export const gameStateSchema = z
       .min(0)
       .describe('Metres walked in the wild since something last could have turned up.'),
     encounters: encountersSchema.describe('Scenes waiting nearby for the player to walk up to.'),
+    bands: bandsSchema.default([]).describe('Groups of enemies nearby.'),
+    fight: gameFightSchema.nullable().default(null).describe('The fight under way, if any.'),
+    supplies: z
+      .strictObject({ bandages: z.int().min(0).max(99), draughts: z.int().min(0).max(99) })
+      .default(STARTING_SUPPLIES)
+      .describe('What the party can use in a fight.'),
+    fallen: z
+      .strictObject({ hour, to: nameSchema })
+      .nullable()
+      .default(null)
+      .describe('When and to whom the hero fell. Nothing can be done in a game that is over.'),
     visited: z.array(idSchema).max(2000).describe('Settlements the player has been to.'),
     journey: z
       .strictObject({
@@ -167,6 +184,10 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     lastSeen: {},
     wandered: 0,
     encounters: [],
+    bands: [],
+    fight: null,
+    supplies: { ...STARTING_SUPPLIES },
+    fallen: null,
     visited: [],
     journey: null,
     scene: null,
@@ -246,11 +267,20 @@ export function brokenReference(state: GameState, content: GameContent): string 
   if (world.countries.some((c) => !Object.hasOwn(content.cultures, c.cultureId))) {
     return 'a culture';
   }
+  for (const band of state.bands) {
+    if (!Object.hasOwn(content.bands, band.kindId)) return `the band "${band.kindId}"`;
+    if (band.foes.some((f) => !Object.hasOwn(content.foes, f.foeId))) return 'an enemy';
+  }
+  if (state.fight) {
+    const broken = brokenFightReference(state.fight.fight, content);
+    if (broken !== undefined) return broken;
+  }
   for (const c of Object.values(state.characters)) {
     if (!Object.hasOwn(content.classes, c.classId)) return `the class "${c.classId}"`;
     if (!Object.hasOwn(content.cultures, c.cultureId)) return `the culture "${c.cultureId}"`;
     if (!Object.hasOwn(content.races, c.raceId)) return `the race "${c.raceId}"`;
     if (!Object.hasOwn(content.backgrounds, c.backgroundId)) return 'a background';
+    if (c.injuries.some((i) => !Object.hasOwn(content.injuries, i.id))) return 'an injury';
     if (c.traits.some((t) => !Object.hasOwn(content.traits, t))) return 'a trait';
   }
   return undefined;

@@ -7,8 +7,10 @@
  * To add an action: add it to the `Action` union below, then handle it in
  * reducer.ts (TypeScript reports an error until it is handled).
  *
- * Depends on: remarks.ts (types).
+ * Depends on: fight/, fights.ts, and remarks.ts (types).
  */
+import type { FightAction } from './fight';
+import type { Beginner, Thing } from './fights';
 import type { Around, Pace } from './remarks';
 
 /** Every action the game understands, told apart by the `type` field. */
@@ -31,6 +33,19 @@ export type Action =
   | { readonly type: 'greet'; readonly personId: string }
   /** Let someone near the hero say what they would say now, if anything (remarks.ts). */
   | { readonly type: 'remark'; readonly around: Around; readonly pace: Pace }
+  /** Begin a fight with a band nearby. The stage tells which trees and rocks are around. */
+  | {
+      readonly type: 'fight';
+      readonly bandId: string;
+      readonly by: Beginner;
+      readonly things: readonly Thing[];
+    }
+  /** In a fight: the one whose turn it is does something. */
+  | { readonly type: 'fight-on'; readonly action: FightAction }
+  /** Leave the battlefield once the fight has ended. */
+  | { readonly type: 'leave-fight' }
+  /** Dress someone's injury with a bandage. */
+  | { readonly type: 'treat'; readonly characterId: string; readonly injuryId: string }
   /** On a journey: keep going. */
   | { readonly type: 'travel-on' }
   /** On a journey by land: go back the way you came. */

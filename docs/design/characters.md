@@ -14,7 +14,7 @@ model. The data is in `src/content/data/` (classes, races, backgrounds, traits).
 | **Race** | The people your body belongs to. Sets looks, height, and a small gift. | Never |
 | **Background** | The life you led for years, such as Farmer, Soldier, or Scribe. Sets starting skills and silver. | Never |
 | **Traits** | Two words of personality, such as Brave or Greedy. They open choices, bend tests, and decide who gets along. | Rarely, through story |
-| **Homeland** | The culture you come from. Sets your name, and whose masters will teach you gladly. | Never |
+| **Homeland** | The culture you come from. Sets your name, and whose masters will teach you gladly. To become [Lineage](starting.md#lineage-not-homeland): the hero is from Ashfield | Never |
 
 ### Classes are jobs
 

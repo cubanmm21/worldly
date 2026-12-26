@@ -10,10 +10,15 @@
  * Depends on: core schemas; the JSON files in data/; scenes.ts.
  */
 import { backgroundSchema, classSchema, traitSchema } from '../core/character';
+import { bandKindSchema } from '../core/bands';
 import type { GameContent } from '../core/content';
 import type { Condition } from '../core/conditions';
 import { cultureSchema, TERRAINS } from '../core/culture';
 import { remarkSchema, type Remark } from '../core/remarks';
+import { abilitySchema } from '../core/fight/abilities';
+import { foeSchema } from '../core/fight/foes';
+import { armourSchema, FISTS, weaponSchema } from '../core/fight/gear';
+import { injurySchema } from '../core/fight/injuries';
 import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
 import { firstLayout, useLayouts } from '../core/land';
@@ -23,18 +28,24 @@ import { z } from '../core/schema';
 import { idSchema } from '../core/ids';
 import { unknownPlaceholders } from '../core/text';
 import { SETTLEMENT_KINDS, placeTextSchema } from '../core/world';
+import abilities from './data/abilities.json';
+import armour from './data/armour.json';
+import bands from './data/bands.json';
 import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
 import cultures from './data/cultures.json';
 import hints from './data/hints.json';
 import opening from './data/opening.json';
 import layouts from './data/layouts.json';
+import foes from './data/foes.json';
+import injuries from './data/injuries.json';
 import places from './data/places.json';
 import races from './data/races.json';
 import remarks from './data/remarks.json';
 import animals from './data/animals.json';
 import residents from './data/residents.json';
 import traits from './data/traits.json';
+import weapons from './data/weapons.json';
 import { scenes } from './scenes';
 
 /** Schema for a line that the interface shows by itself. */
@@ -56,18 +67,24 @@ interface Table {
 
 /** Every data file, by name. The file data/<name>.json holds a list called <name>. */
 export const tables = {
+  abilities: { entry: abilitySchema, file: abilities },
   animals: { entry: animalSchema, file: animals },
+  armour: { entry: armourSchema, file: armour },
+  bands: { entry: bandKindSchema, file: bands },
   backgrounds: { entry: backgroundSchema, file: backgrounds },
   classes: { entry: classSchema, file: classes },
   cultures: { entry: cultureSchema, file: cultures },
   hints: { entry: lineSchema, file: hints },
   opening: { entry: lineSchema, file: opening },
   layouts: { entry: layoutSchema, file: layouts },
+  foes: { entry: foeSchema, file: foes },
+  injuries: { entry: injurySchema, file: injuries },
   places: { entry: placeTextSchema, file: places },
   races: { entry: raceSchema, file: races },
   remarks: { entry: remarkSchema, file: remarks },
   residents: { entry: residentSchema, file: residents },
   traits: { entry: traitSchema, file: traits },
+  weapons: { entry: weaponSchema, file: weapons },
 } satisfies Record<string, Table>;
 
 /** The schema of a whole data file: its entries under the file's own name. */
@@ -170,6 +187,17 @@ export function brokenLinks(data: GameContent): string[] {
     need(data.scenes, a.sceneId, `Animal "${a.id}"`);
     for (const id of a.people) need(data.residents, id, `Animal "${a.id}"`);
   }
+  for (const a of Object.values(data.abilities)) need(data.classes, a.classId, `Ability "${a.id}"`);
+  for (const b of Object.values(data.bands)) {
+    for (const { foeId } of b.foes) need(data.foes, foeId, `Band "${b.id}"`);
+  }
+  need(data.weapons, FISTS, 'Whoever has no weapon');
+  for (const f of Object.values(data.foes)) {
+    const where = `Foe "${f.id}"`;
+    if (f.natural !== null) need(data.weapons, f.natural, where);
+    if (f.outfit.mainHand) need(data.weapons, f.outfit.mainHand.piece, where);
+    if (f.outfit.offHand) need({ ...data.weapons, ...data.armour }, f.outfit.offHand.piece, where);
+  }
   for (const kind of SETTLEMENT_KINDS) {
     for (const terrain of TERRAINS) need(data.places, `${kind}-${terrain}`, 'The place list');
   }
@@ -222,16 +250,22 @@ export const hintLines = Object.values(loadTable('hints', lineSchema, tables.hin
 /** Loads and checks everything. */
 function loadGameData(): GameContent {
   const data: GameContent = {
+    abilities: loadTable('abilities', abilitySchema, tables.abilities.file),
     animals: loadTable('animals', animalSchema, tables.animals.file),
+    armour: loadTable('armour', armourSchema, tables.armour.file),
+    bands: loadTable('bands', bandKindSchema, tables.bands.file),
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
     layouts: loadTable('layouts', layoutSchema, tables.layouts.file),
+    foes: loadTable('foes', foeSchema, tables.foes.file),
+    injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
     races: loadTable('races', raceSchema, tables.races.file),
     remarks: loadTable('remarks', remarkSchema, tables.remarks.file),
     residents: loadTable('residents', residentSchema, tables.residents.file),
     traits: loadTable('traits', traitSchema, tables.traits.file),
+    weapons: loadTable('weapons', weaponSchema, tables.weapons.file),
     scenes,
   };
   const problems = brokenLinks(data);

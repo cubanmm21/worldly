@@ -1,18 +1,15 @@
 <!--
-  Step 7: the hero's name, and the world they will walk in, whose seed is
-  kept behind a button.
+  Step 7: the hero's name.
 
-  Depends on: draft.svelte.ts, core (character.ts, culture.ts, state.ts).
+  Depends on: draft.svelte.ts, core (character.ts, culture.ts).
 -->
 <script lang="ts">
   import { MAX_NAME_PART } from '../../core/character';
   import { fullName } from '../../core/culture';
-  import { MAX_SEED_LENGTH } from '../../core/state';
   import type { Draft } from './draft.svelte';
 
   let { draft }: { draft: Draft } = $props();
 
-  let seedOpen = $state(false);
   const shown = $derived(
     fullName(draft.culture, draft.givenName.trim(), draft.familyName.trim()).trim(),
   );
@@ -52,25 +49,6 @@
     {draft.wanderer.name}. {draft.traits.map((id) => draft.content.traits[id]?.name).join(' and ')},
     or so they say.
   </p>
-
-  <h2>The world</h2>
-  {#if seedOpen}
-    <label class="seed">
-      World seed
-      <input maxlength={MAX_SEED_LENGTH} autocomplete="off" bind:value={draft.seed} />
-    </label>
-    <p class="dim">
-      {draft.seed.trim() === draft.shownSeed
-        ? 'This is the world you have been looking at. The same seed always makes the same world, so you can share it.'
-        : draft.seed.trim() === ''
-          ? 'Left empty, a new world is chosen for you.'
-          : 'Another world: its coasts, countries, and towns will differ from the ones you have seen here.'}
-    </p>
-  {:else}
-    <div class="options">
-      <button class="option" onclick={() => (seedOpen = true)}>Choose the world seed</button>
-    </div>
-  {/if}
 </section>
 
 <style>
@@ -101,11 +79,5 @@
     background: rgb(20 14 9 / 0.6);
     border: 1px solid var(--line);
     border-radius: 2px;
-  }
-
-  .seed {
-    display: block;
-    flex: none;
-    margin-bottom: 0.5rem;
   }
 </style>

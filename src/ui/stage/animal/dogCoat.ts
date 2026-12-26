@@ -7,13 +7,16 @@
  * (dogFace.ts) both paint with it, and a coat can be tuned here without
  * touching a shape.
  *
- * Depends on: core/animals.ts, dogForm.ts, figure/paint.ts, pixels.ts, random.ts.
+ * Depends on: core/animals.ts, dogForm.ts, dogRig.ts (types), wolfFace.ts (scars),
+ * figure/paint.ts, pixels.ts, random.ts.
  */
 import type { DogLooks } from '../../../core/animals';
 import { ramp, speck, tone, type Dab, type Ramp } from '../figure/paint';
 import { mix, rgb, type Rgb } from '../pixels';
 import { hash } from '../random';
 import { slide } from './dogForm';
+import type { BeastLooks, Wild } from './dogRig';
+import { faceScar, flankScar } from './wolfFace';
 
 /** A part of a dog, for its coat. */
 export type CoatPart = 'body' | 'neck' | 'head' | 'muzzle' | 'jaw' | 'leg' | 'paw' | 'ear' | 'tail';
@@ -41,6 +44,8 @@ export interface Place {
    * a face (a blaze, a mask, a cap) are laid out with it.
    */
   readonly head?: readonly [number, number, number];
+  /** Whether it is on the left side of the animal, where that matters. */
+  readonly left?: boolean;
 }
 
 /** Paints the coat at a place. */
@@ -255,7 +260,85 @@ const COATS: Readonly<Record<DogLooks['coat'], (looks: DogLooks) => Coat>> = {
     }),
 };
 
-/** The coat of a finely sculpted dog. */
-export function fineCoat(looks: DogLooks): Coat {
+/** How long and wide the banded guard hairs of a wolf's coat are, in metres. */
+const GUARD = { wide: 0.011, long: 0.06 } as const;
+
+/**
+ * Grizzled: the coat of a wolf. Dark guard hairs lie along the back over a
+ * paler coat, thinning out down the sides; legs, belly, cheeks, and the sides
+ * of the muzzle are pale, and the brow and the bridge of the nose dark.
+ */
+function grizzled(looks: DogLooks, wild: Wild): Coat {
+  const main = ramp(looks.main);
+  const dark = ramp(looks.second);
+  const pale = ramp(looks.pale);
+  const dusk = ramp(hex(mix(rgb(looks.main), rgb(looks.second), 0.55)));
+  const wan = ramp(hex(mix(rgb(looks.main), rgb(looks.pale), 0.55)));
+  const skin = ramp('#a87c74');
+  /** From -1 (pale) over 0 (the main colour) to 1 (dark). */
+  const shadeAt = ({ part, high, along, head }: Place): number => {
+    if (head) {
+      const [x, y, z] = head;
+      // Pale cheeks, lips, and spots over the eyes; a dark brow that runs down the nose.
+      const cheek = slide(0.12, -0.3, y) * slide(-0.5, 0.2, z);
+      const brow = slide(0.45, 0.8, y) * (1 - slide(0.6, 0.95, z) * 0.4);
+      const bridge = slide(0.9, 1.2, z) * slide(0.34, 0.1, x) * slide(-0.1, 0.1, y);
+      const round = slide(0.42, 0.2, Math.hypot(x - 0.5, y - 0.24, z - 0.72));
+      const spot = slide(0.26, 0.12, Math.hypot(x - 0.42, y - 0.62, z - 0.7));
+      const old = wild.grey * slide(0.5, 1.4, z) * 1.1;
+      return brow * 0.55 + bridge * 0.6 + round * 0.9 - cheek * 1.25 - spot * 1.1 - old;
+    }
+    switch (part) {
+      case 'body':
+        return (
+          slide(0.42, 0.86, high) * 1.25 -
+          slide(0.34, 0.1, high) * 1.2 +
+          slide(0.6, 0.85, along) * slide(0.5, 0.8, high) * 0.2
+        );
+      case 'neck':
+        return slide(0.45, 0.85, high) * 1.1 - slide(0.42, 0.16, high) * 1.2;
+      case 'tail':
+        return slide(0.72, 0.86, along) * 1.2 + slide(0.6, 0.9, high) * 0.7 - 0.2;
+      case 'leg':
+        return slide(0.45, 0.1, high) * -1 - slide(0.3, 0.8, along) * 0.45 + 0.1;
+      case 'ear':
+        return 0.35 + slide(0.6, 0.95, along) * 0.8;
+      case 'paw':
+        return -0.6;
+      default:
+        return -0.9 - wild.grey * 0.4;
+    }
+  };
+  return (place, at) => {
+    const [across, alongs] = place.grain;
+    const guard =
+      noise(across / GUARD.wide, alongs / GUARD.long, 41) * 0.65 +
+      noise(across / GUARD.wide / 2.3, alongs / GUARD.long / 1.7, 43) * 0.35 -
+      0.5;
+    const value =
+      0.5 + tuft(place.grain, at) * 0.8 + (place.high - 0.5) * 0.14 + (place.light ?? 0);
+    if (wild.scarred) {
+      const { head, left } = place;
+      const scar = head
+        ? faceScar([left ? head[0] : -head[0], head[1], head[2]])
+        : place.part === 'body' && left
+          ? flankScar(place.along, place.high)
+          : 0;
+      if (scar > 0.45) return tone(skin, 0.62, at, 0);
+      if (scar > 0) return tone(dark, 0.2, at, 0);
+    }
+    // Old coats are paler all over, and rougher.
+    const shade = shadeAt(place) + guard * (place.head ? 0.7 : 1.15) - wild.grey * 0.28;
+    if (shade > 0.78) return tone(dark, value, at, 0.1);
+    if (shade > 0.34) return tone(dusk, value, at, 0.1);
+    if (shade > -0.36) return tone(main, value, at, 0.1);
+    if (shade > -0.72) return tone(wan, value, at, 0.1);
+    return tone(pale, value - 0.04, at, 0.1);
+  };
+}
+
+/** The coat of a finely sculpted dog, or of a wild beast. */
+export function fineCoat(looks: BeastLooks): Coat {
+  if (looks.wild) return grizzled(looks, looks.wild);
   return COATS[looks.coat](looks);
 }

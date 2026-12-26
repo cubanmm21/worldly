@@ -269,6 +269,27 @@ export class Planter {
     return false;
   }
 
+  /** Every trunk and big rock within some metres of a spot. */
+  solidsNear(x: number, z: number, reach: number): Planted[] {
+    const found: Planted[] = [];
+    const wide = reach + FURTHEST + 4;
+    for (let i = Math.floor((x - wide) / TREE_CELL); i <= (x + wide) / TREE_CELL; i++) {
+      for (let j = Math.floor((z - wide) / TREE_CELL); j <= (z + wide) / TREE_CELL; j++) {
+        const tree = this.#remember(i, j);
+        if (tree && tree.solid > 0 && Math.hypot(tree.x - x, tree.z - z) <= reach) found.push(tree);
+      }
+    }
+    return found;
+  }
+
+  /** Whether a planted thing is a big rock or a cliff, which is not a tree. */
+  rockAmong({ model }: Planted): 'boulder' | 'crag' | undefined {
+    return (['boulder', 'crag'] as const).find((id) => {
+      const { first, count } = this.#set.of[id];
+      return model >= first && model < first + count;
+    });
+  }
+
   #remember(i: number, j: number): Planted | undefined {
     const key = `${i}:${j}`;
     if (this.#known.has(key)) return this.#known.get(key);

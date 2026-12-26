@@ -1,0 +1,298 @@
+/**
+ * Fights in the game: the only link between a game and the rules of a fight
+ * (fight/). It begins one with a band, passes on what fighters do, and works
+ * out what is left when it is over: health, experience, silver, and the dead.
+ *
+ * The stage plays what happened. It asks `newsOf` for it, which is never saved:
+ * whoever loads a game sees the fight as it stands.
+ *
+ * Depends on: fight/ (the rules), appearance.ts (what people wear), bands.ts,
+ * effects.ts (experience), ids.ts, land.ts, medicine.ts, party.ts, passTime.ts, schema.ts, time.ts, turn.ts;
+ * state.ts and content.ts (types).
+ */
+import { startingOutfit } from './appearance';
+import { distanceTo, STARTING_DISTANCE } from './bands';
+import { PLAYER_ID, type Character } from './character';
+import type { GameContent } from './content';
+import { awardXp } from './effects';
+import {
+  act,
+  aftermath,
+  beginFight,
+  chanceUnnoticed,
+  characterFighter,
+  fieldOnLand,
+  fightSchema,
+  foeFighter,
+  type Battlefield,
+  type Bout,
+  type Fight,
+  type FightAction,
+  type FightEvent,
+  type Fighter,
+  type Standing,
+} from './fight';
+import { idSchema } from './ids';
+import { landOf } from './land';
+import { injure } from './medicine';
+import { partyMembers, playerOf } from './party';
+import { passTime } from './passTime';
+import { z } from './schema';
+import type { GameState } from './state';
+import { clockAt } from './time';
+import { notice, type Turn } from './turn';
+
+/** The share of the silver that robbers leave, and that those who yield keep. */
+const LEFT_BY_ROBBERS = 0.2;
+const KEPT_BY_YIELDING = 0.5;
+/** Hours until a robbed hero wakes. */
+const HOURS_OUT_COLD = 6;
+/** How far around a spot is searched for one to stand on, in metres. */
+const SEARCH = 12;
+
+/** What grows or lies on a battlefield and is not part of the land: core does not know it. */
+const THINGS = {
+  tree: { name: 'a tree', top: Infinity },
+  boulder: { name: 'a boulder', top: 1.1 },
+  crag: { name: 'a crag', top: Infinity },
+} as const;
+/** Schema for one of them. */
+const thingSchema = z.strictObject({
+  kind: z.enum(['tree', 'boulder', 'crag']),
+  x: z.number(),
+  z: z.number(),
+  radius: z.number().min(0).max(4),
+});
+/** A tree or a rock on a battlefield, as the stage passes it in. */
+export type Thing = z.infer<typeof thingSchema>;
+/** The most of them on one battlefield. */
+export const MAX_THINGS = 800;
+/** Schema for all of them. The reducer checks what the stage sends with it. */
+const thingsSchema = z.array(thingSchema).max(MAX_THINGS);
+
+/** Schema for the fight of a game, with the ground it is on. */
+export const gameFightSchema = z.strictObject({
+  bandId: idSchema.describe('The band it is against.'),
+  things: thingsSchema.describe('The trees and rocks around, as they were when it began.'),
+  fight: fightSchema,
+});
+/** The fight of a game. */
+export type GameFight = z.infer<typeof gameFightSchema>;
+
+/** Who begins a fight: a band that has noticed the party, or the party. */
+export type Beginner = 'them' | 'party';
+
+/** What happened in the step that led to a fight. */
+const NEWS = new WeakMap<Fight, readonly FightEvent[]>();
+
+/** What happened in the last step of a fight, in order. Nothing for one that was just loaded. */
+export function newsOf(fight: Fight): readonly FightEvent[] {
+  return NEWS.get(fight) ?? [];
+}
+
+/** What `boutOf` worked out last. Reading the ground takes a moment, and all steps share it. */
+let known: { readonly key: string; readonly field: Battlefield } | undefined;
+
+/** The ground of a fight. */
+function fieldOf(
+  state: Pick<GameState, 'seed' | 'world'>,
+  centre: { readonly x: number; readonly z: number },
+  things: readonly Thing[],
+): Battlefield {
+  const key = [state.seed, centre.x, centre.z, things.length].join(':');
+  if (known?.key !== key) {
+    known = { key, field: fieldOnLand(landOf(state), centre, standingAmong(things)) };
+  }
+  return known.field;
+}
+
+/** Tells what of a list of things stands at a spot. */
+function standingAmong(things: readonly Thing[]): (x: number, z: number) => Standing | undefined {
+  // By squares of one metre, since a fight asks thousands of times.
+  const squares = new Map<string, Thing[]>();
+  for (const thing of things) {
+    const { x, z, radius } = thing;
+    for (let i = Math.floor(x - radius); i <= x + radius; i++) {
+      for (let j = Math.floor(z - radius); j <= z + radius; j++) {
+        const key = `${i}:${j}`;
+        squares.set(key, [...(squares.get(key) ?? []), thing]);
+      }
+    }
+  }
+  return (x, z) => {
+    const found = squares
+      .get(`${Math.floor(x)}:${Math.floor(z)}`)
+      ?.find((t) => (t.x - x) ** 2 + (t.z - z) ** 2 <= t.radius ** 2);
+    return found && { kind: found.kind, solid: true, ...THINGS[found.kind] };
+  };
+}
+
+/** Everything needed to ask about the fight of a game, or undefined if there is none. */
+export function boutOf(state: GameState, content: GameContent): Bout | undefined {
+  if (!state.fight) return undefined;
+  const { fight, things } = state.fight;
+  return { fight, content, field: fieldOf(state, fight.centre, things) };
+}
+
+/** What a member of the party wears and carries. */
+function outfitOf(character: Character): ReturnType<typeof startingOutfit> {
+  const { classId, cultureId, appearance } = character;
+  return startingOutfit(classId, cultureId, appearance.cloth);
+}
+
+/** Begins a fight with a band nearby. Throws if it is too far away. */
+export function startFight(turn: Turn, bandId: string, by: Beginner, sent: readonly Thing[]): void {
+  const { state, content, dice } = turn;
+  const band = state.bands.find((b) => b.id === bandId);
+  if (!band) throw new Error('There is nobody to fight.');
+  if (distanceTo(band, state) > STARTING_DISTANCE) throw new Error('That is too far away.');
+  const things = thingsSchema.parse(sent);
+
+  const { x, z } = state.position;
+  const party = partyMembers(state).map((member) =>
+    characterFighter(
+      content,
+      member,
+      { outfit: outfitOf(member), ...state.supplies },
+      { x, z },
+      member.id === PLAYER_ID,
+    ),
+  );
+  const foes = band.foes.map((f) => foeFighter(content, f.foeId, f.id, f));
+  const centre = { x: (x + band.x) / 2, z: (z + band.z) / 2 };
+  const field = fieldOf(state, centre, things);
+  const dark = clockAt(state.hour).isNight;
+  // Whoever begins may do so before the others know they are there.
+  const [comers, watchers] = by === 'party' ? [party, foes] : [foes, party];
+  const chance = chanceUnnoticed(comers, watchers, {
+    dark,
+    trees: field.standsAt(x, z) !== undefined || things.length > MANY_TREES,
+    above: heightOf(field, comers) - heightOf(field, watchers),
+  });
+  // A band that waits in the open seldom takes anyone unawares.
+  const surprises = dice.chance(by === 'party' ? chance : chance / 2);
+  const step = beginFight(
+    {
+      rng: dice.state,
+      centre,
+      dark,
+      fighters: [...party, ...foes],
+      unnoticed: surprises ? (by === 'party' ? 'party' : 'foes') : undefined,
+    },
+    field,
+    content,
+  );
+  state.fight = { bandId, things, fight: step.fight };
+  state.bands = state.bands.filter((b) => b.id !== bandId);
+  NEWS.set(step.fight, step.events);
+}
+/** From this many trees on a battlefield it is a wood, which helps whoever comes quietly. */
+const MANY_TREES = 40;
+
+/** The middle height of some fighters. */
+function heightOf(field: Battlefield, fighters: readonly Fighter[]): number {
+  return fighters.reduce((sum, f) => sum + field.heightAt(f.x, f.z), 0) / fighters.length;
+}
+
+/** The fighter whose turn it is does something. Throws if that is not allowed. */
+export function fightOn(turn: Turn, action: FightAction): void {
+  const { state, content } = turn;
+  const bout = boutOf(state, content);
+  if (!bout || !state.fight) throw new Error('There is no fight.');
+  const step = act(bout.fight, bout.field, content, action);
+  state.fight = { ...state.fight, fight: step.fight };
+  NEWS.set(step.fight, step.events);
+}
+
+/** Leaves the battlefield once the fight has ended, with whatever came of it. */
+export function leaveFight(turn: Turn): void {
+  const { state, content, dice } = turn;
+  if (!state.fight) throw new Error('There is no fight.');
+  const { fight, bandId } = state.fight;
+  const after = aftermath({ fight, content });
+  dice.state = after.rng;
+  state.fight = null;
+
+  const hero = fight.fighters.find((f) => f.id === PLAYER_ID);
+  if (hero) {
+    state.position = standNear(state, hero);
+    state.supplies = { bandages: hero.bandages, draughts: hero.draughts };
+  }
+  for (const { id, alive, health, injuryId } of after.party) {
+    const member = state.characters[id];
+    if (!member) continue;
+    member.health = health;
+    if (injuryId !== null) {
+      injure(content, member, injuryId);
+      const name = content.injuries[injuryId]?.name ?? 'an injury';
+      notice(turn, `${member.name} lives, but not unhurt: ${name.toLowerCase()}.`);
+    }
+    if (alive) continue;
+    if (id === PLAYER_ID) {
+      state.fallen = { hour: state.hour, to: nameOfFoe(fight, content) };
+      return;
+    }
+    state.party = state.party.filter((other) => other !== id);
+    notice(turn, `${member.name} is dead.`);
+  }
+
+  const { kind } = fight.ending ?? { kind: 'parted' };
+  const lose = (kept: number, text: (silver: number) => string): void => {
+    const lost = state.silver - Math.floor(state.silver * kept);
+    state.silver -= lost;
+    if (lost > 0) notice(turn, text(lost));
+  };
+  if (after.xp > 0) {
+    notice(turn, `You learn from it: ${after.xp} experience.`);
+    awardXp(turn, after.xp);
+  }
+  if (kind === 'won') {
+    const purse = content.bands[kindOf(bandId, content)]?.silver;
+    const found = purse ? dice.int(purse.least, Math.max(purse.least, purse.most)) : 0;
+    if (found > 0) {
+      state.silver += found;
+      notice(turn, `You find ${found} silver on them.`);
+    }
+  } else if (after.robbed) {
+    lose(LEFT_BY_ROBBERS, (silver) => `You wake hours later. ${silver} silver is gone.`);
+    passTime(turn, HOURS_OUT_COLD);
+  } else if (kind === 'yielded') {
+    lose(KEPT_BY_YIELDING, (silver) => `They let you go, and keep ${silver} silver.`);
+  }
+}
+
+/** The kind of a band, from its ID: the kind, the hour, and a number. */
+function kindOf(bandId: string, content: GameContent): string {
+  return Object.keys(content.bands).find((id) => bandId.startsWith(`${id}-`)) ?? '';
+}
+
+/** Who the hero fell to, for the last page of their story. */
+function nameOfFoe(fight: Fight, content: GameContent): string {
+  const foe = fight.fighters.find((f) => f.side === 'foes' && f.state === 'standing');
+  return (foe?.foeId && content.foes[foe.foeId]?.name) ?? 'the wilds';
+}
+
+/** A spot where someone can stand, as near as possible to another. */
+function standNear(
+  state: GameState,
+  { x, z }: { readonly x: number; readonly z: number },
+): { x: number; z: number } {
+  const land = landOf(state);
+  const steps = SEARCH * 2;
+  let best = state.position;
+  let least = Infinity;
+  for (let i = -steps; i <= steps; i++) {
+    for (let j = -steps; j <= steps; j++) {
+      const far = i * i + j * j;
+      if (far >= least || !land.canStand(x + i / 2, z + j / 2)) continue;
+      least = far;
+      best = { x: x + i / 2, z: z + j / 2 };
+    }
+  }
+  return best;
+}
+
+/** Whether the hero's story is over. Death is for good. */
+export function isOver(state: GameState): boolean {
+  return state.fallen !== null || playerOf(state).health <= 0;
+}

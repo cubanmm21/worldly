@@ -13,7 +13,7 @@ export interface Label {
   /** Where it is in the world, in metres. */
   readonly at: Vector3;
   readonly text: string;
-  /** Chooses its style: "country", "region", "city", "town", "village", "mark", "speech", "you". */
+  /** Chooses its style: "country", "region", "city", "town", "village", "mark", "speech", "you", "band", "blow". */
   readonly kind: string;
   /** How visible it is with the camera at a height (see cameraRig.ts), from 0 to 1. */
   readonly shown: (height: number) => number;
@@ -89,7 +89,7 @@ function hug(element: HTMLElement): void {
 }
 
 /** Kinds that may overlap others. */
-const FREE: ReadonlySet<string> = new Set(['mark', 'you', 'speech']);
+const FREE: ReadonlySet<string> = new Set(['mark', 'you', 'speech', 'band', 'blow']);
 
 /** Draws labels in an element that covers the picture. */
 export class Labels {
@@ -151,7 +151,7 @@ export class Labels {
         continue;
       }
       let shown = share > 0.02 && p.z < 1 && Math.abs(p.x) < 1.15 && Math.abs(p.y) < 1.15;
-      if (shown && !FREE.has(label.kind)) {
+      if (shown && !FREE.has(label.kind.split(' ')[0] ?? '')) {
         const w = label.text.length * 4.6 + 8;
         const box = { x, y, w, h: 13 };
         shown = taken.every((t) => Math.abs(t.x - x) > t.w + w || Math.abs(t.y - y) > t.h + 13);

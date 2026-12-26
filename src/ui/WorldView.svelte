@@ -15,16 +15,22 @@
   import Opening from './Opening.svelte';
   import { remarks } from './remarks.svelte';
   import type { Sight } from './stage/cameraRig';
+  import Aftermath from './fight/Aftermath.svelte';
+  import FightControls from './fight/FightControls.svelte';
+  import type { FightView } from './fight/view';
   import { Stage, type Lesson, type Prompt } from './stage/stage';
 
   let {
     session,
     onPlace,
+    quiet,
     children,
   }: {
     session: GameSession;
     /** Called when the player clicks a settlement on the map. */
     onPlace: (settlementId: string) => void;
+    /** Whether a panel is open, which has the keys. */
+    quiet: boolean;
     children?: Snippet;
   } = $props();
 
@@ -32,8 +38,9 @@
   let labels = $state<HTMLElement | undefined>();
   let prompt = $state<Prompt | undefined>();
   let sight = $state<Sight>('hero');
+  let fight = $state.raw<FightView | undefined>();
   let done = $state<Lesson | undefined>();
-  let stage: Stage | undefined;
+  let stage = $state.raw<Stage>();
   /** How often the stage was made. More than once for one screen is a bug, and a costly one. */
   let made = 0;
 
@@ -42,7 +49,8 @@
     const [picture, names] = [host, labels];
     // Untracked: the stage reads the game while it is being made, and must not
     // be made anew whenever the game changes. It watches the game by itself.
-    stage = untrack(
+    // Read from here, not from `stage`: this must not run again because it set that.
+    const built = untrack(
       () =>
         new Stage(picture, names, {
           game: () => {
@@ -57,6 +65,7 @@
           act: (action) => {
             session.act(action);
           },
+          onFight: (view) => (fight = view),
           onPrompt: (next) => (prompt = next),
           onSight: (next) => (sight = next),
           onPlace: (id) => {
@@ -67,13 +76,14 @@
           },
         }),
     );
+    stage = built;
     if (import.meta.env.DEV && ++made > 1) {
       session.problem = 'Bug: the 3D world was built again while playing. See WorldView.svelte.';
     }
     // For looking around from the browser's console while developing.
-    if (import.meta.env.DEV) Object.assign(window, { worldly: { stage, session } });
+    if (import.meta.env.DEV) Object.assign(window, { worldly: { stage: built, session } });
     return () => {
-      stage?.dispose();
+      built.dispose();
       stage = undefined;
     };
   });
@@ -100,7 +110,7 @@
     <span>{partOfDay(clock.hour)}</span>
     Day {clock.dayOfSeason} of {clock.season}, year {clock.year}
   </p>
-  {#if prompt && !session.game?.scene}
+  {#if prompt && !fight && !session.game?.scene}
     <button class="prompt" onclick={() => stage?.use()}><kbd>E</kbd> {prompt.text}</button>
   {/if}
   {#if sight !== 'hero' && !session.opening}
@@ -109,8 +119,20 @@
   {#if session.opening && session.game}
     <Opening game={session.game} content={session.content} {descend} />
   {:else}
+    {#if fight && stage}
+      <FightControls view={fight} controls={stage.fight} content={session.content} {quiet}>
+        {#snippet aftermath()}<Aftermath bout={fight!.bout} />{/snippet}
+      </FightControls>
+    {/if}
     {@render children?.()}
-    <Hints {done} quiet={sight !== 'hero' || !!session.game?.scene || !!prompt} />
+    <Hints
+      {done}
+      quiet={sight !== 'hero' ||
+        !!fight ||
+        session.mode === 'over' ||
+        !!session.game?.scene ||
+        !!prompt}
+    />
   {/if}
 </div>
 
@@ -255,6 +277,44 @@
 
   .labels[data-words='large'] :global(.speech) {
     font-size: 1.3rem;
+  }
+
+  .labels :global(.band) {
+    padding: 0.05rem 0.5rem;
+    font-size: 0.9rem;
+    color: #f4e6bf;
+    background: rgb(58 24 16 / 0.75);
+    border-radius: 0.2rem;
+    text-shadow: none;
+  }
+
+  .labels :global(.blow) {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #f4e6bf;
+    text-shadow:
+      0 0 3px #1c1008,
+      0 1px 2px #1c1008,
+      0 0 7px #1c1008;
+  }
+
+  .labels :global(.blow.harm) {
+    font-size: 1.6rem;
+    color: #ff9d7a;
+  }
+
+  .labels :global(.blow.grave) {
+    font-size: 2.1rem;
+    color: #ff7350;
+  }
+
+  .labels :global(.blow.heal) {
+    color: #bfe39a;
+  }
+
+  .labels :global(.blow.miss) {
+    font-style: italic;
+    font-weight: normal;
   }
 
   .labels :global(.mark) {

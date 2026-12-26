@@ -1,0 +1,49 @@
+{
+  "$schema": "./abilities.schema.json",
+  "abilities": [
+    {
+      "id": "shove",
+      "name": "Shove",
+      "description": "Push someone up to 4 metres: into things, off ledges, or into the water.",
+      "classId": "fighter",
+      "rank": 1,
+      "does": "shove",
+      "stamina": 1,
+      "metres": 4,
+      "damage": 0
+    },
+    {
+      "id": "whirl",
+      "name": "Whirl",
+      "description": "Spin once. Strikes everyone in reach, and drives back whoever is hit.",
+      "classId": "fighter",
+      "rank": 2,
+      "does": "whirl",
+      "stamina": 3,
+      "metres": 1.5,
+      "damage": 0.8
+    },
+    {
+      "id": "charge",
+      "name": "Charge",
+      "description": "Run up to 8 metres straight ahead, and carry the first enemy you hit along with you.",
+      "classId": "fighter",
+      "rank": 4,
+      "does": "charge",
+      "stamina": 3,
+      "metres": 8,
+      "damage": 1
+    },
+    {
+      "id": "hold-the-line",
+      "name": "Hold the line",
+      "description": "Until your next turn, whoever tries to pass within your reach is struck and stopped.",
+      "classId": "fighter",
+      "rank": 6,
+      "does": "hold",
+      "stamina": 3,
+      "metres": 0,
+      "damage": 0
+    }
+  ]
+}

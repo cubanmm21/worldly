@@ -20,6 +20,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "cost": "vitest run --config scripts/cost.config.ts scripts/figures.cost.ts",
+    "fights": "vitest run --config scripts/cost.config.ts scripts/fights.cost.ts",
     "clipping": "vitest run --config scripts/cost.config.ts scripts/clipping.cost.ts",
     "pictures": "node scripts/pictures.mjs",
     "generate": "vitest run src/content/generated.test.ts --update",

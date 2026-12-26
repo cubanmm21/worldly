@@ -48,6 +48,14 @@ export interface DogStance {
   tailWag: number;
   /** Wags a second. */
   wagSpeed: number;
+  /** How far the lips are drawn back from the teeth, 0 to 1. Only wild beasts can. */
+  snarl: number;
+  /** The whole animal, feet and all, moved off its place: to its left, up, and ahead, in metres. */
+  aside: number;
+  lift: number;
+  leap: number;
+  /** How far it is tipped over onto its right side, in radians; below 0 onto its left. */
+  tip: number;
   /** Front left, front right, hind left, hind right. */
   readonly paws: readonly [PawPlace, PawPlace, PawPlace, PawPlace];
 }
@@ -63,6 +71,17 @@ export interface DogMoment {
   /** A steady number from 0 to 1 that differs between dogs. */
   readonly self: number;
 }
+
+/**
+ * Changes a pose that was just written, for things no dog does, such as a
+ * wolf's bite. It says how firmly the feet stand on the ground of the world
+ * (1; with 0 the paws go where the stance lays them out), and how quickly the
+ * body follows, per second.
+ */
+export type DogAct = (
+  stance: DogStance,
+  moment: DogMoment,
+) => { readonly planted: number; readonly ease: number };
 
 /** A stance to write into. */
 export function createDogStance(): DogStance {
@@ -85,6 +104,11 @@ export function createDogStance(): DogStance {
     tailLift: 0.5,
     tailWag: 0,
     wagSpeed: 2,
+    snarl: 0,
+    aside: 0,
+    lift: 0,
+    leap: 0,
+    tip: 0,
     paws: [paw(), paw(), paw(), paw()],
   };
 }
@@ -109,6 +133,11 @@ export function easeStance(now: DogStance, to: DogStance, t: number): void {
     'tailLift',
     'tailWag',
     'wagSpeed',
+    'snarl',
+    'aside',
+    'lift',
+    'leap',
+    'tip',
   ] as const;
   for (const key of keys) now[key] += (to[key] - now[key]) * t;
   now.paws.forEach((paw, i) => {

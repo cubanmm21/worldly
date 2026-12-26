@@ -93,6 +93,248 @@ leave a scar.
   that show the player their odds. Enemies never know more than they can see.
 - Beasts are simpler, and fear fire.
 
+## What others do, and what was chosen
+
+Written for M3-01 from knowledge of the genre, not from a new search.
+
+| Question | Others | Chosen | Why |
+|---|---|---|---|
+| **What a turn holds** | D&D 5e and Baldur's Gate 3: movement, an action, a bonus action, a reaction. Original Sin 2: points for everything. XCOM: two actions, and shooting ends the turn | The first | Moving never competes with acting, so people walk about and use the ground. Points reward standing still and doing sums |
+| **Hitting** | 5e: a d20 against armour. XCOM: a percentage with a list of reasons. Original Sin 2: nearly always hits | A percentage with reasons, from 5 to 95 | The player sees the whole sum before choosing. Certain hits would make cover and height worth nothing |
+| **Armour** | 5e: harder to hit. Original Sin 2: a second bar of health that blocks conditions | Taken off damage; shields make hitting harder | Plate and a shield feel different. A second bar forbids tactics until it is gone |
+| **Height** | Baldur's Gate 3: +2 or −2. Original Sin 2: more damage and range | ±10% and a quarter more range, for shots only | Worth a walk, never the only answer |
+| **Cover** | XCOM: attached to squares, half and full. Original Sin 2: line of sight only | Half and full, found by lines from the eyes to legs, chest, and head | Gridless, and what the eye sees is what the rules say |
+| **Flanking** | 5e: optional, a large bonus. XCOM: cancels cover | +10% in close fighting, from an angle of 120° | Rewards surrounding without deciding the fight |
+| **Leaving reach** | 5e: one strike, once a round. Original Sin 2: only with a talent | As 5e, but not with a bow in hand | Makes a front line possible without a grid |
+| **Going down** | 5e: death saves by dice. XCOM: a countdown | A countdown of 3 turns | Friends can plan around a number, not around luck |
+| **Who acts when** | Baldur's Gate 3: friends in a row act in any order. Original Sin 2: sides take turns one by one | One by one, by initiative | Simple to show and to save. Friends in a row could share their turns later without changing the state |
+
+## The rules as built
+
+Built in M3-01, in `src/core/fight/`. All numbers are named constants at the top
+of their file, or fields in the data. Where the design above was open:
+
+- **Reach and shots.** Every weapon has a reach, or a good and a farthest range.
+  A long shot is 15% harder, and so is one at someone lying down; an enemy within
+  2 m makes any shot 20% harder. At night nobody unlit is seen beyond 16 m.
+- **Run** is an action that gives a turn's movement again. **Flee** is the same
+  and marks the runner: they are out when they come to the edge of the
+  battlefield, or begin their next turn 16 m or more from every enemy.
+- **A second weapon** strikes as the quick action, without the strength of skill.
+- **Guard** makes a fighter 12% harder to hit until their next turn.
+- **Shoving** can be done by anyone, 1 to 2 m. The Fighter's training makes it up
+  to 4 m and 15% surer, for 1 stamina; without stamina they shove like others.
+- **Falls** beyond 1 m do 3 damage a metre, and from 2 m on leave one lying down.
+  A jump saves a metre. Running into something does 2, and 2 for each metre of
+  the push that was left.
+- **Deep water.** Nobody walks in by choice. Whoever is in it swims at three
+  times the cost, cannot shoot, and tests Athletics each turn against going under.
+- **Light weapons** (dagger, rapier, sabre, staff) use Grace if it is higher.
+- **A held line** strikes and stops everyone who comes into reach or leaves it.
+- **Beasts** die at 0; people and creatures are downed like anyone.
+- **Quiet.** After 8 rounds in which nobody is hurt, both sides draw off
+  (`parted`), so that every fight ends.
+- **Losing to robbers** leaves everyone alive with 1 health and an injury.
+- **Class rank** is not stored in a character yet, so `characterFighter` takes it
+  (1 if left out): a new Fighter only knows Shove.
+
+### Minds
+
+A mind weighs up to about 60 places with `strikeOdds` and `shoveOdds`, takes off
+what each place risks, works out the way to the best six, and adds a doubt that is
+smaller the more cunning the enemy. An enemy that has gone out of sight and is
+more than 10 m away is where it was last seen. Its doubt is not drawn from the
+fight's dice, so it cannot foresee a roll. It never strikes the downed. Fear is
+what they have lost, how the sides compare, and a little chance, against their
+`nerve`.
+
+### Balance
+
+`npm run fights` plays and prints this (2026-12-26, 60 fights each, 14 m apart in
+a clearing, level 1, no draughts; wins and average rounds):
+
+| Alone against | Fighter | Ranger | Scholar | Wanderer |
+|---|---|---|---|---|
+| A bandit | 100%, 4.2 | 100%, 3.9 | 90%, 5.8 | 97%, 5.6 |
+| Bandit and archer | 48%, 6.9 | 55%, 7.1 | 17%, 6.2 | 20%, 6.9 |
+| Bandit and spearman | 53%, 6.3 | 83%, 7.4 | 10%, 6.1 | 25%, 7.1 |
+| All three | 5%, 5.5 | 2%, 5.0 | 0%, 4.3 | 0%, 4.8 |
+| Bandit captain | 68%, 7.4 | 52%, 9.3 | 12%, 8.7 | 18%, 9.3 |
+| Two wolves | 100%, 4.1 | 100%, 3.1 | 97%, 5.0 | 100%, 4.8 |
+| Three scrattlings | 95%, 3.4 | 95%, 4.1 | 70%, 4.4 | 85%, 4.1 |
+
+- The goal was 85%, 50%, and rarely. One and two cannot both be met: whoever
+  beats two half the time has far more than one needs. Two was held to.
+- The Scholar and the Wanderer are weak alone until their own abilities exist.
+- A decision takes about 1 ms on average and under 7 ms at worst on the owner's
+  computer (budget: 10 ms), and pauses on the way.
+
+## Connecting it
+
+Everything is exported from `src/core/fight/index.ts`; use nothing behind it.
+
+1. **Begin.** Make a field with `fieldOnLand(land, centre, more)`, where `more`
+   tells what the stage planted (trunks, by `Standing`). Make fighters with
+   `characterFighter` and `foeFighter`, and call `beginFight` with the game's
+   dice. Keep the returned `fight` in the game state under `fightSchema`, and
+   check a loaded one with `brokenFightReference`. The field is never saved: make
+   the same one again, with the same trunks.
+2. **Play events.** Every step returns `events`: play them in order
+   (`events.ts` says how), then show the new state.
+3. **The player's turn.** `currentFighter(fight).side` is `party`. For hovering:
+   `reachOf` once a turn, then `planMove`, `strikeOdds`, `shoveOdds`,
+   `planCharge`, `whirlTargets`; each gives a `problem` in words, or the result
+   with its reasons. `problemWith` says whether any action is allowed now, and
+   `act` does it.
+4. **Everyone else's turn.** Run the generator `decide`, a pause at a time, over
+   as many frames as it needs. `act` on each action it returns, in order. Stop and
+   ask again when `problemWith` refuses one, or when the list is done and it is
+   still their turn. Drop the rest of the list as soon as the turn has passed.
+5. **The end.** `fight.ending` is set. `aftermath` says who lives, with what
+   health and injury, the experience, and whether they were robbed; put its `rng`
+   back into the game.
+
+In the reducer, an action holds one `FightAction`; the state it returns holds the
+new fight, and its events travel beside the state, not in the save.
+
+**Left for later, and where it fits:** surfaces and breaking things change the
+field, so wrap `Battlefield` with what the fight has changed and keep those
+changes in the fight's state; `Standing.kind` is where an object's data will
+hang. Throwing is an action. New abilities of the four kinds are only data.
+The real land is gentle: apart from bridges and mountains it has hardly a ledge,
+so places meant for shoving must be built by hand.
+
+## The controls
+
+What lies over the 3D world during a fight (`src/ui/fight/`, M3-03). The world is
+the picture, so everything sits at the edges and the middle stays free.
+
+| Where | What |
+|---|---|
+| Top | Who acts after whom, the one acting now larger, and the round. Pointing at a card turns the view to them |
+| Bottom | The one whose turn it is: health, movement, stamina, action and quick action, conditions; below that, what they can do |
+| At the pointer | The chance, the damage, the reasons, where a shove leads, metres, and who gets to strike |
+| Above the bar | The last thing that happened; the rest unfolds |
+| Middle | Only once the fight has ended: how, and what that means |
+
+**Keys.** 1 to 9 choose an action, 0 opens the rare ones, T lists the targets,
+Space ends the turn or, while others act, hurries them, and Escape goes back one
+step. An action keeps its key all fight long: help for a friend who goes down is
+added at the end of the bar, or behind "More" if the bar is full, which then says
+"help".
+
+**Chosen, and why:**
+
+- **The reasons are always beside the odds**, as in Baldur's Gate 3 and XCOM, and
+  come from the same function as the dice. Showing only a number teaches nothing
+  about cover, height, or flanking.
+- **Costs are shapes:** a disc is the action, a lozenge the quick one, a bolt is
+  stamina. The same shapes stand on the buttons and among what is left, so that no
+  legend is needed. Sides differ in shape too: discs and flat cards for the
+  party, shields and pointed cards for its enemies.
+- **What is not possible stays in its place, grey, with the reason.** Hiding it
+  would move everything else and hide what one could learn.
+- **Words instead of icons on the buttons.** There are few actions, and nobody has
+  to learn a sign for "steady". Icons can be added beside the words later.
+- **A list of targets** offers every enemy with the odds, the way up to those out
+  of reach, and the eight directions, so that a fight can be played by keyboard
+  alone and with a screen reader. It calls the same actions as a click.
+- **No question before ending a turn** that has an action left: it would be asked
+  every round. Only fleeing and yielding ask, as they cannot be taken back.
+- **Space does nothing for a moment after a turn begins,** so that hurrying an
+  enemy never ends one's own turn.
+
+**Its parts.** `view.ts` is all that the controls know of the stage. Pure and
+tested: `names.ts` (numbers for those who are alike; use it for names in the world
+too), `tell.ts` (events as sentences), `actions.ts` (the bar), `choices.ts` (the
+list), `pointer.ts` (the words at the pointer, and where they go). Everything
+drawn hangs on `FightControls.svelte`, which fills whatever lies over the world.
+
+**Trying it without the 3D stage:** `gallery.html?show=fight` plays a real fight
+on a flat map; `fightExhibit.ts` lists what the address can ask for.
+
+## Enemies' looks
+
+`raiseFoe` (`src/ui/stage/fight/foe.ts`) makes the body of any enemy in
+`foes.json`, bit by bit, and gives back an actor (`actor.ts`). A seed decides
+what is its own; the same seed always gives the same body.
+
+| Enemy | Built from | What tells it apart |
+| --- | --- | --- |
+| Wolf, old wolf | The dogs' skeleton, gaits, and fur, with a wolf's measures (`animal/wolf.ts`) | Long legs, narrow chest, a ruff, a head held low, lips drawn back. The old one is bigger and grey, with scars and a torn ear. |
+| Scrattlings | The skeleton people have, with a body and stances of its own (`scrattlingBody.ts`, `scrattlingDeeds.ts`) | Wide ragged ears that open forward, pale glaring eyes, a bristling hump, long claws, splayed feet. In a hurry it goes on all fours. |
+| Scrattling slinger | The same | Full cheeks, a coloured shawl, and a sling. It spits a stone into its palm before each throw. |
+| Bandits | People, in the outfit of the data (`outlaw.ts`) | Stern, scarred, or sooty faces, uncut hair, faded cloth. From afar: a bare head and an axe, a wide helmet and a spear, a green hood and a bow, a red fur cloak and a shield. |
+
+- **Chosen:** new measures and coats on skeletons that already move well. A body
+  modelled by hand would need its own movements, and would not match the rest.
+- **Nobody small is a bandit.** People of the short races look like children
+  from the height of the camera, so bandits are at least 95% of the usual height.
+- **Nothing added for looks may count in a fight**: only pieces that are neither
+  weapons nor armour.
+- Limits: 11,000 triangles near and 3,500 far (`coarse`). `npm run cost` lists all.
+- To look at them: `gallery.html?show=foe&foe=wolf&deed=strike&at=0.3&seed=2`; the
+  other options are at the top of `fight/exhibits.ts`.
+
+## Fighting movements
+
+People's part of a fight on the stage (M3-04). The stage says what someone does (`Deed`, in
+`src/ui/stage/fight/actor.ts`); `Person` (`fight/person.ts`) makes their figure do it, and answers
+when it lands and how long it lasts.
+
+**Chosen: keys as data, solved by the figure's own joints.** A movement is a short list of moments
+(`figure/keys.ts`): where the hips, chest, hands, and feet are, with smooth curves between them that
+never overshoot. Hands and feet are then put in place by the solver every figure already has, so one
+blow fits every body, and both palms stay on a long handle. Not chosen: recorded animations (they
+would need a skeleton like the recording's, a tool, and licences, and would not fit our short arms),
+and movement by physics alone (weight comes free, but nobody can say when a blow lands).
+
+**What gives weight.** The step comes first, then the hips, the chest, and the arm last. The blow is
+the fastest part; it runs on past its mark, hangs there, and only then does the body gather itself.
+
+**Blows** are in `figure/blows.ts`, three for each way of fighting (`Style`): sword, curved, fence,
+chop, knife, great, katana, spear, pike, staff, fists. A weapon names its style in
+`figure/pieces/weapons.ts`, and `bothHands` if it is held differently when the other hand is empty.
+To add a blow, add an entry with its four times (wound up, lands, swung through, over), how far the
+body turns, and the hands at the first three. The body turns by itself so that it lands straight ahead.
+
+**When it lands.** `lands` is the moment the blow arrives. For a block, parry, or dodge it is the
+moment they meet the blow, so the stage starts them 0.19 seconds before it. In a jump people and
+creatures raise their own bodies; the stage carries them along, and higher only over long gaps.
+
+**Lying** (`figure/lying.ts`, `figure/rest.ts`): the lowest point of the body, with what is worn on
+the head, is measured each frame and rests on the ground.
+
+**Looking at it.** The gallery shows any deed as a strip of moments, with a dark tile where it lands:
+`gallery.html?show=deed&class=knight&deed=strike&variant=1&face=45`. `deed`, `variant`, `mainHand`,
+`offHand`, `from` (degrees), `force`, and `after` (a deed before it) can be set; see
+`figure/exhibits.ts`. `person.test.ts` plays every blow of every style and measures weapons in the
+body, palms off handles, feet that slide, and anything in the ground.
+
+## The dead
+
+Whoever dies or goes down falls limp (`src/ui/stage/ragdoll.ts`), pushed by the last blow, and lies
+as the ground lies. Asked for by the owner: a fall that is always the same looks stiff.
+
+**Chosen: a small solver of our own.** A body is about twenty weighted points at the joints and
+corners of the trunk and head, held together by rods and moved in steps of a ninetieth of a second
+(position based dynamics, as in Jakobsen's work for Hitman). Not chosen: a physics engine such as
+Rapier (a megabyte and a dependency for one thing, and its bodies would have to be kept in step with
+ours), and falls as movements (they fit neither slopes nor the side the blow came from).
+
+- **Joints have limits:** hinges for elbows and knees, cones for the rest. A limit takes speed away
+  and never gives any, or the body bounces up again.
+- **Life leaves it over a moment:** muscles hold the last pose at first and let go, so that people
+  crumple instead of dropping like a sack.
+- **What is held comes loose** and falls beside the body, lying on its real edges.
+- **It ends.** A body that is still, or has fallen for five seconds, rests and costs nothing.
+- **The downed** fall in the same way. When they rise they gather themselves for 0.45 seconds, from
+  how they lie to how the movement begins, face up or face down.
+- A fight that is opened again shows the dead lying already.
+
+What is particular to a kind of body is data: `figure/personLimp.ts`, `animal/dogLimp.ts`, and `LIMP`
+in `fight/scrattling.ts`. A new creature needs its points, its rods, and its limits, and no new code.
+
 ## How it is built
 
 | Part | Job |
@@ -100,11 +342,12 @@ leave a scar.
 | `src/core/fight/` | Pure rules: turns, movement, line of sight, cover, damage, surfaces, enemy decisions. All dice from the seed |
 | `src/content/` | Weapons, abilities, enemies, objects, surfaces |
 | `src/ui/stage/` | Fighters, objects, fire, and aiming aids in the 3D world |
+| `src/ui/fight/` | [The controls](#the-controls) |
 
 The fight reads the world through one interface (height, what blocks walking
 or sight, what stands where), so it can be tested on small made-up
 battlefields, and handcrafted places can shape their own.
 
-Order of work: movement and basic attacks in the world first; then cover,
+Order of work (the rules of the first two steps, and part of the last, are done): movement and basic attacks in the world first; then cover,
 height, and shoving; then objects and surfaces; then abilities, injuries, and
 cleverer enemies.

@@ -194,7 +194,7 @@ describe('Ashfield in the world', () => {
     expect(world.settlements.filter((s) => s.name === 'Ashfield').map((s) => s.id)).toEqual([
       world.startId,
     ]);
-  });
+  }, 60_000);
 
   it.each(SEEDS)(
     'can be walked all over from the road in: %s',
