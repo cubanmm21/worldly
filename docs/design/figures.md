@@ -59,7 +59,7 @@ rests, and brings its own holder, which stays visible when it is empty.
 |---|---|---|
 | Sword, sabre | Left hip, hilt forward | Scabbard on the belt |
 | Second blade, dagger | Right hip, or small of the back | Sheath |
-| Great sword, long axe | Slanted across the back | Straps, or a back scabbard |
+| Great sword, long axe | Slanted across the back | [The back harness](#the-back-harness) |
 | Axe, mace, hammer | Hip | Belt loop or ring |
 | Bow | Across the back, by the quiver | Strap |
 | Shield | On the back, over the cloak | Its own strap |
@@ -69,12 +69,45 @@ rests, and brings its own holder, which stays visible when it is empty.
 - **Peaceful by default.** In towns, on the road, and in talk, weapons are away.
   They come out for a fight, when danger is near, or when the player says so.
   People notice a drawn blade in a village.
-- Drawing and putting away are movements of their own: the hand goes to the
-  hilt, and the weapon changes place at the moment the hand meets it.
+- **Nothing floats and nothing pops** (the owner's rule). Whatever is put away
+  visibly hangs from something, and that from the body or the armour. A weapon is
+  drawn along the path it could really take: the hand closes on the grip, the
+  blade leaves its holder the way the holder is made to let it out, and only then
+  does it swing free. It never passes through the body, the head, or a cloak.
+- Drawing flows into the fight: it can be done while walking or turning, and ends
+  in the class's guard. Putting away is slower, and a glance goes with it.
 - Two things never rest in one place. What is worn decides: a pack moves the
   shield to the arm, and a cloak lies beneath a shield and over a scabbard.
 - Things at rest swing and settle by the same springs as other gear
   ([performance](performance.md)), and clear the legs when walking and sitting.
+
+- Settings can **hide** what is stowed, the harness, the helmet, or the cloak.
+  Showing everything is the default.
+
+#### The back harness
+
+The owner's idea (2026-12-26): a leather harness with a **U-shaped socket** that
+a great sword slots down into, and is pulled up out of, over the head.
+
+- **How it holds.** The socket sits behind the shoulder, leather over an iron
+  core, and the crossguard rests on its two arms. Lower down, a short open loop
+  keeps the blade from swinging.
+- **How it lets go.** An arm is shorter than such a blade, so it could never be
+  pulled out of a full scabbard on the back. The U is therefore open to the
+  outside: the sword is lifted a hand's breadth, until the guard clears the arms,
+  and then the blade swings out through the opening and over the shoulder. The
+  second hand joins as it comes down into the guard.
+- **How it is worn** depends on what is beneath:
+
+| Over | Straps |
+|---|---|
+| Cloth, leather, gambeson, mail | Three: one round the waist, one up over the shoulder, one below it under the armpit, meeting at a plate behind the shoulder |
+| Plate | A **Y** of short straps from the socket to studs on the edges of the back plate. Nothing crosses the breastplate |
+| A cloak | To be tried: the harness over the cloak, or the cloak thrown to the other shoulder |
+
+- Long axes use the same harness, with a ring for the socket.
+- It is a piece like any other, shaped by the wearer's measurements and the
+  layers beneath. Exact shapes are settled with the owner by looking at them.
 
 **Stances** depend on three things, each a small change laid over the one before:
 

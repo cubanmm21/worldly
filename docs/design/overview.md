@@ -178,6 +178,7 @@ into GitHub Releases.
 | 2026-12-26 | The look is PlayStation 1 charm with modern detail: sharp pixels and chunky shapes, but fine textures with relief, real layers, and modelled detail on gear, buildings, and objects. Decided by the owner. See [STYLE.md](../../assets/STYLE.md#both-worlds-playstation-1-charm-modern-detail). |
 | 2026-12-26 | Weapons are sheathed and shields stowed unless needed, each class has its own bearing, and people have small idle movements and look at what matters. Asked for by the owner. See [figures.md](figures.md#carried-drawn-and-at-rest). |
 | 2026-12-26 | Eyes move by themselves, and short remarks appear in bubbles above people: companions, townsfolk, and the hero at landmarks. Asked for by the owner. Nothing that matters is said only there. See [narrative.md](narrative.md#remarks-short-words-above-a-head). |
+| 2026-12-26 | Weapons are stowed and drawn as they really could be: nothing floats on a back or appears in a hand. Great swords sit in a harness with an open U-shaped socket. Hiding gear is a setting, off by default. Decided by the owner. See [figures.md](figures.md#the-back-harness). |
 
 ## Open questions
 
