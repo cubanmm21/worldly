@@ -60,6 +60,31 @@ caught by CI.
 Write in the second person, present tense. Keep passages under about 120
 words. End on something the player can act on.
 
+## Remarks: short words above a head
+
+Asked for by the owner on 2026-12-26: companions, and others, say small things
+in a bubble as they go. This is colour, never the story: whatever matters is
+said in dialogue.
+
+- **Who:** companions first (M4), the hero's own murmured thoughts when alone,
+  and townsfolk, who already greet the player this way (`greetings.json`,
+  `core/greeting.ts`). Remarks extend that, with more moments and speakers.
+- **When:** a landmark or place of interest comes into view, a new land or town
+  is entered, the weather turns, night falls, someone is hungry or hurt, an old
+  place is seen again, after a fight, a dog does something, or it has simply been
+  quiet for a while. Companions also answer each other.
+- **They help the player see.** A remark on a landmark turns the speaker's head
+  toward it, so the words point at something real without a marker on screen.
+- **They sound like the one who speaks:** by background, class, race, traits,
+  and what they think of the hero.
+- **Rarely, and briefly.** At most about ten words. One bubble at a time in a
+  party, with a good pause between, and none during dialogue, fights, or
+  cutscenes. The same remark is not repeated until long after.
+- **Quiet to look at:** a small parchment bubble in the style of the interface,
+  which fades by itself, is never clicked, and stays out of the way of names.
+  Settings can turn remarks down or off, and set their size.
+- Data only: a line, its moment, conditions, and who may say it.
+
 ## Checks
 
 CI checks every scene: schema, links, unreachable passages, duplicate choices,

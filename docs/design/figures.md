@@ -94,6 +94,14 @@ stretches. Which ones depends on the class, the gear, the weather, and the hour.
 - **They look at things that matter:** whoever speaks, a passer-by, a dog, a
   sound, the way ahead, the weapon someone has drawn. Eyes go first, then the
   head, then the shoulders.
+- **Eyes live** (the owner's request). They dart to something, rest, and dart
+  on; they drift when somebody is lost in thought, meet the eyes of whoever they
+  talk to and look away now and then, and lead every turn of the head. Lids
+  follow the gaze, narrow in sun and wind, and widen in alarm.
+  - Today iris and pupil are painted into the face and cannot move. They become
+    pixels of their own that slide within the white, in whole pixels, so the look
+    stays the same.
+  - Only seen up close, so only done for those who are near.
 - Any of it gives way at once when the player moves. Control never waits for
   an animation.
 - Townsfolk share the same set, with their trades' own. People far off play

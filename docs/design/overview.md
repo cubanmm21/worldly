@@ -177,6 +177,7 @@ into GitHub Releases.
 | 2026-12-26 | Ashfield burns in every campaign and cannot be saved. It is the introduction to the main story and leaves the hero a fugitive, blamed as a rebel because they were never found. The Crown tells the world that rebels burnt it, and uses that to tighten its rule; in truth it was punished for unpaid levies, tributes, and taxes, which monsters the Crown ignored had made impossible; Captain Vane, who did it, then forgets them. Trying to save it changes a great deal and is rewarded. Decided by the owner. How it plays out was designed by the assistant. See [ashfield.md](ashfield.md#the-night-ashfield-burns). |
 | 2026-12-26 | The look is PlayStation 1 charm with modern detail: sharp pixels and chunky shapes, but fine textures with relief, real layers, and modelled detail on gear, buildings, and objects. Decided by the owner. See [STYLE.md](../../assets/STYLE.md#both-worlds-playstation-1-charm-modern-detail). |
 | 2026-12-26 | Weapons are sheathed and shields stowed unless needed, each class has its own bearing, and people have small idle movements and look at what matters. Asked for by the owner. See [figures.md](figures.md#carried-drawn-and-at-rest). |
+| 2026-12-26 | Eyes move by themselves, and short remarks appear in bubbles above people: companions, townsfolk, and the hero at landmarks. Asked for by the owner. Nothing that matters is said only there. See [narrative.md](narrative.md#remarks-short-words-above-a-head). |
 
 ## Open questions
 
