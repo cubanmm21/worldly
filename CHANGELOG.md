@@ -103,6 +103,8 @@ Rules:
 
 ### Added
 
+- The goblin camp lives before the battle: twenty-five goblins cook, quarrel, drum, sleep, and keep watch,
+  and their warchief walks out while you look. Mara stops you from walking in (M1-22).
 - The great fire of Ashfield (M1-22): smoke over the trees on the way home, the burning village
   from behind the grass of the crest, lanes one can walk while it burns, and the ash of the morning
   after, all by the story's state and the same after loading. Films can say where they are seen from.

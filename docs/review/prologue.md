@@ -50,6 +50,9 @@ or strike out. The story itself: [story bible](../design/story-bible.md); how it
 - Sacks of grain are seldom saved in the battle: there is little reason to in the thick of it.
 - The burnt sacks stay visible, and a retreat takes the goats with it.
 - Films are tight on narrow windows.
+- Above the camp the words say that everyone lies in the leaves, but the figures stand.
+- The goblin asleep on the rock is told of, but trees hide him in every shot. After the look from the rim,
+  the camp is empty until the battle.
 - In parts of the wood the seasons mix: blossom beside autumn leaves.
 - Only abilities of the first rank can be learned within the Prologue.
 - Wolves are dark, and fallen figures can sink into each other.

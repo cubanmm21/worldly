@@ -216,3 +216,11 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
 - After setting `session.game` by hand, wait a moment before drawing, or people and clouds are still on the
   way. To see whether somebody is there twice, count skinned meshes near the spot.
 - A storyboard from the states that the test reader goes through shows the whole story on seven sheets.
+- **Play the story as a player would, from its first scene to its last.** Every scene had been seen alone
+  and was fine; only walking through showed a talk that stayed blank after a film, tasks that stayed on
+  screen over the burning village, and dogs that were merry in the ash.
+- **Many bodies of one kind:** sculpt a few moulds and cast them (`mouldGoblin`, `castGoblin`). A mould takes
+  110 to 300 ms, a cast 1 to 6 ms.
+- **When a ground is closed to the player,** test it against the ways the story uses.
+- **In a hidden browser pane** `requestAnimationFrame` hardly runs. Call `draw` in a loop, and read one pixel
+  back so that the time counts the graphics card's work too.
