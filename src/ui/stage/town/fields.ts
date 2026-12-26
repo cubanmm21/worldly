@@ -45,18 +45,18 @@ const blades =
     m.thin(() => {
       for (let x = -half; x < half; x += every) {
         const px = x + (rand() - 0.5) * every;
-        const pz = z + (rand() - 0.5) * 0.3;
+        const pz = z + (rand() - 0.5) * 0.36;
         if (burnt(px, pz)) continue;
         const y = ground(px, pz);
         const turn = rand() * Math.PI;
         for (let i = 0; i < 3; i++) {
           const a = turn + (i * Math.PI) / 3;
           const h = tall * (0.8 + rand() * 0.35);
-          const [dx, dz] = [Math.cos(a) * 0.085, Math.sin(a) * 0.085];
-          const [ox, oz] = [(rand() - 0.5) * 0.24, (rand() - 0.5) * 0.24];
+          const [dx, dz] = [Math.cos(a) * 0.055, Math.sin(a) * 0.055];
+          const [ox, oz] = [(rand() - 0.5) * 0.3, (rand() - 0.5) * 0.3];
           const [bx, bz] = [px + ox * 0.6, pz + oz * 0.6];
           const [tx, tz] = [px + ox * 1.7, pz + oz * 1.7];
-          const split = head ? h * 0.6 : h;
+          const split = head ? h * 0.7 : h;
           const low: Coat = { skin: 'thatch', tint: stem, low: 0.55 };
           m.quad(
             [bx - dx, y, bz - dz],
@@ -110,8 +110,8 @@ export const CROPS: Readonly<Record<Crop, Planting>> = {
       else m.box(x, y - 0.09, z, 0.16, 0.13, 0.13, { skin: 'soil', tint: '#d8c4ac' }, 'noBottom');
     }),
   },
-  wheat: { rows: 0.9, ridge: 0.1, soil: SOIL, plantRow: blades(1, 0.48, '#d8c078', '#ffe28c') },
-  barley: { rows: 0.9, ridge: 0.1, soil: SOIL, plantRow: blades(0.85, 0.48, '#9aa650', '#dcd07c') },
+  wheat: { rows: 0.9, ridge: 0.1, soil: SOIL, plantRow: blades(1, 0.27, '#d8c078', '#ffe28c') },
+  barley: { rows: 0.9, ridge: 0.1, soil: SOIL, plantRow: blades(0.85, 0.27, '#9aa650', '#dcd07c') },
   rice: {
     rows: 0.7,
     ridge: 0,

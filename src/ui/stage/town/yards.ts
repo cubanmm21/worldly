@@ -53,21 +53,28 @@ const hedge: Maker = (site) => {
   }
   m.polygon([...(rings[0] as P3[])].reverse(), { skin: 'leaves', tint: '#56703a' });
   m.polygon(rings[pieces] as P3[], { skin: 'leaves', tint: '#56703a' });
-  m.detail(() => {
-    for (let i = 0; i < 7; i++) {
-      const x = -1.8 + i * 0.6 + rand() * 0.2;
-      const z = (rand() - 0.5) * 0.7;
-      bush(
-        m,
-        x,
-        site.ground(x, z) + 0.75 + rand() * 0.25,
-        z,
-        0.26 + rand() * 0.12,
-        rand() < 0.5 ? '#718c44' : '#627c3a',
-        i,
-      );
-    }
-  });
+  // Twigs that the shears have missed, on the top and both sides.
+  m.detail(() =>
+    m.thin(() => {
+      for (let i = 0; i < 64; i++) {
+        const x = -2 + (i / 64) * 4 + rand() * 0.06;
+        const place = rand();
+        const side = rand() < 0.5 ? 1 : -1;
+        const y = site.ground(x, 0) - 0.15 + (place < 0.45 ? 1.16 : 0.35 + rand() * 0.75);
+        const z = place < 0.45 ? (rand() - 0.5) * 0.4 : side * 0.4;
+        const turn = rand() * Math.PI;
+        const [dx, dz] = [Math.cos(turn) * 0.1, Math.sin(turn) * 0.1];
+        const [lean, up] = place < 0.45 ? [side * 0.2, 0.1 + rand() * 0.06] : [side * 0.16, 0.14];
+        m.quad(
+          [x - dx, y, z - dz],
+          [x + dx, y, z + dz],
+          [x + dx * 0.4, y + up, z + dz * 0.4 + lean],
+          [x - dx * 0.4, y + up, z - dz * 0.4 + lean],
+          { skin: 'leaves', tint: rand() < 0.5 ? '#86a04e' : '#6c8840', low: 0.75, sway: 0.03 },
+        );
+      }
+    }),
+  );
 };
 
 /** Four metres of ditch: two low banks with standing water and rushes between them. */

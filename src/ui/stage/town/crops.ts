@@ -41,14 +41,16 @@ interface FarRow {
   readonly high: number;
   readonly wide: number;
   readonly coat: Coat;
+  /** The colour of the stalks near the ground, which stand too close to be planted one by one. */
+  readonly stalks?: string;
   /** How the near pieces are cut: what `plantRow` leaves free at the ends of a row. */
   readonly ends: number;
 }
 
 /** The crops that are laid this way. */
 const FAR: Readonly<Partial<Record<Crop, FarRow>>> = {
-  wheat: { high: 0.86, wide: 0.66, coat: { skin: 'thatch', tint: '#f0d587' }, ends: 0.6 },
-  barley: { high: 0.72, wide: 0.66, coat: { skin: 'thatch', tint: '#c6c26c' }, ends: 0.6 },
+  wheat: { high: 0.86, wide: 0.66, coat: { skin: 'thatch', tint: '#f0d587' }, stalks: '#d6ba70', ends: 0.6 },
+  barley: { high: 0.72, wide: 0.66, coat: { skin: 'thatch', tint: '#c6c26c' }, stalks: '#b4b060', ends: 0.6 },
   stubble: { high: 0.1, wide: 0.34, coat: { skin: 'thatch', tint: '#d9c486' }, ends: 0.6 },
   cabbage: { high: 0.3, wide: 0.6, coat: { skin: 'leaves', tint: '#8fb068' }, ends: 1 },
   beans: { high: 1.25, wide: 0.62, coat: { skin: 'leaves', tint: '#6d8d42' }, ends: 1 },
@@ -134,7 +136,7 @@ export function layPlot(
       const [first, last] = [rand() * 0.5, rand() * 0.5];
       const rise = (i: number): number => far.high * (0.9 + ((i * 7 + r * 13) % 5) * 0.05);
       const [half, top] = [far.wide / 2, far.wide * 0.22];
-      const side: Coat = { ...coat, low: far.high > 0.5 ? 0.5 : 0.75 };
+      const side: Coat = { ...coat, low: far.high > 0.5 ? 0.66 : 0.8 };
       for (let i = 0; i < count; i++) {
         const [a, b] = [
           -w + i * long + (i === 0 ? first : 0),
@@ -249,7 +251,7 @@ export class NearCrops {
         const m = new Mason();
         const planting = CROPS[crop];
         const rand = sequence(shape * 977 + crop.length * 31);
-        const ends = (FAR[crop] as FarRow).ends;
+        const { ends, stalks, high, wide, coat: far } = FAR[crop] as FarRow;
         m.as('nearCrop', () => {
           // Both sides, so that grain and earth are one shape and one drawing.
           m.thin(() => {
@@ -259,6 +261,13 @@ export class NearCrops {
               low: 0.8,
             });
             m.quad([-1, up, 0], [1, up, 0], [1, -0.03, -half], [-1, -0.03, -half], SOIL);
+            if (stalks) {
+              const [foot, top, height] = [wide / 2, wide * 0.3, up + high * 0.72];
+              const coat: Coat = { skin: 'thatch', tint: stalks, low: 0.6, upright: true };
+              m.quad([-1, 0, foot], [1, 0, foot], [1, height, top], [-1, height, top], coat);
+              m.quad([1, 0, -foot], [-1, 0, -foot], [-1, height, -top], [1, height, -top], coat);
+              m.quad([-1, height, top], [1, height, top], [1, height, -top], [-1, height, -top], far);
+            }
             planting.plantRow(
               {
                 m,
