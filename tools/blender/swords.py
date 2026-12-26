@@ -15,21 +15,24 @@ from kit import Solid, smooth
 
 # long, wide: the blade; taper: how much narrower it gets; groove: how far the fuller runs, 0 to 1
 # guard: half its width; rise: how far its arms bend to the blade; grip: how far it reaches below the hand
+# point, sharp: where the blade starts to narrow to its point, and how straight it does (1 is straight)
 # turns: of the cord; pommel: its radius; pixels: along the blade
 SWORDS = {
     'longsword': dict(long=0.86, wide=0.036, taper=0.30, groove=0.64, guard=0.125, rise=0.018, grip=0.15, turns=17, pommel=0.0245, pixels=378),
     'armingsword': dict(long=0.66, wide=0.037, taper=0.40, groove=0.74, guard=0.095, rise=0.010, grip=0.066, turns=10, pommel=0.0225, pixels=290),
+    'dagger': dict(long=0.272, wide=0.0235, taper=0.24, groove=0.50, point=0.50, sharp=1.5, guard=0.052, rise=0.010, grip=0.055, turns=9, pommel=0.0185, pixels=132),
 }
 OUT = sys.argv[sys.argv.index('--') + 1]
 S = SWORDS[os.path.splitext(os.path.basename(OUT))[0]]
 STEEL, BRASS, HIDE = 0, 1, 2
+POINT, SHARP = S.get('point', 0.86), S.get('sharp', 1.9)
 MATERIALS = [('steel', 1, 0.3), ('brass', 1, 0.36), ('hide', 0, 0.8)]
 held = lambda x, y, z: np.stack([y, z, x], -1)
 
 def blade(u, v, fine):
     z = 0.052 + v * (S['long'] + 0.008)
-    tip = np.clip((v - 0.86) / 0.14, 0, 1)
-    w = S['wide'] * (1 - S['taper'] * v) * np.sqrt(np.clip(1 - tip ** 1.9, 0, 1))
+    tip = np.clip((v - POINT) / (1 - POINT), 0, 1)
+    w = S['wide'] * (1 - S['taper'] * v) * np.sqrt(np.clip(1 - tip ** SHARP, 0, 1))
     side = np.cos(2 * np.pi * u)                      # 1 at one edge, -1 at the other
     x = np.sign(side) * np.abs(side) ** 0.9
     a = np.abs(x)
@@ -99,7 +102,7 @@ R_NUT = S['pommel'] * 1.755
 
 around = lambda n: np.linspace(0, 1, n + 1)
 kit.make(OUT, MATERIALS, [0.62, 0.55, 0.45], [
-    Solid('blade', blade, around(8), [0, .2, .42, .64, .86, .93, .975, 1], (around(4), [0, .5, .86, 1]), (56, S['pixels']), STEEL, blade_shade, copies=2, closed=True, sharp=38, detail=(128, 900)),
+    Solid('blade', blade, around(8), [0, .2, .42, .64, .86, .93, .975, 1] if POINT > 0.8 else [0, .25, POINT, .70, .84, .94, .985, 1], (around(4), [0, .5, .86, 1]), (56, S['pixels']), STEEL, blade_shade, copies=2, closed=True, sharp=38, detail=(128, 900)),
     Solid('guard', guard, around(8), [0, .03, .11, .15, .28, .415, .45, .55, .585, .72, .85, .89, .97, 1], (around(4), [0, .3, .7, 1]), (62, round(1504 * S['guard'])), BRASS, closed=True, sharp=38, detail=(160, 700)),
     Solid('grip', grip, around(8), [0, .055, .25, .475, .525, .75, .945, 1], (around(5), [0, 1]), (62, round(968 * (S['grip'] + 0.04))), HIDE, closed=True, detail=(160, 700)),
     Solid('pommel', pommel, around(14), np.array([0, 2, 3, 4, 5, 6, 7, 8, 9, 11]) / 11, (around(7), np.array([0, 3, 8, 11]) / 11), (60, 188), BRASS, closed=True, sharp=38, detail=(360, 440)),
