@@ -330,6 +330,9 @@ bubble and the turning head in `src/ui/stage/speech.ts`.
 - The four friends, and others with dialogue, say nothing unasked.
 - **Companions** speak at every moment that the hero does. `who` can name one of them, or ask
   for a background, class, race, or trait.
+- **Residents** greet with lines of their own (`"who": { "resident": "<id>" }`, `by: ["folk"]`, moment
+  `greeted`). Whoever has none that fits says what anyone would. For the people of one town, use
+  the condition `near` with its settlement.
 
 ## Story ideas to build again
 

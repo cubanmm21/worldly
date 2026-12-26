@@ -78,6 +78,14 @@ describe.each(['stowbridge', 'kingstead'])('%s', (id) => {
   });
 });
 
+describe('the goat pen of Kingstead', () => {
+  it('has forty pegs, and nine of them without a goat', () => {
+    const { fixtures } = land.planOf('place-67');
+    const count = (kind: string): number => fixtures.filter((f) => f.kind === kind).length;
+    expect([count('goat'), count('empty-peg')]).toEqual([31, 9]);
+  });
+});
+
 describe('the roads between the three places', () => {
   const home = game.world.startId;
   it.each([

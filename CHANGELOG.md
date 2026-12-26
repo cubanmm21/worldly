@@ -92,6 +92,10 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- Two neighbours of Ashfield, laid out by hand: Stowbridge, a market town with half its stalls bare
+  and an old bridge over no river, and Kingstead, a village by the sea where everything is a little
+  too neat. The lodge of the Adventurers' Company can be walked into. Fifteen people live there with words of their own, and
+  seven things are worth a closer look (M1-22).
 - Quests, with the task at hand on screen, a journal (J), and a mark that shows the way in the
   world, at the edge of the picture, and on the map (M1-20).
 - People and things to use anywhere, in settlements and at sites, that change as the story goes on.
