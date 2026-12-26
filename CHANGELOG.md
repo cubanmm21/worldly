@@ -85,6 +85,10 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- The second half of the Prologue's story, as data: ten chapters from the briefing in the elder's hall to
+  the well in the ash, with 103 scenes, the squad of seven, what the companions say on every night, the
+  evidence and the papers of the Hollow, and bare sites from the north road to the dark fields. A test
+  walks it to its end alone, with companions, down to the village, into the dark, and both (M1-22).
 - The land around Ashfield can be made by hand: settlements with layouts of their own, sites with
   shaped ground, caves whose roof opens around the hero, drawn roads and paths, and an edge at which
   the hero turns back. First in it, roughly: the crest north of Ashfield with the north road over
