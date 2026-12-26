@@ -76,9 +76,8 @@ const NAMES_FROM = 1000;
 const JOURNEY = 60;
 /** Where the opening is told from: over the map, near enough to read it, in metres. */
 const OPENING_HEIGHT = 1900;
-/** How near someone who called out comes to talk, in metres, and how fast. */
+/** How near someone who called out comes to talk, in metres. */
 const TALKING_DISTANCE = 1.9;
-const WALKING_UP = 2.6;
 /** How far the hero goes before someone they have talked to is taken out of the world, in metres. */
 const LEFT_BEHIND = 90;
 /** Half the width of a walking person, which keeps them out of trees, in metres. */
@@ -180,8 +179,8 @@ export class Stage {
   readonly #heroSpeaks: Speaker;
   /** People waiting with something to say, by encounter. */
   readonly #waiting = new Map<string, Figure>();
-  /** Who of them the hero is talking to, who comes closer to do so. */
-  #talking: Figure | undefined;
+  /** Who of them the hero is talking to, and how they walk up to do so. */
+  #talking: { readonly figure: Figure; readonly walker: Walker } | undefined;
   /** Where whoever the hero is talking to is, for the camera. */
   #partner: { readonly x: number; readonly z: number } | undefined;
   #residents: readonly ResidentPlace[] = [];
@@ -786,23 +785,21 @@ export class Stage {
 
   /** Brings whoever is talking to the hero within a few steps, and then lets them talk. */
   #comeCloser(seconds: number): void {
-    const figure = this.#talking;
-    if (!figure) return;
-    const { position, rotation } = figure.group;
-    const [dx, dz] = [this.#walker.x - position.x, this.#walker.z - position.z];
-    const far = Math.hypot(dx, dz);
-    const step = Math.min(far - TALKING_DISTANCE, WALKING_UP * seconds);
-    const [x, z] = [position.x + (dx / far) * step, position.z + (dz / far) * step];
-    if (step > 0.001 && this.#land.canWalk(position.x, position.z, x, z)) {
-      position.set(x, this.#ground.surfaceAt(x, z), z);
-      figure.speed = WALKING_UP;
-      figure.play('walk');
-    } else {
-      figure.speed = 0;
-      figure.play('talk', { loop: true });
-      this.#talking = undefined;
+    if (!this.#talking) return;
+    const { figure, walker } = this.#talking;
+    walker.update(seconds, { right: 0, up: 0, running: false }, 0);
+    figure.group.position.set(walker.x, this.#ground.surfaceAt(walker.x, walker.z), walker.z);
+    figure.speed = walker.speed;
+    if (walker.isGoing) {
+      figure.group.rotation.y = walker.facing;
+      figure.play(walker.speed > RUNNING ? 'run' : 'walk');
+      return;
     }
-    rotation.y = Math.atan2(dx, dz);
+    const { position } = figure.group;
+    figure.group.rotation.y = Math.atan2(this.#walker.x - position.x, this.#walker.z - position.z);
+    figure.speed = 0;
+    figure.play('talk', { loop: true });
+    this.#talking = undefined;
   }
 
   /** Bends grass and moves stones under everyone's feet. */
@@ -831,6 +828,21 @@ export class Stage {
     this.#nature.tread(seconds, x, z, list);
   }
 
+  /** Someone on their way from a spot to the hero, to talk. */
+  #walkUp(from: { readonly x: number; readonly z: number }): Walker {
+    const { x, z } = this.#walker;
+    const far = Math.max(TALKING_DISTANCE, Math.hypot(from.x - x, from.z - z));
+    const near = TALKING_DISTANCE / far;
+    const walker = new Walker(
+      this.#land,
+      { x: from.x, z: from.z },
+      (atX, atZ) => this.#nature.trunkNear(atX, atZ, BODY),
+      () => undefined,
+    );
+    walker.goTo({ x: x + (from.x - x) * near, z: z + (from.z - z) * near });
+    return walker;
+  }
+
   /**
    * Puts a person in the world for each encounter waiting there. Whoever is
    * talked to turns to the hero, and stays where they are until left behind.
@@ -846,7 +858,7 @@ export class Stage {
           figure.play('stand');
           this.#talking = undefined;
         } else if (before?.encounters.some((e) => e.id === id)) {
-          this.#talking = figure;
+          this.#talking = { figure, walker: this.#walkUp(figure.group.position) };
           this.#partner = figure.group.position;
           this.#walker.stop();
           this.#walker.facing = Math.atan2(-dx, -dz);

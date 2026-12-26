@@ -63,6 +63,26 @@ or a test makes it unnecessary.
 - Dark, ragged patches on a finished model mean that the fine shape stands out further
   from the simple one than the bake looks (`lift`). They are not dirt or clipping.
 
+- A part whose picture repeats (`copies`) needs `alone=True`, or the shade of whatever
+  touches one copy shows on all of them.
+- A part that bakes nearly black is usually inside out: `u` must run right and `v` up as
+  seen from outside, and a shape open at one end should not be `closed`.
+- Shared shapes: `laid.py` for armour laid around a body, `rows.py` for bands of scales or
+  plates, `rods.py` for anything that runs along a line, `leather.py` for buckles and studs.
+- Never hang swinging skirt pieces inside a mirrored `within`: the bones are chosen before
+  mirroring, so the right side follows the left leg. Mirror the angle instead.
+- Clipping is measured at corners only, so a finer model reads a little worse than a coarse
+  one of the same shape. Compare shapes, not only numbers.
+
+## Bringing helpers' work together
+
+- Pieces that each keep to their budget can break it together: the warden wore three new
+  sets and went over. After a merge, test the whole figures, then look at them all on one sheet.
+- Play the merged game. Each part passed alone, yet the courier no longer reached the hero
+  in one world, because the way there had changed. Whoever walks uses `Walker`, which goes
+  around things; never move a person in a straight line.
+- `scripts/pictures.mjs` adds `hour=15` by itself; look at the clock before judging dusk.
+
 ## Side by side by default
 
 The owner's rule (2026-12-26): one thing after another is too slow, so work is split

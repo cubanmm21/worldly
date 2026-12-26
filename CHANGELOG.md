@@ -69,11 +69,18 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
-
 - A new campaign opens over the painted map, with a few lines about the land and whoever rules it,
   and then comes down through the clouds to your character. Any key goes on. New players are shown
-  how to walk, look around, run, and open the map, once each.- A new beginning: the hero is on the road to the first village at the end of the day, for a
+  how to walk, look around, run, and open the map, once each (M1-08).
+- A new beginning: the hero is on the road to the first village at the end of the day, for a
   reason that comes from their past, and a courier who knows their name brings a letter (M1-08).
+- Ashfield, the first village, is laid out by hand and is the same in every world, with the Royal
+  Army around it: a checkpoint, a staging field, three company camps, a tithe barn, and a cold
+  camp to find in the woods (M1-11).
+- The hero and townsfolk say short things in bubbles over their heads, about where they are, the
+  hour, the dogs, and each other. Settings turn them down or off, and set their size (M1-15).
+- Every class's armour and weapons are finely made: samurai, northern, and steppe armour, leather
+  and padding, and every weapon and shield (M1-14).
 - Finely made kettle helm, mace, and arming sword (M1-14).
 - A finely made great helm and heater shield, and finer mail hoods (M1-14).
 - A full suit of plate for the knight, finely made in Blender and laid around every
