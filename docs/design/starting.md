@@ -118,8 +118,8 @@ Three rules follow, for every scene and not only the first:
 
 ### Seeing who speaks
 
-In every conversation the camera comes down beside the hero and whoever they talk to, so
-that both stand in the upper half of the picture and the words are below them. Then it goes
+In every conversation the camera comes down to the hero and whoever they talk to, so that
+both faces are above the words ([how](open-world.md#showing-a-conversation)). Then it goes
 back to where it was. Someone who calls out walks up to the hero to talk, and whoever has been
 talked to stays where they are (`converse` in `cameraRig.ts`, `hails` in `encounters.ts`).
 

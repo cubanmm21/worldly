@@ -31,6 +31,7 @@ or a test makes it unnecessary.
 | For | Use |
 |---|---|
 | Pictures of people, animals, and pieces, side by side | `npm run pictures -- out/<sheet> "<name>=<gallery query>" ...` |
+| A conversation, at any moment, with anyone | `gallery.html?show=play&talk=miguel&hour=22&second=6`; the options are in `playExhibit.ts` |
 | What a figure costs to build, against the last run | `npm run cost`, once before a change and once after |
 | Arms, hands, and weapons that pass through the body | `npm run clipping`; `GEAR=two` or `GEAR=shield` for one of them, both at once in two shells |
 | Frame time in a village or city | the trials in `src/ui/stage/trials.ts` |

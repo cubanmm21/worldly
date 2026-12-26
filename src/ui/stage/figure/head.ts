@@ -1,7 +1,7 @@
 /**
  * The head: one mesh for skull, face, and nose, with more points where the
- * face needs them, and two ears. Shut eyelids and an open mouth are thin
- * patches kept just inside the skin; their bones push them out to blink and
+ * face needs them, and two ears. Shut eyelids and two open mouths, a little and
+ * wide, are thin patches kept just inside the skin; their bones push them out to blink and
  * talk.
  *
  * Depends on: core/appearance.ts, sculpt.ts, skull.ts, facePaint.ts, paint.ts.
@@ -197,13 +197,13 @@ export function head(s: Sculpt, person: Appearance, withEars: boolean, cover: He
     hidden: UNDER[cover],
   });
 
-  // Shut eyes and an open mouth, waiting inside the head.
+  // Shut eyes and two open mouths, waiting inside the head.
   const inside = { out: FACE_LIFT, depth: FACE_SUNK };
   const shut = facePainter(person, { shut: true });
   const front = (columns.length - 1) / 2;
   const some = (from: number, to: number): readonly number[] =>
     columns.slice(front + from, front + to + 1);
-  for (const eye of [some(2, 9), some(-9, -2)]) {
+  for (const eye of [some(2, 8), some(-8, -2)]) {
     surfaceOf(
       s,
       face,
@@ -211,9 +211,14 @@ export function head(s: Sculpt, person: Appearance, withEars: boolean, cover: He
       { hang: 'lids', painter: shut, ...inside },
     );
   }
-  const open = facePainter(person, { open: true });
-  const talking: Part = { columns: some(-4, 4), rows: ROWS.slice(2, 8) };
-  surfaceOf(s, face, talking, { hang: 'mouth', painter: open, ...inside });
+  // As few points as the change needs: everyone carries them, and most are never near enough to see.
+  for (const [hang, open, reach, rows] of [
+    ['mouth', 'little', 3, ROWS.slice(3, 7)],
+    ['mouthWide', 'wide', 4, ROWS.slice(2, 7)],
+  ] as const) {
+    const painter = facePainter(person, { open });
+    surfaceOf(s, face, { columns: some(-reach, reach), rows }, { hang, painter, ...inside });
+  }
 
   if (withEars) ears(s, person);
 }

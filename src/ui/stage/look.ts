@@ -42,8 +42,10 @@ export interface Look {
   readonly uMist: { value: Color };
   /** The direction and strength of the wind. */
   readonly uWind: { value: Vector2 };
-  /** 1 to open a gap in things that stand between the camera and the player. */
+  /** 1 to open a gap in things that stand between the camera and the player, 2 for a narrow one before each of `uFaces`. */
   readonly uReveal: { value: number };
+  /** The faces of the two who talk. */
+  readonly uFaces: { value: readonly [Vector3, Vector3] };
   /** 1 to use fog of war; 0 shows everything (the gallery). */
   readonly uShroud: { value: number };
 }
@@ -72,6 +74,7 @@ export function createLook(): Look {
     uMist: { value: new Color('#d9cba6') },
     uWind: { value: new Vector2(0.8, 0.45) },
     uReveal: { value: 0 },
+    uFaces: { value: [new Vector3(), new Vector3()] },
     uShroud: { value: 1 },
   };
 }
@@ -100,6 +103,7 @@ uniform float uHazeDensity;
 uniform vec3 uMist;
 uniform float uShroud;
 uniform float uReveal;
+uniform vec3 uFaces[2];
 
 float lookHash(vec2 p) {
   // Far from the world's corner, large numbers would lose their fine digits.
@@ -119,6 +123,20 @@ float lookNoise(vec2 p) {
 /** Opens a dotted gap around the line from the camera to the player. */
 void reveal(vec3 world, vec3 eye) {
   if (uReveal < 0.5) return;
+  if (uReveal > 1.5) {
+    // The camera of a conversation stands where no wall is in the way. Only leaves, signs,
+    // and the like can be, and only just before a face do they open.
+    for (int i = 0; i < 2; i++) {
+      vec3 sight = uFaces[i] - eye;
+      float reach = length(sight);
+      float at = dot(world - eye, sight / reach);
+      if (at > reach - 0.7) continue;
+      float beside = length(world - eye - sight / reach * at) - 0.22 * at / reach;
+      float dot2 = fract(dot(floor(gl_FragCoord.xy / 2.0), vec2(0.5, 0.25))) + 0.12;
+      if (beside < dot2 * 0.12) discard;
+    }
+    return;
+  }
   vec3 line = uPlayer + vec3(0.0, 1.0, 0.0) - eye;
   float far = length(line);
   line /= far;

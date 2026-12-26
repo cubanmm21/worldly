@@ -72,6 +72,8 @@ export class GameSession {
   game = $state.raw<GameState | undefined>(undefined);
   /** True while the opening of a new campaign is told over the map. The world waits for it. */
   opening = $state(false);
+  /** The part of the window's height that the words of a dialogue cover, from the bottom, for the camera. */
+  covered = 0;
   /** A message to show the player when something went wrong, if any. */
   problem = $state<string | undefined>(undefined);
 

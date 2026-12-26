@@ -8,7 +8,11 @@
  * east of it), say=<remark ID>, by=player or folk-0 and so on, to=<who
  * answers>, second=1.5 (how long into the remark), size=small|medium|large,
  * live=3 (instead of say: seconds played after a long quiet, for whatever core
- * has somebody say), mark=1 (someone waiting beside the hero), press=Escape (a key, to open a
+ * has somebody say), talk=<a resident or animal of the village, or "road" for
+ * whoever waits at the start of the game> (a conversation, with the hero round=0
+ * degrees around from in front of them, second=2 seconds into it, after the choices
+ * choose=about,leave have been made, wait=5 seconds after each other; film=0 turns
+ * Cinematic Camera off), mark=1 (someone waiting beside the hero), press=Escape (a key, to open a
  * panel), click=Settings (a button of that panel), and race, trait, and hair
  * for the hero.
  *
@@ -23,7 +27,9 @@ import { Dice } from '../core/dice';
 import { landOf } from '../core/land';
 import { seedRng } from '../core/rng';
 import { createGame, type GameState } from '../core/state';
+import { animalPlaces } from '../core/animals';
 import { applyAction } from '../core/reducer';
+import { residentPlaces } from '../core/residents';
 import { GameSession } from './game.svelte';
 import { remarks, WORD_SIZES } from './remarks.svelte';
 import type { Exhibit } from './stage/gallery';
@@ -56,7 +62,9 @@ export async function showPlay(): Promise<Exhibit> {
       delete: () => Promise.resolve(),
     },
   });
-  session.game = begin(seed, query, Number(query.getAll('hour').at(-1) ?? 15), number('off', 0));
+  const talk = query.get('talk');
+  const hour = Number(query.getAll('hour').at(-1) ?? 15);
+  session.game = begin(seed, query, hour, number('off', 0));
 
   // The page-wide styles hang on the root component's own element.
   const { default: App } = await import('./App.svelte');
@@ -72,9 +80,20 @@ export async function showPlay(): Promise<Exhibit> {
   const { stage } = (window as unknown as { worldly: { stage: Stage } }).worldly;
 
   let now = performance.now() + 1e7;
+  const drawStage = stage.draw.bind(stage);
   const draw = (): void => {
     now += FRAME;
-    stage.draw(now);
+    drawStage(now);
+  };
+  // Its own loop goes on drawing the moment that was reached: when the clock runs backward,
+  // nothing moves. Were it to run on, no two pictures of the same second would be alike.
+  Object.assign(stage, { draw: () => undefined });
+  /** Draws some seconds of the game, and lets what lies over the picture keep up with it. */
+  const play = async (seconds: number): Promise<void> => {
+    for (let i = 0; i < seconds * 60; i++) {
+      draw();
+      if (i % 6 === 0) await new Promise((done) => setTimeout(done, 0));
+    }
   };
   stage.rig.goTo(number('distance', 27), true);
   let calm = 0;
@@ -96,6 +115,23 @@ export async function showPlay(): Promise<Exhibit> {
     session.game = { ...game, remarks: { ...game.remarks, count: 1, latest } };
     for (let i = 0; i < number('second', 1.5) * 60; i++) draw();
   }
+  if (talk !== null) {
+    if (query.get('film') === '0') remarks.choices = { ...remarks.choices, cinematic: false };
+    if (talk !== 'road') stage.use();
+    // Whoever waits at the start calls out once the hero has walked near.
+    for (let i = 0; talk === 'road' && i < 40 && !session.game.scene; i++) {
+      const { position, encounters } = session.game;
+      const { x, z } = encounters[0] ?? position;
+      const far = Math.hypot(x - position.x, z - position.z) || 1;
+      const [dx, dz] = [((x - position.x) / far) * 2, ((z - position.z) / far) * 2];
+      session.act({ type: 'walk', x: position.x + dx, z: position.z + dz });
+    }
+    for (const choiceId of query.get('choose')?.split(',') ?? []) {
+      await play(number('wait', 5));
+      session.act({ type: 'choose', choiceId });
+    }
+    await play(number('second', 2));
+  }
   const live = number('live', 0);
   if (live > 0) {
     remarks.choices = { ...remarks.choices, often: 'normal' };
@@ -110,8 +146,6 @@ export async function showPlay(): Promise<Exhibit> {
   [...target.querySelectorAll('button')]
     .find((b) => wanted !== null && b.textContent.trim() === wanted)
     ?.click();
-  // Its own loop goes on drawing this moment: when the clock runs backward, nothing moves.
-  const drawStage = stage.draw.bind(stage);
   Object.assign(stage, {
     draw: () => {
       now -= 1;
@@ -153,7 +187,21 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     },
     gameData,
   );
+  const talk = query.get('talk');
+  if (talk === 'road') return { ...made, hour: (hour - 17 + 24) % 24, notices: [] };
   const land = landOf(made);
+  if (talk !== null) {
+    const early = { ...made, scene: null, encounters: [], hour: (hour - 17 + 24) % 24 };
+    const places = [
+      ...residentPlaces(early, gameData).map((p) => ({ ...p, id: p.resident.id })),
+      ...animalPlaces(early, gameData).map((p) => ({ ...p, id: p.animal.id })),
+    ];
+    const them = places.find((p) => p.id === talk);
+    if (!them) throw new Error(`Nobody here is called "${talk}".`);
+    const round = Math.atan2(them.faceX, them.faceZ) + (Number(query.get('round')) * Math.PI) / 180;
+    const position = { x: them.x + Math.sin(round) * 1.7, z: them.z + Math.cos(round) * 1.7 };
+    return { ...early, position, placeId: made.world.startId, inTown: true, notices: [] };
+  }
   const { x, z } = spotOf(made, query.get('at') ?? 'well');
   // The clock starts at 17:00.
   const game = {
