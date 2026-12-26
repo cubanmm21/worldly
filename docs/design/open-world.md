@@ -315,6 +315,7 @@ the data, whoever changes it.
 |---|---|
 | `layouts.json` | A settlement each: `home` is `start`, or its ID in the template world. `name` replaces the generated one. Its map has its own square in the middle, and the same north |
 | `sites.json` | Sites: shaped ground, lanes, yards, buildings, things, plants, cleared circles, named `spots` for people and points, and a cave |
+| `dressings.json` | Things that stand at a site only while the story says so |
 | `region.json` | The edge, and ways drawn by hand |
 
 **Shaping the ground.** A site's `ground` is a list of shapes, laid one after another: circles,
@@ -335,6 +336,16 @@ spot is.
   how the game is played, and over hiding the whole hill, which would show everything at once.
 - Every material asks one small picture of the nearest cave how dark it is where it stands. Sun
   and sky are dimmed by it; lamps burn there by day. A faint glimmer is left everywhere.
+
+- The ground's squares are too coarse to stand upright, and made teeth of the walls. So the rooms
+  also get a rock face of their own (`caveView.ts`), which follows their edge at half a metre.
+
+**Dressings.** A site itself never changes, since the land is built once and everybody walks on it.
+What the story changes (fires that burn high or low, a roof that has come down, graves) is a
+dressing: a site, conditions, and things. The stage raises those whose conditions hold and removes
+the others. Nothing in a dressing may block the way, and the schema refuses it: the poles of a
+shelter belong to the site, and the hides on them to a dressing. Chosen over conditions on the
+things of a site, which would have made the land depend on the state of the story.
 
 **The edge.** A ring of points. Core refuses a step across it, and a journey by map to beyond it;
 the hero says one of its lines, at most once in twelve minutes of the game's clock, turns, and

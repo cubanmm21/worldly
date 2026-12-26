@@ -109,6 +109,17 @@ a cart wheel with blue on its hub, leaning on a shelter with a wet shirt over it
 crow feathers on army canvas (`banner`); a rack at the height of a belt with small weapons in a heap
 (`weapons`); a lean-to beside the platform that comes down in the fight, near the stores (`by-calt`).
 
+The site also has spots for the battle (`south-wood`, `south-entry`, `east-entry`, `east-out`,
+`lookout-west`, `lookout-east`, `lookout-rock`, `fire-pit`, `shelters-west`, `shelters-east`, `pen`,
+`stair`, `platform`, `drum`, `blind-corner`, `stores`) and in the cave (`cave-mouth`, `cave-loot`,
+`cave-grain`, `sleeping-hole`, `straw-doll`, `tally-stone`, `still-pool`, `blank-door`). At the end of
+the cave a door is cut into the rock with only rock behind it, its step is worn, and beside it are
+seven small left hands. Nobody explains it.
+
+What changes is in `dressings.json`: `hollow-at-ease` until `hollow-platform` is beaten, `hollow-after`
+from then on, and `hollow-graves`, `hollow-cairn`, or `hollow-cloaks` with the flags `a3-squad-buried`,
+`a3-squad-cairn`, and `a3-squad-covered`.
+
 **After the fight** the dead must lie there, whole and quiet: Pell against the oak with his bow across
 his knees; Joss under Wen's cloak; Dorran on the stair, kneeling behind his shield; Mara by the stores;
 Wen beside Calt; Had far out on the east way. Once the hero lets their tags be taken, all seven lie by

@@ -138,7 +138,14 @@ const CUT_OFF = /* glsl */ `
 vCut = 0.0;
 if (uCaveOpen > 0.0) {
   vec3 spot = (modelMatrix * vec4(transformed, 1.0)).xyz;
-  float above = spot.y - caveAt(spot.xz).x;
+  // Rock between the hero and the camera is cut off at the knee, or a passage would hide them.
+  vec2 off = spot.xz - uPlayer.xz;
+  vec2 view = normalize(cameraPosition.xz - uPlayer.xz + vec2(0.0001));
+  float along = dot(off, view);
+  float aside = abs(dot(off, vec2(-view.y, view.x)));
+  float nearer = smoothstep(0.4, 1.4, along) * (1.0 - smoothstep(5.0, 8.0, along))
+    * (1.0 - smoothstep(2.0, 4.5, aside));
+  float above = spot.y - caveAt(spot.xz).x + 1.5 * nearer;
   if (above > 0.0) {
     float opening = caveOpening(spot.xz, uPlayer.xz);
     transformed.y -= above * opening;
@@ -232,6 +239,11 @@ export class Ground {
         glow: SHEEN,
       },
     );
+  }
+
+  /** What the ground is made of, which is cut off over an open cave. */
+  get material(): MeshStandardMaterial {
+    return this.#groundMaterial;
   }
 
   /** What the roof of a cave is made of: like the ground, but it opens around the hero. */

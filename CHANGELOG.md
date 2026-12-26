@@ -106,6 +106,10 @@ Rules:
   themselves (M1-20).
 - Chapters, films between black bars, papers to read, a ledger of evidence, marks that count, and
   the end of the Prologue (M1-20).
+- The Rooks' Hollow is a camp that has been lived in: shelters of hides and stolen canvas, a floor in
+  a tree, goats in a pen, a command platform with its map, and goods marked ASHFIELD. Behind it a
+  cave of three rooms, lit by the goblins' lamps. Fires, roofs, and graves change with the story, and
+  caves have proper walls of rock (M1-22).
 - The land around Ashfield can be made by hand: settlements with layouts of their own, sites with
   shaped ground, caves whose roof opens around the hero, drawn roads and paths, and an edge at which
   the hero turns back. First in it, roughly: the crest north of Ashfield with the north road over
