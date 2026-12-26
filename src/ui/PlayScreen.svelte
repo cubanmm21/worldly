@@ -42,7 +42,7 @@
 
   /** Whose character sheet is shown. The hero's if nobody is named. */
   let memberId = $state<string | undefined>();
-  let view = $state<WorldView | undefined>();
+  let view = $state<{ talkTo: (id: string) => void } | undefined>();
   /** Whether the hero can walk about: no dialogue, fight, film, or paper. */
   const isOut = $derived(['town', 'wild', 'journey'].includes(session.mode ?? ''));
 
@@ -94,11 +94,11 @@
       <Counters {session} />
       <PartyStrip
         {session}
-        open={(id) => {
+        open={(id: string) => {
           memberId = id;
           panel = 'character';
         }}
-        talk={(id) => view?.talkTo(id)}
+        talk={(id: string) => view?.talkTo(id)}
       />
       {#if panel === undefined || panel === 'menu'}
         <QuestStrip {session} open={() => (panel = 'journal')} />

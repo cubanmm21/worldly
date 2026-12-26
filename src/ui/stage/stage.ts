@@ -82,6 +82,8 @@ const CLOCK_EVERY = 1;
 const AWAY_HOUR = 8;
 /** From this height of the camera names show, which is to say on the map. */
 const NAMES_FROM = 1000;
+/** Core puts the party somewhere if it is this far from where the hero walks, in metres. */
+const PUT = 2;
 /** The hero moving farther than this at once is a journey, in metres. A shorter move is just a step. */
 const JOURNEY = 60;
 /** Where the opening is told from: over the map, near enough to read it, in metres. */
@@ -646,9 +648,12 @@ export class Stage {
     } else if (game.visited.length !== before.visited.length) this.#chart.note(game);
     this.#noticeFight(game, before);
     const { x, z } = game.position;
-    // Core moved the party farther than a walk would: a journey, for example.
+    // Core moved the party farther than a walk would: a journey, for example, or a scene that
+    // puts them somewhere near by.
     const moved = Math.hypot(x - this.#walker.x, z - this.#walker.z);
-    if (moved > 14) {
+    const old = before?.position;
+    const isPut = !game.fight && !before?.fight && old && (old.x !== x || old.z !== z);
+    if (moved > (isPut ? PUT : 14)) {
       this.#walker.placeAt({ x, z });
       this.#followers.gather({ x, z });
     }

@@ -43,7 +43,10 @@
     display: grid;
     gap: 0.4rem;
     justify-items: start;
+    padding: 0.5rem 0.7rem 0.6rem;
     color: #f4e6bf;
+    background: rgb(43 33 24 / 0.55);
+    border-radius: 0.3rem;
     text-shadow: 0 1px 3px rgb(16 10 6 / 0.95);
   }
 
