@@ -115,11 +115,11 @@ function table(m: Mason, wide: number, deep: number, coat: Coat, high = 0.78): v
 }
 
 /** A candle in its dish, with a light of its own. */
-function candle(site: Site, x: number, y: number, z: number, lights = true): void {
+export function candle(site: Site, x: number, y: number, z: number, lights = true): void {
   const { mason: m } = site;
   m.box(x, y, z, 0.14, 0.03, 0.14, IRON);
   m.box(x, y + 0.03, z, 0.05, 0.15, 0.05, { skin: 'plain', tint: '#efe6cc' });
-  m.box(x, y + 0.18, z, 0.035, 0.07, 0.035, { skin: 'fire', lit: 1 });
+  m.box(x, y + 0.18, z, 0.035, 0.08, 0.035, { skin: 'glow', tint: '#ffd27a', lit: 1 });
   if (lights) site.lamp(x, y + 0.35, z);
 }
 
@@ -205,6 +205,19 @@ const elderTable: Maker = (site) => {
   }
   sheet(m, 0.95, 0.797, -0.2, 0.42, 0.56, -0.3);
   sheet(m, 1.08, 0.8, 0.2, 0.36, 0.5, 0.2);
+  // Notches along the front edge: one for every raid, cut by the elder while he waited for an answer.
+  m.detail(() => {
+    for (let i = 0; i < 17; i++)
+      m.box(
+        0.2 + i * 0.05 + Math.floor(i / 5) * 0.04,
+        0.755,
+        0.648,
+        0.014,
+        0.04,
+        0.012,
+        ink('#2c1f16'),
+      );
+  });
   // Rolled maps, an inkwell, and a dagger that holds a corner down.
   m.beam([0.72, 0.84, 0.44], [1.42, 0.84, 0.5], 0.09, PAPER);
   m.beam([0.66, 0.84, 0.54], [1.3, 0.84, 0.6], 0.07, { ...PAPER, tint: '#d8c89c' });

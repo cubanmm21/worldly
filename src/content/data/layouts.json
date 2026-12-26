@@ -298,6 +298,66 @@
             ],
             "things": [
               {
+                "kind": "harvest-garland",
+                "at": [0, -6.05],
+                "faces": [0, 1]
+              },
+              {
+                "kind": "hall-hanging",
+                "at": [-3.55, -6.05],
+                "faces": [0, 1]
+              },
+              {
+                "kind": "hall-hanging",
+                "at": [3.55, -6.05],
+                "faces": [0, 1]
+              },
+              {
+                "kind": "harvest-crown",
+                "at": [0, -5.55],
+                "faces": [0, 1]
+              },
+              {
+                "kind": "name-board",
+                "at": [-4.86, -2.75],
+                "faces": [1, 0]
+              },
+              {
+                "kind": "trestle-table",
+                "at": [-4.4, 3.85],
+                "faces": [1, 0]
+              },
+              {
+                "kind": "harvest-prizes",
+                "at": [4.4, 3.85],
+                "faces": [-1, 0]
+              },
+              {
+                "kind": "chest",
+                "at": [4.52, -2.6],
+                "faces": [-1, 0]
+              },
+              {
+                "kind": "candle-stand",
+                "at": [-3.55, -0.95],
+                "faces": [1, 0]
+              },
+              {
+                "kind": "candle-stand",
+                "at": [3.6, -0.55],
+                "faces": [-1, 0]
+              },
+              {
+                "kind": "elder-seat",
+                "at": [-3.55, -3.9],
+                "faces": [1, 0.6]
+              },
+              {
+                "kind": "rushes",
+                "at": [0, 0.6],
+                "faces": [0, 1]
+              },
+              {
                 "kind": "elder-table",
                 "at": [0, -1.4],
                 "faces": [0, 1]
@@ -316,16 +376,6 @@
                 "kind": "chair",
                 "at": [3.9, -4.6],
                 "faces": [-1, 0.6]
-              },
-              {
-                "kind": "bench",
-                "at": [-4.4, 4],
-                "faces": [1, 0]
-              },
-              {
-                "kind": "bench",
-                "at": [4.4, 4],
-                "faces": [-1, 0]
               },
               {
                 "kind": "hearth",

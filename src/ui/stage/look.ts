@@ -183,7 +183,8 @@ void reveal(vec3 world, vec3 eye) {
   float far = length(line);
   line /= far;
   float along = dot(world - eye, line);
-  if (along > far - 1.6 || world.y < uPlayer.y + 0.35) return;
+  // Tables and low walls hide no more than feet.
+  if (along > far - 1.6 || world.y < uPlayer.y + 0.9) return;
   // A cone and not a tube: as wide on the screen wherever the wall is. Near the camera a tube
   // would take away half the picture.
   float aside = length(world - eye - line * along) * far / max(along, 0.5) - 1.15;
