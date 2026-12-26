@@ -10,7 +10,7 @@
  * `FIRE_GLSL` goes into the shader of every dressed material (look.ts);
  * `BURN_GLSL` into those of towns (town/surface.ts). blaze.ts sets the values.
  *
- * Depends on: three.js, random textures of its own making only.
+ * Depends on: three.js, town/mason.ts (the parts of a building).
  */
 import {
   DataTexture,

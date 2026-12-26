@@ -340,7 +340,10 @@ export class Sky {
       .add(this.#sun.target.position);
     this.#frame += 1;
     const { shadow } = this.#sun;
-    shadow.autoUpdate = !this.#wide && this.#frame % this.#every === 0;
+    // The moon behind smoke throws no shadow worth drawing, which pays for much of the fire.
+    const faint = smooth(0.35, 0.7, smother);
+    shadow.intensity = this.#wide ? 0 : 1 - faint;
+    shadow.autoUpdate = shadow.intensity > 0 && this.#frame % this.#every === 0;
   }
 
   /** Takes what a great fire does to the sky: its glow from where `eye` is, and the grey of the morning after. */
@@ -389,7 +392,6 @@ export class Sky {
    */
   set shadows(on: boolean) {
     this.#wide = !on;
-    this.#sun.shadow.intensity = on ? 1 : 0;
   }
 }
 

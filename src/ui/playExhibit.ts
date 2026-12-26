@@ -14,6 +14,7 @@
  * choose=about,leave have been made, wait=5 seconds after each other; film=0 turns
  * Cinematic Camera off), road=130 (instead of at: metres out on the main road in), before=7 (metres in front of
  * the thing), turn=90 (the way the camera looks from, in degrees), flags=a,b (what the story has set),
+ * place=ashfield:burning (what has become of a place), cue=the-hill (what has happened),
  * play=5 (seconds that go by), then=c (flags set after first=4 seconds of that), mark=1 (someone waiting beside the hero), press=Escape (a key, to open a
  * panel), click=Settings (a button of that panel), and race, trait, and hair
  * for the hero.
@@ -33,6 +34,7 @@ import { seedRng } from '../core/rng';
 import { createGame, type GameState } from '../core/state';
 import { animalPlaces } from '../core/animals';
 import { applyAction } from '../core/reducer';
+import { PLACE_STATES } from '../core/places';
 import { residentPlaces } from '../core/residents';
 import { GameSession } from './game.svelte';
 import { remarks, WORD_SIZES } from './remarks.svelte';
@@ -243,8 +245,20 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
   const mark = { id: 'waiting', sceneId: 'road-white-rag', x: step.x + 0.9, z: step.z - 0.6 };
   return {
     ...told(arrived, query.get('flags')),
+    ...happened(arrived, query),
     notices: [],
     encounters: query.get('mark') === '1' ? [mark] : [],
+  };
+}
+
+/** What the address says has become of places, and which moments of the story are over. */
+function happened(game: GameState, query: URLSearchParams): Pick<GameState, 'places' | 'cues'> {
+  const [place = '', is] = (query.get('place') ?? '').split(':');
+  const state = PLACE_STATES.find((s) => s === is);
+  const cue = query.get('cue');
+  return {
+    places: { ...game.places, ...(state && { [place]: state }) },
+    cues: { ...game.cues, ...(cue !== null && { [cue]: 0 }) },
   };
 }
 

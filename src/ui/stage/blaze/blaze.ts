@@ -343,7 +343,9 @@ export class BlazeView {
     const shadow = shadowMaterial(this.#look);
     const meshes: Mesh<BufferGeometry>[] = [];
     model.group.traverse((o) => {
-      if (o instanceof Mesh && (o.material === solid || o.material === thin)) meshes.push(o);
+      if (!(o instanceof Mesh)) return;
+      const mesh = o as Mesh<BufferGeometry>;
+      if (mesh.material === solid || mesh.material === thin) meshes.push(mesh);
     });
     for (const mesh of meshes) {
       // One looks into houses without a roof, so walls need a back.
