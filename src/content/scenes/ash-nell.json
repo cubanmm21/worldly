@@ -1,0 +1,39 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-nell",
+  "title": "Nell",
+  "with": "nell-ketch",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "ash-nell"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"I had it all worked out,\" says Nell, \"what to say.\"\n\nShe has her brother's coat on. She has got the smallest goat in her lap, and it is eating the coat.",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Sit down on the other side of the goat",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I'd have been in the yard,\" says Nell. \"If I hadn't gone with you, I'd have been in the yard, fetching him in.\" She takes hold of your sleeve, and keeps hold of it.",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Stay where you are",
+          "end": true
+        }
+      ]
+    }
+  }
+}

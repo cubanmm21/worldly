@@ -61,7 +61,7 @@ const opening = (y: number): number => {
 };
 
 /** Makes a hood or coif: closed over the crown, open at the face. */
-function cowl(s: Sculpt, options: CowlOptions): void {
+export function cowl(s: Sculpt, options: CowlOptions): void {
   const { painter, finish, grow, forward = 0, point = 0, rim, rimSize = 0.011, fine = 1 } = options;
   const { rimFine = 1 } = options;
   const low = 1.34;
@@ -117,7 +117,7 @@ const neckHang = (y: number): readonly (readonly [string, number])[] => {
 };
 
 /** A cape over the shoulders that belongs to a hood or coif. */
-function mantle(
+export function mantle(
   s: Sculpt,
   painter: Painter,
   options: { finish?: Finish; hem?: number; wide?: number; fine?: number },
@@ -155,10 +155,10 @@ const mantleHang: Hang = ([x, y]) => {
 };
 
 /** How many times finer than usual cloth on the head is painted. */
-const FINE = 4;
+export const FINE = 4;
 
 /** A rolled edge, sewn over and over with a slanting thread. */
-function whipped(hex: string): Painter {
+export function whipped(hex: string): Painter {
   const main = ramp(hex);
   return worked((at) => {
     const thread = (at.y + at.x) % 7;

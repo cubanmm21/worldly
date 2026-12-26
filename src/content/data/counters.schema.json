@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "counters": {
+      "minItems": 0,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique counter ID, e.g. \"pace\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Its name. Shown only if its marks are."
+          },
+          "start": {
+            "description": "Where it begins. 0 if left out.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "most": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "It never goes above this, nor below 0."
+          },
+          "shownIn": {
+            "description": "The chapters in which it is on the screen, one mark for each. Never if left out.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "most"
+        ],
+        "additionalProperties": false,
+        "description": "Something the story counts."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "counters"
+  ],
+  "additionalProperties": false
+}

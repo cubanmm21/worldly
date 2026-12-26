@@ -1,5 +1,6 @@
 /**
- * Story text: filling in placeholders such as `{place}`. The list of
+ * Story text: filling in placeholders such as `{place}`. Those about a person
+ * are about whoever leads the conversation. The list of
  * placeholders is in docs/design/narrative.md.
  *
  * Depends on: character.ts (lookup), party.ts, world.ts; state.ts and
@@ -7,13 +8,14 @@
  */
 import { lookup } from './character';
 import type { GameContent } from './content';
-import { playerOf } from './party';
+import { playerOf, speakerOf } from './party';
 import type { GameState } from './state';
 import { countryOf, realm, regionOf, settlementById } from './world';
 
 /** What each placeholder is replaced with. */
 const PLACEHOLDERS: Readonly<Record<string, (state: GameState, content: GameContent) => string>> = {
-  name: (state) => playerOf(state).givenName,
+  name: (state) => speakerOf(state).givenName,
+  hero: (state) => playerOf(state).givenName,
   place: (state) => here(state).name,
   region: (state) => regionOf(state.world, here(state)).name,
   country: (state) => countryOf(state.world, here(state)).name,
@@ -42,9 +44,9 @@ export function fillText(text: string, state: GameState, content: GameContent): 
   );
 }
 
-/** The life the player led before. */
+/** The life the speaker led before. */
 function pastOf(state: GameState, content: GameContent) {
-  return lookup(content.backgrounds, playerOf(state).backgroundId, 'background');
+  return lookup(content.backgrounds, speakerOf(state).backgroundId, 'background');
 }
 
 /** The current settlement, or the one last left. */

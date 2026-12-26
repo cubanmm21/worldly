@@ -1,0 +1,28 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "walk-smoke-one",
+  "title": "Morning",
+  "start": "line",
+  "passages": {
+    "line": {
+      "text": "South, over the fields, there's a thin grey line, straight up. Somebody is burning stubble.\n\nIt is a still day. You would pick a day like this for it.",
+      "effects": [
+        {
+          "setFlag": "a4-smoke-seen"
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "text": "Walk",
+          "effects": [
+            {
+              "setFlag": "a4-morning"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

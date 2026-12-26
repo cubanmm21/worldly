@@ -73,6 +73,13 @@ Rules:
 - The edge of the world no longer shows beside the map (M1-09).
 
 ### Changed
+- Ashfield is a real farming town now, many times larger: lanes of homes with yards and gardens,
+  a square with the elder's hall, tradespeople's houses, huge barns, granaries and silos, a
+  windmill and a watchtower, and fields on every side, some of them scorched. The camps around
+  it have moved out to match (M1-16).
+- One can walk into the elder's hall. The roof opens, and shows the great room, the kitchen, and
+  the records (M1-16).
+- Large fields are planted blade by blade near the hero, and stay full to the horizon (M1-16).
 - Settings have their usual names and are grouped into Audio, Interface, Display, and Graphics (M1-06).
 - People's faces have real relief, finer eyes, and proper beards; hands have
   fingers; bodies, necks, and joints are better shaped (M1-08).
@@ -85,7 +92,32 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- The second half of the Prologue's story, as data: ten chapters from the briefing in the elder's hall to
+  the well in the ash, with 103 scenes, the squad of seven, what the companions say on every night, the
+  evidence and the papers of the Hollow, and bare sites from the north road to the dark fields. A test
+  walks it to its end alone, with companions, down to the village, into the dark, and both (M1-22).
+- Quests, with the task at hand on screen, a journal (J), and a mark that shows the way in the
+  world, at the edge of the picture, and on the map (M1-20).
+- People and things to use anywhere, in settlements and at sites, that change as the story goes on.
+  Conversations remember who said what (M1-20).
+- Companions who walk with the hero, talk, fight, and can die for good; a strip that shows the
+  party; and gear to give and wear (M1-20).
+- Guards of a place, scenes that lead to a fight and go on after it, and allies who fight by
+  themselves (M1-20).
+- Chapters, films between black bars, papers to read, a ledger of evidence, marks that count, and
+  the end of the Prologue (M1-20).
+- The land around Ashfield can be made by hand: settlements with layouts of their own, sites with
+  shaped ground, caves whose roof opens around the hero, drawn roads and paths, and an edge at which
+  the hero turns back. First in it, roughly: the crest north of Ashfield with the north road over
+  it, a creek with a ford, and the Rooks' Hollow with its cave (M1-16).
+- Every new campaign plays in the same land, with luck of its own (M1-16).
 
+- The Royal Army is in Ashfield. Sentries keep watch, pairs walk their rounds, a row drills under a
+  sergeant, cooks tend their fires, and others sit by them; at night most are in their tents. They
+  greet the hero and talk among themselves. Captain Vane, his officers, the squad, the clerk, and the
+  scouts have their looks, with half-plate, scale, cloaks, cords, and the rest (M1-22).
+- A marching column with banners and carts, which the story can put on the road, halt, and send to its
+  tents (M1-22).
 - The world editor, for development only (`npm run editor`). **Assets** shows every asset of the game
   in one list, 529 so far, to turn, light, and mark as good or in need of rework, with a note.
   **World** opens the template world to move, turn, add, and remove buildings, things, and plants by

@@ -1,0 +1,96 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-night-had",
+  "title": "The Pig",
+  "with": "hadley-roke",
+  "start": "pig",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "wood-night-had"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "pig": {
+      "text": "\"Tell them about the pig,\" says Had Roke.\n\n\"There was no pig,\" says Calt.\n\n\"They promoted him for the pig.\"",
+      "choices": [
+        {
+          "id": "had",
+          "text": "Ask Had",
+          "goto": "had"
+        },
+        {
+          "id": "calt",
+          "text": "Ask Calt",
+          "goto": "calt"
+        }
+      ]
+    },
+    "had": {
+      "text": "\"Winter, a river, and our whole pay on the far side of it. This one here,\" and Had puts a hand on Calt's neck, \"swims across with a rope in his teeth. In the morning there's the pay, and there's him, blue all over, and there's a pig. Nobody's ever explained the pig.\"",
+      "effects": [
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-had"
+        }
+      ],
+      "choices": [
+        {
+          "id": "calt",
+          "text": "Look at Calt",
+          "goto": "calt"
+        },
+        {
+          "id": "sit",
+          "text": "\"I want to hear about the pig.\"",
+          "goto": "end"
+        }
+      ]
+    },
+    "calt": {
+      "voice": "calt",
+      "text": "\"It was a dog,\" says Calt. \"It was a stout dog. And I had a boat.\"\n\n\"He had a boat!\" says Had to the trees, in despair.",
+      "effects": [
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-had"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Decide which of them to believe",
+          "goto": "end"
+        }
+      ]
+    },
+    "end": {
+      "text": "They are both laughing, without any noise.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave them to it",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"It spoke to me, that pig,\" says Had. \"In its way.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave them to it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

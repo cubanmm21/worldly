@@ -1,0 +1,38 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-bed",
+  "title": "Your Blanket",
+  "start": "bed",
+  "passages": {
+    "bed": {
+      "text": "A blanket, a dry patch, and Dorran Keck on the other side of it like a wall. He is humming something, not well.",
+      "choices": [
+        {
+          "id": "sleep",
+          "text": "Sleep until dawn",
+          "effects": [
+            {
+              "untilHour": 5
+            },
+            {
+              "health": 20
+            },
+            {
+              "setFlag": "a2-day-two"
+            },
+            {
+              "advanceQuest": "the-silent-village",
+              "to": "first-sign"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "not",
+          "text": "Stay up a little",
+          "end": true
+        }
+      ]
+    }
+  }
+}

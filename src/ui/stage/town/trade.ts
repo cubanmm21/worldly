@@ -1,7 +1,7 @@
 /**
  * Trade: what tells an inn from a healer's or a store, whatever the style of
- * the building: signs, lanterns, awnings over goods, herbs, and the smith's
- * open workshop.
+ * the building: signs, lanterns, awnings over goods, herbs, bread, casks, and
+ * the smith's open workshop.
  *
  * Depends on: mason.ts, parts.ts, clutter.ts, site.ts.
  */
@@ -25,6 +25,7 @@ import {
   banner,
   flowerRow,
   hangingSign as putSign,
+  IRON,
   wallLantern as putLantern,
 } from './parts';
 import type { Site } from './site';
@@ -124,9 +125,174 @@ export function fitOut(site: Site, shop: Shopfront): void {
       }
       sack(m, -way * (half - 0.4), ground(-way * (half - 0.4), 0.4), 0.4);
       sack(m, -way * (half - 0.95), ground(-way * (half - 0.95), 0.36), 0.36, 0.85);
+    } else {
+      const craft = CRAFTS[site.use];
+      if (!craft) return;
+      hangingSign(site, doorX - way * 1.05, signY + 0.35, craft.sign, wood);
+      if (shop.lanterns !== false) wallLantern(site, doorX + way * 0.85, lanternY);
+      const [x0, x1] = way > 0 ? [doorX + 1.05, half - 0.15] : [-half + 0.15, doorX - 1.05];
+      craft.wares({ site, shop, x0, x1, y: (x) => ground(x, 0.45) });
     }
   });
 }
+
+/** The free stretch of wall before which a craft shows its wares. */
+interface Counter {
+  readonly site: Site;
+  readonly shop: Shopfront;
+  readonly x0: number;
+  readonly x1: number;
+  /** How high the ground is before the wall. */
+  readonly y: (x: number) => number;
+}
+
+/** A plank on trestles along the wall. Returns the height of its top. */
+function counter({ site, x0, x1, y, shop }: Counter): number {
+  const top = y((x0 + x1) / 2) + 0.86;
+  site.mason.box((x0 + x1) / 2, top - 0.08, 0.5, x1 - x0, 0.08, 0.62, WOOD);
+  for (const x of [x0 + 0.25, x1 - 0.25]) {
+    site.mason.box(x, y(x) - 0.2, 0.5, 0.1, top - y(x) + 0.12, 0.5, shop.wood);
+  }
+  return top;
+}
+
+/** The shade over a counter. */
+function shade({ site, shop, x0, x1 }: Counter): void {
+  const wide = x1 - x0;
+  awning(site, (x0 + x1) / 2, Math.min(shop.signY, 2.75), wide, 1.3, shop.cloth, {
+    wood: shop.wood,
+    drop: 0.55,
+  });
+}
+
+/** What the crafts of a town show before their doors. */
+const CRAFTS: Partial<
+  Record<Site['use'], { readonly sign: SignPicture; readonly wares: (at: Counter) => void }>
+> = {
+  baker: {
+    sign: 'loaf',
+    wares: (at) => {
+      const { mason: m } = at.site;
+      const top = counter(at);
+      shade(at);
+      m.detail(() => {
+        for (let x = at.x0 + 0.25; x < at.x1 - 0.1; x += 0.34) {
+          const long = at.site.chance(0.5);
+          m.at(x, top, 0.5 + at.site.between(-0.1, 0.1), at.site.between(-0.3, 0.3), () =>
+            m.lathe(
+              [
+                [0.11, 0],
+                [0.15, 0.07],
+                [0.001, 0.15],
+              ],
+              7,
+              { skin: 'plain', tint: at.site.pick(['#b9803e', '#c9924c', '#a56c34']) },
+              { squash: long ? 1.7 : 1 },
+            ),
+          );
+        }
+      });
+      sack(m, at.x1 - 0.1, at.y(at.x1), 0.95, 0.9);
+    },
+  },
+  brewer: {
+    sign: 'barrel',
+    wares: ({ site, x0, x1, y }) => {
+      const { mason: m } = site;
+      for (let x = x0 + 0.45; x < x1; x += 0.86) {
+        barrel(m, x, y(x) - 0.03, 0.5);
+        if (site.chance(0.5)) barrel(m, x + 0.35, y(x) + 0.86, 0.48, 0.85);
+      }
+    },
+  },
+  tailor: {
+    sign: 'shears',
+    wares: (at) => {
+      const { mason: m } = at.site;
+      const top = counter(at);
+      shade(at);
+      const cloths = ['#a8433a', '#4f6f96', '#c9a04a', '#5f7d4c', '#8a5f86', '#e0d4b8'];
+      for (let x = at.x0 + 0.2; x < at.x1 - 0.1; x += 0.3) {
+        // Bolts of cloth, some stacked.
+        const tint = at.site.pick(cloths);
+        m.box(x, top, 0.5, 0.24, 0.14, 0.5, { skin: 'cloth', tint });
+        if (at.site.chance(0.5)) {
+          m.box(x, top + 0.14, 0.5, 0.22, 0.13, 0.46, {
+            skin: 'cloth',
+            tint: at.site.pick(cloths),
+          });
+        }
+      }
+    },
+  },
+  carpenter: {
+    sign: 'saw',
+    wares: ({ site, x0, x1, y, shop }) => {
+      const { mason: m } = site;
+      for (let x = x0 + 0.15; x < x1; x += 0.22) {
+        // Planks lean against the wall to season.
+        const tall = site.between(1.7, 2.35);
+        m.placed(x, y(x), 0.5, [1, 0, 0], [0, 0.978, -0.208], () =>
+          m.box(0, 0, 0, 0.19, tall, 0.05, {
+            skin: 'planks',
+            tint: site.pick(['#dcbc8c', '#c8a070', '#e4caa0']),
+            upright: true,
+          }),
+        );
+      }
+      m.beam([x0, 1.75, 0.12], [x1, 1.75, 0.12], 0.08, shop.wood);
+    },
+  },
+  butcher: {
+    sign: 'cleaver',
+    wares: (at) => {
+      const { mason: m } = at.site;
+      const top = counter(at);
+      shade(at);
+      m.beam([at.x0 + 0.1, 2.15, 0.35], [at.x1 - 0.1, 2.15, 0.35], 0.05, IRON);
+      m.detail(() => {
+        for (let x = at.x0 + 0.35; x < at.x1 - 0.2; x += 0.5) {
+          m.at(x, 1.55, 0.35, 0, () =>
+            m.lathe(
+              [
+                [0.001, 0],
+                [0.13, 0.12],
+                [0.09, 0.36],
+                [0.02, 0.58],
+              ],
+              7,
+              { skin: 'plain', tint: at.site.pick(['#a8584a', '#b87a60', '#94463c']) },
+            ),
+          );
+        }
+        m.box((at.x0 + at.x1) / 2, top, 0.5, 0.5, 0.1, 0.4, { skin: 'planks', tint: '#d8bc90' });
+      });
+    },
+  },
+  tanner: {
+    sign: 'hide',
+    wares: ({ site, x0, x1, y }) => {
+      const { mason: m } = site;
+      m.beam([x0, 2.2, 0.4], [x1, 2.2, 0.4], 0.07, WOOD);
+      for (const x of [x0 + 0.1, x1 - 0.1]) m.box(x, y(x) - 0.3, 0.4, 0.1, 2.55, 0.1, WOOD);
+      m.thin(() => {
+        for (let x = x0 + 0.5; x < x1 - 0.3; x += 0.8) {
+          m.quad(
+            [x - 0.3, 1, 0.42],
+            [x + 0.32, 0.9, 0.42],
+            [x + 0.3, 2.2, 0.42],
+            [x - 0.3, 2.2, 0.42],
+            {
+              skin: 'cloth',
+              tint: site.pick(['#a8784c', '#c8a274', '#8a5c3c']),
+              sway: 0.04,
+            },
+          );
+        }
+      });
+    },
+  },
+};
 
 /**
  * The open side of a smithy, from x0 to x1: a back wall with tools, posts at

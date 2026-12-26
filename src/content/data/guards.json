@@ -1,0 +1,257 @@
+{
+  "$schema": "./guards.schema.json",
+  "guards": [
+    {
+      "id": "hollow-lookouts",
+      "name": "Lookouts",
+      "foes": [
+        {
+          "foeId": "goblin-slinger",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-4, -20],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "foeId": "goblin-slinger",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [5, -20],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "foeId": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "spot": "south-way"
+          }
+        },
+        {
+          "foeId": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-2, -17],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "foeId": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [3, -16],
+            "faces": [0, -1]
+          }
+        }
+      ],
+      "allies": [
+        {
+          "foeId": "bandit-captain",
+          "as": "calt"
+        },
+        {
+          "foeId": "bandit",
+          "as": "mara-venn"
+        },
+        {
+          "foeId": "bandit-archer",
+          "as": "pell-harker"
+        },
+        {
+          "foeId": "bandit-spearman",
+          "as": "joss-tilney"
+        },
+        {
+          "foeId": "bandit-spearman",
+          "as": "dorran-keck"
+        },
+        {
+          "foeId": "bandit",
+          "as": "wen-alder"
+        },
+        {
+          "foeId": "bandit",
+          "as": "hadley-roke"
+        }
+      ],
+      "when": [
+        {
+          "flag": "a3-assault"
+        }
+      ]
+    },
+    {
+      "id": "hollow-camp",
+      "name": "The Rooks",
+      "foes": [
+        {
+          "foeId": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "spot": "by-the-fire"
+          }
+        },
+        {
+          "foeId": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-4, 3],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "foeId": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [6, 4],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "foeId": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-7, 6],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "foeId": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [8, 1],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "foeId": "goblin-slinger",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-3, 9],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "foeId": "goblin-slinger",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [4, 9],
+            "faces": [0, -1]
+          }
+        }
+      ],
+      "allies": [
+        {
+          "foeId": "bandit-captain",
+          "as": "calt"
+        },
+        {
+          "foeId": "bandit",
+          "as": "mara-venn"
+        },
+        {
+          "foeId": "bandit-spearman",
+          "as": "joss-tilney"
+        },
+        {
+          "foeId": "bandit-spearman",
+          "as": "dorran-keck"
+        },
+        {
+          "foeId": "bandit",
+          "as": "wen-alder"
+        },
+        {
+          "foeId": "bandit",
+          "as": "hadley-roke"
+        }
+      ],
+      "when": [
+        {
+          "flag": "a3-stage-two"
+        }
+      ]
+    },
+    {
+      "id": "hollow-platform",
+      "name": "Skreel’s Own",
+      "foes": [
+        {
+          "foeId": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "spot": "on-the-platform"
+          }
+        },
+        {
+          "foeId": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-4, 19],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "foeId": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [4, 19],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "foeId": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [0, 17],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "foeId": "goblin-slinger",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-6, 21],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "foeId": "goblin-slinger",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [6, 21],
+            "faces": [0, -1]
+          }
+        }
+      ],
+      "allies": [
+        {
+          "foeId": "bandit-captain",
+          "as": "calt"
+        },
+        {
+          "foeId": "bandit",
+          "as": "mara-venn"
+        },
+        {
+          "foeId": "bandit-spearman",
+          "as": "dorran-keck"
+        },
+        {
+          "foeId": "bandit",
+          "as": "wen-alder"
+        },
+        {
+          "foeId": "bandit",
+          "as": "hadley-roke"
+        }
+      ],
+      "when": [
+        {
+          "flag": "a3-stage-three"
+        }
+      ]
+    }
+  ]
+}

@@ -8,12 +8,13 @@
  * and nothing grows by chance where the ground was cleared (`cleared`).
  *
  * Depends on: core/land.ts, core/noise.ts, core/culture.ts, core/townPlan.ts
- * (types), habitats.ts, species.ts, random.ts.
+ * (types), places.ts, habitats.ts, species.ts, random.ts.
  */
 import { TERRAINS } from '../../../core/culture';
 import type { Ground, Land } from '../../../core/land';
 import { createNoise, layered, smoothstep } from '../../../core/noise';
-import type { HandPlant, TownPlan } from '../../../core/townPlan';
+import type { Box, Field, HandPlant, TownPlan } from '../../../core/townPlan';
+import { placesOf, type Place } from '../places';
 import { hash } from '../random';
 import { HABITATS, HOME_TREES, TREE_LINE, TREE_SLOPE, type Mix } from './habitats';
 import { SPECIES, type ModelSet, type Species, type SpeciesId } from './species';
@@ -44,6 +45,8 @@ const FURTHEST = TREE_CELL * 0.6 + HEDGE_TREE_REACH;
 const TOWN_TREES = 0.13;
 /** Whoever asks with a margin no wider than this is planting grass. */
 const GRASS_MARGIN = 0.5;
+/** Metres around the rooms of a cave where the rock above them stays bare of trees, and of grass. */
+const BARE_ROCK = { trees: 13, grass: 10 } as const;
 /** The side of the squares by which settlements are looked up. */
 const TOWN_CELL = 256;
 /** The side of the squares that share the same two shapes of each species. */
@@ -70,13 +73,26 @@ export interface Planted {
   readonly solid: number;
 }
 
-type Town = Land['towns'][number];
-
 /** Something planted by hand, and whether it belongs to the undergrowth. */
 interface HandPlanted {
   readonly planted: Planted;
   readonly isScrub: boolean;
 }
+
+/** A spot of the world, in metres. */
+type Spot = Pick<Planted, 'x' | 'z'>;
+
+/** What is near each small square of a settlement, so that a big one is not gone through each time. */
+interface Filed {
+  readonly fields: Map<number, Field[]>;
+  readonly yards: Map<number, Box[]>;
+  readonly ways: Map<number, (readonly [Spot, Spot])[]>;
+}
+/** The side of those squares, and the widest margin anyone asks with, in metres. */
+const FILE_CELL = 16;
+const FILE_ROOM = 4;
+const cellOf = (x: number, z: number): number =>
+  Math.floor(z / FILE_CELL) * 8192 + Math.floor(x / FILE_CELL);
 
 /** Decides what grows where. */
 export class Planter {
@@ -86,8 +102,10 @@ export class Planter {
   readonly #woods = createNoise('nature:woods');
   readonly #kinds = createNoise('nature:kinds');
   readonly #farms = createNoise('nature:farms');
-  readonly #towns = new Map<string, Town[]>();
+  readonly #towns = new Map<string, Place[]>();
   readonly #known = new Map<string, Planted | undefined>();
+  /** The fields, yards, and streets of each plan, by small squares. */
+  readonly #files = new WeakMap<TownPlan, Filed>();
   /** What was planted by hand in each plan that has any. */
   readonly #byHand = new WeakMap<TownPlan, readonly HandPlanted[]>();
 
@@ -95,7 +113,7 @@ export class Planter {
     this.#land = land;
     this.#cultureAt = cultureAt;
     this.#set = set;
-    for (const town of land.towns) {
+    for (const town of placesOf(land)) {
       const reach = town.extent;
       for (let i = Math.floor((town.x - reach) / TOWN_CELL); i * TOWN_CELL <= town.x + reach; i++) {
         for (
@@ -113,8 +131,8 @@ export class Planter {
   /** Where nothing taller than grass may grow, if anywhere. */
   clearing: ((x: number, z: number) => boolean) | undefined;
 
-  /** Settlements whose streets or fields may reach a spot. */
-  townsNear(x: number, z: number): readonly Town[] {
+  /** Settlements and sites whose streets or fields may reach a spot. */
+  townsNear(x: number, z: number): readonly Place[] {
     return this.#towns.get(`${Math.floor(x / TOWN_CELL)}:${Math.floor(z / TOWN_CELL)}`) ?? [];
   }
 
@@ -124,17 +142,23 @@ export class Planter {
    */
   townUse(x: number, z: number, margin: number): 'wild' | 'free' | 'used' {
     let result: 'wild' | 'free' = 'wild';
+    const rock = this.#land.sites.caveAt(x, z)?.hollow.roofed ?? Infinity;
+    if (rock < (margin > GRASS_MARGIN ? BARE_ROCK.trees : BARE_ROCK.grass)) return 'used';
     for (const town of this.townsNear(x, z)) {
       const away = Math.hypot(town.x - x, town.z - z);
       if (away > town.extent) continue;
-      const plan = this.#land.planOf(town.settlement.id);
+      const plan = town.plan();
       // Grass still grows on cleared ground; whatever is taller does not.
       if (margin > GRASS_MARGIN) {
         for (const c of plan.cleared) {
           if ((c.x - x) ** 2 + (c.z - z) ** 2 < c.radius ** 2) return 'used';
         }
       }
-      for (const f of plan.fields) {
+      const filed = this.#filed(plan);
+      const cell = cellOf(x, z);
+      for (const f of filed.fields.get(cell) ?? []) {
+        // Animals graze on a pasture, so nothing but grass grows there.
+        if (f.crop === 'pasture' && margin <= GRASS_MARGIN) continue;
         const dx = x - f.x;
         const dz = z - f.z;
         const deep = Math.abs(dx * f.faceX + dz * f.faceZ);
@@ -147,25 +171,71 @@ export class Planter {
         const deep = Math.abs(dx * camp.faceX + dz * camp.faceZ);
         const wide = Math.abs(dx * camp.faceZ - dz * camp.faceX);
         if (deep > camp.depth / 2 + margin || wide > camp.width / 2 + margin) continue;
-        // Grass is left between the tents, but whatever is taller was cleared away.
-        if (margin > GRASS_MARGIN) return 'used';
+        // Grass is left between the tents, but whatever is taller was cleared away. A yard by
+        // itself, as sites have, is bare.
+        if (margin > GRASS_MARGIN || town.radius === 0) return 'used';
         if (plan.blocks(x, z)) return 'used';
         for (const lane of camp.lanes) if (nearLine(x, z, lane, 2)) return 'used';
         result = 'free';
       }
       if (away > Math.max(town.radius * 1.12, town.reach)) continue;
       if (away < town.radius * 1.12) result = 'free';
-      if (away < plan.squareRadius + margin) return 'used';
+      if (away < plan.squareRadius + margin || plan.covers(x, z)) return 'used';
+      for (const y of filed.yards.get(cell) ?? []) {
+        const dx = x - y.x;
+        const dz = z - y.z;
+        const deep = Math.abs(dx * y.faceX + dz * y.faceZ);
+        const wide = Math.abs(dx * y.faceZ - dz * y.faceX);
+        if (deep < y.depth / 2 + margin && wide < y.width / 2 + margin) return 'used';
+      }
       for (let k = 0; k < 9; k++) {
         const r = k === 0 ? 0 : margin;
         const a = (k / 8) * Math.PI * 2;
         if (plan.blocks(x + Math.cos(a) * r, z + Math.sin(a) * r)) return 'used';
       }
-      for (const street of plan.streets) {
-        if (nearLine(x, z, street, 2.4 + margin * 0.5)) return 'used';
+      for (const [a, b] of filed.ways.get(cell) ?? []) {
+        if (distanceToLine(x, z, a, b) < 2.4 + margin * 0.5) return 'used';
       }
     }
     return result;
+  }
+
+  /** What could keep things from growing in each small square of a plan. */
+  #filed(plan: TownPlan): Filed {
+    let found = this.#files.get(plan);
+    if (found) return found;
+    found = { fields: new Map(), yards: new Map(), ways: new Map() };
+    const file = <T>(into: Map<number, T[]>, what: T, box: readonly number[]): void => {
+      const [x0 = 0, z0 = 0, x1 = 0, z1 = 0] = box.map((v) => Math.floor(v / FILE_CELL));
+      for (let i = x0; i <= x1; i++) {
+        for (let j = z0; j <= z1; j++) {
+          const key = j * 8192 + i;
+          const list = into.get(key);
+          if (list) list.push(what);
+          else into.set(key, [what]);
+        }
+      }
+    };
+    const around = (b: Box): number[] => {
+      const reach = (b.width + b.depth) / 2 + FILE_ROOM;
+      return [b.x - reach, b.z - reach, b.x + reach, b.z + reach];
+    };
+    for (const f of plan.fields) file(found.fields, f, around(f));
+    for (const y of plan.yards) file(found.yards, y, around(y));
+    for (const street of plan.streets) {
+      street.forEach((b, i) => {
+        const a = street[i - 1];
+        if (!a) return;
+        file(found.ways, [a, b] as const, [
+          Math.min(a.x, b.x) - FILE_ROOM,
+          Math.min(a.z, b.z) - FILE_ROOM,
+          Math.max(a.x, b.x) + FILE_ROOM,
+          Math.max(a.z, b.z) + FILE_ROOM,
+        ]);
+      });
+    }
+    this.#files.set(plan, found);
+    return found;
   }
 
   /** How wooded a spot is, from 0 (open) to 1 (deep in a wood). */
@@ -387,7 +457,7 @@ export class Planter {
   *#handPlants(x: number, z: number, reach: number): Iterable<HandPlanted> {
     for (const town of this.townsNear(x, z)) {
       if (Math.hypot(town.x - x, town.z - z) > town.extent + reach) continue;
-      const plan = this.#land.planOf(town.settlement.id);
+      const plan = town.plan();
       if (plan.plants.length === 0) continue;
       let own = this.#byHand.get(plan);
       if (!own) {

@@ -1,0 +1,39 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "recon-night-garrick",
+  "title": "Straps",
+  "with": "garrick-stoll",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "recon-night-garrick"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Garrick goes round everyone in the dark, tugging at buckles. He does Joss twice. Then he does you.\n\n\"There,\" he says. \"Now you're a parcel.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Check his straps",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I'd forgotten this bit,\" says Garrick. \"I'd remembered all the others.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Check his straps",
+          "end": true
+        }
+      ]
+    }
+  }
+}

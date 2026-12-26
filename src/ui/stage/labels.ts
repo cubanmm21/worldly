@@ -13,7 +13,9 @@ export interface Label {
   /** Where it is in the world, in metres. */
   readonly at: Vector3;
   readonly text: string;
-  /** Chooses its style: "country", "region", "city", "town", "village", "mark", "speech", "you", "band", "blow". */
+  /** What it is called for screen readers, where the text does not say so. */
+  readonly name?: string;
+  /** Chooses its style: "country", "region", "city", "town", "village", "site", "mark", "point", "goal", "speech", "you", "band", "blow". */
   readonly kind: string;
   /** How visible it is with the camera at a height (see cameraRig.ts), from 0 to 1. */
   readonly shown: (height: number) => number;
@@ -77,6 +79,22 @@ export function placeBubble(
   return { x, y, w, h, tail: clamp(spot.x - x, TAIL - w, w - TAIL) };
 }
 
+/**
+ * Where on the screen the mark of a goal goes, from -1 to 1 both ways: over the
+ * goal, or at the edge of the picture on the side where it lies. `p` is the
+ * goal as the camera sees it, with `z` over 1 behind the camera.
+ */
+export function placeGoal(p: { readonly x: number; readonly y: number; readonly z: number }): {
+  readonly x: number;
+  readonly y: number;
+} {
+  const isBehind = p.z >= 1;
+  const [x, y] = isBehind ? [-p.x, -p.y] : [p.x, p.y];
+  const far = Math.max(Math.abs(x) / GOAL_EDGE.x, Math.abs(y) / GOAL_EDGE.y);
+  if (far <= 1 && !isBehind) return { x, y };
+  return far === 0 ? { x: 0, y: -GOAL_EDGE.y } : { x: x / far, y: y / far };
+}
+
 /** Makes a bubble only as wide as its longest line, which CSS alone cannot do. */
 function hug(element: HTMLElement): void {
   const range = document.createRange();
@@ -88,8 +106,19 @@ function hug(element: HTMLElement): void {
   element.style.width = `${wide.toFixed(2)}em`;
 }
 
+/** How far out the mark of a goal can be, in parts of the way from the middle to the edge. */
+const GOAL_EDGE = { x: 0.95, y: 0.9 };
+
 /** Kinds that may overlap others. */
-const FREE: ReadonlySet<string> = new Set(['mark', 'you', 'speech', 'band', 'blow']);
+const FREE: ReadonlySet<string> = new Set([
+  'mark',
+  'point',
+  'goal',
+  'you',
+  'speech',
+  'band',
+  'blow',
+]);
 
 /** Draws labels in an element that covers the picture. */
 export class Labels {
@@ -114,6 +143,7 @@ export class Labels {
       const element = document.createElement(label.onClick ? 'button' : 'span');
       element.className = `label ${label.kind}`;
       element.textContent = label.text;
+      if (label.name !== undefined) element.setAttribute('aria-label', label.name);
       element.hidden = true;
       if (label.onClick) {
         element.tabIndex = -1;
@@ -136,6 +166,10 @@ export class Labels {
     for (const [label, element] of ordered) {
       const share = label.shown(up) * strength;
       const p = this.#spot.copy(label.at).project(camera);
+      if (label.kind === 'goal') {
+        const edge = placeGoal(p);
+        p.set(edge.x, edge.y, 0);
+      }
       const x = (p.x * 0.5 + 0.5) * width;
       const y = (0.5 - p.y * 0.5) * height + (label.drop ?? 0);
       if (label.kind === 'speech') {

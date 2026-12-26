@@ -1,0 +1,39 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-sela",
+  "title": "Bird",
+  "with": "sela-thorne",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "silence-sela"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Sela is standing where Mara stopped. She holds up one hand, as Mara used to.\n\nYou listen. It is a long way off, and only the one: a wren, going on and on at somebody.\n\n\"There,\" says Sela. She does not lower the hand.",
+      "choices": [
+        {
+          "id": "listen",
+          "text": "Listen to the wren",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I never asked her anything,\" says Sela. \"I thought there was no hurry.\"",
+      "choices": [
+        {
+          "id": "listen",
+          "text": "Listen to the wren",
+          "end": true
+        }
+      ]
+    }
+  }
+}

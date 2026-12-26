@@ -1,0 +1,1734 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "sites": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique site ID."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Its name on the map, such as \"the Old Mill\"."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "shrine",
+              "ruin",
+              "farm",
+              "mill",
+              "camp",
+              "cave",
+              "landmark",
+              "crossing",
+              "grave",
+              "workings",
+              "watch"
+            ]
+          },
+          "at": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -2500,
+                "maximum": 2500
+              },
+              {
+                "type": "number",
+                "minimum": -2500,
+                "maximum": 2500
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Its middle: [east, north] of the first village, in metres. The land here gives its level."
+          },
+          "faces": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -2500,
+                "maximum": 2500
+              },
+              {
+                "type": "number",
+                "minimum": -2500,
+                "maximum": 2500
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "The way its front looks, as [east, north]. Any length."
+          },
+          "reach": {
+            "type": "number",
+            "minimum": 3,
+            "maximum": 150,
+            "description": "How far it reaches from its middle, in metres. Roads keep off, and nothing turns up by chance."
+          },
+          "onRoad": {
+            "description": "Roads may run through it, as at a bridge or a roadside shrine.",
+            "type": "boolean",
+            "const": true
+          },
+          "culture": {
+            "description": "Whose way of building it has. That of the land around it if left out.",
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "ground": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "enum": [
+                        "level",
+                        "cut",
+                        "fill",
+                        "add"
+                      ],
+                      "description": "\"level\": the ground is this high. \"cut\": the same, but only where the land is higher, for a hollow or a ledge. \"fill\": only where it is lower, for a mound or a dam. \"add\": this much is added to the land as it is."
+                    },
+                    "height": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": -60,
+                          "maximum": 60
+                        },
+                        {
+                          "minItems": 2,
+                          "maxItems": 60,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "minimum": -60,
+                            "maximum": 60
+                          }
+                        }
+                      ],
+                      "description": "In metres above the level of the site, or for \"add\" above the land. Along a line it may be a list, one for each point."
+                    },
+                    "from": {
+                      "description": "What `height` is measured from: the level of the site, or the sea. All water lies level with the sea, so a creek is a cut from the \"sea\" to below 0; up to 0.5 metres deep it can be waded. \"site\" if left out.",
+                      "type": "string",
+                      "enum": [
+                        "site",
+                        "sea"
+                      ]
+                    },
+                    "bank": {
+                      "type": "number",
+                      "minimum": 0.2,
+                      "maximum": 120,
+                      "description": "Metres outside the outline over which it melts into the land. A bank rising more than 0.75 metres per metre of this is too steep to climb."
+                    },
+                    "rough": {
+                      "description": "How far the edge strays from the outline, in metres. 0 if left out.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 8
+                    },
+                    "at": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Its middle: [east, north] of the first village, in metres."
+                    },
+                    "radius": {
+                      "type": "number",
+                      "minimum": 0.5,
+                      "maximum": 600
+                    }
+                  },
+                  "required": [
+                    "do",
+                    "height",
+                    "bank",
+                    "at",
+                    "radius"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "enum": [
+                        "level",
+                        "cut",
+                        "fill",
+                        "add"
+                      ],
+                      "description": "\"level\": the ground is this high. \"cut\": the same, but only where the land is higher, for a hollow or a ledge. \"fill\": only where it is lower, for a mound or a dam. \"add\": this much is added to the land as it is."
+                    },
+                    "height": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": -60,
+                          "maximum": 60
+                        },
+                        {
+                          "minItems": 2,
+                          "maxItems": 60,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "minimum": -60,
+                            "maximum": 60
+                          }
+                        }
+                      ],
+                      "description": "In metres above the level of the site, or for \"add\" above the land. Along a line it may be a list, one for each point."
+                    },
+                    "from": {
+                      "description": "What `height` is measured from: the level of the site, or the sea. All water lies level with the sea, so a creek is a cut from the \"sea\" to below 0; up to 0.5 metres deep it can be waded. \"site\" if left out.",
+                      "type": "string",
+                      "enum": [
+                        "site",
+                        "sea"
+                      ]
+                    },
+                    "bank": {
+                      "type": "number",
+                      "minimum": 0.2,
+                      "maximum": 120,
+                      "description": "Metres outside the outline over which it melts into the land. A bank rising more than 0.75 metres per metre of this is too steep to climb."
+                    },
+                    "rough": {
+                      "description": "How far the edge strays from the outline, in metres. 0 if left out.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 8
+                    },
+                    "at": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Its middle: [east, north] of the first village, in metres."
+                    },
+                    "faces": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "The way its front looks, as [east, north]. Any length."
+                    },
+                    "size": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 600
+                        },
+                        {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 600
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Width along its front, and depth, in metres."
+                    }
+                  },
+                  "required": [
+                    "do",
+                    "height",
+                    "bank",
+                    "at",
+                    "faces",
+                    "size"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "enum": [
+                        "level",
+                        "cut",
+                        "fill",
+                        "add"
+                      ],
+                      "description": "\"level\": the ground is this high. \"cut\": the same, but only where the land is higher, for a hollow or a ledge. \"fill\": only where it is lower, for a mound or a dam. \"add\": this much is added to the land as it is."
+                    },
+                    "height": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": -60,
+                          "maximum": 60
+                        },
+                        {
+                          "minItems": 2,
+                          "maxItems": 60,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "minimum": -60,
+                            "maximum": 60
+                          }
+                        }
+                      ],
+                      "description": "In metres above the level of the site, or for \"add\" above the land. Along a line it may be a list, one for each point."
+                    },
+                    "from": {
+                      "description": "What `height` is measured from: the level of the site, or the sea. All water lies level with the sea, so a creek is a cut from the \"sea\" to below 0; up to 0.5 metres deep it can be waded. \"site\" if left out.",
+                      "type": "string",
+                      "enum": [
+                        "site",
+                        "sea"
+                      ]
+                    },
+                    "bank": {
+                      "type": "number",
+                      "minimum": 0.2,
+                      "maximum": 120,
+                      "description": "Metres outside the outline over which it melts into the land. A bank rising more than 0.75 metres per metre of this is too steep to climb."
+                    },
+                    "rough": {
+                      "description": "How far the edge strays from the outline, in metres. 0 if left out.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 8
+                    },
+                    "line": {
+                      "minItems": 2,
+                      "maxItems": 60,
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -2500,
+                            "maximum": 2500
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -2500,
+                            "maximum": 2500
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "description": "Points along its middle: [east, north] of the first village. Both ends are flat."
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0.5,
+                      "maximum": 600,
+                      "description": "From one side to the other, in metres."
+                    }
+                  },
+                  "required": [
+                    "do",
+                    "height",
+                    "bank",
+                    "line",
+                    "width"
+                  ],
+                  "additionalProperties": false
+                }
+              ],
+              "description": "A change to the ground: round (`radius`), with corners (`size`), or along a `line`."
+            },
+            "description": "Changes to the ground, one after another."
+          },
+          "lanes": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "minItems": 2,
+              "maxItems": 60,
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": -2500,
+                    "maximum": 2500
+                  },
+                  {
+                    "type": "number",
+                    "minimum": -2500,
+                    "maximum": 2500
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "description": "Points along its middle: [east, north] of the first village. Both ends are flat."
+            },
+            "description": "Trodden ways, as lines of points."
+          },
+          "yards": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "size": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 120
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 120
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Width and depth."
+                }
+              },
+              "required": [
+                "at",
+                "faces",
+                "size"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Ground trodden bare."
+          },
+          "buildings": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "Unique in the layout."
+                },
+                "use": {
+                  "type": "string",
+                  "enum": [
+                    "house",
+                    "inn",
+                    "smith",
+                    "healer",
+                    "shrine",
+                    "hall",
+                    "store",
+                    "alchemist",
+                    "chapter",
+                    "barn",
+                    "stable",
+                    "baker",
+                    "brewer",
+                    "tailor",
+                    "carpenter",
+                    "butcher",
+                    "tanner",
+                    "granary",
+                    "silo",
+                    "windmill",
+                    "watchtower",
+                    "shed",
+                    "cellar",
+                    "wall",
+                    "tower"
+                  ]
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "size": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 120
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 120
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Width along its front, and depth, in metres."
+                },
+                "floors": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
+                },
+                "bare": {
+                  "description": "Whether nothing is left lying beside it by chance.",
+                  "type": "boolean"
+                },
+                "chalk": {
+                  "description": "The number chalked on its door, once somebody has been round with chalk.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99
+                },
+                "inside": {
+                  "type": "object",
+                  "properties": {
+                    "door": {
+                      "type": "number",
+                      "minimum": 1.4,
+                      "maximum": 4,
+                      "description": "How wide the way in is, in the middle of its front."
+                    },
+                    "walls": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "description": "Walls between rooms, from one end to the other. A gap between two is a doorway."
+                    },
+                    "rooms": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Unique in the building."
+                          },
+                          "at": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "size": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 120
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 120
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "Width and depth, in metres."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "at",
+                          "size"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "things": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "well",
+                              "stall",
+                              "lamp",
+                              "barrels",
+                              "cart",
+                              "woodpile",
+                              "board",
+                              "trough",
+                              "fence",
+                              "gate",
+                              "hedge",
+                              "ditch",
+                              "scarecrow",
+                              "haystack",
+                              "stooks",
+                              "washing-line",
+                              "coop",
+                              "sty",
+                              "beehives",
+                              "garden",
+                              "bench",
+                              "signpost",
+                              "gravestones",
+                              "hides",
+                              "sawhorse",
+                              "vats",
+                              "closed-notice",
+                              "elder-table",
+                              "hearth",
+                              "kitchen-table",
+                              "shelves",
+                              "desk",
+                              "chair",
+                              "bed",
+                              "dresser",
+                              "tent",
+                              "bell-tent",
+                              "pavilion",
+                              "fly",
+                              "standard",
+                              "horse-line",
+                              "cook-fire",
+                              "brazier",
+                              "stores",
+                              "rack",
+                              "pell",
+                              "table",
+                              "map-table",
+                              "barrier",
+                              "stakes",
+                              "seal",
+                              "drystone",
+                              "lean-to",
+                              "bedrolls"
+                            ],
+                            "description": "What it is."
+                          },
+                          "at": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                          },
+                          "faces": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "The way its front looks, as [right, forward]. Any length."
+                          },
+                          "count": {
+                            "description": "How many stand in a row. One if left out.",
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 60
+                          },
+                          "step": {
+                            "description": "From one in the row to the next. Needed with `count`.",
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "variety": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 999,
+                            "description": "Which of its looks it has. Worked out from its name or place if left out."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "at",
+                          "faces"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A small thing, or a row of them."
+                      }
+                    },
+                    "spots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Unique in the whole layout."
+                          },
+                          "at": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                          },
+                          "faces": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "The way its front looks, as [right, forward]. Any length."
+                          },
+                          "note": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "Who or what it is meant for. Never shown."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "at",
+                          "faces",
+                          "note"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A free spot kept for someone who stands there."
+                      }
+                    }
+                  },
+                  "required": [
+                    "door",
+                    "walls",
+                    "rooms",
+                    "things",
+                    "spots"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Its rooms. Everything is measured from its own middle, with its front as north."
+                }
+              },
+              "required": [
+                "id",
+                "use",
+                "at",
+                "faces",
+                "size",
+                "floors"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "fields": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "size": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 120
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 120
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Width and depth, in metres."
+                },
+                "scorched": {
+                  "description": "Burnt patches: [right, forward, radius] from the middle of the field.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -2500,
+                        "maximum": 2500
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -2500,
+                        "maximum": 2500
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 12
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "crop": {
+                  "description": "What stands on it. Left to chance if left out.",
+                  "type": "string",
+                  "enum": [
+                    "wheat",
+                    "barley",
+                    "cabbage",
+                    "beans",
+                    "stubble",
+                    "fallow",
+                    "pasture"
+                  ]
+                },
+                "open": {
+                  "description": "Whether it has no fence of its own.",
+                  "type": "boolean"
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
+                }
+              },
+              "required": [
+                "at",
+                "faces",
+                "size"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "things": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "well",
+                    "stall",
+                    "lamp",
+                    "barrels",
+                    "cart",
+                    "woodpile",
+                    "board",
+                    "trough",
+                    "fence",
+                    "gate",
+                    "hedge",
+                    "ditch",
+                    "scarecrow",
+                    "haystack",
+                    "stooks",
+                    "washing-line",
+                    "coop",
+                    "sty",
+                    "beehives",
+                    "garden",
+                    "bench",
+                    "signpost",
+                    "gravestones",
+                    "hides",
+                    "sawhorse",
+                    "vats",
+                    "closed-notice",
+                    "elder-table",
+                    "hearth",
+                    "kitchen-table",
+                    "shelves",
+                    "desk",
+                    "chair",
+                    "bed",
+                    "dresser",
+                    "tent",
+                    "bell-tent",
+                    "pavilion",
+                    "fly",
+                    "standard",
+                    "horse-line",
+                    "cook-fire",
+                    "brazier",
+                    "stores",
+                    "rack",
+                    "pell",
+                    "table",
+                    "map-table",
+                    "barrier",
+                    "stakes",
+                    "seal",
+                    "drystone",
+                    "lean-to",
+                    "bedrolls"
+                  ],
+                  "description": "What it is."
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "count": {
+                  "description": "How many stand in a row. One if left out.",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 60
+                },
+                "step": {
+                  "description": "From one in the row to the next. Needed with `count`.",
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
+                }
+              },
+              "required": [
+                "kind",
+                "at",
+                "faces"
+              ],
+              "additionalProperties": false,
+              "description": "A small thing, or a row of them."
+            }
+          },
+          "spots": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "Unique in the whole layout."
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "description": "Who or what it is meant for. Never shown."
+                }
+              },
+              "required": [
+                "id",
+                "at",
+                "faces",
+                "note"
+              ],
+              "additionalProperties": false,
+              "description": "A free spot kept for someone who stands there."
+            },
+            "description": "Named spots, for people, points, and guards to refer to."
+          },
+          "plants": {
+            "maxItems": 600,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "species": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "A species of `SPECIES` in src/ui/stage/nature/species.ts."
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "turn": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360,
+                  "description": "How far it is turned from north, clockwise, in degrees."
+                },
+                "size": {
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 3,
+                  "description": "1 is the usual size of its kind."
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
+                }
+              },
+              "required": [
+                "species",
+                "at",
+                "turn",
+                "size"
+              ],
+              "additionalProperties": false,
+              "description": "A tree, bush, or rock put in its place by hand."
+            }
+          },
+          "cleared": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "radius": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 200
+                }
+              },
+              "required": [
+                "at",
+                "radius"
+              ],
+              "additionalProperties": false,
+              "description": "A circle of ground where nothing taller than grass grows by itself."
+            }
+          },
+          "cave": {
+            "type": "object",
+            "properties": {
+              "rooms": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                          "description": "Unique in the cave."
+                        },
+                        "height": {
+                          "description": "From floor to ceiling, in metres. 3.4 if left out.",
+                          "type": "number",
+                          "minimum": 2.2,
+                          "maximum": 20
+                        },
+                        "dark": {
+                          "description": "0 is daylight, 1 pitch black. 0.92 if left out.",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "at": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -2500,
+                              "maximum": 2500
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -2500,
+                              "maximum": 2500
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Its middle: [east, north] of the first village, in metres."
+                        },
+                        "radius": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 600
+                        },
+                        "floor": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40,
+                          "description": "Its height above the level of the site, in metres."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "at",
+                        "radius",
+                        "floor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                          "description": "Unique in the cave."
+                        },
+                        "height": {
+                          "description": "From floor to ceiling, in metres. 3.4 if left out.",
+                          "type": "number",
+                          "minimum": 2.2,
+                          "maximum": 20
+                        },
+                        "dark": {
+                          "description": "0 is daylight, 1 pitch black. 0.92 if left out.",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "at": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -2500,
+                              "maximum": 2500
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -2500,
+                              "maximum": 2500
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Its middle: [east, north] of the first village, in metres."
+                        },
+                        "faces": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -2500,
+                              "maximum": 2500
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -2500,
+                              "maximum": 2500
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "The way its front looks, as [east, north]. Any length."
+                        },
+                        "size": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 0.5,
+                              "maximum": 600
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0.5,
+                              "maximum": 600
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Width along its front, and depth, in metres."
+                        },
+                        "floor": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40,
+                          "description": "Its height above the level of the site, in metres."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "at",
+                        "faces",
+                        "size",
+                        "floor"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "description": "Round rooms (`radius`) and rooms with corners (`faces` and `size`)."
+              },
+              "passages": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Unique in the cave."
+                    },
+                    "height": {
+                      "description": "From floor to ceiling, in metres. 3.4 if left out.",
+                      "type": "number",
+                      "minimum": 2.2,
+                      "maximum": 20
+                    },
+                    "dark": {
+                      "description": "0 is daylight, 1 pitch black. 0.92 if left out.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "line": {
+                      "minItems": 2,
+                      "maxItems": 60,
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -2500,
+                            "maximum": 2500
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -2500,
+                            "maximum": 2500
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "description": "Points along its middle: [east, north] of the first village. Both ends are flat."
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0.5,
+                      "maximum": 600,
+                      "description": "From one side to the other, in metres."
+                    },
+                    "floor": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        },
+                        {
+                          "minItems": 2,
+                          "maxItems": 60,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "minimum": -40,
+                            "maximum": 40
+                          }
+                        }
+                      ],
+                      "description": "Its height above the level of the site: one, or one for each point."
+                    },
+                    "open": {
+                      "description": "No roof: a cutting that leads to the mouth from outside.",
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "line",
+                    "width",
+                    "floor"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Ways between rooms. Let each end lie inside a room, or on the end of an open one: there is the mouth."
+              },
+              "rough": {
+                "description": "How uneven the walls are, in metres. 0.35 if left out; 0 for masonry.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.5
+              }
+            },
+            "required": [
+              "rooms",
+              "passages"
+            ],
+            "additionalProperties": false,
+            "description": "Rooms and passages under a hill."
+          },
+          "seenFrom": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 400,
+            "description": "How far off someone notices it, in metres, if no hill is in the way."
+          },
+          "says": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            },
+            "description": "What the hero may say on first seeing it: about ten words each."
+          },
+          "view": {
+            "description": "What the camera does on first seeing it. \"glance\" if left out.",
+            "type": "string",
+            "enum": [
+              "film",
+              "glance"
+            ]
+          },
+          "marked": {
+            "type": "string",
+            "enum": [
+              "start",
+              "heard",
+              "seen"
+            ],
+            "description": "When the map shows it: from the start, once heard of or seen, or only once seen."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "at",
+          "faces",
+          "reach",
+          "ground",
+          "lanes",
+          "yards",
+          "buildings",
+          "fields",
+          "things",
+          "spots",
+          "plants",
+          "cleared",
+          "seenFrom",
+          "says",
+          "marked"
+        ],
+        "additionalProperties": false,
+        "description": "A place made by hand outside the settlements of the template world."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "sites"
+  ],
+  "additionalProperties": false
+}

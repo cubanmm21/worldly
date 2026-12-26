@@ -20,35 +20,43 @@ import {
   WebGLRenderer,
 } from 'three';
 import type { Action } from '../../core/actions';
-import {
-  emptyOutfit,
-  randomAppearance,
-  startingOutfit,
-  townsfolkOutfit,
-} from '../../core/appearance';
+import { emptyOutfit, randomAppearance, townsfolkOutfit } from '../../core/appearance';
+import { outfitOf } from '../../core/gear';
+import { isElsewhere } from '../../core/guardLog';
+import { modeOf } from '../../core/reducer';
 import type { GameContent } from '../../core/content';
 import { Dice } from '../../core/dice';
 import { FOG_CELL, isSeen } from '../../core/fog';
 import { squareOf } from '../../core/walking';
 import { landOf, METRES, type Land } from '../../core/land';
 import { PLAYER_ID } from '../../core/character';
-import { playerOf } from '../../core/party';
+import { partyMembers, playerOf } from '../../core/party';
 import { SECONDS_PER_HOUR } from '../../core/passTime';
 import { randomRace } from '../../core/race';
 import { animalPlaces, type AnimalPlace } from '../../core/animals';
-import { residentPlaces, type ResidentPlace } from '../../core/residents';
-import type { GameState } from '../../core/state';
+import { columnNow, marchOf, tentsFor } from '../../core/column';
+import { pointPlaces, type PointPlace } from '../../core/points';
+import { postPlaces, type PostPlace } from '../../core/posts';
+import { goalOf, hasQuestToGive } from '../../core/quests';
+import { residentPlaces, sceneWith, type ResidentPlace } from '../../core/residents';
+import { isOnMap } from '../../core/sites';
+import { luckOf, type GameState } from '../../core/state';
 import { clockAt } from '../../core/time';
 import { nextRemark, pointedOut, wordsOf, type Around, type Pace } from '../../core/remarks';
 import { seedRng } from '../../core/rng';
 import { viewPassage } from '../../core/scene';
 import { countryOf, exitsFrom } from '../../core/world';
 import { CameraRig, MAP_HEIGHT, USUAL_DISTANCE, type Sight } from './cameraRig';
+import { CaveView } from './caveView';
 import { Chart, SIGN_PIXELS } from './chart/chart';
 import { Clouds } from './clouds';
+import { EdgeGuard } from './edge';
+import { Followers, type Handed } from './followers';
 import { Gauge } from './gauge';
 import { Pack, type PackAnimal } from './animal/pack';
 import { Crowd, type Person } from './crowd';
+import { Garrison } from './garrison';
+import { Marching } from './marching';
 import { Person as PersonActor } from './fight/person';
 import { FightStage } from './fight/fightStage';
 import { Figure } from './figure/figure';
@@ -78,6 +86,10 @@ const CLOCK_EVERY = 1;
 const AWAY_HOUR = 8;
 /** From this height of the camera names show, which is to say on the map. */
 const NAMES_FROM = 1000;
+/** How fast the camera turns around what a film shows, in radians a second. */
+const FILM_TURNS = 0.035;
+/** Core puts the party somewhere if it is this far from where the hero walks, in metres. */
+const PUT = 2;
 /** The hero moving farther than this at once is a journey, in metres. A shorter move is just a step. */
 const JOURNEY = 60;
 /** Where the opening is told from: over the map, near enough to read it, in metres. */
@@ -117,7 +129,12 @@ const OFFER_EVERY = 6;
 /** From this speed the hero runs, in metres a second. */
 const RUNNING = 4.4;
 
-/** Someone near the player who can be talked to. */
+/** How near a thing to use must be for its mark to show, in metres. */
+const POINTS_WITHIN = 22;
+/** How high above the ground marks over people are, in metres. */
+const OVERHEAD = 2.45;
+
+/** Someone or something near the player that can be used. */
 interface Target {
   readonly id: string;
   readonly x: number;
@@ -125,6 +142,8 @@ interface Target {
   /** What E would do. */
   readonly text: string;
   readonly use: () => void;
+  /** Not offered with a prompt, only by clicking: companions are always near. */
+  readonly isQuiet?: true;
 }
 
 /** Something near the player that can be used, for the prompt on screen. */
@@ -188,6 +207,7 @@ export class Stage {
   readonly #rig = new CameraRig();
   readonly #sky: Sky;
   readonly #ground: Ground;
+  readonly #caves: CaveView;
   readonly #settlements: Settlements;
   readonly #nature: Nature;
   readonly #finish: Finish;
@@ -201,7 +221,10 @@ export class Stage {
   #sight: Sight = 'hero';
   readonly #labels: Labels;
   readonly #walker: Walker;
+  readonly #edge: EdgeGuard;
   readonly #crowd: Crowd;
+  readonly #followers: Followers;
+  readonly #garrison: Garrison;
   /** Where everyone on foot was in the last frame. */
   readonly #stood = new WeakMap<object, { x: number; z: number }>();
   readonly #pack: Pack;
@@ -218,8 +241,18 @@ export class Stage {
   /** The passage being told. Worked out anew only when the game changes. */
   #passage = { id: '', text: '' };
   #residents: readonly ResidentPlace[] = [];
+  #posts: readonly PostPlace[] = [];
+  #marching: Marching | undefined;
+  #marchingDoes: 'march' | 'halt' | 'disperse' | undefined;
   #animals: readonly AnimalPlace[] = [];
+  #points: readonly PointPlace[] = [];
+  /** Where the quest that is followed leads, and marks over those with one to give. */
+  #questLabels: { readonly label: Label; readonly personId?: string }[] = [];
+  /** The marks over things to use nearby, by their IDs. */
+  #pointLabels = new Map<string, Label>();
   readonly #heroAt = new Vector3();
+  /** The spot that a film shows instead of the hero, if it is on and has one. */
+  #filmed: Vector3 | undefined;
   readonly #cleanUp = new AbortController();
   readonly #steady = new Steady();
   #quality: Quality;
@@ -274,9 +307,13 @@ export class Stage {
 
     this.#sky = new Sky(this.#look);
     this.#ground = new Ground(this.#land, this.#look);
+    this.#caves = new CaveView(this.#land, this.#look, this.#ground);
     this.#finish = new Finish(renderer, this.#scene, this.#rig.camera);
-    const surface = (x: number, z: number): number => this.#ground.surfaceAt(x, z);
-    this.#settlements = new Settlements(this.#land, this.#look, surface);
+    // Settlements stand on the ground; everyone else on it, or on the floor of a room.
+    this.#settlements = new Settlements(this.#land, this.#look, (x, z) =>
+      this.#ground.surfaceAt(x, z),
+    );
+    const surface = (x: number, z: number): number => this.#surfaceAt(x, z);
     this.#nature = new Nature(
       this.#land,
       this.#look,
@@ -286,16 +323,22 @@ export class Stage {
       hooks.quality,
     );
     this.#crowd = new Crowd(this.#land, this.#look, surface, hooks.content.races, hooks.quality);
+    this.#followers = new Followers(this.#land, this.#look, hooks.content, surface, (x, z) =>
+      this.#nature.trunkNear(x, z, BODY),
+    );
+    this.#garrison = new Garrison(
+      this.#land,
+      this.#look,
+      surface,
+      hooks.content.looks,
+      hooks.quality,
+    );
     this.#pack = new Pack(this.#land, this.#look, surface);
     this.#talk = new TalkStage(this.#land, surface, (x, z, reach) =>
       this.#nature.thingsNear(x, z, reach),
     );
     const player = playerOf(game);
-    this.#hero = new Figure(
-      player.appearance,
-      startingOutfit(player.classId, player.cultureId, player.appearance.cloth),
-      this.#look,
-    );
+    this.#hero = new Figure(player.appearance, outfitOf(hooks.content, player), this.#look);
     this.#hero.heightAt = surface;
     // `heroAt` is moved every frame, so this always says where the hero is.
     this.#heroSpeaks = new HeroSpeaker(this.#hero, this.#heroAt);
@@ -306,13 +349,20 @@ export class Stage {
       heightAt: surface,
       thingsNear: (x, z, reach) => this.#nature.thingsNear(x, z, reach),
       memberOf: (id) => {
-        const member = hooks.game().characters[id];
-        if (!member) return undefined;
-        const { appearance, classId, cultureId } = member;
-        const outfit = startingOutfit(classId, cultureId, appearance.cloth);
-        const figure = new Figure(appearance, outfit, this.#look);
-        figure.heightAt = surface;
-        return new PersonActor(figure, { owned: true });
+        // A game that was saved in the middle of a fight begins with nobody there yet.
+        this.#gather(hooks.game());
+        const person = this.#followers.need(id);
+        return person && new PersonActor(person.figure, { owned: true });
+      },
+      places: () =>
+        Object.fromEntries(this.#followers.people.map(({ id, x, z }) => [id, { x, z }])),
+      take: (id) => this.#crowd.release(id),
+      giveBack: (id, handed) => {
+        this.#giveBack(id, handed);
+      },
+      settle: (id, seat) => {
+        if (seat) this.#followers.settle(id, seat, seat.facing);
+        else this.#followers.release(id);
       },
       act: hooks.act,
       onView: hooks.onFight,
@@ -325,20 +375,25 @@ export class Stage {
     this.#clouds = new Clouds(this.#look);
     this.#scene.add(this.#sky.group, this.#ground.group, this.#settlements.group, this.#near);
     this.#near.add(
+      this.#caves.group,
       buildBridges(this.#land, this.#look),
       buildMotes(this.#look),
       this.#nature.group,
       this.#crowd.group,
+      this.#followers.group,
+      this.#garrison.group,
       this.#pack.group,
       this.#fights.group,
       this.#hero.group,
     );
 
+    this.#edge = new EdgeGuard(hooks.game, hooks.content);
     this.#walker = new Walker(
       this.#land,
       game.position,
       (x, z) => this.#nature.trunkNear(x, z, BODY),
       (x, z) => {
+        this.#edge.note(x, z);
         hooks.act({ type: 'walk', x, z });
       },
     );
@@ -354,7 +409,8 @@ export class Stage {
     this.#rig.goTo(hooks.waits() ? OPENING_HEIGHT : USUAL_DISTANCE, true);
     this.#listen();
     this.configure(hooks.quality);
-    this.#rig.update(0, this.#heroAt, (x, z) => this.#ground.surfaceAt(x, z));
+    this.#caves.settle(this.#heroAt.x, this.#heroAt.z);
+    this.#rig.update(0, this.#heroAt, (x, z) => this.#caves.seenAt(x, z));
     this.#ground.settle(this.#rig.camera.position);
     this.#settlements.settle(this.#heroAt.x, this.#heroAt.z);
     this.#nature.prepare(this.#heroAt.x, this.#heroAt.z, USUAL_DISTANCE);
@@ -393,6 +449,8 @@ export class Stage {
     this.#settlements.configure(quality);
     this.#nature.configure(quality);
     this.#crowd.configure(quality);
+    this.#garrison.configure(quality);
+    this.#marching?.configure(quality);
     this.#finish.configure(quality);
     this.#steady.share = 1;
     this.#resize();
@@ -402,7 +460,15 @@ export class Stage {
   get busy(): boolean {
     if (this.#rig.sight === 'map') return this.#chart.busy;
     if (this.#rig.sight === 'away') return this.#ground.busy;
-    return [this.#ground, this.#settlements, this.#nature, this.#crowd].some((part) => part.busy);
+    const parts = [
+      this.#ground,
+      this.#caves,
+      this.#settlements,
+      this.#nature,
+      this.#crowd,
+      this.#garrison,
+    ];
+    return parts.some((part) => part.busy) || (this.#marching?.busy ?? false);
   }
 
   /** Brings the view back to the hero. */
@@ -421,10 +487,14 @@ export class Stage {
     this.#cleanUp.abort();
     this.#renderer.setAnimationLoop(null);
     this.#labels.dispose();
+    this.#caves.dispose();
     this.#ground.dispose();
     this.#settlements.dispose();
     this.#nature.dispose();
     this.#crowd.dispose();
+    this.#followers.dispose();
+    this.#garrison.dispose();
+    this.#marching?.dispose();
     this.#pack.dispose();
     this.#fights.dispose();
     this.#hero.dispose();
@@ -464,23 +534,32 @@ export class Stage {
     if (this.#cinema && !this.#rig.looking) this.#show(undefined);
     // Dialogue holds the world still; everything else lets it run.
     const fighting = this.#fights.isOn;
-    const free = game.scene === null && !this.#hooks.waits() && !fighting;
-    this.#walker.update(seconds, free ? this.#steering() : STILL, this.#rig.heading);
+    const isOut = ['town', 'wild', 'journey'].includes(modeOf(game));
+    const free = isOut && !this.#hooks.waits() && !fighting;
+    const steering = free ? this.#edge.steer(seconds, this.#steering(), this.#walker) : STILL;
+    this.#walker.update(seconds, steering, this.#rig.heading);
     if (free) {
       this.#runClock(seconds);
       if (this.#fights.checkNoticed(game)) this.#walker.stop();
+    } else if (game.call !== null && modeOf(game) === 'called' && !this.#hooks.waits()) {
+      this.#walker.settle();
+      this.#fights.start(this.#hooks.game(), game.call, 'them');
     }
     this.#placeHero();
 
-    const surface = (x: number, z: number): number => this.#ground.surfaceAt(x, z);
+    const surface = (x: number, z: number): number =>
+      this.#settlements.floorAt(x, z) ?? this.#caves.seenAt(x, z);
     this.#converse(seconds, game);
-    this.#rig.update(seconds, fighting ? this.#fights.watched : this.#heroAt, surface);
+    if (this.#filmed) this.#rig.turn(seconds * FILM_TURNS);
+    const watched = fighting ? this.#fights.watched : (this.#filmed ?? this.#heroAt);
+    this.#rig.update(seconds, watched, surface);
     const { camera, focus, distance, sight, cloud, height } = this.#rig;
     const near = sight === 'hero';
     if (sight !== this.#sight) this.#lookAt(sight);
     look.uPlayer.value.copy(fighting ? this.#fights.watched : this.#heroAt);
     // Walls and roofs open up in front of the hero, for as long as the hero can be made out.
-    look.uReveal.value = !near || distance > REVEAL_WITHIN ? 0 : this.#rig.close > LOW_FROM ? 2 : 1;
+    look.uReveal.value =
+      !near || this.#filmed || distance > REVEAL_WITHIN ? 0 : this.#rig.close > LOW_FROM ? 2 : 1;
     look.uHazeDensity.value =
       (0.0011 / Math.max(1, distance / 120)) * (1 - CLEARS * (near ? this.#rig.shown : 0));
     this.#frame += 1;
@@ -495,7 +574,8 @@ export class Stage {
     // Elsewhere there is nothing but ground to build.
     const share = near ? GROUND_SHARE : 1;
     if (sight !== 'map') this.#ground.update(camera.position, start + allowed * share);
-    this.#settlements.update(seconds, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
+    this.#caves.update(seconds, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
+    this.#settlements.update(camera, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
     if (near) this.#nature.update(focus.x, focus.z, distance, start + allowed * NATURE_SHARE);
 
     // The clock can jump by hours; the sun then sweeps across instead.
@@ -510,6 +590,7 @@ export class Stage {
       Math.min(420, Math.max(26, distance * 1.15)),
     );
 
+    this.#followers.work(start + allowed);
     this.#fights.update(seconds, this.#heroAt, start + allowed);
     if (!fighting) this.#pose(seconds);
     else this.#heroAt.copy(this.#hero.group.position);
@@ -519,10 +600,33 @@ export class Stage {
       z: this.#heroAt.z,
       hour: this.#hour,
       residents: this.#residents,
-      talking: game.scene ? this.#partner : undefined,
+      isElsewhere: this.#isElsewhere,
+      talking: isTalking(game) ? this.#partner : undefined,
       seenFrom: this.#seenFrom,
       deadline: start + allowed,
     });
+    if (!fighting) {
+      this.#followers.update({
+        seconds,
+        x: this.#heroAt.x,
+        z: this.#heroAt.z,
+        facing: this.#walker.facing,
+        speed: this.#walker.speed,
+        talking: isTalking(game) ? (this.#partner ?? {}) : undefined,
+        seenFrom: this.#seenFrom,
+      });
+    }
+    const soldiers = {
+      seconds,
+      x: this.#heroAt.x,
+      z: this.#heroAt.z,
+      seenFrom: this.#seenFrom,
+      deadline: start + allowed,
+    };
+    this.#garrison.update({ ...soldiers, posts: this.#posts });
+    if (this.#marching && this.#marchingDoes) {
+      this.#marching.update({ ...soldiers, doing: this.#marchingDoes });
+    }
     this.#pack.update({
       seconds,
       x: this.#heroAt.x,
@@ -530,10 +634,11 @@ export class Stage {
       hour: this.#hour,
       animals: this.#animals,
       people: this.#crowd.people,
-      talking: this.#hooks.game().scene !== null,
+      talking: isTalking(this.#hooks.game()),
       deadline: start + allowed,
     });
     if (near) this.#tread(seconds);
+    this.#followPeople();
     this.#speech.update(seconds);
     if (this.#speech.label !== this.#bubble) this.#relabel();
     this.#chart.work(start + allowed);
@@ -566,6 +671,11 @@ export class Stage {
     }
   }
 
+  /** How high one stands at a spot: on the ground, or on the floor of a room. */
+  #surfaceAt(x: number, z: number): number {
+    return this.#settlements.floorAt(x, z) ?? this.#ground.surfaceAt(x, z);
+  }
+
   /** How far a spot is from the camera, or infinity if it is out of view. */
   readonly #seenFrom = (x: number, y: number, z: number): number => {
     if (this.#sight !== 'hero') return Infinity;
@@ -595,22 +705,31 @@ export class Stage {
       this.#chart.note(game);
       this.#rig.open = this.#chart.open;
     } else if (game.visited.length !== before.visited.length) this.#chart.note(game);
+    if (game.flags !== before?.flags) this.#settlements.notice(game.flags);
     this.#noticeFight(game, before);
     const { x, z } = game.position;
-    // Core moved the party farther than a walk would: a journey, for example.
+    // Core moved the party farther than a walk would: a journey, for example, or a scene that
+    // puts them somewhere near by.
     const moved = Math.hypot(x - this.#walker.x, z - this.#walker.z);
-    if (moved > 14) this.#walker.placeAt({ x, z });
+    const old = before?.position;
+    const isPut = !game.fight && !before?.fight && old && (old.x !== x || old.z !== z);
+    if (moved > (isPut ? PUT : 14)) {
+      this.#walker.placeAt({ x, z });
+      this.#followers.gather({ x, z });
+    }
     if (before && moved > JOURNEY) {
       this.#rig.cutTo(new Vector3(x, Math.max(0, this.#ground.surfaceAt(x, z)), z));
     }
     // Something wants the hero's attention, or they have arrived.
-    if (before && ((game.scene && !before.scene) || (!game.journey && before.journey))) {
+    if (before && ((isTalking(game) && !before.scene) || (!game.journey && before.journey))) {
       this.#rig.comeHome();
     }
+    this.#film(game, before);
     if (
       !before ||
       game.visited.length !== before.visited.length ||
-      game.placeId !== before.placeId
+      game.placeId !== before.placeId ||
+      this.#sitesKnown(game) !== this.#sitesKnown(before)
     ) {
       this.#placeLabels = this.#namePlaces(game);
     }
@@ -620,7 +739,7 @@ export class Stage {
       !sameEncounters(game, before)
     ) {
       this.#encounterLabels = game.encounters.map((e) => ({
-        at: new Vector3(e.x, this.#ground.surfaceAt(e.x, e.z) + 2.35, e.z),
+        at: new Vector3(e.x, this.#surfaceAt(e.x, e.z) + 2.35, e.z),
         text: '!',
         kind: 'mark',
         rank: 0,
@@ -631,11 +750,20 @@ export class Stage {
       }));
     }
     const player = playerOf(game);
-    this.#hero.setOutfit(startingOutfit(player.classId, player.cultureId, player.appearance.cloth));
+    this.#hero.setOutfit(outfitOf(this.#hooks.content, player));
+    this.#attend(game);
     this.#residents = residentPlaces(game, this.#hooks.content);
     this.#animals = animalPlaces(game, this.#hooks.content);
+    this.#points = pointPlaces(game, this.#hooks.content);
+    this.#markQuests(game);
+    this.#posts = postPlaces(game, this.#hooks.content);
+    this.#noticeColumn(game);
     this.#placeWaiting(game, before);
     if (!game.scene) this.#partner = undefined;
+    // Whoever joins in the middle of a dialogue goes from the crowd to the followers.
+    else if (game.party.length !== before?.party.length) {
+      this.#partner = this.#partnerIn(game) ?? this.#partner;
+    }
     this.#passage = {
       id: game.scene ? `${game.scene.sceneId}/${game.scene.passageId}` : '',
       text: viewPassage(game, this.#hooks.content)?.text ?? '',
@@ -647,13 +775,11 @@ export class Stage {
 
   /** Shows the conversation of the hero, if there is one. */
   #converse(seconds: number, game: GameState): void {
+    const talking = isTalking(game);
     // A game that was saved in the middle of a dialogue goes on with it.
-    if (game.scene) {
-      const { sceneId } = game.scene;
-      this.#partner ??= this.#crowd.people.find((p) => p.resident?.sceneId === sceneId);
-    }
+    if (talking) this.#partner ??= this.#partnerIn(game);
     // In a battle, what has just happened is shown first.
-    const them = game.scene && !this.#fights.isPlaying ? this.#partner : undefined;
+    const them = talking && !this.#fights.isPlaying ? this.#partner : undefined;
     this.#rig.converse(them);
     if (!them) {
       this.#talk.end(this.#speech);
@@ -671,7 +797,11 @@ export class Stage {
         covered: this.#hooks.covered(),
         light: this.#lightAt(them.x, them.z),
         isLively: this.#hooks.cinematic(),
-        others: [...this.#crowd.people.filter(isElse), ...this.#pack.near.filter(isElse)],
+        others: [
+          ...this.#folk.filter(isElse),
+          ...this.#followers.people.filter(isElse),
+          ...this.#pack.near.filter(isElse),
+        ],
       },
       this.#rig,
       this.#speech,
@@ -680,6 +810,82 @@ export class Stage {
     uFaces.value[0].set(this.#heroAt.x, this.#heroAt.y + 1.5, this.#heroAt.z);
     const ground = this.#ground.surfaceAt(them.x, them.z);
     uFaces.value[1].set(them.x, ground + (them.figure ? 1.5 : (them.tall ?? 0.5)), them.z);
+  }
+
+  /** Takes the camera to what a film shows, and back to the hero after it. */
+  #film(game: GameState, before: GameState | undefined): void {
+    const [picture] = modeOf(game) === 'film' ? game.film : [];
+    if (!picture) {
+      if (this.#filmed) this.#rig.cutTo(this.#heroAt);
+      this.#filmed = undefined;
+      return;
+    }
+    if (!before || modeOf(before) !== 'film') this.#rig.comeHome();
+    // One without a spot goes on with what is seen already.
+    const { x, z } = picture;
+    if (x === undefined || z === undefined) return;
+    if (this.#filmed?.x === x && this.#filmed.z === z) return;
+    this.#filmed = new Vector3(x, Math.max(0, this.#ground.surfaceAt(x, z)), z);
+    this.#rig.cutTo(this.#filmed);
+  }
+
+  /** Whom the dialogue under way is with, if they are on the stage. */
+  #partnerIn({ scene, bands }: GameState): Partner | undefined {
+    const whom = scene?.with;
+    switch (whom?.kind) {
+      case 'person':
+        return [...this.#followers.people, ...this.#crowd.people].find(
+          (p) => p.resident?.id === whom.id,
+        );
+      case 'point': {
+        const at = this.#points.find((p) => p.point.id === whom.id);
+        return at && { x: at.x, z: at.z };
+      }
+      case 'guard': {
+        const first = bands.find((b) => b.kindId === whom.id)?.foes[0];
+        return first && this.#fights.partner(first.id);
+      }
+      default:
+        return undefined;
+    }
+  }
+
+  readonly #isElsewhere = (id: string): boolean =>
+    isElsewhere(this.#hooks.game(), this.#hooks.content, id);
+
+  /** Has the companions of the party there, and lets those go who left it. */
+  #attend(game: GameState): void {
+    // In a fight they are where the fight has them.
+    if (!game.fight) this.#gather(game);
+  }
+
+  #gather(game: GameState): void {
+    this.#followers.attend(
+      partyMembers(game).filter((m) => m.id !== PLAYER_ID),
+      this.#walker,
+      (id) => this.#crowd.release(id),
+      (id, handed) => this.#giveBack(id, handed),
+    );
+  }
+
+  /** Gives the crowd a resident who is no longer elsewhere. Returns whether there is one. */
+  #giveBack(id: string, handed: Handed): boolean {
+    const resident = this.#hooks.content.residents[id];
+    if (!resident || this.#isElsewhere(id)) return false;
+    this.#crowd.adopt(resident, handed);
+    return true;
+  }
+
+  /** Talks to a companion, wherever they are. */
+  talkTo(id: string): void {
+    const person = this.#followers.people.find((p) => p.id === id);
+    if (!person || !this.#hasWords(person)) return;
+    this.#walker.settle();
+    this.#walker.stop();
+    this.#walker.facing = Math.atan2(person.x - this.#walker.x, person.z - this.#walker.z);
+    this.#followers.turnTo(id, this.#walker);
+    this.#partner = person;
+    this.#hooks.act({ type: 'talk', residentId: id });
   }
 
   /** The way to what lights a face: the sun, the nearest lamp by night, or else the moon. */
@@ -707,6 +913,33 @@ export class Stage {
     points?: Readonly<Record<string, { readonly x: number; readonly z: number }>>,
   ): void {
     this.#fights.startBattle(battleId, way, at, points);
+  }
+
+  /** Sees to it that the column core wants on the road is there, and no other. */
+  #noticeColumn(game: GameState): void {
+    const now = columnNow(game, this.#hooks.content);
+    this.#marchingDoes = now?.doing;
+    if (now?.column === this.#marching?.column) return;
+    this.#marching?.dispose();
+    this.#marching = undefined;
+    if (!now) return;
+    const home = this.#land.world.settlements.find((s) => s.id === game.world.startId);
+    this.#marching = new Marching(now.column, marchOf(game, now.column), {
+      land: this.#land,
+      look: this.#look,
+      heightAt: (x, z) => this.#ground.surfaceAt(x, z),
+      looks: this.#hooks.content.looks,
+      tents: tentsFor(game),
+      cultureId: home ? countryOf(this.#land.world, home).cultureId : 'aldermark',
+      quality: this.#quality,
+    });
+    this.#near.add(this.#marching.group);
+  }
+
+  /** Everyone on foot around the hero who is no companion and no foe. */
+  get #folk(): readonly Person[] {
+    const marching = this.#marching?.people ?? [];
+    return [...this.#crowd.people, ...this.#garrison.people, ...marching];
   }
 
   /** Goes over to a fight that has begun, or back from one that is over. */
@@ -779,7 +1012,21 @@ export class Stage {
           },
         ];
       }),
+      ...this.#land.sites.all
+        .filter(({ site }) => isOnMap(game, site))
+        .map(({ site, x, z }) => ({
+          at: new Vector3(x, 0, z),
+          text: site.name,
+          kind: 'site',
+          rank: 6,
+          shown: between(NAMES_FROM, 5200),
+        })),
     ];
+  }
+
+  /** How many sites the map shows. It never gets fewer. */
+  #sitesKnown(game: GameState): number {
+    return this.#land.sites.all.filter(({ site }) => isOnMap(game, site)).length;
   }
 
   /** Lets the game's clock run with real time. */
@@ -800,7 +1047,7 @@ export class Stage {
     const around: Around = {
       facing: { x: Math.sin(facing), z: Math.cos(facing) },
       // Handcrafted people speak for themselves, in their dialogue. Out of view nobody would see it.
-      people: this.#crowd.people
+      people: this.#folk
         .filter((p) => !p.resident && this.#seenFrom(p.x, this.#heroAt.y, p.z) !== Infinity)
         .map(({ id, x, z }) => ({ id, x, z })),
       animals: this.#pack.near.map(({ id, x, z, doing }) => ({ id, x, z, doing })),
@@ -820,7 +1067,8 @@ export class Stage {
     const other = saying.to === undefined ? undefined : this.#speakerOf(saying.to);
     const about = saying.about ?? other;
     const seen = this.#hooks.cinematic() ? pointedOut(game, this.#hooks.content) : undefined;
-    const place = seen?.settlement;
+    const site = seen?.site?.site;
+    const place = seen?.settlement ?? (site?.view === 'film' ? site : undefined);
     const isNew = place !== undefined && !game.visited.includes(place.id);
     const longer = isNew ? ARRIVES : 0;
     this.#speech.say(
@@ -851,7 +1099,7 @@ export class Stage {
   /** The figure of someone who speaks, and where they are from now on. */
   #speakerOf(id: string): Speaker | undefined {
     if (id === PLAYER_ID) return this.#heroSpeaks;
-    return this.#crowd.people.find((p) => p.id === id);
+    return [...this.#followers.people, ...this.#folk].find((p) => p.id === id);
   }
 
   #placeHero(): void {
@@ -860,19 +1108,91 @@ export class Stage {
       return;
     }
     const { x, z, facing } = this.#walker;
-    const y = Math.max(this.#ground.surfaceAt(x, z), -0.6);
+    const y = Math.max(this.#surfaceAt(x, z), -0.6);
     this.#heroAt.set(x, y, z);
     this.#hero.group.position.copy(this.#heroAt);
     this.#hero.group.rotation.y = facing;
-    if (this.#frame % OFFER_EVERY === 0) this.#offer();
+    if (this.#frame % OFFER_EVERY !== 0) return;
+    this.#offer();
+    this.#markPoints();
+  }
+
+  /** Marks where the followed quest leads, and whoever has one to give. */
+  #markQuests(game: GameState): void {
+    const { content } = this.#hooks;
+    const goal = goalOf(game, content);
+    const mark = (spot: { x: number; z: number }, label: Omit<Label, 'at'>): Label => ({
+      ...label,
+      at: new Vector3(spot.x, this.#ground.surfaceAt(spot.x, spot.z) + OVERHEAD, spot.z),
+    });
+    const givers = this.#residents.filter(
+      (r) =>
+        !r.indoors && r.resident.id !== goal?.personId && hasQuestToGive(game, content, r.resident),
+    );
+    this.#questLabels = givers.map((r) => ({
+      personId: r.resident.id,
+      label: mark(r, {
+        text: '!',
+        name: `${r.resident.name} has a task for you`,
+        kind: 'mark quest',
+        rank: 0,
+        shown: between(0, 110),
+        onClick: () => {
+          this.#approach(`person:${r.resident.id}`);
+        },
+      }),
+    }));
+    if (!goal) return;
+    this.#questLabels.push({
+      ...(goal.personId !== undefined && { personId: goal.personId }),
+      label: mark(goal, { text: '', name: goal.task, kind: 'goal', rank: 0, shown: () => 1 }),
+    });
+  }
+
+  /** Keeps the marks of quests over people who walk about. */
+  #followPeople(): void {
+    for (const { label, personId } of this.#questLabels) {
+      const person =
+        personId === undefined
+          ? undefined
+          : [...this.#followers.people, ...this.#folk].find((p) => p.id === personId);
+      if (person) label.at.copy(person.figure.group.position).y += OVERHEAD;
+    }
+  }
+
+  /** Puts a mark over each thing to use nearby. */
+  #markPoints(): void {
+    const near = this.#points.filter(
+      (p) => Math.hypot(p.x - this.#walker.x, p.z - this.#walker.z) < POINTS_WITHIN,
+    );
+    const { size } = this.#pointLabels;
+    if (near.length === size && near.every((p) => this.#pointLabels.has(p.point.id))) return;
+    this.#pointLabels = new Map(
+      near.map(({ point: { id, does }, x, z }) => [
+        id,
+        {
+          at: new Vector3(x, this.#ground.surfaceAt(x, z) + 1.5, z),
+          text: '',
+          name: does,
+          kind: 'point',
+          rank: 1,
+          shown: between(0, 90),
+          onClick: () => {
+            this.#approach(`point:${id}`);
+          },
+        },
+      ]),
+    );
+    this.#relabel();
   }
 
   /** Offers to talk to whoever is closest. */
   #offer(): void {
     let nearest: Target | undefined;
     let best = REACH;
-    const away = this.#sight !== 'hero' || this.#hooks.game().scene !== null || this.#fights.isOn;
-    for (const target of away ? [] : this.#targets()) {
+    const away =
+      this.#sight !== 'hero' || modeOf(this.#hooks.game()) === 'scene' || this.#fights.isOn;
+    for (const target of away ? [] : this.#targets().filter((t) => !t.isQuiet)) {
       const far = Math.hypot(target.x - this.#walker.x, target.z - this.#walker.z);
       if (far < best) [best, nearest] = [far, target];
     }
@@ -881,9 +1201,19 @@ export class Stage {
     this.#hooks.onPrompt(nearest && { text: nearest.text });
   }
 
-  /** Everyone who can be talked to now. */
+  /** Everyone and everything that can be used now. */
   #targets(): Target[] {
     return [
+      ...this.#points.map(({ point: { id, does }, x, z }) => ({
+        id: `point:${id}`,
+        x,
+        z,
+        text: does,
+        use: () => {
+          this.#partner = { x, z };
+          this.#hooks.act({ type: 'use', pointId: id });
+        },
+      })),
       ...this.#hooks.game().encounters.map((e) => ({
         id: e.id,
         x: e.x,
@@ -893,15 +1223,31 @@ export class Stage {
           this.#hooks.act({ type: 'meet', encounterId: e.id });
         },
       })),
-      ...this.#crowd.people.map((person) => ({
+      ...this.#folk.map((person) => ({
         id: `person:${person.id}`,
         x: person.x,
         z: person.z,
-        text: person.resident ? `Talk to ${person.resident.name}` : 'Greet',
+        text: this.#hasWords(person)
+          ? `Talk to ${person.resident?.name ?? ''}`
+          : person.resident
+            ? `Greet ${person.resident.name}`
+            : 'Greet',
         use: () => {
           this.#speakTo(person);
         },
       })),
+      ...this.#followers.people
+        .filter((person) => this.#hasWords(person))
+        .map((person) => ({
+          id: `member:${person.id}`,
+          x: person.x,
+          z: person.z,
+          text: `Talk to ${person.resident?.name ?? ''}`,
+          use: () => {
+            this.talkTo(person.id);
+          },
+          isQuiet: true as const,
+        })),
       ...this.#pack.near.map((animal) => ({
         id: `animal:${animal.id}`,
         x: animal.x,
@@ -914,6 +1260,16 @@ export class Stage {
     ];
   }
 
+  /** Whether someone has a dialogue for the hero now. */
+  #hasWords({ resident }: Person): boolean {
+    if (!resident) return false;
+    const isHere =
+      this.#hooks.game().party.includes(resident.id) ||
+      this.#residents.some((r) => r.resident === resident && !r.indoors);
+    if (!isHere) return false;
+    return sceneWith(this.#hooks.game(), this.#hooks.content, resident) !== undefined;
+  }
+
   /** Pets an animal, which comes to a stop for it. */
   #pet(animal: PackAnimal): void {
     if (!this.#hooks.game().inTown) return;
@@ -922,15 +1278,15 @@ export class Stage {
     this.#hooks.act({ type: 'pet', animalId: animal.id });
   }
 
-  /** Talks to someone in a settlement: a dialogue for residents, a line in passing for others. */
+  /** Talks to someone: a dialogue for residents, a line in passing for others. */
   #speakTo(person: Person): void {
     const { x, z } = this.#walker;
-    this.#crowd.greet(person, x, z);
-    if (person.resident) {
-      if (this.#hooks.game().inTown) {
-        this.#partner = person;
-        this.#hooks.act({ type: 'talk', residentId: person.resident.id });
-      }
+    if (!this.#garrison.greet(person, x, z) && !this.#marching?.greet(person)) {
+      this.#crowd.greet(person, x, z);
+    }
+    if (person.resident && this.#hasWords(person)) {
+      this.#partner = person;
+      this.#hooks.act({ type: 'talk', residentId: person.resident.id });
       return;
     }
     this.#hooks.act({ type: 'greet', personId: person.id });
@@ -983,7 +1339,7 @@ export class Stage {
     if (!this.#talking) return;
     const { figure, walker } = this.#talking;
     walker.update(seconds, { right: 0, up: 0, running: false }, 0);
-    figure.group.position.set(walker.x, this.#ground.surfaceAt(walker.x, walker.z), walker.z);
+    figure.group.position.set(walker.x, this.#surfaceAt(walker.x, walker.z), walker.z);
     figure.speed = walker.speed;
     if (walker.isGoing) {
       figure.group.rotation.y = walker.facing;
@@ -1018,7 +1374,8 @@ export class Stage {
       this.#stood.set(key, was);
     };
     add(this.#hero, this.#heroAt, 1);
-    for (const person of this.#crowd.people) add(person, person, 1);
+    for (const person of this.#folk) add(person, person, 1);
+    if (!this.#fights.isOn) for (const person of this.#followers.people) add(person, person, 1);
     for (const seat of this.#fights.walkers) add(seat, seat, 1);
     for (const animal of this.#pack.near) add(animal, animal, 0.6);
     this.#nature.tread(seconds, x, z, list);
@@ -1049,7 +1406,7 @@ export class Stage {
       const { x, z } = figure.group.position;
       const [dx, dz] = [this.#walker.x - x, this.#walker.z - z];
       if (dx * dx + dz * dz < LEFT_BEHIND ** 2) {
-        if (!game.scene) {
+        if (!isTalking(game)) {
           figure.speed = 0;
           figure.play('stand');
           this.#talking = undefined;
@@ -1068,7 +1425,7 @@ export class Stage {
     }
     for (const { id, x, z } of game.encounters) {
       if (this.#waiting.has(id)) continue;
-      const dice = new Dice(seedRng(`waiting:${game.seed}:${id}`));
+      const dice = new Dice(seedRng(`waiting:${luckOf(game)}:${id}`));
       const culture = cultureAt(this.#land, x, z);
       const race = randomRace(dice, this.#hooks.content.races, culture);
       const appearance = randomAppearance(dice, culture, race.looks);
@@ -1077,7 +1434,7 @@ export class Stage {
         { ...emptyOutfit(), ...townsfolkOutfit(dice, culture, appearance.form) },
         this.#look,
       );
-      figure.group.position.set(x, this.#ground.surfaceAt(x, z), z);
+      figure.group.position.set(x, this.#surfaceAt(x, z), z);
       figure.group.rotation.y = Math.atan2(this.#walker.x - x, this.#walker.z - z);
       this.#waiting.set(id, figure);
       this.#near.add(figure.group);
@@ -1090,6 +1447,8 @@ export class Stage {
       this.#you,
       ...this.#placeLabels,
       ...this.#encounterLabels,
+      ...(this.#fights.isOn ? [] : this.#pointLabels.values()),
+      ...(this.#fights.isOn ? [] : this.#questLabels.map((q) => q.label)),
       ...this.#fights.labels,
       ...(this.#bubble && !this.#cinema ? [this.#bubble] : []),
     ]);
@@ -1119,7 +1478,7 @@ export class Stage {
         if (event.code.startsWith('Arrow')) event.preventDefault();
         this.#keys.add(event.code);
         if (event.repeat || this.#hooks.waits()) return;
-        if (MOVES.has(event.code) && !this.#hooks.game().scene) this.#rig.comeHome();
+        if (MOVES.has(event.code) && !isTalking(this.#hooks.game())) this.#rig.comeHome();
         if (event.code === 'KeyE') this.use();
         if (event.code === 'F3') {
           event.preventDefault();
@@ -1226,7 +1585,7 @@ export class Stage {
       const place = this.#chart.signAt(focus.x + x * half * camera.aspect, focus.z - y * half);
       if (place !== undefined) this.#hooks.onPlace(place);
     }
-    if (game.scene || sight !== 'hero') return;
+    if (isTalking(game) || sight !== 'hero') return;
     if (this.#fights.isOn) {
       this.#aim(event);
       this.#fights.click();
@@ -1266,7 +1625,7 @@ export class Stage {
     // Walks along the line of sight until it is under the ground.
     for (let far = 0; far < distance * 6; far += step) {
       spot.addScaledVector(way, step);
-      if (spot.y < Math.max(0, this.#ground.surfaceAt(spot.x, spot.z))) {
+      if (spot.y < Math.max(0, this.#caves.seenAt(spot.x, spot.z))) {
         return spot.addScaledVector(way, -step / 2);
       }
     }
@@ -1341,6 +1700,9 @@ const MOVES = new Set([
   'ArrowDown',
   'ArrowRight',
 ]);
+/** Whether a dialogue is on the screen. A scene also waits while a fight it led to goes on. */
+const isTalking = (game: GameState): boolean => modeOf(game) === 'scene';
+
 const STILL = { right: 0, up: 0, running: false } as const;
 
 /** The time of day, 0 to 24, with minutes as a fraction. */

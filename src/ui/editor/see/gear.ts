@@ -38,6 +38,7 @@ const MIDDLE = 1.1;
 const SLOTS: Readonly<Partial<Record<KindId, OutfitSlot>>> = {
   weapon: 'mainHand',
   shield: 'offHand',
+  carried: 'mainHand',
   head: 'head',
   body: 'body',
   padding: 'padding',
@@ -100,7 +101,7 @@ export function gearMaker({ kind, key }: Asset, picks: Picks): Make {
   const person = somebody('wearer', picks, culture);
   const usual = wearer === 'none' ? emptyOutfit() : startingOutfit(wearer, culture, person.cloth);
   // Clothes are not hidden behind a staff, a shield, or a cloak.
-  const isHeld = kind === 'weapon' || kind === 'shield';
+  const isHeld = kind === 'weapon' || kind === 'shield' || kind === 'carried';
   const free = isHeld ? usual : { ...usual, mainHand: null, offHand: null, back: null };
   const [low, high, wide] = VIEWS[kind] ?? [];
   const size = person.height / 100;

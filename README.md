@@ -185,6 +185,8 @@ list appears in the game's credits.
 | `model.sabre` | A curved riding sabre with a fuller, a broader last third, a cross guard with drooping, beaded ends, and an angled grip with a cap and a ring. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/sabre.py) |
 | `model.turban` | A turban of four rolls of pleated linen with a woven stripe, wound over a ribbed cap, with a jewel in a beaded setting. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/turban.py) |
 | `model.furhat` | The crown of a pointed felt hat: six panels with piped seams and embroidered clouds, and a turned brass knob. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/furhat.py) |
+| `model.halfplate` | An army officer's half-plate: a breastplate in three makes (plain, chased with a gold crest, and dented from service), a back, hoops and layered plates over the hips, a high collar, a shoulder in many layers, a forearm, a belt with a round buckle, a brooch in the shape of the sun, and a pin of rank. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/halfplate.py) |
+| `model.regalia` | What soldiers carry besides armour: a commander's baton of dark wood with gold ends, a close helm with a visor, a plain sword in its scabbard, and a dress sword with a gilt bow, shell, and crowned pommel. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/regalia.py) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License

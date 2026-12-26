@@ -13,6 +13,9 @@ import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import type { Action } from '../../../core/actions';
 import { noticingBand, STARTING_DISTANCE, type Band } from '../../../core/bands';
 import { PLAYER_ID } from '../../../core/character';
+import { emptyOutfit } from '../../../core/appearance';
+import { isElsewhere, residentBehind } from '../../../core/guardLog';
+import { bandName } from '../../../core/guards';
 import type { GameContent } from '../../../core/content';
 import {
   currentFighter,
@@ -29,7 +32,14 @@ import {
   type Reach,
   type Spot,
 } from '../../../core/fight';
-import { boutOf, MAX_THINGS, newsOf, type Beginner, type Thing } from '../../../core/fights';
+import {
+  boutOf,
+  MAX_THINGS,
+  newsOf,
+  type Beginner,
+  type Places,
+  type Thing,
+} from '../../../core/fights';
 import type { GameState } from '../../../core/state';
 import type { Aim, FightControls, FightView, Told } from '../../fight/view';
 import { between, type Label } from '../labels';
@@ -40,6 +50,9 @@ import type { Actor } from './actor';
 import { aimAt, type Aimed, type Pointed } from './aiming';
 import { Battleground } from './battleground';
 import { raiseFoe, type FoeActor } from './foe';
+import { Person } from './person';
+import { raiseFigure, type Figure } from '../figure/figure';
+import type { Handed } from '../followers';
 import { Marks } from './marks';
 import { Puff } from './puffs';
 import { showEvent } from './shown';
@@ -83,8 +96,16 @@ export interface FightHost {
   readonly hero: Actor;
   readonly heightAt: (x: number, z: number) => number;
   readonly thingsNear: (x: number, z: number, reach: number) => Thing[];
-  /** A companion as an actor. */
+  /** A companion as an actor. The stage owns the figure while they live. */
   readonly memberOf: (id: string) => Actor | undefined;
+  /** Where the companions stand. */
+  readonly places: () => Places;
+  /** The figure of a resident who stands in the crowd, which is then no longer theirs. */
+  readonly take: (residentId: string) => Handed | undefined;
+  /** Gives it back after a fight. */
+  readonly giveBack: (residentId: string, handed: Handed) => void;
+  /** A companion lives, and is here now; or has died, and their figure stays with the fight. */
+  readonly settle: (id: string, seat: Seat | undefined) => void;
   readonly act: (action: Action) => void;
   readonly onView: (view: FightView | undefined) => void;
   /** Labels have changed. */
@@ -261,6 +282,16 @@ export class FightStage {
     return this.#seats.values();
   }
 
+  /** Someone of a band or a fight as whoever the hero talks to, if they are there yet. */
+  partner(
+    id: string,
+  ): { readonly x: number; readonly z: number; readonly figure?: Figure } | undefined {
+    const seat = this.#seats.get(id);
+    if (!seat) return undefined;
+    const { x, z, actor } = seat;
+    return { x, z, ...(actor instanceof Person && { figure: actor.figure }) };
+  }
+
   /** Reacts to a new game state. */
   notice(game: GameState): void {
     if (game.bands !== this.#bands) this.#placeBands(game);
@@ -291,7 +322,7 @@ export class FightStage {
 
   /** Begins the fight with any band that has noticed the hero. Returns whether one has. */
   checkNoticed(game: GameState): boolean {
-    const band = noticingBand(game);
+    const band = noticingBand(game, this.#host.content);
     if (band) this.start(game, band.id, 'them');
     return band !== undefined;
   }
@@ -309,7 +340,8 @@ export class FightStage {
 
   /** Begins a fight, if it is near enough. */
   start(game: GameState, bandId: string, by: Beginner): void {
-    this.#host.act({ type: 'fight', bandId, by, things: this.#thingsAround(game.position) });
+    const things = this.#thingsAround(game.position);
+    this.#host.act({ type: 'fight', bandId, by, things, places: this.#host.places() });
   }
 
   /** Begins a battle of the story around a spot. `points` are those the place itself has. */
@@ -407,7 +439,7 @@ export class FightStage {
     }
     this.#bandLabels = game.bands.map((band) => ({
       at: new Vector3(band.x, this.#host.heightAt(band.x, band.z) + 2.6, band.z),
-      text: this.#host.content.bands[band.kindId]?.name ?? '',
+      text: bandName(this.#host.content, band),
       kind: 'band',
       rank: 0,
       shown: between(0, NAMED),
@@ -416,24 +448,53 @@ export class FightStage {
   }
 
   /** Begins to make an actor, if there is none yet. */
-  #expect(id: string, foeId: string, { x, z }: Spot): void {
+  #expect(
+    id: string,
+    foeId: string,
+    spot: Spot & { faceX?: number | undefined; faceZ?: number | undefined },
+  ): void {
     if (this.#seats.has(id) || this.#coming.has(id)) return;
     const { content, look } = this.#host;
     const foe = content.foes[foeId];
     if (!foe) throw new Error(`There is no enemy "${foeId}".`);
-    this.#coming.set(id, this.#raise1(id, raiseFoe(foe, id, id, look), x, z));
+    const { x, z, faceX, faceZ } = spot;
+    // Each looks its own way until there is something to look at.
+    const facing =
+      faceX !== undefined && faceZ !== undefined
+        ? Math.atan2(faceX, faceZ)
+        : ((x * 12.9898 + z * 78.233) % 1) * Math.PI * 2;
+    const residentId = residentBehind(content, id);
+    const resident = residentId === undefined ? undefined : content.residents[residentId];
+    if (!resident) {
+      this.#coming.set(id, this.#raise1(id, raiseFoe(foe, id, id, look), spot, facing));
+      return;
+    }
+    // They dress as they do, and hold what they fight with.
+    const { mainHand = null, offHand = null } = foe.outfit;
+    const outfit = { ...emptyOutfit(), ...foe.outfit, ...resident.outfit, mainHand, offHand };
+    const handed = this.#host.take(resident.id);
+    if (!handed) {
+      const work = raisePerson(raiseFigure(resident.appearance, outfit, look));
+      this.#coming.set(id, this.#raise1(id, work, spot, facing));
+      return;
+    }
+    handed.figure.setOutfit(outfit);
+    this.#enter(id, new Person(handed.figure, { owned: true }), spot, facing);
   }
 
-  *#raise1(id: string, work: Work<FoeActor>, x: number, z: number): Work<FoeActor> {
+  *#raise1(id: string, work: Work<FoeActor>, spot: Spot, facing: number): Work<FoeActor> {
     const actor = yield* work;
+    this.#enter(id, actor, spot, facing);
+    return actor;
+  }
+
+  /** Puts an enemy or an ally on the stage. */
+  #enter(id: string, actor: FoeActor, spot: Spot, facing: number): void {
     actor.heightAt = this.#host.heightAt;
-    // Each looks its own way until there is something to look at.
-    const facing = ((x * 12.9898 + z * 78.233) % 1) * Math.PI * 2;
-    this.#seat(id, actor, { x, z }, facing);
+    this.#seat(id, actor, spot, facing);
     this.#foes.set(id, actor);
     actor.group.visible = !this.#hidden.has(id);
     this.group.add(actor.group);
-    return actor;
   }
 
   #seat(id: string, actor: Actor, { x, z }: Spot, facing: number): Seat {
@@ -460,6 +521,7 @@ export class FightStage {
     const seat = this.#seats.get(id);
     this.#seats.delete(id);
     if (!seat || id === PLAYER_ID) return;
+    this.#foes.delete(id);
     seat.actor.group.removeFromParent();
     seat.actor.dispose();
     this.#leaving.delete(seat);
@@ -490,12 +552,9 @@ export class FightStage {
       const facing = Math.atan2(f.faceX, f.faceZ);
       if (f.id === PLAYER_ID) this.#seat(f.id, hero, f, facing);
       else if (f.foeId !== null) this.#expect(f.id, f.foeId, f);
-      else if (!this.#seats.has(f.id)) {
+      else {
         const actor = this.#host.memberOf(f.id);
-        if (actor) {
-          this.#seat(f.id, actor, f, facing);
-          this.group.add(actor.group);
-        }
+        if (actor) this.#seat(f.id, actor, f, facing);
       }
       // Whoever is not ready yet is finished now: everyone must be seen.
       const coming = this.#coming.get(f.id);
@@ -532,12 +591,34 @@ export class FightStage {
     this.#seats.delete(PLAYER_ID);
     for (const f of fight?.fighters ?? []) {
       const seat = this.#seats.get(f.id);
+      if (seat && f.foeId === null) {
+        const lives = game.party.includes(f.id);
+        this.#host.settle(f.id, lives ? seat : undefined);
+        // The dead lie where they fell until the party is far away.
+        if (lives) this.#seats.delete(f.id);
+        else this.group.add(seat.actor.group);
+        continue;
+      }
+      if (seat && f.side === 'party' && this.#goesHome(game, f.id, seat)) continue;
       if (!seat || f.state === 'dead' || f.state === 'downed') continue;
       if (f.state === 'escaped') this.#remove(f.id);
       else this.#sendOff(seat, game.position);
     }
     this.#host.onView(undefined);
     this.#host.onLabels();
+  }
+
+  /** An ally who is a resident goes back to where they belong. Returns whether they did. */
+  #goesHome(game: GameState, id: string, seat: Seat): boolean {
+    const { content } = this.#host;
+    const residentId = residentBehind(content, id);
+    if (residentId === undefined || isElsewhere(game, content, residentId)) return false;
+    if (!(seat.actor instanceof Person)) return false;
+    this.#seats.delete(id);
+    this.#foes.delete(id);
+    const { x, z, facing } = seat;
+    this.#host.giveBack(residentId, { figure: seat.actor.figure, x, z, facing });
+    return true;
   }
 
   /** Someone who is still alive runs away from a spot, and is gone. */
@@ -819,6 +900,14 @@ export class FightStage {
       mesh.lookAt(place(Math.min(1, age / lasts + 0.05), POINT));
     }
   }
+}
+
+/** Whether a player decides for someone. Enemies and allies decide for themselves. */
+const isPlayed = ({ foeId }: { readonly foeId: string | null }): boolean => foeId === null;
+
+/** The figure of a resident, once made, as someone in a fight. */
+function* raisePerson(work: Work<Figure>): Work<FoeActor> {
+  return new Person(yield* work, { owned: true });
 }
 
 const POINT = new Vector3();

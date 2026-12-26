@@ -1,0 +1,45 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "hill-idony",
+  "title": "Idony",
+  "with": "idony-marsh",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "Idony has the ledger open. She is not writing.",
+      "choices": [
+        {
+          "id": "stay",
+          "text": "Stay beside her",
+          "end": true
+        },
+        {
+          "id": "village",
+          "text": "\"Go down to them. I'm going after those men.\"",
+          "effects": [
+            {
+              "setFlag": "a5-split"
+            },
+            {
+              "setFlag": "a5-sent-to-village"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "chase",
+          "text": "\"See where they go. I'm going down.\"",
+          "effects": [
+            {
+              "setFlag": "a5-split"
+            },
+            {
+              "setFlag": "a5-sent-to-chase"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

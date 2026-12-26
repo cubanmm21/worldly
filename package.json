@@ -25,6 +25,7 @@
     "battles": "vitest run --config scripts/cost.config.ts scripts/battles.cost.ts",
     "clipping": "vitest run --config scripts/cost.config.ts scripts/clipping.cost.ts",
     "pictures": "node scripts/pictures.mjs",
+    "region": "vitest run --config scripts/cost.config.ts scripts/region.cost.ts",
     "generate": "vitest run src/content/generated.test.ts --update",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"

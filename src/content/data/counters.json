@@ -1,0 +1,21 @@
+{
+  "$schema": "./counters.schema.json",
+  "counters": [
+    {
+      "id": "a1-calt-bond",
+      "name": "Sergeant Calt",
+      "most": 3
+    },
+    {
+      "id": "pace",
+      "name": "Daylight spent",
+      "most": 8,
+      "shownIn": ["wood"]
+    },
+    {
+      "id": "a5-survivor-count",
+      "name": "Those who got out",
+      "most": 20
+    }
+  ]
+}

@@ -4,13 +4,17 @@
  * game state. Actions are data only, so they can be logged, replayed, and
  * tested.
  *
+ * `by` is the member of the party who does it, or the main player if left out,
+ * so that any member can belong to any player (docs/design/coop.md).
+ *
  * To add an action: add it to the `Action` union below, then handle it in
  * reducer.ts (TypeScript reports an error until it is handled).
  *
- * Depends on: fight/, fights.ts, and remarks.ts (types).
+ * Depends on: appearance.ts, fight/, fights.ts, and remarks.ts (types).
  */
+import type { OutfitSlot } from './appearance';
 import type { FightAction } from './fight';
-import type { BattleCall, Beginner, Thing } from './fights';
+import type { BattleCall, Beginner, Places, Thing } from './fights';
 import type { Around, Pace } from './remarks';
 
 /** Every action the game understands, told apart by the `type` field. */
@@ -24,11 +28,24 @@ export type Action =
   /** Real time has gone by. `minutes` are of the game's clock. */
   | { readonly type: 'pass-time'; readonly minutes: number }
   /** Begin an encounter the player is standing beside. */
-  | { readonly type: 'meet'; readonly encounterId: string }
-  /** In a settlement: talk to someone who lives there. */
-  | { readonly type: 'talk'; readonly residentId: string }
+  | { readonly type: 'meet'; readonly encounterId: string; readonly by?: string }
+  /** Use a point: something in the world to look at, open, take, or pull. */
+  | { readonly type: 'use'; readonly pointId: string; readonly by?: string }
+  /** Show the marks of a quest that is under way, or of none. */
+  | { readonly type: 'follow-quest'; readonly questId: string | null }
+  /** The words between the black bars were read: go on to the next, or back to the game. */
+  | { readonly type: 'watched' }
+  /** Open a paper that was read before, or close the one that is open. */
+  | { readonly type: 'read'; readonly paperId: string | null }
+  /** Someone of the party puts on something from the pack, or takes something off. */
+  | { readonly type: 'wear'; readonly gearId: string; readonly by?: string }
+  | { readonly type: 'take-off'; readonly slot: OutfitSlot; readonly by?: string }
+  /** Walk on after the end of the Prologue. */
+  | { readonly type: 'walk-on' }
+  /** Talk to a handcrafted person who is near. */
+  | { readonly type: 'talk'; readonly residentId: string; readonly by?: string }
   /** In a settlement: pet an animal that lives there. */
-  | { readonly type: 'pet'; readonly animalId: string }
+  | { readonly type: 'pet'; readonly animalId: string; readonly by?: string }
   /** Greet one of the townsfolk, who exist only on the stage. */
   | { readonly type: 'greet'; readonly personId: string }
   /** Let someone near the hero say what they would say now, if anything (remarks.ts). */
@@ -39,6 +56,8 @@ export type Action =
       readonly bandId: string;
       readonly by: Beginner;
       readonly things: readonly Thing[];
+      /** Where the others of the party stand. Left out, they are beside the hero. */
+      readonly places?: Places;
     }
   /** Begin a battle of the story in one of its ways. The stage tells where, and what is around. */
   | ({ readonly type: 'battle' } & BattleCall)

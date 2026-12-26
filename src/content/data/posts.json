@@ -1,0 +1,818 @@
+{
+  "$schema": "./posts.schema.json",
+  "posts": [
+    {
+      "id": "pavilion-guard-north",
+      "looks": ["soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "pavilion-guard-north"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pavilion-guard-south",
+      "looks": ["soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "pavilion-guard-south"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pavilion-staff",
+      "looks": ["scout-1"],
+      "voice": "scout",
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "pavilion-staff-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pavilion-staff-south",
+      "looks": ["scout-2"],
+      "voice": "scout",
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "pavilion-staff-2"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "pavilion-staff-2",
+            "indoors": true
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "pavilion-staff-2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "staging-cook",
+      "looks": ["soldier-cook"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "staging-cook-1",
+            "doing": "tend",
+            "around": "cook-fire"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "staging-cook-1",
+            "doing": "tend",
+            "around": "cook-fire"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "staging-cook-1",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "staging-rest",
+      "looks": ["soldier-sword", "soldier-cap", "soldier-sword"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "staging-cook-2",
+            "doing": "sit",
+            "apart": 1.5,
+            "around": "cook-fire"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "staging-cook-1",
+            "doing": "sit",
+            "apart": 1.5,
+            "around": "cook-fire"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "staging-cook-2",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "staging-groom",
+      "looks": ["soldier-groom"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "staging-farrier",
+            "doing": "work"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "staging-cook-2",
+            "doing": "sit",
+            "apart": 1.5,
+            "around": "cook-fire"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "staging-farrier",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "staging-sentry-north",
+      "looks": ["soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "staging-sentry-north"
+          }
+        }
+      ]
+    },
+    {
+      "id": "staging-sentry-south",
+      "looks": ["soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "staging-sentry-south"
+          }
+        }
+      ]
+    },
+    {
+      "id": "staging-round",
+      "looks": ["soldier-spear", "soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "patrol": [
+              {
+                "settlement": "ashfield",
+                "spot": "staging-sentry-north"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "staging-cook-2"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "staging-sentry-south"
+              }
+            ]
+          },
+          "evening": {
+            "patrol": [
+              {
+                "settlement": "ashfield",
+                "spot": "staging-sentry-north"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "staging-cook-1"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "staging-farrier"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "staging-sentry-south"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-sentry-1",
+      "looks": ["soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-sentry-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-sentry-2",
+      "looks": ["soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-sentry-2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-sentry-3",
+      "looks": ["soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-sentry-3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-sentry-4",
+      "looks": ["soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-sentry-4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-drill",
+      "looks": ["soldier-spear", "soldier-spear-2", "soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-drill-2",
+            "doing": "drill",
+            "apart": 3
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "north-squad-2",
+            "doing": "sit",
+            "apart": 1.5,
+            "around": "cook-fire"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "north-drill-2",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-sergeant",
+      "looks": ["drill-sergeant"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-drill-2",
+            "doing": "lead",
+            "off": [2, -2.6]
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "north-officer",
+            "off": [2, 0]
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "north-officer",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-cook",
+      "looks": ["soldier-cook"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-cook",
+            "doing": "tend",
+            "around": "cook-fire"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "north-cook",
+            "doing": "tend",
+            "around": "cook-fire"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "north-cook",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-rest",
+      "looks": ["soldier-cap", "soldier-sword"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-cook",
+            "doing": "sit",
+            "apart": 1.5,
+            "around": "cook-fire"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "north-cook",
+            "doing": "sit",
+            "apart": 1.5,
+            "around": "cook-fire"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "north-cook",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-round",
+      "looks": ["soldier-sword", "soldier-cap"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-cook",
+            "indoors": true
+          },
+          "evening": {
+            "patrol": [
+              {
+                "settlement": "ashfield",
+                "spot": "north-sentry-1"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "north-sentry-3"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "north-cook"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "north-sentry-4"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "north-sentry-2"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "east-sentry-1",
+      "looks": ["soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "east-sentry-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "east-sentry-2",
+      "looks": ["soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "east-sentry-2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "east-sentry-3",
+      "looks": ["soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "east-sentry-3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "east-sentry-4",
+      "looks": ["soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "east-sentry-4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "east-drill",
+      "looks": ["soldier-spear", "soldier-spear", "soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "east-drill-2",
+            "doing": "drill",
+            "apart": 2.9
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "east-cook",
+            "doing": "sit",
+            "apart": 1.5,
+            "around": "cook-fire"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "east-drill-2",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "east-sergeant",
+      "looks": ["drill-sergeant"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "east-drill-2",
+            "doing": "lead",
+            "off": [-1.5, -2.6]
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "east-officer",
+            "off": [2, 0]
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "east-officer",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "east-cook",
+      "looks": ["soldier-cook"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "east-cook",
+            "doing": "tend",
+            "around": "cook-fire"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "east-cook",
+            "doing": "tend",
+            "around": "cook-fire"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "east-cook",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "east-round",
+      "looks": ["soldier-spear", "soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "patrol": [
+              {
+                "settlement": "ashfield",
+                "spot": "east-sentry-1"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "east-sentry-2"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "east-sentry-4"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "east-sentry-3"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-sentry-1",
+      "looks": ["soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "west-sentry-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-sentry-2",
+      "looks": ["soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "west-sentry-2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-sentry-3",
+      "looks": ["soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "west-sentry-3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-drill",
+      "looks": ["soldier-spear-2", "soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "west-drill-1",
+            "doing": "drill",
+            "apart": 3.4
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "west-picket-north",
+            "doing": "talk",
+            "apart": 1.3,
+            "off": [0, -1.5]
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "west-drill-1",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-cook",
+      "looks": ["soldier-cook"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "west-cook",
+            "doing": "tend",
+            "around": "cook-fire"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "west-cook",
+            "doing": "tend",
+            "around": "cook-fire"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "west-cook",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-rest",
+      "looks": ["soldier-sword", "soldier-cap"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "west-cook",
+            "doing": "sit",
+            "apart": 1.5,
+            "around": "cook-fire"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "west-cook",
+            "doing": "sit",
+            "apart": 1.5,
+            "around": "cook-fire"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "west-cook",
+            "indoors": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-round",
+      "looks": ["soldier-spear", "soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "patrol": [
+              {
+                "settlement": "ashfield",
+                "spot": "west-picket-north"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "west-picket-south"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "hall-guard-west",
+      "looks": ["soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "hall-guard-west"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hall-guard-east",
+      "looks": ["soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "hall-guard-east"
+          }
+        }
+      ]
+    },
+    {
+      "id": "well-sentry",
+      "looks": ["soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "well-sentry-east"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "well-sentry-east"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "well-sentry-north"
+          }
+        }
+      ]
+    },
+    {
+      "id": "barn-sentry-west",
+      "looks": ["soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "barn-sentry-west"
+          }
+        }
+      ]
+    },
+    {
+      "id": "barn-sentry-east",
+      "looks": ["soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "barn-sentry-east"
+          }
+        }
+      ]
+    },
+    {
+      "id": "village-round",
+      "looks": ["soldier-sword", "soldier-cap"],
+      "stays": [
+        {
+          "day": {
+            "patrol": [
+              {
+                "settlement": "ashfield",
+                "spot": "well-sentry-north"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "barn-sentry-west"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "mess-door"
+              },
+              {
+                "settlement": "ashfield",
+                "spot": "shrine-watcher-2"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-sentry-west",
+      "looks": ["soldier-spear"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "checkpoint-sentry-west"
+          }
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-sentry-east",
+      "looks": ["soldier-spear-2"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "checkpoint-sentry-east"
+          }
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-sergeant",
+      "looks": ["drill-sergeant"],
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "checkpoint-sergeant"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "checkpoint-sergeant",
+            "indoors": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "hollow-squad",
+  "title": "Not Now",
+  "start": "hush",
+  "passages": {
+    "hush": {
+      "text": "A flat hand, held low: \"wait\". Nobody takes their eyes off the Hollow.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Look where they are looking",
+          "end": true
+        }
+      ]
+    }
+  }
+}

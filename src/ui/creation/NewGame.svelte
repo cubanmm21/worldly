@@ -11,10 +11,9 @@
   import { randomAppearance, startingOutfit, townsfolkOutfit } from '../../core/appearance';
   import { TRAIT_COUNT } from '../../core/character';
   import { Dice } from '../../core/dice';
-  import { firstLayout, landOf, type Land } from '../../core/land';
+  import { landOf, worldFor, type Land } from '../../core/land';
   import { racesOf } from '../../core/race';
   import { seedRng } from '../../core/rng';
-  import { generateWorld } from '../../core/worldgen';
   import type { GameSession } from '../game.svelte';
   import { graphics } from '../graphics.svelte';
   import { BLINK, Vista, type Shot, type Standing, type View } from '../stage/vista';
@@ -142,11 +141,7 @@
     // Let the first words appear before the world is worked out, which takes a moment.
     const timer = setTimeout(() => {
       const seed = draft.seed;
-      const world = generateWorld(
-        seed,
-        Object.values(session.content.cultures),
-        firstLayout(session.content.layouts).name,
-      );
+      const world = worldFor(seed, session.content);
       const made = landOf({ seed, world });
       if (gone || !host) return;
       land = made;

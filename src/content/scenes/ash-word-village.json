@@ -1,0 +1,41 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-word-village",
+  "title": "Word from the Fire",
+  "start": "back",
+  "passages": {
+    "back": {
+      "text": "Your people did go down. You can see it from the state of them. They have brought Osric Wend out of the cellar under his hall. He was lying on his papers, and the papers are dry.\n\nThey look at your hands, to see what you've brought. You look, too.",
+      "effects": [
+        {
+          "setFlag": "a5-elder-alive"
+        },
+        {
+          "setFlag": "a5-oilskin-recovered"
+        },
+        {
+          "evidence": "elders-records"
+        },
+        {
+          "count": "a5-survivor-count",
+          "by": 1
+        },
+        {
+          "setFlag": "a5-word"
+        }
+      ],
+      "choices": [
+        {
+          "id": "show",
+          "text": "\"They shut the gate behind them.\"",
+          "end": true
+        },
+        {
+          "id": "nothing",
+          "text": "Shake your head",
+          "end": true
+        }
+      ]
+    }
+  }
+}

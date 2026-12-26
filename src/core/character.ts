@@ -9,7 +9,7 @@
  * Depends on: schema.ts (Zod), ids.ts, dice.ts, appearance.ts,
  * attributes.ts, culture.ts, race.ts.
  */
-import { appearanceSchema, type Appearance } from './appearance';
+import { appearanceSchema, OUTFIT_SLOTS, type Appearance } from './appearance';
 import {
   attributeSchema,
   ATTRIBUTES,
@@ -163,6 +163,10 @@ export const characterSchema = z.strictObject({
     .max(40)
     .default([])
     .describe('What going down in fights has left.'),
+  worn: z
+    .partialRecord(z.enum(OUTFIT_SLOTS), idSchema)
+    .default({})
+    .describe('The gear they were given and wear, by where it is worn.'),
 });
 /** A person: the player, or someone they meet. */
 export type Character = z.infer<typeof characterSchema>;
@@ -372,6 +376,7 @@ export function createCharacter(data: CharacterData, choices: CharacterChoices):
     xp: 0,
     health: 1,
     injuries: [],
+    worn: {},
   };
   character.health = maxHealth(character);
   return character;

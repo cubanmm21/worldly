@@ -1,0 +1,39 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-nell",
+  "title": "A Goat",
+  "with": "nell-ketch",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "silence-nell"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Nell has caught all three goats, and is holding on to the smallest. It is eating her sleeve.\n\n\"This one's Dunn's,\" she says. \"It's got his notch.\" After a bit she says, \"I asked them. I shouted it at one of them. 'What did you want with it?' And he just looked so frightened.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Hold the other two",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"We'll take the goats home,\" says Nell. \"Somebody's going to be so pleased about these goats.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Hold the other two",
+          "end": true
+        }
+      ]
+    }
+  }
+}

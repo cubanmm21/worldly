@@ -4,7 +4,6 @@
     {
       "id": "miguel",
       "name": "Miguel",
-      "home": "start",
       "appearance": {
         "build": "average",
         "form": "broad",
@@ -54,24 +53,73 @@
           "colours": ["#c9a04a", "#3f7a8a"]
         }
       },
-      "day": {
-        "at": "board",
-        "aside": 1.6
-      },
-      "evening": {
-        "at": "inn",
-        "aside": -2.4
-      },
-      "sceneId": "resident-miguel",
-      "night": {
-        "at": "house",
-        "aside": 0
-      }
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "thing": "board"
+          }
+        },
+        {
+          "day": {
+            "settlement": "ashfield",
+            "thing": "board",
+            "aside": 1.6
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": -2.4
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "house",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "after",
+              "orLater": true
+            },
+            {
+              "heard": "ash-miguel"
+            },
+            {
+              "not": {
+                "flag": "a5-hook-report"
+              }
+            }
+          ],
+          "sceneId": "after-report"
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-miguel"
+        },
+        {
+          "sceneId": "resident-miguel"
+        }
+      ]
     },
     {
       "id": "angelle",
       "name": "Angelle",
-      "home": "start",
       "appearance": {
         "build": "average",
         "form": "broad",
@@ -121,24 +169,74 @@
           "colours": ["#c9a04a"]
         }
       },
-      "day": {
-        "at": "house",
-        "aside": 1.4
-      },
-      "evening": {
-        "at": "inn",
-        "aside": -1.2
-      },
-      "sceneId": "resident-angelle",
-      "night": {
-        "at": "house",
-        "aside": 0
-      }
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 3
+          }
+        },
+        {
+          "day": {
+            "settlement": "ashfield",
+            "building": "house",
+            "aside": 1.4
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": -1.2
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "house",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "after",
+              "orLater": true
+            },
+            {
+              "heard": "ash-angelle"
+            },
+            {
+              "not": {
+                "flag": "a5-hook-family"
+              }
+            }
+          ],
+          "sceneId": "after-family"
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-angelle"
+        },
+        {
+          "sceneId": "resident-angelle"
+        }
+      ]
     },
     {
       "id": "christian",
       "name": "Christian",
-      "home": "start",
       "appearance": {
         "build": "heavy",
         "form": "broad",
@@ -188,24 +286,57 @@
           "colours": ["#5a3d26"]
         }
       },
-      "day": {
-        "at": "smith",
-        "aside": 1.8
-      },
-      "evening": {
-        "at": "inn",
-        "aside": 2.4
-      },
-      "sceneId": "resident-christian",
-      "night": {
-        "at": "smith",
-        "aside": 0
-      }
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "smithy",
+            "aside": 3
+          }
+        },
+        {
+          "day": {
+            "settlement": "ashfield",
+            "building": "smith",
+            "aside": 1.8
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 2.4
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "smith",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-christian"
+        },
+        {
+          "sceneId": "resident-christian"
+        }
+      ]
     },
     {
       "id": "jake",
       "name": "Jake",
-      "home": "start",
       "appearance": {
         "build": "average",
         "form": "broad",
@@ -251,24 +382,57 @@
           "colours": ["#6b3a26", "#e2c078"]
         }
       },
-      "day": {
-        "at": "alchemist",
-        "aside": 1.4
-      },
-      "evening": {
-        "at": "inn",
-        "aside": 4
-      },
-      "sceneId": "resident-jake",
-      "night": {
-        "at": "alchemist",
-        "aside": 0
-      }
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "alchemist",
+            "aside": 3
+          }
+        },
+        {
+          "day": {
+            "settlement": "ashfield",
+            "building": "alchemist",
+            "aside": 1.4
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 4
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "alchemist",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-jake"
+        },
+        {
+          "sceneId": "resident-jake"
+        }
+      ]
     },
     {
       "id": "odile",
       "name": "Odile",
-      "home": "start",
       "appearance": {
         "build": "average",
         "form": "curved",
@@ -311,19 +475,3165 @@
           "colours": ["#5a3a24", "#c9a24a"]
         }
       },
-      "day": {
-        "at": "inn",
-        "aside": 1.8
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 1.8
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": -3.8
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "resident-odile"
+        }
+      ]
+    },
+    {
+      "id": "calt",
+      "name": "Sergeant Calt",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
       },
-      "evening": {
-        "at": "inn",
-        "aside": -3.8
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#6b3a26", "#e2c078"]
+        }
       },
-      "night": {
-        "at": "inn",
-        "aside": 0
+      "stays": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "hear-the-records"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-squad-leader"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "not": {
+                "heard": "march-calt"
+              }
+            }
+          ],
+          "day": {
+            "site": "north-road",
+            "spot": "milestone"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            }
+          ],
+          "day": {
+            "site": "crest",
+            "at": [1.8, -6],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [0, 2.6],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [0, 2.6],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            }
+          ],
+          "day": {
+            "site": "stripped-trees",
+            "at": [0, 2.6],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            }
+          ],
+          "day": {
+            "site": "ford",
+            "at": [0, -10.4],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ],
+          "day": {
+            "site": "second-camp",
+            "at": [0, 2.6],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            }
+          ],
+          "day": {
+            "site": "buried-fire",
+            "at": [0, 2.6],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            }
+          ],
+          "day": {
+            "site": "the-stake",
+            "at": [0, 2.6],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [0, 2.6],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-rim"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [0, 2.6],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-plan"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [0, 2.6],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [0, 2.6],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-lookouts"
+            },
+            {
+              "not": {
+                "flag": "a3-calt-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [0, -31.4],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-camp"
+            },
+            {
+              "not": {
+                "flag": "a3-calt-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [0, -11.4],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-platform"
+            },
+            {
+              "not": {
+                "flag": "a3-calt-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [0, 10.6],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            }
+          ],
+          "day": {
+            "site": "crest",
+            "spot": "overlook"
+          }
+        },
+        {
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-squad-leader"
+          },
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ]
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-calt"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-plan"
+            }
+          ],
+          "sceneId": "recon-plan"
+        },
+        {
+          "when": [
+            {
+              "any": [
+                {
+                  "chapter": "march"
+                },
+                {
+                  "chapter": "wood"
+                },
+                {
+                  "chapter": "recon"
+                }
+              ]
+            }
+          ],
+          "sceneId": "march-calt"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
+        },
+        {
+          "sceneId": "muster-calt",
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mara-venn",
+      "name": "Mara Venn",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
       },
-      "sceneId": "resident-odile"
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#6b3a26", "#e2c078"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "hear-the-records"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-squad-1"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            }
+          ],
+          "day": {
+            "site": "north-road",
+            "at": [4.5, 4],
+            "faces": [-0.7, -0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [4.5, 4],
+            "faces": [-0.7, -0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [4.5, 4],
+            "faces": [-0.7, -0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            }
+          ],
+          "day": {
+            "site": "stripped-trees",
+            "at": [4.5, 4],
+            "faces": [-0.7, -0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            }
+          ],
+          "day": {
+            "site": "ford",
+            "at": [4.5, -9],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ],
+          "day": {
+            "site": "second-camp",
+            "at": [4.5, 4],
+            "faces": [-0.7, -0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            }
+          ],
+          "day": {
+            "site": "buried-fire",
+            "at": [4.5, 4],
+            "faces": [-0.7, -0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            }
+          ],
+          "day": {
+            "site": "the-stake",
+            "at": [4.5, 4],
+            "faces": [-0.7, -0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [4.5, 4],
+            "faces": [-0.7, -0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-rim"
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "spot": "beside-the-rim"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-plan"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [4.5, 4],
+            "faces": [-0.7, -0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [4.5, 4],
+            "faces": [-0.7, -0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-lookouts"
+            },
+            {
+              "not": {
+                "flag": "a3-mara-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [4.5, -30],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-camp"
+            },
+            {
+              "not": {
+                "flag": "a3-mara-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [4.5, -10],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-platform"
+            },
+            {
+              "not": {
+                "flag": "a3-mara-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [4.5, 12],
+            "faces": [0, 1]
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-mara"
+        },
+        {
+          "when": [
+            {
+              "any": [
+                {
+                  "chapter": "march"
+                },
+                {
+                  "chapter": "wood"
+                },
+                {
+                  "chapter": "recon"
+                }
+              ]
+            }
+          ],
+          "sceneId": "march-mara"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
+        }
+      ]
+    },
+    {
+      "id": "pell-harker",
+      "name": "Pell Harker",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#6b3a26", "#e2c078"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "hear-the-records"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-squad-2"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            }
+          ],
+          "day": {
+            "site": "north-road",
+            "at": [-3.4, 1.6],
+            "faces": [0.9, -0.4]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [-3.4, 1.6],
+            "faces": [0.9, -0.4]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [-3.4, 1.6],
+            "faces": [0.9, -0.4]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            }
+          ],
+          "day": {
+            "site": "stripped-trees",
+            "at": [-3.4, 1.6],
+            "faces": [0.9, -0.4]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            }
+          ],
+          "day": {
+            "site": "ford",
+            "at": [-3.4, -11.4],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ],
+          "day": {
+            "site": "second-camp",
+            "at": [-3.4, 1.6],
+            "faces": [0.9, -0.4]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            }
+          ],
+          "day": {
+            "site": "buried-fire",
+            "at": [-3.4, 1.6],
+            "faces": [0.9, -0.4]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            }
+          ],
+          "day": {
+            "site": "the-stake",
+            "at": [-3.4, 1.6],
+            "faces": [0.9, -0.4]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [-3.4, 1.6],
+            "faces": [0.9, -0.4]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-rim"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [-3.4, 1.6],
+            "faces": [0.9, -0.4]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-plan"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [-3.4, 1.6],
+            "faces": [0.9, -0.4]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [-3.4, 1.6],
+            "faces": [0.9, -0.4]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-lookouts"
+            },
+            {
+              "not": {
+                "flag": "a3-pell-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-3.4, -32.4],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-camp"
+            },
+            {
+              "not": {
+                "flag": "a3-pell-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-3.4, -12.4],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-platform"
+            },
+            {
+              "not": {
+                "flag": "a3-pell-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-3.4, 9.6],
+            "faces": [0, 1]
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-pell"
+        },
+        {
+          "when": [
+            {
+              "any": [
+                {
+                  "chapter": "march"
+                },
+                {
+                  "chapter": "wood"
+                },
+                {
+                  "chapter": "recon"
+                }
+              ]
+            }
+          ],
+          "sceneId": "march-pell"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
+        }
+      ]
+    },
+    {
+      "id": "joss-tilney",
+      "name": "Joss Tilney",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#6b3a26", "#e2c078"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "hear-the-records"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-drill-1"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            }
+          ],
+          "day": {
+            "site": "north-road",
+            "at": [2.6, -0.6],
+            "faces": [-1, 0.2]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [2.6, -0.6],
+            "faces": [-1, 0.2]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [2.6, -0.6],
+            "faces": [-1, 0.2]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            }
+          ],
+          "day": {
+            "site": "stripped-trees",
+            "at": [2.6, -0.6],
+            "faces": [-1, 0.2]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            }
+          ],
+          "day": {
+            "site": "ford",
+            "at": [2.6, -13.6],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ],
+          "day": {
+            "site": "second-camp",
+            "at": [2.6, -0.6],
+            "faces": [-1, 0.2]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            }
+          ],
+          "day": {
+            "site": "buried-fire",
+            "at": [2.6, -0.6],
+            "faces": [-1, 0.2]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            }
+          ],
+          "day": {
+            "site": "the-stake",
+            "at": [2.6, -0.6],
+            "faces": [-1, 0.2]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [2.6, -0.6],
+            "faces": [-1, 0.2]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-rim"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [2.6, -0.6],
+            "faces": [-1, 0.2]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-plan"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [2.6, -0.6],
+            "faces": [-1, 0.2]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [2.6, -0.6],
+            "faces": [-1, 0.2]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-lookouts"
+            },
+            {
+              "not": {
+                "flag": "a3-joss-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [2.6, -34.6],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-camp"
+            },
+            {
+              "not": {
+                "flag": "a3-joss-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [2.6, -14.6],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-platform"
+            },
+            {
+              "not": {
+                "flag": "a3-joss-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [2.6, 7.4],
+            "faces": [0, 1]
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-joss"
+        },
+        {
+          "when": [
+            {
+              "any": [
+                {
+                  "chapter": "march"
+                },
+                {
+                  "chapter": "wood"
+                },
+                {
+                  "chapter": "recon"
+                }
+              ]
+            }
+          ],
+          "sceneId": "march-joss"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
+        }
+      ]
+    },
+    {
+      "id": "dorran-keck",
+      "name": "Dorran Keck",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#6b3a26", "#e2c078"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "hear-the-records"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-drill-2"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            }
+          ],
+          "day": {
+            "site": "north-road",
+            "at": [3.6, 1],
+            "faces": [-1, -0.3]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [3.6, 1],
+            "faces": [-1, -0.3]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [3.6, 1],
+            "faces": [-1, -0.3]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            }
+          ],
+          "day": {
+            "site": "stripped-trees",
+            "at": [3.6, 1],
+            "faces": [-1, -0.3]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            }
+          ],
+          "day": {
+            "site": "ford",
+            "at": [3.6, -12],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ],
+          "day": {
+            "site": "second-camp",
+            "at": [3.6, 1],
+            "faces": [-1, -0.3]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            }
+          ],
+          "day": {
+            "site": "buried-fire",
+            "at": [3.6, 1],
+            "faces": [-1, -0.3]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            }
+          ],
+          "day": {
+            "site": "the-stake",
+            "at": [3.6, 1],
+            "faces": [-1, -0.3]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [3.6, 1],
+            "faces": [-1, -0.3]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-rim"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [3.6, 1],
+            "faces": [-1, -0.3]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-plan"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [3.6, 1],
+            "faces": [-1, -0.3]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [3.6, 1],
+            "faces": [-1, -0.3]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-lookouts"
+            },
+            {
+              "not": {
+                "flag": "a3-dorran-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [3.6, -33],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-camp"
+            },
+            {
+              "not": {
+                "flag": "a3-dorran-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [3.6, -13],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-platform"
+            },
+            {
+              "not": {
+                "flag": "a3-dorran-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [3.6, 9],
+            "faces": [0, 1]
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-dorran"
+        },
+        {
+          "when": [
+            {
+              "any": [
+                {
+                  "chapter": "march"
+                },
+                {
+                  "chapter": "wood"
+                },
+                {
+                  "chapter": "recon"
+                }
+              ]
+            }
+          ],
+          "sceneId": "march-dorran"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
+        }
+      ]
+    },
+    {
+      "id": "wen-alder",
+      "name": "Wen Alder",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#6b3a26", "#e2c078"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "hear-the-records"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-cook"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            }
+          ],
+          "day": {
+            "site": "north-road",
+            "at": [-2.4, -2.2],
+            "faces": [0.7, 0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [-2.4, -2.2],
+            "faces": [0.7, 0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [-2.4, -2.2],
+            "faces": [0.7, 0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            }
+          ],
+          "day": {
+            "site": "stripped-trees",
+            "at": [-2.4, -2.2],
+            "faces": [0.7, 0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            }
+          ],
+          "day": {
+            "site": "ford",
+            "at": [-2.4, -15.2],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ],
+          "day": {
+            "site": "second-camp",
+            "at": [-2.4, -2.2],
+            "faces": [0.7, 0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            }
+          ],
+          "day": {
+            "site": "buried-fire",
+            "at": [-2.4, -2.2],
+            "faces": [0.7, 0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            }
+          ],
+          "day": {
+            "site": "the-stake",
+            "at": [-2.4, -2.2],
+            "faces": [0.7, 0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [-2.4, -2.2],
+            "faces": [0.7, 0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-rim"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [-2.4, -2.2],
+            "faces": [0.7, 0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-plan"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [-2.4, -2.2],
+            "faces": [0.7, 0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [-2.4, -2.2],
+            "faces": [0.7, 0.7]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-lookouts"
+            },
+            {
+              "not": {
+                "flag": "a3-wen-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-2.4, -36.2],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-camp"
+            },
+            {
+              "not": {
+                "flag": "a3-wen-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-2.4, -16.2],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-platform"
+            },
+            {
+              "not": {
+                "flag": "a3-wen-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-2.4, 5.8],
+            "faces": [0, 1]
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-wen"
+        },
+        {
+          "when": [
+            {
+              "any": [
+                {
+                  "chapter": "march"
+                },
+                {
+                  "chapter": "wood"
+                },
+                {
+                  "chapter": "recon"
+                }
+              ]
+            }
+          ],
+          "sceneId": "march-wen"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
+        }
+      ]
+    },
+    {
+      "id": "hadley-roke",
+      "name": "Had Roke",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#6b3a26", "#e2c078"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "hear-the-records"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-drill-3"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            }
+          ],
+          "day": {
+            "site": "north-road",
+            "at": [-1.6, 3.2],
+            "faces": [0.4, -0.9]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [-1.6, 3.2],
+            "faces": [0.4, -0.9]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "at": [-1.6, 3.2],
+            "faces": [0.4, -0.9]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            }
+          ],
+          "day": {
+            "site": "stripped-trees",
+            "at": [-1.6, 3.2],
+            "faces": [0.4, -0.9]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            }
+          ],
+          "day": {
+            "site": "ford",
+            "at": [-1.6, -9.8],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ],
+          "day": {
+            "site": "second-camp",
+            "at": [-1.6, 3.2],
+            "faces": [0.4, -0.9]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            }
+          ],
+          "day": {
+            "site": "buried-fire",
+            "at": [-1.6, 3.2],
+            "faces": [0.4, -0.9]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            }
+          ],
+          "day": {
+            "site": "the-stake",
+            "at": [-1.6, 3.2],
+            "faces": [0.4, -0.9]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [-1.6, 3.2],
+            "faces": [0.4, -0.9]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-rim"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [-1.6, 3.2],
+            "faces": [0.4, -0.9]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-plan"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [-1.6, 3.2],
+            "faces": [0.4, -0.9]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "day": {
+            "site": "last-camp",
+            "at": [-1.6, 3.2],
+            "faces": [0.4, -0.9]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-lookouts"
+            },
+            {
+              "not": {
+                "flag": "a3-had-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-1.6, -30.8],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-camp"
+            },
+            {
+              "not": {
+                "flag": "a3-had-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-1.6, -10.8],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-platform"
+            },
+            {
+              "not": {
+                "flag": "a3-had-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-1.6, 11.2],
+            "faces": [0, 1]
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-had"
+        },
+        {
+          "when": [
+            {
+              "any": [
+                {
+                  "chapter": "march"
+                },
+                {
+                  "chapter": "wood"
+                },
+                {
+                  "chapter": "recon"
+                }
+              ]
+            }
+          ],
+          "sceneId": "march-had"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
+        }
+      ]
+    },
+    {
+      "id": "vane",
+      "name": "Captain Vane",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#6b3a26", "#e2c078"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "briefing"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "hall",
+            "aside": 2
+          }
+        },
+        {
+          "when": [
+            {
+              "chapter": "briefing",
+              "orLater": true
+            },
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "pavilion-front"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "march",
+              "orLater": true
+            }
+          ],
+          "sceneId": "march-vane"
+        }
+      ]
+    },
+    {
+      "id": "hest",
+      "name": "Lieutenant Hest",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#6b3a26", "#e2c078"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "briefing"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "hall",
+            "aside": -2
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-officer"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "spot": "lantern"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "spot": "lantern"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "march"
+            }
+          ],
+          "sceneId": "march-hest"
+        }
+      ]
+    },
+    {
+      "id": "rhys",
+      "name": "Lieutenant Rhys",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#6b3a26", "#e2c078"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "briefing"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "hall",
+            "aside": 4
+          }
+        },
+        {
+          "when": [
+            {
+              "chapter": "briefing",
+              "orLater": true
+            },
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "east-officer"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "march",
+              "orLater": true
+            }
+          ],
+          "sceneId": "march-rhys"
+        }
+      ]
+    },
+    {
+      "id": "mast",
+      "name": "Lieutenant Mast",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f5a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#6b3a26", "#e2c078"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "briefing"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "hall",
+            "aside": -4
+          }
+        },
+        {
+          "when": [
+            {
+              "chapter": "briefing",
+              "orLater": true
+            },
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "west-officer"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "march",
+              "orLater": true
+            }
+          ],
+          "sceneId": "march-mast"
+        }
+      ]
+    },
+    {
+      "id": "osric-wend",
+      "name": "Osric Wend",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 100,
+        "skin": "#dca57c",
+        "hair": {
+          "style": "short",
+          "colour": "#2f2119"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 0,
+          "nose": 0,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#2f5a6b",
+          "second": "#e2c078"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#2f5a6b", "#e2c078", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "back": {
+          "piece": "cloak",
+          "colours": ["#7a3a2a", "#e2c078"]
+        },
+        "neck": {
+          "piece": "amulet",
+          "colours": ["#c9a04a", "#3f7a8a"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "briefing"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "hall-door"
+          }
+        },
+        {
+          "when": [
+            {
+              "chapter": "briefing",
+              "orLater": true
+            },
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "hall",
+            "aside": 6
+          }
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            },
+            {
+              "flag": "a5-elder-alive"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "thing": "well",
+            "aside": 3
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-osric"
+        },
+        {
+          "when": [
+            {
+              "chapter": "march",
+              "orLater": true
+            }
+          ],
+          "sceneId": "march-osric"
+        }
+      ]
+    },
+    {
+      "id": "maud-fennick",
+      "name": "Maud Fennick",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 97,
+        "ears": "round",
+        "skin": "#d9a57e",
+        "hair": {
+          "style": "bun",
+          "colour": "#8d8a88"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 3,
+          "eyeColour": "#5c6a58",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#6f3b2c",
+          "second": "#d8c088"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#6f3b2c", "#d8c088", "#3a2a1e"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#4a3524"]
+        },
+        "belt1": {
+          "piece": "book",
+          "colours": ["#5a3a24", "#c9a24a"]
+        },
+        "belt2": {
+          "piece": "pouch",
+          "colours": ["#5a3a24", "#c9a24a"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "shrine",
+            "aside": 3
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "after",
+              "orLater": true
+            },
+            {
+              "heard": "ash-maud"
+            }
+          ],
+          "sceneId": "after-records"
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-maud"
+        }
+      ]
+    },
+    {
+      "id": "jory-ketch",
+      "name": "Jory Ketch",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 103,
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "shaggy",
+          "colour": "#5b3a22"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 1,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#5f7a3c",
+          "second": "#d9b566"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#5f7a3c", "#d9b566", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "belt2": {
+          "piece": "knife",
+          "colours": ["#6b4a30", "#9aa0a8"]
+        },
+        "hands": {
+          "piece": "gloves",
+          "colours": ["#5a3d26"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "house-9"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-jory"
+        }
+      ]
+    },
+    {
+      "id": "garrick-stoll",
+      "name": "Garrick Stoll",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 103,
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "shaggy",
+          "colour": "#5b3a22"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 1,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#5f7a3c",
+          "second": "#d9b566"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#5f7a3c", "#d9b566", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "belt2": {
+          "piece": "knife",
+          "colours": ["#6b4a30", "#9aa0a8"]
+        },
+        "hands": {
+          "piece": "gloves",
+          "colours": ["#5a3d26"]
+        }
+      },
+      "stays": [],
+      "scenes": []
+    },
+    {
+      "id": "idony-marsh",
+      "name": "Idony Marsh",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 96,
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "long",
+          "colour": "#4a2f20"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 0,
+          "nose": 0,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#8a3f5a",
+          "second": "#ecd9a8"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#8a3f5a", "#ecd9a8", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "neck": {
+          "piece": "beads",
+          "colours": ["#ecd9a8", "#8a3f5a"]
+        },
+        "ring1": {
+          "piece": "ring",
+          "colours": ["#c9a04a"]
+        }
+      },
+      "stays": [],
+      "scenes": []
+    },
+    {
+      "id": "sela-thorne",
+      "name": "Sela Thorne",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 97,
+        "ears": "round",
+        "skin": "#d9a57e",
+        "hair": {
+          "style": "bun",
+          "colour": "#8d8a88"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 3,
+          "eyeColour": "#5c6a58",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#6f3b2c",
+          "second": "#d8c088"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#6f3b2c", "#d8c088", "#3a2a1e"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#4a3524"]
+        },
+        "belt1": {
+          "piece": "book",
+          "colours": ["#5a3a24", "#c9a24a"]
+        },
+        "belt2": {
+          "piece": "pouch",
+          "colours": ["#5a3a24", "#c9a24a"]
+        }
+      },
+      "stays": [],
+      "scenes": []
+    },
+    {
+      "id": "nell-ketch",
+      "name": "Nell Ketch",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 96,
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "long",
+          "colour": "#4a2f20"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 0,
+          "nose": 0,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#8a3f5a",
+          "second": "#ecd9a8"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#8a3f5a", "#ecd9a8", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "neck": {
+          "piece": "beads",
+          "colours": ["#ecd9a8", "#8a3f5a"]
+        },
+        "ring1": {
+          "piece": "ring",
+          "colours": ["#c9a04a"]
+        }
+      },
+      "stays": [],
+      "scenes": []
     }
   ]
 }

@@ -34,6 +34,7 @@
   const NAMES: Readonly<Record<string, string>> = {
     twinBraids: 'Twin braids',
     shavedSides: 'Shaved sides',
+    swept: 'Swept back',
     lines: 'Lines of age',
     paint: 'War paint',
     broad: 'Masculine',

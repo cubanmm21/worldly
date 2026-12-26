@@ -1,8 +1,9 @@
 /**
- * The people of a settlement. Townsfolk come and go between doors, stalls,
- * and the square by day and are at home by night. Residents, the handcrafted
- * people, walk to wherever core says they are at this hour. All of it is for
- * the eye: nothing here changes the game.
+ * The people of the world. Townsfolk of the settlement at hand come and go
+ * between doors, stalls, and the square by day and are at home by night.
+ * Residents, the handcrafted people, are wherever core says at this hour, in a
+ * settlement or far from any, and walk there when that changes. All of it is
+ * for the eye: nothing here changes the game.
  *
  * Depends on: three.js, core (appearance, dice, land, residents, townPlan,
  * wayfinding), figure/figure.ts, look.ts, quality.ts, work.ts.
@@ -17,6 +18,7 @@ import { doorOf } from '../../core/townPlan';
 import { seekWay, type Step } from '../../core/wayfinding';
 import { countryOf } from '../../core/world';
 import { raiseFigure, type Figure } from './figure/figure';
+import type { Handed } from './followers';
 import { randomRace, type Race } from '../../core/race';
 import type { Look } from './look';
 import type { Quality } from './quality';
@@ -27,6 +29,11 @@ const PEOPLE = { village: 9, town: 18, city: 28 } as const;
 /** How far from the edge of a settlement its people appear, and how far they vanish, in metres. */
 const APPEAR = 70;
 const VANISH = 130;
+/** From how near residents are made, and how far they are taken away again, in metres. */
+const MEET_WITHIN = 140;
+const LOSE_BEYOND = 190;
+/** Residents who are to be farther off than this are put there, instead of walking, in metres. */
+const TOO_FAR_TO_WALK = 170;
 /** People farther than this from the player are not animated, and farther still not drawn. */
 const ANIMATE_WITHIN = 75;
 const DRAW_WITHIN = 170;
@@ -86,6 +93,8 @@ export interface CrowdMoment {
   /** The hour of the day, 0 to 24. */
   readonly hour: number;
   readonly residents: readonly ResidentPlace[];
+  /** Whether a resident is with the party, in a fight, or dead, and so not here. */
+  readonly isElsewhere: (id: string) => boolean;
   /** Whoever is in a dialogue, who stays until it is over. */
   readonly talking?: object | undefined;
   /** How far a spot is from the camera, or infinity if it is out of view. */
@@ -106,6 +115,8 @@ export class Crowd {
   #people: Walking[] = [];
   /** People still to be made. */
   #waiting: Work<Walking>[] = [];
+  /** The residents who are there or being made. */
+  readonly #met = new Set<string>();
   /** Someone working out a way. Only one does at a time. */
   #seeking:
     { readonly person: Walking; readonly work: Work<Step[]>; readonly bed: boolean } | undefined;
@@ -154,6 +165,7 @@ export class Crowd {
       const near = this.#land.towns.find((t) => Math.hypot(t.x - x, t.z - z) < t.radius + APPEAR);
       if (near) this.#gather(near, moment);
     }
+    this.#meetResidents(moment);
     this.#makeSome(moment.deadline);
     for (const person of this.#people) {
       const isFree = person.way.length === 0 && this.#seeking?.person !== person;
@@ -165,6 +177,59 @@ export class Crowd {
     // Made anew only when someone comes or goes.
     const out = this.#people.filter((p) => !p.indoors);
     if (out.length !== this.#out.length || out.some((p, i) => p !== this.#out[i])) this.#out = out;
+  }
+
+  /** Sees to it that the residents nearby are there, and those who are gone or far off are not. */
+  #meetResidents({ x, z, residents, seenFrom, isElsewhere }: CrowdMoment): void {
+    for (const place of residents) {
+      const { id } = place.resident;
+      if (place.indoors || this.#met.has(id)) continue;
+      if (Math.hypot(place.x - x, place.z - z) > MEET_WITHIN) continue;
+      this.#met.add(id);
+      // Before the townsfolk, who matter less.
+      this.#waiting.unshift(this.#makeResident(place));
+    }
+    for (const person of this.#people) {
+      if (!person.resident) continue;
+      const away = Math.hypot(person.x - x, person.z - z);
+      const isGone = !residents.some((r) => r.resident === person.resident);
+      // Whoever leaves the world does so while nobody looks.
+      const unseen = person.indoors || seenFrom(person.x, 0, person.z) === Infinity;
+      if (isElsewhere(person.id)) this.#remove(person);
+      else if (away > LOSE_BEYOND || (isGone && (unseen || away > DRAW_WITHIN)))
+        this.#remove(person);
+    }
+  }
+
+  /** Gives away the figure of a resident who is somewhere else from now on, if they are here. */
+  release(id: string): Handed | undefined {
+    const person = this.#people.find((p) => p.resident?.id === id);
+    if (!person || person.indoors) return undefined;
+    this.#forget(person);
+    const { figure, x, z, facing } = person;
+    return { figure, x, z, facing };
+  }
+
+  /** Takes in a resident who was somewhere else. They walk to where they belong. */
+  adopt(resident: ResidentPlace['resident'], { figure, x, z, facing }: Handed): void {
+    figure.setOutfit({ ...emptyOutfit(), ...resident.outfit });
+    figure.play('stand');
+    this.#met.add(resident.id);
+    const at = { x, z };
+    const rest = { home: at, owl: true, indoors: false, rest: 0, pace: 1.4 };
+    this.#people.push(this.#make(resident.id, figure, { at, face: facing, ...rest }, resident));
+  }
+
+  #remove(person: Walking): void {
+    person.figure.group.removeFromParent();
+    person.figure.dispose();
+    this.#forget(person);
+  }
+
+  #forget(person: Walking): void {
+    this.#people = this.#people.filter((p) => p !== person);
+    this.#met.delete(person.id);
+    if (this.#seeking?.person === person) this.#seeking = undefined;
   }
 
   /** Makes people for as long as there is time. */
@@ -203,22 +268,23 @@ export class Crowd {
 
   dispose(): void {
     this.#clear();
+    for (const person of this.#people) this.#remove(person);
+    this.#out = [];
   }
 
+  /** Takes the townsfolk away. */
   #clear(): void {
-    for (const person of this.#people) {
-      person.figure.group.removeFromParent();
-      person.figure.dispose();
+    for (const person of this.#people) if (!person.resident) this.#remove(person);
+    // Residents on their way are made anew if they are still near.
+    for (const id of this.#met) {
+      if (!this.#people.some((p) => p.id === id)) this.#met.delete(id);
     }
-    this.#people = [];
-    this.#out = [];
     this.#waiting = [];
-    this.#seeking = undefined;
     this.#townId = undefined;
   }
 
   /** Prepares the people of a settlement. */
-  #gather(town: Land['towns'][number], { hour, residents }: CrowdMoment): void {
+  #gather(town: Land['towns'][number], { hour }: CrowdMoment): void {
     const { settlement } = town;
     this.#townId = settlement.id;
     const plan = this.#land.planOf(settlement.id);
@@ -249,11 +315,6 @@ export class Crowd {
     );
     if (this.#stops.length === 0) return;
 
-    for (const place of residents) {
-      if (place.settlementId === settlement.id) {
-        this.#waiting.push(this.#makeResident(place));
-      }
-    }
     const night = isNight(hour);
     for (let i = 0; i < PEOPLE[settlement.kind] * this.#quality.folk; i++) {
       this.#waiting.push(this.#makeFolk(`folk-${i}`, dice, cultureId, doors, night));
@@ -355,6 +416,10 @@ export class Crowd {
       person.indoors = false;
       person.sentTo = { x, z };
       person.face = Math.atan2(place.faceX, place.faceZ);
+      if (Math.hypot(x - person.x, z - person.z) > TOO_FAR_TO_WALK) {
+        Object.assign(person, { x, z });
+        return;
+      }
       this.#seeking = { person, work: seekWay(this.#land, person, place), bed: false };
       return;
     }

@@ -1,0 +1,131 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-night-mara",
+  "title": "Reading",
+  "with": "mara-venn",
+  "start": "ash",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "wood-night-mara"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "ash": {
+      "text": "Mara has smoothed a patch of ash with her sleeve. She presses the side of her hand into it, then two fingertips.\n\n\"What's that?\"",
+      "choices": [
+        {
+          "id": "look",
+          "text": "Look closely",
+          "test": {
+            "skill": "survival",
+            "difficulty": 12,
+            "success": "badger",
+            "failure": "wrong"
+          }
+        },
+        {
+          "id": "guess",
+          "text": "\"Something with two hands.\"",
+          "goto": "badger"
+        }
+      ]
+    },
+    "badger": {
+      "text": "\"Badger,\" says Mara. \"Going home. He's eaten.\" She draws another, and this one you get before she lifts her finger. She goes on to a harder one, which from Mara is a speech.",
+      "effects": [
+        {
+          "practise": {
+            "skill": "survival",
+            "amount": 2
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "learn",
+          "text": "\"Who taught you?\"",
+          "goto": "taught"
+        },
+        {
+          "id": "me",
+          "text": "\"What do I leave behind?\"",
+          "goto": "me"
+        }
+      ]
+    },
+    "wrong": {
+      "text": "\"That was a badger,\" says Mara. \"You said a duck.\"\n\nShe does it again, slower, and turns your wrist until your hand falls the same way as hers. \"Now walk it home.\"",
+      "effects": [
+        {
+          "practise": {
+            "skill": "survival",
+            "amount": 3
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "learn",
+          "text": "\"Who taught you?\"",
+          "goto": "taught"
+        },
+        {
+          "id": "me",
+          "text": "\"What do I leave behind?\"",
+          "goto": "me"
+        }
+      ]
+    },
+    "taught": {
+      "text": "\"My father drank.\" She smooths out the ash. \"You learn to read a yard. Whether he was in. Which way he'd come. Whether to go in.\" \"It turns out they pay for it.\"",
+      "effects": [
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-mara"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Sit with her a while",
+          "end": true
+        }
+      ]
+    },
+    "me": {
+      "text": "\"You're heavy on the left. You stopped once at the top of the rise, and stood.\" \"And you go round things. Beetles.\"",
+      "effects": [
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-mara"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Look at your boots",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Badger,\" says Mara. There is nothing in the ash at all. She very nearly smiles.",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Leave her to it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

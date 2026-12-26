@@ -5,14 +5,16 @@
  *
  * Address options: seed, hour=15, distance=27 (metres of the camera),
  * at=<a building or thing of the first village, such as "well">, off=0 (metres
- * east of it), say=<remark ID>, by=player or folk-0 and so on, to=<who
+ * east of it), or a named spot such as north-cook, say=<remark ID>, by=player or folk-0 and so on, to=<who
  * answers>, second=1.5 (how long into the remark), size=small|medium|large,
  * live=3 (instead of say: seconds played after a long quiet, for whatever core
  * has somebody say), talk=<a resident or animal of the village, or "road" for
  * whoever waits at the start of the game> (a conversation, with the hero round=0
  * degrees around from in front of them, second=2 seconds into it, after the choices
  * choose=about,leave have been made, wait=5 seconds after each other; film=0 turns
- * Cinematic Camera off), mark=1 (someone waiting beside the hero), press=Escape (a key, to open a
+ * Cinematic Camera off), road=130 (instead of at: metres out on the main road in), before=7 (metres in front of
+ * the thing), turn=90 (the way the camera looks from, in degrees), flags=a,b (what the story has set),
+ * play=5 (seconds that go by), then=c (flags set after first=4 seconds of that), mark=1 (someone waiting beside the hero), press=Escape (a key, to open a
  * panel), click=Settings (a button of that panel), and race, trait, and hair
  * for the hero. battle=rooks-camp begins a battle on open ground, with way=dawn (or
  * another of its ways), class=fighter, level=2, and three companions; minds play the
@@ -20,14 +22,16 @@
  * after it), nth=2 the second one. free=1 then lets go: it is played with the mouse from there.
  *
  * Depends on: Svelte, App.svelte (for its page-wide styles), PlayScreen.svelte,
- * game.svelte.ts, remarks.svelte.ts, core (land, state, walking), content.
+ * game.svelte.ts, remarks.svelte.ts, core (column, land, state, walking), content.
  */
 import { mount, unmount } from 'svelte';
 import { Group } from 'three';
 import { gameData } from '../content/gameData';
 import { HAIR_STYLES, randomAppearance } from '../core/appearance';
 import { Dice } from '../core/dice';
+import { marchOf } from '../core/column';
 import { landOf } from '../core/land';
+import { TEMPLATE_SEED } from '../core/handwork';
 import { seedRng } from '../core/rng';
 import { createGame, type GameState } from '../core/state';
 import { animalPlaces } from '../core/animals';
@@ -54,14 +58,14 @@ const BEFORE = 7;
 
 /** Plays up to the moment that the address asks for, and stops there. */
 export async function showPlay(): Promise<Exhibit> {
-  // Of an option given twice the last counts: the pictures script puts its own hour first.
+  // Of an option given twice the first counts: the pictures script puts its own hour last.
   const query = new URLSearchParams(location.search);
   const number = (name: string, usual: number): number => Number(query.get(name) ?? usual);
   const size = WORD_SIZES.find((s) => s === query.get('size'));
   // Set directly, so that looking at pictures never changes what is remembered.
   remarks.choices = { ...remarks.choices, often: 'off', ...(size && { size }) };
 
-  const seed = query.get('seed') ?? 'ashen-crown';
+  const seed = query.get('seed') ?? TEMPLATE_SEED;
   const session = new GameSession({
     content: gameData,
     store: {
@@ -105,6 +109,7 @@ export async function showPlay(): Promise<Exhibit> {
     }
   };
   stage.rig.goTo(number('distance', 27), true);
+  if (query.has('turn')) stage.rig.face((number('turn', 0) * Math.PI) / 180);
   let calm = 0;
   for (let i = 0; i < MOST_FRAMES && calm < 40; i++) {
     draw();
@@ -187,6 +192,14 @@ export async function showPlay(): Promise<Exhibit> {
       return { group: new Group() };
     }
   }
+  const passing = number('play', 0);
+  if (passing > 0) {
+    if (query.has('then')) {
+      for (let i = 0; i < number('first', 0) * 60; i++) draw();
+      session.game = told(session.game, query.get('then'));
+    }
+    for (let i = 0; i < passing * 60; i++) draw();
+  }
   const key = query.get('press');
   if (key !== null) window.dispatchEvent(new KeyboardEvent('keydown', { code: key }));
   await new Promise((done) => setTimeout(done, 0));
@@ -201,6 +214,12 @@ export async function showPlay(): Promise<Exhibit> {
     },
   });
   return { group: new Group() };
+}
+
+/** Tells the game that these things have happened, as a story would. */
+function told(game: GameState, flags: string | null): GameState {
+  const said = Object.fromEntries((flags ?? '').split(',').flatMap((f) => (f ? [[f, 0]] : [])));
+  return { ...game, flags: { ...game.flags, ...said } };
 }
 
 /** A game in the first village at some hour, with the hero before something in it. */
@@ -251,13 +270,19 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     const position = { x: them.x + Math.sin(round) * 1.7, z: them.z + Math.cos(round) * 1.7 };
     return { ...early, position, placeId: made.world.startId, inTown: true, notices: [] };
   }
-  const { x, z } = spotOf(made, query.get('at') ?? 'well');
+  const road = query.get('road');
+  const { x, z } =
+    road === null
+      ? spotOf(made, query.get('at') ?? 'well')
+      : marchOf(made, { from: Number(road), until: 0 }).way.spot(
+          marchOf(made, { from: Number(road), until: 0 }).starts,
+        );
   // The clock starts at 17:00.
   const game = {
     ...made,
     scene: null,
     hour: (hour - 17 + 24) % 24,
-    position: { x: x + off, z: z - BEFORE },
+    position: { x: x + off, z: z - Number(query.get('before') ?? BEFORE) },
   };
   // One step, so that the game knows where the hero is.
   const step = { x: game.position.x, z: game.position.z + 0.5 };
@@ -266,7 +291,7 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     : { ...game, inTown: true };
   const mark = { id: 'waiting', sceneId: 'road-white-rag', x: step.x + 0.9, z: step.z - 0.6 };
   return {
-    ...arrived,
+    ...told(arrived, query.get('flags')),
     notices: [],
     encounters: query.get('mark') === '1' ? [mark] : [],
   };
@@ -340,6 +365,10 @@ function spotOf(game: GameState, name: string): { x: number; z: number } {
   const plan = landOf(game).planOf(game.world.startId);
   return (
     plan.fixtures.find((f) => f.kind === name) ??
-    plan.buildings.find((b) => b.use === name) ?? { x: plan.x, z: plan.z }
+    plan.buildings.find((b) => b.use === name) ??
+    [...plan.spots, ...plan.camps.flatMap((c) => c.spots)].find((s) => s.id === name) ?? {
+      x: plan.x,
+      z: plan.z,
+    }
   );
 }

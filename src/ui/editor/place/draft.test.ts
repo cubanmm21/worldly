@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { drawnLayouts, gameData } from '../../../content/gameData';
 import { handworkSchema, noHandwork, type Handwork } from '../../../core/handwork';
 import { firstLayout } from '../../../core/land';
-import type { TownPlan } from '../../../core/townPlan';
+import { isIndoors, type TownPlan } from '../../../core/townPlan';
 import { another, shelvesOf } from './catalogue';
 import { add, begin, canCopy, change, countOf, did, redo, remove, undo, type Edit } from './draft';
 import { differenceOf, DraftLand } from './draftLand';
@@ -29,7 +29,7 @@ import {
 import { findKept, keep, type Shelf } from './keeping';
 
 const layout = firstLayout(drawnLayouts);
-const land = new DraftLand(layout, Object.values(gameData.cultures));
+const land = new DraftLand(layout, gameData);
 const none = noHandwork(layout.id);
 const taken = layout.buildings.map((b) => b.id);
 
@@ -46,7 +46,13 @@ const isClutter = ({ ref }: Item): boolean => 'target' in ref && 'beside' in ref
 const inCamp = (i: Item): boolean => i.camp === 'staging-field' && i.what === 'tent';
 /** Every place in a plan, as text and in no order. */
 const spotsOf = (plan: TownPlan): string[] =>
-  [...plan.buildings, ...plan.fixtures, ...plan.fields, ...plan.camps.flatMap((c) => c.fixtures)]
+  // What stands in a room goes where its building goes, and is not picked by itself.
+  [
+    ...plan.buildings,
+    ...plan.fixtures.filter((f) => !isIndoors(plan, f)),
+    ...plan.fields,
+    ...plan.camps.flatMap((c) => c.fixtures),
+  ]
     .map((t) => [t.x, t.z, t.faceX, t.faceZ, t.variety].map((n) => n.toFixed(2)).join(' '))
     .sort();
 /** Checks that a handwork may be saved and finds all that it changes. */
@@ -271,9 +277,12 @@ describe('what stands in the way', () => {
   };
 
   it('is nothing in the village as it was drawn', () => {
-    for (const { ref, kind } of itemsWith(none)) {
-      expect([kind, ref, troubles(none, ref)]).toEqual([kind, ref, []]);
-    }
+    // Worked out once: the village holds hundreds of things.
+    const plan = planOf(none);
+    const [maps, ways] = [land.mapsOf(plan), land.waysOf(plan)];
+    const all = itemsWith(none).map((item) => ({ item, box: inWorld(maps, item) }));
+    const troubled = all.map((one) => [one.item.what, one.item.at, ...troublesOf(one, all, ways)]);
+    expect(troubled.filter(([, , ...found]) => found.length > 0)).toEqual([]);
   });
 
   it('is said of a house put into another, and onto the street', () => {

@@ -55,6 +55,11 @@ import { boxOf, type Make, type Shown, type Workplace } from './shown';
 const SIZES: Readonly<Partial<Record<BuildingUse, readonly [number, number, number]>>> = {
   wall: [7.3, 1.6, 2],
   tower: [4.4, 4.4, 3],
+  silo: [6.4, 6.4, 3],
+  windmill: [8.4, 8.4, 1],
+  watchtower: [4.6, 4.6, 1],
+  shed: [6, 4.6, 1],
+  cellar: [4.4, 4.6, 1],
 };
 /** Houses of one floor and of two, a few of each, as chance makes them. */
 const HOUSES = [
@@ -165,7 +170,7 @@ function* showShapes(
   view: Omit<Shown, 'group' | 'lamps'>,
 ): Work<Shown> {
   const mason = new Mason();
-  const marks: Marks = { lamps: [], smoke: [] };
+  const marks: Marks = { lamps: [], smoke: [], sails: [] };
   const small = { use: 'house', width: 1, depth: 1, floors: 1, variety: 1 } as const;
   build(new Site(mason, marks, small, 1, () => 0));
   const { group } = place.own(yield* raiseShapes(mason, place.look));

@@ -2,8 +2,9 @@
  * What poses are made with: setting arms and feet, carrying what is held, and
  * the small movements of someone who stands.
  *
- * Depends on: stance.ts, piece.ts (kinds of hold), skeleton.ts.
+ * Depends on: core/looks.ts (ways of standing), stance.ts, piece.ts (kinds of hold), skeleton.ts.
  */
+import type { Manner } from '../../../core/looks';
 import type { Act } from './fightMoves';
 import type { Movement } from './keys';
 import type { Hold, Style } from './piece';
@@ -31,6 +32,10 @@ export interface Moment {
   /** For movements of a fight: the curves to play, and how somebody lies on the ground. */
   readonly move: Movement | null;
   readonly act: Act;
+  /** What the hands do with a cart: pull it by its shafts, or push it from behind. */
+  readonly cart?: 'haul' | 'push' | null;
+  /** How they stand about. At ease if left out. */
+  readonly manner?: Manner;
   /** A steady number for this figure, 0 to 1, so no two move alike. */
   readonly self: number;
 }
@@ -98,10 +103,26 @@ export function carry(out: Stance, now: Moment): void {
       case 'shield':
         setArm(arm, [0.09, -0.27, 0.2], [0, 1, 0.05], 1, [0.7, -0.4, -0.8]);
         break;
+      case 'tuck':
+        setArm(arm, [0.14, -0.3, 0.25], [-0.35, 0.5, 0.8], 0.5, [1, -0.35, -0.5]);
+        break;
       default:
         setArm(arm, [0.075, -0.425, 0.045], [-0.35, -0.12, 1], 0.32);
     }
   }
+}
+
+/** Puts both hands to a cart, and leans into it when it moves. */
+export function atCart(out: Stance, now: Moment): void {
+  if (!now.cart) return;
+  const effort = Math.min(1, now.speed);
+  const isAhead = now.cart === 'haul';
+  for (const side of SIDES) {
+    if (isAhead) setArm(out.arms[side], [0.2, -0.4, -0.08], [0, 0.1, 1], 1, [0.5, 0, -1]);
+    else setArm(out.arms[side], [0.06, -0.27, 0.36], [-0.7, 0.7, 0.1], 0.3, [0.8, -0.8, -0.2]);
+  }
+  out.tilt.x += (isAhead ? 0.08 : 0.14) * effort;
+  out.twist.y *= 0.4;
 }
 
 /** Both feet flat, one a little ahead, and nothing turned. */

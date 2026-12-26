@@ -1,0 +1,230 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-pit",
+  "title": "Turned Earth",
+  "with": "mara-venn",
+  "start": "clearing",
+  "passages": {
+    "clearing": {
+      "text": "The clearing is round and tidy, and nobody could see into it from anywhere.\n\n\"I'd have picked this,\" says Mara. That is not praise.",
+      "choices": [
+        {
+          "id": "ground",
+          "text": "Look for ground that has been turned over",
+          "test": {
+            "skill": "survival",
+            "difficulty": 13,
+            "success": "warm",
+            "failure": "cold"
+          }
+        },
+        {
+          "id": "smell",
+          "text": "Get down, and smell the earth",
+          "test": {
+            "skill": "survival",
+            "difficulty": 11,
+            "success": "warm",
+            "failure": "cold"
+          }
+        },
+        {
+          "id": "why",
+          "text": "\"If I wanted to hide something here, where would I?\"",
+          "test": {
+            "skill": "lore",
+            "difficulty": 13,
+            "success": "warm",
+            "failure": "cold"
+          }
+        },
+        {
+          "id": "wait",
+          "text": "Let the others spread out and look",
+          "goto": "cold"
+        }
+      ]
+    },
+    "cold": {
+      "text": "You find an old boot, a wasps' nest, and Had, who has found the wasps' nest.\n\nIt is Dorran who finds it in the end, by sitting down. He gets up again rather fast. \"Warm,\" says Dorran.",
+      "effects": [
+        {
+          "count": "pace",
+          "by": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Dig there",
+          "goto": "warm"
+        }
+      ]
+    },
+    "warm": {
+      "text": "Under a hand's breadth of earth there are embers, and a little red still in them. Goat bones, a great many. Somebody fed a dozen here, less than a day ago, and swept up afterwards.\n\nBeside it, half buried, is a board.",
+      "effects": [
+        {
+          "practise": {
+            "skill": "survival",
+            "amount": 1
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "board",
+          "text": "Turn over the board",
+          "goto": "board"
+        }
+      ]
+    },
+    "board": {
+      "voice": "calt",
+      "text": "It is the tailboard of a cart, split down one side. On it, under the dirt, somebody has painted a blue wheel. One spoke of it is green.\n\n\"That's somebody's cart,\" says Calt. \"That's somebody's whole spring.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "companion": "nell-ketch",
+              "is": "with"
+            }
+          ],
+          "text": "It is the tailboard of a cart, split down one side. On it, under the dirt, somebody has painted a blue wheel. One spoke of it is green.\n\nNell makes a sound that starts out as a laugh.\n\n\"That's somebody's cart,\" says Calt, who has not turned round yet. \"That's somebody's whole spring.\" Then he does turn round."
+        },
+        {
+          "when": [
+            {
+              "flag": "a1-ketch-cart-known"
+            }
+          ],
+          "text": "It is the tailboard of a cart, split down one side. On it, under the dirt, somebody has painted a blue wheel.\n\n\"He does not expect anyone to look for it.\" You did not go looking. Here it is all the same.\n\n\"That's somebody's cart,\" says Calt. \"That's somebody's whole spring.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "name",
+          "text": "\"It's the Ketches'. Jory's father built it.\"",
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "name"
+        },
+        {
+          "id": "nell",
+          "text": "Take hold of Nell's hand",
+          "when": [
+            {
+              "companion": "nell-ketch",
+              "is": "with"
+            }
+          ],
+          "goto": "nell"
+        },
+        {
+          "id": "take",
+          "text": "Pick it up",
+          "effects": [
+            {
+              "setFlag": "a2-ketch-cart-recovered"
+            },
+            {
+              "evidence": "ketch-tailboard"
+            }
+          ],
+          "goto": "take"
+        },
+        {
+          "id": "leave",
+          "text": "\"It'll still be here on the way back.\"",
+          "goto": "sign"
+        }
+      ]
+    },
+    "nell": {
+      "voice": "nell-ketch",
+      "text": "\"It's only a board,\" says Nell. She wipes the wheel clean with her sleeve, all the way round, and then round again. \"He'll say I took my time. You wait.\"",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Carry it between you",
+          "effects": [
+            {
+              "setFlag": "a2-ketch-cart-recovered"
+            },
+            {
+              "evidence": "ketch-tailboard"
+            }
+          ],
+          "goto": "take"
+        },
+        {
+          "id": "leave",
+          "text": "Hide it here, and come back for it",
+          "goto": "sign"
+        }
+      ]
+    },
+    "name": {
+      "voice": "calt",
+      "text": "\"Then when you tell it, say that,\" says Calt. \"Don't say 'a cart'. Say 'Jory Ketch's father's cart'. They can file a cart.\"",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Pick it up",
+          "effects": [
+            {
+              "setFlag": "a2-ketch-cart-recovered"
+            },
+            {
+              "evidence": "ketch-tailboard"
+            }
+          ],
+          "goto": "take"
+        },
+        {
+          "id": "leave",
+          "text": "\"It'll still be here on the way back.\"",
+          "goto": "sign"
+        }
+      ]
+    },
+    "take": {
+      "text": "It weighs more than it looks. Joss finds a strap, and shows you how to carry it on your back, with the wheel facing inward so that it won't be scraped.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Go on",
+          "goto": "sign"
+        }
+      ]
+    },
+    "sign": {
+      "voice": "calt",
+      "text": "Calt puts the earth back over the embers with the side of his boot, just as he found it. \"Less than a day,\" he says to Mara.\n\n\"Less than a day,\" says Mara.",
+      "effects": [
+        {
+          "count": "pace",
+          "by": 1
+        },
+        {
+          "setFlag": "a2-sign3-found"
+        },
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "fourth-sign"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on",
+          "end": true
+        }
+      ]
+    }
+  }
+}

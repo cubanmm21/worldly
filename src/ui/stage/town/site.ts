@@ -25,6 +25,16 @@ export const SIDES: readonly Side[] = ['front', 'right', 'back', 'left'];
 export interface Marks {
   readonly lamps: Vector3[];
   readonly smoke: Vector3[];
+  /** The hubs of windmills, and the way their sails face, as an angle around the upright axis. */
+  readonly sails: { readonly at: Vector3; readonly turn: number; readonly size: number }[];
+}
+
+/** The rooms of a building, in its own frame. */
+export interface Rooms {
+  /** How wide the way in is, in the middle of the front. */
+  readonly door: number;
+  /** Walls between rooms, each from one end to the other: x, z, x, z. */
+  readonly partitions: readonly (readonly [number, number, number, number])[];
 }
 
 /** One building being put up. */
@@ -35,6 +45,10 @@ export class Site {
   readonly depth: number;
   readonly floors: number;
   readonly marks: Marks;
+  /** The number that will be chalked on its first door. Taken by whatever draws that door. */
+  chalk: number | undefined;
+  /** Its rooms, if one can walk into it: in its own frame, with x to the viewer's right. */
+  readonly rooms: Rooms | undefined;
   /** The next random number from 0 up to 1, the same for the same building. */
   readonly rand: () => number;
   /** The height of the ground near the building, measured from its floor. */
@@ -43,9 +57,10 @@ export class Site {
   constructor(
     mason: Mason,
     marks: Marks,
-    building: Pick<Building, 'use' | 'width' | 'depth' | 'floors' | 'variety'>,
+    building: Pick<Building, 'use' | 'width' | 'depth' | 'floors' | 'variety' | 'chalk'>,
     seed: number,
     ground: (x: number, z: number) => number,
+    rooms?: Rooms,
   ) {
     this.mason = mason;
     this.marks = marks;
@@ -53,6 +68,8 @@ export class Site {
     this.width = building.width;
     this.depth = building.depth;
     this.floors = building.floors;
+    this.chalk = building.chalk;
+    this.rooms = rooms;
     this.rand = sequence(building.variety * 7919 + seed);
     this.ground = ground;
   }

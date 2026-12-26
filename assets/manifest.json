@@ -690,6 +690,26 @@
         "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/furhat.py)",
         "prompt": "The felt crown of a steppe rider's fur hat at the level of detail of the great helm: panels with corded seams, an embroidered cloud on each, and a brass knob, baked onto few triangles in sharp pixels."
       }
+    },
+    {
+      "id": "model.halfplate",
+      "path": "models/halfplate.json",
+      "description": "An army officer's half-plate: a breastplate in three makes (plain, chased with a gold crest, and dented from service), a back, hoops and layered plates over the hips, a high collar, a shoulder in many layers, a forearm, a belt with a round buckle, a brooch in the shape of the sun, and a pin of rank.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/halfplate.py)",
+        "prompt": "Officers' half-plate for a royal army at the level of detail of the knight's plate: blackened steel with thin inlaid lines and trim, a chased crest of a rising sun over branches, a high collar open at the throat, layered shoulders and tassets, and gold pins, laid flat to be wrapped around any wearer, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.regalia",
+      "path": "models/regalia.json",
+      "description": "What soldiers carry besides armour: a commander's baton of dark wood with gold ends, a close helm with a visor, a plain sword in its scabbard, and a dress sword with a gilt bow, shell, and crowned pommel.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/regalia.py)",
+        "prompt": "An officer's regalia at the level of detail of the longsword: a short dark baton with turned gold ends and rings, a close helm with a comb, a slit, and breathing holes, a soldier's sword in a leather scabbard with steel mounts, and a dress sword with a gilt knuckle bow and shell, baked onto few triangles in sharp pixels."
+      }
     }
   ]
 }

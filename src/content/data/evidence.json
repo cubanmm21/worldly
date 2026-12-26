@@ -1,0 +1,80 @@
+{
+  "$schema": "./evidence.schema.json",
+  "evidence": [
+    {
+      "id": "raid-map",
+      "name": "The raid map of Ashfield",
+      "proves": "The goblins planned their raids, farm by farm, and counted each one. Their count and Osric Wend’s are the same.",
+      "from": "The wall of the big shelter, Rooks’ Hollow",
+      "paperId": "the-raid-map"
+    },
+    {
+      "id": "ashfield-sack",
+      "name": "A grain sack stencilled ASHFIELD",
+      "proves": "Ashfield’s harvest was not kept back from the Crown. It was stolen, and it is here.",
+      "from": "The middle of the Rooks’ Hollow"
+    },
+    {
+      "id": "ketch-tailboard",
+      "name": "The tailboard of the Ketches’ cart",
+      "proves": "One cart, from one farm, on one night in the elder’s tally. It has a blue wheel painted on it, with one green spoke.",
+      "from": "Half buried by a cold fire in the North Wood"
+    },
+    {
+      "id": "ketch-spoke",
+      "name": "A spoke from the Ketches’ cart",
+      "proves": "The cart was here, and in use.",
+      "from": "Leaning on a shelter, Rooks’ Hollow"
+    },
+    {
+      "id": "rooks-banner",
+      "name": "The Rooks’ banner",
+      "proves": "They were one band, under one chief, and had been for at least a winter.",
+      "from": "Above Skreel, Rooks’ Hollow"
+    },
+    {
+      "id": "rooks-crossbow",
+      "name": "A small crossbow",
+      "proves": "They were armed, and somebody kept the arms in order.",
+      "from": "The rack by the shelters, Rooks’ Hollow"
+    },
+    {
+      "id": "goblin-ears",
+      "name": "Ears, tied in a cloth",
+      "proves": "Nothing. Sergeant Calt said so.",
+      "from": "Rooks’ Hollow"
+    },
+    {
+      "id": "calts-journal",
+      "name": "Calt’s journal",
+      "proves": "Four villages, and what felt wrong with each.",
+      "from": "Sergeant Calt’s pack",
+      "paperId": "calts-journal"
+    },
+    {
+      "id": "squad-tags",
+      "name": "Seven tags",
+      "proves": "Calt, Venn, Harker, Tilney, Keck, Alder, Roke. They did not run. They are here.",
+      "from": "Taken from each of them, Rooks’ Hollow"
+    },
+    {
+      "id": "wrist-token",
+      "name": "A wooden wolf on a cord",
+      "proves": "Somebody is waiting for him.",
+      "from": "Sergeant Calt’s wrist"
+    },
+    {
+      "id": "unmarked-buckle",
+      "name": "A black buckle",
+      "proves": "Army work, and the best there is. The stamp has been taken off.",
+      "from": "The dark fields west of Ashfield"
+    },
+    {
+      "id": "elders-records",
+      "name": "The elder’s oilskin",
+      "proves": "Ten moons, every raid, six reports, and six replies. All of it is dry.",
+      "from": "Osric Wend, who lay on it",
+      "paperId": "the-tally"
+    }
+  ]
+}

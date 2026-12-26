@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "papers": {
+      "minItems": 0,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique paper ID, e.g. \"the-tally\"."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "What it is called in the journal."
+          },
+          "hand": {
+            "type": "string",
+            "enum": [
+              "official",
+              "handwritten"
+            ],
+            "description": "Set in the type of the Crown, or written by hand."
+          },
+          "heading": {
+            "description": "The line at its top, if it has one.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "text": {
+            "description": "What it says. A blank line begins a new paragraph.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "rows": {
+            "description": "A table, as in a tally, before the text. The first row is its head.",
+            "minItems": 1,
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 120
+              }
+            }
+          },
+          "signed": {
+            "description": "What stands at the bottom right.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "hand"
+        ],
+        "additionalProperties": false,
+        "description": "Something to read on paper."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "papers"
+  ],
+  "additionalProperties": false
+}

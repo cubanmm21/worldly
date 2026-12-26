@@ -1,0 +1,90 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "walk-blaze",
+  "title": "The Blaze",
+  "start": "tree",
+  "passages": {
+    "tree": {
+      "text": "Somebody has cut the bark away from a beech, and written on the white in chalk. The letters are all the same height.",
+      "effects": [
+        {
+          "read": "the-blaze"
+        },
+        {
+          "setFlag": "a4-cairn-blaze-read"
+        },
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "the-road-south"
+        }
+      ],
+      "choices": [
+        {
+          "id": "waited",
+          "text": "She waited. The whole night",
+          "goto": "waited"
+        },
+        {
+          "id": "on",
+          "text": "Look at the camp",
+          "goto": "camp"
+        }
+      ]
+    },
+    "waited": {
+      "text": "You can see where. By the cairn there is a patch of grass, trodden flat, about the size of one person walking up and down.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Look at the camp",
+          "goto": "camp"
+        }
+      ]
+    },
+    "camp": {
+      "text": "The latrine has been filled in, and the turf put back. The ashes are raked. There is not a peg left. South of it the grass is one wide brown road of boots, all going the same way, and all in step.\n\nIt is as good a piece of soldiering as you ever saw.",
+      "choices": [
+        {
+          "id": "cairn",
+          "text": "Look at the cairn",
+          "goto": "cairn"
+        }
+      ]
+    },
+    "cairn": {
+      "text": "Under the top stone is a bag. The book cannot have said anything about a bag. Bread, hard cheese, a roll of linen.\n\nShe had packed for all of you.",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a1-cairn-stone"
+            }
+          ],
+          "text": "Your flat red stone is still there. It has been lifted, and put back, and under it is a bag. The book cannot have said anything about a bag. Bread, hard cheese, a roll of linen.\n\nShe had packed for all of you."
+        }
+      ],
+      "effects": [
+        {
+          "health": 10
+        }
+      ],
+      "choices": [
+        {
+          "id": "eat",
+          "text": "Eat some of it",
+          "end": true
+        },
+        {
+          "id": "leave",
+          "text": "Leave Calt's share where it is",
+          "effects": [
+            {
+              "setFlag": "a4-left-share"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

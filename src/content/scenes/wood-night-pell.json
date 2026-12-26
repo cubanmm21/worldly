@@ -1,0 +1,125 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-night-pell",
+  "title": "The Book of Numbers",
+  "with": "pell-harker",
+  "start": "bet",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "wood-night-pell"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "bet": {
+      "text": "Pell has left the slate behind, and has a stick with notches in it instead. \"How many of them. Copper a go. Had says fourteen. Joss says a hundred. Wen says, 'More than I've bandages for.' Dorran hummed, so I put him down for eight. You?\"",
+      "choices": [
+        {
+          "id": "ten",
+          "text": "\"Ten.\"",
+          "effects": [
+            {
+              "setFlag": "a2-bet-ten"
+            }
+          ],
+          "goto": "down"
+        },
+        {
+          "id": "twenty-five",
+          "text": "\"Five and twenty.\"",
+          "effects": [
+            {
+              "setFlag": "a2-bet-twenty-five"
+            }
+          ],
+          "goto": "down"
+        },
+        {
+          "id": "forty",
+          "text": "\"Forty.\"",
+          "effects": [
+            {
+              "setFlag": "a2-bet-forty"
+            }
+          ],
+          "goto": "down"
+        },
+        {
+          "id": "no",
+          "text": "\"I'd rather not know.\"",
+          "goto": "not"
+        }
+      ]
+    },
+    "down": {
+      "text": "He cuts it with great care, and reads you the whole stick again from the top, with voices.\n\n\"Whoever's nearest gets the lot. If it's me, I'm buying a hat.\"",
+      "effects": [
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-pell"
+        }
+      ],
+      "choices": [
+        {
+          "id": "far",
+          "text": "\"How do you always know how far things are?\"",
+          "goto": "far"
+        },
+        {
+          "id": "sit",
+          "text": "Wish him luck with the hat",
+          "end": true
+        }
+      ]
+    },
+    "not": {
+      "text": "\"That's a fair bet, too.\" He cuts a notch, and leaves it blank. \"I'll come back to you.\"",
+      "effects": [
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-pell"
+        }
+      ],
+      "choices": [
+        {
+          "id": "far",
+          "text": "\"How do you always know how far things are?\"",
+          "goto": "far"
+        },
+        {
+          "id": "sit",
+          "text": "Leave him to his stick",
+          "end": true
+        }
+      ]
+    },
+    "far": {
+      "text": "Pell looks round, and leans in.\n\n\"I don't,\" he says. \"But I say it at once, and I never say a round number. Nobody has ever walked out and checked.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Swear to keep it to yourself",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Ninety-one to that beech,\" murmurs Pell. He winks.",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Leave him to his stick",
+          "end": true
+        }
+      ]
+    }
+  }
+}

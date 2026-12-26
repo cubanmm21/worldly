@@ -8,7 +8,7 @@
  * after a release, `SAVE_FORMAT_VERSION` goes up (see docs/design/saves.md).
  *
  * Depends on: schema.ts (Zod), ids.ts, rng.ts, character.ts, world.ts,
- * worldgen.ts, encounters.ts, fog.ts, land.ts, remarks.ts, walking.ts,
+ * encounters.ts, fog.ts, land.ts, remarks.ts, sites.ts, walking.ts,
  * scene.ts, text.ts, and turn.ts (to begin the game).
  */
 import {
@@ -20,20 +20,29 @@ import {
 } from './character';
 import type { GameContent } from './content';
 import { encountersSchema } from './encounters';
-import { bandsSchema } from './bands';
+import { bandsSchema, isGuards } from './bands';
 import { brokenFightReference } from './fight';
 import { gameFightSchema } from './fights';
 import { clearFog, exploredSchema, unexplored } from './fog';
 import { idSchema, nameSchema } from './ids';
-import { firstLayout, landOf, outwardFrom, roadInto, WAY_IN } from './land';
+import { landOf, outwardFrom, roadInto, WAY_IN, worldFor } from './land';
 import { noRemarks, remarksStateSchema } from './remarks';
+import { usedSchema } from './points';
+import { questLogSchema } from './questLog';
+import { packSchema } from './gear';
+import { guardsStateSchema } from './guardLog';
+import { guardOf } from './guards';
+import { keptSchema } from './keepsakes';
+import { PLACE_STATES } from './places';
 import { seedRng } from './rng';
+import { saidSchema } from './said';
+import { sceneStateSchema } from './scene';
 import { z } from './schema';
+import { foundSchema } from './sites';
 import { fillText } from './text';
 import { MAX_NOTICES, notice, playTurn } from './turn';
 import { moveTo } from './walking';
 import { worldSchema, type World } from './world';
-import { generateWorld } from './worldgen';
 
 /**
  * Version of the saved-game format. A counter that goes up by one whenever
@@ -77,6 +86,11 @@ export const gameStateSchema = z
       .literal(SAVE_FORMAT_VERSION)
       .describe('Version of the save format. Goes up when the shape of the game state changes.'),
     seed: z.string().max(MAX_SEED_LENGTH).describe('The seed text the world was generated from.'),
+    luck: z
+      .string()
+      .max(MAX_SEED_LENGTH)
+      .optional()
+      .describe('The seed text of the dice. That of the world if left out.'),
     rng: z
       .tuple([uint32, uint32, uint32, uint32])
       .readonly()
@@ -122,16 +136,62 @@ export const gameStateSchema = z
       })
       .nullable()
       .describe('The journey under way, if any. It began at placeId.'),
-    scene: z
-      .strictObject({ sceneId: idSchema, passageId: idSchema })
-      .nullable()
-      .describe('The scene being read, if any.'),
+    scene: sceneStateSchema.nullable().describe('The scene being read, if any.'),
     sceneHistory: z
       .record(idSchema, hour)
       .describe('The hour each scene last began, so scenes do not repeat too soon.'),
     flags: z
       .record(idSchema, hour)
       .describe('What scenes remember: each flag, with the hour it was set.'),
+    said: saidSchema
+      .default({})
+      .describe('Choices that can be made only once and were, with who made them.'),
+    used: usedSchema.default({}).describe('Points that were used, with who did so first.'),
+    quests: questLogSchema.default({}).describe('Every quest that was begun.'),
+    followed: idSchema
+      .nullable()
+      .default(null)
+      .describe('The quest whose marks are shown, if any.'),
+    guards: guardsStateSchema
+      .default({})
+      .describe('What became of the guards of places that were met.'),
+    call: idSchema
+      .nullable()
+      .default(null)
+      .describe('The band that a scene has attack. The fight begins at once.'),
+    chapter: idSchema.nullable().default(null).describe('The chapter the story is in.'),
+    cues: z.record(idSchema, hour).default({}).describe('The cues that have happened, and when.'),
+    places: z
+      .record(idSchema, z.enum(PLACE_STATES))
+      .default({})
+      .describe('Settlements (by layout) and sites that the story has changed.'),
+    companions: z
+      .record(
+        idSchema,
+        z.strictObject({ joined: hour, left: hour.nullable(), died: hour.nullable() }),
+      )
+      .default({})
+      .describe('The companions who ever joined, and when they did, last left, or died.'),
+    pack: packSchema.default({}).describe('Gear that nobody wears.'),
+    counters: z.record(idSchema, z.int().min(0)).default({}).describe('What the story counts.'),
+    evidence: keptSchema.default({}).describe('What is in the ledger, with who put it there.'),
+    papers: keptSchema.default({}).describe('The papers that were read, with who did so first.'),
+    reading: idSchema.nullable().default(null).describe('The paper that is open, if any.'),
+    film: z
+      .array(
+        z.strictObject({
+          words: z.string().max(400),
+          title: z.string().max(200).optional(),
+          x: z.number().optional(),
+          z: z.number().optional(),
+        }),
+      )
+      .max(16)
+      .default([])
+      .describe('What is still to be shown between the black bars, the next first.'),
+    ending: z.boolean().default(false).describe('Whether the end of the Prologue is being shown.'),
+    // Saves from before there were sites begin with none found.
+    found: foundSchema.default({}),
     // Saves from before there were remarks begin with none said.
     remarks: remarksStateSchema.default(noRemarks),
     notices: z
@@ -148,6 +208,11 @@ export type GameState = z.infer<typeof gameStateSchema>;
 export interface NewGameOptions {
   /** The world seed. The same seed always gives the same world. */
   readonly seed: string;
+  /**
+   * A seed for the dice alone, so that two games in the same world go
+   * differently. The world's own if left out.
+   */
+  readonly luck?: string;
   /** Who the player will be. */
   readonly character: Omit<CharacterChoices, 'id'>;
 }
@@ -157,20 +222,20 @@ export interface NewGameOptions {
  * the seed is too long, the name is empty or too long, or the character
  * breaks a rule.
  */
-export function createGame({ seed, character }: NewGameOptions, content: GameContent): GameState {
-  if (seed.length > MAX_SEED_LENGTH) {
+export function createGame(
+  { seed, luck, character }: NewGameOptions,
+  content: GameContent,
+): GameState {
+  if (Math.max(seed.length, luck?.length ?? 0) > MAX_SEED_LENGTH) {
     throw new RangeError(`Seeds may be at most ${MAX_SEED_LENGTH} characters long.`);
   }
   const player = createCharacter(content, { ...character, id: PLAYER_ID });
-  const world = generateWorld(
-    seed,
-    Object.values(content.cultures),
-    firstLayout(content.layouts).name,
-  );
+  const world = worldFor(seed, content);
   const state: GameState = {
     saveFormatVersion: SAVE_FORMAT_VERSION,
     seed,
-    rng: seedRng(seed),
+    ...(luck !== undefined && { luck }),
+    rng: seedRng(luck ?? seed),
     hour: 0,
     minute: 0,
     world,
@@ -193,6 +258,24 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     scene: null,
     sceneHistory: {},
     flags: {},
+    said: {},
+    used: {},
+    quests: {},
+    followed: null,
+    guards: {},
+    call: null,
+    chapter: null,
+    cues: {},
+    places: {},
+    companions: {},
+    pack: {},
+    counters: {},
+    evidence: {},
+    papers: {},
+    reading: null,
+    film: [],
+    ending: false,
+    found: {},
     remarks: noRemarks(),
     notices: [],
   };
@@ -210,6 +293,9 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     notice(turn, fillText(errand, turn.state, content));
   });
 }
+
+/** The seed text of a game's dice, for whatever draws from dice of its own. */
+export const luckOf = ({ luck, seed }: Pick<GameState, 'luck' | 'seed'>): string => luck ?? seed;
 
 /** Where the story begins: on the road into the first village, outside its checkpoint. */
 function startingSpot(seed: string, world: World): { x: number; z: number } {
@@ -268,6 +354,8 @@ export function brokenReference(state: GameState, content: GameContent): string 
     return 'a culture';
   }
   for (const band of state.bands) {
+    // Guards who no longer exist are taken out below, as scenes are.
+    if (isGuards(band)) continue;
     if (!Object.hasOwn(content.bands, band.kindId)) return `the band "${band.kindId}"`;
     if (band.foes.some((f) => !Object.hasOwn(content.foes, f.foeId))) return 'an enemy';
   }
@@ -287,16 +375,35 @@ export function brokenReference(state: GameState, content: GameContent): string 
 }
 
 /**
- * A loaded state without the scenes this version of the game no longer has.
- * Scenes come and go between versions, and losing one must not cost a campaign.
+ * A loaded state without the scenes and quests this version of the game no longer
+ * has. They come and go between versions, and losing one must not cost a campaign.
  */
 export function withoutLostScenes(state: GameState, content: GameContent): GameState {
   const known = (id: string) => Object.hasOwn(content.scenes, id);
   const { scene } = state;
+  // A quest whose stage is gone cannot go on, nor can one that is gone itself.
+  const quests = Object.fromEntries(
+    Object.entries(state.quests).filter(
+      ([id, { stage }]) =>
+        Object.hasOwn(content.quests, id) && content.quests[id]?.stages.some((s) => s.id === stage),
+    ),
+  );
+  const { followed, call, chapter, reading } = state;
+  const bands = state.bands.filter(
+    (b) =>
+      !isGuards(b) ||
+      (guardOf(content, b) && b.foes.every((f) => Object.hasOwn(content.foes, f.foeId))),
+  );
   const passages = scene && known(scene.sceneId) ? content.scenes[scene.sceneId]?.passages : {};
   return {
     ...state,
     scene: scene && Object.hasOwn(passages ?? {}, scene.passageId) ? scene : null,
     encounters: state.encounters.filter((e) => known(e.sceneId)),
+    quests,
+    bands,
+    call: bands.some((b) => b.id === call) ? call : null,
+    chapter: chapter !== null && Object.hasOwn(content.chapters, chapter) ? chapter : null,
+    reading: reading !== null && Object.hasOwn(content.papers, reading) ? reading : null,
+    followed: followed !== null && Object.hasOwn(quests, followed) ? followed : null,
   };
 }

@@ -25,22 +25,20 @@
           },
           "home": {
             "type": "string",
-            "enum": [
-              "start"
-            ],
-            "description": "Which settlement: \"start\" is the first village."
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Which settlement: \"start\" is the first village of every world. Otherwise the ID of one in the template world, such as \"place-42\"; `npm run region` lists them."
           },
           "radius": {
             "type": "number",
             "minimum": 30,
-            "maximum": 120,
+            "maximum": 150,
             "description": "How far its houses reach from the middle."
           },
           "reach": {
             "type": "number",
             "minimum": 30,
-            "maximum": 180,
-            "description": "How far everything but the hidden camp reaches."
+            "maximum": 220,
+            "description": "How far its levelled ground reaches, with all camps but the hidden one. Fields and things may lie farther out; there they are left out where the land does not suit them."
           },
           "squareRadius": {
             "type": "number",
@@ -48,8 +46,112 @@
             "maximum": 30,
             "description": "Radius of the open square in the middle."
           },
+          "culture": {
+            "description": "Whose houses stand here in every world. Those of the country if left out.",
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "lanes": {
+            "description": "Lanes between houses and out to the fields, besides the ways out.",
+            "type": "array",
+            "items": {
+              "minItems": 2,
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": -2500,
+                    "maximum": 2500
+                  },
+                  {
+                    "type": "number",
+                    "minimum": -2500,
+                    "maximum": 2500
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "yards": {
+            "description": "Ground trodden bare, besides that of camps.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -2500,
+                      "maximum": 2500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "size": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 120
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 120
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Width and depth."
+                }
+              },
+              "required": [
+                "at",
+                "faces",
+                "size"
+              ],
+              "additionalProperties": false
+            }
+          },
           "streets": {
-            "minItems": 4,
+            "minItems": 1,
             "maxItems": 4,
             "type": "array",
             "items": {
@@ -73,13 +175,13 @@
                     "prefixItems": [
                       {
                         "type": "number",
-                        "minimum": -800,
-                        "maximum": 800
+                        "minimum": -2500,
+                        "maximum": 2500
                       },
                       {
                         "type": "number",
-                        "minimum": -800,
-                        "maximum": 800
+                        "minimum": -2500,
+                        "maximum": 2500
                       }
                     ],
                     "items": false,
@@ -97,13 +199,13 @@
                     "prefixItems": [
                       {
                         "type": "number",
-                        "minimum": -800,
-                        "maximum": 800
+                        "minimum": -2500,
+                        "maximum": 2500
                       },
                       {
                         "type": "number",
-                        "minimum": -800,
-                        "maximum": 800
+                        "minimum": -2500,
+                        "maximum": 2500
                       }
                     ],
                     "items": false,
@@ -120,7 +222,7 @@
               ],
               "additionalProperties": false
             },
-            "description": "The four ways out. The main road in uses \"south\"; others the nearest one."
+            "description": "The ways out. The main road into the first village uses \"south\"; every other road the one nearest its way."
           },
           "buildings": {
             "minItems": 1,
@@ -147,6 +249,18 @@
                     "chapter",
                     "barn",
                     "stable",
+                    "baker",
+                    "brewer",
+                    "tailor",
+                    "carpenter",
+                    "butcher",
+                    "tanner",
+                    "granary",
+                    "silo",
+                    "windmill",
+                    "watchtower",
+                    "shed",
+                    "cellar",
                     "wall",
                     "tower"
                   ]
@@ -156,13 +270,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -175,13 +289,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -195,12 +309,12 @@
                     {
                       "type": "number",
                       "minimum": 1,
-                      "maximum": 80
+                      "maximum": 120
                     },
                     {
                       "type": "number",
                       "minimum": 1,
-                      "maximum": 80
+                      "maximum": 120
                     }
                   ],
                   "items": false,
@@ -222,6 +336,345 @@
                 "bare": {
                   "description": "Whether nothing is left lying beside it by chance.",
                   "type": "boolean"
+                },
+                "chalk": {
+                  "description": "The number chalked on its door, once somebody has been round with chalk.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99
+                },
+                "inside": {
+                  "type": "object",
+                  "properties": {
+                    "door": {
+                      "type": "number",
+                      "minimum": 1.4,
+                      "maximum": 4,
+                      "description": "How wide the way in is, in the middle of its front."
+                    },
+                    "walls": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "description": "Walls between rooms, from one end to the other. A gap between two is a doorway."
+                    },
+                    "rooms": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Unique in the building."
+                          },
+                          "at": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "size": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 120
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 120
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "Width and depth, in metres."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "at",
+                          "size"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "things": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "well",
+                              "stall",
+                              "lamp",
+                              "barrels",
+                              "cart",
+                              "woodpile",
+                              "board",
+                              "trough",
+                              "fence",
+                              "gate",
+                              "hedge",
+                              "ditch",
+                              "scarecrow",
+                              "haystack",
+                              "stooks",
+                              "washing-line",
+                              "coop",
+                              "sty",
+                              "beehives",
+                              "garden",
+                              "bench",
+                              "signpost",
+                              "gravestones",
+                              "hides",
+                              "sawhorse",
+                              "vats",
+                              "closed-notice",
+                              "elder-table",
+                              "hearth",
+                              "kitchen-table",
+                              "shelves",
+                              "desk",
+                              "chair",
+                              "bed",
+                              "dresser",
+                              "tent",
+                              "bell-tent",
+                              "pavilion",
+                              "fly",
+                              "standard",
+                              "horse-line",
+                              "cook-fire",
+                              "brazier",
+                              "stores",
+                              "rack",
+                              "pell",
+                              "table",
+                              "map-table",
+                              "barrier",
+                              "stakes",
+                              "seal",
+                              "drystone",
+                              "lean-to",
+                              "bedrolls"
+                            ],
+                            "description": "What it is."
+                          },
+                          "at": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                          },
+                          "faces": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "The way its front looks, as [right, forward]. Any length."
+                          },
+                          "count": {
+                            "description": "How many stand in a row. One if left out.",
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 60
+                          },
+                          "step": {
+                            "description": "From one in the row to the next. Needed with `count`.",
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "variety": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 999,
+                            "description": "Which of its looks it has. Worked out from its name or place if left out."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "at",
+                          "faces"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A small thing, or a row of them."
+                      }
+                    },
+                    "spots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Unique in the whole layout."
+                          },
+                          "at": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                          },
+                          "faces": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "The way its front looks, as [right, forward]. Any length."
+                          },
+                          "note": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "Who or what it is meant for. Never shown."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "at",
+                          "faces",
+                          "note"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A free spot kept for someone who stands there."
+                      }
+                    }
+                  },
+                  "required": [
+                    "door",
+                    "walls",
+                    "rooms",
+                    "things",
+                    "spots"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Its rooms. Everything is measured from its own middle, with its front as north."
                 }
               },
               "required": [
@@ -246,13 +699,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -265,13 +718,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -285,12 +738,12 @@
                     {
                       "type": "number",
                       "minimum": 1,
-                      "maximum": 80
+                      "maximum": 120
                     },
                     {
                       "type": "number",
                       "minimum": 1,
-                      "maximum": 80
+                      "maximum": 120
                     }
                   ],
                   "items": false,
@@ -306,13 +759,13 @@
                     "prefixItems": [
                       {
                         "type": "number",
-                        "minimum": -800,
-                        "maximum": 800
+                        "minimum": -2500,
+                        "maximum": 2500
                       },
                       {
                         "type": "number",
-                        "minimum": -800,
-                        "maximum": 800
+                        "minimum": -2500,
+                        "maximum": 2500
                       },
                       {
                         "type": "number",
@@ -324,6 +777,23 @@
                     "minItems": 3,
                     "maxItems": 3
                   }
+                },
+                "crop": {
+                  "description": "What stands on it. Left to chance if left out.",
+                  "type": "string",
+                  "enum": [
+                    "wheat",
+                    "barley",
+                    "cabbage",
+                    "beans",
+                    "stubble",
+                    "fallow",
+                    "pasture"
+                  ]
+                },
+                "open": {
+                  "description": "Whether it has no fence of its own.",
+                  "type": "boolean"
                 },
                 "variety": {
                   "type": "integer",
@@ -357,6 +827,32 @@
                     "board",
                     "trough",
                     "fence",
+                    "gate",
+                    "hedge",
+                    "ditch",
+                    "scarecrow",
+                    "haystack",
+                    "stooks",
+                    "washing-line",
+                    "coop",
+                    "sty",
+                    "beehives",
+                    "garden",
+                    "bench",
+                    "signpost",
+                    "gravestones",
+                    "hides",
+                    "sawhorse",
+                    "vats",
+                    "closed-notice",
+                    "elder-table",
+                    "hearth",
+                    "kitchen-table",
+                    "shelves",
+                    "desk",
+                    "chair",
+                    "bed",
+                    "dresser",
                     "tent",
                     "bell-tent",
                     "pavilion",
@@ -384,13 +880,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -403,13 +899,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -421,7 +917,7 @@
                   "description": "How many stand in a row. One if left out.",
                   "type": "integer",
                   "minimum": 2,
-                  "maximum": 20
+                  "maximum": 60
                 },
                 "step": {
                   "description": "From one in the row to the next. Needed with `count`.",
@@ -429,13 +925,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -473,13 +969,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -492,13 +988,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -538,13 +1034,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -557,13 +1053,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -577,12 +1073,12 @@
                     {
                       "type": "number",
                       "minimum": 1,
-                      "maximum": 80
+                      "maximum": 120
                     },
                     {
                       "type": "number",
                       "minimum": 1,
-                      "maximum": 80
+                      "maximum": 120
                     }
                   ],
                   "items": false,
@@ -601,13 +1097,13 @@
                       "prefixItems": [
                         {
                           "type": "number",
-                          "minimum": -800,
-                          "maximum": 800
+                          "minimum": -2500,
+                          "maximum": 2500
                         },
                         {
                           "type": "number",
-                          "minimum": -800,
-                          "maximum": 800
+                          "minimum": -2500,
+                          "maximum": 2500
                         }
                       ],
                       "items": false,
@@ -627,13 +1123,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           },
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           }
                         ],
                         "items": false,
@@ -646,13 +1142,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           },
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           }
                         ],
                         "items": false,
@@ -666,12 +1162,12 @@
                           {
                             "type": "number",
                             "minimum": 1,
-                            "maximum": 80
+                            "maximum": 120
                           },
                           {
                             "type": "number",
                             "minimum": 1,
-                            "maximum": 80
+                            "maximum": 120
                           }
                         ],
                         "items": false,
@@ -706,6 +1202,32 @@
                           "board",
                           "trough",
                           "fence",
+                          "gate",
+                          "hedge",
+                          "ditch",
+                          "scarecrow",
+                          "haystack",
+                          "stooks",
+                          "washing-line",
+                          "coop",
+                          "sty",
+                          "beehives",
+                          "garden",
+                          "bench",
+                          "signpost",
+                          "gravestones",
+                          "hides",
+                          "sawhorse",
+                          "vats",
+                          "closed-notice",
+                          "elder-table",
+                          "hearth",
+                          "kitchen-table",
+                          "shelves",
+                          "desk",
+                          "chair",
+                          "bed",
+                          "dresser",
                           "tent",
                           "bell-tent",
                           "pavilion",
@@ -733,13 +1255,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           },
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           }
                         ],
                         "items": false,
@@ -752,13 +1274,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           },
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           }
                         ],
                         "items": false,
@@ -770,7 +1292,7 @@
                         "description": "How many stand in a row. One if left out.",
                         "type": "integer",
                         "minimum": 2,
-                        "maximum": 20
+                        "maximum": 60
                       },
                       "step": {
                         "description": "From one in the row to the next. Needed with `count`.",
@@ -778,13 +1300,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           },
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           }
                         ],
                         "items": false,
@@ -822,13 +1344,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           },
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           }
                         ],
                         "items": false,
@@ -841,13 +1363,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           },
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           }
                         ],
                         "items": false,
@@ -902,13 +1424,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -954,13 +1476,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     },
                     {
                       "type": "number",
-                      "minimum": -800,
-                      "maximum": 800
+                      "minimum": -2500,
+                      "maximum": 2500
                     }
                   ],
                   "items": false,
@@ -982,6 +1504,7 @@
             }
           },
           "checkpoint": {
+            "description": "Where everyone on the main road in is stopped.",
             "type": "object",
             "properties": {
               "along": {
@@ -1004,12 +1527,12 @@
                       {
                         "type": "number",
                         "minimum": 1,
-                        "maximum": 80
+                        "maximum": 120
                       },
                       {
                         "type": "number",
                         "minimum": 1,
-                        "maximum": 80
+                        "maximum": 120
                       }
                     ],
                     "items": false,
@@ -1028,13 +1551,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           },
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           }
                         ],
                         "items": false,
@@ -1054,13 +1577,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1073,13 +1596,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1093,12 +1616,12 @@
                             {
                               "type": "number",
                               "minimum": 1,
-                              "maximum": 80
+                              "maximum": 120
                             },
                             {
                               "type": "number",
                               "minimum": 1,
-                              "maximum": 80
+                              "maximum": 120
                             }
                           ],
                           "items": false,
@@ -1133,6 +1656,32 @@
                             "board",
                             "trough",
                             "fence",
+                            "gate",
+                            "hedge",
+                            "ditch",
+                            "scarecrow",
+                            "haystack",
+                            "stooks",
+                            "washing-line",
+                            "coop",
+                            "sty",
+                            "beehives",
+                            "garden",
+                            "bench",
+                            "signpost",
+                            "gravestones",
+                            "hides",
+                            "sawhorse",
+                            "vats",
+                            "closed-notice",
+                            "elder-table",
+                            "hearth",
+                            "kitchen-table",
+                            "shelves",
+                            "desk",
+                            "chair",
+                            "bed",
+                            "dresser",
                             "tent",
                             "bell-tent",
                             "pavilion",
@@ -1160,13 +1709,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1179,13 +1728,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1197,7 +1746,7 @@
                           "description": "How many stand in a row. One if left out.",
                           "type": "integer",
                           "minimum": 2,
-                          "maximum": 20
+                          "maximum": 60
                         },
                         "step": {
                           "description": "From one in the row to the next. Needed with `count`.",
@@ -1205,13 +1754,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1249,13 +1798,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1268,13 +1817,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1316,10 +1865,10 @@
               "along",
               "camp"
             ],
-            "additionalProperties": false,
-            "description": "Where everyone on the main road in is stopped."
+            "additionalProperties": false
           },
           "hidden": {
+            "description": "A camp away from every road. Where it lies differs from world to world. Only for the first village.",
             "type": "object",
             "properties": {
               "distance": {
@@ -1341,6 +1890,25 @@
                 "maxItems": 2,
                 "description": "The nearest and farthest it may lie from the square, in metres."
               },
+              "at": {
+                "description": "Where it lies in every world that has a hidden spot there. Tried first.",
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": -2500,
+                    "maximum": 2500
+                  },
+                  {
+                    "type": "number",
+                    "minimum": -2500,
+                    "maximum": 2500
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
               "camp": {
                 "type": "object",
                 "properties": {
@@ -1355,12 +1923,12 @@
                       {
                         "type": "number",
                         "minimum": 1,
-                        "maximum": 80
+                        "maximum": 120
                       },
                       {
                         "type": "number",
                         "minimum": 1,
-                        "maximum": 80
+                        "maximum": 120
                       }
                     ],
                     "items": false,
@@ -1379,13 +1947,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           },
                           {
                             "type": "number",
-                            "minimum": -800,
-                            "maximum": 800
+                            "minimum": -2500,
+                            "maximum": 2500
                           }
                         ],
                         "items": false,
@@ -1405,13 +1973,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1424,13 +1992,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1444,12 +2012,12 @@
                             {
                               "type": "number",
                               "minimum": 1,
-                              "maximum": 80
+                              "maximum": 120
                             },
                             {
                               "type": "number",
                               "minimum": 1,
-                              "maximum": 80
+                              "maximum": 120
                             }
                           ],
                           "items": false,
@@ -1484,6 +2052,32 @@
                             "board",
                             "trough",
                             "fence",
+                            "gate",
+                            "hedge",
+                            "ditch",
+                            "scarecrow",
+                            "haystack",
+                            "stooks",
+                            "washing-line",
+                            "coop",
+                            "sty",
+                            "beehives",
+                            "garden",
+                            "bench",
+                            "signpost",
+                            "gravestones",
+                            "hides",
+                            "sawhorse",
+                            "vats",
+                            "closed-notice",
+                            "elder-table",
+                            "hearth",
+                            "kitchen-table",
+                            "shelves",
+                            "desk",
+                            "chair",
+                            "bed",
+                            "dresser",
                             "tent",
                             "bell-tent",
                             "pavilion",
@@ -1511,13 +2105,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1530,13 +2124,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1548,7 +2142,7 @@
                           "description": "How many stand in a row. One if left out.",
                           "type": "integer",
                           "minimum": 2,
-                          "maximum": 20
+                          "maximum": 60
                         },
                         "step": {
                           "description": "From one in the row to the next. Needed with `count`.",
@@ -1556,13 +2150,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1600,13 +2194,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1619,13 +2213,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             },
                             {
                               "type": "number",
-                              "minimum": -800,
-                              "maximum": 800
+                              "minimum": -2500,
+                              "maximum": 2500
                             }
                           ],
                           "items": false,
@@ -1666,8 +2260,7 @@
               "distance",
               "camp"
             ],
-            "additionalProperties": false,
-            "description": "A camp away from every road. Where it lies differs from world to world."
+            "additionalProperties": false
           }
         },
         "required": [
@@ -1682,9 +2275,7 @@
           "fields",
           "things",
           "spots",
-          "camps",
-          "checkpoint",
-          "hidden"
+          "camps"
         ],
         "additionalProperties": false,
         "description": "A settlement that is laid out the same in every world."

@@ -1,29 +1,22 @@
 /**
- * Effects: what a choice or passage changes in the game. They are data,
- * written in scene files, and applied in order.
+ * Effects: what a choice, a passage, a point, or a quest changes in the game.
+ * They are data, applied in order by applyEffects.ts. What touches one person,
+ * such as a wound, touches whoever is acting: the one who leads the
+ * conversation.
  *
- * To add an effect: add it to `effectSchema`, then handle it in `applyEffect`
+ * To add an effect: add it to `effectSchema`, then handle it in applyEffects.ts
  * (TypeScript reports an error until it is handled).
  *
- * Depends on: schema.ts (Zod), ids.ts, character.ts, party.ts, passTime.ts;
- * turn.ts (the turn being played).
+ * Depends on: schema.ts (Zod), ids.ts, attributes.ts, places.ts, questLog.ts.
  */
-import {
-  gainXp,
-  maxHealth,
-  practise,
-  SKILL_INFO,
-  skillSchema,
-  takeFirstCalling,
-} from './character';
+import { skillSchema } from './attributes';
 import { idSchema } from './ids';
-import { partyMembers, playerOf } from './party';
-import { passTime } from './passTime';
-import { z } from './schema';
-import { notice, type Turn } from './turn';
+import { PLACE_STATES, placeSchema } from './places';
+import { ENDINGS } from './questLog';
+import { tagged, z } from './schema';
 
 /** Schema for one effect. */
-export const effectSchema = z.union([
+export const effectSchema = tagged('an effect', [
   z.strictObject({ setFlag: idSchema.describe('Remember something, for conditions to check.') }),
   z.strictObject({ clearFlag: idSchema.describe('Forget a flag.') }),
   z.strictObject({
@@ -35,81 +28,102 @@ export const effectSchema = z.union([
   z.strictObject({
     practise: z
       .strictObject({ skill: skillSchema, amount: z.int().min(1).max(20) })
-      .describe('Progress in a skill for the player.'),
+      .describe('Progress in a skill for the speaker.'),
   }),
   z.strictObject({
     health: z
       .int()
       .min(-100)
       .max(100)
-      .describe('Heal or hurt the player. A scene can never kill: health stops at 1.'),
+      .describe('Heal or hurt the speaker. A scene can never kill: health stops at 1.'),
   }),
   z.strictObject({
-    becomeClass: idSchema.describe('The player, still a Wanderer, takes up this base class.'),
+    startQuest: idSchema.describe('Begins this quest, unless it began before.'),
+  }),
+  z.strictObject({
+    advanceQuest: idSchema.describe('Moves this quest on, and begins it first if need be.'),
+    to: idSchema.describe('The stage. A quest never goes back, so an earlier one does nothing.'),
+  }),
+  z.strictObject({
+    doneTask: idSchema.describe('This optional task is done.'),
+    of: idSchema.describe('The quest it belongs to.'),
+  }),
+  z.strictObject({
+    endQuest: idSchema.describe('This quest is over.'),
+    as: z.enum(ENDINGS).describe('How. "done" also brings its reward.'),
+  }),
+  z.strictObject({
+    becomeClass: idSchema.describe('The speaker, still a Wanderer, takes up this base class.'),
   }),
   z.strictObject({ hours: z.int().min(1).max(200).describe('Let time pass.') }),
+  z.strictObject({
+    untilHour: z
+      .int()
+      .min(0)
+      .max(23)
+      .describe('Let time pass until the clock shows this hour, e.g. 21 for nightfall.'),
+  }),
+  z.strictObject({
+    moveTo: placeSchema.describe('Puts the party at this place, without any time passing.'),
+  }),
+  z.strictObject({
+    hearOf: idSchema.describe('The party is told of this site, so that the map shows it.'),
+  }),
+  z.strictObject({
+    place: idSchema.describe('Changes the state of a settlement or site, by its ID.'),
+    becomes: z.enum(PLACE_STATES).describe('How it is from now on.'),
+  }),
+  z.strictObject({
+    fight: idSchema.describe(
+      'These guards attack now. Whatever scene is under way goes on after the fight.',
+    ),
+  }),
+  z.strictObject({
+    count: idSchema.describe('Moves this counter.'),
+    by: z.int().min(-20).max(20).describe('By how much, up or down. It stays within its limits.'),
+  }),
+  z.strictObject({
+    join: idSchema.describe(
+      'This companion joins the party. If it is full, nothing happens: ask for "partyRoom" first.',
+    ),
+  }),
+  z.strictObject({
+    leave: idSchema.describe('This companion leaves the party. They can join again.'),
+  }),
+  z.strictObject({ gear: idSchema.describe('The party gets this. It goes into the pack.') }),
+  z.strictObject({
+    loseGear: idSchema.describe('It is taken from the party, worn or not.'),
+  }),
+  z.strictObject({
+    bandages: z.int().min(-99).max(99).describe('Bandages to give, or to take if negative.'),
+  }),
+  z.strictObject({
+    draughts: z.int().min(-99).max(99).describe('Draughts to give, or to take if negative.'),
+  }),
+  z.strictObject({
+    evidence: idSchema.describe('This piece of evidence goes into the ledger.'),
+  }),
+  z.strictObject({
+    loseEvidence: idSchema.describe('It is taken out of the ledger again.'),
+  }),
+  z.strictObject({
+    read: idSchema.describe('Opens this paper. It can be read again in the journal.'),
+  }),
+  z.strictObject({
+    film: z
+      .string()
+      .min(1)
+      .max(200)
+      .describe('Words between the black bars of a film. Several are shown one after the other.'),
+    title: z.string().min(1).max(60).optional().describe('Large words over the picture.'),
+    at: placeSchema.optional().describe('What the camera turns to meanwhile.'),
+  }),
+  z.strictObject({
+    endPrologue: z
+      .literal(true)
+      .describe('Shows the end of the Prologue. The player may walk on afterwards.'),
+  }),
 ]);
 
 /** One effect. */
 export type Effect = z.infer<typeof effectSchema>;
-
-/** Applies a list of effects in order. A missing list does nothing. */
-export function applyEffects(turn: Turn, effects: readonly Effect[] | undefined): void {
-  for (const effect of effects ?? []) applyEffect(turn, effect);
-}
-
-/** Applies one effect to the turn's draft state. */
-function applyEffect(turn: Turn, effect: Effect): void {
-  const { state } = turn;
-  if ('setFlag' in effect) {
-    state.flags[effect.setFlag] = state.hour;
-  } else if ('clearFlag' in effect) {
-    // Flags are a plain record in the save, so forgetting one removes its key.
-    state.flags = Object.fromEntries(
-      Object.entries(state.flags).filter(([flag]) => flag !== effect.clearFlag),
-    );
-  } else if ('silver' in effect) {
-    const change = Math.max(effect.silver, -state.silver);
-    state.silver += change;
-    if (change > 0) notice(turn, `You gain ${change} silver.`);
-    if (change < 0) notice(turn, `You lose ${-change} silver.`);
-  } else if ('xp' in effect) {
-    awardXp(turn, effect.xp);
-  } else if ('practise' in effect) {
-    const player = playerOf(state);
-    const { skill, amount } = effect.practise;
-    if (practise(player, skill, amount)) {
-      notice(turn, `Your ${SKILL_INFO[skill].name} is now ${player.skills[skill].rank}.`);
-    }
-  } else if ('health' in effect) {
-    const player = playerOf(state);
-    const before = player.health;
-    player.health = Math.max(
-      Math.min(1, before),
-      Math.min(maxHealth(player), before + effect.health),
-    );
-    if (player.health > before) notice(turn, `You recover ${player.health - before} health.`);
-    if (player.health < before) notice(turn, `You lose ${before - player.health} health.`);
-  } else if ('becomeClass' in effect) {
-    takeFirstCalling(turn.content, playerOf(state), effect.becomeClass);
-    notice(turn, `You are now a ${turn.content.classes[effect.becomeClass]?.name}.`);
-  } else if ('hours' in effect) {
-    passTime(turn, effect.hours);
-  } else {
-    unknownEffect(effect);
-  }
-}
-
-/** Gives everyone in the party experience, and announces new levels. */
-export function awardXp(turn: Turn, amount: number): void {
-  for (const member of partyMembers(turn.state)) {
-    if (gainXp(turn.content, member, amount) > 0) {
-      notice(turn, `${member.name} reaches level ${member.level}.`);
-    }
-  }
-}
-
-/** Makes `applyEffect` exhaustive: TypeScript reports an error here if one is not handled. */
-function unknownEffect(effect: never): never {
-  throw new Error(`Unknown effect: ${JSON.stringify(effect)}`);
-}
