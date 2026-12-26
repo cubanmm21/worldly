@@ -48,6 +48,7 @@ const ONCE: Partial<Readonly<Record<Deed, Pose>>> = {
   jump: 'jump',
   drink: 'drink',
   help: 'help',
+  cast: 'cast',
   hurt: 'hurt',
   stagger: 'stagger',
   block: 'block',
@@ -55,7 +56,12 @@ const ONCE: Partial<Readonly<Record<Deed, Pose>>> = {
   dodge: 'dodge',
 };
 /** When things happen in the poses that are not made of keys, as a share of how long they take. */
-const LANDS: Partial<Readonly<Record<Deed, number>>> = { shoot: 0.66, shove: 0.42, whirl: 0.38 };
+const LANDS: Partial<Readonly<Record<Deed, number>>> = {
+  shoot: 0.66,
+  shove: 0.42,
+  whirl: 0.38,
+  cast: 0.5,
+};
 /** Deeds that answer something and must not wait. */
 const AT_ONCE = new Set<Deed>(['hurt', 'stagger', 'block', 'parry', 'dodge']);
 

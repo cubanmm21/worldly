@@ -97,7 +97,8 @@ describe('a mind', () => {
       '....................',
     ]);
     const enemy = { ...heroFighter('ranger', at(1, 4)) };
-    const plans = decisions(field, [foe('bandit-archer', 13, 7), enemy], false, 40);
+    // Near enough to get there without shooting in haste.
+    const plans = decisions(field, [foe('bandit-archer', 13, 4), enemy], false, 40);
     let covered = 0;
     for (const plan of plans) {
       const move = plan.find((a) => a.type === 'move');
@@ -107,6 +108,26 @@ describe('a mind', () => {
     }
     expect(count(plans, 'attack')).toBe(40);
     expect(covered).toBeGreaterThan(24);
+  });
+
+  it('uses what its class has taught it, when there is a reason to', () => {
+    const uses = (
+      classId: 'ranger' | 'scholar' | 'wanderer',
+      x: number,
+      enemy: number,
+      more = {},
+    ) =>
+      decisions(open, [
+        { ...heroFighter(classId, at(x, 0.5), 0, 6), ...more },
+        foe('bandit', enemy, 0.5),
+      ]).flatMap((plan) => plan.flatMap((a) => (a.type === 'ability' ? [a.abilityId] : [])));
+    expect(uses('ranger', 2, 22)).toContain('careful-aim');
+    expect(uses('scholar', 8, 9.2)).toContain('weak-spot');
+    expect(uses('scholar', 2, 34, { health: 8 })).toContain('dress-wounds');
+    expect(uses('wanderer', 8, 9.2)).toContain('kick-dirt');
+    expect(uses('wanderer', 2, 34, { health: 8 })).toContain('second-wind');
+    // Nobody mends what is whole.
+    expect(uses('scholar', 2, 34)).not.toContain('dress-wounds');
   });
 
   it('knows only what its side has seen', () => {

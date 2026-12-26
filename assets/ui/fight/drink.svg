@@ -1,0 +1,8 @@
+<!-- Asset ID: fight.drink. A corked bottle, half full. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 16 H38 V26 C48 30 52 38 52 46 C52 54 46 58 32 58 C18 58 12 54 12 46 C12 38 16 30 26 26 Z" fill="#E8D5A8" stroke-width="3" />
+    <path d="M14.5 42 C24 38 40 46 49.5 42 C51 52 46 56 32 56 C18 56 13 52 14.5 42 Z" fill="#9A4A2A" stroke="none" />
+    <path d="M26 6 H38 V16 H26 Z" fill="#C08A3E" stroke-width="3" />
+  </g>
+</svg>

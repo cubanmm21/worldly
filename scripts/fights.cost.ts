@@ -2,7 +2,11 @@
  * Measures fights: how often a new hero of each class wins alone against groups
  * of enemies, how many rounds it takes, and how long minds take to decide. Run
  * `npm run fights` before and after changing a number in the data of weapons,
- * armour, or foes. `FIGHTS=200 npm run fights` for steadier numbers.
+ * armour, abilities, or foes. `FIGHTS=1000 npm run fights` for numbers that a rerun
+ * repeats within 3%. `GROUP=1,2` measures only those rows, so that several can run
+ * at once in shells of their own, `RANK=2` heroes of that class rank, `SEED=other` other
+ * fights, to see how much is luck, and `CLASS=ranger`
+ * only that class.
  *
  * Depends on: vitest, the rules of fights and their robots.
  */
@@ -20,6 +24,10 @@ import {
 import { testContent } from '../src/core/testFixtures';
 
 const FIGHTS = Number(process.env['FIGHTS'] ?? 60);
+const RANK = Number(process.env['RANK'] ?? 1);
+const SEED = process.env['SEED'] ?? 'cost';
+const ROWS = process.env['GROUP']?.split(',').map(Number);
+const CLASSES = EARLY_CLASSES.filter((c) => (process.env['CLASS'] ?? c) === c);
 const GROUPS = [
   ['bandit'],
   ['bandit', 'bandit-archer'],
@@ -29,7 +37,7 @@ const GROUPS = [
   ['wolf', 'wolf'],
   ['old-wolf', 'wolf', 'wolf'],
   ['scrattling', 'scrattling', 'scrattling-slinger'],
-];
+].filter((_, i) => !ROWS || ROWS.includes(i));
 /** Prints rows as columns. Vitest keeps what `console` prints to itself. */
 function print(rows: readonly (readonly string[])[]): void {
   const widths = (rows[0] ?? []).map((_, c) => Math.max(...rows.map((r) => (r[c] ?? '').length)));
@@ -43,11 +51,11 @@ it('balance', { timeout: 600_000 }, () => {
   const field = clearing();
   const rows = GROUPS.map((foes) => {
     const row = [foes.join(' + ')];
-    for (const classId of EARLY_CLASSES) {
+    for (const classId of CLASSES) {
       let wins = 0;
       let rounds = 0;
       for (let i = 0; i < FIGHTS; i++) {
-        const begun = meeting(`cost-${i}`, field, [heroFighter(classId, SPOT, 0)], foes);
+        const begun = meeting(`${SEED}-${i}`, field, [heroFighter(classId, SPOT, 0, RANK)], foes);
         const { fight } = playFight(begun, field, 'minds', { checks: false });
         if (fight.ending?.kind === 'won') wins += 1;
         rounds += fight.round;
@@ -56,16 +64,16 @@ it('balance', { timeout: 600_000 }, () => {
     }
     return row;
   });
-  print([['Won, and rounds', ...EARLY_CLASSES], ...rows]);
+  print([['Won, and rounds', ...CLASSES], ...rows]);
 });
 
-it('speed of a decision, in milliseconds', { timeout: 60_000 }, () => {
+it.skipIf(ROWS)('speed of a decision, in milliseconds', { timeout: 60_000 }, () => {
   const field = clearing();
   const whole: number[] = [];
   const stretches: number[] = [];
   for (let i = 0; i < 20; i++) {
     const heroes = (['fighter', 'ranger', 'scholar'] as const).map((c, n) => ({
-      ...heroFighter(c, SPOT),
+      ...heroFighter(c, SPOT, 1, 6),
       id: n === 0 ? 'player' : `friend-${n}`,
       hero: n === 0,
     }));

@@ -661,6 +661,7 @@ const DEEDS_OF: Readonly<Record<Deed, ScrattlingDeed>> = {
   jump: once(0.88, 0.62, jump),
   drink: once(1.3, 0.7, busy),
   help: once(1.3, 0.7, busy),
+  cast: once(1.3, 0.7, busy),
   yield: once(1.6, 0.4, cower),
   rise: once(1, 0.5, rise),
   hurt: once(0.52, 0.05, hurt),

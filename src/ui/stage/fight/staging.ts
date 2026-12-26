@@ -8,7 +8,15 @@
  *
  * Depends on: core/fight (types), actor.ts.
  */
-import type { Fight, FightContent, Fighter, FightEvent, Spot } from '../../../core/fight';
+import type {
+  Ability,
+  Fight,
+  FightContent,
+  Fighter,
+  FightEvent,
+  Shown,
+  Spot,
+} from '../../../core/fight';
 import type { Actor, Deed, DeedOptions } from './actor';
 
 /** Metres a second over a battlefield: brisk, so that turns do not drag. */
@@ -31,6 +39,8 @@ const FORESEEN = 0.19;
 const GRAVITY = 14;
 /** How fast arrows and stones fly, in metres a second. */
 const FLIGHT = 34;
+/** How far dirt flies about when it is kicked up, in metres. */
+const KICKED_UP = 0.8;
 /** How far the view leans from whoever's turn it is towards their enemies, at most, in metres. */
 const LEAN = 6;
 /** Seconds between a blow landing and what follows, and of quiet between turns. */
@@ -72,6 +82,8 @@ export interface StagingHost {
   readonly say: (at: Spot, up: number, words: string, kind: WordKind) => void;
   /** Something flies from one spot to another, and is there after some seconds. */
   readonly fly: (from: Spot, at: Spot, seconds: number, weapon: string) => void;
+  /** Dirt, light, or frost where an ability lands, this many metres around. */
+  readonly puff: (at: Spot, radius: number, kind: Shown) => void;
   /** What the view should follow. */
   readonly watch: (spot: Spot) => void;
 }
@@ -184,7 +196,6 @@ export class Staging {
     while (seat.busy > 0) yield;
   }
 
-  /** Words over someone's head. */
   /** Between someone and their nearest enemy, but near enough to them that both are in view. */
   #facedBy(who: Seat): Spot {
     const fighters = this.#host.shown()?.fighters ?? [];
@@ -198,6 +209,7 @@ export class Staging {
     return { x: who.x + (nearest.x - who.x) * share, z: who.z + (nearest.z - who.z) * share };
   }
 
+  /** Words over someone's head. */
   #say(id: string, words: string, kind: WordKind): void {
     const seat = this.#host.seat(id);
     const height = this.#host.shown()?.fighters.find((f) => f.id === id)?.height ?? 1.75;
@@ -335,13 +347,14 @@ export class Staging {
         const ability = this.#host.content.abilities[event.ability];
         this.#say(event.who, ability?.name ?? '', 'note');
         shown();
-        if (who) {
-          yield* this.#ready(who);
-          if (ability?.does === 'whirl') yield* wait(this.#do(who, 'whirl').lands);
-          else if (ability?.does === 'hold') this.#do(who, 'guard');
-        }
+        if (who && ability) yield* this.#use(who, ability, event.to);
         return;
       }
+      case 'resisted':
+        shown();
+        this.#say(event.who, 'Resists', 'miss');
+        yield* wait(BEAT.word);
+        return;
       case 'switched':
         shown();
         yield* wait(BEAT.word);
@@ -352,7 +365,11 @@ export class Staging {
         if (by) {
           yield* this.#ready(by);
           if (who && who !== by) this.#face(by, who);
-          yield* wait(this.#do(by, event.by === event.who ? 'drink' : 'help').lands);
+          const ability = this.#host.content.abilities[event.ability ?? ''];
+          // Catching one's breath takes no hands.
+          const isWork = ability === undefined || ability.heals?.bandage === true;
+          const isDrink = ability === undefined && event.by === event.who;
+          if (isWork) yield* wait(this.#do(by, isDrink ? 'drink' : 'help').lands);
         }
         shown();
         this.#say(event.who, `+${event.amount}`, 'heal');
@@ -419,6 +436,28 @@ export class Staging {
         yield* wait(BEAT.fall);
         shown();
     }
+  }
+
+  /** The beginning of an ability, up to where its blows or what it leaves follow. */
+  *#use(who: Seat, ability: Ability, to: Spot | undefined): Script {
+    yield* this.#ready(who);
+    if (to) {
+      this.#face(who, to);
+      this.#host.watch(middle(who, to));
+    }
+    if (ability.does === 'whirl') yield* wait(this.#do(who, 'whirl').lands);
+    else if (ability.gives?.condition === 'holding') this.#do(who, 'guard');
+    if (ability.does !== 'hinder' || !to) return;
+    const { radius, shows } = ability;
+    if (radius !== undefined) {
+      yield* wait(this.#do(who, 'cast').lands);
+      this.#host.puff(to, radius, shows ?? 'dirt');
+    } else if (shows) {
+      // Up from the ground between the two, where the foot goes through.
+      yield* wait(this.#do(who, 'strike-off').lands);
+      this.#host.puff(middle(who, to), KICKED_UP, shows);
+    }
+    yield* wait(BEAT.word);
   }
 
   /** A blow or a shot, up to the moment it lands. The rest of the swing goes on by itself. */
@@ -573,6 +612,7 @@ const MISS_WORDS = {
   guard: 'Fended off',
   dark: 'Missed',
   far: 'Missed',
+  blind: 'Missed',
   dodge: 'Dodged',
 } as const;
 const CONDITION_WORDS = {
@@ -582,6 +622,10 @@ const CONDITION_WORDS = {
   guarding: 'On guard',
   holding: 'Holds the line',
   fleeing: 'Flees',
+  marked: 'Weak spot known',
+  blinded: 'Blinded',
+  pinned: 'Pinned',
+  nimble: 'Light on their feet',
 } as const;
 
 /** What someone does when they do nothing. */

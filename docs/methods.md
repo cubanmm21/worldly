@@ -151,3 +151,8 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
 - **Search cheaply first.** Building the land of a world takes over a second, its map a few
   thousandths. Looking for a world for the story went from 60 to 1,800 worlds in the same time by
   asking the map before the land.
+- When one class is too strong, look for the habit that wins (backing away and shooting) before
+  changing its numbers. Eight changes of price did nothing; one rule fixed it.
+- After edits by script, a running vite server can go on serving an old file. If a change does not
+  show, `curl` the module from the server first, then restart it.
+- `GROUP`, `CLASS`, `RANK`, and `SEED` narrow `npm run fights`, so its rows can run side by side.

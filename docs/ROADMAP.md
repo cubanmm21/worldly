@@ -94,7 +94,7 @@ whole game together and decide what needs review and polish before anything new 
 | M3-05 | Enemies: wolves, scrattlings, bandits | M3-01 | done |
 | M3-06 | Injuries that weaken and heal, binding them, and the death of the hero | M3-02 | done |
 | M3-07 | Things that break, fire, and other surfaces; throwing | M3-02 | todo |
-| M3-08 | Abilities for the Scholar, the Ranger, and the Wanderer: today only the Fighter has one of their own, so the Scholar and the Wanderer are weak alone | M3-02 | in progress |
+| M3-08 | Abilities for the Scholar, the Ranger, and the Wanderer: today only the Fighter has one of their own, so the Scholar and the Wanderer are weak alone | M3-02 | done |
 | M3-09 | Tuning with the robot, and the detail pass | M3-07, M3-08 | todo |
 | M3-10 | The world editor (asked for by the owner, 2026-12-26), in two steps. **See:** every asset of the game in one place, in a test world: characters, gear, creatures, buildings, plants, effects, sounds, icons. Its lists come from the game's own data, so nothing is added by hand. Each asset gets a mark, good or needs rework, and a note, kept in the repo. Time of day, gear, and movements can be changed. **Place:** the assistant generates and builds the first full version of a place; then the owner polishes and finishes it here. Their edits are a layer of their own on top, so that improving what lies beneath never undoes them. The owner puts down, moves, and turns buildings, trees, fields, and props in an editable world, and saves it as a layout file (`layouts.json` is the start of that), which the assistant reads, reviews, and builds on. Builds on the gallery page and the layouts. Best made before M1-16. Details are settled at the pause after combat | M3-06 | todo |
 

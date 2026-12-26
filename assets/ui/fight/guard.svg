@@ -1,0 +1,9 @@
+<!-- Asset ID: fight.guard. A shield with a boss. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 10 C22 14 42 14 54 10 V32 C54 46 42 54 32 59 C22 54 10 46 10 32 Z" fill="#8FA6B2" stroke-width="3" />
+    <path d="M32 15 C40 15 47 14 51.5 13 V32 C51 43 42 51 32 56 Z" fill="#E8D5A8" stroke="none" />
+    <path d="M32 14 V58" fill="none" stroke-width="2.6" />
+    <circle cx="32" cy="32" r="7" fill="#C08A3E" stroke-width="3" />
+  </g>
+</svg>

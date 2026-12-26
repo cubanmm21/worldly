@@ -415,6 +415,7 @@ const DEEDS_OF: Readonly<Record<Deed, WolfDeed>> = {
   jump: once(0.88, 0.66, jump),
   drink: once(1.2, 0.6, nose, { ease: 11 }),
   help: once(1.2, 0.6, nose, { ease: 11 }),
+  cast: once(1.2, 0.6, nose, { ease: 11 }),
   yield: once(1.4, 0.4, cower, { ease: 11 }),
   rise: once(1.25, 0.9, rise, { ease: 24 }),
   hurt: once(0.52, 0.06, hurt),

@@ -7,7 +7,11 @@
  * Depends on: view.ts (types); core/fight.
  */
 import {
+  aimedAt,
   currentFighter,
+  hinderOdds,
+  mends,
+  planBurst,
   planCharge,
   planMove,
   problemWith,
@@ -71,11 +75,34 @@ export function previewAt(bout: Bout, aim: Aim, spot: Spot, at: Preview['at']): 
     case 'jump':
       return show({ type: 'jump', to: spot });
     case 'ability': {
-      const { odds, target } = planCharge(bout, who, spot);
-      return show(
-        { type: 'ability', abilityId: aim.abilityId, to: spot },
-        { odds, targetId: target?.id },
-      );
+      const { abilityId } = aim;
+      const ability = bout.content.abilities[abilityId];
+      if (!ability) return show(undefined);
+      switch (aimedAt(ability)) {
+        case 'way': {
+          const { odds, target } = planCharge(bout, who, spot);
+          return show({ type: 'ability', abilityId, to: spot }, { odds, targetId: target?.id });
+        }
+        case 'spot': {
+          const { caught } = planBurst(bout, who, ability, spot);
+          return show({ type: 'ability', abilityId, to: spot }, { caught });
+        }
+        case 'friend': {
+          const friend = under?.side === who.side ? under : who;
+          return show(
+            { type: 'ability', abilityId, targetId: friend.id },
+            { mends: mends(who, ability), targetId: friend.id },
+          );
+        }
+        default:
+          if (!enemy) return show(undefined);
+          return show(
+            { type: 'ability', abilityId, targetId: enemy.id },
+            ability.does === 'hinder'
+              ? { hinder: hinderOdds(bout, who, ability, enemy) }
+              : { odds: strikeOdds(bout, { attacker: who, target: enemy, ability }) },
+          );
+      }
     }
     case 'give':
       return show(under && { type: 'give', targetId: under.id });
