@@ -15,7 +15,7 @@
           "id": {
             "type": "string",
             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-            "description": "Unique ability ID, e.g. \"whirl\"."
+            "description": "Unique ability ID, e.g. \"whirl\". Its icon is the asset \"fight.<id>\"."
           },
           "name": {
             "type": "string",
@@ -46,9 +46,20 @@
               "shove",
               "whirl",
               "charge",
-              "hold"
+              "stance",
+              "strike",
+              "hinder",
+              "mend"
             ],
             "description": "Which rule it follows."
+          },
+          "takes": {
+            "type": "string",
+            "enum": [
+              "action",
+              "quick"
+            ],
+            "description": "What it takes of a turn."
           },
           "stamina": {
             "type": "integer",
@@ -59,7 +70,7 @@
           "metres": {
             "type": "number",
             "minimum": 0,
-            "maximum": 12,
+            "maximum": 24,
             "description": "How far it pushes, runs, or reaches, in metres. 0 if it does not."
           },
           "damage": {
@@ -67,6 +78,151 @@
             "minimum": 0,
             "maximum": 3,
             "description": "Its damage as a share of an ordinary hit. 0 if it does none."
+          },
+          "gives": {
+            "description": "What it leaves: on whoever is hit or hindered, or on whoever takes a stance.",
+            "type": "object",
+            "properties": {
+              "condition": {
+                "type": "string",
+                "enum": [
+                  "bleeding",
+                  "stunned",
+                  "prone",
+                  "guarding",
+                  "holding",
+                  "fleeing",
+                  "marked",
+                  "blinded",
+                  "pinned",
+                  "nimble"
+                ],
+                "description": "The condition."
+              },
+              "turns": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9,
+                "description": "For how many of their own turns."
+              }
+            },
+            "required": [
+              "condition",
+              "turns"
+            ],
+            "additionalProperties": false
+          },
+          "aim": {
+            "description": "For a strike: added to the chance to hit, in percent.",
+            "type": "integer",
+            "minimum": -50,
+            "maximum": 50
+          },
+          "weapon": {
+            "description": "For a strike: it needs a bow in hand, or anything but a bow.",
+            "type": "string",
+            "enum": [
+              "bow",
+              "arms"
+            ]
+          },
+          "still": {
+            "description": "It needs half of the movement of a turn, and takes all that is left.",
+            "type": "boolean",
+            "const": true
+          },
+          "seesPast": {
+            "description": "For a strike: half cover does not count.",
+            "type": "boolean",
+            "const": true
+          },
+          "test": {
+            "description": "For hindering: a skill against the Grace of the target. Certain without it.",
+            "type": "object",
+            "properties": {
+              "skill": {
+                "type": "string",
+                "enum": [
+                  "melee",
+                  "archery",
+                  "athletics",
+                  "stealth",
+                  "survival",
+                  "medicine",
+                  "persuasion",
+                  "lore"
+                ],
+                "description": "What it is done with."
+              },
+              "base": {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 95,
+                "description": "The chance against an equal, in percent."
+              },
+              "dark": {
+                "description": "Added to it at night, in percent.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              }
+            },
+            "required": [
+              "skill",
+              "base"
+            ],
+            "additionalProperties": false
+          },
+          "radius": {
+            "description": "For hindering: it falls on a spot, and on everyone this near to it, friends too.",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 5
+          },
+          "shows": {
+            "description": "What can be seen where it lands.",
+            "type": "string",
+            "enum": [
+              "dirt",
+              "flash",
+              "frost"
+            ]
+          },
+          "heals": {
+            "description": "For mending.",
+            "type": "object",
+            "properties": {
+              "health": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60,
+                "description": "Health it gives back."
+              },
+              "skill": {
+                "type": "string",
+                "enum": [
+                  "melee",
+                  "archery",
+                  "athletics",
+                  "stealth",
+                  "survival",
+                  "medicine",
+                  "persuasion",
+                  "lore"
+                ],
+                "description": "A skill whose bonus is added."
+              },
+              "bandage": {
+                "type": "boolean",
+                "description": "Whether it uses up a bandage."
+              }
+            },
+            "required": [
+              "health",
+              "skill",
+              "bandage"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -76,6 +232,7 @@
           "classId",
           "rank",
           "does",
+          "takes",
           "stamina",
           "metres",
           "damage"

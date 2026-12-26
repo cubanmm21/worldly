@@ -31,6 +31,7 @@ export const DEEDS = [
   'jump',
   'drink',
   'help',
+  'cast',
   'yield',
   'rise',
   'hurt',

@@ -1,14 +1,15 @@
 <!--
-  The bar of actions: one button for each thing the fighter can do, with its key
-  and its cost, a "More" list for the rare ones, and End turn. What is not
+  The bar of actions: one button for each thing the fighter can do, with a
+  picture, its name, its key, and its cost, a "More" list for the rare ones, and End turn. What is not
   possible now is grey, and says why. Yielding and fleeing ask once more.
 
   It draws and reports; FightControls.svelte decides and holds the keys.
 
-  Depends on: actions.ts, Mark.svelte, view.ts (types).
+  Depends on: actions.ts, Mark.svelte, view.ts (types), content/assets.ts.
 -->
 <script lang="ts">
-  import { costInWords, type ActionItem, type Hint, type Bar } from './actions';
+  import { assetUrl } from '../../content/assets';
+  import { costInWords, type ActionItem, type Hint, type Bar, iconOf } from './actions';
   import Mark from './Mark.svelte';
   import type { Aim } from './view';
 
@@ -77,6 +78,10 @@
   }
 </script>
 
+{#snippet picture(id: string)}
+  <img class="icon" src={assetUrl(id)} alt="" width="28" height="28" draggable="false" />
+{/snippet}
+
 {#snippet button(item: ActionItem, key?: number)}
   <button
     class="item"
@@ -91,6 +96,7 @@
     onblur={(e) => explain(e.currentTarget, undefined)}
   >
     <span class="key">{key}</span>
+    {@render picture(item.icon)}
     <span class="name">{item.name}</span>
     <span class="cost">
       {#if item.cost.action}<Mark id="action" />{/if}
@@ -125,14 +131,18 @@
         </div>
       {/if}
       <button class="item" aria-expanded={open} onclick={() => (open = !open)}>
-        <span class="key">0</span><span class="name">More</span>
+        <span class="key">0</span>
+        {@render picture(iconOf('more'))}
+        <span class="name">More</span>
         <span class="cost">
           {#if canHelp}help{/if}
         </span>
       </button>
     </div>
     <button class="item" onclick={list} aria-label="Choose a target from a list, key T">
-      <span class="key">T</span><span class="name">Targets</span><span class="cost"></span>
+      <span class="key">T</span>
+      {@render picture(iconOf('targets'))}
+      <span class="name">Targets</span>
     </button>
     <button class="end" class:done aria-disabled={waiting} onclick={end}>
       End turn <kbd>Space</kbd>
@@ -160,9 +170,9 @@
     justify-items: center;
     align-content: space-between;
     box-sizing: border-box;
-    min-width: 4rem;
+    min-width: 4.3rem;
     min-height: 3.1rem;
-    padding: 0.35rem 0.6rem 0.3rem;
+    padding: 0.25rem 0.5rem 0.25rem;
     line-height: 1.15;
     color: var(--ink);
     background: #f1e3bd;
@@ -171,9 +181,16 @@
     cursor: pointer;
   }
 
+  /* A little to the left, so that the cost has room beside it. */
+  .icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-right: 0.6rem;
+    border-radius: 0.2rem;
+  }
+
   .name {
-    padding-top: 0.45rem;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     white-space: nowrap;
   }
 
@@ -186,11 +203,14 @@
   }
 
   .cost {
-    display: flex;
-    gap: 0.3rem;
-    align-items: center;
-    min-height: 0.8rem;
+    position: absolute;
+    top: 0.16rem;
+    right: 0.28rem;
+    display: grid;
+    gap: 0.12rem;
+    justify-items: end;
     font-size: 0.72rem;
+    line-height: 1;
     color: #7c3517;
   }
 
@@ -215,6 +235,11 @@
     cursor: not-allowed;
   }
 
+  .item[aria-disabled='true'] .icon {
+    opacity: 0.45;
+    filter: saturate(0.4);
+  }
+
   .item[aria-disabled='true'] :is(.key, .cost, .stamina) {
     color: #7d6d57;
   }
@@ -225,6 +250,11 @@
     background: var(--rust);
     border-color: var(--ink);
     box-shadow: inset 0 -3px 0 #f1cf8f;
+  }
+
+  /* Ink lines need something light beneath them. */
+  .item.chosen .icon {
+    background: #f8edcd;
   }
 
   .item.chosen :is(.key, .cost, .stamina) {

@@ -82,6 +82,10 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- Abilities for the Ranger, the Scholar, and the Wanderer, who now hold their own when fighting
+  alone: careful and pinning shots, weak spots, bandages, flash powder, and frost, dirt in the eyes,
+  and more. Everything one can do in a fight has a small picture. Shooting after a long walk is
+  less sure, for enemies too (M3-08).
 - The camera turns to what people speak of. A settlement that comes into view for the first time
   is shown as in a film, with its name, and is then on the map; anything else out of sight gets a
   glance. Walking goes the way the camera looks. Cinematic Camera in the settings turns it off

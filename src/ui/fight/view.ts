@@ -5,7 +5,15 @@
  *
  * Depends on: core/fight (types).
  */
-import type { Bout, FightAction, FightEvent, Odds, ShoveOdds } from '../../core/fight';
+import type {
+  Bout,
+  Caught,
+  FightAction,
+  FightEvent,
+  HinderOdds,
+  Odds,
+  ShoveOdds,
+} from '../../core/fight';
 
 /** What a click in the world would do. The keys 1 to 9 and the buttons choose it. */
 export type Aim =
@@ -32,6 +40,12 @@ export interface Preview {
   /** The odds of a blow or a shot. */
   readonly odds: Odds | undefined;
   readonly shove: ShoveOdds | undefined;
+  /** The odds of an ability that hinders one enemy. */
+  readonly hinder?: HinderOdds | undefined;
+  /** Whom an ability that falls on a spot would catch, friends too. */
+  readonly caught?: readonly Caught[] | undefined;
+  /** The health an ability would give back. */
+  readonly mends?: number | undefined;
   /** The movement it takes, in metres. */
   readonly cost: number | undefined;
   /**

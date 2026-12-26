@@ -7,11 +7,12 @@
  * Something that needs a target or a spot is possible if it is for at least one
  * of them; otherwise the reason shown is the one for the nearest.
  *
- * To add an action: an entry in `itemsOf`.
+ * To add an action: an entry in `itemsOf`, and an icon with the ID `fight.<id>`.
  *
  * Depends on: view.ts (types), core/fight.
  */
 import {
+  aimedAt,
   currentFighter,
   DRAUGHT_HEALS,
   jumpLength,
@@ -54,6 +55,8 @@ export interface Cost {
 export interface ActionItem {
   readonly id: string;
   readonly name: string;
+  /** The asset ID of its picture. */
+  readonly icon: string;
   /** What it does, for the tooltip. */
   readonly about: string;
   readonly cost: Cost;
@@ -79,6 +82,11 @@ export interface Hint {
 export interface Bar {
   readonly main: readonly ActionItem[];
   readonly more: readonly ActionItem[];
+}
+
+/** The asset ID of the picture of an action or an ability. */
+export function iconOf(id: string): string {
+  return `fight.${id}`;
 }
 
 /** How far apart two spots are. */
@@ -138,6 +146,7 @@ export function itemsOf(bout: Bout): Bar {
   const usual: (ActionItem | undefined)[] = [
     {
       id: 'attack',
+      icon: iconOf(weapon?.range ? 'shoot' : 'attack'),
       name: weapon?.range ? 'Shoot' : 'Attack',
       about: `With the ${(weapon?.name ?? 'weapon').toLowerCase()}. Point at an enemy and click.`,
       cost: { action: true },
@@ -146,6 +155,7 @@ export function itemsOf(bout: Bout): Bar {
     },
     second && {
       id: 'off-hand',
+      icon: iconOf('off-hand'),
       name: 'Off hand',
       about: `A second blow, with the ${second.name.toLowerCase()}. It has no strength of skill behind it.`,
       cost: { quick: true },
@@ -158,6 +168,7 @@ export function itemsOf(bout: Bout): Bar {
     },
     {
       id: 'shove',
+      icon: iconOf('shove'),
       name: 'Shove',
       about:
         training?.description ??
@@ -170,30 +181,36 @@ export function itemsOf(bout: Bout): Bar {
       const ability = content.abilities[abilityId];
       // Shoving with training is part of the shove above.
       if (!ability || ability.does === 'shove') return undefined;
-      const aimed = ability.does === 'charge';
-      const ways = [
-        ...enemies.map((f) => ({ x: f.x, z: f.z })),
-        ...DIRECTIONS.map((way) => spotToward(who, way, ability.metres)),
-      ];
+      const at = aimedAt(ability);
+      // Alone there is nobody to choose from.
+      const aimed = at !== 'nothing' && !(at === 'friend' && friends.length === 0);
+      const use = (more: { to?: Spot; targetId?: string } = {}): FightAction => ({
+        type: 'ability',
+        abilityId,
+        ...more,
+      });
+      const spots = enemies.map((f) => ({ x: f.x, z: f.z }));
+      const ways = DIRECTIONS.map((way) => spotToward(who, way, ability.metres));
+      const uses: Readonly<Record<typeof at, readonly FightAction[]>> = {
+        nothing: [use()],
+        friend: [who, ...friends].map((f) => use({ targetId: f.id })),
+        enemy: enemies.map((f) => use({ targetId: f.id })),
+        spot: spots.map((to) => use({ to })),
+        way: [...spots, ...ways].map((to) => use({ to })),
+      };
       return {
         id: abilityId,
+        icon: iconOf(abilityId),
         name: ability.name,
         about: ability.description,
-        cost: { action: true, stamina: ability.stamina },
-        does: aimed
-          ? { aim: { kind: 'ability', abilityId } }
-          : { action: { type: 'ability', abilityId } },
-        problem: aimed
-          ? problemWithAll(
-              bout,
-              ways.map((to) => ({ type: 'ability', abilityId, to })),
-              'Charge where?',
-            )
-          : problemWith(bout, { type: 'ability', abilityId }),
+        cost: { [ability.takes]: true, stamina: ability.stamina },
+        does: aimed ? { aim: { kind: 'ability', abilityId } } : { action: use() },
+        problem: problemWithAll(bout, uses[at], 'Nobody is left.'),
       };
     }),
     {
       id: 'run',
+      icon: iconOf('run'),
       name: 'Run',
       about: `${String(who.speed)} more metres this turn, instead of doing anything else.`,
       cost: { action: true },
@@ -202,6 +219,7 @@ export function itemsOf(bout: Bout): Bar {
     },
     {
       id: 'jump',
+      icon: iconOf('jump'),
       name: 'Jump',
       about: `Up to ${jumpLength(who).toFixed(1)} metres, over gaps and low things, or down from a ledge. Takes no movement.`,
       cost: { quick: true },
@@ -218,6 +236,7 @@ export function itemsOf(bout: Bout): Bar {
     },
     {
       id: 'guard',
+      icon: iconOf('guard'),
       name: 'Guard',
       about: 'Harder to hit, and harder to shove, until your next turn.',
       cost: { quick: true },
@@ -227,6 +246,7 @@ export function itemsOf(bout: Bout): Bar {
     who.grips.length > 1
       ? {
           id: 'switch',
+          icon: iconOf('switch'),
           name: 'Switch',
           about: `Take the ${(content.weapons[nextMain ?? 'fists']?.name ?? 'other weapon').toLowerCase()} in hand.`,
           cost: { quick: true },
@@ -236,6 +256,7 @@ export function itemsOf(bout: Bout): Bar {
       : undefined,
     {
       id: 'drink',
+      icon: iconOf('drink'),
       name: 'Drink',
       about: `Heals ${String(DRAUGHT_HEALS)} health. You carry ${String(who.draughts)}.`,
       cost: { quick: true },
@@ -247,6 +268,7 @@ export function itemsOf(bout: Bout): Bar {
   const helping: ActionItem[] = [
     {
       id: 'steady',
+      icon: iconOf('steady'),
       name: 'Steady',
       about:
         who.bandages > 0
@@ -262,6 +284,7 @@ export function itemsOf(bout: Bout): Bar {
     },
     {
       id: 'give',
+      icon: iconOf('give'),
       name: 'Give',
       about: `Give a draught to a friend beside you: ${String(DRAUGHT_HEALS)} health, and they get up if they were down. You carry ${String(who.draughts)}.`,
       cost: { action: true },
@@ -274,6 +297,7 @@ export function itemsOf(bout: Bout): Bar {
     },
     {
       id: 'drag',
+      icon: iconOf('drag'),
       name: 'Drag',
       about: 'Drag a friend who is down behind cover. Costs twice the movement.',
       cost: { quick: true },
@@ -295,6 +319,7 @@ export function itemsOf(bout: Bout): Bar {
   const leaving: ActionItem[] = [
     {
       id: 'flee',
+      icon: iconOf('flee'),
       name: 'Flee',
       about: `${String(who.speed)} more metres this turn, to get out of the fight. You are away at the edge of the field, or once you are far enough from everyone.`,
       cost: { action: true },
@@ -304,6 +329,7 @@ export function itemsOf(bout: Bout): Bar {
     },
     {
       id: 'yield',
+      icon: iconOf('yield'),
       name: 'Yield',
       about: 'Lay down your arms, and take no more part in this fight.',
       cost: {},
