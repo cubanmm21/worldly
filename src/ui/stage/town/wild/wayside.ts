@@ -417,7 +417,7 @@ const charredTree: Maker = (site) => {
 };
 
 /** Three boards nailed across a way, and a cord with rags on it. Nobody needs to write it down. */
-const barredWay: Maker = (site) => {
+const shutGate: Maker = (site) => {
   const m = site.mason;
   for (const x of [-2.4, 2.4])
     pole(site, [x, foot(site, x, 0, 0.4), 0], [x, 1.5, 0], 0.18, OLD_WOOD);
@@ -428,6 +428,12 @@ const barredWay: Maker = (site) => {
   ] as const) {
     m.beam([-2.6, y0, 0.1], [2.6, y1, 0.1], 0.15, OLD_WOOD, 0.05);
   }
+};
+
+/** The same with a cord across it, and rags tied on, so that nobody walks into it in the dark. */
+const barredWay: Maker = (site) => {
+  const m = site.mason;
+  shutGate(site);
   m.beam([-2.4, 1.42, 0.14], [2.4, 1.36, 0.14], 0.03, CORD, 0.03, 'sides');
   m.thin(() => {
     for (let i = 0; i < 6; i++) {
@@ -484,6 +490,7 @@ export const WAYSIDE = {
   'drowned-posts': drownedPosts,
   'plank-walk': plankWalk,
   'charred-tree': charredTree,
+  'shut-gate': shutGate,
   'barred-way': barredWay,
   'herb-beds': herbBeds,
 } satisfies Record<string, Maker>;

@@ -238,6 +238,7 @@ export const FIXTURE_KINDS = [
   'drowned-posts',
   'plank-walk',
   'charred-tree',
+  'shut-gate',
   'barred-way',
   'herb-beds',
   // Of the wood.
@@ -261,6 +262,7 @@ export const FIXTURE_KINDS = [
   'goat-stake',
   'cold-hearth',
   'bone-cord',
+  'rim-grass',
 ] as const;
 /** The kinds of small things standing about. */
 export type FixtureKind = (typeof FIXTURE_KINDS)[number];
@@ -728,6 +730,7 @@ export const SOLID_SIZES: Readonly<Partial<Record<FixtureKind, readonly [number,
   boat: [1.8, 4.6],
   'charcoal-stack': [3.6, 3.6],
   'charred-tree': [0.6, 0.6],
+  'shut-gate': [5.4, 0.7],
   'barred-way': [5.4, 0.7],
   'herb-beds': [4, 3.4],
   cairn: [1.5, 1.5],

@@ -435,12 +435,64 @@ const den: Maker = (site) => {
 
 /** A flat stone, as good as a table. */
 const flatStone: Maker = (site) => {
-  site.mason.at(0, foot(site, 0, 0, 0.12), 0, 0.1, () =>
-    site.mason.box(0, 0, 0, 1.7, 0.5, 1.15, { skin: 'stucco', tint: '#9d988b', low: 0.75 }),
+  const grey: Coat = { skin: 'boulders', tint: '#8d897e', low: 0.7 };
+  const m = site.mason;
+  m.at(0, foot(site, 0, 0, 0.1), 0, 0.3, () =>
+    m.lathe(
+      [
+        [0.86, 0],
+        [0.92, 0.26],
+        [0.84, 0.4],
+        [0.001, 0.44],
+      ],
+      7,
+      grey,
+      { sharp: true },
+    ),
   );
-  site.mason.at(0.1, 0.37, 0, 0.3, () =>
-    site.mason.box(0, 0, 0, 1.45, 0.06, 0.95, { skin: 'stucco', tint: '#b3ad9e' }),
+  m.at(-0.4, foot(site, -0.4, 0.3, -0.33), 0.35, 1, () =>
+    m.lathe(
+      [
+        [0.34, 0],
+        [0.001, 0.05],
+      ],
+      7,
+      MOSS,
+    ),
   );
+};
+
+/** The blades of one tuft of the rim, and how many tufts stand in one piece of it. */
+const RIM = { blades: 9, tufts: 26, wide: 4, deep: 1.4 } as const;
+
+/**
+ * Tall dry grass, 4 m along the brow of a hill. The grass of the land grows only around whatever
+ * the camera looks at, so where a film looks past the ground before it, this stands there.
+ */
+const rimGrass: Maker = (site) => {
+  const m = site.mason;
+  const tints = ['#e6c878', '#f0d58a', '#d4b466', '#f6e2a0'] as const;
+  m.thin(() => {
+    for (let i = 0; i < RIM.tufts; i++) {
+      const x = site.between(-RIM.wide / 2, RIM.wide / 2);
+      const z = site.between(-RIM.deep / 2, RIM.deep / 2);
+      const y = foot(site, x, z, 0.05);
+      const tint = tints[i % tints.length] ?? tints[0];
+      for (let b = 0; b < RIM.blades; b++) {
+        const [turn, tall] = [site.between(-1.2, 1.2), site.between(0.45, 1.05)];
+        const [dx, dz] = [Math.cos(turn) * 0.022, Math.sin(turn) * 0.022];
+        const [bx, lean] = [x + site.between(-0.16, 0.16), site.between(-0.3, 0.36)];
+        const back = z + site.between(-0.1, 0.1);
+        m.quad(
+          [bx - dx, y, back - dz],
+          [bx + dx, y, back + dz],
+          [bx + lean + dx * 0.4, y + tall, back + dz * 0.4],
+          [bx + lean - dx * 0.4, y + tall, back - dz * 0.4],
+          { skin: 'plain', tint, low: 0.75, sway: 0.12 },
+        );
+      }
+    }
+  });
 };
 
 /** A trunk to sit on. */
@@ -580,6 +632,7 @@ export const WOOD_THINGS = {
   'fallen-giant': fallenGiant,
   den,
   'flat-stone': flatStone,
+  'rim-grass': rimGrass,
   'log-seat': logSeat,
   brace,
   'goat-stake': goatStake,

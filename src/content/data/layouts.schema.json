@@ -572,6 +572,7 @@
                               "drowned-posts",
                               "plank-walk",
                               "charred-tree",
+                              "shut-gate",
                               "barred-way",
                               "herb-beds",
                               "cairn",
@@ -593,7 +594,8 @@
                               "brace",
                               "goat-stake",
                               "cold-hearth",
-                              "bone-cord"
+                              "bone-cord",
+                              "rim-grass"
                             ],
                             "description": "What it is."
                           },
@@ -1002,6 +1004,7 @@
                     "drowned-posts",
                     "plank-walk",
                     "charred-tree",
+                    "shut-gate",
                     "barred-way",
                     "herb-beds",
                     "cairn",
@@ -1023,7 +1026,8 @@
                     "brace",
                     "goat-stake",
                     "cold-hearth",
-                    "bone-cord"
+                    "bone-cord",
+                    "rim-grass"
                   ],
                   "description": "What it is."
                 },
@@ -1453,6 +1457,7 @@
                           "drowned-posts",
                           "plank-walk",
                           "charred-tree",
+                          "shut-gate",
                           "barred-way",
                           "herb-beds",
                           "cairn",
@@ -1474,7 +1479,8 @@
                           "brace",
                           "goat-stake",
                           "cold-hearth",
-                          "bone-cord"
+                          "bone-cord",
+                          "rim-grass"
                         ],
                         "description": "What it is."
                       },
@@ -1983,6 +1989,7 @@
                             "drowned-posts",
                             "plank-walk",
                             "charred-tree",
+                            "shut-gate",
                             "barred-way",
                             "herb-beds",
                             "cairn",
@@ -2004,7 +2011,8 @@
                             "brace",
                             "goat-stake",
                             "cold-hearth",
-                            "bone-cord"
+                            "bone-cord",
+                            "rim-grass"
                           ],
                           "description": "What it is."
                         },
@@ -2455,6 +2463,7 @@
                             "drowned-posts",
                             "plank-walk",
                             "charred-tree",
+                            "shut-gate",
                             "barred-way",
                             "herb-beds",
                             "cairn",
@@ -2476,7 +2485,8 @@
                             "brace",
                             "goat-stake",
                             "cold-hearth",
-                            "bone-cord"
+                            "bone-cord",
+                            "rim-grass"
                           ],
                           "description": "What it is."
                         },

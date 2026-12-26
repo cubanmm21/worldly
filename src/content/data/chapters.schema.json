@@ -517,6 +517,7 @@
                             "drowned-posts",
                             "plank-walk",
                             "charred-tree",
+                            "shut-gate",
                             "barred-way",
                             "herb-beds",
                             "cairn",
@@ -538,7 +539,8 @@
                             "brace",
                             "goat-stake",
                             "cold-hearth",
-                            "bone-cord"
+                            "bone-cord",
+                            "rim-grass"
                           ]
                         },
                         "aside": {
@@ -1362,6 +1364,7 @@
                                     "drowned-posts",
                                     "plank-walk",
                                     "charred-tree",
+                                    "shut-gate",
                                     "barred-way",
                                     "herb-beds",
                                     "cairn",
@@ -1383,7 +1386,8 @@
                                     "brace",
                                     "goat-stake",
                                     "cold-hearth",
-                                    "bone-cord"
+                                    "bone-cord",
+                                    "rim-grass"
                                   ]
                                 },
                                 "aside": {
@@ -2219,6 +2223,7 @@
                                       "drowned-posts",
                                       "plank-walk",
                                       "charred-tree",
+                                      "shut-gate",
                                       "barred-way",
                                       "herb-beds",
                                       "cairn",
@@ -2240,7 +2245,8 @@
                                       "brace",
                                       "goat-stake",
                                       "cold-hearth",
-                                      "bone-cord"
+                                      "bone-cord",
+                                      "rim-grass"
                                     ]
                                   },
                                   "aside": {
@@ -2960,6 +2966,7 @@
                             "drowned-posts",
                             "plank-walk",
                             "charred-tree",
+                            "shut-gate",
                             "barred-way",
                             "herb-beds",
                             "cairn",
@@ -2981,7 +2988,8 @@
                             "brace",
                             "goat-stake",
                             "cold-hearth",
-                            "bone-cord"
+                            "bone-cord",
+                            "rim-grass"
                           ]
                         },
                         "aside": {
@@ -3390,6 +3398,7 @@
                             "drowned-posts",
                             "plank-walk",
                             "charred-tree",
+                            "shut-gate",
                             "barred-way",
                             "herb-beds",
                             "cairn",
@@ -3411,7 +3420,8 @@
                             "brace",
                             "goat-stake",
                             "cold-hearth",
-                            "bone-cord"
+                            "bone-cord",
+                            "rim-grass"
                           ]
                         },
                         "aside": {
