@@ -1,0 +1,138 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-checkpoint",
+  "title": "The Checkpoint",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a1-pass"
+        }
+      ],
+      "passage": "pass"
+    },
+    {
+      "when": [
+        {
+          "heard": "muster-checkpoint"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Halt. Business in Ashfield?\"\n\n\"I live here,\" you say.\n\n\"They all say that,\" says the sergeant.",
+      "choices": [
+        {
+          "id": "live",
+          "text": "\"They all do live here.\"",
+          "goto": "list"
+        },
+        {
+          "id": "writ",
+          "text": "Show your writ",
+          "goto": "list"
+        },
+        {
+          "id": "name",
+          "text": "\"I'm {name}. Shout it, and see who comes out.\"",
+          "goto": "shout"
+        }
+      ]
+    },
+    "shout": {
+      "text": "The sergeant considers it. Behind him, a sentry has started to smile.\n\n\"No,\" the sergeant decides. \"I'd believe that. Go on.\"",
+      "choices": [
+        {
+          "id": "out",
+          "text": "\"And if I want out again?\"",
+          "goto": "out"
+        },
+        {
+          "id": "in",
+          "text": "Go in",
+          "end": true
+        }
+      ]
+    },
+    "list": {
+      "text": "He has a list. He looks for you on it, which takes some time, since you aren't.\n\n\"Writ goes to the clerk in the square,\" he says. \"That puts you on the list. Then I'll have been expecting you.\"",
+      "choices": [
+        {
+          "id": "out",
+          "text": "\"And if I want out again?\"",
+          "goto": "out"
+        },
+        {
+          "id": "in",
+          "text": "Go in",
+          "end": true
+        }
+      ]
+    },
+    "out": {
+      "text": "\"Pass. Nobody goes out without a pass. For the safety of the operation.\"\n\n\"Whose safety?\"\n\nHe looks along the road you came by. There's nothing on it.\n\n\"It just says 'the operation'.\"",
+      "effects": [
+        {
+          "startQuest": "a-pass-and-a-calling"
+        }
+      ],
+      "choices": [
+        {
+          "id": "in",
+          "text": "Go in",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Clerk,\" says the sergeant. \"Square. Table. List.\" He holds up a finger for each.",
+      "choices": [
+        {
+          "id": "out",
+          "text": "\"What do I need to get out again?\"",
+          "when": [
+            {
+              "quest": "a-pass-and-a-calling",
+              "is": "unknown"
+            }
+          ],
+          "goto": "out"
+        },
+        {
+          "id": "in",
+          "text": "Go on",
+          "end": true
+        }
+      ]
+    },
+    "pass": {
+      "text": "The sergeant runs a thumb down his list and finds you, and looks as pleased as if he'd made you himself.\n\n\"In and out as you like, sunrise to sunrise. If you see anything, tell us. If you see a farmer going anywhere, tell us *first*.\"",
+      "choices": [
+        {
+          "id": "where",
+          "text": "\"They're not prisoners.\"",
+          "once": true,
+          "goto": "prisoners"
+        },
+        {
+          "id": "go",
+          "text": "Go on",
+          "end": true
+        }
+      ]
+    },
+    "prisoners": {
+      "text": "\"No, no.\" He's quite shocked. \"Prisoners get fed.\"\n\nIt takes him a moment to hear it. After that he studies the list very hard.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on",
+          "end": true
+        }
+      ]
+    }
+  }
+}

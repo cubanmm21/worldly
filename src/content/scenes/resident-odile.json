@@ -1,71 +1,209 @@
 {
   "$schema": "../scene.schema.json",
   "id": "resident-odile",
-  "title": "The Adventurers' Company",
+  "title": "Odile",
   "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "resident-odile"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
   "passages": {
     "hello": {
-      "text": "A brass plate by the inn door reads THE ADVENTURERS' COMPANY, and under it, in chalk, CHAPTER OF {place}. The woman beneath it has a ledger on one arm and a pen behind each ear.\n\n\"Odile. I keep the book. If you are here about the drains, it's the next door along.\"",
+      "text": "Odile finishes her line before she looks up, and closes the ledger on her finger.\n\n\"You signed that the wrong way round,\" she says. \"It's done now. You're on trial. That is not a member. I say so because the last one had cards printed.\"",
+      "choices": [
+        {
+          "id": "mean",
+          "text": "\"What does it mean, then?\"",
+          "goto": "mean"
+        },
+        {
+          "id": "join",
+          "text": "\"How do I stop being on trial?\"",
+          "goto": "sign"
+        },
+        {
+          "id": "leave",
+          "text": "\"Understood.\"",
+          "end": true
+        }
+      ]
+    },
+    "mean": {
+      "text": "\"It means that the lodge will say where it sent you, and won't say that you were any good.\" She turns the ledger round. There you are: a name, a village, and a very wide empty column. \"You may go where the writ goes. You may be paid. You may *not* found a company, recruit for one, or call yourself 'of the lodge' in a tavern.\"",
       "choices": [
         {
           "id": "join",
-          "text": "Ask to join the Company",
-          "goto": "join",
-          "when": [{ "class": "wanderer" }]
+          "text": "\"How does the column get filled?\"",
+          "goto": "sign"
         },
-        { "id": "about", "text": "Ask what the Company does", "goto": "about" },
         {
-          "id": "member",
-          "text": "Ask how your page is looking",
-          "goto": "member",
-          "when": [{ "flag": "company-member" }]
-        },
-        { "id": "leave", "text": "Say goodbye", "end": true }
+          "id": "more",
+          "text": "\"I never would.\"",
+          "goto": "hub"
+        }
       ]
     },
-    "about": {
-      "text": "\"Somebody has trouble. They pay us a little. We send a person who is not yet dead.\" She turns a page. \"There is a chapter in most towns, and each one knows what the others know, about a month late. We teach you a calling. You bring back a tenth, and the truth about what was down there.\n\n\"The second part matters more. People do lie about the first.\"",
+    "sign": {
+      "text": "\"Whoever you're lent to signs the back of your writ. It comes here, I sign under it, and I read your name out to an empty room. It's very moving.\"\n\n\"That's all?\"\n\n\"It is one signature,\" says Odile. \"You'd be amazed how many good people I've waited for.\"",
+      "effects": [
+        {
+          "setFlag": "a1-knows-trial"
+        }
+      ],
       "choices": [
         {
-          "id": "join",
-          "text": "Ask to join",
-          "goto": "join",
-          "when": [{ "class": "wanderer" }]
-        },
-        { "id": "leave", "text": "Thank her and go", "end": true }
+          "id": "more",
+          "text": "\"I'll get you your signature.\"",
+          "goto": "hub"
+        }
       ]
     },
-    "join": {
-      "text": "Odile finds a clean page and writes *{name}* at the top without asking how to spell it.\n\n\"Calling: Wanderer. Everyone's first line says that. Mine does.\" She looks at your hands, your boots, and the staff, in that order. \"We have three teachers in this chapter. You may take up one of their callings today. You can learn others later, but nobody forgets their first. So?\"",
+    "hub": {
+      "text": "\"Yes?\" says Odile. She has eleven pages to go, and she has put down her pen, which is a courtesy.",
       "choices": [
-        { "id": "fighter", "text": "Fighter: to stand in front", "goto": "fighter" },
-        { "id": "ranger", "text": "Ranger: to see it first, and shoot it", "goto": "ranger" },
-        { "id": "scholar", "text": "Scholar: to know what it is", "goto": "scholar" },
-        { "id": "wait", "text": "Say you need to think about it", "goto": "wait" }
+        {
+          "id": "trial",
+          "text": "\"What does being on trial mean?\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-knows-trial"
+              }
+            }
+          ],
+          "goto": "mean"
+        },
+        {
+          "id": "company",
+          "text": "\"Tell me about the great companies.\"",
+          "once": true,
+          "goto": "company"
+        },
+        {
+          "id": "idony",
+          "text": "\"What did Idony Marsh put, when she signed?\"",
+          "when": [
+            {
+              "companion": "idony-marsh",
+              "is": "with"
+            }
+          ],
+          "once": true,
+          "goto": "idony"
+        },
+        {
+          "id": "garrick",
+          "text": "\"That man on your bench.\"",
+          "when": [
+            {
+              "not": {
+                "companion": "garrick-stoll",
+                "is": "with"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "bench"
+        },
+        {
+          "id": "filed",
+          "text": "\"The Army's clerk has filed my writ.\"",
+          "when": [
+            {
+              "flag": "a1-writ-filed"
+            }
+          ],
+          "once": true,
+          "goto": "filed"
+        },
+        {
+          "id": "quiet",
+          "text": "\"Do you ever go out on one yourself?\"",
+          "once": true,
+          "goto": "quiet"
+        },
+        {
+          "id": "leave",
+          "text": "\"I'll let you finish.\"",
+          "end": true
+        }
       ]
     },
-    "wait": {
-      "text": "\"Good.\" She blots the page and leaves the line empty. \"The ones who answer at once tend to be the ones I cross out. I am here until the lamps go out, most days.\"",
-      "choices": [{ "id": "leave", "text": "Say goodbye", "end": true }]
+    "company": {
+      "text": "\"There are three that people have heard of, and forty that owe me fees. Every one of them began on that bench, on trial, saying something foolish. I write it down. It's the only part of the work I would do unpaid.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "\"What did I say?\"",
+          "goto": "said"
+        }
+      ]
     },
-    "fighter": {
-      "text": "The teacher is a wide, quiet man who hands you a sword by the blade, to see how you take it. By evening your arms do not belong to you. By the end you have stopped looking at the sword and started looking at him, and he nods, once.\n\nOdile writes *Fighter*, and turns the ledger so that you can sign.",
-      "effects": [{ "hours": 4 }, { "becomeClass": "fighter" }, { "setFlag": "company-member" }],
-      "choices": [{ "id": "sign", "text": "Sign your name", "end": true }]
+    "said": {
+      "text": "She turns back a page.\n\n\"'Is there somewhere I can leave my boots?'\" reads Odile.",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Say nothing foolish",
+          "goto": "hub"
+        }
+      ]
     },
-    "ranger": {
-      "text": "The teacher takes you out past the last fence, sits down in the grass, and tells you to find her. It takes an hour. She was four steps away. After that she gives you the bow, and it is somehow the easier half of the lesson.\n\nOdile writes *Ranger*, and turns the ledger so that you can sign.",
-      "effects": [{ "hours": 4 }, { "becomeClass": "ranger" }, { "setFlag": "company-member" }],
-      "choices": [{ "id": "sign", "text": "Sign your name", "end": true }]
+    "idony": {
+      "text": "\"'Available,'\" says Odile. \"And then she asked whether she might correct my spelling.\" There is a silence. \"She was right. I've kept the page.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Look at Idony, who is studying the sky",
+          "goto": "hub"
+        }
+      ]
     },
-    "scholar": {
-      "text": "The teacher asks you eleven questions, and is pleased only when you say that you do not know. Then a candle, a word, and a long afternoon of nothing. When the flame finally leans toward your hand, there is no draught in the room.\n\nOdile writes *Scholar*, and turns the ledger so that you can sign.",
-      "effects": [{ "hours": 4 }, { "becomeClass": "scholar" }, { "setFlag": "company-member" }],
-      "choices": [{ "id": "sign", "text": "Sign your name", "end": true }]
+    "bench": {
+      "text": "\"Garrick Stoll. He could teach the course he's enrolled in. He asked me not to say so to the others.\" She lowers her voice about as much as a door does. \"He came in out of the rain nine days ago, and asked if we took people who had already been something else.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "\"What did you tell him?\"",
+          "goto": "bench-end"
+        }
+      ]
     },
-    "member": {
-      "text": "She finds it without looking. \"Mostly white. That is what new pages are like.\" She taps the notice board through the window. \"Bring me something to write down.\"",
-      "choices": [{ "id": "leave", "text": "Say goodbye", "end": true }]
+    "bench-end": {
+      "text": "\"That it's most of our trade,\" says Odile.",
+      "choices": [
+        {
+          "id": "more",
+          "text": "\"I'll have a word with him.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "filed": {
+      "text": "Her pen stops.\n\n\"Filed. Not signed.\" She writes that in the wide empty column, very small. \"Well. Armies. Ask him again, politely, and tell me what he says. In the exact words.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "\"He'll say 'acknowledged'.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "quiet": {
+      "text": "\"I did. For fourteen years.\" She straightens the ledger. \"Then I came to a door, and everybody else went through it. Somebody has to know who they were.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Leave her a moment",
+          "goto": "hub"
+        }
+      ]
     }
   }
 }

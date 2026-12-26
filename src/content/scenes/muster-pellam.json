@@ -1,0 +1,188 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-pellam",
+  "title": "Pellam",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a1-pigs-safe"
+        }
+      ],
+      "passage": "done"
+    },
+    {
+      "when": [
+        {
+          "flag": "a1-pigs-taken"
+        }
+      ],
+      "passage": "gone"
+    },
+    {
+      "when": [
+        {
+          "heard": "muster-pellam"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "Something grunts, inside the shrine.\n\n\"That's me,\" says Pellam at once. He's holding the door shut with his back. \"That's my chest.\"\n\nIt grunts again. Pellam coughs, a good deal too late.",
+      "choices": [
+        {
+          "id": "how",
+          "text": "\"How many chests have you got?\"",
+          "goto": "three"
+        },
+        {
+          "id": "bless",
+          "text": "\"Bless you.\"",
+          "goto": "three"
+        },
+        {
+          "id": "go",
+          "text": "\"Look after that.\"",
+          "end": true
+        }
+      ]
+    },
+    "three": {
+      "text": "He gives up.\n\n\"Three. It's the only door that lot won't open. It's on the board, 'for any purpose'. So I thought, well, *I* might have a purpose.\" He's sweating. \"They're good as gold if it's quiet. But that quartermaster's got a nose. They're all I've got for the winter. Could you... turn him round, somehow?\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"Leave him to me.\"",
+          "effects": [
+            {
+              "startQuest": "pigs-at-prayer"
+            }
+          ],
+          "goto": "asked"
+        },
+        {
+          "id": "shrine",
+          "text": "\"Pellam, it's a *shrine*.\"",
+          "goto": "shrine"
+        },
+        {
+          "id": "go",
+          "text": "\"I didn't hear a thing.\"",
+          "end": true
+        }
+      ]
+    },
+    "shrine": {
+      "text": "\"I asked first,\" says Pellam. \"I said, 'If you mind, give me a sign.' And the sow lay down.\" He looks at you with great honesty. \"I've had less from it when I was praying.\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"I'll see what I can do.\"",
+          "effects": [
+            {
+              "startQuest": "pigs-at-prayer"
+            }
+          ],
+          "goto": "asked"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to his congregation",
+          "end": true
+        }
+      ]
+    },
+    "asked": {
+      "text": "\"He's in the south camp,\" says Pellam. \"Sibley. He's not a bad man. That's what's so awful, he'll be *sorry*.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go and find the quartermaster",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"All quiet,\" whispers Pellam. Behind him, somebody snores through a snout.",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"I'll talk to the quartermaster.\"",
+          "when": [
+            {
+              "quest": "pigs-at-prayer",
+              "is": "unknown"
+            }
+          ],
+          "effects": [
+            {
+              "startQuest": "pigs-at-prayer"
+            }
+          ],
+          "goto": "asked"
+        },
+        {
+          "id": "go",
+          "text": "Tiptoe off",
+          "end": true
+        }
+      ]
+    },
+    "done": {
+      "text": "\"He walked straight past!\" says Pellam. \"He *bowed* to the door!\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a1-pigs-by-lie"
+            }
+          ],
+          "text": "\"He gave me *salt*,\" says Pellam. \"For my throat. He says I'm to gargle, and not to sing before Thursday.\" He's deeply moved. \"I feel that I ought to be ill.\""
+        },
+        {
+          "when": [
+            {
+              "flag": "a1-pigs-bought"
+            }
+          ],
+          "text": "\"Eight silver? Of your own?\" Pellam can't think where to look. \"You'll have a ham. You'll have *the* ham. I'll not tell her.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Give them my regards.\"",
+          "end": true
+        }
+      ]
+    },
+    "gone": {
+      "text": "\"I walked them out myself,\" says Pellam. \"They came when I called. That's the thing. They thought it was supper.\"",
+      "choices": [
+        {
+          "id": "sorry",
+          "text": "\"I'm sorry, Pellam.\"",
+          "goto": "gone-end"
+        },
+        {
+          "id": "go",
+          "text": "Go quietly",
+          "end": true
+        }
+      ]
+    },
+    "gone-end": {
+      "text": "\"You could have said to me that you'd tell him,\" he says. \"I'd have liked to have had the day.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go",
+          "end": true
+        }
+      ]
+    }
+  }
+}

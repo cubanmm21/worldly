@@ -3,59 +3,138 @@
   "id": "resident-christian",
   "title": "Christian",
   "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "resident-christian"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
   "passages": {
     "hello": {
-      "text": "The hammer comes down twice more before Christian looks up. The work goes back in the fire. You get a nod, and a long look at whatever you are carrying.\n\n\"Who sold you that?\"",
+      "text": "The hammer comes down twice more before Christian looks up. The work goes back in the fire. You get a nod, and then a long look at the staff in your hand.\n\n\"You've been leaning on that,\" says Christian. \"I made it to *hit* things.\"",
       "choices": [
         {
-          "id": "work",
-          "text": "Ask about the smithy",
-          "goto": "work"
+          "id": "both",
+          "text": "\"It does both.\"",
+          "goto": "both"
         },
         {
           "id": "road",
-          "text": "Ask about life on the road",
+          "text": "\"It was a long road.\"",
           "goto": "road"
         },
         {
-          "id": "jake",
-          "text": "Ask about Jake",
-          "goto": "jake"
-        },
-        {
           "id": "leave",
-          "text": "Say goodbye",
+          "text": "\"I'll come back when you're not busy.\"",
           "end": true
         }
       ]
     },
-    "work": {
-      "text": "\"Swords, mail, hinges. Mostly hinges.\" Christian turns a blade over so that the light runs down it. There is a line of tiny leaves along the spine, far too fine for a village smithy. It goes back under a cloth.\n\n\"That one is not for sale. It is just something I do.\"",
+    "both": {
+      "text": "Christian takes it, sights along it, and gives it back turned the other way up.\n\n\"Now it does.\"",
       "choices": [
         {
-          "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
-        },
-        {
-          "id": "leave",
-          "text": "Say goodbye",
-          "end": true
+          "id": "on",
+          "text": "Turn it round twice, to see",
+          "goto": "hub"
         }
       ]
     },
     "road": {
-      "text": "\"Long. Good. Over.\" There is a scar on the hand that holds the tongs, and Christian sees you see it.\n\n\"High ground. Something solid at your back. If there is a ledge, make sure it is behind them and not behind you. That is twenty years, and you got it for free.\"",
+      "text": "\"It was one day's road,\" says Christian. \"Come back when it's been twenty years.\" But a stool is pushed over to you with one foot, and it's the good stool.",
       "choices": [
         {
-          "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
+          "id": "on",
+          "text": "Sit down",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"Talk,\" says Christian. \"I can hear you over it.\"",
+      "choices": [
+        {
+          "id": "calling",
+          "text": "\"Teach me to stand in front.\" (Learn the calling of the Fighter)",
+          "when": [
+            {
+              "class": "wanderer"
+            }
+          ],
+          "goto": "calling"
+        },
+        {
+          "id": "army",
+          "text": "\"Are you shoeing for the Army?\"",
+          "once": true,
+          "goto": "army"
+        },
+        {
+          "id": "advice",
+          "text": "\"I'm going north with them. Any advice?\"",
+          "once": true,
+          "goto": "advice"
+        },
+        {
+          "id": "blade",
+          "text": "Look at the blade under the cloth",
+          "once": true,
+          "goto": "blade"
+        },
+        {
+          "id": "jake",
+          "text": "\"Jake says hello.\"",
+          "once": true,
+          "goto": "jake"
         },
         {
           "id": "leave",
-          "text": "Say goodbye",
+          "text": "Leave Christian to the hinges",
           "end": true
+        }
+      ]
+    },
+    "army": {
+      "text": "\"They asked. I said I do hinges.\" The hammer comes down. \"So they took Hobb. He's doing the work of three men and not saying a word about it. I go over at night and do some of it for him. You didn't see that.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "\"See what?\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "advice": {
+      "text": "There's a scar on the hand that holds the tongs, and Christian sees you see it.\n\n\"High ground. Something solid at your back. If there's a ledge, make sure it's behind them and not behind you. That's twenty years, and you got it for free.\" The tongs point at you. \"And when it's quiet afterwards, *stay behind something*.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "\"Thank you.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "blade": {
+      "text": "There is a line of tiny leaves along the spine, far too fine for a village smithy. The cloth goes back over it.\n\n\"That one's not for sale. It's just something I do.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "\"It's beautiful.\"",
+          "goto": "blade-end"
+        }
+      ]
+    },
+    "blade-end": {
+      "text": "\"It's *practice*,\" says Christian, and hits the next hinge rather hard.",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Admire the hinge instead",
+          "goto": "hub"
         }
       ]
     },
@@ -64,12 +143,56 @@
       "choices": [
         {
           "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
+          "text": "\"And the fourth?\"",
+          "goto": "jake-end"
+        }
+      ]
+    },
+    "jake-end": {
+      "text": "\"I'd gone back for my hat. He came in after *me*.\" Christian looks at the hammer. \"Don't tell him I told you.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "\"Not a word.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "calling": {
+      "text": "Christian looks at you for a long time, and puts the hammer down. That doesn't happen often.\n\n\"I've known you since you were small enough to fall in that trough. Twice. You were never any good at stepping back.\" A sword comes off the wall, and isn't given to you yet. \"It takes the afternoon. And it's your first calling. You only have the one. Is it this?\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"Yes.\"",
+          "goto": "fighter"
         },
         {
-          "id": "leave",
-          "text": "Say goodbye",
+          "id": "think",
+          "text": "\"Let me think it over.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "fighter": {
+      "text": "You're handed the sword by the blade, to see how you take it. By evening your arms don't belong to you. By the end you've stopped looking at the sword and started looking at Christian, and that gets a nod. One.\n\n\"You'll do. It isn't about the hitting,\" says Christian, hanging it up again. \"Anyone can hit. It's about who's behind you.\"",
+      "effects": [
+        {
+          "hours": 4
+        },
+        {
+          "becomeClass": "fighter"
+        },
+        {
+          "setFlag": "a1-calling-learned"
+        },
+        {
+          "setFlag": "a1-calling-from-christian"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I know who's behind me.\"",
           "end": true
         }
       ]

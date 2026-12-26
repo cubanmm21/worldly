@@ -1,0 +1,56 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-board",
+  "title": "The Notice Board",
+  "start": "read",
+  "passages": {
+    "read": {
+      "text": "**BY ORDER OF THE BATTLE GROUP**\nDoors are to be closed at dusk. No person leaves the village without a pass. The shrine is to be left as it is: no soldier and no officer of the Crown will enter it, for any purpose. The Captain thanks the people of Ashfield for their patience.\n*A. Vane, Captain of the Guard.*\n\n**ASHFIELD. OWED TO THE CROWN**\nTen months. Grain, 4,100 bushels. Received: none.\n\nSomebody has pinned a smaller note beneath, in a friendlier hand: *LOST, ONE GOOSE. ANSWERS TO NOTHING.*",
+      "effects": [
+        {
+          "setFlag": "a1-read-board"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sum",
+          "text": "Work out what 4,100 bushels would be",
+          "when": [
+            {
+              "any": [
+                {
+                  "background": "merchant"
+                },
+                {
+                  "background": "farmer"
+                },
+                {
+                  "skill": {
+                    "id": "lore",
+                    "min": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "goto": "sum"
+        },
+        {
+          "id": "go",
+          "text": "Leave the board",
+          "end": true
+        }
+      ]
+    },
+    "sum": {
+      "text": "It's more than Ashfield grew in its best year, before anything burned. Somebody has added up what was owed, and then added what was owed on that.\n\nThe sum is perfectly correct. You check it twice.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave the board",
+          "end": true
+        }
+      ]
+    }
+  }
+}

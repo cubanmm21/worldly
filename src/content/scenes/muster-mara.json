@@ -1,0 +1,201 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-mara",
+  "title": "Corporal Venn",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-mara"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Stop there.\"\n\nYou stop.\n\n\"No,\" says the corporal, sadly. \"You were standing on what I was reading.\"",
+      "choices": [
+        {
+          "id": "look",
+          "text": "Step back, and look at what she was reading",
+          "test": {
+            "skill": "survival",
+            "difficulty": 12,
+            "success": "read",
+            "failure": "unread"
+          }
+        },
+        {
+          "id": "sorry",
+          "text": "\"What did it say?\"",
+          "goto": "said"
+        },
+        {
+          "id": "go",
+          "text": "Go round it, and on",
+          "end": true
+        }
+      ]
+    },
+    "read": {
+      "text": "A boot. A boot. A dog, trotting. And across all three, later than any of them, the drag of something light on a string.\n\n\"A child with a toy,\" you say. \"After the dog. She was running.\"\n\n\"*He* was,\" says Mara Venn. But she looks at you a second time, which you gather is rare.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"How do you know it was a he?\"",
+          "goto": "he"
+        }
+      ]
+    },
+    "he": {
+      "text": "\"He came back,\" says Mara, \"and asked me if I'd seen his duck.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"And had you?\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "unread": {
+      "text": "You see mud. You say so.\n\n\"It's a start,\" says Mara Venn. \"Most people see what they expect.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Show me.\"",
+          "goto": "said"
+        }
+      ]
+    },
+    "said": {
+      "text": "\"Boot. Boot. Dog. Child, after the dog, dragging something.\" She steps over it with care, although there's nothing left to keep. \"Everyone who goes by writes it down for you. It only wants reading before the next one.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"I'd like to be able to do that.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hub": {
+      "text": "Mara Venn is mending a glove. She moves over a little, so that you can stand out of the wind.",
+      "choices": [
+        {
+          "id": "teach",
+          "text": "\"Teach me.\" (Learn the calling of the Ranger)",
+          "when": [
+            {
+              "class": "wanderer"
+            }
+          ],
+          "goto": "teach"
+        },
+        {
+          "id": "signals",
+          "text": "\"Calt says there are signals.\"",
+          "once": true,
+          "goto": "signals"
+        },
+        {
+          "id": "wood",
+          "text": "\"What do you make of our wood?\"",
+          "once": true,
+          "goto": "wood"
+        },
+        {
+          "id": "sela",
+          "text": "\"You and Sela haven't said a word to each other.\"",
+          "when": [
+            {
+              "companion": "sela-thorne",
+              "is": "with"
+            }
+          ],
+          "once": true,
+          "goto": "sela"
+        },
+        {
+          "id": "go",
+          "text": "Leave her to her glove",
+          "end": true
+        }
+      ]
+    },
+    "signals": {
+      "text": "She shows you four. A flat hand is *stop*. A fist is *stop breathing*. Two fingers and a turn of the wrist is *go round*.\n\nThe fourth is a hand laid open on the chest.\n\n\"What's that one?\"\n\n\"'I see you,'\" says Mara. \"For when you think that nobody does.\"",
+      "effects": [
+        {
+          "setFlag": "a1-knows-signals"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "Do it back to her",
+          "goto": "hub"
+        }
+      ]
+    },
+    "wood": {
+      "text": "\"Too quiet along the edge.\" She bites off the thread. \"Birds go where nothing bothers them. I counted, this evening. They come over your roofs from the north, all of them, and they don't go back.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Listen for a while",
+          "goto": "hub"
+        }
+      ]
+    },
+    "sela": {
+      "text": "Mara and Sela look at each other. Sela lifts one shoulder. Mara nods.\n\n\"We've finished,\" says Mara.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Say nothing. It seems to be the custom",
+          "goto": "hub"
+        }
+      ]
+    },
+    "teach": {
+      "text": "She looks at your feet, and your hands, and how you've been standing.\n\n\"It'll take the afternoon. You'll be cold, and bored, and then you'll never be bored again.\" She takes down the second bow. \"You only get one first calling. Do you want it to be this?\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"Yes.\"",
+          "goto": "ranger"
+        },
+        {
+          "id": "think",
+          "text": "\"Let me think it over.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "ranger": {
+      "text": "She takes you out past the last fence, sits down in the grass, and tells you to find her. It takes an hour. She was four steps away.\n\nAfter that she gives you the bow, and it's somehow the easier half of the lesson. By the end you've stopped hearing the camp, and started hearing what's under it.\n\n\"There,\" says Mara. \"Now it'll tell you things. You won't always thank me.\"",
+      "effects": [
+        {
+          "hours": 4
+        },
+        {
+          "becomeClass": "ranger"
+        },
+        {
+          "setFlag": "a1-calling-learned"
+        },
+        {
+          "setFlag": "a1-calling-from-mara"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Thank her anyway",
+          "end": true
+        }
+      ]
+    }
+  }
+}

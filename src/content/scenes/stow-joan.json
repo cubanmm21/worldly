@@ -1,0 +1,224 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "stow-joan",
+  "title": "Joan Tull",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "quest": "a-letter-for-joan",
+          "stage": "answer"
+        }
+      ],
+      "passage": "answer"
+    },
+    {
+      "when": [
+        {
+          "quest": "a-letter-for-joan",
+          "is": "done"
+        }
+      ],
+      "passage": "end"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"You were in with the lodge,\" says the woman by the well, \"so you'll be able to read.\"\n\nShe has a letter. It's been opened, and folded, and opened, a great many times. \"It's from my Wat. He's in the east. The carter usually does them, only the carter's not come. I've had it eight days. I know which bit's my name.\"",
+      "choices": [
+        {
+          "id": "read",
+          "text": "\"Give it here.\"",
+          "effects": [
+            {
+              "startQuest": "a-letter-for-joan"
+            }
+          ],
+          "goto": "look"
+        },
+        {
+          "id": "idony",
+          "text": "\"Idony reads better than I do.\"",
+          "when": [
+            {
+              "companion": "idony-marsh",
+              "is": "with"
+            }
+          ],
+          "effects": [
+            {
+              "startQuest": "a-letter-for-joan"
+            }
+          ],
+          "goto": "idony"
+        },
+        {
+          "id": "go",
+          "text": "\"I'm sorry. I can't stop.\"",
+          "end": true
+        }
+      ]
+    },
+    "idony": {
+      "text": "Idony takes it, and starts to read, and stops before she's made a sound.\n\n\"I'd say it as it's written,\" she says to you, very low. \"I always do. But I don't know her. You should be the one to choose.\"",
+      "choices": [
+        {
+          "id": "look",
+          "text": "Read it yourself",
+          "goto": "look"
+        }
+      ]
+    },
+    "look": {
+      "text": "It isn't from Wat. It has been eight days in her apron.\n\nShe's watching your face. \"Is he eating?\" says Joan.",
+      "effects": [
+        {
+          "read": "joans-letter"
+        }
+      ],
+      "choices": [
+        {
+          "id": "true",
+          "text": "Read it to her as it's written",
+          "effects": [
+            {
+              "setFlag": "joan-told-truth"
+            }
+          ],
+          "goto": "true"
+        },
+        {
+          "id": "sit",
+          "text": "\"Sit down with me a minute first, Joan.\"",
+          "effects": [
+            {
+              "setFlag": "joan-told-truth"
+            }
+          ],
+          "goto": "true"
+        },
+        {
+          "id": "kind",
+          "text": "\"He says that he's well, and he misses your cooking.\"",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 14,
+            "success": "kind",
+            "failure": "caught"
+          }
+        }
+      ]
+    },
+    "true": {
+      "text": "It doesn't take long. You go on holding the paper after the end of it, since there's nothing else to do with your hands.\n\n\"It doesn't sound like him,\" Joan says after a while.\n\n\"It isn't by him.\"\n\n\"No.\" She takes it back, and finds her name with her finger, and then finds the other one. \"Is that what it looks like?\" she says. \"*Wat?*\"",
+      "choices": [
+        {
+          "id": "show",
+          "text": "Show her each letter of it",
+          "effects": [
+            {
+              "setFlag": "joan-can-read-wat"
+            }
+          ],
+          "goto": "shown"
+        },
+        {
+          "id": "wait",
+          "text": "Stay until she lets go of your sleeve",
+          "goto": "shown"
+        }
+      ]
+    },
+    "shown": {
+      "text": "\"Somebody sat with him,\" says Joan at last. \"Somebody must have. I'd like to say thank you. Would you write that? 'To whoever sat with him.'\"\n\nYou write it. She makes her mark. \"It wants to go east,\" she says. \"There's a rider at the inn. I'm frightened of the boots.\"",
+      "effects": [
+        {
+          "advanceQuest": "a-letter-for-joan",
+          "to": "answer"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Take the letter",
+          "end": true
+        }
+      ]
+    },
+    "kind": {
+      "text": "You hear yourself go on. There's a friend in it, called Ned. There's a joke about the bread. You're good at it. She laughs in the right place, and wipes her eyes.\n\n\"That's him,\" says Joan. \"That's him *exactly*. Write back! Say I've kept his room. Say the cat's had five. There's a rider at the inn, he'll take it.\"",
+      "effects": [
+        {
+          "setFlag": "joan-told-kindly"
+        },
+        {
+          "advanceQuest": "a-letter-for-joan",
+          "to": "answer"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Write it all down, and take the letter",
+          "end": true
+        },
+        {
+          "id": "stop",
+          "text": "\"Joan. Stop. It doesn't say that.\"",
+          "effects": [
+            {
+              "clearFlag": "joan-told-kindly"
+            }
+          ],
+          "goto": "caught"
+        }
+      ]
+    },
+    "caught": {
+      "text": "\"You've stopped moving your eyes,\" says Joan.\n\nShe isn't angry. She sits down on the edge of the well, quite slowly.\n\n\"I've had it eight days,\" she says. \"I think I've known for seven. Just say it how it is, my love.\"",
+      "effects": [
+        {
+          "setFlag": "joan-told-truth"
+        }
+      ],
+      "choices": [
+        {
+          "id": "true",
+          "text": "Read it to her",
+          "goto": "true"
+        }
+      ]
+    },
+    "answer": {
+      "text": "\"Has it gone?\" says Joan. \"Have they took it?\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I'm going to the inn now.\"",
+          "end": true
+        }
+      ]
+    },
+    "end": {
+      "text": "\"I can do four words now,\" says Joan. \"One of them's *Wat*. The next is *thank*. It's got a lot in it, for a little word.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "joan-told-kindly"
+            }
+          ],
+          "text": "\"I've aired his bed,\" says Joan. \"I do it Tuesdays. He'll write again when he's had mine. Won't he?\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Good day to you, Joan.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}

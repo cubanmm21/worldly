@@ -1,0 +1,195 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-hobb",
+  "title": "Hobb Daley",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a1-vane-favour-hobb"
+        }
+      ],
+      "passage": "rested"
+    },
+    {
+      "when": [
+        {
+          "heard": "muster-hobb"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "Hobb Daley has a hoof between his knees and six nails in his mouth. There are eleven horses in the line behind this one.\n\nHe sees you, and his eyebrows go up, and stay up a moment. That's as good as a hug, from Hobb.",
+      "choices": [
+        {
+          "id": "nails",
+          "text": "Look at the nails",
+          "when": [
+            {
+              "any": [
+                {
+                  "background": "artisan"
+                },
+                {
+                  "background": "merchant"
+                },
+                {
+                  "background": "miner"
+                },
+                {
+                  "skill": {
+                    "id": "lore",
+                    "min": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "goto": "nails"
+        },
+        {
+          "id": "hold",
+          "text": "Hold the horse for him",
+          "goto": "hold"
+        },
+        {
+          "id": "water",
+          "text": "Bring him some water",
+          "goto": "hold"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to it",
+          "end": true
+        }
+      ]
+    },
+    "nails": {
+      "text": "They're good nails, and each has a wheatsheaf stamped in the head. You know that stamp. Hobb made these himself, last spring. They went out with the tithe cart: one cask, Ashfield's due, owed to the Crown.\n\nThe Crown has kindly given them back to him, to shoe the Crown's horses with.\n\nHobb sees you see it. He takes one from his mouth, looks at it, and drives it in.",
+      "effects": [
+        {
+          "setFlag": "a1-knows-nails"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask",
+          "text": "\"Did they pay you for them?\"",
+          "goto": "paid"
+        },
+        {
+          "id": "go",
+          "text": "Clap him on the shoulder",
+          "end": true
+        }
+      ]
+    },
+    "paid": {
+      "text": "He laughs. No sound comes out. It lasts for the whole of the next nail.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave him to it",
+          "end": true
+        }
+      ]
+    },
+    "hold": {
+      "text": "You do that for two horses. Neither of you says a word. He leans on the third for a while, with his forehead against its side, and it lets him.\n\nThen he nods to you, and bends down again.",
+      "effects": [
+        {
+          "setFlag": "a1-helped-hobb"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nails",
+          "text": "Look at the nails",
+          "when": [
+            {
+              "any": [
+                {
+                  "background": "artisan"
+                },
+                {
+                  "background": "merchant"
+                },
+                {
+                  "background": "miner"
+                },
+                {
+                  "skill": {
+                    "id": "lore",
+                    "min": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "goto": "nails"
+        },
+        {
+          "id": "go",
+          "text": "Go quietly",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "Nine horses.",
+      "choices": [
+        {
+          "id": "hold",
+          "text": "Hold one for him",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-helped-hobb"
+              }
+            }
+          ],
+          "goto": "hold"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to it",
+          "end": true
+        }
+      ]
+    },
+    "rested": {
+      "text": "Hobb Daley has slept. There's still straw in his hair. He points at the pavilion with his hammer, and raises his shoulders at you. *You?*",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "Nod",
+          "goto": "rested-yes"
+        },
+        {
+          "id": "no",
+          "text": "\"The Captain did it. I only told him.\"",
+          "goto": "rested-yes"
+        }
+      ]
+    },
+    "rested-yes": {
+      "text": "He thinks about that. Then he picks out the best of the nails, the straightest one, and puts it in your hand.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Keep it",
+          "effects": [
+            {
+              "setFlag": "a1-hobbs-nail"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

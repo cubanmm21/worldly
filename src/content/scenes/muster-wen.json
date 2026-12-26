@@ -1,0 +1,165 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-wen",
+  "title": "Wen Alder",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-wen"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Show me your hands,\" says the surgeon.\n\nYou show them. They're turned over, looked at, and given back.\n\n\"Wen Alder. Ten fingers. When you come to see me, I'd like you to have as many as that. I'm told the lodge pays by the monster. I'm paid by the month, so do please be dull.\"",
+      "choices": [
+        {
+          "id": "dull",
+          "text": "\"I'll be as dull as I can.\"",
+          "goto": "hub"
+        },
+        {
+          "id": "kit",
+          "text": "\"Let me help you with those bandages.\"",
+          "when": [
+            {
+              "any": [
+                {
+                  "background": "novice"
+                },
+                {
+                  "skill": {
+                    "id": "medicine",
+                    "min": 2
+                  }
+                },
+                {
+                  "trait": "kind"
+                }
+              ]
+            }
+          ],
+          "goto": "kit"
+        },
+        {
+          "id": "go",
+          "text": "Take your hands and go",
+          "end": true
+        }
+      ]
+    },
+    "kit": {
+      "text": "You roll, and Wen rolls. After a while Wen takes one of yours apart, looks at it, and rolls it up again exactly as you'd had it.\n\n\"Hm,\" says Wen. You suspect that you've just been given a medal.",
+      "effects": [
+        {
+          "practise": {
+            "skill": "medicine",
+            "amount": 3
+          }
+        },
+        {
+          "setFlag": "a1-helped-wen"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Roll another",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"Not bleeding?\" says Wen. \"Then you're a visitor. Sit on the box, not on the lid.\"",
+      "choices": [
+        {
+          "id": "worst",
+          "text": "\"What's the worst you've had to mend?\"",
+          "once": true,
+          "goto": "worst"
+        },
+        {
+          "id": "calt",
+          "text": "\"How long have you been with Calt?\"",
+          "once": true,
+          "goto": "calt"
+        },
+        {
+          "id": "herbs",
+          "text": "\"Maud Fennick gave me these. What are they?\"",
+          "when": [
+            {
+              "flag": "a1-herbs-taken"
+            }
+          ],
+          "once": true,
+          "goto": "herbs"
+        },
+        {
+          "id": "go",
+          "text": "\"Good. I'll stay a visitor.\"",
+          "end": true
+        }
+      ]
+    },
+    "worst": {
+      "text": "\"A drummer who'd swallowed his own whistle. He played every time he breathed. I was a week getting it out, and I had to give an *order* to stop them dancing.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"You made that up.\"",
+          "goto": "worst-end"
+        }
+      ]
+    },
+    "worst-end": {
+      "text": "\"I've another one,\" says Wen, \"but I didn't make it up. So have the whistle.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Keep the whistle",
+          "goto": "hub"
+        }
+      ]
+    },
+    "calt": {
+      "text": "\"Since he carried me a mile and a half, complaining. I'd told him to leave me. It was perfectly sound advice.\" Wen counts the rolls, and starts again. \"Nobody's left behind who can be carried. It's a very bad rule, medically speaking.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"But you're here.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "herbs": {
+      "text": "Wen smells the bundle, and sits up.\n\n\"Woundwort. Feverfew. And *this*, which I've been asking the quartermaster for since the autumn.\" It's handed back to you with great care. \"Somebody gave you a good half of a winter's stock. Did she know what she was doing?\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"She always knows what she's doing.\"",
+          "effects": [
+            {
+              "setFlag": "a1-herbs-known"
+            }
+          ],
+          "goto": "herbs-end"
+        }
+      ]
+    },
+    "herbs-end": {
+      "text": "\"Then keep it dry,\" says Wen, \"and I'm sorry to say I think you ought to keep it *handy*.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Put it away safe",
+          "goto": "hub"
+        }
+      ]
+    }
+  }
+}

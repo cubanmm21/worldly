@@ -1,0 +1,191 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "road-home",
+  "title": "On the Road Home",
+  "with": "idony-marsh",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "road-home"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Stop a moment, would you? I can't walk and write at once, and I've got to you.\"\n\nIt's the copyist who signed the lodge's book in Stowbridge this morning, one line under yours. Idony Marsh licks her pencil and reads.\n\n\"'{name}, of Ashfield. On trial with the Adventurers' Company. Lent to the Crown's soldiers, with a writ, to help them look for monsters.' Is any of that wrong?\"",
+      "effects": [
+        {
+          "startQuest": "the-silent-village"
+        }
+      ],
+      "choices": [
+        {
+          "id": "earn",
+          "text": "\"Ashfield's right. The rest I still have to earn.\"",
+          "goto": "earn"
+        },
+        {
+          "id": "born",
+          "text": "\"Put that I've never lived anywhere else.\"",
+          "goto": "born"
+        },
+        {
+          "id": "soldiers",
+          "text": "\"They're not looking for monsters. They're looking for grain.\"",
+          "goto": "grain"
+        },
+        {
+          "id": "leave",
+          "text": "\"It'll do.\" Walk on",
+          "end": true
+        }
+      ]
+    },
+    "earn": {
+      "text": "\"'Has it still to earn.'\" She writes that down exactly. \"Mine says 'available'. They asked what I was, and I panicked.\n\n\"You've a writ in your coat, and so have I. We do as we're told and come back alive, somebody signs it, and we're members. That's the whole of the law. I read it twice, for loopholes.\"",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"And if nobody signs?\"",
+          "once": true,
+          "goto": "sign"
+        },
+        {
+          "id": "on",
+          "text": "\"Who do we report to?\"",
+          "goto": "captain"
+        }
+      ]
+    },
+    "born": {
+      "text": "The pencil stops. \"Never? Then this is you going *home*.\" She looks up the road, at all those soldiers going the same way, and seems to do a sum.\n\n\"I'll underline it,\" says Idony.",
+      "choices": [
+        {
+          "id": "how",
+          "text": "\"It isn't how I thought I'd come back.\"",
+          "goto": "earn"
+        },
+        {
+          "id": "on",
+          "text": "\"Who do we report to?\"",
+          "goto": "captain"
+        }
+      ]
+    },
+    "grain": {
+      "text": "\"Ten months of it, none delivered. I know. I'm not supposed to have read that page.\" She turns the notebook so that you can see she has underlined it.\n\n\"But the word on the *writ* is monsters. Somebody chose it. I'd like to know if they believe it.\"",
+      "choices": [
+        {
+          "id": "do",
+          "text": "\"I've seen the fields. I believe it.\"",
+          "goto": "seen"
+        },
+        {
+          "id": "on",
+          "text": "\"Who do we report to?\"",
+          "goto": "captain"
+        }
+      ]
+    },
+    "seen": {
+      "text": "She writes for longer than you spoke.\n\n\"Good,\" she says. \"No. Not good. I mean that you're the first person on this road who's said it as if it were a thing that happened.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Who do we report to?\"",
+          "goto": "captain"
+        }
+      ]
+    },
+    "sign": {
+      "text": "\"Then we were never here, I suppose.\" She sounds pleased with the neatness of it. \"But it's the Crown's own army. If they can't manage a signature, who can?\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Who do we report to?\"",
+          "goto": "captain"
+        }
+      ]
+    },
+    "captain": {
+      "text": "\"The Captain. He's at the halt, farther up, and he's asked for us by name. I didn't know we *had* names yet.\"\n\nShe shuts the notebook on her finger, to keep the place.\n\n\"I'm going the same way. I talk less than I write, if that helps.\"",
+      "choices": [
+        {
+          "id": "join",
+          "text": "\"Then walk with me.\"",
+          "effects": [
+            {
+              "join": "idony-marsh"
+            }
+          ],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "goto": "joined"
+        },
+        {
+          "id": "alone",
+          "text": "\"I'd rather come home by myself. No offence.\"",
+          "goto": "alone"
+        }
+      ]
+    },
+    "joined": {
+      "text": "\"Oh,\" says Idony. She had plainly prepared an answer to the other thing. \"Yes. Good. You lead, since you know where it goes.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on up the road",
+          "end": true
+        }
+      ]
+    },
+    "alone": {
+      "text": "\"None taken. I'd want to, too.\" She steps to the side and opens the notebook again. \"I'll be in the village. If you need something remembered, come and find me.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on up the road",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I'm still on yesterday,\" says Idony, without looking up from the page. \"People will keep *saying* things.\"",
+      "choices": [
+        {
+          "id": "join",
+          "text": "\"Come along with me, and hear more of it.\"",
+          "when": [
+            {
+              "not": {
+                "companion": "idony-marsh",
+                "is": "with"
+              }
+            },
+            {
+              "partyRoom": true
+            }
+          ],
+          "effects": [
+            {
+              "join": "idony-marsh"
+            }
+          ],
+          "goto": "joined"
+        },
+        {
+          "id": "go",
+          "text": "Leave her to it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

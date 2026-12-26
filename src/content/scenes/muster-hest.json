@@ -1,0 +1,204 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-hest",
+  "title": "Lieutenant Hest",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a1-met-hest"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"There you are,\" says Lieutenant Hest. \"You've come by the clerk. You've got that look.\"\n\nShe's plainly been standing since dawn, and plainly means to go on.\n\n\"Two rules. If I ask you a thing, tell me what you saw and not what I'd like. If you don't know, say so. I've buried people who were being helpful.\"",
+      "effects": [
+        {
+          "setFlag": "a1-met-hest"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fair",
+          "text": "\"Fair. I don't know much yet.\"",
+          "goto": "calt"
+        },
+        {
+          "id": "ask",
+          "text": "\"Does it go both ways?\"",
+          "goto": "both"
+        },
+        {
+          "id": "order",
+          "text": "\"Yes, Lieutenant.\"",
+          "goto": "calt"
+        }
+      ]
+    },
+    "both": {
+      "text": "One corner of her mouth moves, on the side without the scar.\n\n\"Yes,\" says Hest. \"I didn't expect to be asked.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Then I'm yours.\"",
+          "goto": "calt"
+        }
+      ]
+    },
+    "calt": {
+      "text": "She raises her voice without turning her head. \"Sergeant! Calt will have you. Make use of them, Sergeant. They're not decoration.\"\n\n\"Pity,\" says somebody by the far fire. \"We could do with some.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Which one is he?\"",
+          "goto": "hub"
+        },
+        {
+          "id": "go",
+          "text": "Go and find him",
+          "end": true
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"Calt's at the outer edge,\" says Hest. \"He prefers it.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "reached": "ready"
+            }
+          ],
+          "text": "\"Something you need,\" says Hest, \"or something I need to know?\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "find",
+          "text": "\"What do you think we'll find?\"",
+          "once": true,
+          "goto": "find"
+        },
+        {
+          "id": "tally",
+          "text": "\"The elder has written down every raid. By moon.\"",
+          "once": true,
+          "goto": "tally"
+        },
+        {
+          "id": "captain",
+          "text": "\"You think well of the Captain.\"",
+          "once": true,
+          "goto": "vane"
+        },
+        {
+          "id": "scar",
+          "text": "\"How did you come by that scar?\"",
+          "once": true,
+          "goto": "scar"
+        },
+        {
+          "id": "goats",
+          "text": "\"Kingstead's reeve will swear that goblins came. He's been paying them.\"",
+          "when": [
+            {
+              "quest": "the-goats-of-kingstead",
+              "stage": "tell"
+            }
+          ],
+          "once": true,
+          "goto": "goats"
+        },
+        {
+          "id": "go",
+          "text": "\"Lieutenant.\"",
+          "end": true
+        }
+      ]
+    },
+    "find": {
+      "text": "\"I'll think it when I've found it.\"\n\nThen, because that was fair but not kind: \"I've been sent to look for monsters three times. Once it was wolves. Once it was a brother-in-law.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"And the third?\"",
+          "goto": "third"
+        },
+        {
+          "id": "back",
+          "text": "\"You will be.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "third": {
+      "text": "\"We didn't look long enough,\" says Hest. \"So now I do.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Let that stand",
+          "goto": "hub"
+        }
+      ]
+    },
+    "tally": {
+      "text": "\"By moon.\"\n\nSomething in her face sits up.\n\n\"With counts? Directions?\" You nod. \"And he's told people this?\"\n\n\"Everyone who asked.\"\n\n\"Ah,\" says Hest. She takes a moment to be angry, and puts it away tidily. \"Tomorrow he'll be asked by somebody who can read.\"",
+      "effects": [
+        {
+          "setFlag": "a1-told-hest-of-tally"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"He'll have it ready. He's had it ready for months.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "vane": {
+      "text": "\"He knows every name in three companies. So he gets served by people who have one.\" She thinks that over, and lets it stand. \"I've had captains who were brave, and captains who were clever. He *listens*. You'd be surprised how rare that is.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I'm not, any more.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "scar": {
+      "text": "\"A gate.\"\n\n\"In a siege?\"\n\n\"In a hurry.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Ask nothing further about the gate",
+          "goto": "hub"
+        }
+      ]
+    },
+    "goats": {
+      "text": "She doesn't laugh, and she doesn't swear, though you can see both go by.\n\n\"Would he say so to me? Out loud?\"\n\n\"He's practising.\"\n\n\"Then that's one witness.\" Hest looks south, to where the pavilion is. \"I'll tell the Captain there's a second village in it. He'll want to know.\"",
+      "effects": [
+        {
+          "setFlag": "a1-hest-heard-kingstead"
+        },
+        {
+          "endQuest": "the-goats-of-kingstead",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"Good.\"",
+          "goto": "hub"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-pell",
+  "title": "Pell Harker",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-pell"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Ninety-one,\" says the archer, as you come up. \"I said ninety-one paces from that post, and you took... no, don't tell me, you've got long legs, you've got *short* legs, it doesn't matter. Ninety-one! Pell Harker. Go on. That tent, there. How far?\"",
+      "choices": [
+        {
+          "id": "sixty",
+          "text": "\"Sixty.\"",
+          "goto": "sixty"
+        },
+        {
+          "id": "pace",
+          "text": "Pace it out with your eyes",
+          "test": {
+            "skill": "archery",
+            "difficulty": 12,
+            "success": "right",
+            "failure": "wrong"
+          }
+        },
+        {
+          "id": "no",
+          "text": "\"I don't bet.\"",
+          "goto": "nobet"
+        },
+        {
+          "id": "go",
+          "text": "\"Too far to talk.\"",
+          "end": true
+        }
+      ]
+    },
+    "sixty": {
+      "text": "\"Sixty! Sixty, they say, with a straight face! Fifty-eight.\" Pell slaps a pocket. \"I'd have had a penny off you if you'd had one out. I'll put it on the slate. I put everything on the slate.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Who's winning?\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "right": {
+      "text": "\"Fifty-eight.\"\n\nPell shuts up. It's so sudden that two people at the fire look round.\n\n\"Fifty-eight,\" says Pell. \"It *is* fifty-eight. How did you... Had! HAD! I've found one!\" A penny is put into your hand, and your fingers are closed over it.",
+      "effects": [
+        {
+          "setFlag": "a1-beat-pell"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Do I get to shout, too?\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "wrong": {
+      "text": "\"Oh, that's *not bad*. That's not bad at all. It's wrong, but it's wrong like a person who's thought about it. Fifty-eight.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Who's winning?\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "nobet": {
+      "text": "\"Quite right. Terrible habit. I bet Joss I could stop for a day.\" Pell sighs. \"That was four pence.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Who's winning?\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"Now, by my reckoning,\" says Pell, who was already talking, \"it's Had, then me, then Wen, who won't say, and then Joss, who owes me next year.\"",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"Do you ever stop talking?\"",
+          "once": true,
+          "goto": "why"
+        },
+        {
+          "id": "sing",
+          "text": "\"Who's that singing?\"",
+          "once": true,
+          "goto": "sing"
+        },
+        {
+          "id": "go",
+          "text": "Get away while there's a gap",
+          "end": true
+        }
+      ]
+    },
+    "why": {
+      "text": "\"When it matters.\" Pell thinks it over, bow across both knees. \"I had a post once, on a wall. Nineteen nights by myself. I talked all the way through that as well. Only it's nicer when there's somebody *there*.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Stay a little while",
+          "goto": "hub"
+        }
+      ]
+    },
+    "sing": {
+      "text": "\"That's Dorran. We don't mention it. If you mention it he stops, and then it's just *quiet*, and everyone starts thinking.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I didn't hear a thing.\"",
+          "goto": "hub"
+        }
+      ]
+    }
+  }
+}

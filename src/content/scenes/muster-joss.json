@@ -1,0 +1,195 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-joss",
+  "title": "Joss Tilney",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-joss"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Are you the adventurer?\"\n\nHe's very young. He has polished his spear, the whole of it, handle and all.\n\n\"I'm on trial,\" you say.\n\n\"So am I!\" says Joss Tilney. \"I mean, I'm not. I'm in the Army. But it's my first one. First anything. Can I ask you something? Had says I'm not to.\"",
+      "choices": [
+        {
+          "id": "ask",
+          "text": "\"Go on.\"",
+          "goto": "ask"
+        },
+        {
+          "id": "had",
+          "text": "\"What did Had say?\"",
+          "goto": "had"
+        },
+        {
+          "id": "go",
+          "text": "\"Later, maybe.\"",
+          "end": true
+        }
+      ]
+    },
+    "had": {
+      "text": "\"He said, 'Don't ask people that, Tilney, they'll only tell you.'\"",
+      "choices": [
+        {
+          "id": "ask",
+          "text": "\"Then ask.\"",
+          "goto": "ask"
+        }
+      ]
+    },
+    "ask": {
+      "text": "\"Were you ever scared? Really? And what did you *do*?\"",
+      "choices": [
+        {
+          "id": "true",
+          "text": "\"Yes. I was sick behind a barn, and then I went back.\"",
+          "effects": [
+            {
+              "setFlag": "a1-joss-told-truth"
+            }
+          ],
+          "goto": "true"
+        },
+        {
+          "id": "brave",
+          "text": "\"No. You get used to it.\"",
+          "effects": [
+            {
+              "setFlag": "a1-joss-told-brave"
+            }
+          ],
+          "goto": "brave"
+        },
+        {
+          "id": "now",
+          "text": "\"I'm scared now. It's my house.\"",
+          "effects": [
+            {
+              "setFlag": "a1-joss-told-now"
+            }
+          ],
+          "goto": "now"
+        },
+        {
+          "id": "joke",
+          "text": "\"I asked somebody else to go first.\"",
+          "effects": [
+            {
+              "setFlag": "a1-joss-told-joke"
+            }
+          ],
+          "goto": "joke"
+        }
+      ]
+    },
+    "true": {
+      "text": "\"Behind a barn,\" says Joss. He's so relieved that it hurts to look at. \"Nobody ever says the part with the barn.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"There's always a barn.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "brave": {
+      "text": "\"Right,\" says Joss. \"Right. Used to it.\" He nods several times. He's trying to work out how long it takes, and whether there's time.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Tell him he'll be fine",
+          "goto": "hub"
+        }
+      ]
+    },
+    "now": {
+      "text": "He looks over at the roofs, and it dawns on him.\n\n\"Oh,\" he says. \"It's *yours*.\" And then, very seriously, with all of his nineteen years: \"We'll look after it.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"I know you will.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "joke": {
+      "text": "He laughs, a beat late. Then he looks round at the other six, one by one, and you can see him wonder who that would be.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"It's mostly walking, Joss.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hub": {
+      "text": "Joss has started on the buckles. \"Is it true that you all get a share? Do people put you in songs?\"",
+      "choices": [
+        {
+          "id": "songs",
+          "text": "\"Only if you die, or fall off something.\"",
+          "once": true,
+          "goto": "songs"
+        },
+        {
+          "id": "home",
+          "text": "\"Who's waiting for you at home?\"",
+          "once": true,
+          "goto": "home"
+        },
+        {
+          "id": "go",
+          "text": "\"Mind you leave some spear.\"",
+          "end": true
+        }
+      ]
+    },
+    "songs": {
+      "text": "\"My mum would *hate* that,\" Joss says. Then, hopefully: \"What did they fall off?\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Tell him about the bell tower",
+          "goto": "hub"
+        }
+      ]
+    },
+    "home": {
+      "text": "\"Mum. And four sisters. They all wrote on the one letter.\" He pats his chest, where it is. \"Gwen says to bring her a goblin's ear. I'm not going to. It's disgusting. I thought I'd get her a ribbon.\"",
+      "choices": [
+        {
+          "id": "blue",
+          "text": "\"Ask in the village for blue. We're known for it.\"",
+          "goto": "ribbon"
+        },
+        {
+          "id": "back",
+          "text": "\"A ribbon's better.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "ribbon": {
+      "text": "\"Blue,\" says Joss, and he actually writes it on his hand.",
+      "effects": [
+        {
+          "setFlag": "a1-joss-ribbon"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "Leave him to it",
+          "goto": "hub"
+        }
+      ]
+    }
+  }
+}

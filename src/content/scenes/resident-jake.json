@@ -3,93 +3,211 @@
   "id": "resident-jake",
   "title": "Jake",
   "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "resident-jake"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
   "passages": {
     "hello": {
-      "text": "Something behind Jake goes *pop*. He does not turn around.\n\n\"That is meant to happen. Welcome. Touch anything you like except the blue one.\"",
+      "text": "Something behind Jake goes *pop*. He doesn't turn around.\n\n\"That's meant to happen. Hello, you! Touch anything you like except the blue one. You know about the blue one.\"",
       "choices": [
         {
-          "id": "shop",
-          "text": "Ask what he sells",
-          "goto": "shop"
+          "id": "know",
+          "text": "\"Everyone knows about the blue one.\"",
+          "goto": "know"
+        },
+        {
+          "id": "help",
+          "text": "\"Do you need any help with that?\"",
+          "goto": "help"
+        },
+        {
+          "id": "leave",
+          "text": "Back away slowly",
+          "end": true
+        }
+      ]
+    },
+    "know": {
+      "text": "\"*Nobody* knows about the blue one,\" Jake says. \"That's the whole trouble with it.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Sit where you can see it",
+          "goto": "hub"
+        }
+      ]
+    },
+    "help": {
+      "text": "\"No, no. Well. If you could stand there. A bit left. If it does anything, shout.\" Nothing happens for a while. \"*Good*,\" says Jake, and writes it down.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"What did I just do?\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hub": {
+      "text": "Jake winds up a small brass bird, and puts it on the counter. It turns its head to look at you, thinks about it, and winds down.\n\n\"Nearly,\" he says.",
+      "choices": [
+        {
+          "id": "calling",
+          "text": "\"Teach me what you know.\" (Learn the calling of the Scholar)",
+          "when": [
+            {
+              "class": "wanderer"
+            }
+          ],
+          "goto": "calling"
+        },
+        {
+          "id": "floor",
+          "text": "\"What's under the floor, Jake?\"",
+          "once": true,
+          "goto": "floor"
         },
         {
           "id": "scholar",
-          "text": "Ask how a scholar became a shopkeeper",
+          "text": "\"Why did you ever leave the books?\"",
+          "once": true,
           "goto": "scholar"
         },
         {
-          "id": "blue",
-          "text": "Ask about the blue one",
-          "goto": "blue"
+          "id": "goblins",
+          "text": "\"What do you know about goblins?\"",
+          "once": true,
+          "goto": "goblins"
         },
         {
           "id": "christian",
-          "text": "Ask about Christian",
+          "text": "\"What's Christian making, under that cloth?\"",
+          "once": true,
           "goto": "christian"
         },
         {
           "id": "leave",
-          "text": "Say goodbye",
+          "text": "Leave before the next pop",
           "end": true
         }
       ]
     },
-    "shop": {
-      "text": "\"Tonics. Salves. Lamp oil that does not smell of fish.\" Jake sets a small brass bird on the counter. It turns its head to look at you, thinks about it, and winds down. \"And a few things that are not quite finished.\n\n\"The parts are hard to come by out here. Everything interesting is a long way from this village, usually with something sitting on it.\"",
+    "floor": {
+      "text": "\"I'm *so* glad you asked. Lamp oil. All of it. They wanted it for the pavilion. I said I'd none, and the inspector looked at the lamp that was lit, and I said that it was a very old lamp.\" He beams. \"I'm a dreadful liar. He was too embarrassed to go on.\"",
       "choices": [
         {
           "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
-        },
+          "text": "\"Is it safe there?\"",
+          "goto": "floor-end"
+        }
+      ]
+    },
+    "floor-end": {
+      "text": "\"Oh, no,\" says Jake.",
+      "choices": [
         {
-          "id": "leave",
-          "text": "Say goodbye",
-          "end": true
+          "id": "more",
+          "text": "Move your chair",
+          "goto": "hub"
         }
       ]
     },
     "scholar": {
-      "text": "\"I was going to write a book about why magic works. Then I found out you could put it in a lantern.\" He shrugs, delighted all over again. \"Nobody has ever been kept warm by a footnote.\n\n\"The other scholars called it tinkering. They also asked me to fix the lantern.\"",
+      "text": "\"I was going to write a book about why magic works. Then I found out that you could put it in a lantern.\" He shrugs, delighted all over again. \"Nobody has ever been kept warm by a footnote.\n\n\"The other scholars called it tinkering. They also asked me to fix the lantern.\"",
       "choices": [
         {
           "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
-        },
-        {
-          "id": "leave",
-          "text": "Say goodbye",
-          "end": true
+          "text": "\"And did you?\"",
+          "goto": "scholar-end"
         }
       ]
     },
-    "blue": {
-      "text": "You both look at the blue one.\n\n\"No,\" says Jake.",
+    "scholar-end": {
+      "text": "\"It's *much* brighter now,\" says Jake. \"They've had to move the library.\"",
       "choices": [
         {
           "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
-        },
+          "text": "\"Of course they have.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "goblins": {
+      "text": "He stops fiddling, which is rare.\n\n\"Small. Clever. They don't plan for next year, because nobody's ever let them have one. So when they stay in one place and come back on the same nights...\" He turns the bird round and round. \"That's not hunger. Somebody's *organising* them. Did anybody up at the hall ask you that?\"",
+      "effects": [
         {
-          "id": "leave",
-          "text": "Say goodbye",
-          "end": true
+          "setFlag": "a1-jake-on-goblins"
+        }
+      ],
+      "choices": [
+        {
+          "id": "more",
+          "text": "\"Nobody's asked anything yet.\"",
+          "goto": "hub"
         }
       ]
     },
     "christian": {
-      "text": "\"The finest smith you will ever meet, and the last person who would say so. Ask about the leaves on the blade some time. Then watch the subject change.\"",
+      "text": "\"The finest thing you'll ever see, by the last person who'd say so. Ask about the leaves some time. Then watch the subject change.\"",
       "choices": [
         {
           "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
+          "text": "\"I did. It did.\"",
+          "when": [
+            {
+              "said": "resident-christian/hub/blade"
+            }
+          ],
+          "goto": "hub"
         },
         {
-          "id": "leave",
-          "text": "Say goodbye",
+          "id": "on",
+          "text": "\"I'll try it.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "calling": {
+      "text": "\"*Really?*\" He knocks over the bird. \"Nobody ever picks me. They want swords. Right. Right! It'll take the afternoon, and it's mostly being wrong. It's your first calling, though, there's just the one, so be sure. Are you sure?\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"I'm sure.\"",
+          "goto": "scholar-calling"
+        },
+        {
+          "id": "think",
+          "text": "\"Let me think it over.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "scholar-calling": {
+      "text": "He asks you eleven questions, and is only pleased when you say that you don't know. Then there's a candle, a word, and a long afternoon of nothing.\n\nWhen the flame at last leans toward your hand, there's no draught in the room. Jake is looking at your face, and not at the candle.\n\n\"There it is,\" he says softly. \"That's the bit that you can't put in a lantern.\"",
+      "effects": [
+        {
+          "hours": 4
+        },
+        {
+          "becomeClass": "scholar"
+        },
+        {
+          "setFlag": "a1-calling-learned"
+        },
+        {
+          "setFlag": "a1-calling-from-jake"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Watch it lean, one more time",
           "end": true
         }
       ]

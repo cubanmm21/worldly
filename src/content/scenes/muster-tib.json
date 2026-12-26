@@ -1,0 +1,103 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-tib",
+  "title": "Tib",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-tib"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"A hundred and fifty-one,\" says the child, \"and *that's* a hundred and fifty-two, but he was there before, so he doesn't count.\"\n\nThis is Tib Fennick, who is Maud's grandchild, and has a bit of slate.\n\n\"I'm doing the soldiers. Nobody else is.\"",
+      "choices": [
+        {
+          "id": "right",
+          "text": "\"Is that all of them?\"",
+          "goto": "count"
+        },
+        {
+          "id": "good",
+          "text": "\"What are you going to do with the number?\"",
+          "goto": "number"
+        },
+        {
+          "id": "go",
+          "text": "Don't make Tib lose count",
+          "end": true
+        }
+      ]
+    },
+    "number": {
+      "text": "\"Have it,\" says Tib, astonished that anyone should ask.",
+      "choices": [
+        {
+          "id": "right",
+          "text": "\"Is that all of them?\"",
+          "goto": "count"
+        },
+        {
+          "id": "go",
+          "text": "Leave the count to the counter",
+          "end": true
+        }
+      ]
+    },
+    "count": {
+      "text": "\"No-o. There's the ones with tents. That's these.\" The slate is turned round to show you: long rows of strokes. \"And there's eight that haven't *got* a tent. They come in the evening, and they go away again over there.\"\n\nA finger points to the west, at a lot of hedges.\n\n\"I did them underneath,\" says Tib.",
+      "effects": [
+        {
+          "setFlag": "a1-tib-count"
+        }
+      ],
+      "choices": [
+        {
+          "id": "clever",
+          "text": "\"That's better than the clerk's list.\"",
+          "goto": "clever"
+        },
+        {
+          "id": "careful",
+          "text": "\"Don't follow them, Tib.\"",
+          "goto": "careful"
+        }
+      ]
+    },
+    "clever": {
+      "text": "\"I *know*,\" says Tib.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave the slate in good hands",
+          "end": true
+        }
+      ]
+    },
+    "careful": {
+      "text": "\"I didn't. I did it from the loft.\" There's a pause. \"They don't talk when they walk. I tried it. It's hard.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Stay in the loft.\"",
+          "end": true
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"A hundred and forty-nine,\" says Tib darkly. \"Two of them are *hiding*.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Try the latrine.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "road-rider",
+  "title": "A Sealed Dispatch",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "road-rider"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"You! Is that Stowbridge behind you, or have they moved it?\"\n\nThe rider's boots are red to the knee with dried mud. There's no red mud in this country. The case on the strap has been knotted shut, and the knot has been sealed.",
+      "effects": [
+        {
+          "setFlag": "p-dispatch-courier"
+        }
+      ],
+      "choices": [
+        {
+          "id": "straight",
+          "text": "\"Straight on, not far. What's happened?\"",
+          "goto": "sealed"
+        },
+        {
+          "id": "mud",
+          "text": "\"You've come a long way in those boots.\"",
+          "when": [
+            {
+              "any": [
+                {
+                  "background": "farmer"
+                },
+                {
+                  "background": "miner"
+                },
+                {
+                  "skill": {
+                    "id": "survival",
+                    "min": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "goto": "mud"
+        },
+        {
+          "id": "open",
+          "text": "\"They'll ask me who you were. What do I tell them?\"",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 14,
+            "success": "told",
+            "failure": "untold"
+          }
+        },
+        {
+          "id": "pass",
+          "text": "Point the way and stand aside",
+          "end": true
+        }
+      ]
+    },
+    "sealed": {
+      "text": "\"I carry it. I don't know it. That's what the wax is for.\"\n\nThe rider looks past you, at the carts and the banners and all those spears going the other way. \"They're never for the east?\"\n\n\"Ashfield,\" you say.\n\n\"Never heard of it.\"\n\nYou get a nod, as if that were the best thing anybody could say about a place.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Let the rider go",
+          "end": true
+        }
+      ]
+    },
+    "mud": {
+      "text": "\"Clay. It's all clay out there. Gets into the bread.\" A heel is knocked against a heel, and a flake of the east falls on your road. \"They had a harvest standing when I left. I shouldn't think they have now.\"\n\nThat was more than the rider meant to say. The strap is tugged straight.",
+      "choices": [
+        {
+          "id": "who",
+          "text": "\"Who burned it?\"",
+          "goto": "burned"
+        },
+        {
+          "id": "go",
+          "text": "\"Go safely.\"",
+          "end": true
+        }
+      ]
+    },
+    "burned": {
+      "text": "\"Depends who you ask. I'm paid not to ask.\" A look back over the shoulder, at nothing. \"Both lots had torches.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Let the rider go",
+          "end": true
+        }
+      ]
+    },
+    "told": {
+      "text": "\"Say a man with a sore backside.\" Then, lower: \"Say the eastern garrison has asked for help three times, and this is the fourth. You didn't hear it from the wax.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I heard nothing.\"",
+          "end": true
+        }
+      ]
+    },
+    "untold": {
+      "text": "\"Tell them I was tired, and that you gave me the road.\" The hand on the case hasn't moved. \"I'd be obliged for the second part.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Give up the road",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Stowbridge,\" says the rider, doing up a strap. \"Straight on. You said. I'm only letting my legs come back.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on",
+          "end": true
+        }
+      ]
+    }
+  }
+}

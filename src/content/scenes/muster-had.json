@@ -1,0 +1,155 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-had",
+  "title": "Had Roke",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "companion": "garrick-stoll",
+          "is": "with"
+        },
+        {
+          "not": {
+            "flag": "a1-had-met-garrick"
+          }
+        }
+      ],
+      "passage": "stoll"
+    },
+    {
+      "when": [
+        {
+          "heard": "muster-had"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Don't tell me,\" says the old soldier with his boots off. \"You're the new expeditioner, you've come to be introduced, and Brennan's told you I'm a comfort to the young. Hadley Roke. Had. I *have* had, and I will again.\"",
+      "choices": [
+        {
+          "id": "calt",
+          "text": "\"He said that you were the joker.\"",
+          "goto": "hub"
+        },
+        {
+          "id": "boots",
+          "text": "\"He said to watch my boots round you.\"",
+          "goto": "boots"
+        },
+        {
+          "id": "go",
+          "text": "\"I'll come back when you're dressed.\"",
+          "end": true
+        }
+      ]
+    },
+    "boots": {
+      "text": "\"He's never forgiven me for that. They came out of the river *cleaner*.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Sit down, well away from the river",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"Pull up a drum,\" says Had. \"It's no good for anything else, Pell put a foot through it.\"",
+      "choices": [
+        {
+          "id": "ten",
+          "text": "\"Ten years with Calt?\"",
+          "once": true,
+          "goto": "ten"
+        },
+        {
+          "id": "worry",
+          "text": "\"What does he worry about?\"",
+          "once": true,
+          "goto": "worry"
+        },
+        {
+          "id": "joss",
+          "text": "\"You're hard on Joss.\"",
+          "once": true,
+          "goto": "joss"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to air his feet",
+          "end": true
+        }
+      ]
+    },
+    "ten": {
+      "text": "\"We've an arrangement. He does the worrying, and I don't. Ten years, and neither of us has had a day off.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"Who got the better of it?\"",
+          "goto": "ten-end"
+        }
+      ]
+    },
+    "ten-end": {
+      "text": "\"I did,\" says Had at once. For a moment he looks across the fire at the lean man counting heads. \"I got a good deal the better of it.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Leave him that",
+          "goto": "hub"
+        }
+      ]
+    },
+    "worry": {
+      "text": "\"You. Me. Whether it'll rain. A letter he read, last month, in a garrison office with nobody in it.\" He pulls on one boot. \"He's not said what. I've not asked. That's how he knows I've noticed.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I'll ask him, then.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "joss": {
+      "text": "\"I'm *lovely* to Joss. I lost three pence to him on purpose.\" Had holds up the other boot, and looks at you through the hole in it. \"He thinks if he asks the right question, somebody'll give him the answer that means he comes home. I'd sooner he asked where the latrine is.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"And what do you tell him?\"",
+          "goto": "joss-end"
+        }
+      ]
+    },
+    "joss-end": {
+      "text": "\"Left of the horses,\" says Had.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Go left of the horses",
+          "goto": "hub"
+        }
+      ]
+    },
+    "stoll": {
+      "text": "Had Roke has stood up, with one boot on.\n\n\"Garrick Stoll,\" he says. \"On *trial*. With the *lodge*. Did you have to bring a note from your mother?\"\n\n\"She sends her regards,\" says Garrick. \"She wants the ladder back.\"\n\nIt takes them some time to be able to talk, after that.",
+      "effects": [
+        {
+          "setFlag": "a1-had-met-garrick"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Sit down and wait",
+          "goto": "hub"
+        }
+      ]
+    }
+  }
+}

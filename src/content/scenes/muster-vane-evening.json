@@ -1,0 +1,366 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-vane-evening",
+  "title": "An Evening at the Pavilion",
+  "with": "vane",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a1-vane-evening"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"{name}. Come in out of the dark.\" Captain Vane gets up. You've never had a captain get up for you.\n\nThere's bread on the map table, the same grey bread the soldiers have. He pours two cups, and gives you the fuller.\n\n\"You were going to tell me about Ashfield,\" he says. \"I've had figures all day. I'd be so glad of something that isn't a figure.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "p-called-vane-aldric"
+            }
+          ],
+          "text": "\"{name}! Aldric, please. There's nobody here but the maps.\" Captain Vane gets up. You've never had a captain get up for you.\n\nThere's bread on the table, the same grey bread the soldiers have. He pours two cups, and gives you the fuller.\n\n\"You were going to tell me about Ashfield,\" he says. \"I've had figures all day. I'd be so glad of something that isn't a figure.\""
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "a1-vane-evening"
+        }
+      ],
+      "choices": [
+        {
+          "id": "harvest",
+          "text": "Tell him about the last good harvest",
+          "effects": [
+            {
+              "setFlag": "a1-vane-told-harvest"
+            }
+          ],
+          "goto": "harvest"
+        },
+        {
+          "id": "well",
+          "text": "Tell him about the winter the well froze",
+          "effects": [
+            {
+              "setFlag": "a1-vane-told-well"
+            }
+          ],
+          "goto": "well"
+        },
+        {
+          "id": "people",
+          "text": "Tell him who taught you what you know",
+          "effects": [
+            {
+              "setFlag": "a1-vane-told-teacher"
+            }
+          ],
+          "goto": "people"
+        },
+        {
+          "id": "turn",
+          "text": "\"You first. Where are you from?\"",
+          "goto": "bridge"
+        },
+        {
+          "id": "go",
+          "text": "\"Another time, sir.\"",
+          "end": true
+        }
+      ]
+    },
+    "harvest": {
+      "text": "You tell him how it's done. The last sheaf is dressed in somebody's old coat, carried round the square, and given a seat at the table, and everyone is polite to it all night.\n\n\"Whose coat?\" asks Vane.\n\n\"The oldest man's. He gets it back in spring. If he's there.\"\n\nHe doesn't write for a moment. Then he does. \"And whose was it last?\"",
+      "choices": [
+        {
+          "id": "name",
+          "text": "\"Nobody's. There wasn't a last sheaf.\"",
+          "goto": "names"
+        }
+      ]
+    },
+    "well": {
+      "text": "Fourteen days of ice. You tell him how they took it in turns to break it, by lamplight, a house an hour, all down the lane. By the end of it people who hadn't spoken in years were passing each other the axe.\n\n\"In what order?\" he asks, smiling.\n\n\"By who had the smallest children.\"\n\n\"That's rather good,\" says Vane, and he means it. \"I've known kingdoms worse governed.\"",
+      "choices": [
+        {
+          "id": "name",
+          "text": "Tell him who broke it first",
+          "goto": "names"
+        }
+      ]
+    },
+    "people": {
+      "text": "You tell him about old Attwood, who taught half the village to read from the only book she had, which was on the diseases of sheep.\n\nVane laughs until he has to set his cup down. \"So a whole generation of you can spell *liver-fluke*.\"\n\n\"She died this week.\"\n\nHe stops laughing. \"Then I'm sorry I came too late to meet her,\" he says. \"What was her first name?\"",
+      "choices": [
+        {
+          "id": "name",
+          "text": "\"Emmot.\"",
+          "goto": "names"
+        }
+      ]
+    },
+    "names": {
+      "text": "He asks good questions. He asks who's kin to whom, and who fell out, and over what. He gets the names right the first time, and uses them. By the second cup he's asking after Jory's father as if he had met him.\n\nIt strikes you that you've been talking for an hour, and that it's a long while since anyone wanted you to.",
+      "effects": [
+        {
+          "setFlag": "a1-vane-names-learned"
+        }
+      ],
+      "choices": [
+        {
+          "id": "him",
+          "text": "\"And you? Where are you from?\"",
+          "goto": "bridge"
+        },
+        {
+          "id": "why",
+          "text": "\"What's it all for? The three companies.\"",
+          "goto": "kingdom"
+        },
+        {
+          "id": "favour",
+          "text": "\"You could do something for them.\"",
+          "goto": "favour"
+        }
+      ]
+    },
+    "bridge": {
+      "text": "\"A toll bridge. My father kept it.\" He turns his cup by the rim. \"Everybody cursed him, and everybody crossed. And every spring, when the ice went out, there he was up to his chest in the river, setting the piers straight, so that they could go on cursing him with dry feet.\"\n\nHe smiles. \"He never explained himself. I used to think that was pride.\"",
+      "effects": [
+        {
+          "setFlag": "a1-vane-told-of-bridge"
+        }
+      ],
+      "choices": [
+        {
+          "id": "so",
+          "text": "\"And now?\"",
+          "goto": "now"
+        },
+        {
+          "id": "why",
+          "text": "\"Is that what the companies are? A toll?\"",
+          "goto": "kingdom"
+        },
+        {
+          "id": "favour",
+          "text": "\"Then do something for the people here.\"",
+          "goto": "favour"
+        }
+      ]
+    },
+    "now": {
+      "text": "\"Now I think he was only tired. Order isn't a thing you have, {name}. It's a thing you keep doing.\"",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"And what are we doing here?\"",
+          "goto": "kingdom"
+        },
+        {
+          "id": "favour",
+          "text": "\"Then do something for the people here.\"",
+          "goto": "favour"
+        },
+        {
+          "id": "go",
+          "text": "Thank him, and say good night",
+          "goto": "bye"
+        }
+      ]
+    },
+    "kingdom": {
+      "text": "\"A loaf in the capital has been through eleven hands,\" says Vane. \"Break any one of them, and somebody I'll never meet goes hungry, and is told by some fellow on a barrel that it was done on purpose. He isn't a wicked man, usually. He's hungry too.\" He looks truly sad. \"Good people get led astray for want of a cart arriving. So I try to see that the carts arrive.\"",
+      "choices": [
+        {
+          "id": "letters",
+          "text": "\"Ashfield wrote six letters about the carts.\"",
+          "goto": "letters"
+        },
+        {
+          "id": "fair",
+          "text": "\"I never thought of it that way.\"",
+          "goto": "fair"
+        },
+        {
+          "id": "favour",
+          "text": "\"Then do something for the people here.\"",
+          "goto": "favour"
+        }
+      ]
+    },
+    "letters": {
+      "text": "\"I have read every one,\" he says. \"They were good letters. He writes like a man building a wall.\"\n\nHe doesn't hurry past it. \"They ought to have been answered by a person. I mean to say so to him, to his face. It isn't much.\"",
+      "choices": [
+        {
+          "id": "favour",
+          "text": "\"You could do more than say it.\"",
+          "goto": "favour"
+        },
+        {
+          "id": "go",
+          "text": "\"It's something. Good night, sir.\"",
+          "goto": "bye"
+        }
+      ]
+    },
+    "fair": {
+      "text": "\"Why should you? You had a field to see to. It's my trade to think of it, and yours to be right about the field.\" He tops up your cup.",
+      "choices": [
+        {
+          "id": "favour",
+          "text": "\"You could do something for the field, then.\"",
+          "goto": "favour"
+        },
+        {
+          "id": "go",
+          "text": "Drink up, and say good night",
+          "goto": "bye"
+        }
+      ]
+    },
+    "favour": {
+      "text": "He puts the pencil down, which you've not seen him do before.\n\n\"Ask me for something,\" says the Captain. \"One thing, that's in my gift tonight. I'd like there to have been one.\"",
+      "choices": [
+        {
+          "id": "chair",
+          "text": "\"Give the elder his own chair back. He's sitting on a crate.\"",
+          "effects": [
+            {
+              "setFlag": "a1-vane-favour-chair"
+            }
+          ],
+          "goto": "chair"
+        },
+        {
+          "id": "ale",
+          "text": "\"Leave the inn a barrel. For the village, not the officers.\"",
+          "effects": [
+            {
+              "setFlag": "a1-vane-favour-ale"
+            }
+          ],
+          "goto": "ale"
+        },
+        {
+          "id": "hobb",
+          "text": "\"Let Hobb Daley sleep. He's shod horses for two days.\"",
+          "effects": [
+            {
+              "setFlag": "a1-vane-favour-hobb"
+            }
+          ],
+          "goto": "hobb"
+        },
+        {
+          "id": "none",
+          "text": "\"Just find what's burning the fields.\"",
+          "effects": [
+            {
+              "setFlag": "a1-vane-favour-none"
+            }
+          ],
+          "goto": "none"
+        }
+      ]
+    },
+    "chair": {
+      "text": "\"On a *crate*?\" He is on his feet and at the flap. You hear him speak to the guard outside, quietly, and you hear the guard run.\n\n\"Thank you,\" he says, coming back. \"That's just the sort of thing one isn't told.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Say good night",
+          "goto": "bye"
+        }
+      ]
+    },
+    "ale": {
+      "text": "\"A barrel. Rhys will be heartbroken.\" He writes it on a slip and signs it. \"They'll think it's a trick, won't they? Tell them it's an apology. No. Tell them it's a barrel.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Say good night",
+          "goto": "bye"
+        }
+      ]
+    },
+    "hobb": {
+      "text": "\"Two days?\" He looks at his own hands for a moment. \"Nobody told me that, and I should have asked.\" He writes it out, signs it, and gives it to the guard. \"He'll have until noon. Longer, if I can find another man who knows which end kicks.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Say good night",
+          "goto": "bye"
+        }
+      ]
+    },
+    "none": {
+      "text": "\"Yes,\" says Vane quietly. \"You would ask for that.\"\n\nHe walks you to the flap himself. \"I'll see it through, {name}. You have my word on it.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Good night, sir.\"",
+          "end": true
+        }
+      ]
+    },
+    "bye": {
+      "text": "He walks you to the flap himself, and holds it.\n\n\"Sleep in your own bed while you can,\" says Captain Vane. \"I always wish I had.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Good night, sir.\"",
+          "end": true
+        },
+        {
+          "id": "name",
+          "text": "\"Good night, Aldric.\"",
+          "when": [
+            {
+              "flag": "p-called-vane-aldric"
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"{name}.\" The Captain looks up from a letter, and is glad to. \"Sit, if you like. I'm no company tonight, I'm afraid. I'm being answered by an office.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "time": "night"
+            }
+          ],
+          "text": "\"Still up?\" says the Captain. There's one lamp left. \"So am I. One of us has an excuse. Go to bed, {name}.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "bridge",
+          "text": "\"Tell me where you're from.\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-vane-told-of-bridge"
+              }
+            }
+          ],
+          "goto": "bridge"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to his letters",
+          "end": true
+        }
+      ]
+    }
+  }
+}

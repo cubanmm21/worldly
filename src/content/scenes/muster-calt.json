@@ -1,0 +1,796 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-calt",
+  "title": "Sergeant Calt",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "quest": "more-hands",
+          "stage": "tell"
+        }
+      ],
+      "passage": "back"
+    },
+    {
+      "when": [
+        {
+          "flag": "a1-met-calt"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Calt,\" says the lean man by the fire. \"I count heads and keep them attached. You'll want to stay on the right side of that.\"\n\nHe's looking at how you stand, and not at what you carry.\n\n\"The writ says *expeditioner*. That can mean a hero, or a thief, or a man who owes money in three towns. What can you do?\"",
+      "effects": [
+        {
+          "setFlag": "a1-met-calt"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ground",
+          "text": "\"I know every ditch between here and the wood.\"",
+          "goto": "ground"
+        },
+        {
+          "id": "fight",
+          "text": "\"I can hold a line.\"",
+          "when": [
+            {
+              "any": [
+                {
+                  "class": "fighter"
+                },
+                {
+                  "background": "soldier"
+                },
+                {
+                  "background": "guard"
+                },
+                {
+                  "skill": {
+                    "id": "melee",
+                    "min": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "goto": "fight"
+        },
+        {
+          "id": "quiet",
+          "text": "\"I can get close to a thing before it knows.\"",
+          "when": [
+            {
+              "any": [
+                {
+                  "class": "ranger"
+                },
+                {
+                  "background": "hunter"
+                },
+                {
+                  "background": "urchin"
+                },
+                {
+                  "skill": {
+                    "id": "stealth",
+                    "min": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "goto": "quiet"
+        },
+        {
+          "id": "know",
+          "text": "\"I can tell you what a thing is before you hit it.\"",
+          "when": [
+            {
+              "any": [
+                {
+                  "class": "scholar"
+                },
+                {
+                  "background": "scribe"
+                },
+                {
+                  "background": "acolyte"
+                },
+                {
+                  "skill": {
+                    "id": "lore",
+                    "min": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "goto": "know"
+        },
+        {
+          "id": "mend",
+          "text": "\"I can put people back together.\"",
+          "when": [
+            {
+              "any": [
+                {
+                  "background": "novice"
+                },
+                {
+                  "skill": {
+                    "id": "medicine",
+                    "min": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "goto": "mend"
+        },
+        {
+          "id": "learn",
+          "text": "\"Less than you'd like. I learn fast.\"",
+          "goto": "learn"
+        }
+      ]
+    },
+    "ground": {
+      "text": "\"*Ditches*,\" says Calt to the pot, with deep respect. \"Eighteen years I've asked the Army for somebody who knows the ditches.\"",
+      "choices": [
+        {
+          "id": "job",
+          "text": "\"What do you need?\"",
+          "goto": "job"
+        }
+      ]
+    },
+    "fight": {
+      "text": "\"Good. So can Dorran, so you'll have company. The trick isn't holding it. The trick is noticing when it's stopped being a line.\"",
+      "choices": [
+        {
+          "id": "job",
+          "text": "\"What do you need?\"",
+          "goto": "job"
+        }
+      ]
+    },
+    "quiet": {
+      "text": "\"Then you'll like Mara. She'll have known for some time that you were coming.\" He doesn't look round. By the farther tent, a woman lifts one hand.",
+      "choices": [
+        {
+          "id": "job",
+          "text": "\"What do you need?\"",
+          "goto": "job"
+        }
+      ]
+    },
+    "know": {
+      "text": "\"Then tell me, and I'll be rude about it, and then I'll do as you say. That's how it goes with Wen, and I've still got both my feet.\"",
+      "choices": [
+        {
+          "id": "job",
+          "text": "\"What do you need?\"",
+          "goto": "job"
+        }
+      ]
+    },
+    "mend": {
+      "text": "Calt takes that more seriously than anything else you might have said.\n\n\"Wen!\" he calls. \"You've got help!\" And to you, lower: \"We've never had two.\"",
+      "choices": [
+        {
+          "id": "job",
+          "text": "\"What do you need?\"",
+          "goto": "job"
+        }
+      ]
+    },
+    "learn": {
+      "text": "\"That's the first honest one I've had off the lodge. The last fellow told me he'd killed a wyvern. I had to show him which end of the horse.\"",
+      "choices": [
+        {
+          "id": "job",
+          "text": "\"What do you need?\"",
+          "goto": "job"
+        }
+      ]
+    },
+    "job": {
+      "text": "\"Two things. Go and say hello to my six. Properly. You learn a name now, you'll shout it right later.\n\n\"Then walk up to those burnt fields and look at the ground. Don't tell me what everyone says about it. Tell me what's *there*.\"",
+      "choices": [
+        {
+          "id": "rules",
+          "text": "\"Anything else I should know?\"",
+          "goto": "rules"
+        },
+        {
+          "id": "go",
+          "text": "\"Right.\"",
+          "end": true
+        }
+      ]
+    },
+    "rules": {
+      "text": "\"Two rules. Nobody's left behind who can be carried. Nobody's lied to who can be told the truth.\" He shrugs. \"There used to be more. Those were the two that people kept.\"",
+      "effects": [
+        {
+          "setFlag": "a1-knows-squad-rules"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I can keep those.\"",
+          "end": true
+        },
+        {
+          "id": "lied",
+          "text": "\"And if the truth's no use to them?\"",
+          "goto": "useless"
+        }
+      ]
+    },
+    "useless": {
+      "text": "\"Then I tell them that it's no use,\" says Calt, \"and we have a drink.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Right.\"",
+          "end": true
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"Heads,\" says Calt, by way of good day. He counts yours. \"One.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "hours": {
+                "from": 18,
+                "until": 6
+              }
+            }
+          ],
+          "text": "The rest of the camp has gone quiet. Calt has turned his back on the fire, so that he can see in the dark.\n\n\"Heads,\" he says. \"One. Sit, if you're sitting.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "prints",
+          "text": "\"There are tracks in the burnt field. Small. Splayed. Too many toes.\"",
+          "when": [
+            {
+              "flag": "a1-read-field-prints"
+            },
+            {
+              "not": {
+                "said": "muster-calt-field/hub/prints"
+              }
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "prints"
+        },
+        {
+          "id": "six",
+          "text": "\"I've met your six.\"",
+          "when": [
+            {
+              "heard": "muster-mara"
+            },
+            {
+              "heard": "muster-pell"
+            },
+            {
+              "heard": "muster-joss"
+            },
+            {
+              "heard": "muster-dorran"
+            },
+            {
+              "heard": "muster-wen"
+            },
+            {
+              "heard": "muster-had"
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "six"
+        },
+        {
+          "id": "cord",
+          "text": "\"That cord on your wrist isn't Army.\"",
+          "once": true,
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "cord"
+        },
+        {
+          "id": "why",
+          "text": "\"What brings you to Ashfield, Sergeant?\"",
+          "once": true,
+          "goto": "why"
+        },
+        {
+          "id": "scouts",
+          "text": "\"Those scouts by the pavilion. Whose are they?\"",
+          "when": [
+            {
+              "flag": "a1-saw-few-scouts"
+            }
+          ],
+          "once": true,
+          "goto": "scouts"
+        },
+        {
+          "id": "captain",
+          "text": "\"Udall says that the Captain always gets results.\"",
+          "when": [
+            {
+              "flag": "p-soldier-praise-vane"
+            }
+          ],
+          "once": true,
+          "goto": "results"
+        },
+        {
+          "id": "more",
+          "text": "\"Are six enough?\"",
+          "when": [
+            {
+              "quest": "more-hands",
+              "is": "unknown"
+            }
+          ],
+          "goto": "more"
+        },
+        {
+          "id": "ready",
+          "text": "\"I'm ready to march.\"",
+          "goto": "ready"
+        },
+        {
+          "id": "go",
+          "text": "\"Sergeant.\"",
+          "end": true
+        }
+      ]
+    },
+    "prints": {
+      "text": "He's still for a moment.\n\n\"Which way?\"\n\n\"In from the north, light. Out again deep in the heel.\"\n\n\"Carrying,\" says Calt. He lets out a breath. \"I was up there this morning. I saw it too, and I thought, *that's what you came to see, you old fool, so of course you see it*.\" He looks at you with real liking. \"I wanted somebody to say it first.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"They've been saying it for a year.\"",
+          "goto": "year"
+        }
+      ]
+    },
+    "year": {
+      "text": "\"I know,\" he says. \"I'm not surprised they were telling the truth. I'm angry that they had to keep on doing it.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Sit with him for a moment",
+          "goto": "hub"
+        }
+      ]
+    },
+    "six": {
+      "text": "\"And?\"\n\nIt isn't small talk. He wants to know what you saw.",
+      "choices": [
+        {
+          "id": "joss",
+          "text": "\"Joss is frightened, and tells people so. I'd have him beside me.\"",
+          "goto": "joss"
+        },
+        {
+          "id": "had",
+          "text": "\"Had jokes so that you needn't talk.\"",
+          "goto": "had"
+        },
+        {
+          "id": "dorran",
+          "text": "\"Somebody should teach Dorran the rest of that song.\"",
+          "goto": "dorran"
+        },
+        {
+          "id": "all",
+          "text": "\"They're watching you to see if you're worried.\"",
+          "goto": "worried"
+        }
+      ]
+    },
+    "joss": {
+      "text": "\"He asked me on the first day if it was all right to be sick beforehand. I said it was a tradition.\" Calt pokes the fire. \"He's nineteen. I've got *boots* that are nineteen.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"He'll do.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "had": {
+      "text": "\"Ten years,\" says Calt. \"He's never said a serious word to me but one, and it was 'duck'.\" You see him decide that you'll do.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"He was right, I expect.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "dorran": {
+      "text": "\"There isn't any more of it. That's all he knows. We've walked four hundred miles to that one verse.\" He considers. \"I'd miss it.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"So would I, by now.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "worried": {
+      "text": "Calt gives a short laugh, and rubs his face, and when his hand comes down the face is easier.\n\n\"Am I?\"\n\n\"Not any more,\" you say.\n\n\"There you are, then. Stick around.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Stick around",
+          "goto": "hub"
+        }
+      ]
+    },
+    "cord": {
+      "text": "His thumb goes to it: a braid of leather, and a wooden bead with something scratched on it that might be a horse.\n\n\"My daughter's work. It's a wolf, I'm told. She thinks I fight monsters.\" He pulls the sleeve down over it. \"I'd like to keep that story intact as long as possible.\"",
+      "choices": [
+        {
+          "id": "help",
+          "text": "\"Then let's go and find you one.\"",
+          "goto": "cord-end"
+        },
+        {
+          "id": "tell",
+          "text": "\"What do you tell her when it isn't monsters?\"",
+          "goto": "cord-tell"
+        }
+      ]
+    },
+    "cord-end": {
+      "text": "\"Aye,\" says Calt. \"That'd be a fine thing to be able to write home.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Let him have his fire",
+          "goto": "hub"
+        }
+      ]
+    },
+    "cord-tell": {
+      "text": "\"That I counted everybody,\" he says after a time, \"and we all came back. It's been true, mostly. She only asks about the all.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Let him have his fire",
+          "goto": "hub"
+        }
+      ]
+    },
+    "why": {
+      "text": "\"I asked for this one.\" He says it to the pot. Then he looks across at the officers' tents, and how near they are.\n\n\"Ask me why when we're out of earshot of all that. On the road. By then I'll know whether I'm a fool.\"",
+      "effects": [
+        {
+          "setFlag": "a1-calt-asked-why"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I'll ask.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "scouts": {
+      "text": "\"The Captain's.\" He scratches his jaw. \"I've been two weeks on the road with them. They come to the cook fire, and they say good evening. And I've never seen one of them eat.\"",
+      "effects": [
+        {
+          "setFlag": "a1-saw-few-scouts"
+        }
+      ],
+      "choices": [
+        {
+          "id": "odd",
+          "text": "\"Never?\"",
+          "goto": "odd"
+        },
+        {
+          "id": "back",
+          "text": "\"Perhaps they don't care for stew.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "odd": {
+      "text": "\"I've eaten that stew,\" says Calt. \"There's a case for it.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Laugh, and leave it there",
+          "goto": "hub"
+        }
+      ]
+    },
+    "results": {
+      "text": "\"He does,\" says Calt.\n\nIt's the same thing the soldiers said, word for word. It doesn't sound the same.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Wait, in case there's more",
+          "goto": "results-end"
+        }
+      ]
+    },
+    "results-end": {
+      "text": "There isn't.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Let it go",
+          "goto": "hub"
+        }
+      ]
+    },
+    "more": {
+      "text": "\"Six and me. Seven, and you're eight. And a wood that goes on till the sea.\" He counts it up again, and it comes out no better. \"If you know people here with some sense and two good legs, I can feed three more. I can't pay them. Tell them that part first.\"",
+      "effects": [
+        {
+          "startQuest": "more-hands"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I'll ask around.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "back": {
+      "text": "Calt looks past you. \"You brought somebody.\"",
+      "choices": [
+        {
+          "id": "garrick",
+          "text": "\"Garrick Stoll. He's done this before.\"",
+          "when": [
+            {
+              "companion": "garrick-stoll",
+              "is": "with"
+            }
+          ],
+          "goto": "garrick"
+        },
+        {
+          "id": "sela",
+          "text": "\"Sela Thorne. She knows the wood.\"",
+          "when": [
+            {
+              "companion": "sela-thorne",
+              "is": "with"
+            }
+          ],
+          "goto": "sela"
+        },
+        {
+          "id": "nell",
+          "text": "\"Nell Ketch. She's owed a cart.\"",
+          "when": [
+            {
+              "companion": "nell-ketch",
+              "is": "with"
+            }
+          ],
+          "goto": "nell"
+        },
+        {
+          "id": "idony",
+          "text": "\"Idony Marsh. She writes things down.\"",
+          "when": [
+            {
+              "companion": "idony-marsh",
+              "is": "with"
+            }
+          ],
+          "goto": "idony"
+        },
+        {
+          "id": "none",
+          "text": "\"They've gone to say their goodbyes.\"",
+          "goto": "nobody"
+        }
+      ]
+    },
+    "garrick": {
+      "text": "\"STOLL!\" roars somebody across the camp. \"They told me you'd died!\"\n\n\"I heard that too,\" says Garrick. \"I didn't care for it.\"\n\n\"Well,\" says Calt, after a while, over the noise that Had Roke is making. \"I suppose I needn't ask.\"",
+      "voice": "hadley-roke",
+      "effects": [
+        {
+          "setFlag": "a1-calt-met-help"
+        },
+        {
+          "endQuest": "more-hands",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "Leave them to it",
+          "goto": "hub"
+        }
+      ]
+    },
+    "sela": {
+      "text": "\"Thorne,\" says Calt. \"You're the one that told the warden.\"\n\nSela looks at the trees.\n\n\"I'd have liked a word with that warden,\" says Calt. \"Mara's yonder. She doesn't talk either. You'll be great friends.\"",
+      "effects": [
+        {
+          "setFlag": "a1-calt-met-help"
+        },
+        {
+          "endQuest": "more-hands",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I think they already are.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "nell": {
+      "text": "\"I should say no,\" Calt tells her. \"You're somebody's sister.\"\n\n\"I'm somebody's sister *here*, too,\" says Nell, \"and they come here.\"\n\nHe opens his mouth, and finds that she has already been round behind the answer. \"Can you do as you're told?\"\n\n\"Once,\" says Nell. \"If it's a good one.\"",
+      "effects": [
+        {
+          "setFlag": "a1-calt-met-help"
+        },
+        {
+          "endQuest": "more-hands",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"She means it.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "idony": {
+      "text": "\"A copyist,\" says Calt.\n\n\"I can carry things,\" Idony says. \"And I was thinking. Whoever goes, and whatever they find, somebody will write it up afterwards. It ought to be a person who was there.\"\n\nCalt has stopped smiling. He looks at her as if she'd handed him something he had dropped.\n\n\"Aye,\" he says. \"It ought.\"",
+      "effects": [
+        {
+          "setFlag": "a1-calt-met-help"
+        },
+        {
+          "endQuest": "more-hands",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I told you she was good.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "nobody": {
+      "text": "\"Then I'll meet them when they've said them,\" says Calt. \"Bring them round. I like to know who I'm shouting at.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I will.\"",
+          "goto": "hub"
+        },
+        {
+          "id": "go",
+          "text": "Go and fetch them",
+          "end": true
+        }
+      ]
+    },
+    "ready": {
+      "text": "\"It'll be the briefing in the morning, at your elder's hall, and then straight out. We'll not be back this way for days.\"\n\nHe looks at you across the fire. \"So if there's anyone here you've not said good night to, go and say it. I'll wait. I'm not being kind. I want your mind on the wood.\"",
+      "choices": [
+        {
+          "id": "now",
+          "text": "\"It's done. I'm ready.\"",
+          "when": [
+            {
+              "flag": "a1-met-hest"
+            }
+          ],
+          "goto": "night"
+        },
+        {
+          "id": "hest",
+          "text": "\"I haven't reported to the Lieutenant.\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-met-hest"
+              }
+            }
+          ],
+          "goto": "hest-first"
+        },
+        {
+          "id": "wait",
+          "text": "\"Give me a little longer.\"",
+          "goto": "wait"
+        }
+      ]
+    },
+    "hest-first": {
+      "text": "\"Then you don't exist yet. Middle of the camp. Scar, no cloak, no patience.\" He shoos you off with the spoon.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go and exist",
+          "end": true
+        }
+      ]
+    },
+    "wait": {
+      "text": "\"Take it,\" says Calt. \"The wood's not going anywhere. I've asked.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I'll come and find you.\"",
+          "end": true
+        }
+      ]
+    },
+    "night": {
+      "text": "\"One,\" says Calt, and he touches his sleeve, as if you had been written there. \"Get some sleep.\"\n\nYou go home, bar the door, and lie listening. Boots go up the lane, and boots come back. Somewhere there's an axe, then a dog, then nothing. One lamp is burning late in the elder's hall.\n\nYou're asleep before it goes out.",
+      "effects": [
+        {
+          "setFlag": "a1-ready"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sleep",
+          "text": "Sleep until morning",
+          "end": true
+        }
+      ]
+    }
+  }
+}

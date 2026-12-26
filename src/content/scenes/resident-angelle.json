@@ -3,70 +3,160 @@
   "id": "resident-angelle",
   "title": "Angelle",
   "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "resident-angelle"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
   "passages": {
     "hello": {
-      "text": "Angelle looks at your boots first, then your hands, then your face, in that order, and seems to have learned everything she needed.\n\n\"When did you last eat? No. Do not tell me. I can see it.\"",
+      "text": "Angelle looks at your boots first, then your hands, then your face, in that order.\n\n\"Two days,\" she says. \"And when did you last eat? No. Do not tell me. I can see it.\"",
       "choices": [
         {
-          "id": "pack",
-          "text": "Let her look through your pack",
-          "goto": "pack",
-          "when": [
-            {
-              "not": {
-                "trait": "ruthless"
-              }
-            }
-          ]
+          "id": "honest",
+          "text": "\"There was some cheese.\"",
+          "goto": "cheese"
         },
         {
-          "id": "mother",
-          "text": "Ask why they call her the adventurers' mother",
-          "goto": "mother",
+          "id": "hug",
+          "text": "Let yourself be looked after",
           "when": [
             {
               "not": {
                 "trait": "ruthless"
               }
             }
-          ]
+          ],
+          "goto": "hug"
+        },
+        {
+          "id": "fuss",
+          "text": "\"I'm fine. Don't fuss.\"",
+          "when": [
+            {
+              "not": {
+                "trait": "ruthless"
+              }
+            }
+          ],
+          "goto": "fuss"
         },
         {
           "id": "cold",
-          "text": "Tell her that you do not need mothering",
-          "goto": "cold",
+          "text": "\"I don't need mothering.\"",
           "when": [
             {
               "trait": "ruthless"
             }
-          ]
-        },
-        {
-          "id": "jake-christian",
-          "text": "Ask about the smith and the alchemist",
-          "goto": "jake-christian"
+          ],
+          "goto": "cold"
         },
         {
           "id": "leave",
-          "text": "Say goodbye",
+          "text": "\"I can't stay.\"",
+          "end": true
+        }
+      ]
+    },
+    "cheese": {
+      "text": "\"*Some* cheese.\" She repeats it as another person might say \"some arson\". Something warm is in your hand before you've sat down. \"Eat. Then talk. In that order, and I will know.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Eat, then talk",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hug": {
+      "text": "It's a proper one. It smells of bread and lavender, and it goes on until you've stopped holding your shoulders up.\n\n\"There,\" says Angelle. \"Now you are home. The rest was only walking.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Now I'm home.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "fuss": {
+      "text": "\"I am not fussing. I am *counting*,\" says Angelle, doing up the button you'd missed. \"You had two gloves when you left.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Look for the other glove",
+          "goto": "hub"
+        }
+      ]
+    },
+    "cold": {
+      "text": "\"No,\" says Angelle, and looks at you for a while. \"I have known you since you were as high as that table. I have heard how you talk to people.\"\n\nIt isn't said loudly. She folds the cloth she was holding. \"I feed anyone who is hungry. Kindness, you will have to bring some of your own. Come back when you have it. I mean that too.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Say nothing",
+          "goto": "hub"
+        },
+        {
+          "id": "leave",
+          "text": "Go",
+          "end": true
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"Well?\" says Angelle. She has started on somebody's socks. They might be yours.",
+      "choices": [
+        {
+          "id": "pack",
+          "text": "Let her look through your pack",
+          "once": true,
+          "when": [
+            {
+              "not": {
+                "trait": "ruthless"
+              }
+            }
+          ],
+          "goto": "pack"
+        },
+        {
+          "id": "soldiers",
+          "text": "\"Are the soldiers behaving?\"",
+          "once": true,
+          "goto": "soldiers"
+        },
+        {
+          "id": "friends",
+          "text": "\"How are Jake and Christian taking it?\"",
+          "once": true,
+          "goto": "friends"
+        },
+        {
+          "id": "village",
+          "text": "\"How is everybody, really?\"",
+          "once": true,
+          "goto": "village"
+        },
+        {
+          "id": "march",
+          "text": "\"I'll be marching north with them.\"",
+          "once": true,
+          "goto": "march"
+        },
+        {
+          "id": "leave",
+          "text": "\"I'll be back for supper.\"",
           "end": true
         }
       ]
     },
     "pack": {
       "text": "She has it open before you finish agreeing. The bandages go on top, where you can reach them with one hand. The wet things come out. Something wrapped in cloth, and still warm, goes in.\n\n\"There. Half the people who do not come home had what they needed at the bottom of the bag.\"",
-      "choices": [
-        {
-          "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
-        },
-        {
-          "id": "leave",
-          "text": "Say goodbye",
-          "end": true
-        }
-      ],
       "effects": [
         {
           "practise": {
@@ -74,50 +164,52 @@
             "amount": 3
           }
         }
-      ]
-    },
-    "mother": {
-      "text": "\"Because somebody has to be.\" She laughs. \"They come through here with a sword and a song. I ask whether they have dry socks. You would be surprised how many have never been asked.\n\n\"Miguel and I have a full table most nights. Nobody who sits at it is a stranger for long.\"",
+      ],
       "choices": [
         {
           "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
-        },
-        {
-          "id": "leave",
-          "text": "Say goodbye",
-          "end": true
+          "text": "\"Yes, Angelle.\"",
+          "goto": "hub"
         }
       ]
     },
-    "cold": {
-      "text": "\"No,\" says Angelle, and looks at you for a while. \"I have heard how you talk to people.\"\n\nIt is not said loudly. She folds the cloth she was holding. \"I feed anyone who is hungry. Kindness, you will have to bring some of your own. Come back when you have it. I mean that too.\"",
+    "soldiers": {
+      "text": "\"They say please. They wipe their feet. One of them fixed my gate.\" She pulls the thread tight. \"And there is a number on it now, and nobody can tell me what it is for. I asked three of them. They were so *nice* about not knowing.\"",
       "choices": [
         {
           "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
-        },
-        {
-          "id": "leave",
-          "text": "Say goodbye",
-          "end": true
+          "text": "\"I'll ask, too.\"",
+          "goto": "hub"
         }
       ]
     },
-    "jake-christian": {
-      "text": "\"Christian and Jake? Retired, they say.\" She does not sound convinced. \"They walked further than anyone here, and now they pretend to care about hinges and cough syrup.\n\n\"They are good. So are the other shops. Go where you like, nobody here will be offended. Well. Jake will pretend to be.\"",
+    "friends": {
+      "text": "\"Christian is making hinges very loudly. Jake has hidden something under the floor, and he wants everyone to ask him what it is.\" She shakes her head. \"They walked farther than anyone here, those two. Now they pretend to care about hinges and cough syrup. When the soldiers came up the road, I saw both of them count.\"",
       "choices": [
         {
           "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
-        },
+          "text": "\"I'll look in on them.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "village": {
+      "text": "She doesn't answer at once. It's one of the things about Angelle.\n\n\"Tired,\" she says. \"They are tired of being brave every night and then doing the milking. The Ketch boy does not sing any more. Bessa cries in her cellar, where she thinks it does not carry.\" She bites off the thread. \"Go and see them. Do not bring anything. Just go in and sit down.\"",
+      "choices": [
         {
-          "id": "leave",
-          "text": "Say goodbye",
-          "end": true
+          "id": "more",
+          "text": "\"I will.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "march": {
+      "text": "Her needle stops, and starts again.\n\n\"Of course you will,\" says Angelle. \"Then these need to be done by tonight, and I need the other one off your foot. *Now*, please. I am not sending you into a wood with a hole in your heel.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Give her the sock",
+          "goto": "hub"
         }
       ]
     }

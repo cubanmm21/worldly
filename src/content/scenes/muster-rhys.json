@@ -1,0 +1,88 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-rhys",
+  "title": "Lieutenant Rhys",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-rhys"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Wonderful to have the lodge with us!\" You can see your own face in the lieutenant's breastplate. \"Davan Rhys, Eastern Company. Captain Vane speaks so highly of expeditioners. And you're *local*. That's marvellous. That's colour.\"",
+      "choices": [
+        {
+          "id": "local",
+          "text": "\"I'm also tired.\"",
+          "goto": "tired"
+        },
+        {
+          "id": "barn",
+          "text": "\"Your men have sealed our barn.\"",
+          "goto": "barn"
+        },
+        {
+          "id": "go",
+          "text": "\"Lieutenant.\" Move on",
+          "end": true
+        }
+      ]
+    },
+    "tired": {
+      "text": "\"Of course you are!\" He laughs, warmly, and exactly long enough. \"If there's anything you want for, anything at all, do say so to somebody.\"",
+      "choices": [
+        {
+          "id": "barn",
+          "text": "\"Your men have sealed our barn.\"",
+          "goto": "barn"
+        },
+        {
+          "id": "go",
+          "text": "Move on",
+          "end": true
+        }
+      ]
+    },
+    "barn": {
+      "text": "\"For its protection.\"\n\n\"It's empty. Has nobody asked you why?\"\n\nLieutenant Rhys looks toward the pavilion before he answers. It takes less than a second, and he doesn't seem to know that he's done it.\n\n\"I'm sure the Captain has it in hand,\" he says.",
+      "choices": [
+        {
+          "id": "press",
+          "text": "\"I asked what *you* think.\"",
+          "goto": "press"
+        },
+        {
+          "id": "go",
+          "text": "\"I'm sure he has.\"",
+          "end": true
+        }
+      ]
+    },
+    "press": {
+      "text": "For a moment there's a younger man behind all that polish, and he has thought about it.\n\n\"I think,\" says Rhys, \"that it's a lovely evening.\" He straightens a cuff that was already straight. \"Do try the ale. I'm told there's some left.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave him with his evening",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Still settling in?\" says Rhys, to somebody just behind your ear. There's nobody there. \"Splendid.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Move on",
+          "end": true
+        }
+      ]
+    }
+  }
+}
