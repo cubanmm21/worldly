@@ -22,6 +22,8 @@ const ARC = 0.16;
 const GRAVITY = 14;
 /** How fast arrows and stones fly, in metres a second. */
 const FLIGHT = 34;
+/** How far the view leans from whoever's turn it is towards their enemies, at most, in metres. */
+const LEAN = 6;
 /** Seconds between a blow landing and what follows, and of quiet between turns. */
 const BEAT = { blow: 0.28, turn: 0.25, word: 0.35, fall: 0.6 } as const;
 /** How quickly someone turns, per second. */
@@ -171,6 +173,19 @@ export class Staging {
   }
 
   /** Words over someone's head. */
+  /** Between someone and their nearest enemy, but near enough to them that both are in view. */
+  #facedBy(who: Seat): Spot {
+    const fighters = this.#host.shown()?.fighters ?? [];
+    const side = fighters.find((f) => f.id === who.id)?.side;
+    const enemies = fighters.filter((f) => f.side !== side && f.state === 'standing');
+    const away = (f: Spot): number => Math.hypot(f.x - who.x, f.z - who.z);
+    const nearest = enemies.sort((a, b) => away(a) - away(b))[0];
+    if (!nearest) return who;
+    const far = away(nearest);
+    const share = Math.min(far / 2, LEAN) / Math.max(far, 0.01);
+    return { x: who.x + (nearest.x - who.x) * share, z: who.z + (nearest.z - who.z) * share };
+  }
+
   #say(id: string, words: string, kind: WordKind): void {
     const seat = this.#host.seat(id);
     const height = this.#host.shown()?.fighters.find((f) => f.id === id)?.height ?? 1.75;
@@ -196,7 +211,7 @@ export class Staging {
         yield* wait(BEAT.turn);
         shown();
         const who = seat(event.who);
-        if (who) watch(who);
+        if (who) watch(this.#facedBy(who));
         yield* wait(BEAT.turn);
         return;
       }

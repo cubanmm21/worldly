@@ -523,6 +523,10 @@
   }
 
   @media (max-width: 48rem) {
+    .top {
+      top: 4.25rem;
+    }
+
     .bottom {
       bottom: 0.5rem;
     }
