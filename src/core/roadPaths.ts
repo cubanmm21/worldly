@@ -267,10 +267,19 @@ const SQUARE = 32;
 export class RoadIndex {
   readonly #squares = new Map<number, Piece[]>();
   readonly #reach: number;
+  readonly #deck: Readonly<Record<RoadPath['kind'], number>>;
 
-  /** `reach` is how far from a road a spot can be and still find it, in metres. */
-  constructor(roads: readonly RoadPath[], reach: number) {
+  /**
+   * `reach` is how far from a road a spot can be and still find it, and `deck` how
+   * far from its middle a bridge carries someone, in metres.
+   */
+  constructor(
+    roads: readonly RoadPath[],
+    reach: number,
+    deck: Readonly<Record<RoadPath['kind'], number>>,
+  ) {
     this.#reach = reach;
+    this.#deck = deck;
     for (const { points, kind } of roads) {
       points.forEach((a, i) => {
         const b = points[i + 1];
@@ -292,12 +301,13 @@ export class RoadIndex {
     }
   }
 
-  /** The road nearest to a spot, if one is within reach. */
+  /** The road nearest to a spot, if one is within reach. Whoever is on a bridge is on it, however near another road is. */
   nearest(x: number, z: number): RoadHit | undefined {
     const pieces = this.#squares.get(Math.floor(z / SQUARE) * 4096 + Math.floor(x / SQUARE));
     if (!pieces) return undefined;
     let best = this.#reach * this.#reach;
     let found: Piece | undefined;
+    let onBridge = false;
     // Where roads meet at different heights, their surfaces blend: each counts
     // the more the closer it is, so there is no step from one to the other.
     let heights = 0;
@@ -312,7 +322,11 @@ export class RoadIndex {
       const weight = 1 / ((d + 3) * (d + 3));
       heights += (a.height + (b.height - a.height) * t) * weight;
       weights += weight;
-      if (d < best) [best, found] = [d, piece];
+      const carries = (a.bridge || b.bridge) && d <= this.#deck[piece.kind] ** 2;
+      if (onBridge ? carries && d < best : carries || d < best) {
+        [best, found] = [d, piece];
+        onBridge = carries;
+      }
     }
     if (!found) return undefined;
     const { a, b, kind } = found;

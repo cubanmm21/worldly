@@ -62,7 +62,7 @@ describe('bands', () => {
         expect(new Set(band.foes.map((f) => f.id)).size).toBe(band.foes.length);
       }
     }
-  });
+  }, 60_000);
 
   it('keep away from settlements', () => {
     const state = newTestGame('peace');

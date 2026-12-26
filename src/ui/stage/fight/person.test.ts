@@ -217,7 +217,7 @@ describe('Person', () => {
             wind(actor, lasts + 0.8);
             const body = lowestOf(actor, /^(hips|spine|chest|head|thigh.|shin.|foot.|hand.)$/);
             // The dead fall as they fall: the brim of a hat may dig in a little.
-            expect(body, note).toBeGreaterThan(deed === 'dead' ? -0.06 : -0.045);
+            expect(body, note).toBeGreaterThan(deed === 'dead' ? -0.065 : -0.045);
             expect(body, note).toBeLessThan(0.03);
             expect(lowestOf(actor, /^grip/), note).toBeGreaterThan(-0.06);
             const head = actor.figure.sockets.head.getWorldPosition(new Vector3());

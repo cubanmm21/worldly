@@ -26,6 +26,10 @@ export const cultureSchema = z
   .strictObject({
     id: idSchema.describe('Unique culture ID, e.g. "kaihara".'),
     name: nameSchema.describe('The homeland as people speak of it, e.g. "Kaihara".'),
+    realm: z
+      .literal(true)
+      .optional()
+      .describe('Set for one culture only: the Realm, where every game begins, always has it.'),
     people: nameSchema.describe('The people, as an adjective or noun, e.g. "Kaiharan".'),
     description: z
       .string()

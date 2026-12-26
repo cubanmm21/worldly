@@ -4,6 +4,7 @@
     {
       "id": "aldermark",
       "name": "Aldermark",
+      "realm": true,
       "people": "Aldermen",
       "description": "Castles, charters, and long memories. Aldermen keep their oaths and their grudges, and trust stone walls more than strangers.",
       "rulerTitle": "King",

@@ -76,6 +76,10 @@ const TOWN_MIN_LEVEL = 2.4;
 
 /** Half the width of the levelled strip under each kind of road, and where its banks end. */
 export const ROAD_HALF_WIDTH = { road: 2.6, track: 1.7 } as const;
+/** How high the side of a bridge can be for someone to step up onto it, in metres. */
+const BRIDGE_STEP = 0.9;
+/** How far from its middle a bridge carries someone. */
+const DECK = { road: ROAD_HALF_WIDTH.road + 0.3, track: ROAD_HALF_WIDTH.track + 0.3 } as const;
 const ROAD_BANK = 13;
 
 /** Water deeper than this cannot be walked through. */
@@ -178,7 +182,7 @@ export class Land {
         covers: (x, z) => this.#covers(x, z),
       },
     );
-    this.#roadIndex = new RoadIndex(this.roads, ROAD_BANK + ROAD_HALF_WIDTH.road);
+    this.#roadIndex = new RoadIndex(this.roads, ROAD_BANK + ROAD_HALF_WIDTH.road, DECK);
     if (this.#home) this.#home.hidden = this.#hiddenPlace();
   }
 
@@ -285,7 +289,11 @@ export class Land {
       if (!this.canStand(x, z)) return false;
       const next = this.heightAt(x, z);
       // Only climbing is limited: anyone can scramble down.
-      if (next - height > (MAX_SLOPE * length) / steps) return false;
+      const climb = next - height;
+      if (climb > (MAX_SLOPE * length) / steps) {
+        // One can step up onto a bridge from beside it.
+        if (climb > BRIDGE_STEP || !this.#roadIndex.nearest(x, z)?.bridge) return false;
+      }
       height = next;
     }
     return true;
@@ -367,7 +375,19 @@ export class Land {
     ] as const) {
       const close = this.heightAt(x + a * HIDDEN.size * 0.7, z + b * HIDDEN.size * 0.7);
       uneven = Math.max(uneven, Math.abs(close - height));
-      if (close < 0.6) return -Infinity;
+      // No steps in the middle of it either.
+      let step = height;
+      for (let out = 1; out <= HIDDEN.size * 0.7; out++) {
+        const next = this.heightAt(x + a * out, z + b * out);
+        if (Math.abs(next - step) > MAX_SLOPE * 0.8) return -Infinity;
+        step = next;
+      }
+      // Dry on every side, and in the corners between them.
+      const corner = this.heightAt(
+        x + (a - b) * HIDDEN.size * 0.75,
+        z + (a + b) * HIDDEN.size * 0.75,
+      );
+      if (Math.min(close, corner) < 0.6) return -Infinity;
       around += this.heightAt(x + a * 45, z + b * 45) / 4;
       if (this.#roadIndex.nearest(x + a * HIDDEN.fromRoad, z + b * HIDDEN.fromRoad))
         return -Infinity;
@@ -466,7 +486,7 @@ export class Land {
     if (!hit) return height;
     // A bridge has edges: beside it is the water, not a bank.
     if (hit.bridge) {
-      const onDeck = hit.distance <= ROAD_HALF_WIDTH[hit.kind] + 0.3;
+      const onDeck = hit.distance <= DECK[hit.kind];
       return onDeck ? Math.max(height, hit.height) : height;
     }
     const onRoad = smoothstep(ROAD_BANK, ROAD_HALF_WIDTH[hit.kind], hit.distance) * (1 - levelled);

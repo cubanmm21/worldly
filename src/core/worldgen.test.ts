@@ -66,6 +66,8 @@ describe('generateWorld', () => {
       const start = settlementById(world, world.startId);
       expect(start.kind).toBe('village');
       expect(countryOf(world, start).id).toBe(world.realmId);
+      // Ashfield looks the same in every world.
+      expect(countryOf(world, start).cultureId).toBe('aldermark');
       for (const country of world.countries) {
         const capital = settlementById(world, country.capitalId);
         expect(capital.kind).toBe('city');
