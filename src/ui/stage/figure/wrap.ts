@@ -23,6 +23,12 @@ import { ringPoint, type Point, type Ring } from './sculpt';
 /** Takes a point of a flat model to its place on a body. */
 export type Wrap = (point: Point) => Point;
 
+/** The same wrap, some metres further off the body. */
+export const lifted =
+  (wrap: Wrap, off: number): Wrap =>
+  ([x, y, z]) =>
+    wrap([x, y, z + off]);
+
 /** How far one radian around each part reaches in the flat models, in metres, as in plate.py. */
 const TURN = { torso: 0.14, arm: 0.055, leg: 0.07, foot: 0.05 } as const;
 
@@ -40,10 +46,13 @@ export function aroundTrunk(m: Measures): Wrap {
   };
 }
 
-/** Around the hips and over the skirts worn beneath, from `top` down. `turn` moves it round, in radians. */
-export function aroundHips(m: Measures, top: number, turn = 0): Wrap {
-  // The least that hoops spread for each metre below the hips.
-  const spread = Math.max(m.spread, 0.2);
+/**
+ * Around the hips and over the skirts worn beneath, from `top` down. `turn` moves
+ * it round, in radians. `least` is how far it spreads at least for each metre
+ * below the hips: widely for hoops of steel, less for what hangs.
+ */
+export function aroundHips(m: Measures, top: number, turn = 0, least = 0.2): Wrap {
+  const spread = Math.max(m.spread, least);
   return ([x, y, z]) => {
     const high = top + y;
     const base = torsoAt(m, Math.max(high, 0.87), z);

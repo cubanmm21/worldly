@@ -1,0 +1,21 @@
+{
+  "$schema": "./hints.schema.json",
+  "hints": [
+    {
+      "id": "walk",
+      "text": "Walk with W A S D, or click where you want to go"
+    },
+    {
+      "id": "look",
+      "text": "Drag with the right button to look around, and scroll to come closer"
+    },
+    {
+      "id": "run",
+      "text": "Hold Shift to run"
+    },
+    {
+      "id": "map",
+      "text": "Press M for the map, and again to come back"
+    }
+  ]
+}

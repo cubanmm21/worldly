@@ -10,8 +10,9 @@
   /** The game session. */
   let { session }: { session: GameSession } = $props();
 
-  /** How long a line stays, in milliseconds. */
-  const STAY = 6000;
+  /** How long a line stays, in milliseconds, and how much longer for each letter of it. */
+  const STAY = 4500;
+  const STAY_PER_LETTER = 45;
   /** The most lines at once. */
   const MOST = 5;
 
@@ -21,16 +22,28 @@
 
   $effect(() => {
     const { game } = session;
-    if (!game || game.scene || game.notices === last || game.notices.length === 0) return;
+    if (
+      !game ||
+      game.scene ||
+      session.opening ||
+      game.notices === last ||
+      game.notices.length === 0
+    )
+      return;
     last = game.notices;
     const fresh = game.notices.map((text) => ({ id: nextId++, text }));
     lines = [...lines, ...fresh].slice(-MOST);
-    const ids = new Set(fresh.map((l) => l.id));
-    setTimeout(() => (lines = lines.filter((l) => !ids.has(l.id))), STAY);
+    for (const { id, text } of fresh) {
+      setTimeout(
+        () => (lines = lines.filter((l) => l.id !== id)),
+        STAY + text.length * STAY_PER_LETTER,
+      );
+    }
   });
 </script>
 
-<div class="news" aria-live="polite">
+<!-- Whoever is talking should not be hidden behind it. -->
+<div class="news" class:aside={session.game?.scene} aria-live="polite">
   {#each lines as { id, text } (id)}
     <p>{text}</p>
   {/each}
@@ -45,6 +58,14 @@
     gap: 0.35rem;
     justify-items: start;
     pointer-events: none;
+  }
+
+  .news {
+    transition: opacity 0.3s;
+  }
+
+  .aside {
+    opacity: 0;
   }
 
   p {

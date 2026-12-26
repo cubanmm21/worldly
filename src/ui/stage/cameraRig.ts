@@ -47,6 +47,14 @@ const PARTING = 0.55;
 const PATIENCE = 2.5;
 /** Frames before the land's own word that it is ready counts. */
 const SETTLING = 3;
+/** In a conversation: how near it comes, in metres; how far round to the side of the hero's
+ * back it goes, in radians; and how far up the screen the speakers stand, in parts of its
+ * height, which leaves the lower half to their words. */
+const TALK_DISTANCE = 13;
+const TALK_SIDE = 1.15;
+const TALK_LIFT = 0.2;
+/** Half the usual room between two people talking, in metres. */
+const HALF_APART = 0.95;
 /** A narrow lens, like a photograph of a model. */
 const LENS = 28;
 const HALF_LENS = Math.tan((LENS * Math.PI) / 360);
@@ -80,6 +88,12 @@ const smooth = (from: number, to: number, value: number): number => {
   return t * t * (3 - 2 * t);
 };
 
+/** A place on the ground, which may move. */
+interface Spot {
+  readonly x: number;
+  readonly z: number;
+}
+
 /** Moves the camera. Set what it should do; `update` eases it there. */
 export class CameraRig {
   readonly camera = new PerspectiveCamera(LENS, 1, 0.5, 6000);
@@ -112,6 +126,11 @@ export class CameraRig {
   #frames = SETTLING;
   #rested = 0;
   #rising = false;
+  /** Who the hero is talking to, and the view to go back to afterwards. */
+  #other: Spot | undefined;
+  #before: { readonly yaw: number; readonly goal: number } | undefined;
+  /** How far up the screen the middle of the view is, in parts of its height. */
+  #lift = 0;
 
   /** How far up it is. See the top of this file. */
   get height(): number {
@@ -174,6 +193,44 @@ export class CameraRig {
     this.#line = this.#goal;
     this.#sight = height > CHANGE ? 'map' : 'hero';
     if (this.#sight === 'hero') this.#offset.set(0, 0, 0);
+  }
+
+  /** Looks from one side at once, in radians. 0 looks from +Z. */
+  face(yaw: number): void {
+    this.yaw = yaw;
+    this.#yawGoal = yaw;
+  }
+
+  /**
+   * Shows the hero and whoever they are talking to from the side, above where the words are.
+   * Without anyone, goes back to the view there was before.
+   */
+  converse(other: Spot | undefined): void {
+    if (other === this.#other) return;
+    if (other && !this.#before) {
+      this.#before = { yaw: this.#yawGoal, goal: this.#goal };
+      const back = Math.atan2(this.#follow.x - other.x, this.#follow.z - other.z);
+      // Round to whichever side is nearer to where it is now.
+      const [right, left] = [TALK_SIDE, -TALK_SIDE].map((side) => {
+        const turn = back + side - this.yaw;
+        return Math.atan2(Math.sin(turn), Math.cos(turn));
+      });
+      const turn = Math.abs(right ?? 0) < Math.abs(left ?? 0) ? right : left;
+      this.#yawGoal = this.yaw + (turn ?? 0);
+      if (this.#sight === 'hero') this.goTo(Math.min(this.height, TALK_DISTANCE));
+    } else if (!other && this.#before) {
+      const { yaw, goal } = this.#before;
+      const turn = yaw - this.yaw;
+      this.#yawGoal = this.yaw + Math.atan2(Math.sin(turn), Math.cos(turn));
+      if (this.#sight === 'hero') this.goTo(heightAt(goal));
+      this.#before = undefined;
+    }
+    this.#other = other;
+  }
+
+  /** The row of the picture that the view is centred on, from 0 at the bottom to 1. */
+  get centre(): number {
+    return 0.5 + this.#lift;
   }
 
   /** Turns around what it looks at, in radians. */
@@ -242,9 +299,13 @@ export class CameraRig {
     this.#move(seconds, ease(7));
     this.#part(seconds);
     this.yaw += (this.#yawGoal - this.yaw) * ease(9);
+    this.#lift += ((this.#other ? TALK_LIFT : 0) - this.#lift) * ease(5);
     if (!this.#jump) {
-      this.#follow.x += (target.x - this.#follow.x) * ease(9);
-      this.#follow.z += (target.z - this.#follow.z) * ease(9);
+      // Halfway between two people talking, or at the hero.
+      const [dx, dz] = this.#other ? [this.#other.x - target.x, this.#other.z - target.z] : [0, 0];
+      const part = Math.min(0.5, HALF_APART / (Math.hypot(dx, dz) || 1));
+      this.#follow.x += (target.x + dx * part - this.#follow.x) * ease(9);
+      this.#follow.z += (target.z + dz * part - this.#follow.z) * ease(9);
       this.#follow.y += (target.y - this.#follow.y) * ease(5);
     }
     if (this.#homing) this.#offset.multiplyScalar(1 - ease(6));
@@ -371,6 +432,10 @@ export class CameraRig {
     camera.position.y += raise;
     camera.lookAt(focus.x, focus.y + lift, focus.z);
     const near = Math.max(0.4, distance * 0.04);
+    const lifted = camera.view?.enabled ? camera.view.offsetY : 0;
+    const lifting = Math.abs(lifted - this.#lift) > 0.0005;
+    // Shifting the picture, and not turning the camera, keeps the ground as tilted as it was.
+    if (lifting) camera.setViewOffset(1, 1, 0, this.#lift, 1, 1);
     if (Math.abs(camera.near - near) > near * 0.02) {
       camera.near = near;
       camera.updateProjectionMatrix();

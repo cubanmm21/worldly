@@ -86,7 +86,7 @@ it**, whether made in Blender or in code. Put new work next to it and compare:
   read from afar.
 - **One calm place.** The blade is quiet, so that the hilt can be rich.
 
-It is made by `tools/blender/longsword.py`. How such pieces reach the game:
+It is made by `tools/blender/swords.py`. How such pieces reach the game:
 [the gear plan](../docs/plans/m1-14.md#blender).
 
 ## Painted art (portraits and scenes)

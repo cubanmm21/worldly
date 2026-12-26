@@ -8,8 +8,8 @@
  * after a release, `SAVE_FORMAT_VERSION` goes up (see docs/design/saves.md).
  *
  * Depends on: schema.ts (Zod), ids.ts, rng.ts, character.ts, world.ts,
- * worldgen.ts, encounters.ts, fog.ts, land.ts, walking.ts, scene.ts and
- * turn.ts (to begin the first scene).
+ * worldgen.ts, encounters.ts, fog.ts, land.ts, remarks.ts, walking.ts,
+ * scene.ts, text.ts, and turn.ts (to begin the game).
  */
 import {
   createCharacter,
@@ -22,11 +22,12 @@ import type { GameContent } from './content';
 import { encountersSchema } from './encounters';
 import { clearFog, exploredSchema, unexplored } from './fog';
 import { idSchema } from './ids';
-import { landOf } from './land';
+import { firstLayout, landOf, outwardFrom, roadInto, WAY_IN } from './land';
+import { noRemarks, remarksStateSchema } from './remarks';
 import { seedRng } from './rng';
-import { startScene } from './scene';
 import { z } from './schema';
-import { MAX_NOTICES, playTurn } from './turn';
+import { fillText } from './text';
+import { MAX_NOTICES, notice, playTurn } from './turn';
 import { moveTo } from './walking';
 import { worldSchema, type World } from './world';
 import { generateWorld } from './worldgen';
@@ -47,8 +48,14 @@ export const MAX_SEED_LENGTH = 100;
 /** How far around the first town the hero knows the land, in times its radius. */
 const KNOWN_HOME = 2;
 
-/** The scene every new game begins in. */
-export const STARTING_SCENE_ID = 'crossroads';
+/** The scene of the first person met in every new game: the courier with the letter. */
+export const OPENING_SCENE_ID = 'courier';
+/** How far ahead of the hero, on the road into the first village, the courier waits, in metres. */
+const COURIER_AHEAD = 38;
+/** How far from the middle of the road the courier stands, in metres. */
+const ROADSIDE = 3.2;
+/** How close the hero comes before the courier calls out, in metres. */
+const COURIER_HAILS = 15;
 
 /** An unsigned 32-bit integer, the unit of RNG state. */
 const uint32 = z.int().min(0).max(0xffff_ffff);
@@ -108,6 +115,8 @@ export const gameStateSchema = z
     flags: z
       .record(idSchema, hour)
       .describe('What scenes remember: each flag, with the hour it was set.'),
+    // Saves from before there were remarks begin with none said.
+    remarks: remarksStateSchema.default(noRemarks),
     notices: z
       .array(z.string().max(500))
       .max(MAX_NOTICES)
@@ -136,7 +145,11 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     throw new RangeError(`Seeds may be at most ${MAX_SEED_LENGTH} characters long.`);
   }
   const player = createCharacter(content, { ...character, id: PLAYER_ID });
-  const world = generateWorld(seed, Object.values(content.cultures));
+  const world = generateWorld(
+    seed,
+    Object.values(content.cultures),
+    firstLayout(content.layouts).name,
+  );
   const state: GameState = {
     saveFormatVersion: SAVE_FORMAT_VERSION,
     seed,
@@ -159,6 +172,7 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     scene: null,
     sceneHistory: {},
     flags: {},
+    remarks: noRemarks(),
     notices: [],
   };
   // Of the whole world, the hero knows the first town and the land around it.
@@ -167,20 +181,41 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
   if (home) clearFog(state.explored, home.x, home.z, home.radius * KNOWN_HOME);
   return playTurn(state, content, (turn) => {
     moveTo(turn, state.position.x, state.position.z);
-    startScene(turn, STARTING_SCENE_ID);
+    const at = courierSpot(seed, world);
+    turn.state.encounters = [
+      { id: OPENING_SCENE_ID, sceneId: OPENING_SCENE_ID, ...at, hails: COURIER_HAILS },
+    ];
+    const { errand } = lookup(content.backgrounds, character.backgroundId, 'background');
+    notice(turn, fillText(errand, turn.state, content));
   });
 }
 
-/** Where the story begins: on the road, within sight of the first village. */
+/** Where the story begins: on the road into the first village, outside its checkpoint. */
 function startingSpot(seed: string, world: World): { x: number; z: number } {
+  return roadIn(seed, world, WAY_IN);
+}
+
+/** Where the courier waits: at the side of that road, on the hero's way in. */
+function courierSpot(seed: string, world: World): { x: number; z: number } {
+  const land = landOf({ seed, world });
+  const middle = roadIn(seed, world, WAY_IN - COURIER_AHEAD);
+  const road = land.roadAt(middle.x, middle.z);
+  if (!road) return middle;
+  const sides = [ROADSIDE, -ROADSIDE].map((side) => ({
+    x: middle.x - road.dirZ * side,
+    z: middle.z + road.dirX * side,
+  }));
+  return sides.find((s) => land.canWalk(middle.x, middle.z, s.x, s.z)) ?? middle;
+}
+
+/** The spot on the road into the first village that is some metres from its middle. */
+function roadIn(seed: string, world: World, out: number): { x: number; z: number } {
   const land = landOf({ seed, world });
   const home = land.towns.find((t) => t.settlement.id === world.startId);
-  const road = land.roads.find((r) => r.from === world.startId || r.to === world.startId);
-  if (!home || !road) throw new Error('The first village is missing its road.');
-  const points = road.from === world.startId ? road.points : [...road.points].reverse();
-  const spot = points.find(
-    (p) => (p.x - home.x) ** 2 + (p.z - home.z) ** 2 > (home.radius + 25) ** 2,
-  );
+  if (!home) throw new Error('The first village is missing.');
+  const points = outwardFrom(roadInto(land, world.startId), world.startId);
+  const spot =
+    points.find((p) => (p.x - home.x) ** 2 + (p.z - home.z) ** 2 >= out ** 2) ?? points.at(-1);
   return spot ? { x: spot.x, z: spot.z } : { x: home.x, z: home.z };
 }
 
@@ -218,16 +253,20 @@ export function brokenReference(state: GameState, content: GameContent): string 
     if (!Object.hasOwn(content.backgrounds, c.backgroundId)) return 'a background';
     if (c.traits.some((t) => !Object.hasOwn(content.traits, t))) return 'a trait';
   }
-  if (state.encounters.some((e) => !Object.hasOwn(content.scenes, e.sceneId))) {
-    return 'a part of the story';
-  }
-  if (state.scene) {
-    const scene = Object.hasOwn(content.scenes, state.scene.sceneId)
-      ? content.scenes[state.scene.sceneId]
-      : undefined;
-    if (!scene || !Object.hasOwn(scene.passages, state.scene.passageId)) {
-      return 'a part of the story';
-    }
-  }
   return undefined;
+}
+
+/**
+ * A loaded state without the scenes this version of the game no longer has.
+ * Scenes come and go between versions, and losing one must not cost a campaign.
+ */
+export function withoutLostScenes(state: GameState, content: GameContent): GameState {
+  const known = (id: string) => Object.hasOwn(content.scenes, id);
+  const { scene } = state;
+  const passages = scene && known(scene.sceneId) ? content.scenes[scene.sceneId]?.passages : {};
+  return {
+    ...state,
+    scene: scene && Object.hasOwn(passages ?? {}, scene.passageId) ? scene : null,
+    encounters: state.encounters.filter((e) => known(e.sceneId)),
+  };
 }

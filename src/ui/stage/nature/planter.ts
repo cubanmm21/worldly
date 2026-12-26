@@ -38,6 +38,8 @@ const HEDGE_BUSH_REACH = 1.7;
 const FURTHEST = TREE_CELL * 0.6 + HEDGE_TREE_REACH;
 /** The share of squares inside a settlement that may hold a tree. */
 const TOWN_TREES = 0.13;
+/** Whoever asks with a margin no wider than this is planting grass. */
+const GRASS_MARGIN = 0.5;
 /** The side of the squares by which settlements are looked up. */
 const TOWN_CELL = 256;
 /** The side of the squares that share the same two shapes of each species. */
@@ -77,7 +79,7 @@ export class Planter {
     this.#cultureAt = cultureAt;
     this.#set = set;
     for (const town of land.towns) {
-      const reach = town.radius * 2.2;
+      const reach = town.extent;
       for (let i = Math.floor((town.x - reach) / TOWN_CELL); i * TOWN_CELL <= town.x + reach; i++) {
         for (
           let j = Math.floor((town.z - reach) / TOWN_CELL);
@@ -107,7 +109,7 @@ export class Planter {
     let result: 'wild' | 'free' = 'wild';
     for (const town of this.townsNear(x, z)) {
       const away = Math.hypot(town.x - x, town.z - z);
-      if (away > town.radius * 2.2) continue;
+      if (away > town.extent) continue;
       const plan = this.#land.planOf(town.settlement.id);
       for (const f of plan.fields) {
         const dx = x - f.x;
@@ -116,8 +118,20 @@ export class Planter {
         const wide = Math.abs(dx * f.faceZ - dz * f.faceX);
         if (deep < f.depth / 2 + margin && wide < f.width / 2 + margin) return 'used';
       }
-      if (away > town.radius * 1.12) continue;
-      result = 'free';
+      for (const camp of plan.camps) {
+        const dx = x - camp.x;
+        const dz = z - camp.z;
+        const deep = Math.abs(dx * camp.faceX + dz * camp.faceZ);
+        const wide = Math.abs(dx * camp.faceZ - dz * camp.faceX);
+        if (deep > camp.depth / 2 + margin || wide > camp.width / 2 + margin) continue;
+        // Grass is left between the tents, but whatever is taller was cleared away.
+        if (margin > GRASS_MARGIN) return 'used';
+        if (plan.blocks(x, z)) return 'used';
+        for (const lane of camp.lanes) if (nearLine(x, z, lane, 2)) return 'used';
+        result = 'free';
+      }
+      if (away > Math.max(town.radius * 1.12, town.reach)) continue;
+      if (away < town.radius * 1.12) result = 'free';
       if (away < plan.squareRadius + margin) return 'used';
       for (let k = 0; k < 9; k++) {
         const r = k === 0 ? 0 : margin;
@@ -125,11 +139,7 @@ export class Planter {
         if (plan.blocks(x + Math.cos(a) * r, z + Math.sin(a) * r)) return 'used';
       }
       for (const street of plan.streets) {
-        for (let i = 1; i < street.length; i++) {
-          const a = street[i - 1];
-          const b = street[i];
-          if (a && b && distanceToLine(x, z, a, b) < 2.4 + margin * 0.5) return 'used';
-        }
+        if (nearLine(x, z, street, 2.4 + margin * 0.5)) return 'used';
       }
     }
     return result;
@@ -374,6 +384,19 @@ function pick(mix: Mix, roll: number): SpeciesId {
     if (left <= 0) return species;
   }
   return mix[0]?.[0] ?? 'oak';
+}
+
+/** Whether a spot is nearer than a distance to a line of points. */
+function nearLine(
+  x: number,
+  z: number,
+  line: readonly { readonly x: number; readonly z: number }[],
+  within: number,
+): boolean {
+  return line.some((b, i) => {
+    const a = line[i - 1];
+    return a !== undefined && distanceToLine(x, z, a, b) < within;
+  });
 }
 
 /** How far a spot is from a line between two points. */

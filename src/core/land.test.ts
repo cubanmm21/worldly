@@ -7,7 +7,7 @@ import { findWay } from './wayfinding';
 import { generateWorld } from './worldgen';
 
 const cultures = Object.values(testContent.cultures);
-const world = generateWorld('land-test', cultures);
+const world = generateWorld('land-test', cultures, 'Ashfield');
 const land = new Land('land-test', world);
 
 describe('the land', () => {

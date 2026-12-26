@@ -9,7 +9,7 @@
     "id": {
       "type": "string",
       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-      "description": "Unique scene ID. Must match the file name, e.g. \"crossroads\"."
+      "description": "Unique scene ID. Must match the file name, e.g. \"courier\"."
     },
     "title": {
       "type": "string",
@@ -25,10 +25,8 @@
           "type": "string",
           "enum": [
             "road",
-            "sea",
             "explore",
-            "arrive",
-            "camp"
+            "arrive"
           ],
           "description": "The moment at which it can be drawn."
         },
@@ -1223,13 +1221,13 @@
                     "id": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                      "description": "Identifies the choice within its passage, e.g. \"search-the-shrine\"."
+                      "description": "Identifies the choice within its passage, e.g. \"ask-the-price\"."
                     },
                     "text": {
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 200,
-                      "description": "What the player reads, e.g. \"Search the shrine\"."
+                      "description": "What the player reads, e.g. \"Ask what it pays\"."
                     },
                     "when": {
                       "description": "The choice is only shown if all of these hold.",
@@ -2391,13 +2389,13 @@
                     "id": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                      "description": "Identifies the choice within its passage, e.g. \"search-the-shrine\"."
+                      "description": "Identifies the choice within its passage, e.g. \"ask-the-price\"."
                     },
                     "text": {
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 200,
-                      "description": "What the player reads, e.g. \"Search the shrine\"."
+                      "description": "What the player reads, e.g. \"Ask what it pays\"."
                     },
                     "when": {
                       "description": "The choice is only shown if all of these hold.",
@@ -3580,13 +3578,13 @@
                     "id": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                      "description": "Identifies the choice within its passage, e.g. \"search-the-shrine\"."
+                      "description": "Identifies the choice within its passage, e.g. \"ask-the-price\"."
                     },
                     "text": {
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 200,
-                      "description": "What the player reads, e.g. \"Search the shrine\"."
+                      "description": "What the player reads, e.g. \"Ask what it pays\"."
                     },
                     "when": {
                       "description": "The choice is only shown if all of these hold.",
@@ -4785,13 +4783,13 @@
                     "id": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                      "description": "Identifies the choice within its passage, e.g. \"search-the-shrine\"."
+                      "description": "Identifies the choice within its passage, e.g. \"ask-the-price\"."
                     },
                     "text": {
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 200,
-                      "description": "What the player reads, e.g. \"Search the shrine\"."
+                      "description": "What the player reads, e.g. \"Ask what it pays\"."
                     },
                     "when": {
                       "description": "The choice is only shown if all of these hold.",

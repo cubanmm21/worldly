@@ -1,0 +1,1168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "remarks": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique remark ID."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90,
+            "description": "The words, about ten at most unless it is a greeting. May use {placeholders}."
+          },
+          "answer": {
+            "description": "For \"chat\": what the other person says back, about ten words at most.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90
+          },
+          "by": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "hero",
+                "companion",
+                "folk"
+              ]
+            },
+            "description": "Who can say it: \"hero\" to themselves, a \"companion\" (from M4 on), or \"folk\", the people of a settlement."
+          },
+          "moment": {
+            "type": "string",
+            "enum": [
+              "greeted",
+              "new-land",
+              "new-place",
+              "old-place",
+              "hurt",
+              "dog",
+              "sight",
+              "nightfall",
+              "morning",
+              "chat",
+              "quiet"
+            ],
+            "description": "When it fits. \"greeted\": the player greets them. \"new-land\", \"new-place\", \"old-place\": just arrived in a country or settlement never seen, or one seen long ago. \"hurt\": the hero has lost half their health. \"dog\": a dog is near. \"sight\": something comes into view. \"nightfall\", \"morning\": the hour has just come. \"chat\": two people stand together. \"quiet\": nothing has happened for a while."
+          },
+          "sight": {
+            "description": "For \"sight\": what has come into view.",
+            "type": "string",
+            "enum": [
+              "village",
+              "town",
+              "city",
+              "inn",
+              "shrine",
+              "smith",
+              "healer",
+              "store",
+              "alchemist",
+              "hall",
+              "well",
+              "board",
+              "stall",
+              "field",
+              "bridge",
+              "river",
+              "sea",
+              "forest",
+              "mountains",
+              "marsh"
+            ]
+          },
+          "dog": {
+            "description": "For \"dog\": which one, doing what.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Only about this animal. Left out for any.",
+                "type": "string",
+                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "doing": {
+                "description": "Only while it does one of these.",
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "stand",
+                    "walk",
+                    "run",
+                    "sit",
+                    "lie",
+                    "sniff",
+                    "bow",
+                    "petted"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "where": {
+            "description": "Only in a settlement, or only outside one. Left out for anywhere.",
+            "type": "string",
+            "enum": [
+              "town",
+              "wild"
+            ]
+          },
+          "from": {
+            "description": "The first hour of the day it suits. Needs \"until\".",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "until": {
+            "description": "The hour from which it no longer suits. May be past midnight. Needs \"from\".",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "when": {
+            "description": "Every condition must hold. They are about the world and the player.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "flag": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This flag has been set by an effect."
+                    }
+                  },
+                  "required": [
+                    "flag"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "skill": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "melee",
+                            "archery",
+                            "athletics",
+                            "stealth",
+                            "survival",
+                            "medicine",
+                            "persuasion",
+                            "lore"
+                          ]
+                        },
+                        "min": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "min"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Someone in the party has at least this rank."
+                    }
+                  },
+                  "required": [
+                    "skill"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "attribute": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "might",
+                            "grace",
+                            "grit",
+                            "wits",
+                            "will",
+                            "charm"
+                          ]
+                        },
+                        "min": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "min"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Someone in the party has at least this much."
+                    }
+                  },
+                  "required": [
+                    "attribute"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "trait": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The player has this trait."
+                    }
+                  },
+                  "required": [
+                    "trait"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "class": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Someone in the party has this class."
+                    }
+                  },
+                  "required": [
+                    "class"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "background": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The player has this background."
+                    }
+                  },
+                  "required": [
+                    "background"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "culture": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The player comes from this culture."
+                    }
+                  },
+                  "required": [
+                    "culture"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "race": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The player is of this race."
+                    }
+                  },
+                  "required": [
+                    "race"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "localCulture": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This is the culture of the country here."
+                    }
+                  },
+                  "required": [
+                    "localCulture"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "placeKind": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "village",
+                          "town",
+                          "city"
+                        ]
+                      },
+                      "description": "The current (or last) settlement is one of these sizes."
+                    }
+                  },
+                  "required": [
+                    "placeKind"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "terrain": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "plains",
+                          "forest",
+                          "hills",
+                          "mountains",
+                          "marsh",
+                          "steppe"
+                        ]
+                      },
+                      "description": "The land here is one of these."
+                    }
+                  },
+                  "required": [
+                    "terrain"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "port": {
+                      "type": "boolean",
+                      "description": "Whether ships sail from this settlement."
+                    }
+                  },
+                  "required": [
+                    "port"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "inRealm": {
+                      "type": "boolean",
+                      "description": "Whether this is the Realm."
+                    }
+                  },
+                  "required": [
+                    "inRealm"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "time": {
+                      "type": "string",
+                      "enum": [
+                        "day",
+                        "night"
+                      ],
+                      "description": "It is day, or it is night."
+                    }
+                  },
+                  "required": [
+                    "time"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "season": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "spring",
+                          "summer",
+                          "autumn",
+                          "winter"
+                        ]
+                      },
+                      "description": "It is one of these."
+                    }
+                  },
+                  "required": [
+                    "season"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "silver": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "The player has at least this much money."
+                    }
+                  },
+                  "required": [
+                    "silver"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "At least this many days have passed."
+                    }
+                  },
+                  "required": [
+                    "day"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "flag": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This flag has been set by an effect."
+                            }
+                          },
+                          "required": [
+                            "flag"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "skill": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "enum": [
+                                    "melee",
+                                    "archery",
+                                    "athletics",
+                                    "stealth",
+                                    "survival",
+                                    "medicine",
+                                    "persuasion",
+                                    "lore"
+                                  ]
+                                },
+                                "min": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "min"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Someone in the party has at least this rank."
+                            }
+                          },
+                          "required": [
+                            "skill"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "attribute": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "enum": [
+                                    "might",
+                                    "grace",
+                                    "grit",
+                                    "wits",
+                                    "will",
+                                    "charm"
+                                  ]
+                                },
+                                "min": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "min"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Someone in the party has at least this much."
+                            }
+                          },
+                          "required": [
+                            "attribute"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "trait": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The player has this trait."
+                            }
+                          },
+                          "required": [
+                            "trait"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "class": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "Someone in the party has this class."
+                            }
+                          },
+                          "required": [
+                            "class"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "background": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The player has this background."
+                            }
+                          },
+                          "required": [
+                            "background"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "culture": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The player comes from this culture."
+                            }
+                          },
+                          "required": [
+                            "culture"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "race": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The player is of this race."
+                            }
+                          },
+                          "required": [
+                            "race"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "localCulture": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This is the culture of the country here."
+                            }
+                          },
+                          "required": [
+                            "localCulture"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "placeKind": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "village",
+                                  "town",
+                                  "city"
+                                ]
+                              },
+                              "description": "The current (or last) settlement is one of these sizes."
+                            }
+                          },
+                          "required": [
+                            "placeKind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "terrain": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "plains",
+                                  "forest",
+                                  "hills",
+                                  "mountains",
+                                  "marsh",
+                                  "steppe"
+                                ]
+                              },
+                              "description": "The land here is one of these."
+                            }
+                          },
+                          "required": [
+                            "terrain"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "port": {
+                              "type": "boolean",
+                              "description": "Whether ships sail from this settlement."
+                            }
+                          },
+                          "required": [
+                            "port"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "inRealm": {
+                              "type": "boolean",
+                              "description": "Whether this is the Realm."
+                            }
+                          },
+                          "required": [
+                            "inRealm"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "time": {
+                              "type": "string",
+                              "enum": [
+                                "day",
+                                "night"
+                              ],
+                              "description": "It is day, or it is night."
+                            }
+                          },
+                          "required": [
+                            "time"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "season": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "spring",
+                                  "summer",
+                                  "autumn",
+                                  "winter"
+                                ]
+                              },
+                              "description": "It is one of these."
+                            }
+                          },
+                          "required": [
+                            "season"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "silver": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991,
+                              "description": "The player has at least this much money."
+                            }
+                          },
+                          "required": [
+                            "silver"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "day": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991,
+                              "description": "At least this many days have passed."
+                            }
+                          },
+                          "required": [
+                            "day"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ],
+                      "description": "The condition inside does not hold."
+                    }
+                  },
+                  "required": [
+                    "not"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "any": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "flag": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This flag has been set by an effect."
+                              }
+                            },
+                            "required": [
+                              "flag"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "skill": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "enum": [
+                                      "melee",
+                                      "archery",
+                                      "athletics",
+                                      "stealth",
+                                      "survival",
+                                      "medicine",
+                                      "persuasion",
+                                      "lore"
+                                    ]
+                                  },
+                                  "min": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "min"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Someone in the party has at least this rank."
+                              }
+                            },
+                            "required": [
+                              "skill"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "attribute": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "enum": [
+                                      "might",
+                                      "grace",
+                                      "grit",
+                                      "wits",
+                                      "will",
+                                      "charm"
+                                    ]
+                                  },
+                                  "min": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "min"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Someone in the party has at least this much."
+                              }
+                            },
+                            "required": [
+                              "attribute"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "trait": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The player has this trait."
+                              }
+                            },
+                            "required": [
+                              "trait"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "class": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "Someone in the party has this class."
+                              }
+                            },
+                            "required": [
+                              "class"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "background": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The player has this background."
+                              }
+                            },
+                            "required": [
+                              "background"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "culture": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The player comes from this culture."
+                              }
+                            },
+                            "required": [
+                              "culture"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "race": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The player is of this race."
+                              }
+                            },
+                            "required": [
+                              "race"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "localCulture": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This is the culture of the country here."
+                              }
+                            },
+                            "required": [
+                              "localCulture"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "placeKind": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "village",
+                                    "town",
+                                    "city"
+                                  ]
+                                },
+                                "description": "The current (or last) settlement is one of these sizes."
+                              }
+                            },
+                            "required": [
+                              "placeKind"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "terrain": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "plains",
+                                    "forest",
+                                    "hills",
+                                    "mountains",
+                                    "marsh",
+                                    "steppe"
+                                  ]
+                                },
+                                "description": "The land here is one of these."
+                              }
+                            },
+                            "required": [
+                              "terrain"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "port": {
+                                "type": "boolean",
+                                "description": "Whether ships sail from this settlement."
+                              }
+                            },
+                            "required": [
+                              "port"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "inRealm": {
+                                "type": "boolean",
+                                "description": "Whether this is the Realm."
+                              }
+                            },
+                            "required": [
+                              "inRealm"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "time": {
+                                "type": "string",
+                                "enum": [
+                                  "day",
+                                  "night"
+                                ],
+                                "description": "It is day, or it is night."
+                              }
+                            },
+                            "required": [
+                              "time"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "season": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "spring",
+                                    "summer",
+                                    "autumn",
+                                    "winter"
+                                  ]
+                                },
+                                "description": "It is one of these."
+                              }
+                            },
+                            "required": [
+                              "season"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "silver": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991,
+                                "description": "The player has at least this much money."
+                              }
+                            },
+                            "required": [
+                              "silver"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "day": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991,
+                                "description": "At least this many days have passed."
+                              }
+                            },
+                            "required": [
+                              "day"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "description": "At least one of these holds."
+                    }
+                  },
+                  "required": [
+                    "any"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "who": {
+            "description": "Only someone like this says it. For the hero and companions.",
+            "type": "object",
+            "properties": {
+              "background": {
+                "description": "They have this background.",
+                "type": "string",
+                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "class": {
+                "description": "They have this class.",
+                "type": "string",
+                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "race": {
+                "description": "They are of this race.",
+                "type": "string",
+                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "trait": {
+                "description": "They have this trait.",
+                "type": "string",
+                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "by",
+          "moment"
+        ],
+        "additionalProperties": false,
+        "description": "A short line in a bubble above a head."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "remarks"
+  ],
+  "additionalProperties": false
+}

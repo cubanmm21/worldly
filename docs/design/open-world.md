@@ -168,13 +168,15 @@ back.
 - **Encounters** are scenes that wait in the world: a traveller by the road, a
   cart, a grave. They appear ahead of the player as they walk, marked when
   close. The player can walk over to them or walk on by.
-- Coming up to one opens its [scene](narrative.md) as dialogue.
+- Coming up to one opens its [scene](narrative.md) as dialogue. Some call out, and begin
+  by themselves when the player is near (`hails`). Whoever is talked to stays there.
 
 ## Travel by map
 
 On the map, clicking a settlement the player has been to, or one a road leads
 to from here, offers to travel there. The party goes by road, hours pass, and
-encounters can stop them on the way. Ships sail between harbours.
+night stops them. Nothing on a journey opens a page of text; what can happen on the way
+will be met in the world itself. Ships sail between harbours.
 
 ## Handcrafted places
 

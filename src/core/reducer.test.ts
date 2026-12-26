@@ -14,7 +14,7 @@ import { landOf } from './land';
 import { applyAction, modeOf } from './reducer';
 import { playRandomly } from './robot.testing';
 import { MAX_NAME_PART } from './character';
-import { createGame, MAX_SEED_LENGTH, STARTING_SCENE_ID } from './state';
+import { createGame, MAX_SEED_LENGTH, OPENING_SCENE_ID } from './state';
 import { newSceneGame, newTestGame, testCharacter, testContent } from './testFixtures';
 import { exitsFrom } from './world';
 
@@ -28,12 +28,44 @@ function deepFreeze<T>(value: T): T {
 }
 
 describe('createGame', () => {
-  it('begins in the first scene, near the starting place', () => {
+  it('begins on the road in, with a reason to be there and the courier ahead', () => {
     const game = createGame({ seed: 'ashen-crown', character: testCharacter }, testContent);
-    expect(game.scene?.sceneId).toBe(STARTING_SCENE_ID);
+    expect(game.scene).toBeNull();
+    expect(game.inTown).toBe(false);
+    expect(game.encounters.map((e) => e.sceneId)).toEqual([OPENING_SCENE_ID]);
+    expect(game.notices).toHaveLength(1);
+    expect(game.notices[0]).not.toContain('{');
     expect(game.placeId).toBe(game.world.startId);
     expect(game.silver).toBe(60); // a merchant's purse
   });
+
+  it('puts the courier on the way into the village, where they call out once', () => {
+    for (let i = 0; i < 12; i++) {
+      const game = createGame({ seed: `road-in-${i}`, character: testCharacter }, testContent);
+      const land = landOf(game);
+      const [courier] = game.encounters;
+      if (!courier) throw new Error('No courier.');
+      expect(land.roadAt(game.position.x, game.position.z), game.seed).toBeDefined();
+      expect(land.canStand(courier.x, courier.z), game.seed).toBe(true);
+
+      // Follow the road toward the square until someone calls out.
+      const start = (p: { x: number; z: number }) =>
+        (p.x - game.position.x) ** 2 + (p.z - game.position.z) ** 2 < 0.01;
+      const road = land.roads.find(
+        (r) => [r.from, r.to].includes(game.placeId) && r.points.some(start),
+      );
+      if (!road) throw new Error('No road.');
+      const points = road.from === game.placeId ? [...road.points].reverse() : road.points;
+      const from = points.findIndex(start);
+      let state = game;
+      for (const p of points.slice(from + 1)) {
+        if (state.scene || state.inTown) break;
+        state = applyAction(state, { type: 'walk', x: p.x, z: p.z }, testContent);
+      }
+      expect(state.scene?.sceneId, game.seed).toBe(OPENING_SCENE_ID);
+      expect(state.encounters).toEqual([]);
+    }
+  }, 60_000);
 
   it('gives identical games for the same seed, and others for other seeds', () => {
     expect(newTestGame('ashen-crown')).toEqual(newTestGame('ashen-crown'));

@@ -2,7 +2,7 @@
   The character sheet: who the player is, their attributes, skills, and
   progress.
 
-  Depends on: core (state, party, character, content).
+  Depends on: core (state, party, character, content, text).
 -->
 <script lang="ts">
   import {
@@ -18,11 +18,20 @@
   import type { GameContent } from '../core/content';
   import { playerOf } from '../core/party';
   import type { GameState } from '../core/state';
+  import { fillText } from '../core/text';
 
   let { game, content }: { game: GameState; content: GameContent } = $props();
 
   const player = $derived(playerOf(game));
   const characterClass = $derived(content.classes[player.classId]);
+  /** Why they came to the first village. It is there that `{place}` in the words means. */
+  const errand = $derived(
+    fillText(
+      content.backgrounds[player.backgroundId]?.errand ?? '',
+      { ...game, placeId: game.world.startId },
+      content,
+    ),
+  );
 </script>
 
 <h1>{player.name}</h1>
@@ -35,6 +44,8 @@
     <span class="trait" title={content.traits[id]?.description}>{content.traits[id]?.name}</span>
   {/each}
 </p>
+
+<p class="quiet">{errand}</p>
 
 <dl class="vitals">
   <div>

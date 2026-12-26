@@ -1,0 +1,284 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "courier",
+  "title": "A Letter on the Road",
+  "start": "hail",
+  "passages": {
+    "hail": {
+      "text": "\"{name}!\"\n\nSomeone is coming up the road toward you, almost at a run. You have never seen this person before.\n\n\"It is {name}? Please say that it is. I have been three days on this road, asking everyone. The last of it on foot, since my horse went lame.\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"It is. What do you want?\"",
+          "goto": "letter"
+        },
+        {
+          "id": "how",
+          "text": "\"Who gave you my name?\"",
+          "goto": "who"
+        },
+        {
+          "id": "past",
+          "text": "Say nothing, and walk on",
+          "goto": "past"
+        }
+      ]
+    },
+    "who": {
+      "text": "\"The one who paid me. They had it written down, with what you look like. It was a good likeness.\" The courier seems to hear how that sounds. \"I only carry things. I don't ask about them until it is too late.\"",
+      "choices": [
+        {
+          "id": "letter",
+          "text": "Ask what is being carried",
+          "goto": "letter"
+        },
+        {
+          "id": "past",
+          "text": "Walk on",
+          "goto": "past"
+        }
+      ]
+    },
+    "letter": {
+      "text": "\"A letter. It has to be in the tavern at {place} before the morning bell. Somebody is waiting there for it, and it must come from your hand, not from mine.\"\n\nThe letter is thin, and closed with dark wax. {seal}",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"The village is right there. Why not take it yourself?\"",
+          "goto": "why"
+        },
+        {
+          "id": "pay",
+          "text": "\"What is it worth to you?\"",
+          "goto": "pay"
+        },
+        {
+          "id": "take",
+          "text": "Take the letter",
+          "goto": "take"
+        },
+        {
+          "id": "refuse",
+          "text": "\"No. Find somebody else.\"",
+          "goto": "refuse"
+        }
+      ]
+    },
+    "why": {
+      "text": "The courier looks past you, toward {place}, and lowers a voice that was already low.\n\n\"You walk in, and you're a traveller. I walk in, and there is somebody there who knows my face, and must not see it.\"",
+      "choices": [
+        {
+          "id": "press",
+          "text": "\"Who is it?\"",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 14,
+            "success": "told",
+            "failure": "untold"
+          }
+        },
+        {
+          "id": "take",
+          "text": "Take the letter",
+          "goto": "take"
+        },
+        {
+          "id": "refuse",
+          "text": "Leave it with the courier",
+          "goto": "refuse"
+        }
+      ]
+    },
+    "told": {
+      "text": "\"I don't have a name for you. It's a voice.\" The courier rubs both arms, as if it were colder than it is. \"I took a letter to a tent once, and waited outside for the answer. I heard them talking in there. Kindly. It was the kindest voice I ever heard, and I have not slept well since.\"",
+      "effects": [
+        {
+          "setFlag": "courier-told"
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take the letter",
+          "goto": "take"
+        },
+        {
+          "id": "refuse",
+          "text": "Leave it with the courier",
+          "goto": "refuse"
+        }
+      ]
+    },
+    "untold": {
+      "text": "\"No. If I told you, you would look for them, and they would see you looking.\" It is said without any heat. It sounds like advice.",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take the letter",
+          "goto": "take"
+        },
+        {
+          "id": "refuse",
+          "text": "Leave it with the courier",
+          "goto": "refuse"
+        }
+      ]
+    },
+    "pay": {
+      "text": "\"I was given ten silver, and told to keep four.\" The courier counts out the other six, and then looks at the four for a while.",
+      "choices": [
+        {
+          "id": "six",
+          "text": "Take the six, and the letter",
+          "goto": "take",
+          "effects": [
+            {
+              "silver": 6
+            }
+          ]
+        },
+        {
+          "id": "all",
+          "text": "\"All ten.\"",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 16,
+            "success": "ten",
+            "failure": "six"
+          }
+        },
+        {
+          "id": "none",
+          "text": "\"Keep it. Buy your horse a stable.\"",
+          "goto": "take",
+          "effects": [
+            {
+              "setFlag": "courier-kindness"
+            }
+          ]
+        }
+      ]
+    },
+    "ten": {
+      "text": "The courier puts all ten in your hand, and the letter on top of them. \"There. Now I've walked three days for nothing, and I'd still rather be me than you.\"",
+      "effects": [
+        {
+          "silver": 10
+        },
+        {
+          "setFlag": "courier-letter"
+        },
+        {
+          "setFlag": "courier-squeezed"
+        }
+      ],
+      "choices": [
+        {
+          "id": "open",
+          "text": "Break the seal, here and now",
+          "goto": "open"
+        },
+        {
+          "id": "leave",
+          "text": "Go on toward the village",
+          "end": true
+        }
+      ]
+    },
+    "six": {
+      "text": "\"Six.\" The courier's hand has closed on the other four. \"I have a horse to go back for.\"",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take the six, and the letter",
+          "goto": "take",
+          "effects": [
+            {
+              "silver": 6
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "Leave it all with the courier",
+          "goto": "refuse"
+        }
+      ]
+    },
+    "take": {
+      "text": "The letter weighs almost nothing. The courier watches it go into your coat, and breathes out.\n\n\"The tavern. Before the morning bell. Go in by the road like anyone else, and don't show it to anyone who asks nicely.\"",
+      "effects": [
+        {
+          "setFlag": "courier-letter"
+        }
+      ],
+      "choices": [
+        {
+          "id": "open",
+          "text": "Break the seal, here and now",
+          "goto": "open"
+        },
+        {
+          "id": "leave",
+          "text": "Go on toward the village",
+          "end": true
+        }
+      ]
+    },
+    "open": {
+      "text": "\"Don't,\" says the courier, too late.\n\nThere is one sheet inside, folded once. On it, in a neat and patient hand, is your own name. There is nothing else, on either side.\n\n\"I didn't see that,\" says the courier, looking hard at the trees. \"I was never here to see it.\"",
+      "effects": [
+        {
+          "setFlag": "letter-opened"
+        }
+      ],
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Fold it up again, and go on",
+          "end": true
+        }
+      ]
+    },
+    "refuse": {
+      "text": "The courier does not argue. The letter goes back inside a coat that has been slept in.\n\n\"I'd say no too. But they asked for you, {name}. They had it written down. I don't think they are going to stop at one letter.\"",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Think again, and take it",
+          "goto": "take"
+        },
+        {
+          "id": "leave",
+          "text": "Go on without it",
+          "end": true,
+          "effects": [
+            {
+              "setFlag": "letter-refused"
+            }
+          ]
+        }
+      ]
+    },
+    "past": {
+      "text": "You are ten steps on when the voice comes after you, not loud.\n\n\"They said that you would do that. They said to tell you it has a seal on it that you would know.\"",
+      "choices": [
+        {
+          "id": "turn",
+          "text": "Turn around",
+          "goto": "letter"
+        },
+        {
+          "id": "leave",
+          "text": "Keep walking",
+          "end": true,
+          "effects": [
+            {
+              "setFlag": "letter-refused"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

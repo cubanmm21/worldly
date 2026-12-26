@@ -4,11 +4,11 @@
  * checks run in CI (scenes.test.ts), so a broken scene never reaches players.
  *
  * Depends on: sceneChecks.ts, core/scene.ts (types), core/state.ts (the
- * starting scene); Vite (`import.meta.glob` with `?raw`, resolved at build
+ * opening scene); Vite (`import.meta.glob` with `?raw`, resolved at build
  * time).
  */
 import type { Scene, SceneLibrary } from '../core/scene';
-import { STARTING_SCENE_ID } from '../core/state';
+import { OPENING_SCENE_ID } from '../core/state';
 import { checkScene } from './sceneChecks';
 
 /**
@@ -47,8 +47,8 @@ if (loaded.problems.length > 0) {
   throw new Error(`Scene files have problems:\n- ${loaded.problems.join('\n- ')}`);
 }
 
-if (!Object.hasOwn(loaded.scenes, STARTING_SCENE_ID)) {
-  throw new Error(`The starting scene "${STARTING_SCENE_ID}" is missing.`);
+if (!Object.hasOwn(loaded.scenes, OPENING_SCENE_ID)) {
+  throw new Error(`The opening scene "${OPENING_SCENE_ID}" is missing.`);
 }
 
 /** Every scene in the game, by scene ID. */

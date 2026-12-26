@@ -1,11 +1,12 @@
 /**
  * Hats, hoods, and helmets.
  *
- * Depends on: skull.ts, fur.ts, models.ts, paint.ts, piece.ts, sculpt.ts.
+ * Depends on: three.js, skull.ts, fur.ts, models.ts, paint.ts, piece.ts, sculpt.ts.
  */
+import { Matrix4 } from 'three';
 import { headAt } from '../skull';
 import { partNames, partsOf } from '../models';
-import { frosted, furTrim, pelt } from '../fur';
+import { fringe as furFringe, frosted, furTrim, pelt } from '../fur';
 import {
   cloth,
   leather,
@@ -14,11 +15,17 @@ import {
   metal,
   near,
   plain,
+  quilting,
   ramp,
+  speck,
   tone,
+  touched,
+  worked,
+  type Dab,
   type Painter,
 } from '../paint';
 import { moved, pick, turned, type Piece } from '../piece';
+import { tilingNoise } from '../../pixels';
 import { patch, type Finish, type Hang, type Point, type Ring, type Sculpt } from '../sculpt';
 
 /** A shape around the head that leaves the face open. */
@@ -36,6 +43,8 @@ interface CowlOptions {
   readonly rimSize?: number;
   /** Times finer than cloth it is painted. */
   readonly fine?: number;
+  /** The same for its rolled edge. */
+  readonly rimFine?: number;
 }
 
 /** Mail: how it shines, and how finely it is painted. */
@@ -54,6 +63,7 @@ const opening = (y: number): number => {
 /** Makes a hood or coif: closed over the crown, open at the face. */
 function cowl(s: Sculpt, options: CowlOptions): void {
   const { painter, finish, grow, forward = 0, point = 0, rim, rimSize = 0.011, fine = 1 } = options;
+  const { rimFine = 1 } = options;
   const low = 1.34;
   const high = 1.747 + grow;
   const place = (y: number, angle: number): Point => {
@@ -90,7 +100,7 @@ function cowl(s: Sculpt, options: CowlOptions): void {
   }
   s.tube(path, () => [rimSize, rimSize * 0.9], {
     hang: ([, y]) => neckHang(y),
-    patch: patch(4, 40, rim, finish),
+    patch: patch(4 * rimFine, 40 * rimFine, rim, finish),
     rows: 22,
     around: 5,
     side: [0, 0, 1],
@@ -144,6 +154,20 @@ const mantleHang: Hang = ([x, y]) => {
   ];
 };
 
+/** How many times finer than usual cloth on the head is painted. */
+const FINE = 4;
+
+/** A rolled edge, sewn over and over with a slanting thread. */
+function whipped(hex: string): Painter {
+  const main = ramp(hex);
+  return worked((at) => {
+    const thread = (at.y + at.x) % 7;
+    const light = 0.54 + (tilingNoise(at.u * 3, at.v * 20, 20, 41) - 0.5) * 0.2 + speck(at) * 0.04;
+    if (thread === 0) return { shades: main, value: light + 0.22, high: 1.2 };
+    return { shades: main, value: light - (thread === 1 ? 0.24 : 0), high: thread === 1 ? 0 : 0.8 };
+  });
+}
+
 /** A deep hood with a short cape. */
 const hood: Piece = {
   colours: ['#4f6638', '#a9803c'],
@@ -151,14 +175,25 @@ const hood: Piece = {
   hides: ['ears'],
   make: ({ sculpt: s, person }, colours) => {
     const [main, trim] = [pick(colours, 0), pick(colours, 1)];
-    mantle(s, cloth(main, { folds: 9, depth: 0.8, hem: { colour: trim, pixels: 2 } }), {});
+    mantle(s, cloth(main, { folds: 9, depth: 0.8, hem: { colour: trim, pixels: 7 }, woven: 5 }), {
+      fine: FINE,
+    });
     cowl(s, {
       grow: 0.024,
       forward: 0.034,
       point: 0.045,
-      painter: cloth(main, { folds: 6, depth: 0.5, base: 0.56 }),
-      rim: cloth(trim, { folds: 1, base: 0.6 }),
+      painter: cloth(main, {
+        folds: 6,
+        depth: 0.6,
+        base: 0.56,
+        woven: 5,
+        // Two halves, sewn together over the crown and down the back.
+        seams: (at) => [[at.x - at.w / 2, at.y]],
+      }),
+      rim: whipped(trim),
       rimSize: 0.013,
+      fine: FINE,
+      rimFine: FINE,
     });
     // A little hair shows at the brow.
     if (person.hair.style !== 'bald') fringe(s, person.hair.colour);
@@ -215,17 +250,29 @@ const coifCap: Piece = {
   hides: ['ears'],
   make: ({ sculpt: s, person }, colours) => {
     const main = pick(colours, 0);
-    const seam = ramp(main);
     const painter = cloth(main, {
       folds: 5,
-      depth: 0.35,
+      depth: 0.5,
       base: 0.6,
-      over: (at, value) => (Math.abs(at.u - 0.5) < 0.012 ? tone(seam, value - 0.25, at, 0) : null),
+      woven: 3,
+      hem: { colour: main, pixels: 6 },
+      // Three pieces of linen: one over the middle, and one for each side.
+      seams: (at) => {
+        const over =
+          Math.abs(Math.sin((at.u - 0.5) * Math.PI * 2)) * Math.cos((at.v * Math.PI) / 2);
+        return [[(over - 0.34) * 46, at.y]];
+      },
     });
+    // The lowest row is the hem turned in.
+    const lip = s.far ? 0 : 0.006;
+    const rows = lip ? 9 : 8;
+    const climb = (v: number): number => (lip ? Math.max(0, (v * rows - 1) / 8) : v);
     s.surface(
       22,
-      8,
-      (u, v) => {
+      rows,
+      (u, row) => {
+        const v = climb(row);
+        const grow = lip && row * rows < 0.5 ? 0.013 - lip : 0.013;
         const angle = (u - 0.5) * Math.PI * 2;
         const a = Math.abs(angle);
         const low =
@@ -235,7 +282,7 @@ const coifCap: Piece = {
               ? 1.655 - ((a - 0.7) / 0.65) * 0.185
               : 1.47 - (a - 1.35) * 0.035;
         const y = low + (1.747 - low) * Math.sin((v * Math.PI) / 2);
-        const ring = headAt(Math.min(1.7465, y), 0.013);
+        const ring = headAt(Math.min(1.7465, y), grow);
         if (v > 0.99) return [0, 1.763, -0.01];
         return [
           Math.sin(angle) * ring.x,
@@ -243,7 +290,12 @@ const coifCap: Piece = {
           Math.cos(angle) * (Math.cos(angle) < 0 ? (ring.back ?? ring.z) : ring.z),
         ];
       },
-      { hang: 'head', closed: true, patch: patch(60, 20, painter) },
+      {
+        hang: 'head',
+        closed: true,
+        rise: climb,
+        patch: patch(60 * FINE, 20 * FINE, painter),
+      },
     );
     for (const side of [-1, 1]) {
       s.tube(
@@ -256,7 +308,7 @@ const coifCap: Piece = {
         () => [0.009, 0.004],
         {
           hang: 'head',
-          patch: patch(3, 12, plain(main, 0.6)),
+          patch: patch(8, 48, cloth(main, { folds: 1, base: 0.62, woven: 1 })),
           rows: 5,
           around: 4,
           side: [0, 0, 1],
@@ -286,13 +338,6 @@ function ringBand(y: number, high: number, grow: number, thick = 0.008): Ring[] 
   ];
 }
 
-/** Linen quilted in small squares. */
-function padded(hex: string): Painter {
-  const main = ramp(hex);
-  return (at) =>
-    tone(main, at.y % 4 === 0 || at.x % 4 === 0 ? 0.3 : 0.56 + (at.y % 4 === 3 ? 0.14 : 0), at, 0);
-}
-
 /** A steel hat with a broad brim, over a quilted cap. */
 const kettleHelm: Piece = {
   colours: ['#858c94', '#e2d4b2'],
@@ -302,154 +347,56 @@ const kettleHelm: Piece = {
     const [steel, linen] = [pick(colours, 0), pick(colours, 1)];
     cowl(s, {
       grow: 0.012,
-      painter: padded(linen),
-      rim: plain(linen, 0.6),
+      painter: quilting(linen, { wide: 9, high: 9, swell: 2.6, base: 0.52 }),
+      rim: whipped(linen),
       rimSize: 0.009,
+      fine: FINE,
+      rimFine: FINE,
     });
-    const rivets: Painter = (at) => {
-      const base = metal(steel, { base: 0.56 })(at);
-      if (at.v > 0.52 && at.v < 0.6) return tone(ramp(steel), at.x % 5 === 2 ? 0.98 : 0.22, at, 0);
-      return Math.abs(at.u - 0.5) < 0.012 || Math.abs(at.u - 0.5) > 0.488
-        ? tone(ramp(steel), 0.9, at, 0)
-        : base;
-    };
-    s.loft(
-      [
-        { y: 1.632, x: 0.14, z: 0.14, back: 0.15 },
-        { y: 1.592, x: 0.215, z: 0.222, back: 0.228 },
-        { y: 1.6, x: 0.222, z: 0.23, back: 0.236 },
-        { y: 1.645, x: 0.172, z: 0.176, back: 0.186 },
-        { y: 1.66, x: 0.162, z: 0.163, back: 0.175 },
-        { y: 1.72, x: 0.15, z: 0.15, back: 0.163 },
-        { y: 1.775, x: 0.105, z: 0.108, back: 0.118 },
-        { y: 1.805, x: 0.045, z: 0.056, back: 0.06 },
-        { y: 1.814, x: 0, z: 0 },
-      ],
-      { around: 22, hang: 'head', patch: patch(60, 26, rivets, { metal: 1 }) },
-    );
+    const put = partsOf(s, 'model.kettlehelm', [steel]);
+    for (const name of partNames('model.kettlehelm')) put(name, 'head');
   },
 };
 
-/** A riveted dome with a guard around the eyes and mail behind. */
+/** A riveted bowl with a guard around the eyes, and mail that hangs from its rim. */
 const norseHelm: Piece = {
   colours: ['#858c94', '#d0a044'],
   hair: 'below',
+  // The mail covers them.
+  hides: ['ears'],
   make: ({ sculpt: s }, colours) => {
     const [steel, brass] = [pick(colours, 0), pick(colours, 1)];
-    const gold = ramp(brass);
-    dome(s, steel, 0.022, 1.628, 1.79);
-    s.loft(ringBand(1.632, 0.034, 0.022), {
-      around: 20,
-      hang: 'head',
-      patch: patch(
-        48,
-        4,
-        (at) => tone(gold, at.x % 4 === 1 && at.y === 1 ? 0.98 : 0.35 + at.y * 0.14, at, 0),
-        { metal: 1 },
-      ),
-    });
-    // Bands over the crown, front to back and side to side.
-    const strap = patch(
-      4,
-      30,
-      (at) => tone(gold, at.y % 4 === 1 && (at.x === 1 || at.x === 2) ? 0.98 : 0.55, at, 0),
-      { metal: 1 },
-    );
-    const over = (turn: number): Point[] =>
-      Array.from({ length: 9 }, (_, i) => {
-        const t = (i / 8) * Math.PI;
-        return [
-          Math.sin(turn) * Math.cos(t) * 0.158,
-          1.638 + Math.sin(t) * 0.158,
-          Math.cos(turn) * Math.cos(t) * 0.164 - 0.006,
-        ];
+    const put = partsOf(s, 'model.norsehelm', colours);
+    for (const name of ['bowl', 'knob', 'nasal']) put(name, 'head');
+    // The brow and the bow under one eye serve the other, mirrored.
+    for (const side of [1, -1]) {
+      s.within(new Matrix4().makeScale(side, 1, 1), () => {
+        put('brow', 'head');
+        put('bow', 'head');
       });
-    s.tube(over(0), () => [0.017, 0.007], {
-      hang: 'head',
-      patch: strap,
-      rows: 12,
-      around: 4,
-      side: [1, 0, 0],
-    });
-    s.tube(over(Math.PI / 2), () => [0.017, 0.007], {
-      hang: 'head',
-      patch: strap,
-      rows: 12,
-      around: 4,
-      side: [0, 0, 1],
-    });
-    s.ball([0, 1.808, -0.006], [0.016, 0.022, 0.016], {
-      hang: 'head',
-      patch: patch(6, 6, metal(brass, { base: 0.6 }), { metal: 1 }),
-      around: 6,
-      rows: 4,
-    });
-    // The eye guard: a bow under each eye, meeting at the nose.
-    const guard = patch(4, 20, metal(brass, { base: 0.62 }), { metal: 1 });
-    for (const side of [-1, 1]) {
-      s.tube(
-        [
-          [side * 0.006, 1.628, 0.166],
-          [side * 0.012, 1.57, 0.172],
-          [side * 0.026, 1.5, 0.168],
-          [side * 0.07, 1.478, 0.152],
-          [side * 0.112, 1.5, 0.12],
-          [side * 0.134, 1.555, 0.095],
-          [side * 0.138, 1.625, 0.09],
-        ],
-        () => [0.011, 0.006],
-        { hang: 'head', patch: guard, rows: 9, around: 4, side: [0.3, 1, 0.3] },
-      );
     }
-    s.tube(
-      [
-        [0, 1.64, 0.168],
-        [0, 1.55, 0.176],
-        [0, 1.468, 0.186],
-      ],
-      (v) => [0.012 + v * 0.006, 0.007],
-      { hang: 'head', patch: guard, rows: 4, around: 5 },
-    );
-    // Mail hangs from the back edge.
+    // Mail hangs from inside the rim, behind the bows of the guard, and spreads towards the neck.
     s.surface(
-      14,
+      16,
       4,
       (u, v) => {
-        const angle = Math.PI + (u - 0.5) * 3.5;
-        const y = 1.36 + v * 0.27;
-        const wide = 0.168 + (1 - v) * 0.014 + Math.sin(angle * 9) * 0.004 * (1 - v);
-        return [Math.sin(angle) * wide, y, Math.cos(angle) * (wide + 0.008)];
+        const angle = Math.PI + (u - 0.5) * 2 * CURTAIN.reach;
+        const down = 1 - v;
+        const ripple = Math.sin(angle * 9) * 0.005 * down;
+        const out = CURTAIN.wide + Math.min(1, down * 4) * 0.005 + down * down * 0.006 + ripple;
+        const y = CURTAIN.low + v * (CURTAIN.high - CURTAIN.low);
+        return [Math.sin(angle) * out, y, Math.cos(angle) * (out + 0.008)];
       },
-      { hang: 'head', patch: patch(34, 14, mailPaint(steel, 0.46, brass), { metal: 0.55 }) },
+      {
+        hang: ([, y]) => neckHang(y),
+        patch: patch(38 * MAIL.fine, 14 * MAIL.fine, mailPaint(steel, 0.42, brass, 5), MAIL.finish),
+      },
     );
   },
 };
 
-/** A smooth steel dome from a height up to its top. */
-function dome(
-  s: Sculpt,
-  steel: string,
-  grow: number,
-  low: number,
-  high: number,
-  painter = metal(steel, { base: 0.58 }),
-  square = 2,
-): void {
-  const base = headAt(1.6, grow);
-  const rings: Ring[] = [];
-  for (let i = 0; i <= 6; i++) {
-    const t = (i / 6) * (Math.PI / 2);
-    const k = i === 6 ? 0 : Math.pow(Math.cos(t), 0.92);
-    rings.push({
-      y: low + (high - low) * Math.sin(t),
-      x: base.x * k,
-      z: base.z * k,
-      back: (base.back ?? base.z) * k,
-      square,
-    });
-  }
-  s.loft(rings, { around: 20, hang: 'head', patch: patch(54, 18, painter, { metal: 1 }) });
-}
+/** The mail behind the northern helm: its lowest and highest point, half its width, and how far round it reaches from behind, in radians. */
+const CURTAIN = { low: 1.36, high: 1.632, wide: 0.166, reach: 1.82 } as const;
 
 /** A closed helm with a flat crown, a dark slit, and a brass cross. */
 const greatHelm: Piece = {
@@ -464,127 +411,29 @@ const greatHelm: Piece = {
   },
 };
 
-/** A ridged bowl with a flaring neck guard and a golden crest. */
+/** Halves that a helmet has on both sides are made for the wearer's left, and mirrored. */
+const KABUTO_PAIRS: readonly string[] = ['wing', 'horn'];
+
+/** A ridged and riveted bowl with a laced neck guard, wings that turn back, and golden horns. */
 const kabuto: Piece = {
   colours: ['#3a3238', '#a83a34', '#d0a044'],
   hair: 'none',
   hides: ['ears'],
   make: ({ sculpt: s }, colours) => {
-    const [iron, lace, gold] = [pick(colours, 0), pick(colours, 1), pick(colours, 2)];
-    const main = ramp(iron);
-    const cord = ramp(lace);
-    const bright = ramp(gold);
-    dome(s, iron, 0.028, 1.632, 1.812, (at) => {
-      if (at.y < 2) return tone(bright, 0.5 + at.y * 0.25, at, 0);
-      const rib = at.x % 5 === 0;
-      return tone(
-        main,
-        rib ? 0.95 : 0.4 + near(at.v, 0.55, 0.25) * 0.24 - (at.x % 5 === 1 ? 0.2 : 0),
-        at,
-        0.2,
-      );
-    });
-    s.ball([0, 1.815, -0.006], [0.026, 0.014, 0.026], {
-      hang: 'head',
-      patch: patch(6, 4, metal(gold, { base: 0.62 }), { metal: 1 }),
-      around: 8,
-      rows: 3,
-    });
-    // The neck guard: three flaring rows of laced plates, open at the face.
-    const guard = patch(
-      54,
-      6,
-      (at) => {
-        if (at.x < 1 || at.x >= at.w - 1) return tone(bright, 0.62, at, 0);
-        if (at.y === 5) return tone(main, 0.8, at, 0);
-        if (at.y === 0) return tone(main, 0.25, at, 0);
-        return tone(cord, 0.42 + at.y * 0.09 - (at.x % 2) * 0.18, at, 0);
-      },
-      { metal: 0.25 },
+    const lace = pick(colours, 1);
+    const silk = ramp(lace);
+    const twisted = touched(
+      (at) => tone(silk, (at.x + at.y) % 4 === 0 ? 0.26 : 0.62, at, 0),
+      (at) => ({ high: (at.x + at.y) % 4 === 0 ? 0 : 0.8 }),
     );
-    for (let i = 2; i >= 0; i--) {
-      const top = 1.638 - i * 0.056;
-      const open = 0.98 - i * 0.05;
-      s.surface(
-        18,
-        2,
-        (u, v) => {
-          const angle = Math.PI + (u - 0.5) * 2 * (Math.PI - open);
-          const wide = 0.17 + i * 0.026 + (1 - v) * 0.036;
-          return [Math.sin(angle) * wide, top - (1 - v) * 0.075, Math.cos(angle) * (wide + 0.004)];
-        },
-        { hang: 'head', patch: guard },
-      );
+    const put = partsOf(s, 'model.kabuto', [pick(colours, 0), lace, pick(colours, 2)]);
+    for (const name of partNames('model.kabuto')) {
+      put(name, 'head');
+      if (!KABUTO_PAIRS.includes(name)) continue;
+      s.within(new Matrix4().makeScale(-1, 1, 1), () => {
+        put(name, 'head');
+      });
     }
-    // Turned-back wings beside the brow.
-    const wing = patch(
-      7,
-      9,
-      (at) =>
-        at.x === 0 || at.y === 0 || at.x === 6 || at.y === 8
-          ? tone(bright, 0.62, at, 0)
-          : tone(cord, 0.5 + at.v * 0.2, at, 0),
-      { metal: 0.25 },
-    );
-    for (const side of [-1, 1]) {
-      s.surface(
-        3,
-        3,
-        (u, v) => {
-          const curl = u * 1.5;
-          return [
-            side * (0.15 + Math.sin(curl) * 0.055),
-            1.57 + v * 0.085 + u * 0.012,
-            0.1 + (1 - Math.cos(curl)) * -0.012 + u * 0.022,
-          ];
-        },
-        { hang: 'head', patch: wing },
-      );
-    }
-    // The peak over the brow.
-    s.surface(
-      10,
-      2,
-      (u, v) => {
-        const angle = (u - 0.5) * 2.1;
-        const out = (1 - v) * 0.05;
-        return [
-          Math.sin(angle) * (0.166 + out * 0.6),
-          1.64 - (1 - v) * 0.022,
-          Math.cos(angle) * (0.164 + out),
-        ];
-      },
-      {
-        hang: 'head',
-        patch: patch(
-          20,
-          4,
-          (at) => (at.y === 0 ? tone(bright, 0.7, at, 0) : tone(main, 0.5, at, 0)),
-          { metal: 0.6 },
-        ),
-      },
-    );
-    // Horns of gilt, rising from a small disc.
-    const horn = patch(5, 18, metal(gold, { base: 0.68 }), { metal: 1 });
-    for (const side of [-1, 1]) {
-      s.tube(
-        [
-          [side * 0.012, 1.672, 0.182],
-          [side * 0.07, 1.712, 0.2],
-          [side * 0.112, 1.79, 0.2],
-          [side * 0.112, 1.88, 0.185],
-          [side * 0.086, 1.945, 0.172],
-        ],
-        (v) => [0.024 * (1 - v * 0.72) * (v < 0.1 ? 0.8 : 1), 0.005],
-        { hang: 'head', patch: horn, rows: 9, around: 4, side: [0, 1, 0] },
-      );
-    }
-    s.ball([0, 1.684, 0.182], [0.027, 0.027, 0.012], {
-      hang: 'head',
-      patch: patch(6, 6, metal(gold, { base: 0.66 }), { metal: 1 }),
-      around: 8,
-      rows: 4,
-    });
     // Cords tied under the chin.
     for (const side of [-1, 1]) {
       s.tube(
@@ -594,10 +443,10 @@ const kabuto: Piece = {
           [side * 0.03, 1.365, 0.125],
           [0, 1.356, 0.126],
         ],
-        () => [0.0085, 0.0085],
+        () => [0.007, 0.007],
         {
           hang: 'head',
-          patch: patch(3, 12, plain(lace, 0.6)),
+          patch: patch(8, 72, twisted),
           rows: 5,
           around: 5,
           side: [0, 0, 1],
@@ -606,12 +455,28 @@ const kabuto: Piece = {
     }
     s.ball([0, 1.35, 0.128], [0.018, 0.016, 0.012], {
       hang: 'head',
-      patch: patch(4, 4, plain(lace, 0.6)),
+      patch: patch(14, 10, twisted),
       around: 6,
       rows: 3,
     });
   },
 };
+
+/** Linen gathered in long pleats, with a woven stripe and a fringe at its lower end. */
+function pleated(hex: string, stripe: string): Painter {
+  const [main, other] = [ramp(hex), ramp(stripe)];
+  /** Pleats gather towards the top. */
+  const wave = ({ u, v }: Dab): number => Math.sin((u * 6 + Math.sin(v * 5) * 0.35) * Math.PI * 2);
+  const FRINGE = 7;
+  return touched(
+    (at) => {
+      if (at.y < FRINGE && (at.x % 3 === 2 || (at.x % 3 === 0 && at.y === 0))) return null;
+      const band = at.y >= FRINGE + 3 && at.y < FRINGE + 9 && at.y !== FRINGE + 5;
+      return tone(band ? other : main, 0.6 + wave(at) * 0.14 + (at.v - 0.5) * 0.1, at, 0.35);
+    },
+    (at) => ({ high: at.y < FRINGE ? (at.x % 3 === 1 ? 0.8 : 0.2) : wave(at) * 1.3, rough: 0.92 }),
+  );
+}
 
 /** Wound cloth over a small cap, with a tail behind and a jewel in front. */
 const turban: Piece = {
@@ -619,40 +484,8 @@ const turban: Piece = {
   hair: 'none',
   make: ({ sculpt: s, person }, colours) => {
     const [main, cap, gold] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#d0a044'];
-    const wrap = patch(54, 7, cloth(main, { folds: 11, depth: 0.8, base: 0.6 }));
-    s.loft(
-      [
-        { y: 1.68, x: 0.12, z: 0.12, back: 0.13 },
-        { y: 1.77, x: 0.1, z: 0.1, back: 0.108 },
-        { y: 1.825, x: 0.055, z: 0.055, back: 0.06 },
-        { y: 1.852, x: 0, z: 0 },
-      ],
-      { around: 14, hang: 'head', patch: patch(36, 12, cloth(cap, { folds: 6, depth: 0.5 })) },
-    );
-    // Rolls of cloth, each tilted its own way.
-    const rolls = [
-      [1.64, 0.148, 0.034, 0.1, 0.16],
-      [1.668, 0.142, 0.036, 0.16, -0.24],
-      [1.7, 0.13, 0.036, 0.05, 0.24],
-      [1.738, 0.106, 0.034, 0.14, -0.14],
-    ] as const;
-    for (const [y, radius, thick, back, lean] of rolls) {
-      s.within(moved(0, y, -0.006).multiply(turned(-back, 0, lean)), () => {
-        s.loft(
-          Array.from({ length: 7 }, (_, i): Ring => {
-            const t = (i / 6) * Math.PI - Math.PI / 2;
-            const out = Math.cos(t) * thick;
-            return {
-              y: Math.sin(t) * thick * 1.02,
-              x: radius + out - 0.01,
-              z: radius + out - 0.006,
-              back: radius + out + 0.004,
-            };
-          }),
-          { around: 18, hang: 'head', patch: wrap },
-        );
-      });
-    }
+    const put = partsOf(s, 'model.turban', [main, cap, gold, person.cloth.second]);
+    for (const name of partNames('model.turban')) put(name, 'head');
     // The tail, on the hair bones so it swings.
     s.tube(
       [
@@ -675,12 +508,11 @@ const turban: Piece = {
                   ['hair2', (y - 1.24) / 0.16],
                   ['hair3', 1 - (y - 1.24) / 0.16],
                 ],
-        patch: patch(9, 22, cloth(main, { folds: 2, hem: { colour: cap, pixels: 3 } })),
+        patch: patch(54, 110, pleated(main, cap)),
         rows: 7,
         around: 6,
       },
     );
-    jewel(s, [0, 1.7, 0.182], gold, person.cloth.second);
   },
 };
 
@@ -705,42 +537,20 @@ function jewel(s: Sculpt, [x, y, z]: Point, gold: string, gem: string): void {
   });
 }
 
+/** Where rows of long fur grow on an ear flap: height, distance from the middle of the head, half width. */
+const FLAP_FUR = [
+  { y: 1.485, x: 0.168, wide: 0.04 },
+  { y: 1.535, x: 0.172, wide: 0.044 },
+] as const;
+
 /** A pointed felt hat with a thick fur brim and ear flaps. */
 const furHat: Piece = {
   colours: ['#9a3c2c', '#6b4a34', '#d0a044'],
   hair: 'below',
   make: ({ sculpt: s }, colours) => {
     const [felt, hide, gold] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#d0a044'];
-    const trim = ramp(gold);
-    s.loft(
-      [
-        { y: 1.64, x: 0.15, z: 0.15, back: 0.162 },
-        { y: 1.735, x: 0.128, z: 0.128, back: 0.14 },
-        { y: 1.81, x: 0.076, z: 0.078, back: 0.085 },
-        { y: 1.87, x: 0.028, z: 0.03 },
-        { y: 1.895, x: 0, z: 0 },
-      ],
-      {
-        around: 16,
-        steps: 1,
-        hang: 'head',
-        patch: patch(
-          48,
-          24,
-          cloth(felt, {
-            folds: 4,
-            depth: 0.3,
-            over: (at, value) => (at.x % 12 === 0 ? tone(trim, value, at, 0) : null),
-          }),
-        ),
-      },
-    );
-    s.ball([0, 1.902, 0], [0.022, 0.022, 0.022], {
-      hang: 'head',
-      patch: patch(6, 6, metal(gold, { base: 0.62 }), { metal: 1 }),
-      around: 8,
-      rows: 5,
-    });
+    const put = partsOf(s, 'model.furhat', [felt, hide, gold]);
+    for (const name of partNames('model.furhat')) put(name, 'head');
     furTrim(
       s,
       (u, t, swell) => {
@@ -765,13 +575,43 @@ const furHat: Piece = {
         hang: 'head',
       },
     );
+    const fur = { colour: hide, tips: frosted(hide) };
+    const flap = patch(60, 46, pelt({ colour: hide }));
+    // Flaps for the ears, hung from under the brim, with two rows of long fur.
     for (const side of [-1, 1]) {
-      s.ball([side * 0.158, 1.545, -0.03], [0.026, 0.085, 0.055], {
-        hang: 'head',
-        patch: patch(60, 40, pelt({ colour: hide, tips: frosted(hide) })),
-        around: 8,
-        rows: 6,
-      });
+      s.tube(
+        [
+          [side * 0.15, 1.65, -0.025],
+          [side * 0.174, 1.575, -0.025],
+          [side * 0.17, 1.51, -0.022],
+          [side * 0.165, 1.47, -0.02],
+        ],
+        (v) => [0.05 - v * 0.012, 0.015 - v * 0.004],
+        { hang: 'head', patch: flap, rows: 3, around: 6, side: [0, 0, 1] },
+      );
+      for (const { y, x, wide } of FLAP_FUR) {
+        furFringe(
+          s,
+          (u) => {
+            const [across, out] = [Math.sin(u * Math.PI * 2), Math.cos(u * Math.PI * 2)];
+            return {
+              at: [side * (x + out * 0.013), y, -0.022 + across * wide],
+              out: [side * out, 0, across],
+              lie: [0, -1, 0],
+            };
+          },
+          {
+            paint: (clumps) => pelt({ ...fur, ...clumps }),
+            round: 0.2,
+            long: 0.05,
+            lift: 0.16,
+            pieces: 8,
+            closed: true,
+            wild: 0.4,
+            hang: 'head',
+          },
+        );
+      }
     }
   },
 };

@@ -10,7 +10,7 @@ import { conditionLabels, holds, type Condition } from './conditions';
 import { applyEffects, type Effect } from './effects';
 import { applyAction } from './reducer';
 import { seedRng } from './rng';
-import { drawScene, viewPassage, type Scene } from './scene';
+import { pickScene, viewPassage, type Scene } from './scene';
 import type { GameState } from './state';
 import { newSceneGame, newTestGame, testContent, testScene } from './testFixtures';
 import { clockAt } from './time';
@@ -118,15 +118,19 @@ describe('effects', () => {
   });
 });
 
-describe('drawScene', () => {
+describe('pickScene', () => {
   const event = (extra: Partial<NonNullable<Scene['event']>>): Scene => ({
     ...testScene,
-    event: { on: 'camp', weight: 1, ...extra },
+    event: { on: 'arrive', weight: 1, ...extra },
   });
-  /** Whether the only scene in the game is drawn for a moment. */
+  /** Whether the only scene in the game is picked for a moment. */
   const draws = (state: GameState, scene: Scene) => {
     const content = { ...testContent, scenes: { [scene.id]: scene } };
-    return playTurn(state, content, (turn) => void drawScene(turn, 'camp')).scene !== null;
+    let picked: string | undefined;
+    playTurn(state, content, (turn) => {
+      picked = pickScene(turn, 'arrive');
+    });
+    return picked === scene.id;
   };
 
   it('needs the right moment and conditions', () => {

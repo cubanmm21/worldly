@@ -2,30 +2,20 @@
  * Travel by map: journeys along the roads and by ship, and sleeping.
  * The rules are in docs/design/world.md.
  *
- * Depends on: scene.ts (events), passTime.ts, time.ts, turn.ts, world.ts,
- * character.ts, fog.ts, land.ts, party.ts, walking.ts.
+ * Depends on: passTime.ts, time.ts, turn.ts, world.ts, character.ts, fog.ts, land.ts, party.ts, walking.ts.
  */
 import { maxHealth } from './character';
 import { clearFog } from './fog';
 import { partyMembers } from './party';
 import { passTime } from './passTime';
-import { drawScene } from './scene';
 import { landOf } from './land';
 import { clockAt, hoursUntil, NIGHTFALL } from './time';
 import { notice, type Turn } from './turn';
 import { moveTo, squareOf } from './walking';
 import { exitsFrom, type Road } from './world';
 
-/** Hours walked before something may happen. */
+/** The longest stretch covered at once, in hours. */
 const STRETCH_HOURS = 4;
-/** The chance, in percent, that something happens after a stretch by day. */
-const ROAD_EVENT_CHANCE = 35;
-/** Added to that chance at night. */
-const NIGHT_EVENT_CHANCE = 15;
-/** The chance that something happens after a stretch at sea. */
-const SEA_EVENT_CHANCE = 20;
-/** The chance that something happens in camp. */
-const CAMP_EVENT_CHANCE = 30;
 /** Hours of a night's sleep. */
 const SLEEP_HOURS = 8;
 
@@ -51,12 +41,12 @@ export function setOut(turn: Turn, to: string): void {
 }
 
 /**
- * Walks on until something happens, night falls, or the journey ends. At
+ * Walks on until night falls or the journey ends. At
  * night it only goes one stretch at a time, because the player chose to.
  */
 export function travelOn(turn: Turn): void {
-  const { state, dice } = turn;
-  while (state.journey && !state.scene) {
+  const { state } = turn;
+  while (state.journey) {
     const { journey } = state;
     const clock = clockAt(state.hour);
     const left = journey.hoursTotal - journey.hoursDone;
@@ -72,10 +62,6 @@ export function travelOn(turn: Turn): void {
     }
     if (!journey.sea) moveAlong(turn);
     const night = clockAt(state.hour).isNight;
-    const chance = journey.sea
-      ? SEA_EVENT_CHANCE
-      : ROAD_EVENT_CHANCE + (night ? NIGHT_EVENT_CHANCE : 0);
-    if (dice.chance(chance) && drawScene(turn, journey.sea ? 'sea' : 'road')) return;
     if (night && !journey.sea) {
       if (!clock.isNight) notice(turn, 'Night falls.');
       return;
@@ -128,9 +114,9 @@ export function turnBack(turn: Turn): void {
   travelOn(turn);
 }
 
-/** Camps by the road, or sleeps in a settlement. Something may happen in camp. */
+/** Camps by the road, or sleeps in a settlement. */
 export function sleep(turn: Turn): void {
-  const { state, dice } = turn;
+  const { state } = turn;
   if (state.journey?.sea) throw new Error('The ship sails on; there is no need to camp.');
   passTime(turn, SLEEP_HOURS);
   const hurt = partyMembers(state).some((m) => m.health < maxHealth(m));
@@ -140,5 +126,4 @@ export function sleep(turn: Turn): void {
     member.health = Math.min(full, member.health + Math.ceil(full / 4));
   }
   notice(turn, hurt ? 'You sleep, and wake a little stronger.' : 'You sleep, and wake rested.');
-  if (!state.inTown && dice.chance(CAMP_EVENT_CHANCE)) drawScene(turn, 'camp');
 }

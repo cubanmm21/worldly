@@ -7,7 +7,8 @@
  * Each picture is `name=query`, with a query of gallery.html. The sheet is
  * out/hair.png, each picture out/hair-<name>.png. `--crop=x,y,w,h` keeps part
  * of each, and `--columns=3` sets the width of the sheet. Shader errors are
- * printed. `out/` is not kept in git.
+ * printed. `out/` is not kept in git. `--size=500,800` takes them in a window of
+ * another size, and `show=play` shows the real game (src/ui/playExhibit.ts).
  *
  * It starts its own server, without live reload, so that saving a file never
  * spoils a picture. Set BROWSER to a Chromium browser if Edge is elsewhere.
@@ -23,8 +24,7 @@ import { createServer } from 'vite';
 
 const BROWSER =
   process.env.BROWSER ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-/** Size of each picture before it is cropped, and how many are taken at a time. */
-const SIZE = [1200, 800];
+/** How many pictures are taken at a time. */
 const AT_ONCE = 3;
 /** Notes from the Windows shader compiler that mean nothing is wrong. */
 const HARMLESS = /warning X(4000|3577)/;
@@ -37,6 +37,8 @@ if (!out || shots.length === 0) {
   console.error('Usage: npm run pictures -- out/<sheet> "<name>=<gallery query>" ...');
   process.exit(1);
 }
+/** Size of each picture before it is cropped. */
+const SIZE = option('size', '1200,800').split(',').map(Number);
 const crop = option('crop', `0,0,${SIZE.join(',')}`)
   .split(',')
   .map(Number);
@@ -90,7 +92,7 @@ const waiting = [...tiles];
 await Promise.all(
   Array.from({ length: AT_ONCE }, async (_, slot) => {
     for (let tile = waiting.shift(); tile; tile = waiting.shift()) {
-      await shoot(slot, `${base}gallery.html?hour=15&tilt=0&${tile.query}`, tile.file, SIZE);
+      await shoot(slot, `${base}gallery.html?${tile.query}&hour=15&tilt=0`, tile.file, SIZE);
     }
   }),
 );

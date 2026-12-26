@@ -41,6 +41,24 @@
             "maxLength": 80,
             "description": "What its ruler is called, e.g. \"King\" or \"Shogun\"."
           },
+          "rulerTitles": {
+            "description": "Other titles, each with the given names it goes with, e.g. \"Queen\" with \"Maud\".",
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "additionalProperties": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            }
+          },
           "familyFirst": {
             "type": "boolean",
             "description": "True if the family name comes before the given name."

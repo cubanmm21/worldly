@@ -8,14 +8,18 @@
  * coarse grid; fine detail comes from noise when a spot is asked about, so
  * the land has no resolution limit.
  *
+ * The first village has a fixed layout (layout.ts). It is data, so whoever
+ * loads the game data hands it over once with `useLayouts`.
+ *
  * Depends on: noise.ts, geometry.ts, world.ts, culture.ts, roadPaths.ts,
- * townPlan.ts.
+ * townPlan.ts, layout.ts.
  */
 import { TERRAINS, type Terrain } from './culture';
 import { distanceSquared, distanceToEdge, isInside, type Point } from './geometry';
+import { frameToward, placeLayout, wayOut, type Frame, type Layout } from './layout';
 import { createNoise, layered, ridged, smoothstep } from './noise';
 import { findRoadPaths, RoadIndex, type RoadHit, type RoadPath } from './roadPaths';
-import { planTown, TOWN_RADIUS, type TownPlan } from './townPlan';
+import { planTown, TOWN_RADIUS, type Spot, type TownPlan } from './townPlan';
 import { MAP_HEIGHT, MAP_WIDTH, settlementById, type Settlement, type World } from './world';
 
 /** Metres in one unit of the world map. */
@@ -54,6 +58,19 @@ const RIVER_DEPTH = 1.7;
 const RIVER_MAX_BASE = 13;
 /** The sea floor's lowest point. */
 const SEA_FLOOR = -16;
+/** How far the levelled ground under an ordinary settlement reaches, and where it ends, in radii. */
+const TOWN_LEVELLED = [1.02, 1.75] as const;
+/** Metres past a fixed layout over which its levelled ground melts into the land. */
+const LAYOUT_BANK = 54;
+/** Metres past a fixed layout that other roads keep clear of it. */
+const LAYOUT_CLEARANCE = 6;
+/** Fields around an ordinary settlement lie within this many of its radii. */
+const TOWN_EXTENT = 2.2;
+/** How far a hidden camp keeps from roads, from other settlements, and how level its ground must be. */
+const HIDDEN = { fromRoad: 60, fromTown: 60, level: 1.6, size: 14 } as const;
+/** The last stretch of a road into a settlement, and the room it keeps from others there, in metres. */
+export const WAY_IN = 176;
+const WAY_IN_ROOM = 30;
 /** Settlements keep at least this far above the water. */
 const TOWN_MIN_LEVEL = 2.4;
 
@@ -86,7 +103,12 @@ export class Land {
     x: number;
     z: number;
     level: number;
+    /** How far its houses reach. */
     radius: number;
+    /** How far it counts as the same place, with any camps around it. */
+    reach: number;
+    /** How far anything that belongs to it can lie, fields and hidden camps too. */
+    extent: number;
   }[];
 
   readonly #seed: string;
@@ -102,8 +124,19 @@ export class Land {
   readonly #terrain = TERRAINS.map(() => new Float32Array(COLUMNS * ROWS));
   readonly #roadIndex: RoadIndex;
   readonly #plans = new Map<string, TownPlan>();
+  /** The first village, if it has a fixed layout: how it lies in the world. */
+  readonly #home:
+    | {
+        readonly layout: Layout;
+        readonly frame: Frame;
+        /** Where the main road in comes from. */
+        readonly fromId: string;
+        hidden?: Frame | undefined;
+      }
+    | undefined;
 
-  constructor(seed: string, world: World) {
+  /** `layout` is that of the first village; without one it is laid out by chance. */
+  constructor(seed: string, world: World, layout?: Layout) {
     this.world = world;
     this.#seed = seed;
     this.#hills = createNoise(`hills:${seed}`);
@@ -114,12 +147,39 @@ export class Land {
     this.towns = world.settlements.map((settlement) => {
       const x = settlement.x * METRES;
       const z = settlement.y * METRES;
-      const level = Math.max(TOWN_MIN_LEVEL, this.#rawHeight(x, z));
-      return { settlement, x, z, level, radius: TOWN_RADIUS[settlement.kind] };
+      const fixed = settlement.id === world.startId ? layout : undefined;
+      const radius = fixed?.radius ?? TOWN_RADIUS[settlement.kind];
+      const raw = fixed ? this.#meanHeight(x, z, fixed.reach) : this.#rawHeight(x, z);
+      return {
+        settlement,
+        x,
+        z,
+        level: Math.max(TOWN_MIN_LEVEL, raw),
+        radius,
+        reach: fixed?.reach ?? radius,
+        extent: fixed ? fixed.hidden.distance[1] + 40 : radius * TOWN_EXTENT,
+      };
     });
+    const start = settlementById(world, world.startId);
+    if (layout) {
+      const from = roadInFrom(world, start.id);
+      const [middle, toward] = [start, from].map((s) => ({ x: s.x * METRES, z: s.y * METRES }));
+      // Safe: a list of two stays a list of two.
+      const frame = frameToward(middle as Spot, toward as Spot);
+      this.#home = { layout, frame, fromId: from.id };
+    }
     // Roads are laid over the land as it is with only the settlements levelled.
-    this.roads = findRoadPaths(world, (x, z) => this.#townHeight(x, z));
+    this.roads = findRoadPaths(
+      world,
+      (x, z) => this.#townHeight(x, z),
+      this.#home && {
+        settlementId: start.id,
+        wayOut: (toId) => this.#wayOut(toId),
+        covers: (x, z) => this.#covers(x, z),
+      },
+    );
     this.#roadIndex = new RoadIndex(this.roads, ROAD_BANK + ROAD_HALF_WIDTH.road);
+    if (this.#home) this.#home.hidden = this.#hiddenPlace();
   }
 
   /** The height of the ground, in metres above the sea. Below 0 it is under water. */
@@ -165,9 +225,17 @@ export class Land {
     return this.#roadIndex.nearest(x, z);
   }
 
-  /** The settlement whose streets a spot is in, if any. */
+  /** The settlement whose streets or camps a spot is in, if any. */
   townAt(x: number, z: number): (typeof this.towns)[number] | undefined {
-    return this.towns.find((t) => (t.x - x) ** 2 + (t.z - z) ** 2 < t.radius ** 2);
+    return this.towns.find((t) => (t.x - x) ** 2 + (t.z - z) ** 2 < t.reach ** 2);
+  }
+
+  /** Metres to the nearest part of a settlement: its streets, or a camp far off. */
+  metresTo(town: (typeof this.towns)[number], x: number, z: number): number {
+    const away = Math.sqrt((town.x - x) ** 2 + (town.z - z) ** 2) - town.reach;
+    const hidden = town.settlement.id === this.world.startId ? this.#home?.hidden : undefined;
+    if (!hidden) return away;
+    return Math.min(away, Math.sqrt((hidden.x - x) ** 2 + (hidden.z - z) ** 2) - HIDDEN.size);
   }
 
   /** The layout of a settlement. Worked out when first asked for. */
@@ -180,7 +248,14 @@ export class Land {
         settlement,
         this.roads,
         (x, z) => this.heightAt(x, z),
-        settlementId === this.world.startId,
+        this.#home && settlementId === this.world.startId
+          ? placeLayout(
+              this.#home.layout,
+              this.#home.frame,
+              outwardFrom(roadInto(this, settlementId), settlementId),
+              this.#home.hidden,
+            )
+          : undefined,
       );
       this.#plans.set(settlementId, plan);
     }
@@ -192,8 +267,7 @@ export class Land {
     if (x < 0 || z < 0 || x > LAND_WIDTH || z > LAND_HEIGHT) return false;
     if (this.heightAt(x, z) < -WADING_DEPTH) return false;
     for (const town of this.towns) {
-      const reach = town.radius * 1.6;
-      if (Math.abs(town.x - x) < reach && Math.abs(town.z - z) < reach) {
+      if (Math.abs(town.x - x) < town.extent && Math.abs(town.z - z) < town.extent) {
         if (this.planOf(town.settlement.id).blocks(x, z)) return false;
       }
     }
@@ -215,6 +289,110 @@ export class Land {
       height = next;
     }
     return true;
+  }
+
+  /** The way a road leaves the first village toward another settlement. */
+  #wayOut(toId: string): Spot[] {
+    const home = this.#home;
+    if (!home) return [];
+    const to = settlementById(this.world, toId);
+    const toward = { x: to.x * METRES, z: to.y * METRES };
+    return wayOut(home.layout, home.frame, toward, toId === home.fromId);
+  }
+
+  /** Whether a spot belongs to the fixed layout, so that roads go around it. */
+  #covers(x: number, z: number): boolean {
+    const home = this.#home;
+    if (!home) return false;
+    const reach = home.layout.reach + LAYOUT_CLEARANCE;
+    return (home.frame.x - x) ** 2 + (home.frame.z - z) ** 2 < reach * reach;
+  }
+
+  /**
+   * Where a hidden camp lies: dry, level ground far from roads and other
+   * settlements, that can be walked to straight from the first village's
+   * outskirts. In a dip or a wood if there is one.
+   */
+  #hiddenPlace(): Frame | undefined {
+    const home = this.#home;
+    if (!home) return undefined;
+    const [near, far] = home.layout.hidden.distance;
+    let best: Frame | undefined;
+    let most = -Infinity;
+    for (let i = 0; i < 48; i++) {
+      // Around a square, pushed out to a circle: not quite even, but exact.
+      const side = Math.floor(i / 12);
+      const t = ((i % 12) / 12) * 2 - 1;
+      const [a, b] = (
+        [
+          [1, t],
+          [-t, 1],
+          [-1, -t],
+          [t, -1],
+        ] as const
+      )[side as 0 | 1 | 2 | 3];
+      const long = Math.sqrt(a * a + b * b);
+      for (let step = 0; step <= 4; step++) {
+        const away = near + ((far - near) * step) / 4;
+        const x = home.frame.x + (a / long) * away;
+        const z = home.frame.z + (b / long) * away;
+        const score = this.#hides(x, z, { x: a / long, z: b / long }, away);
+        if (score > most) {
+          most = score;
+          best = frameToward({ x, z }, home.frame);
+        }
+      }
+    }
+    // Its back is to the village, and its way in on the far side.
+    return best;
+  }
+
+  /** How well a camp is hidden at a spot `away` metres from the village, in a direction. */
+  #hides(x: number, z: number, way: Spot, away: number): number {
+    if (x < 200 || z < 200 || x > LAND_WIDTH - 200 || z > LAND_HEIGHT - 200) return -Infinity;
+    if (this.#roadIndex.nearest(x, z)) return -Infinity;
+    const isNearTown = this.towns.some(
+      (t) =>
+        t.settlement.id !== this.world.startId &&
+        (t.x - x) ** 2 + (t.z - z) ** 2 < (t.radius * TOWN_EXTENT + HIDDEN.fromTown) ** 2,
+    );
+    if (isNearTown) return -Infinity;
+    const height = this.heightAt(x, z);
+    let [uneven, around] = [0, 0];
+    for (const [a, b] of [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ] as const) {
+      const close = this.heightAt(x + a * HIDDEN.size * 0.7, z + b * HIDDEN.size * 0.7);
+      uneven = Math.max(uneven, Math.abs(close - height));
+      if (close < 0.6) return -Infinity;
+      around += this.heightAt(x + a * 45, z + b * 45) / 4;
+      if (this.#roadIndex.nearest(x + a * HIDDEN.fromRoad, z + b * HIDDEN.fromRoad))
+        return -Infinity;
+    }
+    // Someone who looks for it must be able to get there, and back.
+    let last = height;
+    for (let back = 2; away - back > (this.#home?.layout.reach ?? 0); back += 2) {
+      const next = this.heightAt(x - way.x * back, z - way.z * back);
+      if (next < -WADING_DEPTH || Math.abs(next - last) > MAX_SLOPE * 1.6) return -Infinity;
+      last = next;
+    }
+    const wood = sample(this.#terrain[TERRAINS.indexOf('forest')] as Float32Array, x, z);
+    const level = uneven > HIDDEN.level ? (uneven - HIDDEN.level) * 6 : uneven;
+    return Math.min(6, around - height) + wood * 5 - level;
+  }
+
+  /** The mean height of the land before anyone built on it, within a distance. */
+  #meanHeight(x: number, z: number, reach: number): number {
+    let sum = 0;
+    for (let i = -2; i <= 2; i++) {
+      for (let j = -2; j <= 2; j++) {
+        sum += Math.max(0, this.#rawHeight(x + (i * reach) / 3, z + (j * reach) / 3));
+      }
+    }
+    return sum / 25;
   }
 
   /** The land before anyone built on it. */
@@ -255,13 +433,24 @@ export class Land {
     let weights = 0;
     let grounds = 0;
     for (const town of this.towns ?? []) {
-      const reach = town.radius * 1.75;
+      // Under a fixed layout, everything stands on level ground: its camps too.
+      const isFixed = this.#home !== undefined && town.settlement.id === this.world.startId;
+      const full = isFixed ? town.reach : town.radius * TOWN_LEVELLED[0];
+      const reach = isFixed ? town.reach + LAYOUT_BANK : town.radius * TOWN_LEVELLED[1];
       const dx = town.x - x;
       const dz = town.z - z;
       if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
-      const weight = smoothstep(reach, town.radius * 1.02, Math.sqrt(dx * dx + dz * dz));
+      const away = Math.sqrt(dx * dx + dz * dz);
+      const weight = smoothstep(reach, full, away);
       // A little of the old shape remains, but never enough to flood a street.
-      const ground = town.level + Math.max(-0.7, Math.min(0.9, (raw - town.level) * 0.07));
+      // Outside the houses of a fixed layout, more of it does.
+      const loose = isFixed ? smoothstep(town.radius, town.reach, away) : 0;
+      const ground =
+        town.level +
+        Math.max(
+          -0.7 - 0.4 * loose,
+          Math.min(0.9 + 1.6 * loose, (raw - town.level) * (0.07 + 0.11 * loose)),
+        );
       // Where the outskirts of two settlements meet, they share the ground.
       weights += weight * weight;
       grounds += ground * weight * weight;
@@ -375,6 +564,67 @@ function blur(field: Float32Array): void {
   along(ROWS, COLUMNS, COLUMNS, 1);
 }
 
+/**
+ * The road a stranger comes into a settlement by: the first that keeps clear
+ * of other settlements on its last stretch, or else simply the first. A fixed
+ * layout has its south on this side, and the story begins on it.
+ */
+export function roadInto(land: Land, settlementId: string): RoadPath {
+  const fromId = roadInFrom(land.world, settlementId).id;
+  const road = land.roads.find(
+    (r) =>
+      (r.from === settlementId && r.to === fromId) || (r.to === settlementId && r.from === fromId),
+  );
+  if (!road) throw new Error(`No road leads to "${settlementId}".`);
+  return road;
+}
+
+/** The points of a road from one of its ends outward. */
+export function outwardFrom(road: RoadPath, settlementId: string): RoadPath['points'] {
+  return road.from === settlementId ? road.points : [...road.points].reverse();
+}
+
+/**
+ * Where the road of `roadInto` comes from. It is judged by the straight way
+ * there, because a layout has to be turned before any road can be laid.
+ */
+function roadInFrom(world: World, settlementId: string): Settlement {
+  const home = settlementById(world, settlementId);
+  const ends = world.roads
+    .filter((r) => r.kind !== 'sea' && (r.from === settlementId || r.to === settlementId))
+    .map((r) => settlementById(world, r.from === settlementId ? r.to : r.from));
+  const isClear = (end: Settlement): boolean => {
+    const [dx, dz] = [(end.x - home.x) * METRES, (end.y - home.y) * METRES];
+    const length = Math.sqrt(dx * dx + dz * dz);
+    return world.settlements.every((other) => {
+      if (other === home) return true;
+      const [x, z] = [(other.x - home.x) * METRES, (other.y - home.y) * METRES];
+      const along = (x * dx + z * dz) / length;
+      const near = Math.max(0, Math.min(WAY_IN, along));
+      const [offX, offZ] = [x - (dx / length) * near, z - (dz / length) * near];
+      return Math.sqrt(offX * offX + offZ * offZ) >= TOWN_RADIUS[other.kind] + WAY_IN_ROOM;
+    });
+  };
+  const from = ends.find(isClear) ?? ends[0];
+  if (!from) throw new Error(`No road leads to "${settlementId}".`);
+  return from;
+}
+
+/** The fixed layouts, handed over when the game data is loaded. */
+let layouts: Readonly<Record<string, Layout>> | undefined;
+
+/** Hands over the fixed layouts, once, before the first land is worked out. */
+export function useLayouts(all: Readonly<Record<string, Layout>>): void {
+  layouts = all;
+}
+
+/** The layout of the first village of every world. */
+export function firstLayout(all: Readonly<Record<string, Layout>>): Layout {
+  const layout = Object.values(all).find((l) => l.home === 'start');
+  if (!layout) throw new Error('No layout is for the first village.');
+  return layout;
+}
+
 /** The lands already worked out, forgotten when their world is no longer used. */
 const lands = new WeakMap<World, Land>();
 
@@ -382,7 +632,9 @@ const lands = new WeakMap<World, Land>();
 export function landOf(game: { readonly seed: string; readonly world: World }): Land {
   let land = lands.get(game.world);
   if (!land) {
-    land = new Land(game.seed, game.world);
+    // Without this check, a forgotten layout would quietly give another village.
+    if (!layouts) throw new Error('Load the game data before working out a land.');
+    land = new Land(game.seed, game.world, firstLayout(layouts));
     lands.set(game.world, land);
   }
   return land;

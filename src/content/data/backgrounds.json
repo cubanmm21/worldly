@@ -9,7 +9,9 @@
         "survival": 1,
         "athletics": 1
       },
-      "silver": 25
+      "silver": 25,
+      "errand": "Last spring you lent a plough team to a cousin's farm outside {place}. No team came back, and no word. You have come to ask.",
+      "seal": "It is pressed with an ear of wheat. That was the mark of the lord who took your farm, and he has been dead four years."
     },
     {
       "id": "artisan",
@@ -19,7 +21,9 @@
         "lore": 1,
         "stealth": 1
       },
-      "silver": 40
+      "silver": 40,
+      "errand": "Your old master has died, and left you the bench you once ran away from. It is in a workshop in {place}, and you have come to claim it.",
+      "seal": "It is pressed with a pair of dividers: your master's mark. You broke that stamp yourself, the night you left."
     },
     {
       "id": "acolyte",
@@ -29,7 +33,9 @@
         "survival": 1,
         "lore": 1
       },
-      "silver": 20
+      "silver": 20,
+      "errand": "You were asked to walk to the shrine at {place} and light its lamps for a month, because the keeper there has stopped writing.",
+      "seal": "It is pressed with a lamp. Shrines seal the names of the dead with it, and nothing else."
     },
     {
       "id": "hunter",
@@ -39,7 +45,9 @@
         "archery": 1,
         "stealth": 1
       },
-      "silver": 15
+      "silver": 15,
+      "errand": "Something has been taking stock around {place}, and they pay for tracks as well as hides. It is work, and nobody there knows you.",
+      "seal": "It is pressed with a stag. You last saw that stag on the badge of a forester, on the day he chose not to see you."
     },
     {
       "id": "soldier",
@@ -49,7 +57,9 @@
         "melee": 1,
         "athletics": 1
       },
-      "silver": 20
+      "silver": 20,
+      "errand": "A man from your old company lies buried at {place}. You carried his boots and his pay for a year before you went looking for the grave.",
+      "seal": "It is pressed with the number of your old company. There is nobody left in it to write."
     },
     {
       "id": "noble",
@@ -59,7 +69,9 @@
         "persuasion": 1,
         "lore": 1
       },
-      "silver": 80
+      "silver": 80,
+      "errand": "Your family once held the land around {place}. An old steward there says he kept something back for you, and will hand it to nobody else.",
+      "seal": "It is pressed with your own family's arms. The ring that makes that mark was sold along with the plate."
     },
     {
       "id": "merchant",
@@ -69,7 +81,9 @@
         "persuasion": 1,
         "survival": 1
       },
-      "silver": 60
+      "silver": 60,
+      "errand": "A buyer in {place} has owed you for forty bolts of cloth since autumn. It is a small village. You will find the one with new curtains.",
+      "seal": "It is pressed with a pair of scales. You know the house. It went under owing everyone, and you told people first."
     },
     {
       "id": "urchin",
@@ -79,7 +93,9 @@
         "stealth": 1,
         "persuasion": 1
       },
-      "silver": 10
+      "silver": 10,
+      "errand": "The one who taught you to pick a lock has gone honest and settled in {place}. You did not believe it, so you have come to look.",
+      "seal": "It is pressed with a plain thumb. You know the scar across it. It belongs to somebody you left behind on a roof."
     },
     {
       "id": "novice",
@@ -89,7 +105,9 @@
         "medicine": 1,
         "lore": 1
       },
-      "silver": 20
+      "silver": 20,
+      "errand": "The healer at {place} asked your infirmary for another pair of hands. You were the pair that could be spared.",
+      "seal": "It is pressed with a poppy. The infirmary used that stamp for one thing: telling a family."
     },
     {
       "id": "sailor",
@@ -99,7 +117,9 @@
         "athletics": 1,
         "melee": 1
       },
-      "silver": 35
+      "silver": 35,
+      "errand": "A shipmate used to talk about {place}, and a door with a blue lintel. He never got there. You said that you would.",
+      "seal": "It is pressed with an anchor and three stars. You watched that stamp go down with the ship, and the man who held it."
     },
     {
       "id": "scribe",
@@ -109,7 +129,9 @@
         "lore": 1,
         "persuasion": 1
       },
-      "silver": 45
+      "silver": 45,
+      "errand": "Someone in {place} wants old records copied, pays well, and would not say why by letter. You have never been able to leave that alone.",
+      "seal": "It is pressed with a quill. It is a good copy of the stamp you used to use for other people's lies."
     },
     {
       "id": "performer",
@@ -119,7 +141,9 @@
         "persuasion": 1,
         "athletics": 1
       },
-      "silver": 30
+      "silver": 30,
+      "errand": "The tavern in {place} has promised you a week of evenings, a bed, and supper. After the last town, you have not told them your real name.",
+      "seal": "It is pressed with a laughing mask. Somebody in the crowd wore that on a ring, the night it all went wrong."
     },
     {
       "id": "miner",
@@ -129,7 +153,9 @@
         "athletics": 1,
         "medicine": 1
       },
-      "silver": 30
+      "silver": 30,
+      "errand": "Three of your old crew went to dig a well at {place}, and wrote that the ground there sounded odd. Then they stopped writing.",
+      "seal": "It is pressed with a pick and a lamp. The same mark is cut over a gallery that you helped to close, with people still in it."
     },
     {
       "id": "guard",
@@ -139,7 +165,9 @@
         "melee": 1,
         "persuasion": 1
       },
-      "silver": 35
+      "silver": 35,
+      "errand": "A man you let go once, against orders, sent word that he is settled in {place} and would like to thank you. You would like to be sure.",
+      "seal": "It is pressed with a key. Your captain carried it, until the morning they found the gate open and him gone."
     }
   ]
 }

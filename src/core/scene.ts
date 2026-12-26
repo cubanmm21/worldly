@@ -27,8 +27,8 @@ const effects = z.array(effectSchema).min(1).optional();
 
 /** Fields every choice has. */
 const choiceFields = {
-  id: idSchema.describe('Identifies the choice within its passage, e.g. "search-the-shrine".'),
-  text: z.string().min(1).max(200).describe('What the player reads, e.g. "Search the shrine".'),
+  id: idSchema.describe('Identifies the choice within its passage, e.g. "ask-the-price".'),
+  text: z.string().min(1).max(200).describe('What the player reads, e.g. "Ask what it pays".'),
   when: when.describe('The choice is only shown if all of these hold.'),
   hours: z.int().min(1).max(48).optional().describe('Hours it takes. None by default.'),
   effects: effects.describe('What happens when it is chosen, before moving on.'),
@@ -82,9 +82,9 @@ const passageSchema = z
   })
   .describe('One page of the scene: text and the choices that follow.');
 
-/** The moments at which the world can draw a scene. */
-export const MOMENTS = ['road', 'sea', 'explore', 'arrive', 'camp'] as const;
-/** A moment at which the world can draw a scene. */
+/** The moments at which someone with a scene can be found waiting in the world. */
+const MOMENTS = ['road', 'explore', 'arrive'] as const;
+/** A moment at which the world can put someone with a scene in it. */
 export type Moment = (typeof MOMENTS)[number];
 
 /** Days before a scene can be drawn again, unless it says otherwise. */
@@ -94,7 +94,7 @@ const DEFAULT_COOLDOWN_DAYS = 10;
 export const sceneSchema = z
   .strictObject({
     $schema: z.string().optional().describe("Path to this file's JSON Schema, for editors."),
-    id: idSchema.describe('Unique scene ID. Must match the file name, e.g. "crossroads".'),
+    id: idSchema.describe('Unique scene ID. Must match the file name, e.g. "courier".'),
     title: z
       .string()
       .min(1)
@@ -264,12 +264,4 @@ export function pickScene(
   });
   if (fitting.length === 0) return undefined;
   return turn.dice.weighted(fitting, (scene) => scene.event?.weight ?? 0).id;
-}
-
-/** Picks a scene for a moment and starts it. Returns false if none fits. */
-export function drawScene(turn: Turn, moment: Moment): boolean {
-  const sceneId = pickScene(turn, moment);
-  if (sceneId === undefined) return false;
-  startScene(turn, sceneId);
-  return true;
 }

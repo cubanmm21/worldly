@@ -2,10 +2,12 @@
   Step 2: the hero's race. Everyone the homeland offers stands side by side;
   the chosen one steps forward.
 
-  Depends on: draft.svelte.ts, core/character.ts (names).
+  Depends on: draft.svelte.ts, core/character.ts (names),
+  core/remarks.ts.
 -->
 <script lang="ts">
   import { ATTRIBUTE_INFO, ATTRIBUTES, SKILL_INFO, SKILLS } from '../../core/character';
+  import { greetingTo } from '../../core/remarks';
   import type { Draft } from './draft.svelte';
 
   let { draft }: { draft: Draft } = $props();
@@ -20,9 +22,7 @@
     ...SKILLS.filter((s) => race.skills[s]).map((s) => `${SKILL_INFO[s].name} +${race.skills[s]}`),
     ...(race.extraPoints > 0 ? [`${race.extraPoints} more attribute points to spend`] : []),
   ]);
-  const said = $derived(
-    Object.values(draft.content.greetings).find((g) => g.race === race.id)?.text,
-  );
+  const said = $derived(greetingTo(draft.content, 'race', race.id));
 </script>
 
 <section class="words">

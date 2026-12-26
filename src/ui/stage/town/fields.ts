@@ -1,6 +1,6 @@
 /**
  * Fields: tilled ground in ridges that follow the land, planted in rows, with
- * a low fence along some sides. Each crop is one entry in the table.
+ * a low fence along some sides, and burnt patches where something has been. Each crop is one entry in the table.
  *
  * Depends on: core/townPlan.ts (types), mason.ts, clutter.ts, style.ts.
  */
@@ -16,6 +16,8 @@ interface Bed {
   readonly field: Field;
   readonly ground: (x: number, z: number) => number;
   readonly rand: () => number;
+  /** Whether a spot is burnt, so that nothing stands there. */
+  readonly burnt: (x: number, z: number) => boolean;
 }
 
 /** Metres between points where the ground's height is really asked for. */
@@ -35,12 +37,13 @@ const SOIL: Coat = { skin: 'soil', tint: '#f0e0cc' };
 /** Upright blades in clumps along a row: grain and young rice. */
 const blades =
   (tall: number, every: number, stem: string, head: string | undefined) =>
-  ({ m, field, ground, rand }: Bed, z: number): void => {
+  ({ m, field, ground, rand, burnt }: Bed, z: number): void => {
     const half = field.width / 2 - 0.3;
     m.thin(() => {
       for (let x = -half; x < half; x += every) {
         const px = x + (rand() - 0.5) * every;
         const pz = z + (rand() - 0.5) * 0.3;
+        if (burnt(px, pz)) continue;
         const y = ground(px, pz);
         const turn = rand() * Math.PI;
         for (let i = 0; i < 3; i++) {
@@ -82,7 +85,7 @@ const along =
     let i = 0;
     for (let x = -half; x < half; x += every, i++) {
       const px = x + (bed.rand() - 0.5) * every * 0.25;
-      plant(bed, px, bed.ground(px, z), z, i);
+      if (!bed.burnt(px, z)) plant(bed, px, bed.ground(px, z), z, i);
     }
   };
 
@@ -181,7 +184,7 @@ const CROPS: Readonly<Record<Crop, Planting>> = {
     ridge: 0.05,
     soil: SOIL,
     // Clipped hedges in long, rounded rows.
-    plantRow: ({ m, field, ground, rand }, z) => {
+    plantRow: ({ m, field, ground, rand, burnt }, z) => {
       const half = field.width / 2 - 0.4;
       const pieces = Math.round(half * 1.3);
       const profile = [
@@ -199,7 +202,7 @@ const CROPS: Readonly<Record<Crop, Planting>> = {
       });
       for (let i = 0; i < pieces; i++) {
         const [a, b] = [ring[i], ring[i + 1]];
-        if (!a || !b) continue;
+        if (!a || !b || burnt(-half + ((i + 0.5) / pieces) * half * 2, z)) continue;
         const tint = darker('#6f9440', 0.88 + rand() * 0.22);
         for (let k = 0; k < 5; k++) {
           // Safe: every ring has the six points of the profile.
@@ -268,8 +271,20 @@ export function layField(
   };
 
   const rows = Math.floor(field.depth / crop.rows);
-  const bed: Bed = { m, field, ground: (x, z) => ground(x, z) + 0.1 + crop.ridge, rand };
-  const across = Math.ceil(field.width / GRID);
+  const patches = field.scorched ?? [];
+  /** How burnt a spot is: 1 in the middle of a patch, 0 at its ragged edge, and less outside. */
+  const burn = (x: number, z: number): number =>
+    Math.max(
+      -1,
+      ...patches.map((p) => {
+        const ragged = Math.sin(x * 2.3 + p.x) * 0.12 + Math.sin(z * 2.9 - x * 1.1) * 0.12;
+        return 1 - Math.hypot(x - p.x, z - p.z) / p.radius + ragged;
+      }),
+    );
+  const burnt = (x: number, z: number): boolean => patches.length > 0 && burn(x, z) > 0;
+  const bed: Bed = { m, field, ground: (x, z) => ground(x, z) + 0.1 + crop.ridge, rand, burnt };
+  // Burnt ground needs smaller pieces, or its edges would be straight.
+  const across = Math.ceil(field.width / (patches.length > 0 ? 0.8 : GRID));
   // The edges waver, so the field does not look cut out with a knife.
   const edge = Array.from({ length: rows * 2 + 1 }, () => [rand() * 0.5, rand() * 0.5] as const);
   const spot = (i: number, k: number): readonly [number, number, number] => {
@@ -281,7 +296,10 @@ export function layField(
   };
   for (let k = 0; k < rows * 2; k++) {
     for (let i = 0; i < across; i++) {
-      const tint = darker(crop.soil.tint ?? '#ffffff', k % 2 ? 0.86 : 1);
+      const [x, , z] = spot(i, k);
+      const heat = patches.length > 0 ? Math.max(0, Math.min(1, burn(x + 0.4, z) * 5 + 0.7)) : 0;
+      const share = (k % 2 ? 0.86 : 1) * (1 - heat * 0.56);
+      const tint = darker(crop.soil.tint ?? '#ffffff', share);
       m.quad(spot(i, k + 1), spot(i + 1, k + 1), spot(i + 1, k), spot(i, k), {
         ...crop.soil,
         tint,
@@ -289,6 +307,7 @@ export function layField(
     }
   }
   for (let r = 0; r < rows; r++) crop.plantRow(bed, -d + (r + 0.5) * crop.rows);
+  for (const patch of patches) scorch(bed, patch);
 
   // Fences along the back and perhaps one side; the rest stays open to walk through.
   const fence = (x0: number, z0: number, x1: number, z1: number): void => {
@@ -319,6 +338,47 @@ export function layField(
   if (rand() < 0.6) fence(-fx, -fz, -fx, fz);
   if (rand() < 0.3) fence(fx, -fz, fx, fz);
   if (rand() < 0.5) scarecrow(m, (rand() - 0.5) * w, ground(0, 0), (rand() - 0.5) * d);
+}
+
+/** What is left on burnt ground: black stubble, and a line of small, splayed prints. */
+function scorch(
+  { m, ground, rand, burnt, field }: Bed,
+  { x, z, radius }: NonNullable<Field['scorched']>[number],
+): void {
+  const isIn = (px: number, pz: number): boolean =>
+    Math.abs(px) < field.width / 2 - 0.6 && Math.abs(pz) < field.depth / 2 - 0.6;
+  const char: Coat = { skin: 'thatch', tint: '#2e2824', low: 0.6 };
+  m.thin(() => {
+    for (let i = 0; i < radius * 14; i++) {
+      const [a, far] = [rand() * Math.PI * 2, Math.sqrt(rand()) * radius];
+      const [px, pz] = [x + Math.sin(a) * far, z + Math.cos(a) * far];
+      if (!burnt(px, pz) || !isIn(px, pz)) continue;
+      const y = ground(px, pz) - 0.05;
+      const [dx, dz] = [Math.cos(a) * 0.05, Math.sin(a) * 0.05];
+      const tip = [px + dx * 2, y + 0.12 + rand() * 0.2, pz + dz] as const;
+      m.quad([px - dx, y, pz - dz], [px + dx, y, pz + dz], tip, tip, char);
+    }
+    // Three toes and a heel, no longer than a hand, in pairs, crossing the patch and out of it.
+    const way = rand() * Math.PI * 2;
+    const [fx, fz] = [Math.sin(way), Math.cos(way)];
+    const print: Coat = { skin: 'plain', tint: '#060404' };
+    for (let step = -radius * 1.25; step < radius * 1.25; step += 0.42) {
+      const side = (Math.round(step / 0.42) % 2 === 0 ? 1 : -1) * 0.13;
+      const [px, pz] = [x + fx * step - fz * side, z + fz * step + fx * side];
+      if (!isIn(px, pz)) continue;
+      const y = ground(px, pz) + 0.015;
+      for (const toe of [-0.75, 0, 0.75]) {
+        const [tx, tz] = [Math.sin(way + toe), Math.cos(way + toe)];
+        m.quad(
+          [px - tz * 0.045, y, pz + tx * 0.045],
+          [px + tz * 0.045, y, pz - tx * 0.045],
+          [px + tx * 0.2 + tz * 0.012, y, pz + tz * 0.2 - tx * 0.012],
+          [px + tx * 0.2 - tz * 0.012, y, pz + tz * 0.2 + tx * 0.012],
+          print,
+        );
+      }
+    }
+  });
 }
 
 /** Straw arms, an old coat, and a hat. */

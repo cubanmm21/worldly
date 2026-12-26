@@ -2,10 +2,11 @@
   Step 6: two words that people would use for the hero. Someone from home
   says what they think of the last one chosen.
 
-  Depends on: draft.svelte.ts.
+  Depends on: draft.svelte.ts, core/remarks.ts.
 -->
 <script lang="ts">
   import { TRAIT_COUNT } from '../../core/character';
+  import { greetingTo } from '../../core/remarks';
   import type { Draft } from './draft.svelte';
 
   let { draft }: { draft: Draft } = $props();
@@ -19,11 +20,7 @@
     traits.filter((t) => t.opposite === undefined),
   ]);
   const chosen = $derived(draft.traits.map((id) => draft.content.traits[id]));
-  const reaction = $derived(
-    Object.values(draft.content.greetings).find(
-      (g) => g.trait !== undefined && g.trait === draft.traits.at(-1),
-    )?.text,
-  );
+  const reaction = $derived(greetingTo(draft.content, 'trait', draft.traits.at(-1)));
 </script>
 
 <section class="words">

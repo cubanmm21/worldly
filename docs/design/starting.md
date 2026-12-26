@@ -81,6 +81,26 @@ clicks.
 5. The village lights are in sight and night is falling. The tavern is marked,
    and someone there is waiting.
 
+### What the owner found when playing it (2026-12-26)
+
+The game still opens with the old text scene, `crossroads.json`: the hero wakes at a
+shrine that is not there, on an empty road, with nothing to say who they are, why they
+are there, or that a town is near. It was taken out the same day, and
+the courier's conversation is in its place; the rest of the opening above follows.
+Three rules follow, for every scene and not only the first:
+
+- **What the words describe stands there to be seen.** A scene in the world brings its
+  own things and people, or it is not shown.
+- **The hero knows who they are and where they are going** from the first moment.
+- **The way on can be seen in the world itself:** lights, smoke, a road, people on it.
+
+### Seeing who speaks
+
+In every conversation the camera comes down beside the hero and whoever they talk to, so
+that both stand in the upper half of the picture and the words are below them. Then it goes
+back to where it was. Someone who calls out walks up to the hero to talk, and whoever has been
+talked to stays where they are (`converse` in `cameraRig.ts`, `hails` in `encounters.ts`).
+
 ### The hook
 
 A tired courier with a lame horse stops the hero **by name**. They have been

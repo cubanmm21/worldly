@@ -69,7 +69,7 @@ def tidy(ob, outward=True, sharp=None):
 def bake(sc, lows, highs, size, alone=False, reach=0.012, lift=0.004):
     """Bakes each fine shape onto its simple one: how the surface faces, and how open it lies.
 
-    `alone` keeps the other parts from shading a part, for parts that are not in their places."""
+    `alone` keeps the other parts from shading a part, for parts that are not in their places: True, or the names of some."""
     W, H = size
     imgs = {k: bpy.data.images.new(k, W, H, float_buffer=True, is_data=True) for k in ('normal', 'ao')}
     mat = bpy.data.materials.new('part'); mat.use_nodes = True
@@ -81,7 +81,7 @@ def bake(sc, lows, highs, size, alone=False, reach=0.012, lift=0.004):
         hi.select_set(True); low.select_set(True); bpy.context.view_layer.objects.active = low
         for o in lows: o.hide_render = o is not low
         if alone:
-            for o in highs: o.hide_render = o is not hi
+            for o in highs: o.hide_render = o is not hi and (alone is True or low.name in alone)
         for what, samples in (('NORMAL', 16), ('AO', 96)):
             tex.image = imgs['normal' if what == 'NORMAL' else 'ao']
             sc.cycles.samples = samples
@@ -140,13 +140,16 @@ class Solid:
     fn(u, v, fine) gives its points in the space the game holds it in, X to the wearer's left, Y up, Z forward.
     us, vs: where the simple shape has points; far: the same from afar. pixels: size of its picture.
     zone(u, v): the material of each pixel, or one number. copies: how often the picture repeats along u.
-    closed: whether it has an inside; an open plate shows the side from which u runs right and v up."""
-    def __init__(self, name, fn, us, vs, far, pixels, zone=0, shade=None, copies=1, closed=False, sharp=None, detail=(400, 200)):
+    closed: whether it has an inside; an open plate shows the side from which u runs right and v up.
+    alone: other parts do not shade it, as they would shade every copy of a picture that repeats."""
+    def __init__(self, name, fn, us, vs, far, pixels, zone=0, shade=None, copies=1, closed=False, sharp=None, detail=(400, 200), alone=False):
         self.name, self.fn, self.us, self.vs, self.far, self.pixels = name, fn, np.array(us, float), np.array(vs, float), far, pixels
-        self.zone, self.shade, self.copies, self.closed, self.sharp, self.detail = zone, shade, copies, closed, sharp, detail
+        self.zone, self.shade, self.copies, self.closed, self.sharp, self.detail, self.alone = zone, shade, copies, closed, sharp, detail, alone
 
-def make(path, materials, base, solids, hides=(), seed=11):
-    """Builds, bakes, and paints solids, and writes them as one model. `base`: how bright each material is."""
+def make(path, materials, base, solids, hides=(), seed=11, alone=False):
+    """Builds, bakes, and paints solids, and writes them as one model. `base`: how bright each material is.
+
+    `alone`: the parts are not in their places, so they do not shade each other."""
     rng = np.random.default_rng(seed)
     gap, W, x, y, row, rects = 6, 512, 6, 6, 0, {}
     for p in sorted(solids, key=lambda p: -p.pixels[1]):
@@ -161,7 +164,7 @@ def make(path, materials, base, solids, hides=(), seed=11):
         for ob in (low, hi): tidy(ob, outward=p.closed)
         if p.sharp: low.data.set_sharp_from_angle(angle=math.radians(p.sharp))
         lows.append(low); highs.append(hi)
-    N, A = bake(sc, lows, highs, size, reach=0.024, lift=0.010)
+    N, A = bake(sc, lows, highs, size, alone=alone or {p.name for p in solids if p.alone}, reach=0.024, lift=0.010)
     curve, lean, long = curves(N), leans(N), streaks(rng, size)
     tones = np.zeros(size[::-1]); zones = np.zeros(size[::-1], np.uint8); parts = []
     for p, low in zip(solids, lows):

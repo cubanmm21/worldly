@@ -42,7 +42,15 @@ Rules:
 
 ## [Unreleased]
 
+### Removed
+- The scenes of the old text game: the opening at the shrine, and 31 encounters on roads, in
+  settlements, in camp, and at sea that described things nobody could see. Pages no longer open
+  by themselves on a journey. Saves that stand in one of them still load (M1-08).
+
 ### Fixed
+- Whoever the player talked to on the road vanished as soon as they spoke (M1-08).
+- Conversations hid the hero behind the text. The camera now comes down beside the two who
+  talk, and shows them above the words (M1-08).
 - The whole 3D world was built anew whenever anything in the game changed:
   every tick of the clock and every few steps. It is now built once (M1-06).
 - Stutters when nearing a town, when many people set out at once, and when new
@@ -61,6 +69,19 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- A new campaign opens over the painted map, with a few lines about the land and whoever rules it,
+  and then comes down through the clouds to your character. Any key goes on. New players are shown
+  how to walk, look around, run, and open the map, once each (M1-08).
+- A new beginning: the hero is on the road to the first village at the end of the day, for a
+  reason that comes from their past, and a courier who knows their name brings a letter (M1-08).
+- Ashfield, the first village, is laid out by hand and is the same in every world, with the Royal
+  Army around it: a checkpoint, a staging field, three company camps, a tithe barn, and a cold
+  camp to find in the woods (M1-11).
+- The hero and townsfolk say short things in bubbles over their heads, about where they are, the
+  hour, the dogs, and each other. Settings turn them down or off, and set their size (M1-15).
+- Every class's armour and weapons are finely made: samurai, northern, and steppe armour, leather
+  and padding, and every weapon and shield (M1-14).
+- Finely made kettle helm, mace, and arming sword (M1-14).
 - A finely made great helm and heater shield, and finer mail hoods (M1-14).
 - A full suit of plate for the knight, finely made in Blender and laid around every
   build, over a padded coat and mail (M1-14).

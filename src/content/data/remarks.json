@@ -1,0 +1,1919 @@
+{
+  "$schema": "./remarks.schema.json",
+  "remarks": [
+    {
+      "id": "morning-1",
+      "text": "Up early. So is everyone who owns a cow.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 5,
+      "until": 11
+    },
+    {
+      "id": "morning-2",
+      "text": "Good morning. If it is one.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 5,
+      "until": 11
+    },
+    {
+      "id": "morning-3",
+      "text": "Bread is still warm, if you hurry.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 5,
+      "until": 10
+    },
+    {
+      "id": "morning-4",
+      "text": "You are standing where the sun comes in.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 11
+    },
+    {
+      "id": "day-1",
+      "text": "Passing through?",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-2",
+      "text": "Mind the step. It has opinions.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-3",
+      "text": "Roof wants mending. It always wants mending.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-4",
+      "text": "You walk like someone with somewhere to be.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-5",
+      "text": "My sister saw you coming an hour ago.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-6",
+      "text": "Taxes went up again. The road did not.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-7",
+      "text": "If the dog follows you, it is yours now.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-8",
+      "text": "Don't drink from the trough. Ask me how I know.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-9",
+      "text": "Quiet week. I do not trust it.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-10",
+      "text": "Boots like those have seen a few roads.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "evening-1",
+      "text": "Long day. The good kind.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 17,
+      "until": 22
+    },
+    {
+      "id": "evening-2",
+      "text": "They will be singing at the inn by now.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 17,
+      "until": 22
+    },
+    {
+      "id": "evening-3",
+      "text": "Best be off the road before dark.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 17,
+      "until": 21
+    },
+    {
+      "id": "evening-4",
+      "text": "Smells like someone's supper is burning. Not mine, I hope.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 17,
+      "until": 21
+    },
+    {
+      "id": "night-1",
+      "text": "Late to be about, isn't it?",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 21,
+      "until": 5
+    },
+    {
+      "id": "night-2",
+      "text": "Couldn't sleep either?",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 21,
+      "until": 5
+    },
+    {
+      "id": "night-3",
+      "text": "Keep to the lamps.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 21,
+      "until": 5
+    },
+    {
+      "id": "night-4",
+      "text": "I heard something by the well. It was probably the well.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 21,
+      "until": 5
+    },
+    {
+      "id": "to-brave",
+      "text": "You are the sort who goes and looks, aren't you? Somebody has to be.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "brave"
+        }
+      ]
+    },
+    {
+      "id": "to-ruthless",
+      "text": "I have nothing you want. Good day.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "ruthless"
+        }
+      ]
+    },
+    {
+      "id": "to-ruthless-2",
+      "text": "Children, inside. Now, please.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "ruthless"
+        }
+      ]
+    },
+    {
+      "id": "to-kind",
+      "text": "You helped old Marl with the bucket. We saw.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "kind"
+        }
+      ]
+    },
+    {
+      "id": "to-cheerful",
+      "text": "I heard the whistling before I saw you.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "cheerful"
+        }
+      ]
+    },
+    {
+      "id": "to-brooding",
+      "text": "Cheer up. Or don't. It suits you.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "brooding"
+        }
+      ]
+    },
+    {
+      "id": "to-greedy",
+      "text": "Whatever you are about to offer for it, no.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "greedy"
+        }
+      ]
+    },
+    {
+      "id": "to-proud",
+      "text": "Oh, are we meant to bow?",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "proud"
+        }
+      ]
+    },
+    {
+      "id": "to-devout",
+      "text": "Say one for us, next time you are at the shrine.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "devout"
+        }
+      ]
+    },
+    {
+      "id": "to-curious",
+      "text": "It is only a shed. You can stop looking at it.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "curious"
+        }
+      ]
+    },
+    {
+      "id": "to-elfin",
+      "text": "My grandmother knew an Elfin. Was that you?",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "race": "elfin"
+        }
+      ]
+    },
+    {
+      "id": "to-hrimborn",
+      "text": "Mind the beam! Sorry. Habit. Mind the beam.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "race": "hrimborn"
+        }
+      ]
+    },
+    {
+      "id": "to-burrowen",
+      "text": "They say your people know every way under that hill.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "race": "burrowen"
+        }
+      ]
+    },
+    {
+      "id": "to-tsukari",
+      "text": "A Tsukari, and in daylight! I shall leave a lamp out.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "race": "tsukari"
+        }
+      ]
+    },
+    {
+      "id": "to-marenti",
+      "text": "You are a long way from the water, friend.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "race": "marenti"
+        }
+      ]
+    },
+    {
+      "id": "to-sahrim",
+      "text": "Come and stand by the door. You will warm the whole house.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "race": "sahrim"
+        }
+      ]
+    },
+    {
+      "id": "to-suvarin",
+      "text": "My mare has never come to anybody like that before.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "race": "suvarin"
+        }
+      ]
+    },
+    {
+      "id": "to-cautious",
+      "text": "You have looked behind that cart twice. There is nothing there. I looked too.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "cautious"
+        }
+      ]
+    },
+    {
+      "id": "to-generous",
+      "text": "Put that away. You paid for the last round.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "generous"
+        }
+      ]
+    },
+    {
+      "id": "to-honest",
+      "text": "Ask this one. This one will tell you straight.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "honest"
+        }
+      ]
+    },
+    {
+      "id": "to-cunning",
+      "text": "I counted my change while you were smiling at me.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "cunning"
+        }
+      ]
+    },
+    {
+      "id": "to-doubting",
+      "text": "No sermon today, I promise. I saw your face.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "doubting"
+        }
+      ]
+    },
+    {
+      "id": "to-patient",
+      "text": "You waited your turn! Come here, let me look at you.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "patient"
+        }
+      ]
+    },
+    {
+      "id": "to-hot-headed",
+      "text": "Whoever it was, let it go. Please. My stall is right here.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "hot-headed"
+        }
+      ]
+    },
+    {
+      "id": "to-humble",
+      "text": "That was you? You might have said so.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "humble"
+        }
+      ]
+    },
+    {
+      "id": "to-loyal",
+      "text": "Your friends are lucky. I hope they know it.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 6,
+      "until": 22,
+      "when": [
+        {
+          "trait": "loyal"
+        }
+      ]
+    },
+    {
+      "id": "new-land-1",
+      "text": "New country. Same mud, by the look of it.",
+      "by": ["hero"],
+      "moment": "new-land"
+    },
+    {
+      "id": "new-land-2",
+      "text": "So this is {country}. I expected more trumpets.",
+      "by": ["hero"],
+      "moment": "new-land"
+    },
+    {
+      "id": "new-land-3",
+      "text": "Smile, nod, learn the word for bread.",
+      "by": ["hero"],
+      "moment": "new-land"
+    },
+    {
+      "id": "folk-new-land-1",
+      "text": "Long road behind you, by those boots.",
+      "by": ["folk"],
+      "moment": "new-land"
+    },
+    {
+      "id": "new-place-1",
+      "text": "{place}. Let us see what you are made of.",
+      "by": ["hero"],
+      "moment": "new-place"
+    },
+    {
+      "id": "new-place-2",
+      "text": "First rule of a new place: find the inn.",
+      "by": ["hero"],
+      "moment": "new-place"
+    },
+    {
+      "id": "new-place-3",
+      "text": "A small place. They will all know by supper.",
+      "by": ["hero"],
+      "moment": "new-place",
+      "when": [
+        {
+          "placeKind": ["village"]
+        }
+      ]
+    },
+    {
+      "id": "new-place-4",
+      "text": "Big enough to get lost in. Small enough not to.",
+      "by": ["hero"],
+      "moment": "new-place",
+      "when": [
+        {
+          "placeKind": ["town"]
+        }
+      ]
+    },
+    {
+      "id": "new-place-5",
+      "text": "So many chimneys. Somebody here must be rich.",
+      "by": ["hero"],
+      "moment": "new-place",
+      "when": [
+        {
+          "placeKind": ["city"]
+        }
+      ]
+    },
+    {
+      "id": "new-place-urchin",
+      "text": "New streets. Count the ways out first.",
+      "by": ["hero"],
+      "moment": "new-place",
+      "who": {
+        "background": "urchin"
+      }
+    },
+    {
+      "id": "new-place-performer",
+      "text": "A new crowd. They have not heard my jokes.",
+      "by": ["hero"],
+      "moment": "new-place",
+      "who": {
+        "background": "performer"
+      }
+    },
+    {
+      "id": "folk-new-place-1",
+      "text": "New face. The well is free. The rest is not.",
+      "by": ["folk"],
+      "moment": "new-place"
+    },
+    {
+      "id": "folk-new-place-2",
+      "text": "You will be wanting the inn. Everyone does.",
+      "by": ["folk"],
+      "moment": "new-place"
+    },
+    {
+      "id": "old-place-1",
+      "text": "{place} again. It has not missed me.",
+      "by": ["hero"],
+      "moment": "old-place"
+    },
+    {
+      "id": "old-place-2",
+      "text": "Same roofs. Same smoke. Good.",
+      "by": ["hero"],
+      "moment": "old-place"
+    },
+    {
+      "id": "old-place-loyal",
+      "text": "Back again. I said I would be.",
+      "by": ["hero"],
+      "moment": "old-place",
+      "who": {
+        "trait": "loyal"
+      }
+    },
+    {
+      "id": "folk-old-place-1",
+      "text": "Back, are you? We kept the road for you.",
+      "by": ["folk"],
+      "moment": "old-place"
+    },
+    {
+      "id": "folk-old-place-2",
+      "text": "I said you would come back. I won a penny.",
+      "by": ["folk"],
+      "moment": "old-place"
+    },
+    {
+      "id": "hurt-1",
+      "text": "Keep walking. Fall over later.",
+      "by": ["hero", "companion"],
+      "moment": "hurt"
+    },
+    {
+      "id": "hurt-2",
+      "text": "Everything hurts. Good. Everything is still attached.",
+      "by": ["hero", "companion"],
+      "moment": "hurt"
+    },
+    {
+      "id": "hurt-soldier",
+      "text": "Had worse. Had better, too.",
+      "by": ["hero", "companion"],
+      "moment": "hurt",
+      "who": {
+        "background": "soldier"
+      }
+    },
+    {
+      "id": "hurt-novice",
+      "text": "Clean it, bind it, stop complaining. I know.",
+      "by": ["hero", "companion"],
+      "moment": "hurt",
+      "who": {
+        "background": "novice"
+      }
+    },
+    {
+      "id": "hurt-proud",
+      "text": "It is nothing. Nobody look.",
+      "by": ["hero", "companion"],
+      "moment": "hurt",
+      "who": {
+        "trait": "proud"
+      }
+    },
+    {
+      "id": "folk-hurt-1",
+      "text": "You look like you lost. Sit down a while.",
+      "by": ["folk"],
+      "moment": "hurt"
+    },
+    {
+      "id": "folk-hurt-2",
+      "text": "There is a healer here, you know. Go.",
+      "by": ["folk"],
+      "moment": "hurt",
+      "when": [
+        {
+          "placeKind": ["town", "city"]
+        }
+      ]
+    },
+    {
+      "id": "at-nightfall-1",
+      "text": "Dark already. The day got away from me.",
+      "by": ["hero", "companion"],
+      "moment": "nightfall"
+    },
+    {
+      "id": "at-nightfall-2",
+      "text": "Every noise gets bigger at night.",
+      "by": ["hero", "companion"],
+      "moment": "nightfall"
+    },
+    {
+      "id": "at-nightfall-miner",
+      "text": "Call this dark? I have worked in dark.",
+      "by": ["hero", "companion"],
+      "moment": "nightfall",
+      "who": {
+        "background": "miner"
+      }
+    },
+    {
+      "id": "at-nightfall-tsukari",
+      "text": "There. Now I can see properly.",
+      "by": ["hero", "companion"],
+      "moment": "nightfall",
+      "who": {
+        "race": "tsukari"
+      }
+    },
+    {
+      "id": "at-nightfall-elfin",
+      "text": "Everyone sleeps so early. Everyone is so young.",
+      "by": ["hero", "companion"],
+      "moment": "nightfall",
+      "who": {
+        "race": "elfin"
+      }
+    },
+    {
+      "id": "folk-at-nightfall-1",
+      "text": "That is me done. Mind you lock your door.",
+      "by": ["folk"],
+      "moment": "nightfall"
+    },
+    {
+      "id": "folk-at-nightfall-2",
+      "text": "Dark. And I left the washing out.",
+      "by": ["folk"],
+      "moment": "nightfall"
+    },
+    {
+      "id": "at-morning-1",
+      "text": "Morning. My back disagrees.",
+      "by": ["hero", "companion"],
+      "moment": "morning"
+    },
+    {
+      "id": "at-morning-2",
+      "text": "The world looks almost reasonable at this hour.",
+      "by": ["hero", "companion"],
+      "moment": "morning"
+    },
+    {
+      "id": "at-morning-farmer",
+      "text": "Up before the cows. It never leaves you.",
+      "by": ["hero", "companion"],
+      "moment": "morning",
+      "who": {
+        "background": "farmer"
+      }
+    },
+    {
+      "id": "at-morning-hrimborn",
+      "text": "They call this cold. How sweet.",
+      "by": ["hero", "companion"],
+      "moment": "morning",
+      "who": {
+        "race": "hrimborn"
+      }
+    },
+    {
+      "id": "folk-at-morning-1",
+      "text": "First light, and the bucket is already empty.",
+      "by": ["folk"],
+      "moment": "morning"
+    },
+    {
+      "id": "folk-at-morning-2",
+      "text": "Morning. I was hoping for a later one.",
+      "by": ["folk"],
+      "moment": "morning"
+    },
+    {
+      "id": "dog-noxus-1",
+      "text": "What is that small dog always late for?",
+      "by": ["hero"],
+      "moment": "dog",
+      "dog": {
+        "id": "noxus",
+        "doing": ["run"]
+      }
+    },
+    {
+      "id": "dog-noxus-2",
+      "text": "Those teeth. He means well, I think.",
+      "by": ["hero"],
+      "moment": "dog",
+      "dog": {
+        "id": "noxus",
+        "doing": ["sit", "stand", "lie"]
+      }
+    },
+    {
+      "id": "dog-noxus-3",
+      "text": "Yes, Noxus, I see you. Very fierce.",
+      "by": ["hero"],
+      "moment": "dog",
+      "dog": {
+        "id": "noxus",
+        "doing": ["bow", "sit"]
+      }
+    },
+    {
+      "id": "folk-dog-noxus-1",
+      "text": "Noxus has been round that house nine times today.",
+      "by": ["folk"],
+      "moment": "dog",
+      "dog": {
+        "id": "noxus",
+        "doing": ["run"]
+      }
+    },
+    {
+      "id": "folk-dog-noxus-2",
+      "text": "That tail never finished growing. He makes do.",
+      "by": ["folk"],
+      "moment": "dog",
+      "dog": {
+        "id": "noxus"
+      }
+    },
+    {
+      "id": "dog-nezuko-1",
+      "text": "Nezuko is counting me. I hope I pass.",
+      "by": ["hero"],
+      "moment": "dog",
+      "dog": {
+        "id": "nezuko",
+        "doing": ["sit", "stand"]
+      }
+    },
+    {
+      "id": "dog-nezuko-2",
+      "text": "Even lying down, she is on duty.",
+      "by": ["hero"],
+      "moment": "dog",
+      "dog": {
+        "id": "nezuko",
+        "doing": ["lie"]
+      }
+    },
+    {
+      "id": "folk-dog-nezuko-1",
+      "text": "Nobody gets past Nezuko. She keeps a list.",
+      "by": ["folk"],
+      "moment": "dog",
+      "dog": {
+        "id": "nezuko"
+      }
+    },
+    {
+      "id": "folk-dog-nezuko-2",
+      "text": "Two black eyes, and she never lost a fight.",
+      "by": ["folk"],
+      "moment": "dog",
+      "dog": {
+        "id": "nezuko"
+      }
+    },
+    {
+      "id": "dog-toqui-1",
+      "text": "One eye, and he misses nothing.",
+      "by": ["hero"],
+      "moment": "dog",
+      "dog": {
+        "id": "toqui"
+      }
+    },
+    {
+      "id": "dog-toqui-2",
+      "text": "Follow that nose and you would find supper.",
+      "by": ["hero"],
+      "moment": "dog",
+      "dog": {
+        "id": "toqui",
+        "doing": ["sniff", "walk"]
+      }
+    },
+    {
+      "id": "dog-toqui-urchin",
+      "text": "Strays know which door is kind. So did I.",
+      "by": ["hero"],
+      "moment": "dog",
+      "dog": {
+        "id": "toqui"
+      },
+      "who": {
+        "background": "urchin"
+      }
+    },
+    {
+      "id": "folk-dog-toqui-1",
+      "text": "Toqui had breakfast at mine. And next door.",
+      "by": ["folk"],
+      "moment": "dog",
+      "dog": {
+        "id": "toqui"
+      }
+    },
+    {
+      "id": "folk-dog-toqui-2",
+      "text": "He belongs to nobody. He told us so himself.",
+      "by": ["folk"],
+      "moment": "dog",
+      "dog": {
+        "id": "toqui"
+      }
+    },
+    {
+      "id": "sight-village-1",
+      "text": "Roofs ahead. Somebody is cooking.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "village"
+    },
+    {
+      "id": "sight-town-1",
+      "text": "Rooftops. And with luck, a bath.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "town"
+    },
+    {
+      "id": "sight-city-1",
+      "text": "Look at those walls. What are they afraid of?",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "city"
+    },
+    {
+      "id": "sight-inn-1",
+      "text": "An inn. The best word in any language.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "inn"
+    },
+    {
+      "id": "sight-inn-performer",
+      "text": "I could sing for supper there. Or for silence.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "inn",
+      "who": {
+        "background": "performer"
+      }
+    },
+    {
+      "id": "sight-shrine-1",
+      "text": "A shrine. I will behave for a moment.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "shrine"
+    },
+    {
+      "id": "sight-shrine-acolyte",
+      "text": "A shrine. My knees remember the floor.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "shrine",
+      "who": {
+        "background": "acolyte"
+      }
+    },
+    {
+      "id": "sight-shrine-doubting",
+      "text": "Nice roof. I will leave it at that.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "shrine",
+      "who": {
+        "trait": "doubting"
+      }
+    },
+    {
+      "id": "sight-smith-1",
+      "text": "A smith. My knife could use the company.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "smith"
+    },
+    {
+      "id": "sight-smith-fighter",
+      "text": "Every good sword begins in a place like that.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "smith",
+      "who": {
+        "class": "fighter"
+      }
+    },
+    {
+      "id": "sight-healer-1",
+      "text": "A healer. Good to know where.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "healer"
+    },
+    {
+      "id": "sight-healer-novice",
+      "text": "Boiled linen. I would know that smell anywhere.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "healer",
+      "who": {
+        "background": "novice"
+      }
+    },
+    {
+      "id": "sight-store-1",
+      "text": "I need nothing. I always find something.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "store"
+    },
+    {
+      "id": "sight-alchemist-1",
+      "text": "An alchemist. Touch nothing, lick nothing.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "alchemist"
+    },
+    {
+      "id": "sight-alchemist-scholar",
+      "text": "An alchemist! I have questions. So many.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "alchemist",
+      "who": {
+        "class": "scholar"
+      }
+    },
+    {
+      "id": "sight-hall-1",
+      "text": "Big door, big hall, long speeches.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "hall"
+    },
+    {
+      "id": "sight-well-1",
+      "text": "A well. My flask says thank you.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "well"
+    },
+    {
+      "id": "sight-board-1",
+      "text": "Notices. Somebody always wants something.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "board"
+    },
+    {
+      "id": "sight-board-scribe",
+      "text": "Three spelling mistakes from here. Painful.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "board",
+      "who": {
+        "background": "scribe"
+      }
+    },
+    {
+      "id": "sight-stall-1",
+      "text": "Do not look at the stall. You looked.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "stall"
+    },
+    {
+      "id": "sight-field-1",
+      "text": "Straight rows. Somebody has patience.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "field"
+    },
+    {
+      "id": "sight-bridge-1",
+      "text": "A bridge. Dry boots, for once.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "bridge"
+    },
+    {
+      "id": "sight-river-1",
+      "text": "Water. And I had only just dried out.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "river"
+    },
+    {
+      "id": "sight-river-marenti",
+      "text": "Fresh water. It tastes of nothing. Poor thing.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "river",
+      "who": {
+        "race": "marenti"
+      }
+    },
+    {
+      "id": "sight-sea-1",
+      "text": "There is the sea. It goes on a bit.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "sea"
+    },
+    {
+      "id": "sight-sea-sailor",
+      "text": "There you are. We are still not speaking.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "sea",
+      "who": {
+        "background": "sailor"
+      }
+    },
+    {
+      "id": "sight-forest-1",
+      "text": "Trees. All of them looking at me.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "forest"
+    },
+    {
+      "id": "sight-forest-hunter",
+      "text": "Good cover. For me, and for them.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "forest",
+      "who": {
+        "background": "hunter"
+      }
+    },
+    {
+      "id": "sight-mountains-1",
+      "text": "Those mountains have no manners. Straight up.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "mountains"
+    },
+    {
+      "id": "sight-marsh-1",
+      "text": "A marsh. And I liked these boots.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "marsh"
+    },
+    {
+      "id": "sight-marsh-burrowen",
+      "text": "Wet ground. My grandmother would weep.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "marsh",
+      "who": {
+        "race": "burrowen"
+      }
+    },
+    {
+      "id": "quiet-1",
+      "text": "Left boot, right boot. It is a system.",
+      "by": ["hero"],
+      "moment": "quiet"
+    },
+    {
+      "id": "quiet-2",
+      "text": "I forgot something. I have forgotten what.",
+      "by": ["hero"],
+      "moment": "quiet"
+    },
+    {
+      "id": "quiet-3",
+      "text": "If I had a horse, I would name it Later.",
+      "by": ["hero"],
+      "moment": "quiet"
+    },
+    {
+      "id": "quiet-4",
+      "text": "I swear this road was shorter on the map.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "wild"
+    },
+    {
+      "id": "quiet-5",
+      "text": "Nobody for miles. I could sing.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "wild"
+    },
+    {
+      "id": "quiet-6",
+      "text": "My feet are writing a letter of complaint.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "wild"
+    },
+    {
+      "id": "quiet-7",
+      "text": "Something smells good. It is never free.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "town"
+    },
+    {
+      "id": "quiet-8",
+      "text": "The dark is just the day with worse manners.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "when": [
+        {
+          "time": "night"
+        }
+      ]
+    },
+    {
+      "id": "quiet-9",
+      "text": "Mud season. The honest season.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "when": [
+        {
+          "season": ["spring"]
+        }
+      ]
+    },
+    {
+      "id": "quiet-10",
+      "text": "Warm enough to forgive the road.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "when": [
+        {
+          "season": ["summer"]
+        },
+        {
+          "time": "day"
+        }
+      ]
+    },
+    {
+      "id": "quiet-11",
+      "text": "The year is folding up its tables.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "when": [
+        {
+          "season": ["autumn"]
+        }
+      ]
+    },
+    {
+      "id": "quiet-12",
+      "text": "My breath goes ahead of me. Coward.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "when": [
+        {
+          "season": ["winter"]
+        }
+      ]
+    },
+    {
+      "id": "quiet-farmer",
+      "text": "Good soil here. Somebody should tell it so.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "wild",
+      "who": {
+        "background": "farmer"
+      }
+    },
+    {
+      "id": "quiet-artisan",
+      "text": "Everything I pass, I want to mend.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "background": "artisan"
+      }
+    },
+    {
+      "id": "quiet-acolyte",
+      "text": "I still count my steps in prayers.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "background": "acolyte"
+      }
+    },
+    {
+      "id": "quiet-hunter",
+      "text": "Something crossed here. Small. In a hurry.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "wild",
+      "who": {
+        "background": "hunter"
+      }
+    },
+    {
+      "id": "quiet-soldier",
+      "text": "No drum, and I still walk in step.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "background": "soldier"
+      }
+    },
+    {
+      "id": "quiet-noble",
+      "text": "I was taught eleven bows. None help with walking.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "background": "noble"
+      }
+    },
+    {
+      "id": "quiet-merchant",
+      "text": "Nobody ever pays you for the walking.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "background": "merchant"
+      }
+    },
+    {
+      "id": "quiet-urchin",
+      "text": "Good pockets in this town. Not that I looked.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "town",
+      "who": {
+        "background": "urchin"
+      }
+    },
+    {
+      "id": "quiet-novice",
+      "text": "People limp in more ways than you would think.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "town",
+      "who": {
+        "background": "novice"
+      }
+    },
+    {
+      "id": "quiet-sailor",
+      "text": "This ground does not move. I never trust it.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "background": "sailor"
+      }
+    },
+    {
+      "id": "quiet-scribe",
+      "text": "I would write this down, but for the ink.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "background": "scribe"
+      }
+    },
+    {
+      "id": "quiet-performer",
+      "text": "No crowd, no coins, no falling over. Restful.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "wild",
+      "who": {
+        "background": "performer"
+      }
+    },
+    {
+      "id": "quiet-miner",
+      "text": "All this sky, and no roof to listen to.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "wild",
+      "who": {
+        "background": "miner"
+      }
+    },
+    {
+      "id": "quiet-guard",
+      "text": "I know a bad lock when I see one.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "town",
+      "who": {
+        "background": "guard"
+      }
+    },
+    {
+      "id": "quiet-wanderer",
+      "text": "No banner, no master. My own two feet.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "class": "wanderer"
+      }
+    },
+    {
+      "id": "quiet-fighter",
+      "text": "Shoulders down. Weight forward. Somebody may be watching.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "class": "fighter"
+      }
+    },
+    {
+      "id": "quiet-ranger",
+      "text": "Count the birds. When they stop, so do I.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "wild",
+      "who": {
+        "class": "ranger"
+      }
+    },
+    {
+      "id": "quiet-scholar",
+      "text": "There is a word for this. An old one.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "class": "scholar"
+      }
+    },
+    {
+      "id": "quiet-burrowen",
+      "text": "Good hill. I would bet it is hollow.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "wild",
+      "when": [
+        {
+          "terrain": ["hills"]
+        }
+      ],
+      "who": {
+        "race": "burrowen"
+      }
+    },
+    {
+      "id": "quiet-hrimborn",
+      "text": "Who builds doors this low?",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "town",
+      "who": {
+        "race": "hrimborn"
+      }
+    },
+    {
+      "id": "quiet-tsukari",
+      "text": "The sun again. Everyone is so pleased about it.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "when": [
+        {
+          "time": "day"
+        }
+      ],
+      "who": {
+        "race": "tsukari"
+      }
+    },
+    {
+      "id": "quiet-marenti",
+      "text": "Dry air. Dry road. Dry jokes.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "race": "marenti"
+      }
+    },
+    {
+      "id": "quiet-sahrim",
+      "text": "I slept four hours. The rest is walking.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "race": "sahrim"
+      }
+    },
+    {
+      "id": "quiet-suvarin",
+      "text": "My legs want a horse. Any horse.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "race": "suvarin"
+      }
+    },
+    {
+      "id": "quiet-human",
+      "text": "Short life, long road. Better step lively.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "race": "human"
+      }
+    },
+    {
+      "id": "quiet-brave",
+      "text": "If nobody goes first, I suppose I do.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "brave"
+      }
+    },
+    {
+      "id": "quiet-cautious",
+      "text": "That bush moved. Or I did.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "where": "wild",
+      "who": {
+        "trait": "cautious"
+      }
+    },
+    {
+      "id": "quiet-generous",
+      "text": "My purse has a hole. It is called kindness.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "generous"
+      }
+    },
+    {
+      "id": "quiet-greedy",
+      "text": "Somewhere, somebody is overpaying. And not to me.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "greedy"
+      }
+    },
+    {
+      "id": "quiet-honest",
+      "text": "I should not have said that. It was true.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "honest"
+      }
+    },
+    {
+      "id": "quiet-cunning",
+      "text": "Smile first. Explain never.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "cunning"
+      }
+    },
+    {
+      "id": "quiet-kind",
+      "text": "I should have given that beggar more.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "kind"
+      }
+    },
+    {
+      "id": "quiet-ruthless",
+      "text": "They would have done the same. Probably.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "ruthless"
+      }
+    },
+    {
+      "id": "quiet-cheerful",
+      "text": "Good road, good legs, no complaints.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "cheerful"
+      }
+    },
+    {
+      "id": "quiet-brooding",
+      "text": "It is going too well. It always is.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "brooding"
+      }
+    },
+    {
+      "id": "quiet-devout",
+      "text": "Saints keep the road, and my feet on it.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "devout"
+      }
+    },
+    {
+      "id": "quiet-doubting",
+      "text": "If the saints are watching, they are quiet.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "doubting"
+      }
+    },
+    {
+      "id": "quiet-patient",
+      "text": "No hurry. The road is not going anywhere.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "patient"
+      }
+    },
+    {
+      "id": "quiet-hot-headed",
+      "text": "I had the perfect answer. An hour too late.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "hot-headed"
+      }
+    },
+    {
+      "id": "quiet-proud",
+      "text": "Back straight. Somebody may be painting this.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "proud"
+      }
+    },
+    {
+      "id": "quiet-humble",
+      "text": "Better people than me have walked this road.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "humble"
+      }
+    },
+    {
+      "id": "quiet-curious",
+      "text": "What is behind that? And behind that?",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "curious"
+      }
+    },
+    {
+      "id": "quiet-loyal",
+      "text": "I owe three people letters.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "who": {
+        "trait": "loyal"
+      }
+    },
+    {
+      "id": "folk-quiet-1",
+      "text": "Where did I put it? It was in my hand.",
+      "by": ["folk"],
+      "moment": "quiet"
+    },
+    {
+      "id": "folk-quiet-2",
+      "text": "Six eggs, she said. Or was it eight?",
+      "by": ["folk"],
+      "moment": "quiet"
+    },
+    {
+      "id": "folk-quiet-3",
+      "text": "My knees say rain. They always say rain.",
+      "by": ["folk"],
+      "moment": "quiet"
+    },
+    {
+      "id": "folk-quiet-4",
+      "text": "One day I shall sit down. Not today.",
+      "by": ["folk"],
+      "moment": "quiet"
+    },
+    {
+      "id": "folk-quiet-5",
+      "text": "If anyone asks, I was at the shrine.",
+      "by": ["folk"],
+      "moment": "quiet"
+    },
+    {
+      "id": "folk-quiet-6",
+      "text": "Home. Soup. Chair. In that order.",
+      "by": ["folk"],
+      "moment": "quiet",
+      "from": 17,
+      "until": 22
+    },
+    {
+      "id": "folk-quiet-7",
+      "text": "Shh. The baby has only just gone off.",
+      "by": ["folk"],
+      "moment": "quiet",
+      "from": 20,
+      "until": 5
+    },
+    {
+      "id": "folk-quiet-8",
+      "text": "Too early for strangers. No offence.",
+      "by": ["folk"],
+      "moment": "quiet",
+      "from": 5,
+      "until": 9
+    },
+    {
+      "id": "folk-quiet-9",
+      "text": "Everything is growing, and most of it is weeds.",
+      "by": ["folk"],
+      "moment": "quiet",
+      "when": [
+        {
+          "season": ["spring"]
+        }
+      ]
+    },
+    {
+      "id": "folk-quiet-10",
+      "text": "Stamp your feet. It helps the rest of you.",
+      "by": ["folk"],
+      "moment": "quiet",
+      "when": [
+        {
+          "season": ["winter"]
+        }
+      ]
+    },
+    {
+      "id": "folk-quiet-11",
+      "text": "My father built that fence. His father argued about it.",
+      "by": ["folk"],
+      "moment": "quiet",
+      "when": [
+        {
+          "localCulture": "aldermark"
+        }
+      ]
+    },
+    {
+      "id": "folk-quiet-12",
+      "text": "Good weather. Only some of it is sideways.",
+      "by": ["folk"],
+      "moment": "quiet",
+      "when": [
+        {
+          "localCulture": "skerrin"
+        }
+      ]
+    },
+    {
+      "id": "folk-quiet-13",
+      "text": "Forty years of sweeping. I nearly have it.",
+      "by": ["folk"],
+      "moment": "quiet",
+      "when": [
+        {
+          "localCulture": "kaihara"
+        }
+      ]
+    },
+    {
+      "id": "folk-quiet-14",
+      "text": "Louder! How else will they know I am right?",
+      "by": ["folk"],
+      "moment": "quiet",
+      "when": [
+        {
+          "localCulture": "valdoro"
+        }
+      ]
+    },
+    {
+      "id": "folk-quiet-15",
+      "text": "You look thirsty. Sit, sit. You are a guest.",
+      "by": ["folk"],
+      "moment": "quiet",
+      "when": [
+        {
+          "localCulture": "qasiri"
+        }
+      ]
+    },
+    {
+      "id": "folk-quiet-16",
+      "text": "You walk? On purpose?",
+      "by": ["folk"],
+      "moment": "quiet",
+      "when": [
+        {
+          "localCulture": "oruun"
+        }
+      ]
+    },
+    {
+      "id": "chat-1",
+      "text": "Did you lock it?",
+      "answer": "I thought you locked it.",
+      "by": ["folk"],
+      "moment": "chat"
+    },
+    {
+      "id": "chat-2",
+      "text": "Your cousin still owes me a goose.",
+      "answer": "He says it was a duck.",
+      "by": ["folk"],
+      "moment": "chat"
+    },
+    {
+      "id": "chat-3",
+      "text": "You heard about the miller?",
+      "answer": "Heard it? I started it.",
+      "by": ["folk"],
+      "moment": "chat"
+    },
+    {
+      "id": "chat-4",
+      "text": "Will it rain, do you think?",
+      "answer": "It is always about to rain.",
+      "by": ["folk"],
+      "moment": "chat"
+    },
+    {
+      "id": "chat-5",
+      "text": "How is your mother?",
+      "answer": "Well. Loud, but well.",
+      "by": ["folk"],
+      "moment": "chat"
+    },
+    {
+      "id": "chat-6",
+      "text": "New hat?",
+      "answer": "Old hat. New feather.",
+      "by": ["folk"],
+      "moment": "chat"
+    },
+    {
+      "id": "chat-7",
+      "text": "I have had an idea.",
+      "answer": "Please do not.",
+      "by": ["folk"],
+      "moment": "chat"
+    },
+    {
+      "id": "chat-8",
+      "text": "Two silver, she asked. Two!",
+      "answer": "And you paid three.",
+      "by": ["folk"],
+      "moment": "chat"
+    },
+    {
+      "id": "chat-9",
+      "text": "Who is that, over there?",
+      "answer": "Do not stare. Stare later.",
+      "by": ["folk"],
+      "moment": "chat"
+    },
+    {
+      "id": "chat-10",
+      "text": "You said you fixed the gate.",
+      "answer": "I said I looked at it.",
+      "by": ["folk"],
+      "moment": "chat"
+    },
+    {
+      "id": "chat-11",
+      "text": "Coming to the inn?",
+      "answer": "When did I ever not?",
+      "by": ["folk"],
+      "moment": "chat",
+      "from": 17,
+      "until": 22
+    }
+  ]
+}

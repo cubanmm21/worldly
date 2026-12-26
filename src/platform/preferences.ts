@@ -1,13 +1,18 @@
 /**
  * Small settings that belong to this computer, not to a campaign, such as the
- * music volume and the graphics. Kept in the browser's local storage; if that
+ * music volume, the graphics, and how often people speak. Kept in the browser's local storage; if that
  * is not available, they last until the game closes.
  *
  * Depends on: nothing.
  */
 
 /** What can be remembered, with the name each is kept under. */
-const KEYS = { volume: 'worldly.music-volume', graphics: 'worldly.graphics' } as const;
+const KEYS = {
+  volume: 'worldly.music-volume',
+  graphics: 'worldly.graphics',
+  learnt: 'worldly.learnt',
+  remarks: 'worldly.remarks',
+} as const;
 const USUAL_VOLUME = 0.5;
 
 /** Reads a setting. Whoever asks must check it: the player could have changed it by hand. */

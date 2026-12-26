@@ -22,116 +22,6 @@
       }
     },
     {
-      "id": "places.village",
-      "path": "places/village.svg",
-      "description": "A thatched village: two cottages with smoking chimneys, a stone well, and a dirt road between them.",
-      "source": "ai",
-      "ai": {
-        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
-        "prompt": "Draw a wide vignette (640x280) of a thatched village with cottages, a stone well, and chimney smoke as SVG, in the manner of an ink-and-watercolour book headpiece: loose translucent washes straying past wavering ink lines of varying weight, layered depth, ragged edges fading into a transparent page, Stable palette colours only, no text or frame."
-      }
-    },
-    {
-      "id": "places.town",
-      "path": "places/town.svg",
-      "description": "A cobbled street of timber-framed houses leading to the towers of the town gate.",
-      "source": "ai",
-      "ai": {
-        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
-        "prompt": "Draw a wide vignette (640x280) of a timber-framed town street leading to a gate as SVG, in the manner of an ink-and-watercolour book headpiece: loose translucent washes straying past wavering ink lines of varying weight, layered depth, ragged edges fading into a transparent page, Stable palette colours only, no text or frame."
-      }
-    },
-    {
-      "id": "places.city",
-      "path": "places/city.svg",
-      "description": "A walled city with towers and a gatehouse, a keep rising above its crowded roofs.",
-      "source": "ai",
-      "ai": {
-        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
-        "prompt": "Draw a wide vignette (640x280) of a walled city with towers and a keep rising over its roofs as SVG, in the manner of an ink-and-watercolour book headpiece: loose translucent washes straying past wavering ink lines of varying weight, layered depth, ragged edges fading into a transparent page, Stable palette colours only, no text or frame."
-      }
-    },
-    {
-      "id": "places.port",
-      "path": "places/port.svg",
-      "description": "A harbour with timber-framed houses, a crane on a stone quay, and two cogs at anchor.",
-      "source": "ai",
-      "ai": {
-        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
-        "prompt": "Draw a wide vignette (640x280) of a harbour with cogs and a stone quay as SVG, in the manner of an ink-and-watercolour book headpiece: loose translucent washes straying past wavering ink lines of varying weight, layered depth, ragged edges fading into a transparent page, Stable palette colours only, no text or frame."
-      }
-    },
-    {
-      "id": "places.plains",
-      "path": "places/plains.svg",
-      "description": "Open farmland under a wide sky, with a road winding past fields to a distant windmill.",
-      "source": "ai",
-      "ai": {
-        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
-        "prompt": "Draw a wide vignette (640x280) of open plains with a road running through to the horizon as SVG, in the manner of an ink-and-watercolour book headpiece: loose translucent washes straying past wavering ink lines of varying weight, layered depth, ragged edges fading into a transparent page, Stable palette colours only, no text or frame."
-      }
-    },
-    {
-      "id": "places.forest",
-      "path": "places/forest.svg",
-      "description": "A road leading between tall trees into a deep forest.",
-      "source": "ai",
-      "ai": {
-        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
-        "prompt": "Draw a wide vignette (640x280) of a deep forest with a road running through as SVG, in the manner of an ink-and-watercolour book headpiece: loose translucent washes straying past wavering ink lines of varying weight, layered depth, ragged edges fading into a transparent page, Stable palette colours only, no text or frame."
-      }
-    },
-    {
-      "id": "places.hills",
-      "path": "places/hills.svg",
-      "description": "Rolling green hills with grazing sheep and a road winding over them.",
-      "source": "ai",
-      "ai": {
-        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
-        "prompt": "Draw a wide vignette (640x280) of rolling hills with a road running through as SVG, in the manner of an ink-and-watercolour book headpiece: loose translucent washes straying past wavering ink lines of varying weight, layered depth, ragged edges fading into a transparent page, Stable palette colours only, no text or frame."
-      }
-    },
-    {
-      "id": "places.mountains",
-      "path": "places/mountains.svg",
-      "description": "Steep mountain peaks above pine trees, with a track climbing towards a pass.",
-      "source": "ai",
-      "ai": {
-        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
-        "prompt": "Draw a wide vignette (640x280) of steep mountains with a track climbing through as SVG, in the manner of an ink-and-watercolour book headpiece: loose translucent washes straying past wavering ink lines of varying weight, layered depth, ragged edges fading into a transparent page, Stable palette colours only, no text or frame."
-      }
-    },
-    {
-      "id": "places.marsh",
-      "path": "places/marsh.svg",
-      "description": "A marsh of pools and reeds with a dead tree, crossed by a plank track.",
-      "source": "ai",
-      "ai": {
-        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
-        "prompt": "Draw a wide vignette (640x280) of a marsh with pools and reeds and a plank track running through as SVG, in the manner of an ink-and-watercolour book headpiece: loose translucent washes straying past wavering ink lines of varying weight, layered depth, ragged edges fading into a transparent page, Stable palette colours only, no text or frame."
-      }
-    },
-    {
-      "id": "places.steppe",
-      "path": "places/steppe.svg",
-      "description": "A windswept steppe with wild horses, a flagged stone cairn, and a track to the horizon.",
-      "source": "ai",
-      "ai": {
-        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
-        "prompt": "Draw a wide vignette (640x280) of a windswept steppe with a track running through as SVG, in the manner of an ink-and-watercolour book headpiece: loose translucent washes straying past wavering ink lines of varying weight, layered depth, ragged edges fading into a transparent page, Stable palette colours only, no text or frame."
-      }
-    },
-    {
-      "id": "places.sea",
-      "path": "places/sea.svg",
-      "description": "A cog under a striped sail riding a rolling swell.",
-      "source": "ai",
-      "ai": {
-        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
-        "prompt": "Draw a wide vignette (640x280) of a cog under sail in a swell as SVG, in the manner of an ink-and-watercolour book headpiece: loose translucent washes straying past wavering ink lines of varying weight, layered depth, ragged edges fading into a transparent page, Stable palette colours only, no text or frame."
-      }
-    },
-    {
       "id": "map.serpent",
       "path": "map/serpent.webp",
       "description": "A sea serpent rising from the waves in three coils, for the edges of the world map.",
@@ -227,7 +117,7 @@
       "description": "The quality bar for gear, for whoever makes more of it; not shown in the game. In each pair, the first longsword on the left and the one the owner approved on the right.",
       "source": "ai",
       "ai": {
-        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py)",
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py)",
         "prompt": "The game's longsword again, with the same sizes: a fullered blade with ground edges, a brass guard with turned rings and a cut lozenge, a grip wound in leather cord with raised bands, and a wheel pommel with a star, baked onto about 670 triangles in sharp pixels."
       }
     },
@@ -237,7 +127,7 @@
       "description": "A longsword with a fullered blade, a brass guard with turned rings, a grip wound in leather cord, and a wheel pommel.",
       "source": "ai",
       "ai": {
-        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py)",
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py)",
         "prompt": "The game's longsword again, with the same sizes: a fullered blade with ground edges, a brass guard with turned rings and a cut lozenge, a grip wound in leather cord with raised bands, and a wheel pommel with a star, baked onto about 670 triangles in sharp pixels."
       }
     },
@@ -269,6 +159,236 @@
       "ai": {
         "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/heater.py)",
         "prompt": "A heater shield at the level of detail of the plate suit: arms in raised gesso over a lozenge pattern, cuts down to the wood, a studded iron rim, boards and a quilted pad behind, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.armingsword",
+      "path": "models/armingsword.json",
+      "description": "A one-handed sword with a fullered, tapering blade, a brass guard, a grip wound in leather cord, and a wheel pommel.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py)",
+        "prompt": "The longsword's smaller sister for one hand, at the same level of detail and in the same style."
+      }
+    },
+    {
+      "id": "model.mace",
+      "path": "models/mace.json",
+      "description": "A mace with seven pierced steel flanges, a wooden haft held by riveted straps, a leather grip, and brass fittings.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/mace.py)",
+        "prompt": "A flanged mace at the level of detail of the longsword, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.kettlehelm",
+      "path": "models/kettlehelm.json",
+      "description": "A wide-brimmed kettle helm with a comb, a riveted band, and a rolled edge.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kettlehelm.py)",
+        "prompt": "A soldier's kettle helm, beaten by hand, at the level of detail of the great helm, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.dagger",
+      "path": "models/dagger.json",
+      "description": "A dagger with a fullered blade, a brass guard, a grip wound in leather cord, and a wheel pommel.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py)",
+        "prompt": "The longsword's smallest sister, at the same level of detail and in the same style."
+      }
+    },
+    {
+      "id": "model.rapier",
+      "path": "models/rapier.json",
+      "description": "A rapier with a narrow blade, a swept hilt of rings and bars with a knuckle guard, and a grip wound in wire.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/rapier.py)",
+        "prompt": "A duellist's rapier at the level of detail of the longsword: a swept hilt with real rings and a knuckle guard, a narrow blade, and a wire-wound grip, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.buckler",
+      "path": "models/buckler.json",
+      "description": "A small round shield of beaten steel with a riveted boss, a gilt band, flutes, and a leather-wound bar behind.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/buckler.py)",
+        "prompt": "A small round steel shield at the level of detail of the heater shield: a boss, rings of rivets, and a grip behind that leaves room for the fist, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.bow",
+      "path": "models/bow.json",
+      "description": "One limb of a wooden recurve bow with cord bindings and a tip of horn, and its leather grip.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/bow.py)",
+        "prompt": "The game's recurve bow again, with the same sizes: horn tips, a wrapped grip, cord bindings, and grain, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.staff",
+      "path": "models/staff.json",
+      "description": "A gnarled wooden staff with a curled head of twisted roots, metal fittings, and a leather grip.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/staff.py)",
+        "prompt": "The game's staff again, with the same sizes: a gnarled stick with knots, a head that curls like a fern around a metal ball, and turned fittings, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.spear",
+      "path": "models/spear.json",
+      "description": "A spear with a leaf blade and midrib on a riveted socket, a tassel of ribbons, a leather-bound haft, and an iron butt.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/spear.py)",
+        "prompt": "The game's spear again, with the same sizes: a leaf blade with a midrib, a socket, a bound haft, and a tassel of ribbons, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.torch",
+      "path": "models/torch.json",
+      "description": "An unlit torch: rags tied with cord and charred at the top, an iron collar, and a rough branch.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/torch.py)",
+        "prompt": "A torch at the level of detail of the mace: a bound head on a rough haft, without its flame, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.samurai",
+      "path": "models/samurai.json",
+      "description": "A samurai's armour laid flat: cuirass of laced plates with a crest, skirt panels, shoulder guards, straps, and a tied sash.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/samurai.py)",
+        "prompt": "A slim suit of late medieval Japanese armour at the level of detail of the plate suit: lacquered plates with bevelled heads, rows of braided silk cords in real relief, gilt edges and mounts, crossed stitches, and a knotted sash, baked onto few triangles in sharp pixels, and fitting any body."
+      }
+    },
+    {
+      "id": "model.kabuto",
+      "path": "models/kabuto.json",
+      "description": "A samurai's helmet: a ridged and riveted bowl, a brim, a laced neck guard with turned-back wings, and gilt horns with a crest.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kabuto.py)",
+        "prompt": "A ridged Japanese helmet at the level of detail of the great helm: plates with raised seams and small rivets, gilt strips down the front, a laced neck guard, turned-back wings, and a horned crest, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.katana",
+      "path": "models/katana.json",
+      "description": "A curved, single-edged sword with a temper line, a brass collar, a pierced round guard, and a grip wrapped in diamonds over ray skin.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/katana.py)",
+        "prompt": "A katana at the level of detail of the longsword: a ridged blade with a waving temper line, a pierced guard, a collar, and a diamond-wrapped grip over ray skin, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.sandals",
+      "path": "models/sandals.json",
+      "description": "Straw sandals tied with rope over split-toed socks.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/sandals.py)",
+        "prompt": "Woven straw sandals with twisted ropes over stitched, split-toed white socks, at the level of detail of the plate suit, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.leather",
+      "path": "models/leather.json",
+      "description": "The hard parts of leather gear: a buckle with its tongue, a turned stud, splinted shin guards, and beaten knee caps.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/leather.py)",
+        "prompt": "A buckle and stud shared by every belt, strap, and pouch, and splinted greaves with knee caps, at the level of detail of the knight's plate, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.norsehelm",
+      "path": "models/norsehelm.json",
+      "description": "A northern helm: an iron bowl under ridged brass bands, a browband with an engraved twist, a knob, and a guard of nasal, brows, and bows around the eyes.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/norsehelm.py)",
+        "prompt": "A riveted northern spectacle helm at the level of detail of the great helm, with ridge bands and engraved brows, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.roundshield",
+      "path": "models/roundshield.json",
+      "description": "A round shield of planks painted in a whirl of two colours, chipped and cut, with an iron boss and clamped rim, laths behind, and a bound grip.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/roundshield.py)",
+        "prompt": "A northern round shield at the level of detail of the heater shield: planks, worn paint, an iron boss and rim, and a real grip behind, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.axe",
+      "path": "models/axe.json",
+      "description": "A bearded axe with a brass knot let into its cheeks, riveted langets, a wedged ash haft, a grip bound in crossed leather, and a brass butt.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/axe.py)",
+        "prompt": "A bearded axe at the level of detail of the longsword: an engraved head, langets, and a wrapped haft, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.scale",
+      "path": "models/scale.json",
+      "description": "Parts of a coat of scales, laid flat: bands of overlapping, riveted scales, a shoulder cap with a leather yoke, stitched binding, and a toggle.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/rows.py)",
+        "prompt": "A riding coat of overlapping scales at the level of detail of the plate suit: ridged scales with round ends and rivets on leather, bound and stitched edges, baked onto few triangles in sharp pixels that repeat, and fitting any body."
+      }
+    },
+    {
+      "id": "model.lamellar",
+      "path": "models/lamellar.json",
+      "description": "Parts of a lamellar armour, laid flat: bands of small laced plates, a bound shoulder guard, stitched binding, and a polished disc for the chest.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/rows.py)",
+        "prompt": "Steppe lamellar at the level of detail of the plate suit: rows of small upright plates with round tops, laced to each other with coloured cord, bound edges, and a bronze mirror on the chest, baked onto few triangles in sharp pixels that repeat, and fitting any body."
+      }
+    },
+    {
+      "id": "model.sabre",
+      "path": "models/sabre.json",
+      "description": "A curved riding sabre with a fuller, a broader last third, a cross guard with drooping, beaded ends, and an angled grip with a cap and a ring.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/sabre.py)",
+        "prompt": "A steppe sabre at the level of detail of the longsword: a curved blade with one edge and a fuller, a cross guard with drooping ends, and an angled leather grip with a cap and a ring, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.turban",
+      "path": "models/turban.json",
+      "description": "A turban of four rolls of pleated linen with a woven stripe, wound over a ribbed cap, with a jewel in a beaded setting.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/turban.py)",
+        "prompt": "A wound turban at the level of detail of the great helm: tilted rolls of linen with real pleats and a woven stripe, a ribbed cap, and a jewel in front, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.furhat",
+      "path": "models/furhat.json",
+      "description": "The crown of a pointed felt hat: six panels with piped seams and embroidered clouds, and a turned brass knob.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/furhat.py)",
+        "prompt": "The felt crown of a steppe rider's fur hat at the level of detail of the great helm: panels with corded seams, an embroidered cloud on each, and a brass knob, baked onto few triangles in sharp pixels."
       }
     }
   ]

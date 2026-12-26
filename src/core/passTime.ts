@@ -24,6 +24,7 @@ export function passMinutes(turn: Turn, minutes: number): void {
   if (!(minutes >= 0 && minutes <= MAX_MINUTES)) throw new Error('That is not a length of time.');
   const { state } = turn;
   state.minute += minutes;
+  state.remarks.waited += minutes;
   while (state.minute >= 60) {
     state.minute -= 60;
     passTime(turn, 1);

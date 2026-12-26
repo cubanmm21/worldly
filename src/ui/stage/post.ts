@@ -48,8 +48,9 @@ vec3 world(vec2 at) {
 /** How far out of focus a row of the picture is, from 0 to 1. */
 const FOCUS = /* glsl */ `
 uniform float uAmount;
+uniform float uCentre;
 float blurAt(float row) {
-  float away = row - 0.46;
+  float away = row - uCentre + 0.04;
   // The far side blurs sooner than the near side.
   return smoothstep(0.13, 0.62, away > 0.0 ? away * 1.15 : -away * 1.05) * uAmount;
 }`;
@@ -127,6 +128,8 @@ const soft = (samples = 0): WebGLRenderTarget =>
 export class Finish {
   /** How strongly near and far ground blur, from 0 to 1. */
   tilt = 1;
+  /** The row of the picture that is in focus, from 0 at the bottom to 1. */
+  centre = 0.5;
   readonly #renderer: WebGLRenderer;
   readonly #scene: Scene;
   readonly #camera: Camera;
@@ -141,6 +144,7 @@ export class Finish {
   readonly #tWorld: IUniform<Texture> = { value: this.#world.texture };
   readonly #pixel = { value: new Vector2(1, 1) };
   readonly #amount = { value: 1 };
+  readonly #row = { value: 0.5 };
   readonly #night = { value: 0 };
   readonly #glow = { value: 1 };
   readonly #stepAcross = { value: new Vector2() };
@@ -150,11 +154,13 @@ export class Finish {
     tHalf: { value: this.#half.texture },
     uStep: this.#stepAcross,
     uAmount: this.#amount,
+    uCentre: this.#row,
   });
   readonly #blurDown = step(BLUR, {
     tHalf: { value: this.#across.texture },
     uStep: this.#stepDown,
     uAmount: this.#amount,
+    uCentre: this.#row,
   });
   readonly #finish: ShaderMaterial;
   #hasGlow = true;
@@ -175,6 +181,7 @@ export class Finish {
         tGlow: { value: this.#bloom.renderTargetsHorizontal[0]?.texture ?? null },
         tBlurred: { value: this.#down.texture },
         uAmount: this.#amount,
+        uCentre: this.#row,
         uNight: this.#night,
         uGlow: this.#glow,
       },
@@ -222,6 +229,7 @@ export class Finish {
     this.#stepAcross.value.set((radius * this.#height) / this.#width, 0);
     this.#stepDown.value.set(0, radius);
     this.#amount.value = blurred ? this.tilt : 0;
+    this.#row.value = this.centre;
     this.#night.value = night;
     this.#glow.value = this.#hasGlow ? 1 : 0;
 
