@@ -3847,15 +3847,15 @@
         },
         {
           "species": "boulder",
-          "at": [14.2, 923.4],
+          "at": [12.6, 919.6],
           "turn": 172,
-          "size": 1.3
+          "size": 1.1
         },
         {
           "species": "boulder",
-          "at": [26.3, 922.8],
+          "at": [27.4, 919.2],
           "turn": 343,
-          "size": 1.5
+          "size": 1.2
         },
         {
           "species": "boulder",
@@ -3864,33 +3864,21 @@
           "size": 1.2
         },
         {
-          "species": "boulder",
-          "at": [13.5, 926.6],
-          "turn": 176,
-          "size": 1
-        },
-        {
-          "species": "boulder",
-          "at": [27.5, 926.4],
-          "turn": 88,
-          "size": 1.1
-        },
-        {
           "species": "log",
           "at": [2.6, 868.8],
-          "turn": 163,
+          "turn": 176,
           "size": 1
         },
         {
           "species": "log",
           "at": [34.4, 868.6],
-          "turn": 71,
+          "turn": 88,
           "size": 1
         },
         {
           "species": "log",
           "at": [25.8, 863],
-          "turn": 346,
+          "turn": 163,
           "size": 1
         }
       ],
