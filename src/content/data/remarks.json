@@ -2617,6 +2617,896 @@
       "who": {
         "companion": "sela-thorne"
       }
+    },
+    {
+      "id": "squad-mara-1",
+      "text": "Two hares. Yesterday.",
+      "by": ["mara-venn"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-mara-2",
+      "text": "You can walk on the grass, you know.",
+      "by": ["mara-venn"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-mara-3",
+      "text": "Fox. Old. Nothing.",
+      "by": ["mara-venn"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-mara-4",
+      "text": "No birds. Since the big ash.",
+      "by": ["mara-venn"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-mara-5",
+      "text": "Step where I step.",
+      "by": ["mara-venn"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-pell-1",
+      "text": "Two hundred and ten to that gatepost. Anybody?",
+      "by": ["pell-harker"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-pell-2",
+      "text": "I never bet on geese. Geese are personal.",
+      "by": ["pell-harker"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-pell-3",
+      "text": "Ninety to that stump. Ninety-one. The stump moved.",
+      "by": ["pell-harker"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-pell-4",
+      "text": "I haven't said a word since the ford.",
+      "by": ["pell-harker"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-joss-1",
+      "text": "Do my boots sound loud to you?",
+      "by": ["joss-tilney"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-joss-2",
+      "text": "Gwen would have named every one of these trees.",
+      "by": ["joss-tilney"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-joss-3",
+      "text": "How do you know when it's noon in here?",
+      "by": ["joss-tilney"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-joss-4",
+      "text": "I've never been this far north. Or this far.",
+      "by": ["joss-tilney"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-dorran-1",
+      "text": "Good road, this.",
+      "by": ["dorran-keck"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-dorran-2",
+      "text": "Mind the root.",
+      "by": ["dorran-keck"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-dorran-3",
+      "text": "I'll take that, lad.",
+      "by": ["dorran-keck"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-wen-1",
+      "text": "Drink something. All of you. I'm not asking.",
+      "by": ["wen-alder"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-wen-2",
+      "text": "That's not a limp yet. I'm watching it.",
+      "by": ["wen-alder"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-wen-3",
+      "text": "Whoever is humming, thank you. That's enough.",
+      "by": ["wen-alder"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-had-1",
+      "text": "They said fresh air. Nobody said how much.",
+      "by": ["hadley-roke"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-had-2",
+      "text": "I knew a tree like that. Owed me money.",
+      "by": ["hadley-roke"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-had-3",
+      "text": "Cosy. For a mushroom.",
+      "by": ["hadley-roke"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-calt-1",
+      "text": "Forty yards. Any nearer and they sing.",
+      "by": ["calt"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-calt-2",
+      "text": "If I look calm, that's eleven years' practice.",
+      "by": ["calt"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-calt-3",
+      "text": "Nice morning. I don't hold with it.",
+      "by": ["calt"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-calt-4",
+      "text": "Eyes up. The ground is Mara's.",
+      "by": ["calt"],
+      "moment": "quiet",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-1",
+      "text": "A copper says it rains by noon.",
+      "answer": "Two says you've no copper.",
+      "by": ["hadley-roke"],
+      "to": "pell-harker",
+      "moment": "chat",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-2",
+      "text": "What do goblins eat?",
+      "answer": "Questions, mostly. Keep up.",
+      "by": ["joss-tilney"],
+      "to": "hadley-roke",
+      "moment": "chat",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-3",
+      "text": "You're out of step, Had.",
+      "answer": "Everyone else is. I've checked.",
+      "by": ["calt"],
+      "to": "hadley-roke",
+      "moment": "chat",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-4",
+      "text": "How far to that crow, Mara?",
+      "answer": "Far enough to like it.",
+      "by": ["pell-harker"],
+      "to": "mara-venn",
+      "moment": "chat",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-5",
+      "text": "Whose pack is that one?",
+      "answer": "It was lonely.",
+      "by": ["wen-alder"],
+      "to": "dorran-keck",
+      "moment": "chat",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-6",
+      "text": "Is this one poisonous?",
+      "answer": "Only if you ask it twice.",
+      "by": ["joss-tilney"],
+      "to": "wen-alder",
+      "moment": "chat",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-7",
+      "text": "How is it looking?",
+      "answer": "Quiet. Not good quiet.",
+      "by": ["calt"],
+      "to": "mara-venn",
+      "moment": "chat",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-8",
+      "text": "Ten years, and never once a nice inn.",
+      "answer": "You were asked to leave the nice inn.",
+      "by": ["hadley-roke"],
+      "to": "calt",
+      "moment": "chat",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "second-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-9",
+      "text": "Point up a bit.",
+      "answer": "Up. Right. Thank you.",
+      "by": ["dorran-keck"],
+      "to": "joss-tilney",
+      "moment": "chat",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-10",
+      "text": "Hundred and ten to that rock.",
+      "answer": "Whisper it, then. It's still wrong.",
+      "by": ["pell-harker"],
+      "to": "hadley-roke",
+      "moment": "chat",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "third-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "fourth-sign"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-11",
+      "text": "Go on, Dorran. Sing us something.",
+      "answer": "You'd only cry again.",
+      "by": ["hadley-roke"],
+      "to": "dorran-keck",
+      "moment": "chat",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-12",
+      "text": "You've given your bread away again.",
+      "answer": "I had two. One was theoretical.",
+      "by": ["wen-alder"],
+      "to": "calt",
+      "moment": "chat",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-13",
+      "text": "Do you ever get used to it?",
+      "answer": "To the porridge? No.",
+      "by": ["joss-tilney"],
+      "to": "dorran-keck",
+      "moment": "chat",
+      "when": [
+        {
+          "chapter": "muster"
+        }
+      ]
+    },
+    {
+      "id": "squad-chat-14",
+      "text": "Bet you your sock it's mutton.",
+      "answer": "It's always mutton.",
+      "by": ["pell-harker"],
+      "to": "joss-tilney",
+      "moment": "chat",
+      "when": [
+        {
+          "chapter": "muster"
+        }
+      ]
     }
   ]
 }

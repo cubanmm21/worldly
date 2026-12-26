@@ -328,6 +328,9 @@ function remarkProblems(r: Remark): string[] {
     ...((r.from === undefined) === (r.until === undefined)
       ? []
       : ['needs both "from" and "until".']),
+    ...(r.to !== undefined && (r.moment !== 'chat' || r.by.includes(r.to))
+      ? ['needs "to" for a chat with somebody else only.']
+      : []),
     ...(r.who && r.by.includes('folk') ? ['asks who townsfolk are, which nobody knows.'] : []),
   ];
 }

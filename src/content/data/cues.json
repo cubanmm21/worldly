@@ -86,9 +86,9 @@
         {
           "near": {
             "settlement": "ashfield",
-            "building": "hall"
+            "spot": "hall-table-front"
           },
-          "within": 14
+          "within": 4
         }
       ],
       "sceneId": "briefing-records"
@@ -633,25 +633,45 @@
           "film": "They are not fighting it. They are not running from it.",
           "at": {
             "settlement": "ashfield",
-            "at": [-62, -40],
-            "faces": [-1, -0.4]
-          }
+            "at": [-105, -9],
+            "faces": [1, 0.22]
+          },
+          "near": 34,
+          "stays": 7,
+          "shows": "eight-stand"
         },
         {
           "film": "One of them stands a little ahead of the others.",
           "at": {
             "settlement": "ashfield",
-            "at": [-62, -40],
-            "faces": [-1, -0.4]
-          }
+            "at": [-103, -9],
+            "faces": [1, 0.22]
+          },
+          "near": 20,
+          "stays": 6,
+          "shows": "eight-stand"
         },
         {
           "film": "He turns. Nobody hurries.",
           "at": {
             "settlement": "ashfield",
-            "at": [-62, -40],
-            "faces": [-1, -0.4]
-          }
+            "at": [-103, -9],
+            "faces": [1, 0.22]
+          },
+          "near": 20,
+          "stays": 5,
+          "shows": "eight-turn"
+        },
+        {
+          "film": "They go west, into the dark.",
+          "at": {
+            "settlement": "ashfield",
+            "at": [-112, -11],
+            "faces": [1, 0.22]
+          },
+          "near": 40,
+          "stays": 14,
+          "shows": "eight-leave"
         }
       ]
     },

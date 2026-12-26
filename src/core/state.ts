@@ -184,6 +184,10 @@ export const gameStateSchema = z
           title: z.string().max(200).optional(),
           x: z.number().optional(),
           z: z.number().optional(),
+          faceX: z.number().min(-1.01).max(1.01).optional(),
+          faceZ: z.number().min(-1.01).max(1.01).optional(),
+          near: z.number().min(8).max(120).optional(),
+          stays: z.number().min(1).max(30).optional(),
           shows: idSchema.optional(),
         }),
       )

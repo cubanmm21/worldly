@@ -4,7 +4,7 @@
  * the ground around it, and folds there. Nothing of whoever lies under one
  * is to be seen; of a row, the heads are.
  *
- * Depends on: three.js, look.ts.
+ * Depends on: three.js, core/tableaux.ts (types), look.ts.
  */
 import {
   BufferGeometry,
@@ -14,6 +14,7 @@ import {
   Mesh,
   MeshStandardMaterial,
 } from 'three';
+import type { CloakPlace } from '../../../core/tableaux';
 import { dress, type Look } from '../look';
 
 /** Metres between two points of the cloth. */
@@ -75,6 +76,12 @@ function overOne(x: number, z: number, long: number): number {
   return THIN + high * side + Math.max(0, crumpled) * (1 - side * 0.7);
 }
 
+/** How high it lies on the bare ground, with a few folds. */
+function onGround(x: number, z: number): number {
+  const folds = Math.sin(x * 14 + z * 5) * Math.sin(z * 9 - x * 4);
+  return THIN + Math.max(0, folds) * 0.022;
+}
+
 /** How high it lies over a row; x is along the row, z forward. */
 function overRow(x: number, z: number, long: number): number {
   const [, high = 0] = between(SITTING, z);
@@ -89,13 +96,15 @@ function overRow(x: number, z: number, long: number): number {
 
 /** Makes a cloak. Its middle is at the origin, and the feet are toward +Z. */
 export function makeCloak(
-  over: 'one' | 'row',
+  over: CloakPlace['cloak']['over'],
   long: number,
   colour: string,
   look: Look,
 ): { readonly mesh: Mesh; readonly dispose: () => void } {
-  const [wide, deep] = over === 'one' ? [0.62 + SPREADS * 2, long + SPREADS] : [long + SPREADS, 0];
-  const [fromZ, toZ] = over === 'one' ? [-deep / 2, deep / 2] : [-0.3, 0.46];
+  const isRow = over === 'row';
+  const [wide, deep] = isRow ? [long + SPREADS, 0] : [0.62 + SPREADS * 2, long + SPREADS];
+  const [fromZ, toZ] = isRow ? [-0.3, 0.46] : [-deep / 2, deep / 2];
+  const lies = { one: overOne, row: overRow, ground: onGround }[over];
   const across = Math.ceil(wide / FINE);
   const along = Math.ceil((toZ - fromZ) / FINE);
   const place: number[] = [];
@@ -108,7 +117,7 @@ export function makeCloak(
       const [u, v] = [i / across - 0.5, j / along];
       const x = u * wide + Math.sin(v * 13) * 0.025 * Math.abs(u * 2) ** 3;
       const z = fromZ + (toZ - fromZ) * v + Math.sin(u * 21) * 0.02 * Math.abs(v * 2 - 1) ** 3;
-      place.push(x, over === 'one' ? overOne(x, z, long) : overRow(x, z, long), z);
+      place.push(x, lies(x, z, long), z);
       // Worn unevenly, or it looks like paper.
       const shade = 0.88 + Math.sin(x * 7 + z * 13) * 0.05 + Math.sin(x * 31 - z * 23) * 0.04;
       tint.push(base.r * shade, base.g * shade, base.b * shade);

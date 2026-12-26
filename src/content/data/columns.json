@@ -10,6 +10,12 @@
       "when": [
         {
           "flag": "column-on-road"
+        },
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
         }
       ],
       "halts": [
@@ -48,6 +54,99 @@
         },
         {
           "looks": ["soldier-spear-2", "soldier-spear", "soldier-spear"],
+          "times": 3
+        }
+      ]
+    },
+    {
+      "id": "the-company",
+      "way": {
+        "along": "north-road",
+        "from": {
+          "site": "north-road",
+          "spot": "milestone"
+        },
+        "to": {
+          "site": "first-camp",
+          "spot": "cairn"
+        }
+      },
+      "from": 210,
+      "until": 16,
+      "pace": "behind",
+      "when": [
+        {
+          "any": [
+            {
+              "heard": "march-calt"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ]
+        },
+        {
+          "chapter": "march"
+        }
+      ],
+      "disperses": [
+        {
+          "quest": "the-silent-village",
+          "stage": "sleep-at-the-edge"
+        }
+      ],
+      "camp": [
+        {
+          "site": "first-camp",
+          "at": [9, -9],
+          "faces": [-1, 0.6]
+        },
+        {
+          "site": "first-camp",
+          "at": [12, -5],
+          "faces": [-1, 0.3]
+        },
+        {
+          "site": "first-camp",
+          "at": [7, -13],
+          "faces": [-0.5, 1]
+        },
+        {
+          "site": "first-camp",
+          "at": [-9, -10],
+          "faces": [1, 0.6]
+        },
+        {
+          "site": "first-camp",
+          "at": [-12, -6],
+          "faces": [1, 0.3]
+        },
+        {
+          "site": "first-camp",
+          "at": [-6, -14],
+          "faces": [0.5, 1]
+        }
+      ],
+      "ranks": [
+        {
+          "looks": ["soldier-banner", "soldier-cap"],
+          "gap": 2.2
+        },
+        {
+          "looks": ["soldier-spear", "soldier-spear-2", "soldier-spear"],
+          "times": 3
+        },
+        {
+          "looks": ["soldier-sword", "soldier-groom", "soldier-cap"],
+          "cart": true
+        },
+        {
+          "looks": ["soldier-spear-2", "soldier-spear", "soldier-sword"],
           "times": 3
         }
       ]

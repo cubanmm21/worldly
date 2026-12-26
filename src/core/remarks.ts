@@ -68,6 +68,11 @@ const HURT = 0.5;
 const EARSHOT = 12;
 /** How near two townsfolk must be to each other to talk. */
 const TOGETHER = 3.5;
+/**
+ * How near two people of the story must be for one to answer the other: on the
+ * march they walk apart. Both must be in earshot of the hero, too.
+ */
+const NAMED_TOGETHER = 14;
 /** How near things in a settlement are when they catch the eye, and how far off one begins. */
 const NOTICE_THING = 20;
 const NOTICE_TOWN = 70;
@@ -83,7 +88,7 @@ const RIVER = { depth: 0.3, inland: 80 } as const;
 /** How many times likelier a line is for each thing about the speaker that it asks for. */
 const OWN_VOICE = 2;
 
-/** Who can say a remark. */
+/** Who can say a remark, besides a resident by their ID. */
 export const REMARK_SPEAKERS = ['hero', 'companion', 'folk', ...POST_VOICES] as const;
 /** When a remark can be said. */
 export const REMARK_MOMENTS = [
@@ -149,11 +154,14 @@ export const remarkSchema = z
       .optional()
       .describe('For "chat": what the other person says back, about ten words at most.'),
     by: z
-      .array(z.enum(REMARK_SPEAKERS))
+      .array(z.union([z.enum(REMARK_SPEAKERS), idSchema]))
       .min(1)
       .describe(
-        'Who can say it: "hero" to themselves, a "companion" who is with them, "folk", the people of a settlement, a "soldier", or a "scout".',
+        'Who can say it: "hero" to themselves, a "companion" who is with them, "folk", the people of a settlement, a "soldier", a "scout", or a resident by their ID, such as "calt".',
       ),
+    to: idSchema
+      .optional()
+      .describe('For "chat" of a resident: who answers, by the ID of that resident.'),
     moment: z
       .enum(REMARK_MOMENTS)
       .describe(
@@ -246,7 +254,7 @@ export function noRemarks(): RemarksState {
 export interface Around {
   /** The way the hero faces, as a unit vector. */
   readonly facing: Spot;
-  /** Townsfolk who are out. */
+  /** People who are out: townsfolk, soldiers, and residents under their own IDs. */
   readonly people: readonly (Spot & { readonly id: string })[];
   /** Animals that are out. */
   readonly animals: readonly (Spot & { readonly id: string; readonly doing: Doing })[];
@@ -255,7 +263,8 @@ export interface Around {
 /** Someone who could speak now. `character` is unknown for townsfolk. */
 interface Speaker {
   readonly id: string;
-  readonly kind: Remark['by'][number];
+  /** One of `REMARK_SPEAKERS`, or the ID of a resident. */
+  readonly kind: string;
   readonly character?: Character;
 }
 
@@ -447,7 +456,9 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
     .map((person) => ({ ...person, away: apart(person, state.position) }))
     .filter((person) => person.away <= EARSHOT)
     .sort((a, b) => a.away - b.away);
-  const [closest] = near;
+  const isNamed = (id: string): boolean => Object.hasOwn(content.residents, id);
+  const closest = near.find((person) => !isNamed(person.id));
+  const named = near.filter((person) => isNamed(person.id));
   const party = [
     hero,
     ...partyMembers(state)
@@ -455,7 +466,11 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
       .map((character): Speaker => ({ id: character.id, kind: 'companion', character })),
   ];
   const other = (id: string): Speaker => ({ id, kind: voiceOf(content, id) ?? 'folk' });
-  const everyone = closest ? [...party, other(closest.id)] : party;
+  const everyone = [
+    ...party,
+    ...(closest ? [other(closest.id)] : []),
+    ...named.map(({ id }): Speaker => ({ id, kind: id })),
+  ];
   const { hour } = clockAt(state.hour);
   const { arrival } = state.remarks;
   const list: Happening[] = [{ moment: 'quiet', speakers: everyone }];
@@ -505,10 +520,19 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
       fits: (r) => says.some((_, i) => r.id === siteLineId(id, i)),
     });
   }
-  for (const [i, a] of near.entries()) {
+  // People of the story have lines for each other, and nobody else answers those.
+  for (const a of named) {
+    for (const b of named) {
+      if (a === b || apart(a, b) > NAMED_TOGETHER) continue;
+      const fits = (r: Remark): boolean => r.to === b.id;
+      list.push({ moment: 'chat', speakers: [{ id: a.id, kind: a.id }], to: b.id, fits });
+    }
+  }
+  const nameless = near.filter((person) => !isNamed(person.id));
+  for (const [i, a] of nameless.entries()) {
     const speaker = other(a.id);
     // People talk with their own: soldiers with soldiers.
-    const partner = near
+    const partner = nameless
       .slice(i + 1)
       .find((b) => apart(a, b) <= TOGETHER && other(b.id).kind === speaker.kind);
     if (!partner) continue;

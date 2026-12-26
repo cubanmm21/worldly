@@ -67,6 +67,12 @@
           }
         },
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "thing": "board",
@@ -184,6 +190,12 @@
           }
         },
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "building": "house",
@@ -301,6 +313,12 @@
           }
         },
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "building": "smith",
@@ -397,6 +415,12 @@
           }
         },
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "building": "alchemist",
@@ -477,6 +501,12 @@
       },
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "building": "inn",

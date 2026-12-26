@@ -38,6 +38,7 @@ import { animalPlaces, type AnimalPlace } from '../../core/animals';
 import { columnNow, marchOf, tentsFor } from '../../core/column';
 import { pointPlaces, type PointPlace } from '../../core/points';
 import { postPlaces, type PostPlace } from '../../core/posts';
+import { placeState, settlementOf } from '../../core/places';
 import { castPlaces, cloakPlaces, type CastPlace, type CloakPlace } from '../../core/tableaux';
 import { escortNow } from '../../core/escorts';
 import { goalOf, hasQuestToGive } from '../../core/quests';
@@ -265,6 +266,8 @@ export class Stage {
   readonly #heroAt = new Vector3();
   /** The spot that a film shows instead of the hero, if it is on and has one. */
   #filmed: Vector3 | undefined;
+  /** How the player had the camera before the film. */
+  #viewBefore: { readonly yaw: number; readonly height: number } | undefined;
   readonly #cleanUp = new AbortController();
   readonly #steady = new Steady();
   #quality: Quality;
@@ -637,6 +640,7 @@ export class Stage {
       residents: this.#residents,
       isElsewhere: this.#isAway,
       filmed: this.#filmed,
+      isDeserted: this.#isDeserted,
       talking: isTalking(game) ? this.#partner : undefined,
       seenFrom: this.#seenFrom,
       deadline: start + allowed,
@@ -874,17 +878,21 @@ export class Stage {
   #film(game: GameState, before: GameState | undefined): void {
     const [picture] = modeOf(game) === 'film' ? game.film : [];
     if (!picture) {
-      if (this.#filmed) this.#rig.cutTo(this.#heroAt);
+      if (this.#filmed) this.#rig.cutTo(this.#heroAt, this.#viewBefore);
       this.#filmed = undefined;
       return;
     }
     if (!before || modeOf(before) !== 'film') this.#rig.comeHome();
     // One without a spot goes on with what is seen already.
-    const { x, z } = picture;
+    const { x, z, faceX, faceZ, near } = picture;
     if (x === undefined || z === undefined) return;
+    if (!this.#filmed) this.#viewBefore = { yaw: this.#rig.heading, height: this.#rig.height };
     if (this.#filmed?.x === x && this.#filmed.z === z) return;
     this.#filmed = new Vector3(x, Math.max(0, this.#ground.surfaceAt(x, z)), z);
-    this.#rig.cutTo(this.#filmed);
+    this.#rig.cutTo(this.#filmed, {
+      ...(faceX !== undefined && faceZ !== undefined && { yaw: Math.atan2(-faceX, -faceZ) }),
+      ...(near !== undefined && { height: near }),
+    });
   }
 
   /** Whom the dialogue under way is with, if they are on the stage. */
@@ -918,6 +926,16 @@ export class Stage {
 
   /** Whether a resident is not in the crowd: elsewhere, or walking along with the hero. */
   readonly #isAway = (id: string): boolean => this.#isElsewhere(id) || this.#escort.has(id);
+
+  /** Whether nobody walks the lanes of a settlement any more, because the story has burnt it. */
+  readonly #isDeserted = (settlementId: string): boolean => {
+    const game = this.#hooks.game();
+    return Object.keys(game.places).some(
+      (id) =>
+        placeState(game, id) !== 'whole' &&
+        settlementOf(game, this.#hooks.content, id) === settlementId,
+    );
+  };
 
   /** Takes the figure of a resident out of the crowd, or from those who walk along. */
   #take(id: string): Handed | undefined {
@@ -1110,9 +1128,9 @@ export class Stage {
     const { facing } = this.#walker;
     const around: Around = {
       facing: { x: Math.sin(facing), z: Math.cos(facing) },
-      // Handcrafted people speak for themselves, in their dialogue. Out of view nobody would see it.
+      // Residents say only what is written for them. Out of view nobody would see it.
       people: this.#folk
-        .filter((p) => !p.resident && this.#seenFrom(p.x, this.#heroAt.y, p.z) !== Infinity)
+        .filter((p) => this.#seenFrom(p.x, this.#heroAt.y, p.z) !== Infinity)
         .map(({ id, x, z }) => ({ id, x, z })),
       animals: this.#pack.near.map(({ id, x, z, doing }) => ({ id, x, z, doing })),
     };

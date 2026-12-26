@@ -11,6 +11,7 @@
  * Depends on: content/gameData.ts and the schemas of what it holds, so that the
  * sample is written exactly as data files are.
  */
+import type { Condition } from './conditions';
 import { gameData } from '../content/gameData';
 import { companionSchema } from './companions';
 import type { GameContent } from './content';
@@ -381,9 +382,9 @@ const scenes = read(sceneSchema, [
   },
 ]);
 
-/** Whether something is said or done whatever the story of the game has come to. */
-const always = ({ when }: { readonly when?: readonly unknown[] | undefined }): boolean =>
-  !when?.length;
+/** Whether something is said or done whatever the story of the game has come to, while the village stands. */
+const always = ({ when = [] }: { readonly when?: readonly Condition[] | undefined }): boolean =>
+  when.every((c) => 'place' in c && c.is === 'whole');
 
 /** The people of the game as they are without its story, so that the sample stands on its own. */
 const bystanders = Object.fromEntries(
@@ -392,6 +393,16 @@ const bystanders = Object.fromEntries(
     .map((r) => [r.id, { ...r, stays: r.stays.filter(always), scenes: r.scenes.filter(always) }]),
 );
 const chatter = Object.fromEntries(Object.entries(gameData.remarks).filter(([, r]) => always(r)));
+/** Soldiers and animals keep to their places, too. */
+const posts = Object.fromEntries(
+  Object.values(gameData.posts).map((p) => [
+    p.id,
+    { ...p, stays: p.stays.map((s) => ({ ...s, when: s.when?.filter((c) => 'place' in c) })) },
+  ]),
+);
+const animals = Object.fromEntries(
+  Object.values(gameData.animals).map((a) => [a.id, { ...a, stays: undefined }]),
+);
 /** What they and the animals have to say then. */
 const small = Object.fromEntries(
   [
@@ -405,6 +416,8 @@ export const storyContent: GameContent = {
   ...gameData,
   residents: { ...bystanders, ...residents },
   remarks: chatter,
+  posts,
+  animals,
   points,
   quests,
   scenes: { ...small, ...scenes },

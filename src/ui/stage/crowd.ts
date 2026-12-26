@@ -99,6 +99,8 @@ export interface CrowdMoment {
   readonly residents: readonly ResidentPlace[];
   /** What a film shows now, if one does. Those there are to be seen, too. */
   readonly filmed?: Step | undefined;
+  /** Whether nobody walks the lanes of a settlement any more. Its residents may still be there. */
+  readonly isDeserted?: (settlementId: string) => boolean;
   /** Whether a resident is with the party, in a fight, or dead, and so not here. */
   readonly isElsewhere: (id: string) => boolean;
   /** Whoever is in a dialogue, who stays until it is over. */
@@ -165,11 +167,16 @@ export class Crowd {
   /** Moves everyone on. */
   update(moment: CrowdMoment): void {
     const town = this.#land.towns.find((t) => t.settlement.id === this.#townId);
-    if (town && nearest(moment, town) > town.radius + VANISH) this.#clear();
+    const isEmpty = (id: string): boolean => moment.isDeserted?.(id) ?? false;
+    if (town && (nearest(moment, town) > town.radius + VANISH || isEmpty(town.settlement.id))) {
+      this.#clear();
+    }
     if (this.#townId === undefined) {
       const spots = [moment, ...(moment.filmed ? [moment.filmed] : [])];
-      const near = this.#land.towns.find((t) =>
-        spots.some((s) => Math.hypot(t.x - s.x, t.z - s.z) < t.radius + APPEAR),
+      const near = this.#land.towns.find(
+        (t) =>
+          spots.some((s) => Math.hypot(t.x - s.x, t.z - s.z) < t.radius + APPEAR) &&
+          !isEmpty(t.settlement.id),
       );
       if (near) this.#gather(near, moment);
     }

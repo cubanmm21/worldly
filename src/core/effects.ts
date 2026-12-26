@@ -116,7 +116,23 @@ export const effectSchema = tagged('an effect', [
       .max(200)
       .describe('Words between the black bars of a film. Several are shown one after the other.'),
     title: z.string().min(1).max(60).optional().describe('Large words over the picture.'),
-    at: placeSchema.optional().describe('What the camera turns to meanwhile.'),
+    at: placeSchema
+      .optional()
+      .describe(
+        'What the camera turns to meanwhile. With "faces", the camera looks that way; else it stays as the player had it.',
+      ),
+    near: z
+      .number()
+      .min(8)
+      .max(120)
+      .optional()
+      .describe('How far off the camera is, in metres. As the player had it if left out.'),
+    stays: z
+      .number()
+      .min(1)
+      .max(30)
+      .optional()
+      .describe('Seconds it stays, if longer than it takes to read.'),
     shows: idSchema
       .optional()
       .describe('A tableau for a film (tableaux.json) whose people are in the picture.'),

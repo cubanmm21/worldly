@@ -1,4 +1,593 @@
 {
   "$schema": "./escorts.schema.json",
-  "escorts": []
+  "escorts": [
+    {
+      "id": "up-the-hill",
+      "note": "The squad goes up the last hill with the hero, forty yards ahead of the company.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "march-out"
+        },
+        {
+          "heard": "march-calt"
+        }
+      ],
+      "way": {
+        "along": "north-road",
+        "from": {
+          "site": "north-road",
+          "spot": "milestone"
+        },
+        "to": {
+          "site": "crest",
+          "spot": "overlook"
+        }
+      },
+      "people": [
+        {
+          "resident": "mara-venn",
+          "ahead": 9,
+          "side": 0.3
+        },
+        {
+          "resident": "calt",
+          "ahead": 1.6,
+          "side": 1.7
+        },
+        {
+          "resident": "joss-tilney",
+          "ahead": 4.6,
+          "side": -0.9
+        },
+        {
+          "resident": "hadley-roke",
+          "ahead": 5.6,
+          "side": 0.7
+        },
+        {
+          "resident": "dorran-keck",
+          "ahead": -2.4,
+          "side": -1.3
+        },
+        {
+          "resident": "pell-harker",
+          "ahead": -3.2,
+          "side": 0.9
+        },
+        {
+          "resident": "wen-alder",
+          "ahead": -5.4,
+          "side": -0.3
+        }
+      ]
+    },
+    {
+      "id": "to-the-wood",
+      "note": "On to the edge of the wood.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "first-camp"
+        }
+      ],
+      "way": {
+        "along": "north-road",
+        "from": {
+          "site": "crest",
+          "spot": "overlook"
+        },
+        "to": {
+          "site": "first-camp",
+          "spot": "cairn"
+        }
+      },
+      "people": [
+        {
+          "resident": "mara-venn",
+          "ahead": 10,
+          "side": 0.3
+        },
+        {
+          "resident": "calt",
+          "ahead": 1.6,
+          "side": 1.7
+        },
+        {
+          "resident": "joss-tilney",
+          "ahead": 4.6,
+          "side": -0.9
+        },
+        {
+          "resident": "hadley-roke",
+          "ahead": 5.6,
+          "side": 0.7
+        },
+        {
+          "resident": "dorran-keck",
+          "ahead": -2.4,
+          "side": -1.3
+        },
+        {
+          "resident": "pell-harker",
+          "ahead": -3.2,
+          "side": 0.9
+        },
+        {
+          "resident": "wen-alder",
+          "ahead": -5.4,
+          "side": -0.3
+        }
+      ]
+    },
+    {
+      "id": "into-the-wood",
+      "note": "Day two. Mara goes first.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "first-sign"
+        }
+      ],
+      "way": {
+        "along": "wood-path",
+        "from": {
+          "site": "first-camp",
+          "spot": "cairn"
+        },
+        "to": {
+          "site": "stripped-trees",
+          "spot": "the-pear"
+        }
+      },
+      "people": [
+        {
+          "resident": "mara-venn",
+          "ahead": 12,
+          "side": 0.3
+        },
+        {
+          "resident": "calt",
+          "ahead": 1.6,
+          "side": 1.7
+        },
+        {
+          "resident": "joss-tilney",
+          "ahead": 4.6,
+          "side": -0.9
+        },
+        {
+          "resident": "hadley-roke",
+          "ahead": 5.6,
+          "side": 0.7
+        },
+        {
+          "resident": "dorran-keck",
+          "ahead": -2.4,
+          "side": -1.3
+        },
+        {
+          "resident": "pell-harker",
+          "ahead": -3.2,
+          "side": 0.9
+        },
+        {
+          "resident": "wen-alder",
+          "ahead": -5.4,
+          "side": -0.3
+        }
+      ]
+    },
+    {
+      "id": "to-the-ford",
+      "note": "On to the ford.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "second-sign"
+        }
+      ],
+      "way": {
+        "along": "wood-path",
+        "from": {
+          "site": "stripped-trees",
+          "spot": "the-pear"
+        },
+        "to": {
+          "site": "ford",
+          "spot": "south-bank"
+        }
+      },
+      "people": [
+        {
+          "resident": "mara-venn",
+          "ahead": 12,
+          "side": 0.3
+        },
+        {
+          "resident": "calt",
+          "ahead": 1.6,
+          "side": 1.7
+        },
+        {
+          "resident": "joss-tilney",
+          "ahead": 4.6,
+          "side": -0.9
+        },
+        {
+          "resident": "hadley-roke",
+          "ahead": 5.6,
+          "side": 0.7
+        },
+        {
+          "resident": "dorran-keck",
+          "ahead": -2.4,
+          "side": -1.3
+        },
+        {
+          "resident": "pell-harker",
+          "ahead": -3.2,
+          "side": 0.9
+        },
+        {
+          "resident": "wen-alder",
+          "ahead": -5.4,
+          "side": -0.3
+        }
+      ]
+    },
+    {
+      "id": "to-the-small-fire",
+      "note": "Over the ford, and somewhere to sleep.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-small-fire"
+        }
+      ],
+      "way": {
+        "along": "wood-path",
+        "from": {
+          "site": "ford",
+          "spot": "south-bank"
+        },
+        "to": {
+          "site": "second-camp",
+          "spot": "blanket"
+        }
+      },
+      "people": [
+        {
+          "resident": "mara-venn",
+          "ahead": 11,
+          "side": 0.3
+        },
+        {
+          "resident": "calt",
+          "ahead": 1.6,
+          "side": 1.7
+        },
+        {
+          "resident": "joss-tilney",
+          "ahead": 4.6,
+          "side": -0.9
+        },
+        {
+          "resident": "hadley-roke",
+          "ahead": 5.6,
+          "side": 0.7
+        },
+        {
+          "resident": "dorran-keck",
+          "ahead": -2.4,
+          "side": -1.3
+        },
+        {
+          "resident": "pell-harker",
+          "ahead": -3.2,
+          "side": 0.9
+        },
+        {
+          "resident": "wen-alder",
+          "ahead": -5.4,
+          "side": -0.3
+        }
+      ]
+    },
+    {
+      "id": "to-the-buried-fire",
+      "note": "Day three, north.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "third-sign"
+        }
+      ],
+      "way": {
+        "along": "wood-path",
+        "from": {
+          "site": "second-camp",
+          "spot": "blanket"
+        },
+        "to": {
+          "site": "buried-fire",
+          "spot": "embers"
+        }
+      },
+      "people": [
+        {
+          "resident": "mara-venn",
+          "ahead": 12,
+          "side": 0.3
+        },
+        {
+          "resident": "calt",
+          "ahead": 1.6,
+          "side": 1.7
+        },
+        {
+          "resident": "joss-tilney",
+          "ahead": 4.6,
+          "side": -0.9
+        },
+        {
+          "resident": "hadley-roke",
+          "ahead": 5.6,
+          "side": 0.7
+        },
+        {
+          "resident": "dorran-keck",
+          "ahead": -2.4,
+          "side": -1.3
+        },
+        {
+          "resident": "pell-harker",
+          "ahead": -3.2,
+          "side": 0.9
+        },
+        {
+          "resident": "wen-alder",
+          "ahead": -5.4,
+          "side": -0.3
+        }
+      ]
+    },
+    {
+      "id": "to-the-stake",
+      "note": "On, quietly.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "fourth-sign"
+        }
+      ],
+      "way": {
+        "along": "wood-path",
+        "from": {
+          "site": "buried-fire",
+          "spot": "embers"
+        },
+        "to": {
+          "site": "the-stake",
+          "at": [0, 2.6],
+          "faces": [0, -1]
+        }
+      },
+      "people": [
+        {
+          "resident": "mara-venn",
+          "ahead": 10,
+          "side": 0.3
+        },
+        {
+          "resident": "calt",
+          "ahead": 1.6,
+          "side": 1.7
+        },
+        {
+          "resident": "joss-tilney",
+          "ahead": 4.6,
+          "side": -0.9
+        },
+        {
+          "resident": "hadley-roke",
+          "ahead": 5.6,
+          "side": 0.7
+        },
+        {
+          "resident": "dorran-keck",
+          "ahead": -2.4,
+          "side": -1.3
+        },
+        {
+          "resident": "pell-harker",
+          "ahead": -3.2,
+          "side": 0.9
+        },
+        {
+          "resident": "wen-alder",
+          "ahead": -5.4,
+          "side": -0.3
+        }
+      ]
+    },
+    {
+      "id": "to-the-last-camp",
+      "note": "Inside the line of stakes.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "cold-camp"
+        }
+      ],
+      "way": {
+        "along": "wood-path",
+        "from": {
+          "site": "the-stake",
+          "at": [0, 2.6],
+          "faces": [0, -1]
+        },
+        "to": {
+          "site": "last-camp",
+          "spot": "by-calt"
+        }
+      },
+      "people": [
+        {
+          "resident": "mara-venn",
+          "ahead": 8,
+          "side": 0.3
+        },
+        {
+          "resident": "calt",
+          "ahead": 1.6,
+          "side": 1.7
+        },
+        {
+          "resident": "joss-tilney",
+          "ahead": 4.6,
+          "side": -0.9
+        },
+        {
+          "resident": "hadley-roke",
+          "ahead": 5.6,
+          "side": 0.7
+        },
+        {
+          "resident": "dorran-keck",
+          "ahead": -2.4,
+          "side": -1.3
+        },
+        {
+          "resident": "pell-harker",
+          "ahead": -3.2,
+          "side": 0.9
+        },
+        {
+          "resident": "wen-alder",
+          "ahead": -5.4,
+          "side": -0.3
+        }
+      ]
+    },
+    {
+      "id": "to-the-rim",
+      "note": "Mara and the hero go up to look.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-rim"
+        }
+      ],
+      "way": {
+        "along": "wood-path",
+        "from": {
+          "site": "last-camp",
+          "spot": "by-calt"
+        },
+        "to": {
+          "site": "rooks-hollow",
+          "spot": "beside-the-rim"
+        }
+      },
+      "people": [
+        {
+          "resident": "mara-venn",
+          "ahead": 3.5,
+          "side": 1.2
+        }
+      ]
+    },
+    {
+      "id": "back-to-calt",
+      "note": "Mara and the hero go back to the others.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-plan"
+        }
+      ],
+      "way": {
+        "along": "wood-path",
+        "from": {
+          "site": "rooks-hollow",
+          "spot": "beside-the-rim"
+        },
+        "to": {
+          "site": "last-camp",
+          "spot": "by-calt"
+        }
+      },
+      "people": [
+        {
+          "resident": "mara-venn",
+          "ahead": -2.2,
+          "side": 1
+        }
+      ]
+    },
+    {
+      "id": "to-the-hollow",
+      "note": "First light. Everybody goes in.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-lookouts"
+        },
+        {
+          "not": {
+            "flag": "a3-pell-dead"
+          }
+        }
+      ],
+      "way": {
+        "along": "wood-path",
+        "from": {
+          "site": "last-camp",
+          "spot": "by-calt"
+        },
+        "to": {
+          "site": "rooks-hollow",
+          "spot": "south-way"
+        }
+      },
+      "people": [
+        {
+          "resident": "mara-venn",
+          "ahead": 7,
+          "side": 0.3
+        },
+        {
+          "resident": "calt",
+          "ahead": 1.6,
+          "side": 1.7
+        },
+        {
+          "resident": "joss-tilney",
+          "ahead": 4.6,
+          "side": -0.9
+        },
+        {
+          "resident": "hadley-roke",
+          "ahead": 5.6,
+          "side": 0.7
+        },
+        {
+          "resident": "dorran-keck",
+          "ahead": -2.4,
+          "side": -1.3
+        },
+        {
+          "resident": "pell-harker",
+          "ahead": -3.2,
+          "side": 0.9
+        },
+        {
+          "resident": "wen-alder",
+          "ahead": -5.4,
+          "side": -0.3
+        }
+      ]
+    }
+  ]
 }

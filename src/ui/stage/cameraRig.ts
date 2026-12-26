@@ -447,8 +447,11 @@ export class CameraRig {
     if (this.#sight === 'away') this.#sight = 'hero';
   }
 
-  /** The hero is somewhere else all at once: clouds hide the change, and the map stays where it is. */
-  cutTo(target: Vector3): void {
+  /**
+   * The hero is somewhere else all at once: clouds hide the change, and the map stays where it is.
+   * With a view, the camera then looks from there: its yaw in radians, its height in metres.
+   */
+  cutTo(target: Vector3, view: { readonly yaw?: number; readonly height?: number } = {}): void {
     this.look(undefined);
     this.#letGo();
     const to = target.clone();
@@ -460,6 +463,8 @@ export class CameraRig {
     }
     this.#jump = () => {
       this.jumpTo(to);
+      if (view.yaw !== undefined) this.face(view.yaw);
+      if (view.height !== undefined) this.goTo(view.height, true);
     };
   }
 

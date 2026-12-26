@@ -107,8 +107,10 @@ const cloakSchema = z
   .strictObject({
     place: placeSchema.describe('The middle of it. It lies along the way that "faces" says.'),
     over: z
-      .enum(['one', 'row'])
-      .describe('"one" lying on their back, or a "row" of people huddled side by side.'),
+      .enum(['one', 'row', 'ground'])
+      .describe(
+        '"one" lying on their back, a "row" of people huddled side by side, or the bare "ground" for somebody to lie on.',
+      ),
     long: z.number().min(0.8).max(12).describe('How long it is: along the one, or along the row.'),
     colour: z
       .string()
