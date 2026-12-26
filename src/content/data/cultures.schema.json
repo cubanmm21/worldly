@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "cultures": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique culture ID, e.g. \"kaihara\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "The homeland as people speak of it, e.g. \"Kaihara\"."
+          },
+          "people": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "The people, as an adjective or noun, e.g. \"Kaiharan\"."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "A sentence or two for the character creation screen."
+          },
+          "rulerTitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "What its ruler is called, e.g. \"King\" or \"Shogun\"."
+          },
+          "familyFirst": {
+            "type": "boolean",
+            "description": "True if the family name comes before the given name."
+          },
+          "givenNames": {
+            "minItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "description": "Given names, usable by anyone."
+          },
+          "familyNames": {
+            "minItems": 16,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "description": "Family names or bynames."
+          },
+          "countryNames": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "description": "Names its country may have."
+          },
+          "placeStarts": {
+            "minItems": 16,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "description": "First halves of place names."
+          },
+          "placeEnds": {
+            "minItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "description": "Second halves of place names, lowercase."
+          },
+          "terrains": {
+            "minItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "plains",
+                "forest",
+                "hills",
+                "mountains",
+                "marsh",
+                "steppe"
+              ]
+            },
+            "description": "Lands its country tends to have. Repeat one to make it more likely."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "people",
+          "description",
+          "rulerTitle",
+          "familyFirst",
+          "givenNames",
+          "familyNames",
+          "countryNames",
+          "placeStarts",
+          "placeEnds",
+          "terrains"
+        ],
+        "additionalProperties": false,
+        "description": "One of the peoples of the world."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "cultures"
+  ],
+  "additionalProperties": false
+}

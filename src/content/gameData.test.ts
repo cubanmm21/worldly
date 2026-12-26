@@ -1,0 +1,46 @@
+/**
+ * Tests for the game data files: they load, link to each other, and follow
+ * the design (every culture has one regional class), and broken files are
+ * refused.
+ *
+ * Depends on: vitest, gameData.ts, core/character.ts.
+ */
+import { describe, expect, it } from 'vitest';
+import { backgroundSchema, startingClasses } from '../core/character';
+import { brokenLinks, gameData, loadTable } from './gameData';
+
+describe('the real game data', () => {
+  it('gives every culture exactly one regional class, plus the common ones', () => {
+    const common = Object.values(gameData.classes).filter((c) => c.cultureId === undefined);
+    for (const culture of Object.values(gameData.cultures)) {
+      expect(startingClasses(gameData, culture.id)).toHaveLength(common.length + 1);
+    }
+  });
+
+  it('has no repeated names within a culture', () => {
+    for (const c of Object.values(gameData.cultures)) {
+      for (const list of [c.givenNames, c.familyNames, c.placeStarts, c.placeEnds]) {
+        expect(new Set(list).size).toBe(list.length);
+      }
+    }
+  });
+});
+
+describe('checks', () => {
+  const entry = { id: 'miller', name: 'Miller', description: 'Flour.', skills: {}, silver: 1 };
+
+  it('refuses entries that do not match, and repeated IDs', () => {
+    const load = (...entries: unknown[]) =>
+      loadTable('backgrounds', backgroundSchema, { backgrounds: entries });
+    expect(load(entry)).toEqual({ miller: entry });
+    expect(() => load({ ...entry, silver: -1 })).toThrow(/has problems/);
+    expect(() => load(entry, entry)).toThrow(/two entries/);
+  });
+
+  it('finds links to things that do not exist', () => {
+    const knight = gameData.classes['knight'];
+    if (!knight) throw new Error('No knight.');
+    const broken = { ...gameData, classes: { knight: { ...knight, cultureId: 'atlantis' } } };
+    expect(brokenLinks(broken)).toEqual(['Class "knight" names "atlantis", which does not exist.']);
+  });
+});

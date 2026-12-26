@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "backgrounds": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique background ID, e.g. \"miller\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Name shown to the player."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600,
+            "description": "A sentence or two, written to the player (\"You...\")."
+          },
+          "skills": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "melee",
+                "archery",
+                "athletics",
+                "stealth",
+                "survival",
+                "medicine",
+                "persuasion",
+                "lore"
+              ]
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "description": "Skill ranks added to those from the class."
+          },
+          "silver": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500,
+            "description": "Money the character starts with."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "skills",
+          "silver"
+        ],
+        "additionalProperties": false,
+        "description": "What a character did before the story began."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "backgrounds"
+  ],
+  "additionalProperties": false
+}

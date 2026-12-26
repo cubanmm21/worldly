@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "classes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique class ID, e.g. \"samurai\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Name shown to the player."
+          },
+          "cultureId": {
+            "description": "For a regional class: the culture that teaches it. Left out for common classes.",
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600,
+            "description": "A sentence or two for the character creation screen."
+          },
+          "mainAttribute": {
+            "type": "string",
+            "enum": [
+              "might",
+              "grace",
+              "grit",
+              "wits",
+              "will",
+              "charm"
+            ],
+            "description": "Starts one higher, and grows with every second level."
+          },
+          "skills": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "melee",
+                "archery",
+                "athletics",
+                "stealth",
+                "survival",
+                "medicine",
+                "persuasion",
+                "lore"
+              ]
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "description": "Skill ranks the class starts with."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "mainAttribute",
+          "skills"
+        ],
+        "additionalProperties": false,
+        "description": "What a character fights as and is known for."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "classes"
+  ],
+  "additionalProperties": false
+}

@@ -43,6 +43,12 @@ Rules:
 ## [Unreleased]
 
 ### Added
+- Characters and world generation, as rules and data the screens will use
+  next. Characters have attributes, skills that grow with use, traits, a
+  background, and a class; six cultures each have a regional class (Knight,
+  Huskarl, Samurai, Duellist, Faris, Keshik). A seed generates two
+  continents, six countries, about 90 named settlements, and the roads and
+  sea routes between them (M1-02).
 - Design docs for characters, the world and travel, and the narrative engine
   (M1-01).
 

@@ -1,0 +1,172 @@
+{
+  "$schema": "./traits.schema.json",
+  "traits": [
+    {
+      "id": "brave",
+      "name": "Brave",
+      "description": "Danger makes you step forward.",
+      "opposite": "cautious",
+      "skills": {
+        "melee": 1,
+        "stealth": -1
+      }
+    },
+    {
+      "id": "cautious",
+      "name": "Cautious",
+      "description": "You look twice, then look again.",
+      "opposite": "brave",
+      "skills": {
+        "stealth": 1,
+        "athletics": -1
+      }
+    },
+    {
+      "id": "generous",
+      "name": "Generous",
+      "description": "What is yours is half someone else's.",
+      "opposite": "greedy",
+      "skills": {
+        "persuasion": 1
+      }
+    },
+    {
+      "id": "greedy",
+      "name": "Greedy",
+      "description": "You always know what a thing is worth.",
+      "opposite": "generous",
+      "skills": {
+        "stealth": 1
+      }
+    },
+    {
+      "id": "honest",
+      "name": "Honest",
+      "description": "You would rather lose than lie.",
+      "opposite": "cunning",
+      "skills": {
+        "persuasion": 1,
+        "stealth": -1
+      }
+    },
+    {
+      "id": "cunning",
+      "name": "Cunning",
+      "description": "The truth is one tool among many.",
+      "opposite": "honest",
+      "skills": {
+        "persuasion": 1,
+        "lore": -1
+      }
+    },
+    {
+      "id": "kind",
+      "name": "Kind",
+      "description": "You cannot walk past suffering.",
+      "opposite": "ruthless",
+      "skills": {
+        "medicine": 1
+      }
+    },
+    {
+      "id": "ruthless",
+      "name": "Ruthless",
+      "description": "You do what must be done, and sleep well.",
+      "opposite": "kind",
+      "skills": {
+        "melee": 1,
+        "medicine": -1
+      }
+    },
+    {
+      "id": "cheerful",
+      "name": "Cheerful",
+      "description": "You whistle in the rain.",
+      "opposite": "brooding",
+      "skills": {
+        "persuasion": 1
+      }
+    },
+    {
+      "id": "brooding",
+      "name": "Brooding",
+      "description": "You see the worst coming, and are often right.",
+      "opposite": "cheerful",
+      "skills": {
+        "lore": 1
+      }
+    },
+    {
+      "id": "devout",
+      "name": "Devout",
+      "description": "You keep the old prayers.",
+      "opposite": "doubting",
+      "skills": {
+        "lore": 1
+      }
+    },
+    {
+      "id": "doubting",
+      "name": "Doubting",
+      "description": "You believe in what you can touch.",
+      "opposite": "devout",
+      "skills": {
+        "medicine": 1
+      }
+    },
+    {
+      "id": "patient",
+      "name": "Patient",
+      "description": "You can wait longer than the trouble can.",
+      "opposite": "hot-headed",
+      "skills": {
+        "survival": 1
+      }
+    },
+    {
+      "id": "hot-headed",
+      "name": "Hot-headed",
+      "description": "You are quick to anger, and quicker to act on it.",
+      "opposite": "patient",
+      "skills": {
+        "athletics": 1,
+        "persuasion": -1
+      }
+    },
+    {
+      "id": "proud",
+      "name": "Proud",
+      "description": "You kneel to no one you have not chosen.",
+      "opposite": "humble",
+      "skills": {
+        "melee": 1,
+        "persuasion": -1
+      }
+    },
+    {
+      "id": "humble",
+      "name": "Humble",
+      "description": "You would rather do the work than be thanked.",
+      "opposite": "proud",
+      "skills": {
+        "survival": 1
+      }
+    },
+    {
+      "id": "curious",
+      "name": "Curious",
+      "description": "You have to know what is behind the door.",
+      "skills": {
+        "lore": 1
+      }
+    },
+    {
+      "id": "loyal",
+      "name": "Loyal",
+      "description": "Your friends never have to ask.",
+      "skills": {
+        "athletics": 1
+      }
+    }
+  ]
+}
