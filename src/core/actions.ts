@@ -7,8 +7,9 @@
  * To add an action: add it to the `Action` union below, then handle it in
  * reducer.ts (TypeScript reports an error until it is handled).
  *
- * Depends on: nothing.
+ * Depends on: remarks.ts (types).
  */
+import type { Around, Pace } from './remarks';
 
 /** Every action the game understands, told apart by the `type` field. */
 export type Action =
@@ -26,6 +27,10 @@ export type Action =
   | { readonly type: 'talk'; readonly residentId: string }
   /** In a settlement: pet an animal that lives there. */
   | { readonly type: 'pet'; readonly animalId: string }
+  /** Greet one of the townsfolk, who exist only on the stage. */
+  | { readonly type: 'greet'; readonly personId: string }
+  /** Let someone near the hero say what they would say now, if anything (remarks.ts). */
+  | { readonly type: 'remark'; readonly around: Around; readonly pace: Pace }
   /** On a journey: keep going. */
   | { readonly type: 'travel-on' }
   /** On a journey by land: go back the way you came. */

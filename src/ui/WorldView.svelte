@@ -4,7 +4,7 @@
   (dialogue, menus). Starts the stage and stops it when it leaves the screen.
 
   Depends on: Opening.svelte, Hints.svelte, stage/stage.ts, game.svelte.ts, graphics.svelte.ts,
-  core/time.ts.
+  remarks.svelte.ts, core/time.ts.
 -->
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte';
@@ -13,6 +13,7 @@
   import { graphics } from './graphics.svelte';
   import Hints from './Hints.svelte';
   import Opening from './Opening.svelte';
+  import { remarks } from './remarks.svelte';
   import type { Sight } from './stage/cameraRig';
   import { Stage, type Lesson, type Prompt } from './stage/stage';
 
@@ -52,6 +53,7 @@
           waits: () => session.opening,
           onDone: (lesson) => (done = lesson),
           quality: graphics.quality,
+          remarks: () => remarks.choices.often,
           act: (action) => {
             session.act(action);
           },
@@ -93,7 +95,7 @@
 
 <div class="world">
   <div class="picture" bind:this={host}></div>
-  <div class="labels" bind:this={labels}></div>
+  <div class="labels" data-words={remarks.choices.size} bind:this={labels}></div>
   <p class="clock" class:hidden={session.opening}>
     <span>{partOfDay(clock.hour)}</span>
     Day {clock.dayOfSeason} of {clock.season}, year {clock.year}
@@ -216,10 +218,14 @@
     box-shadow: 0 1px 5px rgb(0 0 0 / 0.6);
   }
 
+  /* What someone says: a scrap of parchment whose tail points at them. */
   .labels :global(.speech) {
-    max-width: 16rem;
-    padding: 0.25rem 0.7rem;
-    font-size: 0.95rem;
+    box-sizing: border-box;
+    max-width: min(17em, calc(100vw - 2rem));
+    padding: 0.3em 0.75em;
+    font-size: 1rem;
+    text-align: center;
+    text-wrap: balance;
     line-height: 1.35;
     white-space: normal;
     width: max-content;
@@ -228,6 +234,27 @@
     border: 1px solid #3a2a1e;
     border-radius: 0.6rem;
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+  }
+
+  .labels :global(.speech)::after {
+    position: absolute;
+    bottom: -0.36rem;
+    left: calc(50% + var(--tail, 0px) - 0.3rem);
+    width: 0.6rem;
+    height: 0.6rem;
+    content: '';
+    background: #f1e3bd;
+    border: solid #3a2a1e;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+  }
+
+  .labels[data-words='small'] :global(.speech) {
+    font-size: 0.85rem;
+  }
+
+  .labels[data-words='large'] :global(.speech) {
+    font-size: 1.3rem;
   }
 
   .labels :global(.mark) {

@@ -29,6 +29,9 @@ Files:
 | `Dialogue.svelte`, `JourneyPanel.svelte`, `PlacePanel.svelte`, `News.svelte` | Talking, travelling, a settlement picked on the map, and what the last action changed. |
 | `Opening.svelte`, `Hints.svelte` | The lines told over the map as a campaign begins, and what a new player is taught once. Their words are in `content/data/`. |
 | `Settings.svelte`, `graphics.svelte.ts` | The settings, and what they mean for drawing. |
+| `remarks.svelte.ts` | The settings for remarks: how often, and how large. |
+| `stage/speech.ts`, `stage/labels.ts` | Bubbles above whoever speaks, and names and marks over the world. |
+| `playExhibit.ts` | The real game in the gallery, stopped at one moment, for pictures. |
 | `stage/cameraRig.ts` | The camera: one movement of the wheel from the street, through clouds, to the map. |
 | `stage/clouds.ts` | The clouds between the world and its map. |
 | `stage/chart/` | The parchment world map: its sheet, the survey of explored land, and how it is painted. `studio/` engraves its art, in development only. |

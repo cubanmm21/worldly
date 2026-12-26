@@ -54,7 +54,7 @@ export interface SessionOptions {
 }
 
 /** Actions that happen all the time. They are saved now and then, not every time. */
-const CONSTANT: ReadonlySet<Action['type']> = new Set(['walk', 'pass-time']);
+const CONSTANT: ReadonlySet<Action['type']> = new Set(['walk', 'pass-time', 'remark']);
 /** The longest a constant action waits to be saved, in milliseconds. */
 const SAVE_EVERY = 60_000;
 

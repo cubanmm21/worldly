@@ -397,32 +397,6 @@ const norseHelm: Piece = {
 /** The mail behind the northern helm: its lowest and highest point, half its width, and how far round it reaches from behind, in radians. */
 const CURTAIN = { low: 1.36, high: 1.632, wide: 0.166, reach: 1.82 } as const;
 
-/** A smooth steel dome from a height up to its top. */
-function dome(
-  s: Sculpt,
-  steel: string,
-  grow: number,
-  low: number,
-  high: number,
-  painter = metal(steel, { base: 0.58 }),
-  square = 2,
-): void {
-  const base = headAt(1.6, grow);
-  const rings: Ring[] = [];
-  for (let i = 0; i <= 6; i++) {
-    const t = (i / 6) * (Math.PI / 2);
-    const k = i === 6 ? 0 : Math.pow(Math.cos(t), 0.92);
-    rings.push({
-      y: low + (high - low) * Math.sin(t),
-      x: base.x * k,
-      z: base.z * k,
-      back: (base.back ?? base.z) * k,
-      square,
-    });
-  }
-  s.loft(rings, { around: 20, hang: 'head', patch: patch(54, 18, painter, { metal: 1 }) });
-}
-
 /** A closed helm with a flat crown, a dark slit, and a brass cross. */
 const greatHelm: Piece = {
   colours: ['#aab2ba', '#d0a044'],

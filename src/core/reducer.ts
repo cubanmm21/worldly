@@ -14,6 +14,7 @@ import type { GameContent } from './content';
 import { meet } from './encounters';
 import { passMinutes } from './passTime';
 import { pet } from './animals';
+import { greet, remark } from './remarks';
 import { talk } from './residents';
 import { choose } from './scene';
 import type { GameState } from './state';
@@ -39,6 +40,8 @@ const ALLOWED: Readonly<Record<Action['type'], readonly Mode[]>> = {
   meet: ['town', 'wild', 'journey'],
   talk: ['town'],
   pet: ['town'],
+  greet: ['town', 'wild', 'journey'],
+  remark: ['town', 'wild'],
   'set-out': ['town'],
   'travel-on': ['journey'],
   'turn-back': ['journey'],
@@ -76,6 +79,10 @@ function perform(turn: Turn, action: Action): void {
       return talk(turn, action.residentId);
     case 'pet':
       return pet(turn, action.animalId);
+    case 'greet':
+      return greet(turn, action.personId);
+    case 'remark':
+      return remark(turn, action.around, action.pace);
     case 'travel-on':
       return travelOn(turn);
     case 'turn-back':

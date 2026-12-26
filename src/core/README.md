@@ -34,6 +34,7 @@ Files:
 | `actions.ts`, `reducer.ts` | Every player action, and `applyAction`, the only way the state changes. |
 | `scene.ts` | The narrative engine: scenes, choices, tests, and drawing events. |
 | `conditions.ts`, `effects.ts`, `text.ts` | The building blocks of scenes: what must hold, what changes, and `{placeholders}`. |
+| `remarks.ts` | Short words in bubbles: who says what, and when. Greetings are among them. |
 | `party.ts` | Who travels together, and who is best at what. |
 | `time.ts`, `passTime.ts` | Reading the clock, and the one place that moves it. |
 | `travel.ts` | Journeys, camping, and looking around. |

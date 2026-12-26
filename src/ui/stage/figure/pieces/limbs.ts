@@ -11,7 +11,6 @@ import { partNames, partsOf } from '../models';
 import {
   cloth,
   creases,
-  fur,
   leather,
   near,
   ramp,

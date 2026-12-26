@@ -8,7 +8,7 @@
  */
 import { Matrix4 } from 'three';
 import { partNames, partsOf } from '../models';
-import { leather, metal, near, plain, ramp, tone, type Painter } from '../paint';
+import { metal, near, plain, ramp, tone, type Painter } from '../paint';
 import { inHand, pick, turned, type Piece, type Workshop } from '../piece';
 import { patch, PIXELS, type Hang, type Patch, type Point, type Sculpt } from '../sculpt';
 
@@ -361,19 +361,6 @@ export const WEAPONS: Readonly<Record<string, Piece>> = {
   staff,
   torch,
 };
-
-/** A straight strip of leather behind a shield, for the hand. */
-function shieldGrip(s: Sculpt, hang: Hang, long: number): void {
-  s.tube(
-    [
-      [0, -long, 0.012],
-      [0, 0, 0],
-      [0, long, 0.012],
-    ],
-    () => [0.014, 0.009],
-    { hang, patch: patch(4, 10, leather('#4a3020')), rows: 4, around: 5 },
-  );
-}
 
 /** A round shield of planks, painted in a whirl of two colours, with an iron boss and rim. */
 const roundShield: Piece = {
