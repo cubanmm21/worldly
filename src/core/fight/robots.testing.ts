@@ -20,8 +20,7 @@ import {
 import { Dice } from '../dice';
 import { seedRng } from '../rng';
 import { testCharacter, testContent } from '../testFixtures';
-import { act, problemWith, type FightAction } from './acting';
-import { withoutScene } from './battle';
+import { act, problemWith, resume, type FightAction } from './acting';
 import type { FightEvent } from './events';
 import type { Battlefield, Spot } from './field';
 import {
@@ -271,7 +270,12 @@ export function playFight(
     const next = act(fight, field, testContent, action);
     events.push(...next.events);
     // What is said in between has no part in the fight.
-    fight = next.fight.battle?.scene ? withoutScene(next.fight) : next.fight;
+    fight = next.fight;
+    while (fight.battle?.scene) {
+      const after = resume(fight, field, testContent);
+      events.push(...after.events);
+      fight = after.fight;
+    }
     // A plan belongs to one turn.
     if (!fight.ending && currentFighter(fight).id !== actor) plan = [];
     if (checks) {

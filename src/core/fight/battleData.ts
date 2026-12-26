@@ -250,6 +250,10 @@ export const battleStateSchema = z.strictObject({
     .nullable()
     .describe('Where the enemies run to since they broke, or null.'),
   scene: idSchema.nullable().describe('The conversation the fight waits for.'),
+  between: z
+    .boolean()
+    .default(false)
+    .describe('The stage is over, and the next begins when the conversation has ended.'),
 });
 /** How far a battle has got. */
 export type BattleState = z.infer<typeof battleStateSchema>;

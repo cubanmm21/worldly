@@ -203,6 +203,7 @@ export function openBattle(
     flags: flagsOf(plot).filter((flag) => Object.hasOwn(flags, flag)),
     rout: null,
     scene: null,
+    between: false,
   };
   battle.stage = nextStage(plot, battle, 0, undefined);
   const stage = plot.stages[battle.stage];
@@ -270,6 +271,7 @@ export function advance(fray: Fray): boolean {
   if (battle.rout && fight.round - battle.rout.round >= ROUT_ROUNDS) scatter(fray);
   // Each turn of this loop ends a stage.
   while (battle.scene === null) {
+    if (battle.between && !beginNext(fray, battle, plot)) break;
     const stage = plot.stages[battle.stage];
     if (!stage) return false;
     for (const moment of stage.moments) {
@@ -288,17 +290,24 @@ export function advance(fray: Fray): boolean {
     }
     if (!isOver()) return true;
     fight.quietRounds = 0;
-    const from = battle.stage;
     for (const deed of stage.after ?? []) happen(fray, battle, deed);
-    battle.stage = nextStage(plot, battle, from + 1, fight);
-    battle.since = fight.round;
-    battle.gone = goneFrom(fight);
-    const next = plot.stages[battle.stage];
-    if (!next) break;
-    fray.events.push({ type: 'stage', stage: next.id, goal: next.goal });
-    enter(fray, recruits(content, battle, next.enter, fight));
+    battle.between = true;
   }
   return battle.stage < plot.stages.length || battle.scene !== null;
+}
+
+/** Begins the next stage. Returns whether there is one. */
+function beginNext(fray: Fray, battle: BattleState, plot: Battle): boolean {
+  const { fight, content, events } = fray;
+  battle.between = false;
+  battle.stage = nextStage(plot, battle, battle.stage + 1, fight);
+  battle.since = fight.round;
+  battle.gone = goneFrom(fight);
+  const next = plot.stages[battle.stage];
+  if (!next) return false;
+  events.push({ type: 'stage', stage: next.id, goal: next.goal });
+  enter(fray, recruits(content, battle, next.enter, fight));
+  return true;
 }
 
 /** Whether the time for something has come. */
@@ -440,9 +449,4 @@ function fall(
   fight.hurtThisRound = true;
   die(fray, who);
   if (by === 'flame') kindle(fray, at);
-}
-
-/** The conversation that a fight waits for has begun: the fight waits no longer. */
-export function withoutScene(fight: Fight): Fight {
-  return fight.battle ? { ...fight, battle: { ...fight.battle, scene: null } } : fight;
 }

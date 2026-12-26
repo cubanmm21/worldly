@@ -191,6 +191,9 @@ export class FightStage {
     skin: new MeshStandardMaterial({ color: '#6b5238', roughness: 1 }),
   };
 
+  /** Whether the fight waits for a conversation, and all before it has been shown. */
+  #talks = false;
+
   constructor(host: FightHost) {
     this.#host = host;
     this.#ground = new Battleground(host.look, host.content.props, host.heightAt);
@@ -265,7 +268,7 @@ export class FightStage {
 
   /** Whether the player decides now. */
   get isYours(): boolean {
-    if (!this.#bout || this.#bout.fight.ending) return false;
+    if (!this.#bout || this.#bout.fight.ending || this.#bout.fight.battle?.scene) return false;
     if (this.#staging.isPlaying || this.#plan.length > 0) return false;
     return isPlayed(currentFighter(this.#bout.fight));
   }
@@ -304,6 +307,7 @@ export class FightStage {
       return;
     }
     const before = this.#bout;
+    this.#talks = false;
     this.#bout = boutOf(game, this.#host.content);
     if (!before) this.#begin(game, fight);
     const news = newsOf(fight);
@@ -349,6 +353,16 @@ export class FightStage {
   /** Begins a battle of the story around a spot. */
   startBattle(call: Omit<BattleCall, 'things'>): void {
     this.#host.act({ type: 'battle', ...call, things: this.#thingsAround(call.at) });
+  }
+
+  /** A resident who fights here, to talk to in a pause; or another friend, if they have fallen. */
+  friend(residentId: string): ReturnType<FightStage['partner']> {
+    const friends = (this.#bout?.fight.fighters ?? []).filter(
+      (f) => f.ally && f.state === 'standing',
+    );
+    const { content } = this.#host;
+    const them = friends.find((f) => residentBehind(content, f.id) === residentId) ?? friends[0];
+    return them && this.partner(them.id);
   }
 
   /** Begins the battle that the story has called for. */
@@ -671,7 +685,13 @@ export class FightStage {
     }
     const bout = { fight, field, content };
     // Someone speaks, and waits for an answer.
-    if (fight.battle?.scene) return;
+    if (fight.battle?.scene) {
+      if (!this.#staging.isPlaying && !this.#talks) {
+        this.#talks = true;
+        this.#stale = true;
+      }
+      return;
+    }
     const isOther = !isPlayed(currentFighter(fight));
     if (isOther && this.#staging.behind >= AHEAD) return;
     if (isOther && this.#plan.length === 0) {
@@ -756,6 +776,7 @@ export class FightStage {
     this.#host.onView({
       bout: (this.#view ??= { ...bout, fight: structuredClone(fight) }),
       yours,
+      talks: this.#talks,
       aim: this.#aim,
       preview,
       told: this.#told,

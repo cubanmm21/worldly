@@ -29,7 +29,7 @@ import {
   over,
   placeInGroup,
   retreatFrom,
-  withoutScene,
+  resume,
   type BattleGround,
   type Battlefield,
   type Bout,
@@ -272,9 +272,11 @@ function settle(
 }
 
 /** Goes on with a battle once the conversation it waited for is over. */
-export function endFightScene({ state }: Turn): void {
+export function endFightScene(turn: Turn): void {
+  const { state, content } = turn;
   if (!state.fight?.fight.battle?.scene || state.scene) return;
-  state.fight = { ...state.fight, fight: withoutScene(state.fight.fight) };
+  const { bandId, things, fight } = state.fight;
+  settle(turn, bandId, things, resume(fight, fieldOf(state, fight.centre, things), content));
 }
 
 /** Whether a conversation goes on in the middle of a fight. */

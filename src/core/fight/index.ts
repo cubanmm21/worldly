@@ -13,6 +13,7 @@ export {
   planCharge,
   problemWith,
   problemWithStance,
+  resume,
   shoveOdds,
   steadyChance,
   whirlTargets,
@@ -21,14 +22,7 @@ export {
   type ShoveOdds,
 } from './acting';
 export type { PropKind } from './props';
-export {
-  goalOf,
-  openBattle,
-  placeInGroup,
-  retreatFrom,
-  withoutScene,
-  type BattleGround,
-} from './battle';
+export { goalOf, openBattle, placeInGroup, retreatFrom, type BattleGround } from './battle';
 export { flagsOf, type Battle, type BattleState } from './battleData';
 export type { FightEvent, Foil, Manner, Obstacle } from './events';
 export { footing, viewBetween, type Battlefield, type Spot, type Standing } from './field';

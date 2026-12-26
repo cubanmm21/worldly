@@ -15,6 +15,7 @@ import {
   isPlayed,
   over,
   problemWith,
+  resume,
   type Battlefield,
   type Fight,
 } from '../../../core/fight';
@@ -198,6 +199,11 @@ function playBattle(seed: string): { others: number; seconds: number; rounds: nu
       const { id } = currentFighter(fight);
       ({ fight, events } = act(fight, field, gameData, action));
       staging.play(events);
+      // What is said in between is not the stage's to show.
+      while (fight.battle?.scene) {
+        ({ fight, events } = resume(fight, field, gameData));
+        staging.play(events);
+      }
       if (!mine && (fight.ending || currentFighter(fight).id !== id)) others += 1;
     }
     staging.update(1 / 60, seats.values());

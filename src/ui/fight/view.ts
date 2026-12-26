@@ -70,6 +70,8 @@ export interface FightView {
   readonly bout: Bout;
   /** Whether the player decides now: it is one of theirs, and nothing is moving. */
   readonly yours: boolean;
+  /** Whether it waits for a conversation: then the controls make room for it. */
+  readonly talks?: boolean;
   readonly aim: Aim;
   readonly preview: Preview | undefined;
   /** What the party is after now, if the fight has a story. */

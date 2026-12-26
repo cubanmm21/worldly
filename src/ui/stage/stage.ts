@@ -438,6 +438,11 @@ export class Stage {
     return this.#fights.controls;
   }
 
+  /** Whether something of a fight is still being shown. */
+  get isFightPlaying(): boolean {
+    return this.#fights.isPlaying;
+  }
+
   /** What a fight has shown so far. */
   get fightTold(): readonly Told[] {
     return this.#fights.told;
@@ -836,8 +841,10 @@ export class Stage {
     const whom = scene?.with;
     switch (whom?.kind) {
       case 'person':
-        return [...this.#followers.people, ...this.#crowd.people].find(
-          (p) => p.resident?.id === whom.id,
+        // In the middle of a battle they are among those who fight.
+        return (
+          this.#fights.friend(whom.id) ??
+          [...this.#followers.people, ...this.#crowd.people].find((p) => p.resident?.id === whom.id)
         );
       case 'point': {
         const at = this.#points.find((p) => p.point.id === whom.id);

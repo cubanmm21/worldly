@@ -496,6 +496,18 @@ export function act(
   return { fight: draft, events };
 }
 
+/** Goes on with a battle after the conversation that it waited for. */
+export function resume(fight: Fight, land: Battlefield, content: FightContent): Step {
+  const draft = structuredClone(fight);
+  if (draft.battle) draft.battle.scene = null;
+  const events: FightEvent[] = [];
+  const field = over(land, draft, content.props);
+  const fray: Fray = { fight: draft, field, content, dice: new Dice(fight.rng), events };
+  if (!checkEnding(fray) && !isAble(currentFighter(draft))) endTurn(fray);
+  finish(fray);
+  return { fight: draft, events };
+}
+
 /** Why whoever is pinned cannot do something. */
 const PINNED = 'You are pinned to the spot.';
 

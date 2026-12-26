@@ -19,7 +19,7 @@
  * for the hero. battle=rooks-camp begins a battle on open ground, with way=dawn (or
  * another of its ways), class=fighter, level=2, and three companions; minds play the
  * party for fight=20 seconds, or until=fated (the first event of that kind, and second=1
- * after it), nth=2 the second one. free=1 then lets go: it is played with the mouse from there.
+ * after it; or until=scene), nth=2 the second one. site=rooks-hollow has it fought there instead. free=1 then lets go: it is played with the mouse from there.
  *
  * Depends on: Svelte, App.svelte (for its page-wide styles), PlayScreen.svelte,
  * game.svelte.ts, remarks.svelte.ts, core (column, land, state, walking), content.
@@ -38,9 +38,11 @@ import { animalPlaces } from '../core/animals';
 import { gainXp, PLAYER_ID, xpForLevel } from '../core/character';
 import { decide, problemWith, type FightAction } from '../core/fight';
 import { boutOf } from '../core/fights';
+import { findPlace } from '../core/places';
 import { EARLY_CLASSES, newHero } from '../core/fight/robots.testing';
 import { applyAction } from '../core/reducer';
 import { residentPlaces } from '../core/residents';
+import { viewPassage } from '../core/scene';
 import { GameSession } from './game.svelte';
 import { remarks, WORD_SIZES } from './remarks.svelte';
 import type { Exhibit } from './stage/gallery';
@@ -156,8 +158,8 @@ export async function showPlay(): Promise<Exhibit> {
   const battle = query.get('battle');
   if (battle !== null) {
     const { position } = session.game;
-    const site = query.get('site');
-    if (site === null) {
+    // At a site the story has called for it, and the stage begins it by itself.
+    if (!query.has('site')) {
       stage.startBattle({ battleId: battle, way: query.get('way') ?? 'dawn', at: position });
     }
     const until = query.get('until');
@@ -179,6 +181,14 @@ export async function showPlay(): Promise<Exhibit> {
       const { game } = session;
       const bout = boutOf(game, gameData);
       if (!bout || bout.fight.ending) break;
+      if (game.scene) {
+        // Whoever speaks in a pause is listened to, and answered with the last choice.
+        if (stage.isFightPlaying) continue;
+        if (until === 'scene' && (left -= 1) <= 0) break;
+        const choiceId = viewPassage(game, gameData)?.choices.at(-1)?.id ?? '';
+        session.act({ type: 'choose', choiceId });
+        continue;
+      }
       if (!stage.isYourTurn) continue;
       const next = plan.shift();
       if (next && problemWith(bout, next) === undefined) stage.fight.act(next);
@@ -330,6 +340,9 @@ function onOpenGround(made: GameState, query: URLSearchParams, hour: number): Ga
       best = { x, z };
     }
   }
+  const site = query.get('site');
+  const way = query.get('way') ?? 'dawn';
+  if (site !== null) best = findPlace(made, gameData, { site, spot: 'south-way' }) ?? best;
   const born = made.characters[PLAYER_ID];
   if (!born) throw new Error('There is no hero.');
   // Everyone begins as a Wanderer, and finds another class later.
@@ -360,7 +373,9 @@ function onOpenGround(made: GameState, query: URLSearchParams, hour: number): Ga
     party: everyone.map((c) => c.id),
   };
   // One step, so that the land around has been seen.
-  return applyAction(there, { type: 'walk', x: best.x, z: best.z + 0.5 }, gameData);
+  const seen = applyAction(there, { type: 'walk', x: best.x, z: best.z + 0.5 }, gameData);
+  const battle = query.get('battle') ?? '';
+  return site === null ? seen : { ...seen, battle: { id: battle, way, site } };
 }
 
 /** Where a building or thing of the first village is. */

@@ -220,6 +220,7 @@ describe('a battle', () => {
           flags: [],
           rout: null,
           scene: null,
+          between: false,
         },
       },
       field,
