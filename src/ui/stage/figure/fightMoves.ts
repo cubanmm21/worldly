@@ -5,7 +5,7 @@
  *
  * Depends on: blows.ts, lying.ts, keys.ts, piece.ts (types).
  */
-import { blowOf, offBlowOf } from './blows';
+import { blowOf, kick, offBlowOf } from './blows';
 import { movement, type ArmKey, type Key, type Movement, type Triple } from './keys';
 import { fallTo, riseFrom, type Form } from './lying';
 import type { Hold, Style } from './piece';
@@ -166,7 +166,7 @@ function stagger({ from, force }: Act): Movement {
 
 /** Where a shield meets a blow: high, at the chest, and low. */
 const SHIELD_AT: readonly Triple[] = [
-  [-0.07, 0.0, 0.34],
+  [-0.07, 0.08, 0.33],
   [-0.05, -0.12, 0.35],
   [-0.04, -0.26, 0.32],
 ];
@@ -232,6 +232,28 @@ const PARRIES: readonly (readonly [Triple, Triple, Triple, Triple])[] = [
   ],
 ];
 
+/** The same with a shaft, held across the body so that neither end meets a leg. */
+const SHAFT_PARRIES: typeof PARRIES = [
+  [
+    [0.0, -0.1, 0.28],
+    [-0.9, 0.42, 0.15],
+    [0.0, -0.13, 0.25],
+    [-0.9, 0.3, 0.3],
+  ],
+  [
+    [0.05, -0.22, 0.27],
+    [-0.72, 0.68, 0.2],
+    [0.1, -0.24, 0.24],
+    [-0.6, 0.76, 0.2],
+  ],
+  [
+    [0.0, -0.16, 0.28],
+    [-0.98, 0.12, 0.2],
+    [0.0, -0.18, 0.26],
+    [-0.9, 0.05, 0.4],
+  ],
+];
+
 /** The weapon, or bare forearms, meets the blow and turns it aside. */
 function parry({ variant, force }: Act, gear: Gear): Movement {
   const lands = 0.19;
@@ -269,11 +291,13 @@ function parry({ variant, force }: Act, gear: Gear): Movement {
       },
     ]);
   }
-  const [hand, thumb, after, turned] = PARRIES[variant % PARRIES.length] as (typeof PARRIES)[0];
-  // Two hands on one handle stay nearer to the middle.
   const both = bothHands(gear);
+  const shaft = gear.main === 'pole';
+  const ways = shaft ? SHAFT_PARRIES : PARRIES;
+  const [hand, thumb, after, turned] = ways[variant % ways.length] as (typeof PARRIES)[0];
+  // Two hands on a sword stay nearer to the middle.
   const inward = ([x, y, z]: Triple): Triple =>
-    both ? [Math.min(x, 0.02) - 0.08, gear.main === 'pole' ? y - 0.12 : y, z - 0.03] : [x, y, z];
+    both && !shaft ? [Math.min(x, 0.02) - 0.08, y, z - 0.03] : [x, y, z];
   return movement(0.78, lands, [
     ...body,
     { at: lands, R: { hand: inward(hand), thumb, elbow: [0.8, -0.7, -0.3] } },
@@ -480,7 +504,7 @@ export function movementOf(pose: string, act: Act, gear: Gear): Movement | null 
       return blowOf(gear.mainStyle, act.variant);
     case 'strikeOff':
       // With both hands on a weapon, a foot is what is left.
-      if (bothHands(gear)) return blowOf('fists', 2);
+      if (bothHands(gear)) return kick(gear.main === 'pole');
       return offBlowOf(gear.offStyle, gear.off === 'shield', act.variant);
     case 'hurt':
       return hurt(act);

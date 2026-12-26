@@ -76,8 +76,8 @@ interface Channel {
 interface Track extends Channel {
   readonly times: number[];
   readonly values: number[];
-  /** Whether the values are added to the stance beneath. */
-  readonly added: boolean;
+  /** Whether each value is added to the stance beneath. */
+  readonly added: boolean[];
 }
 
 /** A movement that plays once, ready to be played. */
@@ -104,9 +104,13 @@ export function movement(lasts: number, lands: number, keys: readonly Key[]): Mo
     added = false,
   ): void => {
     if (value === undefined) return;
-    const track = tracks.get(name) ?? { ...channel(), times: [], values: [], added };
+    const track = tracks.get(name) ?? { ...channel(), times: [], values: [], added: [] };
     tracks.set(name, track);
+    if (at <= (track.times.at(-1) ?? -1)) {
+      throw new Error(`The keys of ${name} are out of order at ${at}.`);
+    }
     track.times.push(at);
+    track.added.push(added);
     track.values.push(value);
   };
   const vector = (
@@ -117,8 +121,10 @@ export function movement(lasts: number, lands: number, keys: readonly Key[]): Mo
     added = false,
     raise = 0,
     said?: (s: Stance) => boolean,
+    skip?: 'y',
   ): void => {
     AXES.forEach((axis, i) => {
+      if (axis === skip) return;
       const number = value?.[i];
       put(
         `${name}.${axis}`,
@@ -164,7 +170,11 @@ export function movement(lasts: number, lands: number, keys: readonly Key[]): Mo
   };
   for (const key of keys) {
     const { at } = key;
-    for (const part of BODY) vector(part, at, key[part], (s) => s[part]);
+    for (const part of BODY) {
+      // A turn from the stance beneath takes the place of the turn itself.
+      const skip = part === 'tilt' && key.turn !== undefined ? 'y' : undefined;
+      vector(part, at, key[part], (s) => s[part], false, 0, undefined, skip);
+    }
     put(
       'tilt.y',
       at,
@@ -226,7 +236,8 @@ export function curve(times: readonly number[], values: readonly number[], t: nu
 
 /**
  * Plays a movement into `out`. Every part named by a key starts where `start`
- * has it and comes to where `end` has it; both are `out` itself if not given.
+ * has it and comes to where `end` has it; both are `out` itself if not given. `beneath`
+ * is the stance that steps, turns, and shifts are measured from.
  */
 export function playKeys(
   out: Stance,
@@ -234,13 +245,14 @@ export function playKeys(
   age: number,
   start = out,
   end = start,
+  beneath = start,
 ): void {
   // Whether a stance says something about a number is asked before any is changed.
   const said = tracks.map((track) => [track.said?.(start) ?? true, track.said?.(end) ?? true]);
   for (const [i, track] of tracks.entries()) {
     const { times, values, added, get, set } = track;
-    const [base, goal] = [get(start), get(end)];
-    const all = added ? values.map((value) => value + base) : [...values];
+    const [base, goal, under] = [get(start), get(end), get(beneath)];
+    const all = values.map((value, k) => (added[k] ? value + under : value));
     const when = [...times];
     if ((when[0] ?? 0) > 0 && said[i]?.[0]) {
       when.unshift(0);

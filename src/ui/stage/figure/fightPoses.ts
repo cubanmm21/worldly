@@ -227,12 +227,12 @@ export function moved(out: Stance, now: Moment): void {
   finish(out);
 }
 
-/** Plays a movement from one stance to another; what no key names is blended. */
-function fromTo(out: Stance, now: Moment): void {
+/** Plays a movement from one stance to another; what no key names is blended. `beneath` is the one that stands. */
+function fromTo(out: Stance, now: Moment, beneath: Stance): void {
   if (!now.move) return;
   const p = ease(now.age, 0, now.move.lasts);
   blendStances(out, start, end, p);
-  playKeys(out, now.move, now.age, start, end);
+  playKeys(out, now.move, now.age, start, end, beneath);
   finish(out);
 }
 
@@ -241,7 +241,7 @@ export function fall(out: Stance, now: Moment): void {
   const { form, still } = now.act;
   ready(start, now);
   lie(end, now, form, still ? 'dead' : form === 'side' ? 'downed' : 'prone');
-  fromTo(out, now);
+  fromTo(out, now, start);
 }
 
 /** Gets up from however they lie, and is ready. */
@@ -249,7 +249,7 @@ export function rise(out: Stance, now: Moment): void {
   const { form } = now.act;
   lie(start, now, form, form === 'side' ? 'downed' : 'prone');
   ready(end, now);
-  fromTo(out, now);
+  fromTo(out, now, end);
 }
 
 /** Running at somebody, weapon already raised. */
@@ -390,7 +390,7 @@ function shootPose(out: Stance, now: Moment): void {
   out.hips.y = between(out.hips.y, -0.035, up);
   out.arms.L.face.set(0, 0, 1);
   // The chest is side on, so "away from the body" is now towards the target.
-  moveArm(out.arms.L, up, [0.42, 0.035, 0.1], [0.05, 1, 0], [0.2, -0.6, -0.8]);
+  moveArm(out.arms.L, up, [0.42, 0.035, 0.1], [-0.14, 1, 0], [0.2, -0.6, -0.8]);
   const back = pull * (1 - loosed);
   const free = loosed * ease(p, 0.66, 0.7);
   moveArm(

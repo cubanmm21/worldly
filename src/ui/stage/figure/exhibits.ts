@@ -125,7 +125,8 @@ function chosen(query: URLSearchParams): { person: Appearance; outfit: Outfit } 
   const found = folk ? randomAppearance(dice, culture) : someone(id, culture, seed);
   const beard = BEARDS.find((kind) => kind === query.get('beard')) ?? found.beard;
   const style = HAIR_STYLES.find((kind) => kind === query.get('hair')) ?? found.hair.style;
-  const form = (['broad', 'curved'] as const).find((kind) => kind === query.get('form')) ?? found.form;
+  const form =
+    (['broad', 'curved'] as const).find((kind) => kind === query.get('form')) ?? found.form;
   const build = BUILDS.find((kind) => kind === query.get('build')) ?? found.build;
   const person: Appearance = { ...found, form, build, beard, hair: { ...found.hair, style } };
   const outfit: Outfit = {

@@ -95,6 +95,9 @@ const R = new Quaternion();
 const FORCE = new Vector3();
 /** How far behind the hips a cloak and long hair must stay at least, in metres. */
 const BEHIND = 0.13;
+/** How far above level a knee lifts a skirt at most, and how far below level its hem stays, in radians. */
+const LIFTED = 0.25;
+const HANGS = 0.4;
 /** How far from an arm's bones cloth stays, in metres. */
 const ARM = 0.062;
 
@@ -111,6 +114,8 @@ export class Sway {
   /** The way out from the back, and how far the heels reach that way. Worked out every frame. */
   readonly #out = new Vector3();
   #heels = 0;
+  /** How far a skirt stands off by its own cut, as an angle. */
+  readonly #flare: number;
   /** The way the hips face, and how fast they spin, in radians a second. */
   #heading = 0;
   #spin = 0;
@@ -121,6 +126,7 @@ export class Sway {
   constructor(solver: Solver, bind: (name: BoneName) => Vector3, drape: Drape) {
     this.#solver = solver;
     const { bulk, cloak, flare, chest, worn } = drape;
+    this.#flare = Math.atan(flare);
     const hang = (
       bones: readonly BoneName[],
       from: BoneName,
@@ -295,8 +301,14 @@ export class Sway {
       const wave = lying
         ? 0
         : this.#lean.x * sin + this.#lean.z * cos + Math.sin(air.time * 2.1 + c * 1.7) * 0.012;
-      const goal = Math.max(high, wave + flung, lying ? 0 : -0.1);
-      const goalLow = lying ? 0 : Math.max(low, wave * 1.3) - goal;
+      // On somebody lying down, cloth above falls onto the legs, and cloth below lies flat.
+      const upright = V.set(sin, 0, cos).applyQuaternion(solver.turn('hips')).y;
+      const down = V.set(0, -1, 0).applyQuaternion(solver.turn('hips')).y;
+      const least = lying ? -this.#flare * Math.abs(upright) : wave + flung;
+      // Cloth hangs: legs may lift it, but its hem never stands up by itself.
+      const level = lying ? Math.PI / 2 : Math.atan2(-down, upright);
+      const goal = Math.min(level + LIFTED, Math.max(high, least, lying ? -1 : -0.1));
+      const goalLow = Math.min(level - HANGS, Math.max(low, lying ? least : wave * 1.3)) - goal;
       const settle = 1 - Math.exp(-SETTLE * seconds);
       const swift = this.#fresh ? 1 : 1 - Math.exp(-45 * seconds);
       state.high += (goal - state.high) * (goal > state.high ? swift : settle);
@@ -341,12 +353,12 @@ export class Sway {
         Math.min(1, (0.05 - (JOINT.hip - JOINT.pelvis) - knee.y) * -4 + 1),
       );
       const lap = 0.1 * raised * Math.min(1, kneeOut * 6);
-      high = Math.max(high, Math.atan2(kneeOut, top - knee.y - lap) * near(knee));
+      high = Math.max(high, Math.atan2(kneeOut, Math.max(0.05, top - knee.y - lap)) * near(knee));
       const heel = ankle.x * sin + ankle.z * cos + (cos > 0 ? 0.1 : 0.075);
       const heelOut = heel - Math.max(out + 0.09, hinge + 0.045) - 0.03;
       low = Math.max(
         low,
-        Math.atan2(Math.max(0, heelOut), Math.max(0.05, knee.y - ankle.y)) * near(ankle),
+        Math.atan2(Math.max(0, heelOut), Math.max(0.2, knee.y - ankle.y)) * near(ankle),
       );
     }
     return { high, low };

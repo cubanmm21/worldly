@@ -63,7 +63,7 @@ import { NO_RELIEF, RELIEF_GLSL } from './relief';
 import { fallenAs, movementOf, STILL, type Act, type Gear } from './fightMoves';
 import type { Movement } from './keys';
 import { cadence, ONCE, POSE_WRITERS, type Pose } from './poses';
-import { lowest } from './rest';
+import { lowest, outermost } from './rest';
 import { Sculpt, type Packed } from './sculpt';
 import { graspOf } from './grasp';
 import { createRig, gripSpace, type BoneName, type Rig, type Side } from './skeleton';
@@ -138,6 +138,8 @@ interface Model {
   readonly material: MeshStandardMaterial;
   /** How far what each hand holds reaches from the fist. */
   readonly held: Readonly<Record<Side, HeldReach>>;
+  /** The outermost points of the head and what is on it. */
+  readonly skull: readonly Vector3[];
   users: number;
 }
 const MODELS = new WeakMap<Look, Map<string, Model>>();
@@ -303,6 +305,20 @@ function reachOf(geometry: BufferGeometry, rig: Rig, side: Side, shoulder: numbe
   return { up, down };
 }
 
+/** Finds what a head can lie on. */
+function skullOf(geometry: BufferGeometry, rig: Rig): Vector3[] {
+  const { position, skinIndex } = geometry.attributes;
+  const head = rig.index['head'];
+  const at = new Vector3().setFromMatrixPosition(rig.bind[head ?? 0] as Matrix4);
+  const points: Vector3[] = [];
+  if (!position || !skinIndex) return points;
+  for (let i = 0; i < position.count; i++) {
+    if (skinIndex.getX(i) !== head) continue;
+    points.push(new Vector3().fromBufferAttribute(position, i).sub(at));
+  }
+  return outermost(points);
+}
+
 /** Which model someone needs. People who look and dress exactly alike share one. */
 const modelKey = (person: Appearance, outfit: Outfit): string => JSON.stringify([person, outfit]);
 
@@ -325,6 +341,7 @@ function* makeModel(person: Appearance, outfit: Outfit, look: Look): Work<Model>
     packed,
     bones: sculpt.bones,
     material: figureMaterial(texture, look, relief),
+    skull: skullOf(geometry, rig),
     held: { L: reachOf(geometry, rig, 'L', shoulder), R: reachOf(geometry, rig, 'R', shoulder) },
     users: 0,
   };
@@ -443,6 +460,11 @@ export class Figure {
     return this.#pose;
   }
 
+  /** The bones, by name, for measuring. */
+  get skeleton(): Skeleton {
+    return this.#skeleton;
+  }
+
   /** What the hands hold, and how it is fought with. */
   get gear(): Gear {
     const { L, R } = this.#holds;
@@ -479,6 +501,7 @@ export class Figure {
       L: pieceIn(outfit, 'offHand')?.piece.hold ?? 'empty',
     };
     this.#solver.held = model.held;
+    this.#solver.skull = model.skull;
     const [right, left] = [pieceIn(outfit, 'mainHand')?.piece, pieceIn(outfit, 'offHand')?.piece];
     this.#styles = {
       R: (left ? right?.style : (right?.bothHands ?? right?.style)) ?? 'fists',

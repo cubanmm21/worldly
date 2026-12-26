@@ -18,6 +18,9 @@ export type Form = 'back' | 'front' | 'side';
 /** How much is left in them: only knocked over, badly hurt, or dead. */
 export type Left = 'prone' | 'downed' | 'dead';
 
+/** How much higher a hand is that lies under a shield, whose edges curve down, in metres. */
+const UNDER_SHIELD = 0.045;
+
 /** Holds a hand to a place on or above the ground. */
 function brace(
   out: Stance,
@@ -26,10 +29,12 @@ function brace(
   thumb: Triple,
   elbow: Triple,
   curl: number,
+  shield = false,
 ): void {
   const arm = out.arms[side];
   arm.brace = 1;
   arm.spot.set(...spot);
+  if (shield) arm.spot.y += UNDER_SHIELD;
   arm.thumb.set(...thumb);
   arm.elbow.set(...elbow);
   // A shield lies face up.
@@ -69,35 +74,67 @@ export function lie(out: Stance, now: Moment, form: Form, left: Left): void {
       // Propped on both elbows, one knee up, looking at whoever did it.
       out.twist.set(0.62 + breath * 0.02, 0, lean * 0.1);
       out.look.set(0.5, 0, 0);
-      brace(out, 'R', [0.3, 0.045, -0.5], [-0.25, 0.1, 1], [0.45, -0.4, -1], grip('R'));
-      brace(out, 'L', [0.3, 0.045, -0.52], [-0.25, 0.1, 1], [0.45, -0.4, -1], grip('L'));
+      brace(out, 'R', [0.3, 0.075, -0.5], [-0.25, 0.1, 1], [0.45, -0.4, -1], grip('R'));
+      brace(
+        out,
+        'L',
+        [0.3, 0.075, -0.52],
+        [-0.25, 0.1, 1],
+        [0.45, -0.4, -1],
+        grip('L'),
+        now.off === 'shield',
+      );
       rest(out, 'L', [0.15, JOINT.ankle, 0.08], [0.25, 1, 0.3], 0, 0);
       rest(out, 'R', [0.2, 0.075, 0.27], [0.5, 1, 0.1], -0.1, 1);
       return;
     }
     out.twist.set(0, 0, lean * 0.25);
     out.look.set(-0.06, 0.75 * (lean > 0 ? 1 : -1), 0.1);
-    brace(out, 'R', [0.52, 0.045, -0.62 + lean * 0.2], [0.7, 0, 0.6], [0.4, -0.7, -0.6], grip('R'));
-    brace(out, 'L', [0.42, 0.045, -1.0], [-0.1, 0, -1], [0.8, -0.5, 0.2], grip('L'));
-    rest(out, 'L', [0.2, 0.06, 0.3], [0.6, 1, 0], 0.25);
-    rest(out, 'R', [0.24, 0.06, 0.12], [1, 0.45, 0], 0.35);
+    brace(out, 'R', [0.52, 0.075, -0.62 + lean * 0.2], [0.7, 0, 0.6], [0.4, -0.7, -0.6], grip('R'));
+    brace(
+      out,
+      'L',
+      [0.42, 0.075, -1.0],
+      [-0.1, 0, -1],
+      [0.8, -0.5, 0.2],
+      grip('L'),
+      now.off === 'shield',
+    );
+    rest(out, 'L', [0.2, 0.075, 0.3], [0.6, 1, 0], 0.25);
+    rest(out, 'R', [0.24, 0.075, 0.12], [1, 0.45, 0], 0.35);
   } else if (form === 'front') {
     out.tilt.set(Math.PI / 2, 0, 0);
     out.hips.set(0, 0.12 - JOINT.pelvis, 0.2);
-    rest(out, 'L', [0.15, 0.06, -0.46], [0.15, -1, 0.1], 0.95);
-    rest(out, 'R', [0.22, 0.06, -0.36], [0.8, -0.6, 0.3], 0.95);
+    rest(out, 'L', [0.15, 0.085, -0.49], [0.6, -0.3, 0.1], 1.4);
+    rest(out, 'R', [0.22, 0.085, -0.4], [1, 0.05, 0.1], 1.4);
     if (alive) {
       // Pushing up on the forearms, head raised.
       out.twist.set(-0.5 + breath * 0.02, 0, lean * 0.1);
       out.look.set(-0.55, 0, 0);
-      brace(out, 'R', [0.22, 0.045, 0.86], [-0.5, 0.05, 1], [1, -0.6, -0.5], grip('R'));
-      brace(out, 'L', [0.22, 0.045, 0.84], [-0.5, 0.05, 1], [1, -0.6, -0.5], grip('L'));
+      brace(out, 'R', [0.22, 0.075, 0.86], [-0.5, 0.05, 1], [1, -0.6, -0.5], grip('R'));
+      brace(
+        out,
+        'L',
+        [0.22, 0.075, 0.84],
+        [-0.5, 0.05, 1],
+        [1, -0.6, -0.5],
+        grip('L'),
+        now.off === 'shield',
+      );
       return;
     }
     out.twist.set(0, 0, lean * 0.2);
     out.look.set(-0.05, 1.05 * (lean > 0 ? 1 : -1), 0);
-    brace(out, 'R', [0.36, 0.045, 0.92], [-0.2, 0, 1], [1, -0.1, -0.2], grip('R'));
-    brace(out, 'L', [0.36, 0.045, 0.24], [0.3, 0, -1], [1, 0.3, 0], grip('L'));
+    brace(out, 'R', [0.36, 0.075, 0.92], [-0.2, 0, 1], [1, -0.1, -0.2], grip('R'));
+    brace(
+      out,
+      'L',
+      [0.36, 0.075, 0.24],
+      [0.3, 0, -1],
+      [1, 0.3, 0],
+      grip('L'),
+      now.off === 'shield',
+    );
   } else {
     out.tilt.set(0, -0.35, Math.PI / 2);
     out.hips.set(-0.05, 0.15 - JOINT.pelvis, 0.02);
@@ -111,6 +148,10 @@ export function lie(out: Stance, now: Moment, form: Form, left: Left): void {
       out.look.set(0.12 + sink * 0.3, 0.1, -0.35 + sink * 0.5);
       out.mouth = breath > 0.2 ? 1 : 0;
       brace(out, 'R', [0.42, 0.05, 0.34], [0.35, 0.05, 1], [0.55, -1, -0.4], grip('R'));
+      if (now.off === 'shield') {
+        brace(out, 'L', [-0.24, 0.09, 0.44], [-0.3, 0, 1], [0.4, 1, 0.2], 1);
+        return;
+      }
       const { L } = out.arms;
       L.hand.set(-0.14, -0.29, 0.17);
       L.thumb.set(-0.8, 0.5, 0.2);
@@ -121,8 +162,16 @@ export function lie(out: Stance, now: Moment, form: Form, left: Left): void {
     }
     out.twist.set(0.15, 0.25, 0.05);
     out.look.set(0.15, 0.2, 0.3);
-    brace(out, 'R', [0.6, 0.045, 0.3], [0.7, 0, 0.7], [0.2, -0.3, -1], grip('R'));
-    brace(out, 'L', [-0.3, 0.05, 0.36], [-0.8, 0, 0.6], [0.1, 1, 0.3], grip('L'));
+    brace(out, 'R', [0.6, 0.075, 0.3], [0.7, 0, 0.7], [0.2, -0.3, -1], grip('R'));
+    brace(
+      out,
+      'L',
+      [-0.3, 0.05, 0.36],
+      [-0.8, 0, 0.6],
+      [0.1, 1, 0.3],
+      grip('L'),
+      now.off === 'shield',
+    );
   }
   out.lids = 1;
 }

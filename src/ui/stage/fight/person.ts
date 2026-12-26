@@ -63,9 +63,11 @@ function makeFlask(): Group {
   const flask = new Group();
   const leather = new MeshStandardMaterial({ color: '#6b4128', roughness: 0.8 });
   const cork = new MeshStandardMaterial({ color: '#c9a868', roughness: 1 });
-  const body = new Mesh(new SphereGeometry(0.05, 10, 8).scale(1, 1.15, 0.7), leather);
+  const body = new Mesh(new SphereGeometry(0.056, 10, 8).scale(1, 1.2, 0.75), leather);
   const neck = new Mesh(new CylinderGeometry(0.013, 0.019, 0.05, 8), cork);
-  neck.position.y = 0.075;
+  // The hand holds it by its lower end.
+  body.position.y = 0.06;
+  neck.position.y = 0.145;
   flask.add(body, neck);
   for (const part of [body, neck]) part.castShadow = true;
   return flask;

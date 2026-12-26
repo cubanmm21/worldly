@@ -20,7 +20,10 @@ type Hand = readonly [hand: Triple, way: Triple, elbow?: Triple];
 interface Blow {
   /** When it is wound up, lands, has swung through, and is over, in seconds. */
   readonly times: readonly [number, number, number, number];
-  /** How far the body turns back and then through, to the left if more than 0, in radians. */
+  /**
+   * How far the body turns back before it, and on after it has landed, to the left if more
+   * than 0, in radians. When it lands, the body faces so that it lands straight ahead.
+   */
   readonly turn: readonly [number, number];
   /** How far it leans into it, and how deep the knees bend, in metres. */
   readonly lean?: number;
@@ -37,16 +40,37 @@ interface Blow {
   readonly apart?: readonly [number, number, number];
   /** A foot that strikes instead of a hand: where it is when wound up and when it lands. */
   readonly kick?: readonly [FootKey, FootKey];
+  /** How far the hands swing out in front of the chest on their way to the blow, in metres. */
+  readonly clear?: number;
+  /** Whether the fist itself strikes, and not what it holds. */
+  readonly fist?: boolean;
 }
 
-const arm = ([hand, thumb, elbow]: Hand): ArmKey => ({ hand, thumb, ...(elbow ? { elbow } : {}) });
+/** `raise` lifts the point of the weapon, to make up for how far the chest leans. */
+const arm = ([hand, [x, y, z], elbow]: Hand, raise = 0): ArmKey => ({
+  hand,
+  thumb: [x, y + raise, z],
+  ...(elbow ? { elbow } : {}),
+});
 
 /** The usual foot step in, in metres; knees; and lean. */
 const STEP = 0.24;
 const DIP = 0.1;
 const LEAN = 0.2;
+/** A weapon that points this far ahead still points at the target. */
+const AHEAD = 0.7;
 /** The foot is down this much before the blow lands, in seconds. */
 const PLANTED = 0.03;
+
+/** Half the width of the shoulders, about, and how far along a weapon it is aimed, in metres. */
+const SHOULDER = 0.17;
+const AIMED = { swing: 0.7, thrust: 2.5 } as const;
+
+/** How far the chest must turn to the left for a weapon held so to be straight ahead, in radians. */
+function facing([[x, , z], [wayX, wayY, wayZ]]: Hand, along: number): number {
+  const far = along / Math.hypot(wayX, wayY, wayZ);
+  return Math.atan2(SHOULDER + x + wayX * far, z + wayZ * far);
+}
 
 /** Writes the keys of a blow. A blow of the left hand mirrors one of the right. */
 function keysOf(blow: Blow, left: boolean): Key[] {
@@ -56,13 +80,14 @@ function keysOf(blow: Blow, left: boolean): Key[] {
   const [back, on] = [blow.turn[0] * s, blow.turn[1] * s];
   const [striking, other] = left ? (['L', 'R'] as const) : (['R', 'L'] as const);
   const hands = (i: 0 | 1 | 2): Pick<Key, 'L' | 'R' | 'joinAt'> => ({
-    [striking]: arm(blow.hand[i]),
+    [striking]: arm(blow.hand[i], i > 0 && blow.hand[i][1][2] > AHEAD ? lean * 0.45 + 0.03 : 0),
     ...(blow.other ? { [other]: arm(blow.other[i]) } : {}),
     ...(blow.apart ? { joinAt: blow.apart[i] } : {}),
   });
   const feet = (stepping: FootKey, standing: FootKey): Pick<Key, 'footL' | 'footR'> =>
     foot === 'L' ? { footL: stepping, footR: standing } : { footR: stepping, footL: standing };
   const mid = (wind + lands) / 2;
+  const [windX, windY, windZ] = blow.hand[0][0];
   const rest = through + (lasts - through) * 0.28;
   const down = lands - PLANTED;
   const home = lasts - 0.1;
@@ -82,6 +107,11 @@ function keysOf(blow: Blow, left: boolean): Key[] {
         { at: (rest + home) / 2, ...feet({ step: [0, 0.045, step * 0.5] }, {}) },
         { at: home, ...feet({ step: [0, 0, 0] }, { pitch: 0 }) },
       ];
+  // Whatever swings through, the blow lands straight ahead.
+  const thrusts = blow.hand[2][1][2] > AHEAD;
+  const along = blow.fist ? 0 : thrusts ? AIMED.thrust : AIMED.swing;
+  const landing = kick ? 0 : facing(blow.hand[1], along) * s;
+  const [hips, chest] = thrusts && !kick ? [0, 0] : [on * 0.2, on * 0.45];
   const reach = kick ? 0.02 : step * 0.52;
   const keys: Key[] = [
     ...kicking,
@@ -100,30 +130,28 @@ function keysOf(blow: Blow, left: boolean): Key[] {
       at: mid,
       turn: back * 0.1 + on * 0.1,
       twist: [-0.05, back * 0.55 - 0.1 * s, 0],
-      [striking]: { hand: blow.hand[0][0] },
+      [striking]: { hand: [windX, windY, windZ + (blow.clear ?? 0)] },
     },
     {
       at: lands,
       hips: [0, -0.055 - dip * 0.75, reach],
-      tilt: [lean * 0.35, 0, 0],
-      turn: on * 0.45,
-      twist: [lean * 0.45, on * 0.35, 0],
+      tilt: [lean * 0.35, landing * 0.55, 0],
+      twist: [lean * 0.45, landing * 0.45, 0],
       mouth: 1,
       ...hands(1),
     },
     {
       at: through,
       hips: [0, -0.055 - dip, reach * 1.12],
-      tilt: [lean * 0.45, 0, 0],
-      turn: on * 0.55,
-      twist: [lean * 0.75, on * 0.75, 0],
+      tilt: [lean * 0.45, landing * 0.55 + hips, 0],
+      twist: [lean * 0.75, landing * 0.45 + chest, 0],
       ...hands(2),
     },
     // It hangs there for a moment before the body gathers itself.
     {
       at: rest,
       hips: [0, -0.055 - dip * 0.9, reach],
-      twist: [lean * 0.65, on * 0.7, 0],
+      twist: [lean * 0.65, landing * 0.45 + chest * 0.9, 0],
       mouth: 0,
       ...hands(2),
     },
@@ -164,6 +192,8 @@ const COUNTER: readonly [Hand, Hand, Hand] = [
 
 const UP_ELBOW: Triple = [0.9, 0.1, -0.2];
 const OUT_ELBOW: Triple = [0.8, -0.4, -0.5];
+/** Below a shaft: a fist cannot point it along the forearm, so the forearm comes from beneath. */
+const UNDER_ELBOW: Triple = [0.25, -1, -0.3];
 const BACK_ELBOW: Triple = [0.45, -0.2, -1];
 
 /** Down from the right shoulder to the left hip. */
@@ -184,7 +214,7 @@ const backhand: Blow = {
   other: ASIDE,
   hand: [
     [
-      [-0.24, 0.0, 0.22],
+      [-0.22, 0.02, 0.27],
       [-0.7, 0.62, -0.25],
       [0.6, 0.2, 0.3],
     ],
@@ -246,8 +276,8 @@ const BLOWS: Readonly<Record<Style, readonly Blow[]>> = {
       times: [0.24, 0.42, 0.5, 1.08],
       turn: [-0.45, 0.85],
       foot: 'R',
-      step: 0.58,
-      dip: 0.17,
+      step: 0.98,
+      dip: 0.06,
       lean: 0.22,
       hand: [
         [[0.05, -0.17, 0.12], [-0.12, 0.12, 1], BACK_ELBOW],
@@ -356,7 +386,7 @@ const BLOWS: Readonly<Record<Style, readonly Blow[]>> = {
       lean: 0.14,
       hand: [
         [[0.2, 0.06, 0.1], [0.4, 0.85, -0.2], UP_ELBOW],
-        [[-0.04, 0.0, 0.42], [-0.45, 0.3, 0.85], OUT_ELBOW],
+        [[-0.04, 0.0, 0.42], [-0.2, 0.25, 0.95], OUT_ELBOW],
         [[-0.27, -0.13, 0.22], [-0.95, 0.05, 0.2], OUT_ELBOW],
       ],
     },
@@ -370,11 +400,12 @@ const BLOWS: Readonly<Record<Style, readonly Blow[]>> = {
       turn: [-0.65, 0.75],
       lean: 0.32,
       dip: 0.15,
+      clear: 0.08,
       step: 0.32,
       hand: [
-        [[0.02, 0.1, 0.17], [0.6, 0.62, -0.5], UP_ELBOW],
-        [[-0.14, -0.05, 0.4], [-0.1, 0.42, 0.9], OUT_ELBOW],
-        [[-0.22, -0.27, 0.27], [-0.8, -0.35, 0.5], OUT_ELBOW],
+        [[0.02, 0.12, 0.23], [0.6, 0.62, -0.5], UP_ELBOW],
+        [[-0.14, -0.05, 0.44], [-0.1, 0.42, 0.9], OUT_ELBOW],
+        [[-0.2, -0.27, 0.34], [-0.8, -0.35, 0.5], OUT_ELBOW],
       ],
     },
     // Flat, from the left.
@@ -383,15 +414,16 @@ const BLOWS: Readonly<Record<Style, readonly Blow[]>> = {
       turn: [0.6, -0.7],
       lean: 0.18,
       dip: 0.14,
+      clear: 0.08,
       step: 0.3,
       hand: [
         [
-          [-0.28, -0.05, 0.24],
+          [-0.28, -0.05, 0.28],
           [-0.75, 0.55, -0.35],
           [0.7, 0, 0.3],
         ],
-        [[-0.13, -0.1, 0.41], [-0.05, 0.15, 1], OUT_ELBOW],
-        [[0.08, -0.12, 0.33], [0.9, 0.0, 0.42], OUT_ELBOW],
+        [[-0.13, -0.1, 0.44], [-0.05, 0.15, 1], OUT_ELBOW],
+        [[0.06, -0.12, 0.35], [0.9, 0.0, 0.42], OUT_ELBOW],
       ],
     },
     // Straight down from over the head.
@@ -403,12 +435,12 @@ const BLOWS: Readonly<Record<Style, readonly Blow[]>> = {
       step: 0.34,
       hand: [
         [
-          [-0.1, 0.29, 0.14],
-          [0.25, 0.55, -0.8],
+          [-0.1, 0.29, 0.17],
+          [0.42, 0.62, -0.68],
           [0.9, 0.3, 0.3],
         ],
         [[-0.14, -0.03, 0.41], [-0.02, 0.5, 0.86], OUT_ELBOW],
-        [[-0.15, -0.3, 0.31], [-0.12, -0.2, 0.97], OUT_ELBOW],
+        [[-0.13, -0.24, 0.34], [0.06, -0.12, 1], OUT_ELBOW],
       ],
     },
   ],
@@ -460,81 +492,96 @@ const BLOWS: Readonly<Record<Style, readonly Blow[]>> = {
       ],
     },
   ],
+  // The butt passes outside the arm, so the body stays side on and the point aims a little inwards.
   spear: [
     // Under the arm, from the hip.
-    { ...thrust, times: [0.3, 0.46, 0.54, 1.05], step: 0.32 },
+    {
+      ...thrust,
+      times: [0.3, 0.46, 0.54, 1.05],
+      turn: [-0.55, 0.1],
+      step: 0.32,
+      hand: [
+        [[0.15, -0.24, -0.04], [-0.24, 0.12, 1], BACK_ELBOW],
+        [[0.05, -0.1, 0.38], [-0.24, 0.09, 1], UNDER_ELBOW],
+        [[0.05, -0.1, 0.39], [-0.24, 0.07, 1], UNDER_ELBOW],
+      ],
+    },
     // Low, at the legs.
     {
       ...thrust,
       times: [0.3, 0.46, 0.54, 1.08],
+      turn: [-0.55, 0.1],
       step: 0.32,
       dip: 0.17,
-      lean: 0.32,
+      lean: 0.3,
       hand: [
-        [[0.15, -0.16, -0.05], [-0.18, 0.0, 1], BACK_ELBOW],
-        [[-0.08, -0.12, 0.42], [-0.08, -0.22, 1], OUT_ELBOW],
-        [[-0.08, -0.12, 0.42], [-0.08, -0.24, 1], OUT_ELBOW],
+        [[0.17, -0.16, -0.04], [-0.24, 0.0, 1], BACK_ELBOW],
+        [[0.06, -0.12, 0.41], [-0.24, -0.22, 1], UNDER_ELBOW],
+        [[0.06, -0.12, 0.41], [-0.24, -0.24, 1], UNDER_ELBOW],
       ],
     },
     // High, over the rim of a shield.
     {
       ...thrust,
       times: [0.32, 0.47, 0.55, 1.08],
+      turn: [-0.55, 0.1],
       step: 0.28,
       hand: [
         [
-          [0.2, 0.0, -0.06],
-          [-0.18, 0.04, 1],
+          [0.22, 0.0, -0.05],
+          [-0.24, 0.04, 1],
           [0.9, -0.3, -0.6],
         ],
-        [[-0.06, 0.06, 0.43], [-0.1, 0.06, 1], OUT_ELBOW],
-        [[-0.06, 0.05, 0.43], [-0.1, 0.03, 1], OUT_ELBOW],
+        [[0.06, 0.06, 0.42], [-0.24, 0.05, 1], UNDER_ELBOW],
+        [[0.06, 0.05, 0.42], [-0.24, 0.09, 1], UNDER_ELBOW],
       ],
     },
   ],
+  // Arms are too short to hold a shaft beside the body with both hands, so it runs across the
+  // belly, and the body stays side on. The step and the back hand drive it.
   pike: [
-    // Both hands drive it, and the shaft slides through the front one.
+    // Straight ahead, the shaft sliding through the front hand.
     {
       times: [0.32, 0.48, 0.57, 1.12],
-      turn: [-0.45, 0.4],
+      turn: [-0.4, -0.2],
       lean: 0.2,
-      step: 0.36,
-      apart: [0.42, 0.22, 0.22],
+      step: 0.38,
+      apart: [0.42, 0.24, 0.24],
       hand: [
-        [[0.14, -0.26, -0.13], [-0.36, 0.14, 0.95], BACK_ELBOW],
-        [[-0.06, -0.13, 0.36], [-0.14, 0.06, 1], OUT_ELBOW],
-        [[-0.06, -0.13, 0.37], [-0.14, 0.04, 1], OUT_ELBOW],
+        [[0.15, -0.28, -0.06], [-0.66, 0.14, 0.75], BACK_ELBOW],
+        [[0.02, -0.22, 0.2], [-0.6, 0.06, 0.8], BACK_ELBOW],
+        [[0.02, -0.22, 0.21], [-0.6, 0.04, 0.8], BACK_ELBOW],
       ],
     },
-    // Low, from raised hands.
+    // Low, at the legs.
     {
       times: [0.32, 0.48, 0.57, 1.14],
-      turn: [-0.45, 0.45],
-      lean: 0.3,
+      turn: [-0.4, -0.2],
+      lean: 0.28,
       dip: 0.17,
-      step: 0.36,
+      step: 0.38,
       apart: [0.42, 0.24, 0.24],
       hand: [
         [
-          [0.16, -0.05, -0.04],
-          [-0.36, 0.02, 0.95],
+          [0.16, -0.18, -0.04],
+          [-0.66, 0.02, 0.75],
           [0.8, 0, -0.8],
         ],
-        [[-0.05, -0.12, 0.34], [-0.12, -0.2, 1], OUT_ELBOW],
-        [[-0.05, -0.13, 0.35], [-0.12, -0.24, 1], OUT_ELBOW],
+        [[0.03, -0.18, 0.21], [-0.6, -0.2, 0.78], BACK_ELBOW],
+        [[0.03, -0.18, 0.22], [-0.6, -0.24, 0.78], BACK_ELBOW],
       ],
     },
     // A sweep across with the shaft.
     {
       times: [0.34, 0.5, 0.63, 1.2],
-      turn: [-0.7, 0.75],
+      turn: [-0.6, 0.05],
       lean: 0.16,
       dip: 0.14,
-      apart: [0.34, 0.3, 0.34],
+      apart: [0.36, 0.28, 0.3],
       hand: [
-        [[0.12, -0.24, -0.02], [0.25, 0.42, 0.85], BACK_ELBOW],
-        [[-0.02, -0.22, 0.25], [-0.25, 0.14, 0.95], OUT_ELBOW],
-        [[-0.05, -0.24, 0.27], [-0.85, 0.05, 0.5], OUT_ELBOW],
+        [[0.14, -0.28, 0.02], [-0.5, 0.42, 0.75], BACK_ELBOW],
+        [[0.04, -0.23, 0.2], [-0.6, 0.14, 0.8], BACK_ELBOW],
+        [[0.04, -0.24, 0.23], [-0.82, 0.05, 0.55], BACK_ELBOW],
       ],
     },
   ],
@@ -542,38 +589,38 @@ const BLOWS: Readonly<Record<Style, readonly Blow[]>> = {
     // The upper end comes down.
     {
       times: [0.32, 0.47, 0.58, 1.12],
-      turn: [-0.5, 0.6],
-      lean: 0.28,
+      turn: [-0.4, 0.0],
+      lean: 0.26,
       dip: 0.13,
-      apart: [0.32, 0.3, 0.32],
+      apart: [0.32, 0.28, 0.28],
       hand: [
-        [[0.13, -0.18, 0.08], [0.0, 0.95, 0.1], OUT_ELBOW],
-        [[-0.03, -0.24, 0.26], [-0.2, 0.25, 0.95], OUT_ELBOW],
-        [[-0.06, -0.27, 0.27], [-0.4, -0.12, 0.92], OUT_ELBOW],
+        [[0.12, -0.26, 0.12], [-0.42, 0.88, 0.3], OUT_ELBOW],
+        [[0.04, -0.24, 0.19], [-0.6, 0.25, 0.78], BACK_ELBOW],
+        [[0.04, -0.25, 0.21], [-0.62, -0.02, 0.78], BACK_ELBOW],
       ],
     },
     // Swung flat from the right.
     {
       times: [0.32, 0.48, 0.6, 1.14],
-      turn: [-0.7, 0.75],
+      turn: [-0.6, -0.05],
       dip: 0.12,
-      apart: [0.32, 0.3, 0.34],
+      apart: [0.34, 0.28, 0.3],
       hand: [
-        [[0.12, -0.24, 0.0], [0.25, 0.5, 0.8], BACK_ELBOW],
-        [[-0.02, -0.2, 0.26], [-0.25, 0.2, 0.95], OUT_ELBOW],
-        [[-0.05, -0.22, 0.27], [-0.85, 0.12, 0.5], OUT_ELBOW],
+        [[0.14, -0.28, 0.03], [-0.5, 0.5, 0.7], BACK_ELBOW],
+        [[0.04, -0.23, 0.2], [-0.6, 0.2, 0.78], BACK_ELBOW],
+        [[0.04, -0.24, 0.23], [-0.82, 0.12, 0.55], BACK_ELBOW],
       ],
     },
     // Straight ahead, at the belly.
     {
       times: [0.28, 0.43, 0.5, 1.02],
-      turn: [-0.45, 0.4],
-      step: 0.3,
+      turn: [-0.35, -0.25],
+      step: 0.32,
       apart: [0.4, 0.24, 0.24],
       hand: [
-        [[0.14, -0.24, -0.1], [-0.36, 0.14, 0.95], BACK_ELBOW],
-        [[-0.05, -0.15, 0.35], [-0.14, 0.04, 1], OUT_ELBOW],
-        [[-0.05, -0.15, 0.36], [-0.14, 0.03, 1], OUT_ELBOW],
+        [[0.15, -0.28, -0.05], [-0.66, 0.14, 0.75], BACK_ELBOW],
+        [[0.02, -0.22, 0.2], [-0.6, 0.06, 0.8], BACK_ELBOW],
+        [[0.02, -0.22, 0.21], [-0.6, 0.05, 0.8], BACK_ELBOW],
       ],
     },
   ],
@@ -583,6 +630,7 @@ const BLOWS: Readonly<Record<Style, readonly Blow[]>> = {
       times: [0.18, 0.3, 0.36, 0.78],
       turn: [-0.4, 0.8],
       step: 0.18,
+      fist: true,
       hand: [
         [[0.07, -0.15, 0.09], [-0.2, 0.95, 0.3], BACK_ELBOW],
         [[-0.12, 0.03, 0.43], [-0.9, 0.4, 0.1], OUT_ELBOW],
@@ -594,6 +642,7 @@ const BLOWS: Readonly<Record<Style, readonly Blow[]>> = {
       times: [0.2, 0.33, 0.43, 0.84],
       turn: [-0.55, 0.85],
       step: 0.16,
+      fist: true,
       hand: [
         [
           [0.2, -0.14, 0.06],
@@ -653,6 +702,17 @@ const BASH: Blow = {
   ],
 };
 
+/** Kicks by somebody with both hands on a weapon, which is held out of the way: a sword, a shaft. */
+const [SWORD_KICK, SHAFT_KICK] = (
+  [
+    [[-0.06, 0.0, 0.33], [-0.3, 0.9, 0.3], OUT_ELBOW],
+    [[-0.02, -0.06, 0.3], [-0.85, 0.5, 0.15], OUT_ELBOW],
+  ] as const
+).map((held: Hand): Blow => ({ ...(BLOWS.fists[2] as Blow), hand: [held, held, held] })) as [
+  Blow,
+  Blow,
+];
+
 const known = new Map<Blow, Movement[]>();
 function made(blow: Blow, left: boolean): Movement {
   const both = known.get(blow) ?? [];
@@ -669,6 +729,9 @@ export const blowsOf = (style: Style): number => BLOWS[style].length;
 /** A blow of the right hand, or of both. */
 export const blowOf = (style: Style, variant: number): Movement =>
   made(choose(BLOWS[style], variant), false);
+
+/** A kick, for whoever has both hands on a weapon. */
+export const kick = (shaft: boolean): Movement => made(shaft ? SHAFT_KICK : SWORD_KICK, false);
 
 /** A blow of the left hand: with a weapon, with a shield, or with a bare fist. */
 export function offBlowOf(style: Style, shield: boolean, variant: number): Movement {

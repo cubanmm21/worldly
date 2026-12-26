@@ -53,7 +53,7 @@ const IN_FRONT = 0.75;
 /** How strongly a touching elbow swings away, for each metre it is inside. */
 const SWING = 14;
 /** How often two hands on one handle look for a place both can reach, and how often a hand settles there. */
-const MEETINGS = 6;
+const MEETINGS = 10;
 const SETTLE = 3;
 /** How far the second arm stretches at most, as a share of its length. */
 const RELAXED = 0.88;
@@ -102,6 +102,9 @@ export class Solver {
   readonly turns: readonly Quaternion[];
   /** How far the body reaches with its clothes on, and how thick arms are, so that arms keep clear of it. */
   room: { readonly reach: Room; readonly arm: number } | null = null;
+
+  /** The outermost points of the head and what is on it, from its bone. */
+  skull: readonly Vector3[] = [];
 
   /** How far what each hand holds reaches past the thumb and the other way, in metres. */
   held: Readonly<Record<Side, HeldReach>> = { L: { up: 0, down: 0 }, R: { up: 0, down: 0 } };
@@ -394,8 +397,15 @@ export class Solver {
       Z.copy(inChest(arm.face)).normalize();
       Y.copy(thumb).addScaledVector(Z, -thumb.dot(Z)).normalize();
     } else {
+      // On the ground a weapon lies flat, however the fist is turned.
+      if (armed) this.#overGround(thumb, this.place(`grip${side}`).y, this.held[side]);
       Y.copy(thumb);
       Z.copy(up).negate();
+      if (armed && arm.brace > 0) {
+        // A blade on the ground lies on its flat, so its guard is not in the ground.
+        A.set(Y.z, 0, -Y.x).normalize();
+        Z.lerp(A.multiplyScalar(A.dot(Z) < 0 ? -1 : 1), arm.brace);
+      }
       Z.addScaledVector(Y, -Z.dot(Y)).normalize();
     }
     X.crossVectors(Y, Z);
