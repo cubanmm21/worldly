@@ -357,13 +357,20 @@
   .labels :global(.goal) {
     width: 1.35rem;
     height: 1.35rem;
+  }
+
+  /* The drop itself, since the label is moved by its own transform. */
+  .labels :global(.goal)::after {
+    position: absolute;
+    inset: 0;
+    content: '';
     background: #d9a441;
     border: 2px solid #3a2a1e;
     border-radius: 50% 50% 0;
     box-shadow:
       0 0 0 2px #f4e6bf,
       0 2px 8px rgb(0 0 0 / 0.6);
-    rotate: 45deg;
+    transform: rotate(45deg);
   }
 
   /* Someone with a quest to give. */

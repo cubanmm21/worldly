@@ -80,6 +80,13 @@
     list-style: none;
   }
 
+  /* Above the hints, which reach this far to the side on a narrow window. */
+  @media (max-width: 1100px) {
+    ul {
+      bottom: 4.75rem;
+    }
+  }
+
   button {
     display: grid;
     gap: 0.2rem;
