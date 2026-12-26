@@ -1,0 +1,338 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wild-sela",
+  "title": "Sela Thorne",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "quest": "sela-s-fine",
+          "stage": "tell"
+        }
+      ],
+      "passage": "fined"
+    },
+    {
+      "when": [
+        {
+          "quest": "sela-s-fine",
+          "stage": "fine"
+        }
+      ],
+      "passage": "waiting"
+    },
+    {
+      "when": [
+        {
+          "heard": "wild-sela"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Don't,\" says the bush.\n\nA woman steps out of it. She's got an unstrung bow, and a look at your boots that isn't admiring.\n\n\"You'll have every bird up between here and the sea. Walk on the outsides.\"",
+      "choices": [
+        {
+          "id": "try",
+          "text": "Walk on the outsides",
+          "goto": "outsides"
+        },
+        {
+          "id": "who",
+          "text": "\"Who are you hiding from?\"",
+          "goto": "who"
+        },
+        {
+          "id": "go",
+          "text": "Go back the way you came, loudly",
+          "end": true
+        }
+      ]
+    },
+    "outsides": {
+      "text": "It takes four steps before you stop sounding like a cow. On the fifth she nods.\n\n\"Thorne,\" she says, as if you had paid for it.",
+      "choices": [
+        {
+          "id": "who",
+          "text": "\"What are you hiding from, Thorne?\"",
+          "goto": "who"
+        },
+        {
+          "id": "go",
+          "text": "Go on, on the outsides",
+          "end": true
+        }
+      ]
+    },
+    "who": {
+      "text": "\"A piece of paper.\" She spits. \"I saw goblins in the Crown's wood. Eleven, with sacks. Eight moons ago. So I went and told a warden. I never told a warden anything before.\"\n\n\"What did he say?\"\n\n\"He said, 'What were you doing in the Crown's wood?'\"",
+      "choices": [
+        {
+          "id": "fine",
+          "text": "\"He fined you?\"",
+          "goto": "fine"
+        },
+        {
+          "id": "seen",
+          "text": "\"Which way were they going?\"",
+          "goto": "seen"
+        }
+      ]
+    },
+    "seen": {
+      "text": "\"In. Same way as always. There's a creek, and past that I don't go.\" She strings the bow, and unstrings it. \"I don't go past it because there's no birds.\"",
+      "effects": [
+        {
+          "setFlag": "a1-sela-told-of-goblins"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fine",
+          "text": "\"And the warden did nothing?\"",
+          "goto": "fine"
+        }
+      ]
+    },
+    "fine": {
+      "text": "\"Fifteen silver. For the wood. It's written down, and it goes where I go. I can't sell a skin. I signed the lodge's writ to be rid of it, and they said that a writ's no good till it's cleared.\" She looks almost amused. \"And it won't clear till I've a writ.\"",
+      "effects": [
+        {
+          "startQuest": "sela-s-fine"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "text": "\"The clerk who has that book is in Ashfield. I'll talk to him.\"",
+          "goto": "help"
+        },
+        {
+          "id": "know",
+          "text": "\"I know somebody who loves a rule. Leave it to me.\"",
+          "goto": "help"
+        },
+        {
+          "id": "go",
+          "text": "\"That's hard luck.\"",
+          "end": true
+        }
+      ]
+    },
+    "help": {
+      "text": "\"Why?\" says Sela.",
+      "choices": [
+        {
+          "id": "told",
+          "text": "\"Because you told somebody.\"",
+          "goto": "help-end"
+        },
+        {
+          "id": "need",
+          "text": "\"Because I'm going past that creek.\"",
+          "goto": "help-end"
+        },
+        {
+          "id": "pay",
+          "text": "\"I don't like the paper either.\"",
+          "goto": "help-end"
+        }
+      ]
+    },
+    "help-end": {
+      "text": "She looks at you for a time. Then she takes a brace of something out of the bush, and gives you the smaller one.\n\nIt's still warm. You decide not to ask whose it was.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I'll be back.\"",
+          "end": true
+        }
+      ]
+    },
+    "waiting": {
+      "text": "\"Still fined,\" says the bush.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I'm working on it.\"",
+          "end": true
+        }
+      ]
+    },
+    "fined": {
+      "text": "Sela is where you left her. That is, she's six feet from where you left her, and lets you find that out for yourself.\n\n\"Well?\"",
+      "choices": [
+        {
+          "id": "paid",
+          "text": "\"It's paid. You're clear.\"",
+          "when": [
+            {
+              "flag": "sela-fine-paid"
+            }
+          ],
+          "goto": "paid"
+        },
+        {
+          "id": "struck",
+          "text": "\"He struck it out. It's as if you'd never been there.\"",
+          "when": [
+            {
+              "flag": "sela-fine-struck"
+            }
+          ],
+          "goto": "struck"
+        },
+        {
+          "id": "go",
+          "text": "\"I'll tell you later.\"",
+          "end": true
+        }
+      ]
+    },
+    "paid": {
+      "text": "\"Paid.\" She doesn't like it. \"Fifteen. You could've had a cow for that. I'll owe it.\"",
+      "effects": [
+        {
+          "setFlag": "sela-owes"
+        },
+        {
+          "endQuest": "sela-s-fine",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "no",
+          "text": "\"You told them the truth. It should have been free.\"",
+          "goto": "free"
+        },
+        {
+          "id": "owe",
+          "text": "\"Owe me, then. I'm going north.\"",
+          "goto": "north"
+        }
+      ]
+    },
+    "free": {
+      "text": "Sela looks away, into the trees.\n\n\"I'll owe it,\" she says again. But it's said differently.",
+      "choices": [
+        {
+          "id": "north",
+          "text": "\"I'm going north. Past your creek.\"",
+          "goto": "north"
+        },
+        {
+          "id": "go",
+          "text": "\"Go well, Thorne.\"",
+          "end": true
+        }
+      ]
+    },
+    "struck": {
+      "text": "\"But I was there,\" says Sela.",
+      "effects": [
+        {
+          "endQuest": "sela-s-fine",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "know",
+          "text": "\"I know. I believe you.\"",
+          "goto": "believed"
+        },
+        {
+          "id": "north",
+          "text": "\"Then come back there with me.\"",
+          "goto": "north"
+        }
+      ]
+    },
+    "believed": {
+      "text": "Nobody has said that to her before. She doesn't know what to do with her hands.",
+      "choices": [
+        {
+          "id": "north",
+          "text": "\"I'm going past that creek. Come with me.\"",
+          "goto": "north"
+        },
+        {
+          "id": "go",
+          "text": "\"Go well, Thorne.\"",
+          "end": true
+        }
+      ]
+    },
+    "north": {
+      "text": "\"With soldiers,\" says Sela.\n\n\"With soldiers.\"\n\n\"They'll be loud.\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"Then come and be quiet at them.\"",
+          "effects": [
+            {
+              "join": "sela-thorne"
+            }
+          ],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "goto": "joined"
+        },
+        {
+          "id": "no",
+          "text": "\"Then keep an eye on the wood for me.\"",
+          "end": true
+        }
+      ]
+    },
+    "joined": {
+      "text": "She picks up a pack that was ready the whole time.\n\n\"Outsides,\" she says. She's already in front of you.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Follow her",
+          "end": true
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"You're better,\" says Sela, meaning your feet.",
+      "choices": [
+        {
+          "id": "fine",
+          "text": "\"Tell me about that fine again.\"",
+          "when": [
+            {
+              "quest": "sela-s-fine",
+              "is": "unknown"
+            }
+          ],
+          "goto": "fine"
+        },
+        {
+          "id": "north",
+          "text": "\"Come north with me.\"",
+          "when": [
+            {
+              "quest": "sela-s-fine",
+              "is": "done"
+            }
+          ],
+          "goto": "north"
+        },
+        {
+          "id": "go",
+          "text": "Go on, on the outsides",
+          "end": true
+        }
+      ]
+    }
+  }
+}

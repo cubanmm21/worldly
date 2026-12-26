@@ -25,7 +25,7 @@ import { brokenFightReference } from './fight';
 import { gameFightSchema } from './fights';
 import { clearFog, exploredSchema, unexplored } from './fog';
 import { idSchema, nameSchema } from './ids';
-import { landOf, outwardFrom, roadInto, WAY_IN, worldFor } from './land';
+import { landOf, outwardFrom, roadInto, worldFor } from './land';
 import { noRemarks, remarksStateSchema } from './remarks';
 import { usedSchema } from './points';
 import { questLogSchema } from './questLog';
@@ -39,6 +39,7 @@ import { saidSchema } from './said';
 import { sceneStateSchema } from './scene';
 import { z } from './schema';
 import { foundSchema } from './sites';
+import { settleStory } from './story';
 import { fillText } from './text';
 import { MAX_NOTICES, notice, playTurn } from './turn';
 import { moveTo } from './walking';
@@ -60,14 +61,11 @@ export const MAX_SEED_LENGTH = 100;
 /** How far around the first town the hero knows the land, in times its radius. */
 const KNOWN_HOME = 2;
 
-/** The scene of the first person met in every new game: the courier with the letter. */
-export const OPENING_SCENE_ID = 'courier';
-/** How far ahead of the hero, on the road into the first village, the courier waits, in metres. */
-const COURIER_AHEAD = 38;
-/** How far from the middle of the road the courier stands, in metres. */
-const ROADSIDE = 3.2;
-/** How close the hero comes before the courier calls out, in metres. */
-const COURIER_HAILS = 15;
+/**
+ * How far out on the road into the first village the story begins, in metres:
+ * a little way north of Stowbridge, behind the soldiers' column.
+ */
+const WAY_HOME = 331;
 
 /** What every hero sets out with. */
 const STARTING_SUPPLIES = { bandages: 2, draughts: 1 };
@@ -159,6 +157,11 @@ export const gameStateSchema = z
       .nullable()
       .default(null)
       .describe('The band that a scene has attack. The fight begins at once.'),
+    battle: z
+      .strictObject({ id: idSchema, way: idSchema, site: idSchema })
+      .nullable()
+      .default(null)
+      .describe('The battle that the story has called for. It begins at once, at this site.'),
     chapter: idSchema.nullable().default(null).describe('The chapter the story is in.'),
     cues: z.record(idSchema, hour).default({}).describe('The cues that have happened, and when.'),
     places: z
@@ -269,6 +272,7 @@ export function createGame(
     followed: null,
     guards: {},
     call: null,
+    battle: null,
     chapter: null,
     cues: {},
     places: {},
@@ -290,44 +294,35 @@ export function createGame(
   if (home) clearFog(state.explored, home.x, home.z, home.radius * KNOWN_HOME);
   return playTurn(state, content, (turn) => {
     moveTo(turn, state.position.x, state.position.z);
-    const at = courierSpot(seed, world);
-    turn.state.encounters = [
-      { id: OPENING_SCENE_ID, sceneId: OPENING_SCENE_ID, ...at, hails: COURIER_HAILS },
-    ];
     const { errand } = lookup(content.backgrounds, character.backgroundId, 'background');
     notice(turn, fillText(errand, turn.state, content));
+    settleStory(turn);
   });
 }
 
 /** The seed text of a game's dice, for whatever draws from dice of its own. */
 export const luckOf = ({ luck, seed }: Pick<GameState, 'luck' | 'seed'>): string => luck ?? seed;
 
-/** Where the story begins: on the road into the first village, outside its checkpoint. */
+/** Where the story begins: on the road home from the lodge in the next town. */
 function startingSpot(seed: string, world: World): { x: number; z: number } {
-  return roadIn(seed, world, WAY_IN);
+  return roadIn(seed, world, WAY_HOME);
 }
 
-/** Where the courier waits: at the side of that road, on the hero's way in. */
-function courierSpot(seed: string, world: World): { x: number; z: number } {
-  const land = landOf({ seed, world });
-  const middle = roadIn(seed, world, WAY_IN - COURIER_AHEAD);
-  const road = land.roadAt(middle.x, middle.z);
-  if (!road) return middle;
-  const sides = [ROADSIDE, -ROADSIDE].map((side) => ({
-    x: middle.x - road.dirZ * side,
-    z: middle.z + road.dirX * side,
-  }));
-  return sides.find((s) => land.canWalk(middle.x, middle.z, s.x, s.z)) ?? middle;
-}
-
-/** The spot on the road into the first village that is some metres from its middle. */
+/**
+ * The spot on the road into the first village that is some metres from its
+ * middle, or the last one before the road comes to another settlement.
+ */
 function roadIn(seed: string, world: World, out: number): { x: number; z: number } {
   const land = landOf({ seed, world });
   const home = land.towns.find((t) => t.settlement.id === world.startId);
   if (!home) throw new Error('The first village is missing.');
   const points = outwardFrom(roadInto(land, world.startId), world.startId);
-  const spot =
-    points.find((p) => (p.x - home.x) ** 2 + (p.z - home.z) ** 2 >= out ** 2) ?? points.at(-1);
+  const others = land.towns.filter((t) => t !== home);
+  const next = points.findIndex(({ x, z }) =>
+    others.some((t) => (t.x - x) ** 2 + (t.z - z) ** 2 < t.radius ** 2),
+  );
+  const way = next > 0 ? points.slice(0, next) : points;
+  const spot = way.find((p) => (p.x - home.x) ** 2 + (p.z - home.z) ** 2 >= out ** 2) ?? way.at(-1);
   return spot ? { x: spot.x, z: spot.z } : { x: home.x, z: home.z };
 }
 
@@ -393,7 +388,7 @@ export function withoutLostScenes(state: GameState, content: GameContent): GameS
         Object.hasOwn(content.quests, id) && content.quests[id]?.stages.some((s) => s.id === stage),
     ),
   );
-  const { followed, call, chapter, reading } = state;
+  const { followed, call, battle, chapter, reading } = state;
   const bands = state.bands.filter(
     (b) =>
       !isGuards(b) ||
@@ -407,6 +402,7 @@ export function withoutLostScenes(state: GameState, content: GameContent): GameS
     quests,
     bands,
     call: bands.some((b) => b.id === call) ? call : null,
+    battle: battle !== null && Object.hasOwn(content.battles, battle.id) ? battle : null,
     chapter: chapter !== null && Object.hasOwn(content.chapters, chapter) ? chapter : null,
     reading: reading !== null && Object.hasOwn(content.papers, reading) ? reading : null,
     followed: followed !== null && Object.hasOwn(quests, followed) ? followed : null,

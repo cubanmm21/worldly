@@ -88,6 +88,10 @@ const LOOSE_SIZES: Readonly<Partial<Record<FixtureKind, At>>> = {
   fly: [4, 3],
   seal: [2, 0.6],
   bedrolls: [2.4, 2],
+  boarded: [2, 0.3],
+  'empty-peg': [0.4, 0.4],
+  'new-turf': [3.6, 3.6],
+  bucket: [0.5, 0.5],
 };
 /** How high things are, in metres, for clicking them. */
 const HEIGHTS: Readonly<Partial<Record<FixtureKind, number>>> = {
@@ -109,6 +113,14 @@ const HEIGHTS: Readonly<Partial<Record<FixtureKind, number>>> = {
   garden: 0.6,
   signpost: 2.4,
   hides: 2,
+  'bare-stall': 2.5,
+  'grain-scales': 2.9,
+  boarded: 2.2,
+  pond: 0.4,
+  'fish-rack': 2,
+  'empty-peg': 0.4,
+  'new-turf': 0.2,
+  bucket: 0.4,
 };
 const USUAL_HEIGHT = 1.3;
 /** The same for buildings: each floor, and the roof. */

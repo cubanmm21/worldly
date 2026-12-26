@@ -16,7 +16,7 @@ export const pieceIdSchema = z
   .regex(/^[a-z][a-zA-Z0-9]{0,63}$/, 'Use the id of a piece, such as "heaterShield"');
 
 /** What a weapon does to a body. Decides the injury it can leave. */
-export const HARMS = ['cut', 'stab', 'crush', 'bite'] as const;
+export const HARMS = ['cut', 'stab', 'crush', 'bite', 'burn'] as const;
 
 const percent = z.int().min(0).max(100);
 
@@ -48,6 +48,10 @@ export const weaponSchema = z
     harm: z.enum(HARMS).describe('What it does to a body.'),
     bleeds: percent.describe('The chance that a wound from it bleeds, in percent.'),
     topples: percent.describe('The chance that a hit knocks someone down, in percent.'),
+    ignites: z
+      .boolean()
+      .optional()
+      .describe('Whether it sets fire to the ground where it lands, hit or miss.'),
     light: z.boolean().describe('Whether it burns, and lights up whoever carries it.'),
     weight: z.number().min(0).max(20).describe('Weight in kilograms.'),
     natural: z.boolean().describe('Part of a body, such as teeth. Nobody can pick it up.'),

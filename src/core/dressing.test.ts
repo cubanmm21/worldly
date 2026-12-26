@@ -15,10 +15,9 @@ import { testCharacter, testContent as content } from './testFixtures';
 const game = createGame({ seed: TEMPLATE_SEED, luck: 'a test', character: testCharacter }, content);
 const land = landOf(game);
 const dressings = Object.values(content.dressings);
-/** The game after a guard was beaten, with flags set. */
-const after = (guard: string, ...flags: string[]): GameState => ({
+/** The game with flags set. */
+const after = (...flags: string[]): GameState => ({
   ...game,
-  guards: { [guard]: { dead: [], beaten: 0, spoke: true, away: false } },
   flags: Object.fromEntries(flags.map((flag) => [flag, 0])),
 });
 
@@ -50,14 +49,19 @@ describe('dressings', () => {
   });
 
   it('change the Hollow once its fight is won, and show how the seven were left', () => {
-    expect(dressingsNow(game, content)).toEqual(['hollow-at-ease']);
-    expect(dressingsNow(after('hollow-platform'), content)).toEqual(['hollow-after']);
+    const inHollow = (state: GameState): string[] =>
+      dressingsNow(state, content).filter((id) => id.startsWith('hollow-'));
+    const won = ['a3-assault', 'a3-camp-taken'];
+    expect(inHollow(game)).toEqual(['hollow-at-ease', 'hollow-goats']);
+    // While they fight, the goats belong to the battle.
+    expect(inHollow(after('a3-assault'))).toEqual(['hollow-at-ease']);
+    expect(inHollow(after(...won))).toEqual(['hollow-after']);
     for (const [flag, id] of [
       ['a3-squad-buried', 'hollow-graves'],
       ['a3-squad-cairn', 'hollow-cairn'],
       ['a3-squad-covered', 'hollow-cloaks'],
     ] as const) {
-      expect(dressingsNow(after('hollow-platform', flag), content)).toEqual(['hollow-after', id]);
+      expect(inHollow(after(...won, flag))).toEqual(['hollow-after', id]);
     }
   });
 });

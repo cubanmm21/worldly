@@ -7,7 +7,8 @@
  * whoever loads a game sees the fight as it stands.
  *
  * Depends on: fight/ (the rules), companions.ts, gear.ts (what people wear), bands.ts,
- * applyEffects.ts (experience), guards.ts, scene.ts, ids.ts, land.ts, medicine.ts, party.ts, passTime.ts, schema.ts, time.ts, turn.ts;
+ * applyEffects.ts (experience), guards.ts, scene.ts, ids.ts, land.ts, medicine.ts, party.ts,
+ * passTime.ts, places.ts, schema.ts, time.ts, turn.ts;
  * state.ts and content.ts (types).
  */
 import { distanceTo, STARTING_DISTANCE } from './bands';
@@ -24,12 +25,19 @@ import {
   fieldOnLand,
   fightSchema,
   foeFighter,
+  openBattle,
+  over,
+  placeInGroup,
+  retreatFrom,
+  resume,
+  type BattleGround,
   type Battlefield,
   type Bout,
   type Fight,
   type FightAction,
   type FightEvent,
   type Fighter,
+  type Spot,
   type Standing,
 } from './fight';
 import { outfitOf } from './gear';
@@ -39,10 +47,12 @@ import { landOf } from './land';
 import { injure } from './medicine';
 import { partyMembers, playerOf } from './party';
 import { passTime } from './passTime';
+import { groundsOf } from './places';
 import { goOnAfterFight } from './scene';
 import { z } from './schema';
 import type { GameState } from './state';
 import { clockAt } from './time';
+import { startScene } from './scene';
 import { notice, type Turn } from './turn';
 
 /** The share of the silver that robbers leave, and that those who yield keep. */
@@ -83,7 +93,7 @@ export type Places = z.infer<typeof placesSchema>;
 
 /** Schema for the fight of a game, with the ground it is on. */
 export const gameFightSchema = z.strictObject({
-  bandId: idSchema.describe('The band it is against.'),
+  bandId: idSchema.describe('The band it is against, or the battle it is.'),
   things: thingsSchema.describe('The trees and rocks around, as they were when it began.'),
   fight: fightSchema,
 });
@@ -142,7 +152,8 @@ function standingAmong(things: readonly Thing[]): (x: number, z: number) => Stan
 export function boutOf(state: GameState, content: GameContent): Bout | undefined {
   if (!state.fight) return undefined;
   const { fight, things } = state.fight;
-  return { fight, content, field: fieldOf(state, fight.centre, things) };
+  const field = over(fieldOf(state, fight.centre, things), fight, content.props);
+  return { fight, content, field };
 }
 
 /** What one of some people carries of what all have, by their place among them from 0. */
@@ -156,6 +167,121 @@ function placeIn(state: GameState, sent: Places[string] | undefined): { x: numbe
   if (!sent) return { x, z };
   const isNear = (sent.x - x) ** 2 + (sent.z - z) ** 2 <= FOLLOWS_WITHIN ** 2;
   return isNear && landOf(state).canStand(sent.x, sent.z) ? sent : { x, z };
+}
+
+/** The party as fighters, each where `at` says. They share what all have between them. */
+function partyAt({ state, content }: Turn, at: (id: string, i: number) => Spot): Fighter[] {
+  const { bandages, draughts } = state.supplies;
+  return partyMembers(state).map((member, i, { length }) =>
+    characterFighter(
+      content,
+      member,
+      {
+        outfit: outfitOf(content, member),
+        bandages: shareOf(bandages, i, length),
+        draughts: shareOf(draughts, i, length),
+      },
+      at(member.id, i),
+      member.id === PLAYER_ID,
+    ),
+  );
+}
+
+/** What begins a battle: which one, in which of its ways, and where its middle is. */
+export interface BattleCall {
+  readonly battleId: string;
+  readonly way: string;
+  readonly at: Spot;
+  readonly things: readonly Thing[];
+  /** The site it is at, which has its own spots and things. Without one it is open ground. */
+  readonly site?: string;
+}
+
+/** The battle that the story has called for, and where; undefined if none, or nowhere. */
+export function calledBattle(
+  state: GameState,
+  content: GameContent,
+): Omit<BattleCall, 'things'> | undefined {
+  if (state.battle === null) return undefined;
+  const { id, way, site } = state.battle;
+  const at = groundsOf(state, content, { site });
+  return at && { battleId: id, way, at: { x: at.x, z: at.z }, site };
+}
+
+/** What a site knows of itself, for a battle there. */
+function groundAt(
+  state: GameState,
+  content: GameContent,
+  site: string | undefined,
+): Omit<BattleGround, 'flags'> {
+  const at = site === undefined ? undefined : groundsOf(state, content, { site });
+  if (!at) return {};
+  return {
+    north: { x: at.northX, z: at.northZ },
+    points: Object.fromEntries(at.spots.map(({ id, x, z }) => [id, { x, z }])),
+    things: at.fixtures.map(({ kind, x, z }) => ({ kind, x, z })),
+  };
+}
+
+/**
+ * Begins a battle of the story (battles.json). What happened in it is told by flags
+ * of the game, set as they come, e.g. `a3-pell-dead`. If it is not won, the cue that called
+ * for it may do so again, and it goes on where it had got to.
+ */
+export function startBattle(turn: Turn, call: BattleCall): void {
+  const { state, content, dice } = turn;
+  const { battleId, way, at, site } = call;
+  const things = thingsSchema.parse(call.things);
+  const centre = { x: at.x, z: at.z };
+  const opening = openBattle(content, battleId, way, centre, {
+    ...groundAt(state, content, site),
+    flags: state.flags,
+  });
+  state.battle = null;
+  const party = partyAt(turn, (_, i) => placeInGroup(opening.party, i));
+  const step = beginFight(
+    {
+      rng: dice.state,
+      centre,
+      dark: clockAt(state.hour).isNight,
+      fighters: [...party, ...opening.fighters],
+      unnoticed: opening.unnoticed,
+      battle: opening.battle,
+      ground: opening.ground,
+    },
+    fieldOf(state, centre, things),
+    content,
+  );
+  settle(turn, battleId, things, step);
+}
+
+/** Keeps what a step led to: the fight, its flags, and a conversation it waits for. */
+function settle(
+  turn: Turn,
+  bandId: string,
+  things: GameFight['things'],
+  step: { readonly fight: Fight; readonly events: readonly FightEvent[] },
+): void {
+  const { state } = turn;
+  state.fight = { bandId, things, fight: step.fight };
+  NEWS.set(step.fight, step.events);
+  const { battle } = step.fight;
+  if (!battle) return;
+  for (const flag of battle.flags) state.flags[flag] ??= state.hour;
+  if (battle.scene !== null) startScene(turn, battle.scene);
+}
+
+/** Goes on with a battle once the conversation it waited for is over. */
+export function endFightScene(turn: Turn): void {
+  const { state, content } = turn;
+  if (!state.fight?.fight.battle?.scene || state.scene) return;
+  const { bandId, things, fight } = state.fight;
+  settle(turn, bandId, things, resume(fight, fieldOf(state, fight.centre, things), content));
+}
+
+/** Whether a conversation goes on in the middle of a fight. */
+export function isTalkingInFight(state: Pick<GameState, 'fight'>): boolean {
+  return (state.fight?.fight.battle?.scene ?? null) !== null;
 }
 
 /** Begins a fight with a band nearby. Throws if it is too far away. */
@@ -178,20 +304,7 @@ export function startFight(
 
   const { x, z } = state.position;
   const guard = guardOf(content, band);
-  const members = partyMembers(state);
-  const party = members.map((member, i) =>
-    characterFighter(
-      content,
-      member,
-      {
-        outfit: outfitOf(content, member),
-        bandages: shareOf(state.supplies.bandages, i, members.length),
-        draughts: shareOf(state.supplies.draughts, i, members.length),
-      },
-      placeIn(state, places[member.id]),
-      member.id === PLAYER_ID,
-    ),
-  );
+  const party = partyAt(turn, (id) => placeIn(state, places[id]));
   const own = [...party, ...(guard ? alliesAgainst(turn, guard) : [])];
   const foes = band.foes.map((f) => named(content, foeFighter(content, f.foeId, f.id, f)));
   const centre = { x: (x + band.x) / 2, z: (z + band.z) / 2 };
@@ -236,8 +349,7 @@ export function fightOn(turn: Turn, action: FightAction): void {
   const bout = boutOf(state, content);
   if (!bout || !state.fight) throw new Error('There is no fight.');
   const step = act(bout.fight, bout.field, content, action);
-  state.fight = { ...state.fight, fight: step.fight };
-  NEWS.set(step.fight, step.events);
+  settle(turn, state.fight.bandId, state.fight.things, step);
 }
 
 /** Leaves the battlefield once the fight has ended, with whatever came of it. */
@@ -283,6 +395,10 @@ export function leaveFight(turn: Turn): void {
     notice(turn, `You learn from it: ${after.xp} experience.`);
     awardXp(turn, after.xp);
   }
+  if (fight.battle && kind !== 'won') {
+    letComeAgain(state, content, fight.battle.id);
+    state.position = standNear(state, retreatFrom(content, fight.battle) ?? state.position);
+  }
   const guard = guardOf(content, { id: bandId });
   if (guard) {
     afterGuards(turn, guard, fight.fighters, kind === 'won');
@@ -301,6 +417,15 @@ export function leaveFight(turn: Turn): void {
     lose(KEPT_BY_YIELDING, (silver) => `They let you go, and keep ${silver} silver.`);
   }
   goOnAfterFight(turn, kind === 'won');
+}
+
+/** Has the cues that call for a battle do so again, as soon as they hold. */
+function letComeAgain(state: GameState, content: GameContent, battleId: string): void {
+  for (const { id, effects = [] } of Object.values(content.cues)) {
+    if (effects.some((e) => 'battle' in e && e.battle === battleId)) {
+      state.cues = Object.fromEntries(Object.entries(state.cues).filter(([cue]) => cue !== id));
+    }
+  }
 }
 
 /** The kind of a band, from its ID: the kind, the hour, and a number. */

@@ -1,0 +1,165 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-dorran",
+  "title": "Dorran Keck",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "quest": "a-fourth-bearer",
+          "stage": "ask"
+        }
+      ],
+      "passage": "bearer"
+    },
+    {
+      "when": [
+        {
+          "flag": "a1-bearer-dorran"
+        }
+      ],
+      "passage": "after"
+    },
+    {
+      "when": [
+        {
+          "heard": "muster-dorran"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "The biggest man in the camp has his back to you. He's rubbing grease into a shield strap, and singing, very low and not very well.\n\n\"Oh, the Crown it has ten thousand men...\"\n\nHe hears you, and stops, and goes red to the ears.\n\n\"Sorry,\" says Dorran Keck.",
+      "choices": [
+        {
+          "id": "go-on",
+          "text": "\"Don't stop for me.\"",
+          "goto": "on"
+        },
+        {
+          "id": "shield",
+          "text": "\"That's a lot of shield. What's it for?\"",
+          "goto": "shield"
+        },
+        {
+          "id": "go",
+          "text": "Pretend you heard nothing",
+          "end": true
+        }
+      ]
+    },
+    "on": {
+      "text": "\"It's only the one verse,\" he explains.",
+      "choices": [
+        {
+          "id": "shield",
+          "text": "\"What's the shield for?\"",
+          "goto": "shield"
+        },
+        {
+          "id": "go",
+          "text": "Leave him his verse",
+          "end": true
+        }
+      ]
+    },
+    "shield": {
+      "text": "He looks at it, back and front, to be sure that he's got the answer right.\n\n\"Whoever's behind it,\" says Dorran.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"I'll remember where to stand.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hub": {
+      "text": "Dorran moves the shield, so that there's room on the log.",
+      "choices": [
+        {
+          "id": "loaf",
+          "text": "\"Is that one of our loaves?\"",
+          "once": true,
+          "goto": "loaf"
+        },
+        {
+          "id": "go",
+          "text": "Sit for a bit, and go",
+          "end": true
+        }
+      ]
+    },
+    "loaf": {
+      "text": "There's a loaf on the log beside him, on a clean cloth. It hasn't been touched.\n\n\"It was on the fence,\" he says. \"This morning. I mended it last night, the fence, because our horse did it. I didn't know if it was for us, or if somebody had just put it down.\" \"I didn't like to eat it if they'd come back.\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"It's for you. That's how we say thank you.\"",
+          "goto": "loaf-yes"
+        },
+        {
+          "id": "who",
+          "text": "\"I know that cloth. She'd be hurt if you didn't.\"",
+          "goto": "loaf-yes"
+        }
+      ]
+    },
+    "loaf-yes": {
+      "text": "\"Oh,\" says Dorran. He breaks it in seven, and looks at you, and breaks it in eight.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Eat it with him",
+          "goto": "hub"
+        }
+      ]
+    },
+    "bearer": {
+      "text": "Dorran makes room on the log. He can see that you've come to ask for something.",
+      "choices": [
+        {
+          "id": "ask",
+          "text": "\"We've a coffin to carry, and we're one short.\"",
+          "goto": "asked"
+        },
+        {
+          "id": "go",
+          "text": "Sit for a bit, and go",
+          "end": true
+        }
+      ]
+    },
+    "asked": {
+      "text": "He thinks. \"Would they want one of us?\"\n\n\"I don't know,\" you say.\n\n\"No,\" says Dorran. He wipes the grease off his hands, every finger, and does up his collar. \"I'll carry the back. Then nobody has to see it's me.\"",
+      "effects": [
+        {
+          "setFlag": "a1-bearer-dorran"
+        },
+        {
+          "advanceQuest": "a-fourth-bearer",
+          "to": "carry"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Come with me.\"",
+          "end": true
+        }
+      ]
+    },
+    "after": {
+      "text": "\"I keep thinking,\" Dorran says. \"She weighed nothing. She taught all those people, and she weighed nothing.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Sit with him a while",
+          "end": true
+        }
+      ]
+    }
+  }
+}

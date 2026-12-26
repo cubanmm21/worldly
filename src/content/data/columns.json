@@ -5,7 +5,7 @@
       "id": "road-column",
       "settlement": "ashfield",
       "from": 300,
-      "until": 195,
+      "until": 244,
       "pace": "hero",
       "when": [
         {
@@ -30,7 +30,7 @@
       ],
       "ranks": [
         {
-          "looks": ["hest"]
+          "looks": ["soldier-cap"]
         },
         {
           "looks": ["soldier-banner", "soldier-banner"],

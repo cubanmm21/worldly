@@ -1,0 +1,236 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-elder",
+  "title": "Elder Wend",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-elder"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"{name}. Sit down. I can still offer you that.\" Osric Wend looks about him. \"Well. I can offer you the floor. I've got the crate.\"\n\nHe has been given a corner. The rest of his hall belongs to the Army's maps, and there are boots going to and fro.\n\n\"You walked to Stowbridge and told them,\" he says. \"I heard. I'd like to have seen their faces.\"",
+      "choices": [
+        {
+          "id": "they",
+          "text": "\"They gave me a writ, and an army.\"",
+          "goto": "army"
+        },
+        {
+          "id": "sorry",
+          "text": "\"I'm sorry about your house.\"",
+          "goto": "house"
+        },
+        {
+          "id": "go",
+          "text": "\"I only came to see that you were well.\"",
+          "end": true
+        }
+      ]
+    },
+    "army": {
+      "text": "\"I asked for six months, and got six letters. You asked for one morning, and got three companies.\" It takes him a moment to be simply glad, and he manages it. \"I ought to have sent you in the first place. It's the legs. An old man's letters look just like an old man.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"They'd not have come without the letters.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "house": {
+      "text": "\"It's the village's house. I only keep it warm.\" His hand goes along the edge of the table, where there are notches cut. \"I taught you to count on these. Do you remember? You'd never do the seven.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"It's crooked.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"I've been keeping out of the way,\" says Elder Wend. \"I find that I'm good at it.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a1-vane-favour-chair"
+            }
+          ],
+          "text": "He's in his own chair. It has been brought back, and dusted, and there's a cushion on it that he has never seen before.\n\n\"The Captain sent it,\" says Elder Wend. He is quite shaken. \"With a note. He says that he's ashamed. I've not had a letter like that in my life.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "tally",
+          "text": "\"Is the tally ready for tomorrow?\"",
+          "once": true,
+          "goto": "tally"
+        },
+        {
+          "id": "replies",
+          "text": "\"Did the Administrator ever answer you?\"",
+          "once": true,
+          "goto": "replies"
+        },
+        {
+          "id": "captain",
+          "text": "\"What do you make of the Captain?\"",
+          "once": true,
+          "goto": "captain"
+        },
+        {
+          "id": "scribe",
+          "text": "\"I still know those letters by heart. I copied them fair.\"",
+          "when": [
+            {
+              "background": "scribe"
+            }
+          ],
+          "once": true,
+          "goto": "copied"
+        },
+        {
+          "id": "stone",
+          "text": "\"Avice Dunmore is being taxed on burnt ground.\"",
+          "when": [
+            {
+              "quest": "the-boundary-stone",
+              "stage": "witness"
+            }
+          ],
+          "goto": "stone"
+        },
+        {
+          "id": "goats",
+          "text": "\"Did you know that Kingstead pays them?\"",
+          "when": [
+            {
+              "flag": "a1-knows-kingstead-pays"
+            }
+          ],
+          "once": true,
+          "goto": "goats"
+        },
+        {
+          "id": "go",
+          "text": "\"Rest, Elder. It'll be a long morning.\"",
+          "end": true
+        }
+      ]
+    },
+    "tally": {
+      "text": "\"It has been ready for ten moons.\" He nods at a case of oiled skin, by the wall, well up off the floor. \"Every raid, by the moon. How many, which way they came, what they took. I write it out twice. If the roof goes, or the river comes up, I'd like it to be there after I'm not.\"\n\n\"There isn't a river.\"\n\n\"No,\" he agrees. \"I had a careful mother.\"",
+      "effects": [
+        {
+          "setFlag": "a1-knows-elder-tally"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"Somebody will read it tomorrow.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "replies": {
+      "text": "\"Oh, every time. Very prompt.\" He takes one off the top of a small pile, and gives it to you.",
+      "choices": [
+        {
+          "id": "read",
+          "text": "Read it",
+          "goto": "form"
+        }
+      ]
+    },
+    "form": {
+      "text": "It has a very fine seal. Nobody has signed it.",
+      "effects": [
+        {
+          "setFlag": "a1-read-form-reply"
+        },
+        {
+          "read": "form-reply"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rest",
+          "text": "\"And the others?\"",
+          "goto": "others"
+        }
+      ]
+    },
+    "others": {
+      "text": "\"I laid all six on top of each other,\" he says, \"and held them to the window. In case there was a difference.\" He puts it back on the pile, and squares the edges. \"I thought there might be one word.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Give him a moment",
+          "goto": "hub"
+        }
+      ]
+    },
+    "captain": {
+      "text": "\"He asked me whether he might come in.\" The old man considers it from several sides. \"Forty years I've been somebody that the Crown sends paper to. Nobody has ever stood on my step before, with his hat off, and asked.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I liked him, too.\"",
+          "goto": "hub"
+        },
+        {
+          "id": "wait",
+          "text": "\"Wait and see what he does.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "copied": {
+      "text": "\"So you did. In that good round hand.\" He smiles. \"You wanted to put in 'for pity's sake', in the fourth one. I said that it wasn't proper.\"\n\nHe looks at his notches.\n\n\"I've wondered about that,\" says Elder Wend.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"It would have got the same answer.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "stone": {
+      "text": "\"Burnt ground doesn't owe. It's in the charter. Two people have only to walk it, and sign.\" He is already looking for his stick. \"I walked it in the autumn. If you've seen it, then that's two.\"\n\nHe writes it out in full, and you put your name under his. It's a small thing, and it's finished. He looks better than he has all evening.",
+      "effects": [
+        {
+          "setFlag": "a1-stone-witnessed"
+        },
+        {
+          "advanceQuest": "the-boundary-stone",
+          "to": "tell"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I'll tell her.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "goats": {
+      "text": "He sits quite still.\n\n\"No,\" he says. \"But I wondered why we should be so much better worth robbing.\" He isn't angry. It seems to have made him older. \"Wymond Pyke stood up with me at my wedding. He'll have been ashamed every day.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"He is.\"",
+          "goto": "hub"
+        }
+      ]
+    }
+  }
+}

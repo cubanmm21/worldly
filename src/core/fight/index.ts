@@ -13,6 +13,7 @@ export {
   planCharge,
   problemWith,
   problemWithStance,
+  resume,
   shoveOdds,
   steadyChance,
   whirlTargets,
@@ -20,6 +21,9 @@ export {
   type FightAction,
   type ShoveOdds,
 } from './acting';
+export type { PropKind } from './props';
+export { goalOf, openBattle, placeInGroup, retreatFrom, type BattleGround } from './battle';
+export { flagsOf, type Battle, type BattleState } from './battleData';
 export type { FightEvent, Foil, Manner, Obstacle } from './events';
 export { footing, viewBetween, type Battlefield, type Spot, type Standing } from './field';
 export {
@@ -29,6 +33,7 @@ export {
   fightSchema,
   gripOf,
   has,
+  isPlayed,
   standing,
   weaponOf,
   type Bout,
@@ -38,6 +43,7 @@ export {
   type Side,
 } from './fight';
 export { characterFighter, foeFighter, type Kit } from './fighters';
+export { blazes, FIRE, isBurning, over, problemWithUse, type Ground, type Prop } from './ground';
 export { FIELD_RADIUS, fieldOnLand } from './landField';
 export { decide } from './minds';
 export { openingsOn, planMove, reachOf, type MovePlan, type Opening, type Reach } from './moving';

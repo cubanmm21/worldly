@@ -14,9 +14,12 @@ import { idSchema, nameSchema } from '../ids';
 import { z } from '../schema';
 import type { Ability } from './abilities';
 import { CONDITIONS, type ConditionId } from './conditions';
+import { battleStateSchema, type Battle } from './battleData';
 import type { FightEvent } from './events';
 import { apart, type Battlefield, type Spot } from './field';
 import type { Foe } from './foes';
+import { bareGround, groundSchema } from './ground';
+import type { PropKind } from './props';
 import { gripSchema, mainWeapon, offWeapon, type GearData, type Grip, type Weapon } from './gear';
 import { causeSchema, type Injury } from './injuries';
 
@@ -28,7 +31,7 @@ export type Side = (typeof SIDES)[number];
 /** How many of their own turns someone lies bleeding before they die. */
 export const BLEED_TURNS = 3;
 /** The most fighters in one fight. */
-export const MAX_FIGHTERS = 24;
+export const MAX_FIGHTERS = 60;
 
 const uint32 = z.int().min(0).max(0xffff_ffff);
 const number = z.int().min(-20).max(60);
@@ -50,6 +53,18 @@ export const fighterSchema = z.strictObject({
   side: z.enum(SIDES),
   foeId: idSchema.nullable().describe('The kind of enemy, or null for a character.'),
   hero: z.boolean().describe('The player: may rise once when going down alone.'),
+  ally: z
+    .boolean()
+    .default(false)
+    .describe('On the side of the party, but decides for themselves, as enemies do.'),
+  proper: z
+    .boolean()
+    .default(false)
+    .describe('Whether their name is their own, not that of a kind.'),
+  kept: z
+    .boolean()
+    .default(false)
+    .describe('Someone of a story whom chance cannot kill: they go down, but do not bleed out.'),
   beast: z.boolean().describe('Dies at once instead of being downed.'),
   x: z.number(),
   z: z.number(),
@@ -108,6 +123,13 @@ export const fightSchema = z
     known: z
       .strictObject({ party: knownSchema, foes: knownSchema })
       .describe('Where each side last saw each of its enemies.'),
+    ground: groundSchema
+      .default(bareGround)
+      .describe('What the fight has changed about its ground.'),
+    battle: battleStateSchema
+      .nullable()
+      .default(null)
+      .describe('How far the battle has got that a story tells, or null for any other fight.'),
     quietRounds: z.int().min(0).describe('Rounds since anyone was last hurt.'),
     hurtThisRound: z.boolean(),
     ending: z
@@ -135,6 +157,10 @@ export interface FightContent extends GearData {
   readonly foes: Readonly<Record<string, Foe>>;
   readonly abilities: Readonly<Record<string, Ability>>;
   readonly injuries: Readonly<Record<string, Injury>>;
+  /** Things on a battlefield that a fight can change. */
+  readonly props: Readonly<Record<string, PropKind>>;
+  /** Fights that a story tells. */
+  readonly battles: Readonly<Record<string, Battle>>;
 }
 
 /** Everything needed to ask about a fight: its state, the ground, and the data. */
@@ -171,6 +197,11 @@ export function otherSide(side: Side): Side {
 /** Those of a side who are on their feet. */
 export function standing(fight: Fight, side: Side): Fighter[] {
   return fight.fighters.filter((f) => f.side === side && f.state === 'standing');
+}
+
+/** Whether the player decides for a fighter, rather than a mind. */
+export function isPlayed(fighter: Fighter): boolean {
+  return fighter.side === 'party' && !fighter.ally;
 }
 
 /** Whether a condition holds for a fighter. */
@@ -225,6 +256,11 @@ export function brokenFightReference(fight: Fight, content: FightContent): strin
     }
     const ability = f.abilities.find((id) => !knows(content.abilities, id));
     if (ability !== undefined) return `the ability "${ability}"`;
+  }
+  const prop = fight.ground.props.find((p) => !knows(content.props, p.kind));
+  if (prop) return `the thing "${prop.kind}"`;
+  if (fight.battle && !knows(content.battles, fight.battle.id)) {
+    return `the battle "${fight.battle.id}"`;
   }
   return undefined;
 }

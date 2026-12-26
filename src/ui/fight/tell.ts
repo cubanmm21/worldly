@@ -34,6 +34,7 @@ const GAINED: Readonly<Record<ConditionId, string>> = {
   blinded: 'is blinded',
   pinned: 'is pinned to the spot',
   nimble: 'is light on their feet',
+  drumming: 'beats the drum',
 };
 
 /** And losing it. The others end by themselves, and are not worth a line. */
@@ -49,6 +50,7 @@ const HURT: Readonly<Partial<Record<string, string>>> = {
   fall: 'in the fall',
   collision: 'from the impact',
   water: 'in the water',
+  burn: 'in the fire',
 };
 
 /** How the ending is told. */
@@ -184,6 +186,29 @@ function plainly(
       return `${name(event.who)} yields.`;
     case 'escaped':
       return `${name(event.who)} gets away.`;
+    // Seen, not told.
+    case 'ground':
+    case 'drummed':
+    case 'entered':
+      return undefined;
+    case 'used':
+      return event.does === 'save'
+        ? `${name(event.who)} drags something out of the fire’s way.`
+        : `${name(event.who)} throws the pen open.`;
+    case 'stampede':
+      return 'The goats run for it.';
+    case 'stage':
+      return `${event.goal}${/[.!?]$/.test(event.goal) ? '' : '.'}`;
+    case 'said':
+      return `${name(event.who)}: “${event.text}”`;
+    case 'fated':
+      return event.shielding === null
+        ? undefined
+        : `${name(event.who)} steps in front of ${name(event.shielding)}.`;
+    case 'routed':
+      return 'They break, and run.';
+    case 'breathed':
+      return 'There is a moment to breathe.';
     case 'ended':
       return event.ending.robbed
         ? 'The fight is lost. They only want what you carry.'

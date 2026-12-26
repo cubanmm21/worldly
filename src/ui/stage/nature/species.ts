@@ -712,6 +712,130 @@ export const SPECIES = {
       ];
     },
   },
+  // A dark evergreen that keeps its leaves down to the ground.
+  holly: {
+    solid: 0.4,
+    size: [0.7, 1.25],
+    tones: [
+      [1, 1, 1, 4],
+      [0.85, 0.95, 0.95, 2],
+    ],
+    make: (atlas, seed) => {
+      const shades: Shades = ['#16261c', '#213827', '#2f4d33', '#456845', '#7d9a72'];
+      const accent: Shades = ['#5a1410', '#86201a', '#ad2c22', '#c9402f', '#e0694f'];
+      const wear = {
+        bark: atlas.add(bark(seed, 'smooth', GREY_BARK)),
+        leaves: [1, 2].map((i) =>
+          atlas.add(
+            cluster(seed + i, {
+              shades,
+              accent,
+              accents: 0.07,
+              count: 260,
+              length: 2.1,
+              width: 1.5,
+            }),
+          ),
+        ),
+      };
+      const holly: Crown = {
+        height: 4.4,
+        clear: 0.1,
+        spread: 1.3,
+        trunk: 0.12,
+        masses: 8,
+        massSize: 0.95,
+        flat: 0.95,
+        cards: 13,
+        cardSize: 1.1,
+        lean: 0.1,
+        taper: -0.75,
+      };
+      return shapes<Crown>(
+        [holly, { ...holly, height: 3, spread: 1.45 }, { ...holly, height: 5.6, spread: 1.2 }],
+        seed,
+        (s, o) => growCrown(s, wear, o),
+      );
+    },
+  },
+  // Crab apple, wild plum, and old pear: low, crooked, and thin of leaf, with no fruit left.
+  fruit: {
+    solid: 0.3,
+    size: [0.85, 1.15],
+    tones: [
+      [1, 1, 1, 3],
+      [1.15, 1.02, 0.8, 2],
+      [1.45, 1.08, 0.6, 1],
+    ],
+    make: (atlas, seed) => {
+      const shades: Shades = ['#3a4a26', '#50632f', '#6b7f3b', '#889a4c', '#a9b468'];
+      const wear = {
+        bark: atlas.add(bark(seed, 'furrowed', GREY_BARK)),
+        leaves: [1, 2].map((i) =>
+          atlas.add(cluster(seed + i, { shades, count: 105, length: 2.9, width: 1.9, flat: 0.8 })),
+        ),
+      };
+      const crab: Crown = {
+        height: 5,
+        clear: 1.5,
+        spread: 2.6,
+        trunk: 0.2,
+        masses: 7,
+        massSize: 1.05,
+        flat: 0.7,
+        cards: 9,
+        cardSize: 1.25,
+        lean: 0.7,
+        stems: 2,
+      };
+      return shapes<Crown>(
+        [
+          crab,
+          { ...crab, height: 4.2, lean: 1.1 },
+          { ...crab, height: 6.6, spread: 2.1, stems: 1 },
+        ],
+        seed,
+        (s, o) => growCrown(s, wear, o),
+      );
+    },
+  },
+  // One tree among thousands: many hundred years old, and never left to chance.
+  'great-oak': {
+    solid: 1.5,
+    size: [1, 1],
+    tones: [
+      [1, 1, 1, 3],
+      [1.1, 1.02, 0.82, 2],
+    ],
+    make: (atlas, seed) => {
+      const shades: Shades = ['#28371f', '#394d27', '#4c6430', '#647b3c', '#83944f'];
+      const wear = {
+        bark: atlas.add(bark(seed, 'furrowed', OAK_BARK)),
+        leaves: [1, 2].map((i) =>
+          atlas.add(cluster(seed + i, { shades, count: 200, length: 3.6, width: 2.5 })),
+        ),
+      };
+      const great: Crown = {
+        ...OAK,
+        height: 15,
+        clear: 4.4,
+        spread: 9.2,
+        trunk: 1.15,
+        masses: 17,
+        massSize: 3,
+        flat: 0.66,
+        cards: 22,
+        cardSize: 2.7,
+        lean: 1.2,
+        taper: 0.15,
+      };
+      return shapes<Crown>(
+        [great, { ...great, height: 20, clear: 6.5, spread: 8.4, trunk: 1.35 }],
+        seed,
+        (s, o) => growCrown(s, wear, o),
+      );
+    },
+  },
 } as const satisfies Record<string, Species>;
 
 /** The name of a species. */

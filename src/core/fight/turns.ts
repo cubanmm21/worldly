@@ -3,18 +3,21 @@
  * fight ends. A fight always ends: if nobody is hurt for long enough, both
  * sides draw off.
  *
- * Depends on: character.ts (tests), dice.ts, rng.ts (type); conditions.ts, field.ts, fight.ts,
+ * Depends on: character.ts (tests), dice.ts, rng.ts (type); battle.ts, ground.ts, conditions.ts, field.ts, fight.ts,
  * odds.ts, wounds.ts of this folder.
  */
 import { chanceOfSuccess, rollTest } from '../character';
 import { Dice } from '../dice';
 import type { RngState } from '../rng';
 import { UNTIL_TURNS_END } from './conditions';
+import { advance } from './battle';
+import type { BattleState } from './battleData';
 import type { FightEvent } from './events';
 import { apart, isDeep, toward, type Battlefield, type Spot } from './field';
 import {
   currentFighter,
   has,
+  isPlayed,
   otherSide,
   SIDES,
   standing,
@@ -24,6 +27,7 @@ import {
   type Fray,
   type Side,
 } from './fight';
+import { bareGround, burnOn, BURNING, isBurning, over, type Ground } from './ground';
 import { HIGH_GROUND, sees } from './odds';
 import { roomNear } from './pushing';
 import { BLEEDING, harm, hasten, lose, mayRise, tryToRise } from './wounds';
@@ -64,6 +68,9 @@ export interface FightStart {
   readonly fighters: readonly Fighter[];
   /** The side that was not noticed, if any. */
   readonly unnoticed?: Side | undefined;
+  /** The battle that it is part of, and the things on its ground (`openBattle`). */
+  readonly battle?: BattleState | undefined;
+  readonly ground?: Ground | undefined;
 }
 
 /** A fight after something happened, and what happened. */
@@ -94,7 +101,7 @@ export function chanceUnnoticed(
 }
 
 /** Begins a fight, up to the first decision of the first fighter. */
-export function beginFight(start: FightStart, field: Battlefield, content: FightContent): Step {
+export function beginFight(start: FightStart, land: Battlefield, content: FightContent): Step {
   for (const side of SIDES) {
     if (!start.fighters.some((f) => f.side === side && f.state === 'standing')) {
       throw new Error(`Nobody stands on the side "${side}".`);
@@ -120,10 +127,13 @@ export function beginFight(start: FightStart, field: Battlefield, content: Fight
     turn: 0,
     fighters,
     known: { party: [], foes: [] },
+    ground: structuredClone(start.ground ?? bareGround()),
+    battle: start.battle ? structuredClone(start.battle) : null,
     quietRounds: 0,
     hurtThisRound: false,
     ending: null,
   };
+  const field = over(land, fight, content.props);
   // Nobody begins inside a wall or on top of someone else.
   for (const f of fighters) Object.assign(f, roomNear({ fight, field, content }, f, f));
   // Everyone knows at first where their enemies are: that is why there is a fight.
@@ -180,8 +190,12 @@ export function endTurn(fray: Fray): void {
 
 /** Moves on to the next in the order, and to the next round after the last. */
 function nextInOrder(fray: Fray): void {
-  const { fight, events } = fray;
+  const { fight, events, content } = fray;
   const who = currentFighter(fight);
+  const isThere = who.state === 'standing' || who.state === 'downed';
+  if (isThere && isBurning(fight.ground, content.props, who)) {
+    harm(fray, who, BURNING.standing, 'burn', null);
+  }
   for (const id of UNTIL_TURNS_END) {
     const condition = who.conditions.find((c) => c.id === id);
     if (!condition) continue;
@@ -195,6 +209,7 @@ function nextInOrder(fray: Fray): void {
   fight.quietRounds = fight.hurtThisRound ? 0 : fight.quietRounds + 1;
   fight.hurtThisRound = false;
   events.push({ type: 'round', round: fight.round });
+  burnOn(fray);
 }
 
 /** Begins turns until someone can decide something, or the fight is over. */
@@ -222,7 +237,7 @@ function beginOwnTurn(fray: Fray, who: Fighter): boolean {
     escape(fray, who);
     return false;
   }
-  for (const over of ['guarding', 'holding', 'fleeing'] as const) lose(fray, who, over);
+  for (const past of ['guarding', 'holding', 'fleeing', 'drumming'] as const) lose(fray, who, past);
   who.stamina = Math.min(who.maxStamina, who.stamina + 1);
   Object.assign(who, { movement: who.speed, action: true, quick: true, reaction: true });
 
@@ -279,21 +294,30 @@ export function escape(fray: Fray, who: Fighter): void {
 export function checkEnding(fray: Fray): boolean {
   const { fight, content, events } = fray;
   if (fight.ending) return true;
-  const party = fight.fighters.filter((f) => f.side === 'party');
+  // A battle ends when nothing more is to come of it.
+  const goesOn = advance(fray);
+  const party = fight.fighters.filter(isPlayed);
   const enemies = standing(fight, 'foes');
-  const upright = party.some((f) => f.state === 'standing' || mayRise(fray, f));
+  // Whoever is down is not lost while friends still stand over them.
+  const guarded = standing(fight, 'party').length > 0;
+  const upright = party.some(
+    (f) => f.state === 'standing' || mayRise(fray, f) || (guarded && f.state === 'downed'),
+  );
   let kind: NonNullable<Fight['ending']>['kind'];
   if (!upright) {
     if (party.some((f) => f.state === 'escaped')) kind = 'fled';
     else kind = party.some((f) => f.state === 'yielded') ? 'yielded' : 'lost';
     // Everyone went down in the same moment: nobody is left to finish anyone off.
     if (enemies.length === 0) kind = 'won';
-  } else if (enemies.length === 0) kind = 'won';
+  } else if (goesOn) return false;
+  else if (enemies.length === 0 || fight.battle) kind = 'won';
   else if (fight.quietRounds >= QUIET_ROUNDS) kind = 'parted';
   else return false;
   const robbed =
     kind === 'lost' &&
     enemies.some((f) => f.foeId !== null && (content.foes[f.foeId]?.robs ?? false));
+  const flag = kind === 'won' && fight.battle && content.battles[fight.battle.id]?.won;
+  if (flag) fight.battle?.flags.push(flag);
   fight.ending = { kind, robbed };
   events.push({ type: 'ended', ending: { kind, robbed } });
   return true;

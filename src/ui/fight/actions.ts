@@ -9,7 +9,7 @@
  *
  * To add an action: an entry in `itemsOf`, and an icon with the ID `fight.<id>`.
  *
- * Depends on: view.ts (types), core/fight.
+ * Depends on: tell.ts (counting), view.ts (types), core/fight.
  */
 import {
   aimedAt,
@@ -23,6 +23,7 @@ import {
   type Fighter,
   type Spot,
 } from '../../core/fight';
+import { count } from './tell';
 import type { Aim } from './view';
 
 /** How many entries are on the bar itself, one for each of the keys 1 to 9. */
@@ -114,6 +115,29 @@ function problemWithAll(
   return first ?? none;
 }
 
+/** What can be done with the nearest thing on the field that is of any use, if there is one. */
+function useOf(bout: Bout): ActionItem | undefined {
+  const { fight, content } = bout;
+  const who = currentFighter(fight);
+  const [nearest] = fight.ground.props
+    .filter((p) => content.props[p.kind]?.use && (p.state === 'whole' || p.state === 'burning'))
+    .sort((a, b) => metresBetween(who, a) - metresBetween(who, b));
+  if (!nearest) return undefined;
+  const kind = content.props[nearest.kind];
+  if (!kind?.use) return undefined;
+  const isBurning = nearest.state === 'burning' ? ', which is burning' : '';
+  const far = Math.round(metresBetween(who, nearest));
+  return {
+    id: 'use',
+    icon: iconOf('use'),
+    name: kind.use.word,
+    about: `The nearest is ${kind.name}${isBurning}, ${count(far, 'metre')} away.`,
+    cost: { action: true },
+    does: { action: { type: 'use', propId: nearest.id } },
+    problem: problemWith(bout, { type: 'use', propId: nearest.id }),
+  };
+}
+
 /** Everything the one whose turn it is may ever do, with whether it is possible now. */
 export function itemsOf(bout: Bout): Bar {
   const { fight, content } = bout;
@@ -177,6 +201,7 @@ export function itemsOf(bout: Bout): Bar {
       does: { aim: { kind: 'shove' } },
       problem: forEach(enemies, (targetId) => ({ type: 'shove', targetId }), 'Nobody is left.'),
     },
+    useOf(bout),
     ...who.abilities.map((abilityId): ActionItem | undefined => {
       const ability = content.abilities[abilityId];
       // Shoving with training is part of the shove above.

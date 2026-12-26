@@ -197,13 +197,18 @@ export const remarkSchema = z
     who: z
       .strictObject({
         companion: idSchema.optional().describe('Only this companion.'),
+        resident: idSchema
+          .optional()
+          .describe(
+            'Only this resident, in answer to a greeting. Whoever has lines of their own that fit says no others.',
+          ),
         background: idSchema.optional().describe('They have this background.'),
         class: idSchema.optional().describe('They have this class.'),
         race: idSchema.optional().describe('They are of this race.'),
         trait: idSchema.optional().describe('They have this trait.'),
       })
       .optional()
-      .describe('Only someone like this says it. For the hero and companions.'),
+      .describe('Only someone like this says it. For the hero, companions, and residents.'),
   })
   .describe('A short line in a bubble above a head.');
 /** A short line in a bubble above a head. */
@@ -326,15 +331,20 @@ export function murmur({ state, content }: Turn, ids: readonly string[]): void {
   if (lines) say(state, { id: diceFor(state).pick(lines), by: PLAYER_ID });
 }
 
-/** Has one of the townsfolk or soldiers answer the player's greeting. They always do. */
+/**
+ * Has one of the townsfolk or soldiers answer the player's greeting. They always do,
+ * with their own words if they have any.
+ */
 export function greet(turn: Turn, personId: string): void {
   const { state, content } = turn;
-  const fitting = Object.values(content.remarks).filter(
+  const all = Object.values(content.remarks).filter(
     (r) =>
       r.moment === 'greeted' &&
       r.by.includes(voiceOf(content, personId) ?? 'folk') &&
       suits(r, state, content),
   );
+  const own = all.filter((r) => r.who?.resident === personId);
+  const fitting = own.length > 0 ? own : all.filter((r) => r.who === undefined);
   const fresh = fitting.filter((r) => isRested(state.remarks.said, r.id, state, GREETING_REST));
   const lines = fresh.length > 0 ? fresh : fitting;
   if (lines.length > 0) say(state, { id: diceFor(state).pick(lines).id, by: personId });
@@ -690,6 +700,7 @@ function isLike(who: Remark['who'], character: Character | undefined): boolean {
   if (!who) return true;
   if (!character) return false;
   return (
+    who.resident === undefined &&
     (who.companion === undefined || character.id === who.companion) &&
     (who.background === undefined || character.backgroundId === who.background) &&
     (who.class === undefined || character.classId === who.class) &&

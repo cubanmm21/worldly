@@ -72,6 +72,9 @@ world, with their own looks, haunts by day and evening, and dialogue. Adding
 one is data only. Story characters (M5, M7) will use the same thing with more
 kinds of home than the first village.
 
+A resident without `scenes` is greeted like anyone else in the street, and answers with words of
+their own: remarks with `who.resident`, which nobody else says.
+
 ## The Crown's officers
 
 Captain Vane, Lieutenants Hest, Rhys, and Mast, and Squad Leader Calt are in

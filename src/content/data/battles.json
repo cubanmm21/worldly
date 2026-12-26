@@ -1,0 +1,1367 @@
+{
+  "$schema": "./battles.schema.json",
+  "battles": [
+    {
+      "id": "rooks-camp",
+      "name": "The camp of the Rooks",
+      "retreat": {
+        "from": "south-way",
+        "x": -3,
+        "z": 11
+      },
+      "points": {
+        "south-way": {
+          "x": 0,
+          "z": 26
+        },
+        "south-entry": {
+          "x": 0,
+          "z": 20
+        },
+        "east-entry": {
+          "x": 22,
+          "z": -1.4
+        },
+        "lookout-west": {
+          "x": -13,
+          "z": 14.6
+        },
+        "lookout-east": {
+          "x": 21,
+          "z": 14
+        },
+        "fire-pit": {
+          "x": 0,
+          "z": 3.8
+        },
+        "shelters-west": {
+          "x": -10.4,
+          "z": -1.6
+        },
+        "shelters-east": {
+          "x": 10,
+          "z": -2.4
+        },
+        "sacks": {
+          "x": -5.6,
+          "z": 0.9
+        },
+        "pen": {
+          "x": 15.4,
+          "z": 1.6
+        },
+        "stair": {
+          "x": 0,
+          "z": -12.6
+        },
+        "platform": {
+          "x": 0,
+          "z": -20.4
+        }
+      },
+      "people": {
+        "calt": {
+          "kind": "squad-leader",
+          "name": "Brennan Calt",
+          "resident": "calt",
+          "side": "party",
+          "kept": true
+        },
+        "mara": {
+          "kind": "squad-tracker",
+          "name": "Mara Venn",
+          "resident": "mara-venn",
+          "side": "party",
+          "kept": true
+        },
+        "pell": {
+          "kind": "squad-archer",
+          "name": "Pell Harker",
+          "resident": "pell-harker",
+          "side": "party",
+          "kept": true
+        },
+        "joss": {
+          "kind": "squad-spearman",
+          "name": "Joss Tilney",
+          "resident": "joss-tilney",
+          "side": "party",
+          "kept": true
+        },
+        "dorran": {
+          "kind": "squad-shield",
+          "name": "Dorran Keck",
+          "resident": "dorran-keck",
+          "side": "party",
+          "kept": true
+        },
+        "wen": {
+          "kind": "squad-surgeon",
+          "name": "Wen Alder",
+          "resident": "wen-alder",
+          "side": "party",
+          "kept": true
+        },
+        "had": {
+          "kind": "squad-veteran",
+          "name": "Had Roke",
+          "resident": "hadley-roke",
+          "side": "party",
+          "kept": true
+        },
+        "skreel": {
+          "kind": "skreel",
+          "side": "foes"
+        },
+        "nib": {
+          "kind": "nib-the-drum",
+          "side": "foes"
+        }
+      },
+      "props": [
+        {
+          "id": "lean-to-west",
+          "kind": "lean-to",
+          "at": {
+            "from": "shelters-west",
+            "x": -3.1,
+            "z": -0.4
+          },
+          "turned": 90,
+          "stands": "shelter-frame"
+        },
+        {
+          "id": "lean-to-north",
+          "kind": "lean-to",
+          "at": {
+            "from": "shelters-west",
+            "x": -0.1,
+            "z": -9.2
+          },
+          "turned": 40,
+          "stands": "shelter-frame"
+        },
+        {
+          "id": "lean-to-east",
+          "kind": "lean-to",
+          "at": {
+            "from": "shelters-east",
+            "x": 2,
+            "z": -5.6
+          },
+          "turned": -90,
+          "stands": "shelter-frame"
+        },
+        {
+          "id": "lean-to-far",
+          "kind": "lean-to",
+          "at": {
+            "from": "shelters-east",
+            "x": 7,
+            "z": -13.2
+          },
+          "turned": -50,
+          "stands": "shelter-frame"
+        },
+        {
+          "id": "sacks-1",
+          "kind": "marked-sacks",
+          "at": {
+            "from": "sacks",
+            "x": -2,
+            "z": -0.1
+          },
+          "stands": "marked-sacks"
+        },
+        {
+          "id": "sacks-2",
+          "kind": "marked-sacks",
+          "at": {
+            "from": "shelters-east",
+            "x": -1.8,
+            "z": -7.6
+          },
+          "turned": 70,
+          "stands": "marked-sacks"
+        },
+        {
+          "id": "sacks-3",
+          "kind": "marked-sacks",
+          "at": {
+            "from": "shelters-west",
+            "x": 5,
+            "z": -10.6
+          },
+          "turned": -30,
+          "stands": "marked-sacks"
+        },
+        {
+          "id": "supplies",
+          "kind": "supplies",
+          "at": {
+            "from": "sacks",
+            "x": -3,
+            "z": 5.7
+          },
+          "stands": "spoils"
+        },
+        {
+          "id": "stores",
+          "kind": "supplies",
+          "at": {
+            "from": "shelters-east",
+            "x": 4.6,
+            "z": -1
+          },
+          "turned": 40,
+          "stands": "spoils"
+        },
+        {
+          "id": "cart",
+          "kind": "broken-cart",
+          "at": {
+            "from": "fire-pit",
+            "x": 9.4,
+            "z": -8.6
+          },
+          "turned": 25,
+          "stands": "blue-wheel"
+        },
+        {
+          "id": "goat-pen",
+          "kind": "goat-pen",
+          "at": {
+            "from": "pen",
+            "x": 3.6,
+            "z": 2.8
+          },
+          "stands": "goat-pen"
+        },
+        {
+          "id": "boulder",
+          "kind": "rock",
+          "at": {
+            "from": "lookout-west",
+            "x": -2.7,
+            "z": 1.9
+          },
+          "turned": 10,
+          "stands": "tree-floor"
+        },
+        {
+          "id": "fire-pit",
+          "kind": "fire-ring",
+          "at": "fire-pit",
+          "stands": "spit-fire"
+        }
+      ],
+      "ways": [
+        {
+          "id": "dawn",
+          "name": "Dawn, from two sides",
+          "about": "The squad goes in at the south at first light while you come in at the east. It cuts off their way out, but some of them are awake.",
+          "party": {
+            "from": "east-entry",
+            "x": 2,
+            "z": 3
+          },
+          "people": {
+            "mara": {
+              "from": "east-entry",
+              "x": 3,
+              "z": 5
+            },
+            "had": {
+              "from": "east-entry",
+              "x": 4,
+              "z": 2
+            }
+          }
+        },
+        {
+          "id": "infiltration",
+          "name": "Quietly, before dawn",
+          "about": "You and Mara take the lookouts first, and the squad comes in after. Fewer of them will be left to wake. If one of them shouts, they all will.",
+          "party": {
+            "from": "south-entry",
+            "x": -3,
+            "z": -3
+          },
+          "people": {
+            "mara": {
+              "from": "south-entry",
+              "x": -5,
+              "z": -2
+            }
+          },
+          "unnoticed": "party"
+        },
+        {
+          "id": "lure",
+          "name": "Lure a patrol out",
+          "about": "Draw a patrol into the wood and be waiting for it. The camp will be thinner, and it will know that somebody is there.",
+          "party": {
+            "from": "south-entry",
+            "x": -4,
+            "z": 5
+          },
+          "unnoticed": "party"
+        },
+        {
+          "id": "loud",
+          "name": "With no surprise left",
+          "about": "Somebody trod on a stick. They know that you are there, and you go in at the south with the squad.",
+          "party": {
+            "from": "south-entry",
+            "x": -3,
+            "z": -1
+          }
+        }
+      ],
+      "stages": [
+        {
+          "id": "quiet",
+          "goal": "Take the last lookout before it can shout",
+          "only": [
+            {
+              "way": "infiltration"
+            },
+            {
+              "not": {
+                "flag": "a3-stage-two"
+              }
+            }
+          ],
+          "enter": [
+            {
+              "person": "mara",
+              "at": "south-entry"
+            },
+            {
+              "kind": "goblin-archer",
+              "at": "lookout-west"
+            },
+            {
+              "kind": "goblin-warrior",
+              "at": {
+                "from": "lookout-west",
+                "x": 4,
+                "z": -2
+              }
+            }
+          ],
+          "moments": [
+            {
+              "id": "silenced",
+              "when": [
+                {
+                  "left": 0
+                }
+              ],
+              "do": [
+                {
+                  "flag": "lookouts-silenced"
+                },
+                {
+                  "say": {
+                    "who": ["mara"],
+                    "text": "That was the last of them. Bring them up."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "shout",
+              "when": [
+                {
+                  "round": 4
+                }
+              ],
+              "only": [
+                {
+                  "not": {
+                    "flag": "lookouts-silenced"
+                  }
+                }
+              ],
+              "do": [
+                {
+                  "say": {
+                    "who": ["mara"],
+                    "text": "They are shouting. So much for quiet."
+                  }
+                }
+              ]
+            }
+          ],
+          "until": [
+            {
+              "round": 4
+            }
+          ]
+        },
+        {
+          "id": "ambush",
+          "goal": "Take the patrol in the wood",
+          "only": [
+            {
+              "way": "lure"
+            },
+            {
+              "not": {
+                "flag": "a3-stage-two"
+              }
+            }
+          ],
+          "enter": [
+            {
+              "person": "calt",
+              "at": {
+                "from": "south-entry",
+                "x": 4,
+                "z": 5
+              }
+            },
+            {
+              "person": "mara",
+              "at": {
+                "from": "south-entry",
+                "x": -7,
+                "z": 4
+              }
+            },
+            {
+              "person": "pell",
+              "at": {
+                "from": "south-entry",
+                "x": 6,
+                "z": 5
+              }
+            },
+            {
+              "person": "joss",
+              "at": {
+                "from": "south-entry",
+                "x": 5,
+                "z": 2
+              }
+            },
+            {
+              "person": "dorran",
+              "at": {
+                "from": "south-entry",
+                "x": 2,
+                "z": 4
+              }
+            },
+            {
+              "person": "wen",
+              "at": {
+                "from": "south-entry",
+                "x": 0,
+                "z": 7
+              }
+            },
+            {
+              "person": "had",
+              "at": {
+                "from": "south-entry",
+                "x": -2,
+                "z": 6
+              }
+            },
+            {
+              "kind": "goblin-warrior",
+              "count": 3,
+              "at": {
+                "from": "south-entry",
+                "x": 0,
+                "z": -4
+              }
+            },
+            {
+              "kind": "goblin-forker",
+              "count": 2,
+              "at": {
+                "from": "south-entry",
+                "x": 0,
+                "z": -7
+              }
+            },
+            {
+              "kind": "goblin-commando",
+              "at": {
+                "from": "south-entry",
+                "x": 1,
+                "z": -9
+              }
+            }
+          ],
+          "moments": [],
+          "until": [
+            {
+              "left": 0
+            }
+          ],
+          "after": [
+            {
+              "breathe": 20
+            },
+            {
+              "say": {
+                "who": ["calt"],
+                "text": "On, before the rest wonder where they went."
+              }
+            }
+          ]
+        },
+        {
+          "id": "perimeter",
+          "goal": "Take the edge of the camp",
+          "only": [
+            {
+              "not": {
+                "flag": "a3-stage-two"
+              }
+            }
+          ],
+          "enter": [
+            {
+              "person": "calt",
+              "at": {
+                "from": "south-entry",
+                "x": -1,
+                "z": 1
+              }
+            },
+            {
+              "person": "mara",
+              "at": {
+                "from": "south-entry",
+                "x": -4,
+                "z": 1
+              }
+            },
+            {
+              "person": "pell",
+              "at": {
+                "from": "south-entry",
+                "x": 3,
+                "z": 3
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-pell-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "joss",
+              "at": {
+                "from": "south-entry",
+                "x": 3,
+                "z": 1
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-joss-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "dorran",
+              "at": {
+                "from": "south-entry",
+                "x": 1,
+                "z": 0
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-dorran-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "wen",
+              "at": {
+                "from": "south-entry",
+                "x": -1,
+                "z": 3
+              }
+            },
+            {
+              "person": "had",
+              "at": {
+                "from": "south-entry",
+                "x": -2,
+                "z": -1
+              }
+            },
+            {
+              "kind": "goblin-archer",
+              "at": "lookout-west",
+              "when": [
+                {
+                  "not": {
+                    "way": "infiltration"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "goblin-archer",
+              "at": "lookout-east",
+              "when": [
+                {
+                  "not": {
+                    "way": "infiltration"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "goblin-warrior",
+              "count": 4,
+              "at": {
+                "from": "fire-pit",
+                "x": -1,
+                "z": 6
+              }
+            },
+            {
+              "kind": "goblin-archer",
+              "at": {
+                "from": "fire-pit",
+                "x": 3,
+                "z": 2
+              }
+            },
+            {
+              "kind": "goblin-forker",
+              "count": 2,
+              "at": {
+                "from": "fire-pit",
+                "x": 6,
+                "z": 5
+              },
+              "when": [
+                {
+                  "not": {
+                    "way": "lure"
+                  }
+                },
+                {
+                  "not": {
+                    "way": "dawn"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "goblin-warrior",
+              "count": 2,
+              "at": {
+                "from": "east-entry",
+                "x": -6,
+                "z": -1
+              },
+              "when": [
+                {
+                  "way": "dawn"
+                }
+              ]
+            },
+            {
+              "kind": "goblin-warrior",
+              "count": 3,
+              "at": {
+                "from": "fire-pit",
+                "x": -5,
+                "z": 1
+              },
+              "when": [
+                {
+                  "way": "infiltration"
+                }
+              ]
+            },
+            {
+              "kind": "goblin-archer",
+              "at": {
+                "from": "east-entry",
+                "x": -9,
+                "z": 2
+              },
+              "when": [
+                {
+                  "way": "dawn"
+                }
+              ]
+            }
+          ],
+          "moments": [
+            {
+              "id": "pell",
+              "when": [
+                {
+                  "round": 2
+                }
+              ],
+              "only": [
+                {
+                  "not": {
+                    "flag": "lookouts-silenced"
+                  }
+                },
+                {
+                  "not": {
+                    "flag": "a3-pell-dead"
+                  }
+                }
+              ],
+              "sure": true,
+              "do": [
+                {
+                  "say": {
+                    "who": ["pell"],
+                    "text": "Forty paces, that one. I have money on it."
+                  }
+                },
+                {
+                  "fall": {
+                    "who": "pell",
+                    "by": "bolt",
+                    "from": "lookout-west"
+                  }
+                },
+                {
+                  "flag": "a3-pell-dead"
+                },
+                {
+                  "say": {
+                    "who": ["calt", "mara"],
+                    "text": "Pell! … Keep on. Keep on, all of you."
+                  }
+                }
+              ]
+            }
+          ],
+          "until": [
+            {
+              "left": 1
+            }
+          ],
+          "after": [
+            {
+              "breathe": 30
+            },
+            {
+              "flag": "a3-stage-two"
+            },
+            {
+              "scene": "hollow-pell",
+              "when": [
+                {
+                  "flag": "a3-pell-dead"
+                }
+              ]
+            },
+            {
+              "scene": "hollow-pell-lives",
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-pell-dead"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "camp",
+          "goal": "Break the camp. Save the sacks with Ashfield’s mark.",
+          "only": [
+            {
+              "not": {
+                "flag": "a3-stage-three"
+              }
+            }
+          ],
+          "enter": [
+            {
+              "person": "calt",
+              "at": {
+                "from": "south-entry",
+                "x": -1,
+                "z": 1
+              }
+            },
+            {
+              "person": "mara",
+              "at": {
+                "from": "south-entry",
+                "x": -4,
+                "z": 1
+              }
+            },
+            {
+              "person": "pell",
+              "at": {
+                "from": "south-entry",
+                "x": 3,
+                "z": 3
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-pell-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "joss",
+              "at": {
+                "from": "south-entry",
+                "x": 3,
+                "z": 1
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-joss-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "dorran",
+              "at": {
+                "from": "south-entry",
+                "x": 1,
+                "z": 0
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-dorran-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "wen",
+              "at": {
+                "from": "south-entry",
+                "x": -1,
+                "z": 3
+              }
+            },
+            {
+              "person": "had",
+              "at": {
+                "from": "south-entry",
+                "x": -2,
+                "z": -1
+              }
+            },
+            {
+              "kind": "goblin-pyro",
+              "at": {
+                "from": "shelters-west",
+                "x": 3,
+                "z": -1
+              }
+            },
+            {
+              "kind": "goblin-pyro",
+              "at": {
+                "from": "shelters-east",
+                "x": -3,
+                "z": -2
+              }
+            },
+            {
+              "kind": "goblin-commando",
+              "at": {
+                "from": "fire-pit",
+                "x": -2,
+                "z": -5
+              }
+            },
+            {
+              "kind": "goblin-commando",
+              "at": {
+                "from": "fire-pit",
+                "x": 3,
+                "z": -5
+              }
+            },
+            {
+              "kind": "goblin-warrior",
+              "count": 4,
+              "at": {
+                "from": "fire-pit",
+                "x": 0,
+                "z": -8
+              }
+            },
+            {
+              "kind": "goblin-forker",
+              "count": 2,
+              "at": {
+                "from": "shelters-west",
+                "x": 4,
+                "z": 3
+              }
+            },
+            {
+              "kind": "goblin-archer",
+              "at": {
+                "from": "shelters-east",
+                "x": 2,
+                "z": -3
+              }
+            }
+          ],
+          "moments": [
+            {
+              "id": "shelters-burn",
+              "when": [
+                {
+                  "round": 2
+                }
+              ],
+              "do": [
+                {
+                  "ignite": ["lean-to-west", "supplies"]
+                },
+                {
+                  "say": {
+                    "who": ["had", "mara"],
+                    "text": "They are burning their own roofs!"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "the-order",
+              "when": [
+                {
+                  "round": 3
+                }
+              ],
+              "only": [
+                {
+                  "not": {
+                    "saved": 1
+                  }
+                }
+              ],
+              "do": [
+                {
+                  "say": {
+                    "who": ["calt"],
+                    "text": "The sacks! Get the marked sacks out of that. That is our proof."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "east-burns",
+              "when": [
+                {
+                  "round": 3
+                }
+              ],
+              "do": [
+                {
+                  "ignite": ["lean-to-east", "stores", "sacks-2"]
+                }
+              ]
+            },
+            {
+              "id": "saved",
+              "when": [
+                {
+                  "saved": 1
+                }
+              ],
+              "do": [
+                {
+                  "flag": "a3-sacks-saved"
+                }
+              ]
+            },
+            {
+              "id": "saved-all",
+              "when": [
+                {
+                  "saved": 3
+                }
+              ],
+              "do": [
+                {
+                  "flag": "a3-sacks-all-saved"
+                }
+              ]
+            },
+            {
+              "id": "joss",
+              "when": [
+                {
+                  "round": 3
+                }
+              ],
+              "only": [
+                {
+                  "not": {
+                    "flag": "a3-joss-dead"
+                  }
+                }
+              ],
+              "sure": true,
+              "do": [
+                {
+                  "say": {
+                    "who": ["joss"],
+                    "text": "Look out!"
+                  }
+                },
+                {
+                  "fall": {
+                    "who": "joss",
+                    "by": "flame",
+                    "from": {
+                      "from": "shelters-east",
+                      "x": -3,
+                      "z": -2
+                    },
+                    "shielding": "hero"
+                  }
+                },
+                {
+                  "flag": "a3-joss-dead"
+                },
+                {
+                  "say": {
+                    "who": ["wen"],
+                    "text": "Joss. … Oh, Joss."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "off-patrol",
+              "when": [
+                {
+                  "round": 3
+                }
+              ],
+              "only": [
+                {
+                  "not": {
+                    "way": "lure"
+                  }
+                }
+              ],
+              "sure": true,
+              "do": [
+                {
+                  "say": {
+                    "who": ["had", "mara"],
+                    "text": "More of them, from the east!"
+                  }
+                },
+                {
+                  "enter": [
+                    {
+                      "kind": "goblin-warrior",
+                      "count": 2,
+                      "at": "east-entry"
+                    },
+                    {
+                      "kind": "goblin-forker",
+                      "at": {
+                        "from": "east-entry",
+                        "x": 0,
+                        "z": 3
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "until": [
+            {
+              "left": 2
+            }
+          ],
+          "after": [
+            {
+              "breathe": 40
+            },
+            {
+              "flag": "a3-stage-three"
+            },
+            {
+              "scene": "hollow-joss"
+            }
+          ]
+        },
+        {
+          "id": "platform",
+          "goal": "Bring down Warchief Skreel",
+          "enter": [
+            {
+              "person": "calt",
+              "at": {
+                "from": "south-entry",
+                "x": -1,
+                "z": 1
+              }
+            },
+            {
+              "person": "mara",
+              "at": {
+                "from": "south-entry",
+                "x": -4,
+                "z": 1
+              }
+            },
+            {
+              "person": "pell",
+              "at": {
+                "from": "south-entry",
+                "x": 3,
+                "z": 3
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-pell-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "joss",
+              "at": {
+                "from": "south-entry",
+                "x": 3,
+                "z": 1
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-joss-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "dorran",
+              "at": {
+                "from": "south-entry",
+                "x": 1,
+                "z": 0
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-dorran-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "wen",
+              "at": {
+                "from": "south-entry",
+                "x": -1,
+                "z": 3
+              }
+            },
+            {
+              "person": "had",
+              "at": {
+                "from": "south-entry",
+                "x": -2,
+                "z": -1
+              }
+            },
+            {
+              "person": "skreel",
+              "at": "platform"
+            },
+            {
+              "person": "nib",
+              "at": {
+                "from": "platform",
+                "x": -3,
+                "z": -2
+              }
+            },
+            {
+              "kind": "goblin-commando",
+              "at": {
+                "from": "platform",
+                "x": 2,
+                "z": 2
+              }
+            },
+            {
+              "kind": "goblin-warrior",
+              "count": 2,
+              "at": "stair"
+            },
+            {
+              "kind": "goblin-forker",
+              "at": {
+                "from": "stair",
+                "x": 3.5,
+                "z": 0
+              }
+            }
+          ],
+          "moments": [
+            {
+              "id": "the-one",
+              "when": [
+                {
+                  "round": 1
+                }
+              ],
+              "do": [
+                {
+                  "say": {
+                    "who": ["calt", "mara"],
+                    "text": "There. The one by the drum. Everything they do, they do for her."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "drum",
+              "when": [
+                {
+                  "round": 2
+                },
+                {
+                  "not": {
+                    "down": "nib"
+                  }
+                },
+                {
+                  "not": {
+                    "down": "skreel"
+                  }
+                }
+              ],
+              "every": 2,
+              "do": [
+                {
+                  "rally": {
+                    "most": 1,
+                    "at": {
+                      "from": "platform",
+                      "x": 4,
+                      "z": -2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "dorran",
+              "when": [
+                {
+                  "round": 2
+                }
+              ],
+              "only": [
+                {
+                  "not": {
+                    "flag": "a3-dorran-dead"
+                  }
+                }
+              ],
+              "sure": true,
+              "do": [
+                {
+                  "say": {
+                    "who": ["dorran"],
+                    "text": "Go round me. I have the stair."
+                  }
+                },
+                {
+                  "fall": {
+                    "who": "dorran",
+                    "by": "blades",
+                    "at": "stair"
+                  }
+                },
+                {
+                  "flag": "a3-dorran-dead"
+                }
+              ]
+            },
+            {
+              "id": "drum-stops",
+              "when": [
+                {
+                  "down": "nib"
+                }
+              ],
+              "do": [
+                {
+                  "say": {
+                    "who": ["mara", "had"],
+                    "text": "The drum has stopped. Listen to them."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "skreel-falls",
+              "when": [
+                {
+                  "down": "skreel"
+                }
+              ],
+              "do": [
+                {
+                  "rout": {
+                    "from": "east-entry",
+                    "x": 6,
+                    "z": -1.5
+                  }
+                },
+                {
+                  "say": {
+                    "who": ["calt", "mara"],
+                    "text": "She is down! They are running. Let them run."
+                  }
+                }
+              ]
+            }
+          ],
+          "until": [
+            {
+              "left": 0
+            }
+          ]
+        }
+      ],
+      "won": "a3-camp-taken"
+    }
+  ]
+}

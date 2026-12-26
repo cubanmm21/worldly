@@ -110,6 +110,10 @@ export class Cast {
     return this.#players;
   }
 
+  /** Whether a resident is to be seen here by their look, which has their ID: the dead of the story are. */
+  readonly shows = (residentId: string): boolean =>
+    this.#players.some(({ place }) => 'look' in place.cast && place.cast.look === residentId);
+
   /** Whether people are still to be made. */
   get busy(): boolean {
     return this.#waiting.length > 0;

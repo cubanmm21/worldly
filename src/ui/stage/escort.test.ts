@@ -1,7 +1,8 @@
 /**
  * Tests that those who walk along keep up with the hero on every way of the
  * march, stay out of the way, wait, and are handed back at the end; and that
- * people in a tableau walk to a new place, all in simulated time.
+ * people in a tableau walk to a new place; that the company follows behind the
+ * hero; and that an animal told to stay does. All in simulated time.
  *
  * Depends on: vitest, core (escorts, land, residents, tableaux,
  * staging.testing), the game data.
@@ -9,15 +10,18 @@
 import { describe, expect, it } from 'vitest';
 import { gameData } from '../../content/gameData';
 import { escortNow } from '../../core/escorts';
-import { stretchOf, type March } from '../../core/column';
+import { animalPlaces } from '../../core/animals';
+import { FOLLOWS, marchOf, stretchOf, type March } from '../../core/column';
 import { landOf } from '../../core/land';
 import { atMoment } from '../../core/staging.testing';
 import { castPlaces } from '../../core/tableaux';
 import type { GameState } from '../../core/state';
+import { Pack } from './animal/pack';
 import { Cast } from './cast/cast';
 import { Escorting } from './escort';
 import type { Handed } from './followers';
 import { createLook } from './look';
+import { Marching } from './marching';
 import { PRESETS } from './quality';
 import { RUN, WALK } from './walker';
 
@@ -193,7 +197,67 @@ describe('Cast', () => {
     expect(Math.min(...gone)).toBeGreaterThan(9);
     run(undefined, 0.2);
     expect(cast.all).toHaveLength(0);
+    // The dead of the story are known by their look, so that the battle can take its own away.
+    const oak = castPlaces(atMoment({ flags: ['a3-pell-dead'] }), gameData);
+    const { x, z } = oak[0]!;
+    const moment = { seconds: STEP, x, z, places: oak, cloaks: [], seenFrom: unseen };
+    cast.update({ ...moment, deadline: Infinity });
+    expect(cast.shows('pell-harker')).toBe(true);
+    expect(cast.shows('calt')).toBe(false);
     cast.dispose();
     expect(cast.group.children).toHaveLength(0);
+  });
+});
+
+describe('the company on the road', () => {
+  it('follows the hero, stops when they stop, and does not turn back for them', () => {
+    const column = gameData.columns['the-company']!;
+    const game = atMoment({ chapter: 'march', stage: 'first-camp', heard: ['march-calt'] });
+    const land = landOf(game);
+    const { way, starts } = marchOf(game, column, gameData);
+    const road = { way, starts: starts + 80, ends: way.length };
+    const look = createLook();
+    const { looks } = gameData;
+    const options = { land, look, heightAt: flat, looks, tents: [], quality };
+    // Without its cart, which draws its cloth on a canvas.
+    const onFoot = { ...column, ranks: column.ranks.filter((r) => !r.cart) };
+    const company = new Marching(onFoot, road, { ...options, cultureId: 'aldermark' });
+    let hero = road.starts + FOLLOWS;
+    const go = (seconds: number, pace: number): void => {
+      for (let t = 0; t < seconds; t += STEP) {
+        hero += pace * STEP;
+        const { x, z } = way.spot(hero);
+        const moment = { seconds: STEP, x, z, seenFrom: unseen, doing: 'march' } as const;
+        company.update({ ...moment, deadline: Infinity });
+      }
+    };
+    go(25, WALK);
+    expect(company.people.length).toBeGreaterThan(4);
+    const gap = hero - company.along;
+    expect(gap).toBeGreaterThan(FOLLOWS - 1);
+    expect(gap).toBeLessThan(FOLLOWS + 20);
+    go(20, 0);
+    expect(hero - company.along).toBeGreaterThan(FOLLOWS - 2);
+    const stood = company.along;
+    go(6, -WALK);
+    expect(company.along).toBeCloseTo(stood, 1);
+    company.dispose();
+  });
+});
+
+describe('an animal of a tableau', () => {
+  it('stays where the story has it lie, however long one waits', () => {
+    const ash = { ...atMoment({ chapter: 'ash' }), places: { ashfield: 'burnt' as const } };
+    const animals = animalPlaces(ash, gameData).filter((a) => a.animal.id === 'nezuko');
+    const { x, z } = animals[0]!;
+    const pack = new Pack(landOf(ash), createLook(), flat);
+    const moment = { seconds: STEP, x: x + 20, z, hour: 10, animals, people: [], talking: false };
+    const seen = new Set<string>();
+    for (let t = 0; t < 90; t += STEP) {
+      pack.update({ ...moment, deadline: Infinity });
+      for (const dog of pack.near)
+        seen.add(`${dog.doing} ${Math.hypot(dog.x - x, dog.z - z) < 0.5}`);
+    }
+    expect([...seen]).toEqual(['lie true']);
   });
 });

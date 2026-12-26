@@ -1,0 +1,208 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "companion-idony",
+  "title": "Idony Marsh",
+  "start": "hub",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "companion-idony"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hub": {
+      "text": "\"Yes?\" The notebook's already open. \"Is this for writing down, or only for saying?\"",
+      "choices": [
+        {
+          "id": "fired",
+          "text": "\"Why did you leave your last place?\"",
+          "once": true,
+          "goto": "fired"
+        },
+        {
+          "id": "pry",
+          "text": "\"You don't like Clerk Pry.\"",
+          "once": true,
+          "goto": "pry"
+        },
+        {
+          "id": "others",
+          "text": "\"What do you make of the others?\"",
+          "when": [
+            {
+              "any": [
+                {
+                  "companion": "nell-ketch",
+                  "is": "with"
+                },
+                {
+                  "companion": "garrick-stoll",
+                  "is": "with"
+                },
+                {
+                  "companion": "sela-thorne",
+                  "is": "with"
+                }
+              ]
+            }
+          ],
+          "once": true,
+          "goto": "others"
+        },
+        {
+          "id": "afraid",
+          "text": "\"Are you afraid of going north?\"",
+          "once": true,
+          "goto": "afraid"
+        },
+        {
+          "id": "copy",
+          "text": "\"Have you still got that copy of my writ?\"",
+          "when": [
+            {
+              "flag": "a1-writ-copied"
+            }
+          ],
+          "once": true,
+          "goto": "copy"
+        },
+        {
+          "id": "part",
+          "text": "\"You should stay here for now.\"",
+          "when": [
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
+          "goto": "part"
+        },
+        {
+          "id": "go",
+          "text": "\"Only for saying. Come on.\"",
+          "end": true
+        }
+      ]
+    },
+    "fired": {
+      "text": "\"I didn't leave. I was let go. I took the minutes for a town council. The surveyor told them their bridge would fall within the year, and the council said to put that they were satisfied that the bridge was sound.\" She turns her pencil over. \"So I wrote both down. They only wanted the one.\"",
+      "choices": [
+        {
+          "id": "did",
+          "text": "\"And did it fall?\"",
+          "goto": "fell"
+        }
+      ]
+    },
+    "fell": {
+      "text": "\"In spring,\" says Idony. \"On a market day. They sent somebody round to ask me for the page.\"\n\n\"Did you give it to them?\"\n\n\"I gave them a copy.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"Remind me never to lie to you.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "pry": {
+      "text": "\"He's perfectly correct. That's what I don't like.\" She shows you her page. \"Look at that g. We had the same teacher. When I read his ledger, I can't get rid of the feeling that I wrote it myself, and that I didn't notice.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"You'd have noticed.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "others": {
+      "text": "\"I have a page for each of them.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "companion": "garrick-stoll",
+              "is": "with"
+            }
+          ],
+          "text": "\"I have a page for each of them. Garrick's is mostly the times that he's stopped talking. I put a small line. There are nine.\"\n\nShe closes the book on it. \"I won't ask him. I just think that somebody ought to be counting.\""
+        },
+        {
+          "when": [
+            {
+              "companion": "nell-ketch",
+              "is": "with"
+            }
+          ],
+          "text": "\"I have a page for each of them. I can't keep up with Nell. She said 'I'm fine' four times yesterday, and I ran out of ways to spell it.\""
+        },
+        {
+          "when": [
+            {
+              "companion": "sela-thorne",
+              "is": "with"
+            }
+          ],
+          "text": "\"I have a page for each of them. Sela's has six words on it. They're all good.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"What's on mine?\"",
+          "goto": "mine"
+        }
+      ]
+    },
+    "mine": {
+      "text": "\"You ask people things,\" says Idony, \"and then you wait. You've no idea how seldom I get to write down the second part.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Leave it at that",
+          "goto": "hub"
+        }
+      ]
+    },
+    "afraid": {
+      "text": "\"Yes. It's very interesting. My writing goes smaller.\" She holds the page out, so that you can compare. \"I've always written down what other people did. I thought, just once, I'd like to be where it says 'and also present'.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"Also present, Idony Marsh.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "copy": {
+      "text": "\"In the lining of my coat. With a list of what else is in the lining of my coat.\" \"I know it isn't proof of anything. It's only true.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"Keep it there.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "part": {
+      "text": "\"Then I'll sit by the well, and be boring,\" says Idony. \"People will say anything to you, if you're boring enough. Come and fetch me.\"",
+      "effects": [
+        {
+          "leave": "idony-marsh"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I will.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}

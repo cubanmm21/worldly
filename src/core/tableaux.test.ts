@@ -14,12 +14,17 @@ import { postPlaces } from './posts';
 import { residentPlaces } from './residents';
 import { atMoment } from './staging.testing';
 import type { GameState } from './state';
+import { settleStory } from './story';
+import { playTurn } from './turn';
 import { castPlaces, cloakPlaces, DEAD_DOINGS, tableauProblems, tableauSchema } from './tableaux';
 
 const apart = (a: { x: number; z: number }, b: { x: number; z: number }): number =>
   Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
 const residentAt = (game: GameState, id: string) =>
   residentPlaces(game, gameData).find((r) => r.resident.id === id);
+/** The game after everything that is due by itself has happened. */
+const settled = (game: GameState): GameState =>
+  playTurn(game, gameData, (turn) => settleStory(turn));
 const looks = (game: GameState): string[] =>
   castPlaces(game, gameData).flatMap((p) => p.cast.look ?? []);
 
@@ -68,6 +73,13 @@ describe('tableaux', () => {
     // Joss lies under a cloak from the first.
     const joss = castPlaces(fallen, gameData).find((p) => p.cast.look === 'joss-tilney');
     expect(cloakPlaces(fallen, gameData)[0]).toMatchObject({ x: joss?.x, z: joss?.z });
+    // Pell may outlive the oak. Then he falls with Had, far out on the east way.
+    const later = atMoment({ chapter: 'silence', flags: [...flags, 'a3-pell-lived'] });
+    const [pell, had] = ['pell-harker', 'hadley-roke'].map((id) =>
+      castPlaces(later, gameData).filter((p) => p.cast.look === id),
+    );
+    expect(pell).toHaveLength(1);
+    expect(apart(pell![0]!, had![0]!)).toBeLessThan(5);
     // None of them can still be spoken to.
     const said = residentPlaces(fallen, gameData).map((r) => r.resident.id);
     for (const id of ['calt', 'mara-venn', 'pell-harker']) expect(said).not.toContain(id);
@@ -102,13 +114,15 @@ describe('tableaux', () => {
   it('empties the village as it burns, and leaves the few who are left', () => {
     const burning = { ...atMoment({ chapter: 'hill' }), places: { ashfield: 'burning' as const } };
     expect(postPlaces(burning, gameData)).toEqual([]);
-    expect(residentPlaces(burning, gameData)).toEqual([]);
+    const well = findPlace(burning, gameData, { settlement: 'ashfield', thing: 'well' })!;
+    const left = residentPlaces(burning, gameData).filter((r) => apart(r, well) < 200);
+    expect(left.map((r) => r.resident.id)).toEqual([]);
     const ash = { ...burning, chapter: 'ash' };
     const people = castPlaces(ash, gameData);
     expect(people.filter((p) => p.cast.child).length).toBeGreaterThan(9);
     expect(people.length).toBeGreaterThan(15);
     expect(cloakPlaces(ash, gameData).map((c) => c.cloak.over)).toEqual(['row']);
-    expect(residentAt(ash, 'odile')).toBeUndefined();
+    expect(residentAt(ash, 'tib-fennick')).toBeUndefined();
     expect(residentAt(ash, 'christian')).toMatchObject({ doing: 'carry' });
     const dog = (game: GameState, id: string) =>
       animalPlaces(game, gameData).find((a) => a.animal.id === id);
@@ -118,6 +132,22 @@ describe('tableaux', () => {
     const [osric, toqui] = [residentAt(saved, 'osric-wend'), dog(saved, 'toqui')];
     expect(osric).toMatchObject({ doing: 'sleep' });
     expect(osric && toqui && apart(osric, toqui)).toBeLessThan(1.6);
+  });
+
+  it('hands a film the way its camera looks, how near it is, and for how long', () => {
+    const { film } = settled(atMoment({ chapter: 'hill' }));
+    const turn = film.find((f) => f.shows === 'eight-turn');
+    expect(turn).toMatchObject({ near: 20, stays: 5 });
+    expect((turn?.faceX ?? 0) ** 2 + (turn?.faceZ ?? 0) ** 2).toBeCloseTo(1);
+    // The four pictures of the eight are over within half a minute or so, and end with them gone.
+    const eight = film.filter((f) => f.shows?.startsWith('eight-'));
+    expect(eight.map((f) => f.shows)).toEqual([
+      'eight-stand',
+      'eight-stand',
+      'eight-turn',
+      'eight-leave',
+    ]);
+    expect(eight.reduce((sum, f) => sum + (f.stays ?? 0), 0)).toBeLessThanOrEqual(32);
   });
 
   it('refuses people nobody knows, and the dead who could speak', () => {

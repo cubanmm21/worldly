@@ -14,6 +14,7 @@
     act,
     currentFighter,
     decide,
+    isPlayed,
     planMove,
     problemWith,
     reachOf,
@@ -76,7 +77,7 @@
 
   const bout = $derived({ fight: shown, field, content });
   const who = $derived(currentFighter(shown));
-  const yours = $derived(!playing && !shown.ending && who.side === 'party');
+  const yours = $derived(!playing && !shown.ending && isPlayed(who));
   const reach = $derived(yours ? reachOf(bout, who).spots : []);
   const preview = $derived(
     yours && pointer ? previewAt(bout, aim, pointer.spot, pointer.at) : undefined,
@@ -115,7 +116,7 @@
 
   /** Lets an enemy whose turn it is do the next thing. */
   async function think(): Promise<void> {
-    if (real.ending || currentFighter(real).side === 'party') {
+    if (real.ending || isPlayed(currentFighter(real))) {
       plan = [];
       return;
     }

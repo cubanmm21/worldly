@@ -1,5 +1,5 @@
 <!--
-  Step 1: where the hero was born. The land itself fills the picture, with
+  Step 1: the hero's lineage, the land their family came from. That land fills the picture, with
   some of its people; a map shows where it lies.
 
   Depends on: draft.svelte.ts, WorldMap, core/land.ts (type).
@@ -15,9 +15,9 @@
 </script>
 
 <section class="words">
-  <p class="lead">You were born in</p>
+  <p class="lead">You were born in Ashfield, to a family from</p>
   <h1>{draft.culture.name}</h1>
-  <div class="options" role="group" aria-label="Homeland">
+  <div class="options" role="group" aria-label="Lineage">
     {#each cultures as culture (culture.id)}
       <button
         class="option"
@@ -31,12 +31,12 @@
     {/each}
   </div>
   <p>{draft.culture.description}</p>
-  <h2>Its people</h2>
+  <h2>What you have of it</h2>
   <p>
     {#each draft.races as race, i (race.id)}{i > 0 ? ', ' : ''}{#if race.cultureId}<em>
           {race.name}
-        </em>, who live nowhere else{:else}{race.name}{/if}{/each}. Together they are the
-    {draft.culture.people}.
+        </em>, who come from nowhere else{:else}{race.name}{/if}{/each}. Your name, your looks, and
+    a few words that nobody else in Ashfield says quite like that.
   </p>
   <div class="map">
     {#if land}<WorldMap {land} cultureId={draft.cultureId} label={draft.culture.name} />{/if}

@@ -1,6 +1,6 @@
 <!--
-  The emblem of a fighter: their letters on a round disc for the party, or on a
-  pointed shield for its enemies, so that sides differ in shape and not only in
+  The emblem of a fighter: their letters on a round disc for the party, on
+  a square for friends who fight beside it by themselves, or on a pointed shield for enemies, so that sides differ in shape and not only in
   colour. Purely a picture; whoever uses it writes the name beside it.
 
   Depends on: core/fight (types).
@@ -8,11 +8,24 @@
 <script lang="ts">
   import type { Side } from '../../core/fight';
 
-  let { initials, side }: { initials: string; side: Side } = $props();
+  let {
+    initials,
+    side,
+    isFriend = false,
+  }: {
+    initials: string;
+    side: Side;
+    /** On the party's side, but nobody's to command. */
+    isFriend?: boolean;
+  } = $props();
 </script>
 
-<svg viewBox="0 0 40 40" class={side} aria-hidden="true">
-  {#if side === 'party'}
+<svg viewBox="0 0 40 40" class={isFriend ? 'friend' : side} aria-hidden="true">
+  {#if isFriend}
+    <rect class="field" x="4" y="4" width="32" height="32" rx="5" />
+    <rect class="rule" x="7" y="7" width="26" height="26" rx="3" />
+    <text x="20" y="21">{initials}</text>
+  {:else if side === 'party'}
     <circle class="field" cx="20" cy="20" r="17.5" />
     <circle class="rule" cx="20" cy="20" r="14.5" />
     <text x="20" y="21">{initials}</text>
@@ -43,6 +56,10 @@
 
   .party .field {
     fill: #4d5a2a;
+  }
+
+  .friend .field {
+    fill: #34566b;
   }
 
   .foes .field {

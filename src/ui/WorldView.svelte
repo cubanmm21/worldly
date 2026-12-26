@@ -134,7 +134,7 @@
   {#if session.opening && session.game}
     <Opening game={session.game} content={session.content} {descend} />
   {:else}
-    {#if fight && stage}
+    {#if fight && stage && !fight.talks}
       <FightControls view={fight} controls={stage.fight} content={session.content} {quiet}>
         {#snippet aftermath()}<Aftermath bout={fight!.bout} />{/snippet}
       </FightControls>

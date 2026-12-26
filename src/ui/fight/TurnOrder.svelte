@@ -46,7 +46,7 @@
   function described(f: Fighter): string {
     const parts = [
       names.get(f.id)?.title ?? f.name,
-      f.side === 'party' ? 'on your side' : 'enemy',
+      f.ally ? 'a friend, who acts alone' : f.side === 'party' ? 'on your side' : 'enemy',
       ...(f.id === current.id ? ['acting now'] : []),
       f.state === 'downed'
         ? f.steadied
@@ -77,7 +77,7 @@
           onpointerenter={() => lookAt(f.id)}
         >
           <span class="emblem">
-            <Emblem initials={names.get(f.id)?.initials ?? '?'} side={f.side} />
+            <Emblem initials={names.get(f.id)?.initials ?? '?'} side={f.side} isFriend={f.ally} />
           </span>
           <span class="name">{names.get(f.id)?.title ?? f.name}</span>
           {#if f.state === 'downed'}

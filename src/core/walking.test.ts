@@ -87,6 +87,7 @@ describe('encounters', () => {
     );
     const content = {
       ...testContent,
+      cues: {},
       scenes: { ...testContent.scenes, ...Object.fromEntries(waiting) },
     };
     let met = 0;

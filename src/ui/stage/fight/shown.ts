@@ -74,6 +74,21 @@ export function showEvent(fight: Fight, event: FightEvent): void {
     case 'escaped':
       put(event.who, { state: 'escaped', conditions: [] });
       return;
+    case 'entered': {
+      // Someone who got away can be called back.
+      const { id } = event.fighter;
+      const at = fight.fighters.findIndex((f) => f.id === id);
+      if (at < 0) fight.fighters.push(structuredClone(event.fighter));
+      else fight.fighters[at] = structuredClone(event.fighter);
+      if (!fight.order.includes(id)) fight.order.push(id);
+      return;
+    }
+    case 'ground':
+      fight.ground = structuredClone(event.ground);
+      return;
+    case 'breathed':
+      for (const { id, health, stamina } of event.rested) put(id, { health, stamina });
+      return;
     case 'ended':
       fight.ending = event.ending;
   }

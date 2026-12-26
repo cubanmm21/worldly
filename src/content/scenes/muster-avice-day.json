@@ -1,0 +1,18 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-avice-day",
+  "title": "Avice Dunmore",
+  "start": "hail",
+  "passages": {
+    "hail": {
+      "text": "\"I'm quite well, thank you,\" says Avice Dunmore, who hadn't been asked. She's looking north, over the roofs, to where the field paths go. \"I'll be stopping in tonight. If anybody wants to know.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Good day, Avice.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}

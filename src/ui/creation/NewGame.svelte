@@ -33,7 +33,7 @@
   const draft = new Draft(untrack(() => session.content));
 
   const STEPS = [
-    { id: 'homeland', name: 'Homeland' },
+    { id: 'homeland', name: 'Lineage' },
     { id: 'race', name: 'Race' },
     { id: 'looks', name: 'Looks' },
     { id: 'background', name: 'Background' },

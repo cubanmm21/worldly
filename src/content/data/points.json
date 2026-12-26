@@ -2,6 +2,128 @@
   "$schema": "./points.schema.json",
   "points": [
     {
+      "id": "own-door",
+      "name": "Your own door",
+      "does": "Look at your door",
+      "place": {
+        "settlement": "ashfield",
+        "spot": "hero-door"
+      },
+      "sceneId": "muster-own-door",
+      "when": [
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "notice-board",
+      "name": "The notice board",
+      "does": "Read the notices",
+      "place": {
+        "settlement": "ashfield",
+        "thing": "board",
+        "aside": -0.8
+      },
+      "sceneId": "muster-board",
+      "when": [
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "field-prints",
+      "name": "The burnt field",
+      "does": "Look at the ash",
+      "place": {
+        "settlement": "ashfield",
+        "at": [-22.5, 137]
+      },
+      "sceneId": "muster-field-prints",
+      "when": [
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "chalk-inn",
+      "name": "The number on the inn",
+      "does": "Look at the chalk",
+      "place": {
+        "settlement": "ashfield",
+        "building": "inn",
+        "aside": -0.9
+      },
+      "once": true,
+      "says": "4. The house beside it is 31.",
+      "effects": [
+        {
+          "setFlag": "a1-saw-chalk-numbers"
+        }
+      ],
+      "when": [
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "barn-seal",
+      "name": "The tithe barn",
+      "does": "Look at the seal",
+      "place": {
+        "settlement": "ashfield",
+        "building": "tithe-barn",
+        "aside": 1.2
+      },
+      "once": true,
+      "says": "A sun in red wax, on the door of an empty barn.",
+      "when": [
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "goat-stake",
+      "name": "The goat stake",
+      "does": "Look at the stake",
+      "place": {
+        "site": "goat-stake",
+        "spot": "stake"
+      },
+      "when": [
+        {
+          "flag": "a1-knows-goat-stake"
+        },
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
+        }
+      ],
+      "once": true,
+      "sceneId": "king-stake"
+    },
+    {
       "id": "old-cairn",
       "name": "The cairn",
       "does": "Look at the cairn",
@@ -757,6 +879,274 @@
         }
       ],
       "sceneId": "cave-door"
+    },
+    {
+      "id": "stow-scales",
+      "name": "The great scales",
+      "does": "Look at the scales",
+      "place": {
+        "settlement": "stowbridge",
+        "spot": "scales"
+      },
+      "says": "Two empty pans, dead level. Somebody has polished them."
+    },
+    {
+      "id": "stow-granary",
+      "name": "The empty granary",
+      "does": "Look between the boards",
+      "place": {
+        "settlement": "stowbridge",
+        "at": [16.2, 11.2],
+        "faces": [1, -0.3]
+      },
+      "says": "Three floors, swept clean. In the middle of the last one, a broom."
+    },
+    {
+      "id": "stow-contracts",
+      "name": "The lodge’s board",
+      "does": "Read the contracts",
+      "place": {
+        "settlement": "stowbridge",
+        "spot": "lodge-board"
+      },
+      "says": "Rats, a lost ring, rats. Something in Ashfield’s fields: posted nine times, each in a neater hand."
+    },
+    {
+      "id": "old-bridge-look",
+      "name": "The old bridge",
+      "does": "Look over the side",
+      "place": {
+        "site": "old-bridge",
+        "spot": "bridge-crown"
+      },
+      "says": "Three good arches, and nettles going under them. The river left. The bridge had been paid for."
+    },
+    {
+      "id": "king-turf",
+      "name": "The new turf",
+      "does": "Look at the turf",
+      "place": {
+        "settlement": "kingstead",
+        "spot": "new-turf"
+      },
+      "says": "Turf, laid very square, where a fourth rick would stand. It’s been watered. At one edge the soil is black."
+    },
+    {
+      "id": "king-pegs",
+      "name": "The pegs",
+      "does": "Look into the pen",
+      "place": {
+        "settlement": "kingstead",
+        "spot": "goat-gate"
+      },
+      "says": "Forty pegs. Nine have a bit of rope on them, and no goat."
+    },
+    {
+      "id": "king-shutters",
+      "name": "The shutters",
+      "does": "Look at the shutters",
+      "place": {
+        "settlement": "kingstead",
+        "spot": "north-shutters"
+      },
+      "says": "Boarded, on the side toward the hills. On that side only. There are flowers in front."
+    },
+    {
+      "id": "road-shrine",
+      "name": "The wayside shrine",
+      "does": "Look into the shrine",
+      "place": {
+        "site": "south-halt",
+        "spot": "shrine"
+      },
+      "says": "Three wax stubs and a saint with no face left. Somebody still sweeps the step."
+    },
+    {
+      "id": "farm-door",
+      "name": "The farmhouse",
+      "does": "Read the door",
+      "place": {
+        "site": "empty-farm",
+        "spot": "door"
+      },
+      "says": "Under the notice, in charcoal: GONE SOUTH TO MY SISTER’S. THE CAT GOES WHERE SHE LIKES."
+    },
+    {
+      "id": "farm-hearth",
+      "name": "A cold fire",
+      "does": "Look in the ashes",
+      "place": {
+        "site": "empty-farm",
+        "spot": "hearth"
+      },
+      "once": true,
+      "says": "They burnt the chairs first. Under a flat stone, somebody kept a little back, and forgot it.",
+      "effects": [
+        {
+          "silver": 9
+        }
+      ]
+    },
+    {
+      "id": "counting-stone",
+      "name": "The counting stone",
+      "does": "Read the marks",
+      "place": {
+        "site": "tithe-stone",
+        "spot": "stone"
+      },
+      "says": "One stroke for each tithe cart, in fives. Forty years of tidy rows. The last row is long, and nobody closed it."
+    },
+    {
+      "id": "black-trees",
+      "name": "The black trees",
+      "does": "Look closer",
+      "place": {
+        "site": "burnt-break",
+        "spot": "row"
+      },
+      "says": "Black to the top. But low on the sixth one, out of the wind, there are four green leaves."
+    },
+    {
+      "id": "lane-barrel",
+      "name": "A barrel",
+      "does": "Open the barrel",
+      "place": {
+        "site": "drowned-lane",
+        "spot": "island"
+      },
+      "once": true,
+      "says": "Dry as a cupboard. Clean linen, folded small, and a carter’s purse. He meant to come back when the water went down.",
+      "effects": [
+        {
+          "bandages": 2
+        },
+        {
+          "silver": 12
+        }
+      ]
+    },
+    {
+      "id": "watch-wall",
+      "name": "The tower wall",
+      "does": "Read the wall",
+      "place": {
+        "site": "old-watch",
+        "spot": "foot"
+      },
+      "says": "Names, cut deep, one under another. The oldest are worn smooth. The last is WAT, with room left below it."
+    },
+    {
+      "id": "watch-view",
+      "name": "A flat stone",
+      "does": "Look out",
+      "place": {
+        "site": "old-watch",
+        "spot": "stone"
+      },
+      "says": "Ashfield, and Kingstead’s mill beyond it. You could count every cart on three roads from here."
+    },
+    {
+      "id": "nine-sisters",
+      "name": "The Nine Sisters",
+      "does": "Count the stones",
+      "place": {
+        "site": "nine-stones",
+        "spot": "middle"
+      },
+      "says": "Seven stand and one lies down. You count again, and it is still eight. The grass in the middle is short, and nothing grazes here."
+    },
+    {
+      "id": "bee-bench",
+      "name": "A basket on the bench",
+      "does": "Look in the basket",
+      "place": {
+        "site": "hermits-garden",
+        "spot": "bench"
+      },
+      "once": true,
+      "says": "Rolled linen, sewn at the edges, and a slate: TAKE ONE. LEAVE THE BEES BE. The kettle beside it is warm.",
+      "effects": [
+        {
+          "bandages": 1
+        },
+        {
+          "draughts": 1
+        }
+      ]
+    },
+    {
+      "id": "lantern-mound",
+      "name": "The Lantern Mound",
+      "does": "Look at the lanterns",
+      "place": {
+        "site": "turnip-barrow",
+        "spot": "door"
+      },
+      "says": "Turnips, hollowed out, with a stub of tallow in each. Every face is different. One has your grandmother’s nose."
+    },
+    {
+      "id": "charcoal-stack",
+      "name": "The charcoal stack",
+      "does": "Feel the turf",
+      "place": {
+        "site": "burners-clearing",
+        "spot": "stack"
+      },
+      "says": "Warm as a loaf. Three days to burn, and someone must sit up with it. The bed under the lean-to is still made."
+    },
+    {
+      "id": "giant-den",
+      "name": "A den",
+      "does": "Reach inside",
+      "place": {
+        "site": "fallen-giant",
+        "spot": "den"
+      },
+      "once": true,
+      "says": "Fur, bones, and a belt pouch chewed at the strap. Whatever lives here only wanted the leather.",
+      "effects": [
+        {
+          "silver": 7
+        }
+      ]
+    },
+    {
+      "id": "penny-well",
+      "name": "The penny well",
+      "does": "Drop in a coin",
+      "place": {
+        "site": "coin-well",
+        "spot": "well"
+      },
+      "when": [
+        {
+          "silver": 1
+        }
+      ],
+      "once": true,
+      "says": "You count. One. Two. Three. Then, a long way down, it lands on other coins.",
+      "effects": [
+        {
+          "silver": -1
+        }
+      ]
+    },
+    {
+      "id": "landing-stores",
+      "name": "Covered stores",
+      "does": "Lift the canvas",
+      "place": {
+        "site": "quiet-landing",
+        "spot": "stores"
+      },
+      "once": true,
+      "says": "Good southern cloth, and salt, with no stamp on either. On top lies a small purse, and a note: FOR NOT LOOKING.",
+      "effects": [
+        {
+          "silver": 15
+        }
+      ]
     }
   ]
 }

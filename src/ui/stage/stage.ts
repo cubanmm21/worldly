@@ -22,12 +22,14 @@ import {
 import type { Action } from '../../core/actions';
 import { emptyOutfit, randomAppearance, townsfolkOutfit } from '../../core/appearance';
 import { outfitOf } from '../../core/gear';
+import type { BattleCall } from '../../core/fights';
 import { isElsewhere } from '../../core/guardLog';
 import { modeOf } from '../../core/reducer';
 import type { GameContent } from '../../core/content';
 import { Dice } from '../../core/dice';
 import { FOG_CELL, isSeen } from '../../core/fog';
 import { squareOf } from '../../core/walking';
+import { smoothstep } from '../../core/noise';
 import { dressingsNow } from '../../core/dressing';
 import { landOf, METRES, type Land } from '../../core/land';
 import { PLAYER_ID } from '../../core/character';
@@ -73,7 +75,7 @@ import { createLook, showExplored } from './look';
 import { Nature } from './nature/nature';
 import { buildMotes } from './particles';
 import { Finish } from './post';
-import type { FightControls, FightView } from '../fight/view';
+import type { FightControls, FightView, Told } from '../fight/view';
 import { plainWords } from '../slanted';
 import type { Quality } from './quality';
 import { buildBridges } from './roads';
@@ -111,6 +113,10 @@ const LEFT_BEHIND = 90;
 const ARRIVES = 2;
 /** The share of the haze that lifts from what the camera turns to. */
 const CLEARS = 0.6;
+/** How fast the light changes on the way into a dim wood, per second. */
+const GLOOM_EASE = 0.8;
+/** The gloom of a wood fades between these distances of the camera, in metres. */
+const GLOOM_WITHIN = [45, 110] as const;
 /** Where on the picture something is plain to see without moving the camera, from the middle, of 1. */
 const PLAIN = 0.8;
 /** Half the width of a walking person, which keeps them out of trees, in metres. */
@@ -302,6 +308,8 @@ export class Stage {
   #last = 0;
   /** The time of day last shown, which eases after jumps in time. */
   #hour: number;
+  /** How dim and misty it is around the hero. It eases after them. */
+  #gloom = 0;
 
   constructor(host: HTMLElement, labelHost: HTMLElement, hooks: StageHooks) {
     this.#host = host;
@@ -343,7 +351,7 @@ export class Stage {
     );
     this.#crowd = new Crowd(this.#land, this.#look, surface, hooks.content.races, hooks.quality);
     this.#followers = new Followers(this.#land, this.#look, hooks.content, surface, (x, z) =>
-      this.#nature.trunkNear(x, z, BODY),
+      this.#isBarred(x, z),
     );
     this.#garrison = new Garrison(
       this.#land,
@@ -391,6 +399,7 @@ export class Stage {
       places: () =>
         Object.fromEntries(this.#followers.people.map(({ id, x, z }) => [id, { x, z }])),
       take: (id) => this.#take(id),
+      isShownDead: (id) => this.#cast.shows(id),
       giveBack: (id, handed) => {
         this.#giveBack(id, handed);
       },
@@ -427,7 +436,7 @@ export class Stage {
     this.#walker = new Walker(
       this.#land,
       game.position,
-      (x, z) => this.#nature.trunkNear(x, z, BODY),
+      (x, z) => this.#isBarred(x, z),
       (x, z) => {
         this.#edge.note(x, z);
         hooks.act({ type: 'walk', x, z });
@@ -471,6 +480,16 @@ export class Stage {
   /** What the controls of a fight can do. */
   get fight(): FightControls {
     return this.#fights.controls;
+  }
+
+  /** Whether something of a fight is still being shown. */
+  get isFightPlaying(): boolean {
+    return this.#fights.isPlaying;
+  }
+
+  /** What a fight has shown so far. */
+  get fightTold(): readonly Told[] {
+    return this.#fights.told;
   }
 
   /** Changes how finely the world is drawn. */
@@ -578,9 +597,10 @@ export class Stage {
     if (free) {
       this.#runClock(seconds);
       if (this.#fights.checkNoticed(game)) this.#walker.stop();
-    } else if (game.call !== null && modeOf(game) === 'called' && !this.#hooks.waits()) {
+    } else if (modeOf(game) === 'called' && !this.#hooks.waits()) {
       this.#walker.settle();
-      this.#fights.start(this.#hooks.game(), game.call, 'them');
+      if (game.call !== null) this.#fights.start(this.#hooks.game(), game.call, 'them');
+      else this.#fights.startCalled(this.#hooks.game());
     }
     this.#placeHero();
 
@@ -625,6 +645,7 @@ export class Stage {
       sight === 'away' ? AWAY_HOUR : this.#hour,
       focus,
       Math.min(420, Math.max(26, distance * 1.15)),
+      this.#gloomHere(seconds, near, distance),
     );
 
     this.#followers.work(start + allowed);
@@ -836,12 +857,26 @@ export class Stage {
     this.#relabel();
   }
 
+  /** Whether something that core does not know of is in the way: a trunk, or what the story put there. */
+  #isBarred(x: number, z: number): boolean {
+    return this.#nature.trunkNear(x, z, BODY) || this.#settlements.isBarred(x, z);
+  }
+
+  /** How much the trees around the hero dim what is shown. Whoever looks from high above sees over them. */
+  #gloomHere(seconds: number, near: boolean, distance: number): number {
+    const { x, z } = this.#filmed ?? this.#heroAt;
+    const gloom = this.#land.gloomAt(x, z);
+    this.#gloom += (gloom - this.#gloom) * (1 - Math.exp(-seconds * GLOOM_EASE));
+    return near ? this.#gloom * (1 - smoothstep(GLOOM_WITHIN[0], GLOOM_WITHIN[1], distance)) : 0;
+  }
+
   /** Shows the conversation of the hero, if there is one. */
   #converse(seconds: number, game: GameState): void {
     const talking = isTalking(game);
     // A game that was saved in the middle of a dialogue goes on with it.
     if (talking) this.#partner ??= this.#partnerIn(game);
-    const them = talking ? this.#partner : undefined;
+    // In a battle, what has just happened is shown first.
+    const them = talking && !this.#fights.isPlaying ? this.#partner : undefined;
     this.#rig.converse(them);
     if (!them) {
       this.#talk.end(this.#speech);
@@ -900,10 +935,14 @@ export class Stage {
     const whom = scene?.with;
     switch (whom?.kind) {
       case 'person':
-        return this.#partnerOf(
-          [...this.#followers.people, ...this.#escort.people, ...this.#crowd.people].find(
-            (p) => p.resident?.id === whom.id,
-          ),
+        // In the middle of a battle they are among those who fight.
+        return (
+          this.#fights.friend(whom.id) ??
+          this.#partnerOf(
+            [...this.#followers.people, ...this.#escort.people, ...this.#crowd.people].find(
+              (p) => p.resident?.id === whom.id,
+            ),
+          )
         );
       case 'point': {
         const at = this.#points.find((p) => p.point.id === whom.id);
@@ -990,6 +1029,16 @@ export class Stage {
     }
     const { x: east, y: up, z: south } = this.#sky.direction;
     return { x: east, y: up, z: south, glare: 1 - night * 0.8 };
+  }
+
+  /** Whether a fight waits for the player to decide. */
+  get isYourTurn(): boolean {
+    return this.#fights.isYours;
+  }
+
+  /** Begins a battle of the story around a spot, such as the middle of a camp. */
+  startBattle(call: Omit<BattleCall, 'things'>): void {
+    this.#fights.startBattle(call);
   }
 
   /** Sees to it that the column core wants on the road is there, and no other. */
@@ -1474,7 +1523,7 @@ export class Stage {
     const walker = new Walker(
       this.#land,
       { x: from.x, z: from.z },
-      (atX, atZ) => this.#nature.trunkNear(atX, atZ, BODY),
+      (atX, atZ) => this.#isBarred(atX, atZ),
       () => undefined,
     );
     walker.goTo({ x: x + (from.x - x) * near, z: z + (from.z - z) * near });

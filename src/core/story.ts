@@ -55,7 +55,9 @@ export type Cue = z.infer<typeof cueSchema>;
 
 /** Whether a new scene can begin now. */
 function isFree(state: GameState): boolean {
-  return !state.scene && !state.fight && state.call === null && !state.ending;
+  return (
+    !state.scene && !state.fight && state.call === null && state.battle === null && !state.ending
+  );
 }
 
 /** Lets happen whatever has become due. */

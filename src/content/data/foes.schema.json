@@ -211,6 +211,44 @@
             "maximum": 100,
             "description": "How well it picks what to do: 100 always takes what it thinks best."
           },
+          "role": {
+            "description": "\"line\" fights like anyone, and is what all are who have none. \"shield\" stays by weaker friends, \"archer\" keeps farther away, \"surgeon\" helps the fallen first, \"burner\" throws fire but not at friends, and while a \"drummer\" drums none of their side runs.",
+            "type": "string",
+            "enum": [
+              "line",
+              "shield",
+              "archer",
+              "surgeon",
+              "burner",
+              "drummer"
+            ]
+          },
+          "abilities": {
+            "description": "What they have learned, from abilities.json.",
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
+          "carries": {
+            "description": "What they have with them to help the hurt.",
+            "type": "object",
+            "properties": {
+              "bandages": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "draughts": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              }
+            },
+            "additionalProperties": false
+          },
           "leader": {
             "type": "boolean",
             "description": "Others of its side stand firmer while it stands."

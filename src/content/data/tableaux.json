@@ -428,6 +428,11 @@
         },
         {
           "not": {
+            "flag": "a3-pell-lived"
+          }
+        },
+        {
+          "not": {
             "flag": "a3-tags-taken"
           }
         },
@@ -451,6 +456,44 @@
             "faces": [1, 0.35]
           },
           "doing": "slumped"
+        }
+      ]
+    },
+    {
+      "id": "pell-fell-east",
+      "note": "Pell, if he lived through the oak: he went after Had, and lies a little behind him.",
+      "when": [
+        {
+          "flag": "a3-pell-dead"
+        },
+        {
+          "flag": "a3-pell-lived"
+        },
+        {
+          "not": {
+            "flag": "a3-tags-taken"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-squad-laid-to-rest"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "people": [
+        {
+          "look": "pell-harker",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [33.4, 3.6],
+            "faces": [1, 0.1]
+          },
+          "doing": "laid"
         }
       ]
     },

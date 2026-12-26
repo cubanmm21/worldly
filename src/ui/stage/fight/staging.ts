@@ -4,18 +4,23 @@
  * same time where the events say so. A script moves actors, shows words over
  * heads, and tells when what it shows has become true.
  *
+ * Turns of those whom nobody plays may overlap: each turn is a lane, and the next
+ * one begins early if nobody in it has a part in those still going on. Whatever
+ * concerns everyone (`ALONE`) has the stage to itself.
+ *
  * To play a new kind of event: a case in `#script`.
  *
- * Depends on: core/fight (types), actor.ts.
+ * Depends on: core/fight, actor.ts.
  */
-import type {
-  Ability,
-  Fight,
-  FightContent,
-  Fighter,
-  FightEvent,
-  Shown,
-  Spot,
+import {
+  isPlayed,
+  type Ability,
+  type Fight,
+  type FightContent,
+  type Fighter,
+  type FightEvent,
+  type Shown,
+  type Spot,
 } from '../../../core/fight';
 import type { Actor, Deed, DeedOptions } from './actor';
 
@@ -45,6 +50,18 @@ const KICKED_UP = 0.8;
 const LEAN = 6;
 /** Seconds between a blow landing and what follows, and of quiet between turns. */
 const BEAT = { blow: 0.28, turn: 0.25, word: 0.35, fall: 0.6 } as const;
+/** Seconds of quiet after someone has fallen for good because the story says so. */
+const HUSH = 1.7;
+/** How long a line is up before the fight goes on, in seconds, and for each letter. */
+const LINE = { least: 0.7, letter: 0.022 } as const;
+/** How fast goats run, and fire pots fly, in metres a second. */
+const GOATS = 8;
+const LOBBED = 13;
+/** Turns of others that may go on at once, and from how many fighters on they do. */
+const LANES = 3;
+const CROWD = 8;
+/** How much faster turns go in a crowd while nobody whom the player plays acts. */
+const BRISK = 1.3;
 /** How quickly someone turns, per second. */
 const TURNING = 11;
 
@@ -62,6 +79,8 @@ export interface Seat {
   busy: number;
   /** What they were last told to do. */
   doing: Deed | undefined;
+  /** Whether the story has them fall now. */
+  fated?: boolean;
   /** How they were last hit, which is how they fall if they die of it. */
   blow?: DeedOptions;
 }
@@ -84,6 +103,12 @@ export interface StagingHost {
   readonly fly: (from: Spot, at: Spot, seconds: number, weapon: string) => void;
   /** Dirt, light, or frost where an ability lands, this many metres around. */
   readonly puff: (at: Spot, radius: number, kind: Shown) => void;
+  /** Someone comes into the fight, and needs a seat. */
+  readonly enter: (fighter: Fighter) => void;
+  /** Someone says something aloud. */
+  readonly speak: (id: string, text: string) => void;
+  /** Goats run along some ways, for some seconds. */
+  readonly herd: (ways: readonly (readonly Spot[])[], pace: number) => void;
   /** What the view should follow. */
   readonly watch: (spot: Spot) => void;
 }
@@ -104,11 +129,24 @@ function* together(scripts: Script[]): Script {
   }
 }
 
+/** What happens in one turn, or something that concerns everyone. */
+interface Lane {
+  readonly groups: FightEvent[][];
+  /** Everyone who has a part in it. */
+  readonly ids: Set<string>;
+  /** Whether nothing else may go on at the same time. */
+  readonly alone: boolean;
+  now?: Script | undefined;
+}
+
 /** Plays the events of a fight. */
 export class Staging {
   readonly #host: StagingHost;
-  readonly #groups: FightEvent[][] = [];
-  #now: Script | undefined;
+  /** What is still to begin, and what is going on. The first of those leads the view. */
+  #waiting: Lane[] = [];
+  #going: Lane[] = [];
+  /** The one that is being moved on. */
+  #at: Lane | undefined;
   /** How many times faster than usual it plays. */
   speed = 1;
   #blows = 0;
@@ -119,44 +157,98 @@ export class Staging {
 
   /** Whether something is still to be shown. */
   get isPlaying(): boolean {
-    return this.#now !== undefined || this.#groups.length > 0;
+    return this.#going.length > 0 || this.#waiting.length > 0;
+  }
+
+  /** Turns that have not begun to be shown. */
+  get behind(): number {
+    return this.#waiting.length;
   }
 
   /** Adds what happened to what is to be shown. */
   play(events: readonly FightEvent[]): void {
     for (const event of events) {
-      const last = this.#groups.at(-1);
-      if (event.together && last) last.push(event);
-      else this.#groups.push([event]);
+      let lane = this.#waiting.at(-1) ?? this.#going.at(-1);
+      const group = lane?.groups.at(-1);
+      if (event.together && lane && group) {
+        group.push(event);
+      } else {
+        const alone = ALONE.has(event.type) || (event.type === 'turn' && this.#isPlayed(event.who));
+        if (!lane || alone || lane.alone || event.type === 'turn') {
+          lane = { groups: [], ids: new Set(), alone };
+          this.#waiting.push(lane);
+        }
+        lane.groups.push([event]);
+      }
+      for (const id of partsIn(event)) lane.ids.add(id);
     }
   }
 
   /** Forgets whatever was still to be shown. */
   clear(): void {
-    this.#groups.length = 0;
-    this.#now = undefined;
+    this.#waiting = [];
+    this.#going = [];
+  }
+
+  #isPlayed(id: string): boolean {
+    const fighter = this.#host.shown()?.fighters.find((f) => f.id === id);
+    return fighter !== undefined && isPlayed(fighter);
+  }
+
+  get #isCrowd(): boolean {
+    const standing = this.#host.shown()?.fighters.filter((f) => f.state === 'standing');
+    return (standing?.length ?? 0) > CROWD;
   }
 
   /** Moves everyone on by some seconds. */
   update(seconds: number, seats: Iterable<Seat>): void {
-    const quick = seconds * this.speed;
-    if (!this.#now) this.#begin();
-    else if (this.#now.next(quick).done) {
-      this.#now = undefined;
-      // No frame is lost between two events.
-      this.#begin();
-    }
+    const isBrisk = this.#isCrowd && this.#going.length > 0 && !this.#going.some((l) => l.alone);
+    const quick = seconds * this.speed * (isBrisk ? BRISK : 1);
+    for (const lane of [...this.#going]) this.#move(lane, quick);
+    this.#begin();
     const fighters = this.#host.shown()?.fighters ?? [];
     for (const seat of seats) this.#settle(seat, quick, fighters);
   }
 
-  #begin(): void {
-    while (!this.#now) {
-      const group = this.#groups.shift();
-      if (!group) return;
+  /** Moves a lane on, and takes it away when it is over. */
+  #move(lane: Lane, seconds: number): void {
+    this.#at = lane;
+    if (lane.now?.next(seconds).done) lane.now = undefined;
+    // No frame is lost between two events.
+    while (!lane.now) {
+      const group = lane.groups.shift();
+      if (!group) {
+        this.#going = this.#going.filter((l) => l !== lane);
+        break;
+      }
       const script = together(group.map((event) => this.#script(event)));
-      if (!script.next().done) this.#now = script;
+      if (!script.next().done) lane.now = script;
     }
+    this.#at = undefined;
+  }
+
+  /** Begins what may begin now, in order. */
+  #begin(): void {
+    for (;;) {
+      const [next] = this.#waiting;
+      if (!next || !this.#mayBegin(next)) return;
+      this.#waiting.shift();
+      this.#going.push(next);
+      this.#move(next, 0);
+    }
+  }
+
+  #mayBegin(next: Lane): boolean {
+    if (this.#going.length === 0) return true;
+    // The last one may still grow, until another comes after it.
+    const isWhole = this.#waiting.length > 1;
+    if (!isWhole || next.alone || this.#going.length >= LANES || !this.#isCrowd) return false;
+    return !this.#going.some((l) => l.alone || [...next.ids].some((id) => l.ids.has(id)));
+  }
+
+  /** Has the view follow a spot, if what goes on there leads. */
+  #watch(spot: Spot): void {
+    if (this.#at === undefined || this.#at === this.#going[0]) this.#host.watch(spot);
   }
 
   /** Puts someone where they are, and back to standing, guarding, or lying when they are done. */
@@ -218,7 +310,10 @@ export class Staging {
 
   /** What one event looks like. Whatever it shows has become true once `shown` was called. */
   *#script(event: FightEvent): Script {
-    const { seat, watch } = this.#host;
+    const { seat } = this.#host;
+    const watch = (spot: Spot): void => {
+      this.#watch(spot);
+    };
     const shown = (): void => {
       this.#host.onShown(event);
     };
@@ -387,7 +482,7 @@ export class Staging {
         }
         shown();
         if (event.type === 'downed') this.#say(event.who, 'Down', 'grave');
-        yield* wait(BEAT.fall);
+        yield* wait(who?.fated ? HUSH : BEAT.fall);
         return;
       }
       case 'steadied': {
@@ -432,10 +527,114 @@ export class Staging {
         this.#say(event.who, 'Gets away', 'note');
         yield* wait(BEAT.word);
         return;
+      case 'ground':
+        shown();
+        return;
+      case 'used': {
+        const who = seat(event.who);
+        if (who) {
+          yield* this.#ready(who);
+          watch(event.at);
+          this.#face(who, event.at);
+          yield* wait(this.#do(who, 'shove').lands);
+        }
+        shown();
+        this.#say(event.who, event.does === 'save' ? 'Safe' : 'Open', 'heal');
+        yield* wait(BEAT.word);
+        return;
+      }
+      case 'stampede':
+        shown();
+        this.#host.herd(event.ways, GOATS);
+        yield* wait(BEAT.fall);
+        return;
+      case 'drummed': {
+        const who = seat(event.who);
+        if (who) {
+          yield* this.#ready(who);
+          this.#watch(who);
+          yield* wait(this.#do(who, 'cast').lands);
+        }
+        shown();
+        return;
+      }
+      case 'entered': {
+        this.#host.enter(event.fighter);
+        shown();
+        return;
+      }
+      case 'stage':
+        shown();
+        yield* wait(BEAT.fall);
+        return;
+      case 'said': {
+        shown();
+        const who = seat(event.who);
+        if (who) watch(who);
+        this.#host.speak(event.who, event.text);
+        yield* wait(LINE.least + event.text.length * LINE.letter);
+        return;
+      }
+      case 'fated':
+        yield* this.#fate(event);
+        shown();
+        return;
+      case 'routed':
+        shown();
+        yield* wait(BEAT.fall);
+        return;
+      case 'breathed':
+        shown();
+        yield* wait(BEAT.word);
+        return;
       case 'ended':
         yield* wait(BEAT.fall);
         shown();
     }
+  }
+
+  /** How someone falls whom the story takes: slower than a blow, and without a number. */
+  *#fate(event: Extract<FightEvent, { type: 'fated' }>): Script {
+    const { seat, fly, puff } = this.#host;
+    const who = seat(event.who);
+    if (!who) return;
+    yield* this.#ready(who);
+    who.fated = true;
+    this.#watch(event.at);
+    const far = Math.hypot(event.at.x - event.from.x, event.at.z - event.from.z);
+    switch (event.by) {
+      case 'bolt':
+        yield* wait(BEAT.turn);
+        fly(event.from, event.at, far / FLIGHT, FATAL.bolt);
+        yield* wait(far / FLIGHT);
+        break;
+      case 'flame': {
+        // They put themselves in the way, and hold there.
+        this.#face(who, event.from);
+        this.#do(who, 'guard');
+        const flight = Math.max(BEAT.fall, far / LOBBED);
+        fly(event.from, event.at, flight, FATAL.flame);
+        yield* wait(flight);
+        puff(event.at, 1.4, 'flash');
+        break;
+      }
+      case 'blades': {
+        this.#face(who, event.from);
+        this.#do(who, 'block');
+        const others = event.others.flatMap((id) => seat(id) ?? []);
+        for (const other of others) {
+          yield* this.#ready(other);
+          this.#face(other, event.at);
+          yield* wait(this.#do(other, 'strike', { variant: this.#blows++ }).lands);
+          this.#do(who, 'stagger', { force: 0.6 });
+        }
+        yield* wait(BEAT.blow);
+      }
+    }
+    const from = Math.atan2(event.from.x - who.x, event.from.z - who.z);
+    who.blow = { from: from - who.actor.group.rotation.y, force: 0.5 };
+    this.#do(who, 'stagger', who.blow);
+    yield* wait(BEAT.fall);
   }
 
   /** The beginning of an ability, up to where its blows or what it leaves follow. */
@@ -443,7 +642,7 @@ export class Staging {
     yield* this.#ready(who);
     if (to) {
       this.#face(who, to);
-      this.#host.watch(middle(who, to));
+      this.#watch(middle(who, to));
     }
     if (ability.does === 'whirl') yield* wait(this.#do(who, 'whirl').lands);
     else if (ability.gives?.condition === 'holding') this.#do(who, 'guard');
@@ -462,13 +661,13 @@ export class Staging {
 
   /** A blow or a shot, up to the moment it lands. The rest of the swing goes on by itself. */
   *#blow(event: Extract<FightEvent, { type: 'struck' | 'missed' }>, shown: () => void): Script {
-    const { seat, watch, fly } = this.#host;
+    const { seat, fly } = this.#host;
     const who = seat(event.who);
     const target = seat(event.target);
     if (who) {
       yield* this.#ready(who);
       this.#face(who, event.at);
-      watch(middle(event.from, event.at));
+      this.#watch(middle(event.from, event.at));
       // A whirl has begun already, and strikes everyone in one movement.
       if (who.doing !== 'whirl') {
         const deed = event.ranged ? 'shoot' : event.hand === 'off' ? 'strike-off' : 'strike';
@@ -533,7 +732,7 @@ export class Staging {
       who.x = spot.x;
       who.z = spot.z;
       who.facing = facing;
-      this.#host.watch(who);
+      this.#watch(who);
     }
     who.actor.speed = 0;
   }
@@ -569,7 +768,7 @@ export class Staging {
       const lift = Math.max(0, 0.5 + length * ARC - HOP);
       const height = from + (to - from) * part + 4 * part * (1 - part) * lift;
       who.up = Math.max(0, height - this.#host.heightAt(who.x, who.z));
-      this.#host.watch(who);
+      this.#watch(who);
     }
     who.up = 0;
   }
@@ -584,8 +783,36 @@ export class Staging {
       speed += GRAVITY * seconds;
       who.up = Math.max(0, who.up - speed * seconds);
     }
-    this.#host.watch(who);
+    this.#watch(who);
   }
+}
+
+/** What flies at someone whom the story takes: weapons by id, for how they look. */
+const FATAL = { bolt: 'goblinCrossbow', flame: 'firePots' } as const;
+/** What concerns everyone, and has the stage to itself. */
+const ALONE: ReadonlySet<FightEvent['type']> = new Set<FightEvent['type']>([
+  'began',
+  'round',
+  'ground',
+  'used',
+  'stampede',
+  'entered',
+  'stage',
+  'said',
+  'fated',
+  'routed',
+  'breathed',
+  'ended',
+]);
+
+/** Everyone who has a part in an event. */
+function partsIn(event: FightEvent): string[] {
+  const parts: string[] = [];
+  if ('who' in event) parts.push(event.who);
+  if ('target' in event) parts.push(event.target);
+  if ('by' in event && typeof event.by === 'string') parts.push(event.by);
+  if (event.type === 'collided' && event.into.kind === 'fighter') parts.push(event.into.id);
+  return parts;
 }
 
 /** Nobody stands deeper in water than this, in metres below its surface. */
@@ -626,6 +853,7 @@ const CONDITION_WORDS = {
   blinded: 'Blinded',
   pinned: 'Pinned',
   nimble: 'Light on their feet',
+  drumming: 'The drum beats',
 } as const;
 
 /** What someone does when they do nothing. */

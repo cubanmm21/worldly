@@ -198,6 +198,28 @@ A choice leads to a fight, and the scene goes on after it:
 out. Anywhere else, the effect `{ "fight": "cart-thieves" }` has them attack, wherever they are.
 **A fight that must be lost** is written with `otherwise` and `won` leading on to the same story.
 
+### Battles
+
+A fight in stages, with friends and set moments, is a battle of `battles.json`. An effect calls for it,
+in one of its ways, at a site. Usually a cue does, with one cue for each way:
+
+```json
+{ "id": "battle-lure",
+  "when": [{ "flag": "a3-assault" }, { "flag": "a3-round-taken" }, { "not": { "flag": "a3-camp-taken" } },
+           { "near": { "site": "rooks-hollow", "spot": "south-way" }, "within": 8 }],
+  "effects": [{ "battle": "rooks-camp", "way": "lure", "site": "rooks-hollow" }] }
+```
+
+- **Results are flags.** The battle's own `flag` deeds set them as they happen, and `won` when it is won.
+  Ask for them in cues and scenes like any other flag.
+- **Conversations between stages** are the deed `{ "scene": "hollow-pell" }`, with `when` if it depends on
+  something. The fight waits, and goes on when the scene ends.
+- **Places** are the `points` of the battle, in metres east and south of the middle. A spot of the site
+  with the same name wins over them, and the whole turns with the site.
+- **People** with a `resident` have that resident's looks and name, and are nowhere else meanwhile.
+- If it is not won, its cue may happen again once its conditions hold: make it ask for a place that the
+  `retreat` lies outside of.
+
 ### Chapters and cues
 
 A chapter begins when its `when` holds, but only after the one before it in the file. A cue happens
@@ -274,8 +296,7 @@ sites are only in the template world, so whoever belongs in one is in no other.
 
 Passage text may contain placeholders, filled in when shown: `{name}` (the
 speaker), `{hero}` (the main player), `{place}`, `{region}`, `{country}`, `{realm}`, `{ruler}` (the Realm's
-ruler), `{people}` (the local culture), `{errand}` and `{seal}` (from the player's background). An unknown placeholder is an error
-caught by CI.
+ruler), and `{people}` (the local culture). An unknown placeholder is an error caught by CI.
 
 Write in the second person, present tense. Keep passages under about 120
 words. End on something the player can act on.
@@ -330,11 +351,16 @@ bubble and the turning head in `src/ui/stage/speech.ts`.
 - The four friends, and others with dialogue, say nothing unasked.
 - **Companions** speak at every moment that the hero does. `who` can name one of them, or ask
   for a background, class, race, or trait.
+- **Residents** greet with lines of their own (`"who": { "resident": "<id>" }`, `by: ["folk"]`, moment
+  `greeted`). Whoever has none that fits says what anyone would. For the people of one town, use
+  the condition `near` with its settlement.
 
 ## Story ideas to build again
 
 From the old text scenes, whose full words are in git before 2026-12-26. Each wants its
-people and things in the world, and mostly deeds in place of choices.
+people and things in the world, and mostly deeds in place of choices. Four are back, in the
+Prologue: the boundary stone, the coffin short of a bearer, the hidden pigs, and the letter read
+aloud with a kinder ending.
 
 - **Roads:** a big man with a bad tooth nobody dares to pull; an old woman moving a boundary
   stone by lamplight; a burial with turnips in the coffin, to hide a son from the muster; a

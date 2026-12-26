@@ -1,0 +1,228 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "companion-garrick",
+  "title": "Garrick Stoll",
+  "start": "hub",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a1-vane-evening"
+        },
+        {
+          "not": {
+            "flag": "a1-garrick-vane"
+          }
+        }
+      ],
+      "passage": "vane"
+    },
+    {
+      "when": [
+        {
+          "heard": "companion-garrick"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hub": {
+      "text": "\"All present,\" says Garrick, and looks round to make sure of it.",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"Which village was it, Garrick?\"",
+          "once": true,
+          "goto": "why"
+        },
+        {
+          "id": "trial",
+          "text": "\"Doesn't it bother you, being on trial?\"",
+          "once": true,
+          "goto": "trial"
+        },
+        {
+          "id": "teach",
+          "text": "\"Show me something useful.\"",
+          "once": true,
+          "goto": "teach"
+        },
+        {
+          "id": "others",
+          "text": "\"What do you make of the others?\"",
+          "when": [
+            {
+              "any": [
+                {
+                  "companion": "nell-ketch",
+                  "is": "with"
+                },
+                {
+                  "companion": "sela-thorne",
+                  "is": "with"
+                },
+                {
+                  "companion": "idony-marsh",
+                  "is": "with"
+                }
+              ]
+            }
+          ],
+          "once": true,
+          "goto": "others"
+        },
+        {
+          "id": "part",
+          "text": "\"Stay here for now.\"",
+          "when": [
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
+          "goto": "part"
+        },
+        {
+          "id": "go",
+          "text": "\"Carry on, Sergeant.\"",
+          "end": true
+        }
+      ]
+    },
+    "vane": {
+      "text": "\"I ran into your Captain,\" says Garrick. \"By the horses. I'd have walked on.\n\n\"'Stoll,' he says. 'How's the shoulder?' Six years.\" He works the shoulder round. It clicks. \"And I said, 'Better, sir.' Just like that. As though I'd been standing there the whole time, waiting to be asked.\"",
+      "effects": [
+        {
+          "setFlag": "a1-garrick-vane"
+        }
+      ],
+      "choices": [
+        {
+          "id": "well",
+          "text": "\"He remembers everyone.\"",
+          "goto": "vane-end"
+        },
+        {
+          "id": "back",
+          "text": "\"And is it better?\"",
+          "goto": "vane-end"
+        }
+      ]
+    },
+    "vane-end": {
+      "text": "\"He does,\" says Garrick. \"It is.\"\n\nHe doesn't seem to want to talk about it any more.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Let him be",
+          "goto": "hub"
+        }
+      ]
+    },
+    "why": {
+      "text": "\"What village?\"\n\nYou wait.\n\n\"I never said that it was a village,\" says Garrick. He bends down, and does up a boot that was done up. \"Ask me when we've a fire, and a long way to go in the morning. I'm not saying I'll answer.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I'll ask.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "trial": {
+      "text": "\"Bother me? They gave me a cot next to a boy who cries for his dog. They showed me which end of a spear was which. I said, 'Go on, which?'\" He's grinning like a schoolboy. \"D'you know how long it is since anyone expected me to be no good?\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I'll expect it from now on.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "teach": {
+      "text": "\"Feet,\" says Garrick. He pushes your shoulder with one finger, and you take a step. \"There. That's what they're waiting for, that step. Do it again. No. Don't fight me. Be bored.\"\n\nAfter a while he pushes, and you don't go anywhere.",
+      "effects": [
+        {
+          "practise": {
+            "skill": "melee",
+            "amount": 2
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "Be bored",
+          "goto": "hub"
+        }
+      ]
+    },
+    "others": {
+      "text": "\"I've had worse. I've had much worse, with drums.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "companion": "nell-ketch",
+              "is": "with"
+            }
+          ],
+          "text": "\"Nell? She'll do. She laughs before a thing, not after. It's the ones that laugh after.\" He rubs his chin. \"You keep her by you, though. If it's all the same.\""
+        },
+        {
+          "when": [
+            {
+              "companion": "sela-thorne",
+              "is": "with"
+            }
+          ],
+          "text": "\"Thorne's slept with her back to a tree, both nights, and her face to me. I took it as a compliment. She's decided that I'm the one worth watching.\""
+        },
+        {
+          "when": [
+            {
+              "companion": "idony-marsh",
+              "is": "with"
+            }
+          ],
+          "text": "\"That copyist. She looks at me, and then she draws a little line. I had a chaplain who did that.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"And did it help?\"",
+          "goto": "others-end"
+        }
+      ]
+    },
+    "others-end": {
+      "text": "\"The chaplain drank,\" says Garrick.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Leave it there",
+          "goto": "hub"
+        }
+      ]
+    },
+    "part": {
+      "text": "\"There'll be a bench somewhere,\" says Garrick. \"There always is. I'll hold on to it for you.\"",
+      "effects": [
+        {
+          "leave": "garrick-stoll"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I'll be back.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}
