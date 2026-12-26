@@ -2,15 +2,16 @@
  * Towns: turns a town plan into one 3D model. All buildings, fixtures, fields,
  * and camps are joined, then cut into blocks of ground, so that what is out
  * of view is not drawn. What is only worth seeing up close (flowers, hens,
- * hinges), numbers in chalk, crops, and the sails of windmills are apart, so
+ * hinges), numbers in chalk, crops, goats, and the sails of windmills are apart, so
  * that they can come and go or move.
  *
  * Depends on: three.js, core/townPlan.ts (the layout), core/interior.ts,
- * look.ts, and the building kit in this folder.
+ * look.ts, animal/goatHerd.ts, and the building kit in this folder.
  */
 import { Group, Mesh, Vector3, type BufferGeometry, type PerspectiveCamera } from 'three';
 import { isWithin, type Inside } from '../../../core/interior';
 import type { Building, BuildingUse, Spot, TownPlan } from '../../../core/townPlan';
+import { raiseHerd } from '../animal/goatHerd';
 import type { Look } from '../look';
 import { hash, sequence } from '../random';
 import type { Work } from '../work';
@@ -40,6 +41,8 @@ const FIXTURES_AT_ONCE = 12;
 const DETAIL_WITHIN = 85;
 /** How fast sails turn, in radians a second. */
 const SAIL_SPEED = 0.42;
+/** The longest time goats live through between two pictures, in seconds. */
+const LONGEST_STEP = 0.1;
 /** How much higher than the ground around it a building's floor lies, in metres. */
 const FLOOR_ABOVE = 0.12;
 
@@ -68,7 +71,7 @@ export interface TownModel {
   readonly triangles: number;
   /** Whether the doors have their numbers in chalk. */
   chalked: boolean;
-  /** Moves the sails, and draws what is small or grows only near the camera. */
+  /** Moves the sails and the goats, and draws what is small or grows only near the camera. */
   update(camera: PerspectiveCamera, cropRange: number): void;
   /** How high the floor of a building is that lies over a spot, in the world, if one can walk in there. */
   floorAt(x: number, z: number): number | undefined;
@@ -114,7 +117,7 @@ export function* raiseTown(
 ): Work<TownModel> {
   const style = styleOf(plan.cultureId ?? cultureId);
   const mason = new Mason();
-  const marks: Marks = { lamps: [], smoke: [], sails: [] };
+  const marks: Marks = { lamps: [], smoke: [], sails: [], goats: [] };
   const halls: Hall[] = [];
   const plots: Plot[] = [];
   const level = heightAt(plan.x, plan.z);
@@ -211,6 +214,26 @@ export function* raiseTown(
   }
   group.add(mills);
 
+  // Goats stand in the world itself, like the near rows of crops.
+  const herd =
+    marks.goats.length > 0
+      ? yield* raiseHerd(
+          marks.goats.map((goat) => ({
+            ...goat,
+            x: goat.x + plan.x,
+            z: goat.z + plan.z,
+            ...(goat.peg && { peg: { x: goat.peg.x + plan.x, z: goat.peg.z + plan.z } }),
+          })),
+          look,
+          heightAt,
+        )
+      : undefined;
+  if (herd) {
+    herd.group.position.copy(group.position).negate();
+    group.add(herd.group);
+  }
+  let lived = look.uTime.value;
+
   const crops = new NearCrops(plots);
   yield* crops.build(look);
   // The near rows are laid in the world itself, not in the town's frame.
@@ -232,6 +255,9 @@ export function* raiseTown(
     update: (camera, cropRange) => {
       for (const { hub } of turning) hub.rotation.z = -look.uTime.value * SAIL_SPEED;
       shapes.showNear(camera);
+      const now = look.uTime.value;
+      herd?.live(Math.min(LONGEST_STEP, Math.max(0, now - lived)), camera);
+      lived = now;
       crops.update(camera, cropRange);
     },
     floorAt: (x, z) => hallAt({ x, z })?.floor,
@@ -245,6 +271,7 @@ export function* raiseTown(
     },
     dispose: () => {
       crops.dispose();
+      herd?.dispose();
       for (const { dispose } of turning) dispose();
       shapes.dispose();
     },

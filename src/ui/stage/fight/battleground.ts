@@ -32,7 +32,7 @@ import { Site } from '../town/site';
 import { styleOf } from '../town/styles';
 import { raiseShapes } from '../town/town';
 import { finishNow } from '../work';
-import { Herd } from './goats';
+import { GoatRun } from './goats';
 
 /** Flames for each square metre that burns, and the most of one fire. */
 const FLAMES = 34;
@@ -327,9 +327,9 @@ export class Battleground {
   readonly #things = new Map<string, Placed>();
   readonly #fires = new Map<string, Fire>();
   readonly #dying = new Set<Fire>();
-  readonly #herds = new Set<Herd>();
+  readonly #herds = new Set<GoatRun>();
   /** Goats still in their pens, by the pen. */
-  readonly #penned = new Map<string, Herd>();
+  readonly #penned = new Map<string, GoatRun>();
   #shown: Ground | undefined;
 
   constructor(look: Look, kinds: Readonly<Record<string, PropKind>>, floor: Heights) {
@@ -366,7 +366,7 @@ export class Battleground {
 
   /** Goats run along some ways. */
   herd(ways: readonly (readonly Spot[])[], pace: number): void {
-    const herd = new Herd(ways, pace, this.#floor);
+    const herd = GoatRun.freed(ways, pace, this.#look, this.#floor);
     this.#herds.add(herd);
     this.group.add(herd.group);
   }
@@ -409,7 +409,7 @@ export class Battleground {
     const there = this.#penned.get(thing.id);
     const isIn = thing.state === 'whole';
     if (isIn && !there) {
-      const herd = Herd.penned(thing, this.#floor);
+      const herd = GoatRun.penned(thing, this.#look, this.#floor);
       this.#penned.set(thing.id, herd);
       this.group.add(herd.group);
     } else if (!isIn && there) {
@@ -435,7 +435,7 @@ export class Battleground {
     const seed = numberOf(thing.id);
     const site = new Site(
       mason,
-      { lamps: [], smoke: [], sails: [] },
+      { lamps: [], smoke: [], sails: [], goats: [] },
       { use: 'house', width: 1, depth: 1, floors: 1, variety: seed % 1000 },
       seed,
       (px, pz) => this.#floor(x + px * cos + pz * sin, z - px * sin + pz * cos) - base,

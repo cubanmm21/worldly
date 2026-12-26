@@ -24,7 +24,8 @@
  * site=rooks-hollow with spot=rim puts the hero there instead (or stand=20,890 on the map of the
  * region), with heading=0 degrees that the camera is turned from looking north, flags=a,b set, and
  * beaten=a,b guards beaten. measure=1 prints the time that frames take there, crowd=25 with so
- * many goblins around the middle of the site.
+ * many goblins around the middle of the site. town=place-67 with at=goat-gate, before=0, and off=0 puts
+ * the hero there in another settlement.
  *
  * Depends on: Svelte, App.svelte (for its page-wide styles), PlayScreen.svelte,
  * game.svelte.ts, remarks.svelte.ts, core (column, fight, fights, land, reducer, scene, state), content.
@@ -324,6 +325,22 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
       ),
     };
   }
+  const town = query.get('town');
+  if (town !== null) {
+    const at = spotOf(made, query.get('at') ?? '', town);
+    const before = Number(query.get('before') ?? 0);
+    return {
+      ...told(made, query.get('flags')),
+      scene: null,
+      encounters: [],
+      notices: [],
+      hour: (hour - 17 + 24) % 24,
+      position: { x: at.x + off, z: at.z - before },
+      placeId: town,
+      inTown: true,
+      explored: made.explored.map(() => 0xffffffff),
+    };
+  }
   const road = query.get('road');
   const { x, z } =
     road === null
@@ -439,9 +456,13 @@ function crowd(size: number, middle: { readonly x: number; readonly z: number })
   return bands;
 }
 
-/** Where a building or thing of the first village is. */
-function spotOf(game: GameState, name: string): { x: number; z: number } {
-  const plan = landOf(game).planOf(game.world.startId);
+/** Where a building or thing of a settlement is, usually of the first village. */
+function spotOf(
+  game: GameState,
+  name: string,
+  town: string = game.world.startId,
+): { x: number; z: number } {
+  const plan = landOf(game).planOf(town);
   return (
     plan.fixtures.find((f) => f.kind === name) ??
     plan.buildings.find((b) => b.use === name) ??

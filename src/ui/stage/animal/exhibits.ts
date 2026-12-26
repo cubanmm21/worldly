@@ -3,8 +3,10 @@
  * ?show=dogs shows every dog side by side; &pose=all shows every pose of
  * one (&dog=noxus); &face= turns them. &strip=8 shows eight moments of one
  * stride, one behind the other, of a dog that goes &speed= metres a second.
+ * ?show=goats shows a herd after &age= seconds of its life; &many=, &sort=kid,
+ * &seed=, &peg=1, &face=, and &apart= metres choose it, and &run=1 has it run.
  *
- * Depends on: three.js, content/data/animals.json, dog.ts, dogGait.ts.
+ * Depends on: three.js, content/data/animals.json, dog.ts, dogGait.ts, goatHerd.ts.
  */
 import { Group } from 'three';
 import data from '../../../content/data/animals.json';
@@ -13,6 +15,7 @@ import type { Look } from '../look';
 import { Dog } from './dog';
 import { gaitFor, GAITS } from './dogGait';
 import { DOG_POSES } from './dogPoses';
+import { herdNow, type GoatPlace } from './goatHerd';
 
 /** Every dog, or every pose of one. */
 export function showDogs(look: Look): Promise<{ group: Group; update: (seconds: number) => void }> {
@@ -48,6 +51,39 @@ export function showDogs(look: Look): Promise<{ group: Group; update: (seconds: 
       for (const dog of dogs) dog.update(seconds);
     },
   });
+}
+
+/** A herd of goats, after some seconds of living. */
+export function showGoats(
+  look: Look,
+): Promise<{ group: Group; update: (seconds: number) => void }> {
+  const query = new URLSearchParams(location.search);
+  const number = (name: string, usual: number): number => Number(query.get(name) ?? usual);
+  const many = number('many', 9);
+  const columns = Math.ceil(Math.sqrt(many));
+  const apart = number('apart', 1.5);
+  const sort = (['kid', 'nanny', 'billy'] as const).find((s) => s === query.get('sort'));
+  const places = Array.from({ length: many }, (_, i): GoatPlace => {
+    const x = ((i % columns) - (columns - 1) / 2) * apart;
+    const z = -Math.floor(i / columns) * apart;
+    return {
+      x,
+      z,
+      facing: (number('face', 60) * Math.PI) / 180,
+      seed: number('seed', 1) + i,
+      ...(sort && { sort }),
+      ...(query.get('peg') === '1' && { peg: { x: x + 0.75, z: z + 0.2 } }),
+    };
+  });
+  const herd = herdNow(places, look, () => 0);
+  const runs = query.get('run') === '1';
+  const live = (seconds: number): void => {
+    if (runs) herd.run(seconds, (i) => ({ ...(places[i] ?? { x: 0, z: 0, facing: 0 }) }));
+    else herd.live(seconds);
+  };
+  for (let t = 0; t < number('age', 0); t += 1 / 60) live(1 / 60);
+  live(0);
+  return Promise.resolve({ group: herd.group, update: query.has('age') ? () => undefined : live });
 }
 
 /** One dog at so many moments of the same stride, for looking at a gait frame by frame. */
