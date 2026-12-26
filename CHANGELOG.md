@@ -50,6 +50,8 @@ Rules:
 - The edge of the world no longer shows beside the map (M1-09).
 
 ### Added
+- Grass bends under everyone's feet and springs back, and loose stones on the
+  roads roll away when walked into (M1-09).
 - Hair, braids, long beards, cloaks, necklaces, packs, and things on the belt
   move by themselves, stay clear of the body, and settle (M1-09).
 - Settings, from the main menu and while playing: four graphics presets, a

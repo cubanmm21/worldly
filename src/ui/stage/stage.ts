@@ -141,6 +141,8 @@ export class Stage {
   readonly #labels: Labels;
   readonly #walker: Walker;
   readonly #crowd: Crowd;
+  /** Where everyone on foot was in the last frame. */
+  readonly #stood = new WeakMap<object, { x: number; z: number }>();
   readonly #pack: Pack;
   readonly #hero: Figure;
   /** People waiting with something to say, by encounter. */
@@ -207,6 +209,7 @@ export class Stage {
       this.#look,
       (x, z) => cultureAt(this.#land, x, z),
       (x, z, into) => groundColour(this.#land.groundAt(x, z), x, z, into),
+      surface,
       hooks.quality,
     );
     this.#crowd = new Crowd(this.#land, this.#look, surface, hooks.content.races, hooks.quality);
@@ -394,6 +397,7 @@ export class Stage {
       people: this.#crowd.people,
       talking: this.#hooks.game().scene !== null,
     });
+    if (distance < 140) this.#tread(seconds);
     this.#follow();
     this.#finish.tilt = 1 - Math.min(1, Math.max(0, (distance - 60) / 500)) * 0.93;
     this.#finish.render(look.uNight.value, map);
@@ -655,6 +659,32 @@ export class Stage {
     hero.speed = speed;
     hero.update(seconds);
     for (const figure of this.#waiting.values()) figure.update(seconds);
+  }
+
+  /** Bends grass and moves stones under everyone's feet. */
+  #tread(seconds: number): void {
+    const { x, z } = this.#heroAt;
+    const list: { x: number; z: number; vx: number; vz: number; size: number }[] = [];
+    const add = (
+      key: object,
+      at: { readonly x: number; readonly z: number },
+      size: number,
+    ): void => {
+      const was = this.#stood.get(key) ?? { x: at.x, z: at.z };
+      const [dx, dz] = [at.x - was.x, at.z - was.z];
+      // A jump is not a step.
+      const pace = seconds > 0 && Math.hypot(dx, dz) < 1 ? 1 / seconds : 0;
+      if (Math.abs(at.x - x) < 16 && Math.abs(at.z - z) < 16) {
+        list.push({ x: at.x, z: at.z, vx: dx * pace, vz: dz * pace, size });
+      }
+      was.x = at.x;
+      was.z = at.z;
+      this.#stood.set(key, was);
+    };
+    add(this.#hero, this.#heroAt, 1);
+    for (const person of this.#crowd.people) add(person, person, 1);
+    for (const animal of this.#pack.near) add(animal, animal, 0.6);
+    this.#nature.tread(seconds, x, z, list);
   }
 
   /** Keeps the names and words over people's heads in place. */

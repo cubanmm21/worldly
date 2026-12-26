@@ -173,7 +173,7 @@ into GitHub Releases.
 | 2026-12-26 | The first village of every world is Ashfield, held by the Royal Army on the evening the game begins, with five officers to be seen from the start. From the owner's campaign guide. See [ashfield.md](ashfield.md). |
 | 2026-12-26 | The Adventurers' Company chapter gets a house of its own beside the inn, since the inn is the officers' mess. |
 | 2026-12-26 | Graphics settings: four presets and a level for each part of the picture; only sharpness ever changes by itself. See [performance.md](performance.md). |
-| 2026-12-26 | Zooming out rises about 100 feet, passes through clouds, and opens onto a flat parchment map with sea creatures at its edges. One can zoom in anywhere, but away from the hero only bare grey land is seen, and only what is looked at is generated. A campaign starts knowing only its first town. Decided by the owner; replaces the map as a far 3D view. See [open-world.md](open-world.md#the-way-up-from-the-street-to-the-map). |
+| 2026-12-26 | Zooming out rises about 100 feet, passes through clouds, and opens onto a flat parchment map with sea creatures at its edges. One can zoom in anywhere, but away from the hero only bare grey land is seen, and only what is looked at is generated. A campaign starts knowing only its first town. It stays one seamless zoom, as before. Decided by the owner; refines the map as a far 3D view. See [open-world.md](open-world.md#the-way-up-from-the-street-to-the-map). |
 
 ## Open questions
 

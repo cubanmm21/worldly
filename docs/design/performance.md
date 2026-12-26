@@ -117,7 +117,7 @@ distance, texture atlases, shared shaders, streaming of nature.
 | Townsfolk | 50% | 75% | 100% | 100% |
 | Character detail | low | medium | high | high |
 | Hair, gear / cloaks move | hero / 14 m | 18 / 43 m | 34 / 68 m | 50 / 94 m |
-| Grass trails / stones | off / 0 | on / 32 | on / 64 | on / 128 |
+| Most loose stones | 24 | 60 | 110 | 200 |
 | Glow / focus blur | on / off | on / half size | full | full |
 
 Also offered: fullscreen, frame cap, brightness, reset, a frame counter, and
@@ -167,10 +167,10 @@ person, pose included.
 ## Grass and stones
 
 - **Grass** reads a small wrapping map (64 x 64 over 32 m around the hero)
-  that holds which way and how much it is pushed. Feet stamp it on the CPU; it
-  springs back as `e^(-2.5t) * cos(9t)` over about 1.5 s, and uploads only
+  that holds which way and how much it is pushed. Feet stamp it on the CPU
+  (`nature/trail.ts`); it springs back as `e^(-2.5t) * cos(9t)` over about 1.5 s, and uploads only
   while something is moving. No loop over walkers in the shader.
-- **Stones** are one instanced pool, for looks only and never saved: gravity,
+- **Stones** (`nature/pebbles.ts`) are one instanced pool, for looks only and never saved: gravity,
   ground, a bounce of 0.25, rolling friction, sleep below 0.05 m/s, a push
   from feet of at most 2.5 m/s, and no contact between stones.
 

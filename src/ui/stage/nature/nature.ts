@@ -5,7 +5,8 @@
  *
  * Depends on: three.js, core/land.ts, look.ts, and the other files here:
  * species.ts (what there is), planter.ts (where it stands), forest.ts and
- * grass.ts (drawing it), impostors.ts, materials.ts. Also quality.ts and work.ts.
+ * grass.ts (drawing it), impostors.ts, materials.ts, trail.ts (trodden
+ * grass), pebbles.ts (loose stones). Also quality.ts and work.ts.
  */
 import { Group, type Color } from 'three';
 import type { Land } from '../../../core/land';
@@ -16,8 +17,10 @@ import { Grass } from './grass';
 import { GRASS_COLUMNS, GRASS_ROWS, paintSmallPlants } from './grassSprites';
 import { bakeImpostors, type ImpostorSet } from './impostors';
 import { grassSkin, impostorSkin, modelSkin, type Ranges, type Skin } from './materials';
+import { Pebbles, type Kicker } from './pebbles';
 import { Planter } from './planter';
 import { makeModels, type ModelSet } from './species';
+import { Trail } from './trail';
 import type { Layer, Work } from '../work';
 
 /** How far bushes and logs are drawn, as a share of how far whole trees are. */
@@ -53,6 +56,9 @@ export class Nature {
   readonly #layers: readonly Layer[];
   readonly #skins: readonly Skin[];
   readonly #owned: { dispose(): void }[] = [];
+  readonly #trail = new Trail();
+  readonly #makePebbles: (most: number) => Pebbles;
+  #pebbles: Pebbles;
   #work: Work | undefined;
   /** The layer that was built last. */
   #turn = 0;
@@ -65,12 +71,14 @@ export class Nature {
   /**
    * `cultureAt` gives the culture whose land a spot is in; it chooses the
    * trees. `groundColour` gives the colour of the bare ground; grass takes it.
+   * `surfaceAt` gives the height of the ground as it is drawn.
    */
   constructor(
     land: Land,
     look: Look,
     cultureAt: (x: number, z: number) => string,
     groundColour: (x: number, z: number, into: Color) => Color,
+    surfaceAt: (x: number, z: number) => number,
     quality: Quality,
   ) {
     this.#quality = quality;
@@ -84,13 +92,17 @@ export class Nature {
     const tree = modelSkin(look, this.#ranges, sheet, false);
     const scrub = modelSkin(look, this.#ranges, sheet, true);
     const far = impostorSkin(look, this.#ranges, impostors);
-    const grass = grassSkin(look, this.#ranges, plants, GRASS_COLUMNS, GRASS_ROWS);
+    const grass = grassSkin(look, this.#ranges, this.#trail, plants, GRASS_COLUMNS, GRASS_ROWS);
     this.#skins = [tree, scrub, far];
-    this.#owned.push(sheet, plants, grass);
+    this.#owned.push(sheet, plants, grass, this.#trail);
 
     this.#planter = new Planter(land, cultureAt, set);
     this.#forest = new Forest(this.#planter, set, impostors, { tree, scrub, far }, this.#reaches);
     this.#grass = new Grass(land, this.#planter, groundColour, grass);
+    const open = (x: number, z: number): boolean => this.#planter.townUse(x, z, 0.3) !== 'used';
+    this.#makePebbles = (most) => new Pebbles(land, look, surfaceAt, open, most);
+    this.#pebbles = this.#makePebbles(quality.stones);
+    this.group.add(this.#pebbles.mesh);
     this.configure(quality);
     this.#layers = [this.#grass, this.#forest];
     this.group.add(this.#forest.group, this.#grass.group);
@@ -103,6 +115,12 @@ export class Nature {
 
   /** Takes the settings that concern plants. */
   configure(quality: Quality): void {
+    if (quality.stones !== this.#quality.stones) {
+      this.#pebbles.mesh.removeFromParent();
+      this.#pebbles.dispose();
+      this.#pebbles = this.#makePebbles(quality.stones);
+      this.group.add(this.#pebbles.mesh);
+    }
     this.#quality = quality;
     this.#grass.density = quality.grass;
     this.#ranges.uFar.value = quality.farTreeRange;
@@ -118,6 +136,12 @@ export class Nature {
   update(focusX: number, focusZ: number, cameraDistance: number, deadline: number): void {
     this.#follow(focusX, focusZ, cameraDistance);
     this.#build(deadline);
+  }
+
+  /** Bends the grass and kicks the stones that walkers near the hero run into. */
+  tread(seconds: number, x: number, z: number, walkers: readonly Kicker[]): void {
+    this.#trail.update(seconds, x, z, walkers);
+    this.#pebbles.update(seconds, x, z, walkers);
   }
 
   /**
@@ -143,6 +167,7 @@ export class Nature {
   dispose(): void {
     this.#forest.dispose();
     this.#grass.dispose();
+    this.#pebbles.dispose();
     for (const { material, shadow } of this.#skins) {
       material.dispose();
       shadow.dispose();

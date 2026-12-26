@@ -17,7 +17,7 @@ const PARTS = {
   sharpness: ['sharpness', 'samples'],
   shadows: ['shadowPixels', 'shadowEvery'],
   lamps: ['lamps'],
-  grass: ['grass', 'grassRange'],
+  grass: ['grass', 'grassRange', 'stones'],
   trees: ['treeRange', 'farTreeRange'],
   people: ['folk', 'figureRange', 'looseRange'],
 } as const satisfies Record<string, readonly (keyof Quality)[]>;

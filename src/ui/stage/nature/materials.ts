@@ -16,6 +16,7 @@ import {
   type Material,
   type Texture,
 } from 'three';
+import { TRAIL_SPAN, type Trail } from './trail';
 import { dress, type DressOptions, type Look } from '../look';
 import { VIEWS, type ImpostorSet } from './impostors';
 
@@ -248,14 +249,21 @@ export function impostorSkin(look: Look, ranges: Ranges, set: ImpostorSet): Skin
 export function grassSkin(
   look: Look,
   ranges: Ranges,
+  trail: Trail,
   map: Texture,
   columns: number,
   rows: number,
 ): Material {
   const [material] = cutOut(map, false);
   return dressCards(material, look, {
-    uniforms: { ...ranges, uWind: look.uWind },
+    uniforms: {
+      ...ranges,
+      uWind: look.uWind,
+      uTrail: { value: trail.texture },
+      uTrailAt: { value: trail.middle },
+    },
     vertexHead: `${RANGES_GLSL}
+      uniform sampler2D uTrail; uniform vec2 uTrailAt;
       attribute vec4 aSpot; attribute vec4 aShape; attribute vec3 aRoot; attribute vec3 aTip; attribute vec2 aSlope;
       varying vec3 vRoot; varying vec3 vTip; varying float vHigh;`,
     vertex: /* glsl */ `
@@ -277,11 +285,15 @@ export function grassSkin(
       float bend = blade.y * (0.1 + gust * 0.42 + shiver * (0.4 + gust));
       blade.xz += uWind * bend;
       blade.y -= bend * bend * 0.4;
-      // It parts around the player's legs.
-      vec2 from = rootAt.xz - uPlayer.xz;
-      float press = 1.0 - smoothstep(0.15, 0.95, length(from));
-      blade.xz += normalize(from + 0.001) * press * blade.y * 0.9;
-      blade.y *= 1.0 - press * 0.55;
+      // It bends away from feet, and a trail stays behind them for a while.
+      vec2 off = abs(rootAt.xz - uTrailAt);
+      if (max(off.x, off.y) < ${(TRAIL_SPAN / 2 - 0.5).toFixed(1)}) {
+        vec3 trodden = textureLod(uTrail, rootAt.xz / ${TRAIL_SPAN.toFixed(1)}, 0.0).rgb;
+        vec2 push = (trodden.rg * 255.0 - 128.0) / 127.0;
+        float press = min(1.0, length(push));
+        blade.xz += push * blade.y * 1.1;
+        blade.y *= 1.0 - press * 0.5 - trodden.b * 0.22;
+      }
       transformed = aSpot.xyz + blade;
       vHigh = position.y;
       vRoot = aRoot;

@@ -23,6 +23,8 @@ export interface Quality {
   /** The share of grass that is drawn, and how far, in metres. */
   readonly grass: number;
   readonly grassRange: number;
+  /** The most loose stones around the hero. */
+  readonly stones: number;
   /** How far trees are drawn in full, and at all, in metres. */
   readonly treeRange: number;
   readonly farTreeRange: number;
@@ -56,6 +58,7 @@ export const PRESETS: Readonly<Record<PresetName, Quality>> = {
     lamps: 2,
     grass: 0.35,
     grassRange: 45,
+    stones: 24,
     treeRange: 70,
     farTreeRange: 500,
     folk: 0.5,
@@ -74,6 +77,7 @@ export const PRESETS: Readonly<Record<PresetName, Quality>> = {
     lamps: 4,
     grass: 0.65,
     grassRange: 58,
+    stones: 60,
     treeRange: 100,
     farTreeRange: 700,
     folk: 0.75,
@@ -92,6 +96,7 @@ export const PRESETS: Readonly<Record<PresetName, Quality>> = {
     lamps: 7,
     grass: 1,
     grassRange: 72,
+    stones: 110,
     treeRange: 135,
     farTreeRange: 900,
     folk: 1,
@@ -110,6 +115,7 @@ export const PRESETS: Readonly<Record<PresetName, Quality>> = {
     lamps: 7,
     grass: 1,
     grassRange: 95,
+    stones: 200,
     treeRange: 180,
     farTreeRange: 1200,
     folk: 1,

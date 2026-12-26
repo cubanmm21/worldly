@@ -169,6 +169,7 @@ export class Vista {
       look,
       (x, z) => cultureAt(land, x, z),
       (x, z, into) => groundColour(land.groundAt(x, z), x, z, into),
+      surface,
       quality,
     );
     this.#nature.clearing = (x, z) => this.#inView(x, z);

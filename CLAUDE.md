@@ -76,6 +76,10 @@ ahead of time.
   - Shared moments go through one place: time through `passTime.ts`, scene
     building blocks through `conditions.ts` and `effects.ts`, actions through
     `reducer.ts`.
+- **Reuse before rebuilding** (the owner's rule, 2026-12-26). A new idea is not
+  a reason to start over. Before changing how something works, list what
+  already does part of it, and adjust that. Say so in the plan, and tell the
+  owner if something really has to be replaced, and why.
 - **No unnecessary files or dependencies.** Each new file or package needs a
   stated reason in the plan. Prefer small, focused files with one job.
   When a tool is added or removed, update [docs/tools.md](docs/tools.md).

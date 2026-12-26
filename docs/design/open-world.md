@@ -59,13 +59,16 @@ map.
 
 ## The way up: from the street to the map
 
-The owner's design (2026-12-26). It replaces the 3D land that slowly turned
-into a map.
+The owner's design (2026-12-26). It refines the zoom that is there already and
+keeps its best part: **one unbroken movement of the scroll wheel**, both ways,
+that can be stopped or turned around at any point. No cut, no loading screen,
+and no separate screen to open. Only what is seen from high up changes, from a
+far 3D view into the map.
 
 1. **The land in 3D.** Scrolling out lifts the camera about 100 feet above
    where it usually is.
-2. **Clouds.** Then cloud closes over the view from the edges inward until it
-   is all there is. It is quick, and never a cut or a loading screen.
+2. **Clouds.** The camera rises on through cloud, which thickens with height
+   until it is all there is, and thins again above.
 3. **The world map.** The cloud opens onto a **flat parchment map**: a drawing,
    not a 3D view. It can be dragged and zoomed.
 
@@ -86,10 +89,30 @@ into the 3D land there.
 While looking elsewhere the hero stays put, the clock runs, and a key or button
 goes back to them; so does walking. Being attacked or spoken to does too.
 
-**Only what is needed is made.** The outline of the world (where places lie) is
-decided once from the seed, because places must agree with each other. Land,
-roads, towns, and plants in detail are made only around what is being looked
-at, and let go again.
+### Staying fast in a world that is all uncovered
+
+The cost must follow **what is on the screen**, never how much is known.
+
+| Question | Answer |
+|---|---|
+| How is a place remembered? | It is not stored. The seed gives the same land every time (`core/land.ts`), so only what cannot be worked out again is saved |
+| What is saved, then? | One bit for each explored square (`core/fog.ts`), the hour each settlement was last seen, and later only what has *changed* somewhere |
+| What does the map draw from? | The outline of the world that a campaign already keeps: coasts, countries, settlements, roads. A flat drawing, made again only when more is explored or the view moves |
+| When is land made in 3D? | Only once the view comes down through the clouds, around the spot looked at, nearest first, within the frame's building allowance (`stage.ts`) |
+| When is it let go? | As the view leaves, as `ground.ts` already does with squares left behind. Above the clouds no 3D is drawn at all |
+| What does a far place skip? | Towns, plants, people, and lamps are never made there; it is bare ground in grey |
+
+**What is reused:** the camera rig and its scrolling, the squares of `ground.ts`
+and their levels of detail, the explored bits and the fog in `look.ts`, and the
+world data. **What is new:** the cloud, the parchment drawing, and the grey
+view away from the hero. The far 3D map view (map colours in the ground's
+shader, road ribbons, far trees above the clouds) is no longer needed once the
+parchment works, and is then removed.
+
+**Proof:** a trial in `trials.ts` on a world that is wholly uncovered: map,
+zooming in far away, and coming back stay within the budgets of
+[performance.md](performance.md), and memory is the same after ten such trips
+as after one.
 
 ## Fog of war
 

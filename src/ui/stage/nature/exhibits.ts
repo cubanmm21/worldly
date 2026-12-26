@@ -118,7 +118,14 @@ export function showNature(look: Look): Promise<Exhibit> {
     return into.lerp(SAND, smoothstep(0.9, 0.2, ground.height));
   };
 
-  const nature = new Nature(land, look, cultureAt, natureColour, PRESETS.high);
+  const nature = new Nature(
+    land,
+    look,
+    cultureAt,
+    natureColour,
+    (x, z) => land.heightAt(x, z),
+    PRESETS.high,
+  );
   const group = new Group();
   group.position.set(-spot.x, -land.heightAt(spot.x, spot.z), -spot.z);
   const wide = Number(query.get('distance') ?? 12) > 80;
