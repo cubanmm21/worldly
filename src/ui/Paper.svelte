@@ -168,8 +168,8 @@
     border-bottom-color: currentcolor;
   }
 
-  .signed {
-    margin-top: 1.4rem !important;
+  .sheet .signed {
+    margin-top: 1.4rem;
     text-align: right;
     font-style: italic;
   }
