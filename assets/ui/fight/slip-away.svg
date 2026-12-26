@@ -1,0 +1,8 @@
+<!-- Asset ID: fight.slip-away. A leaf on the wind. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M56 6 C32 6 16 20 16 44 L20 46 C44 46 56 28 56 6 Z" fill="#6B7A3A" stroke-width="3" />
+    <path d="M50 14 C36 24 24 36 10 58" fill="none" stroke-width="3.2" />
+    <path d="M36 26 L36 36 M28 33 L29 42 M43 20 L45 28" fill="none" stroke-width="2.2" />
+  </g>
+</svg>

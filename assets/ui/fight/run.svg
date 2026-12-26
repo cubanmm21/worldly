@@ -1,0 +1,9 @@
+<!-- Asset ID: fight.run. A boot with lines of speed behind it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 8 H46 V34 C54 38 60 40 60 50 H28 C26 36 28 22 28 8 Z" fill="#C08A3E" stroke-width="3" />
+    <path d="M28 16 H46" fill="none" stroke-width="3" />
+    <path d="M27 54 H61" fill="none" stroke-width="5" />
+    <path d="M4 20 H18 M10 32 H20 M4 44 H20" fill="none" stroke-width="4" />
+  </g>
+</svg>

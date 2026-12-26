@@ -22,6 +22,296 @@
       }
     },
     {
+      "id": "fight.attack",
+      "path": "ui/fight/attack.svg",
+      "description": "A sword held out, point up. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a sword held out, point up. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.shoot",
+      "path": "ui/fight/shoot.svg",
+      "description": "A drawn bow with an arrow on the string. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a drawn bow with an arrow on the string. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.off-hand",
+      "path": "ui/fight/off-hand.svg",
+      "description": "A dagger held point down. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a dagger held point down. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.shove",
+      "path": "ui/fight/shove.svg",
+      "description": "A broad arrow that knocks someone off their feet. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a broad arrow that knocks someone off their feet. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.whirl",
+      "path": "ui/fight/whirl.svg",
+      "description": "A sword with a ring of motion around it. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a sword with a ring of motion around it. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.charge",
+      "path": "ui/fight/charge.svg",
+      "description": "A shield driven forward, with lines of speed behind it. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a shield driven forward, with lines of speed behind it. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.hold-the-line",
+      "path": "ui/fight/hold-the-line.svg",
+      "description": "A planted spear beside a tall shield. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a planted spear beside a tall shield. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.run",
+      "path": "ui/fight/run.svg",
+      "description": "A boot with lines of speed behind it. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a boot with lines of speed behind it. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.jump",
+      "path": "ui/fight/jump.svg",
+      "description": "An arrow that leaps over a rock. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: an arrow that leaps over a rock. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.guard",
+      "path": "ui/fight/guard.svg",
+      "description": "A shield with a boss. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a shield with a boss. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.switch",
+      "path": "ui/fight/switch.svg",
+      "description": "Two arrows that change places. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: two arrows that change places. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.drink",
+      "path": "ui/fight/drink.svg",
+      "description": "A corked bottle, half full. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a corked bottle, half full. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.steady",
+      "path": "ui/fight/steady.svg",
+      "description": "A roll of linen bandage with its end hanging. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a roll of linen bandage with its end hanging. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.give",
+      "path": "ui/fight/give.svg",
+      "description": "A bottle in an open hand. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a bottle in an open hand. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.drag",
+      "path": "ui/fight/drag.svg",
+      "description": "Someone lying down, pulled along by an arrow. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: someone lying down, pulled along by an arrow. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.flee",
+      "path": "ui/fight/flee.svg",
+      "description": "An open door, and an arrow out of it. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: an open door, and an arrow out of it. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.yield",
+      "path": "ui/fight/yield.svg",
+      "description": "A white flag on a staff. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a white flag on a staff. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.more",
+      "path": "ui/fight/more.svg",
+      "description": "Three lozenges in a row. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: three lozenges in a row. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.targets",
+      "path": "ui/fight/targets.svg",
+      "description": "A ring with a cross, for choosing a target. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a ring with a cross, for choosing a target. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.careful-aim",
+      "path": "ui/fight/careful-aim.svg",
+      "description": "An eye above an arrow. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: an eye above an arrow. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.slip-away",
+      "path": "ui/fight/slip-away.svg",
+      "description": "A leaf on the wind. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a leaf on the wind. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.pinning-shot",
+      "path": "ui/fight/pinning-shot.svg",
+      "description": "An arrow through a boot into the ground. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: an arrow through a boot into the ground. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.weak-spot",
+      "path": "ui/fight/weak-spot.svg",
+      "description": "A cuirass with a mark on its gap. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a cuirass with a mark on its gap. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.dress-wounds",
+      "path": "ui/fight/dress-wounds.svg",
+      "description": "A finger wound in a bandage, with a drop of blood. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a finger wound in a bandage, with a drop of blood. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.flash-powder",
+      "path": "ui/fight/flash-powder.svg",
+      "description": "A jagged burst of light. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a jagged burst of light. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.rime",
+      "path": "ui/fight/rime.svg",
+      "description": "A crystal of frost. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a crystal of frost. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.kick-dirt",
+      "path": "ui/fight/kick-dirt.svg",
+      "description": "A boot that throws up clods of earth. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a boot that throws up clods of earth. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.trip",
+      "path": "ui/fight/trip.svg",
+      "description": "A staff sweeps a leg away. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: a staff sweeps a leg away. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
+      "id": "fight.second-wind",
+      "path": "ui/fight/second-wind.svg",
+      "description": "Three curls of breath. For the controls of a fight.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): SVG code written by the AI assistant",
+        "prompt": "Draw a small icon as SVG for a button in a fight, in the look of ink and watercolour on parchment: three curls of breath. Ink outlines like pen strokes, flat washes from the palette only, no text, readable at 28x28 pixels."
+      }
+    },
+    {
       "id": "map.serpent",
       "path": "map/serpent.webp",
       "description": "A sea serpent rising from the waves in three coils, for the edges of the world map.",

@@ -6,10 +6,15 @@
  * Depends on: core/fight, ui/fight/view.ts (types).
  */
 import {
+  aimedAt,
   currentFighter,
+  hinderOdds,
+  mends,
+  planBurst,
   planCharge,
   planMove,
   problemWith,
+  problemWithStance,
   shoveOdds,
   strikeOdds,
   type Bout,
@@ -38,7 +43,25 @@ export interface Aimed {
   readonly way: readonly Spot[];
   /** Where someone would be sent, or land. */
   readonly sent: { readonly from: Spot; readonly to: Spot } | undefined;
+  /** What an ability that falls on a spot covers, and how far it can go. */
+  readonly burst?: Burst | undefined;
 }
+
+/** A circle on the ground that an ability covers, and the one it can be thrown in. */
+export interface Burst {
+  readonly at: Spot;
+  readonly radius: number;
+  readonly from: Spot;
+  readonly metres: number;
+}
+
+/** The odds of anything that is done to an enemy. */
+type Look = Pick<Preview, 'odds' | 'shove' | 'hinder'>;
+const seen = ({
+  odds,
+  shove,
+  hinder,
+}: Look): { readonly problem: string | undefined } | undefined => odds ?? shove ?? hinder;
 
 const NOTHING: Omit<Preview, 'at' | 'targetId'> = {
   action: undefined,
@@ -57,7 +80,7 @@ export function aimAt(bout: Bout, aim: Aim, { spot, targetId, at }: Pointed, rea
   const target = bout.fight.fighters.find((f) => f.id === targetId);
   const done = (
     preview: Partial<Preview>,
-    more: Partial<Pick<Aimed, 'actions' | 'way' | 'sent'>> = {},
+    more: Partial<Pick<Aimed, 'actions' | 'way' | 'sent' | 'burst'>> = {},
   ): Aimed => ({
     preview: { ...NOTHING, at, targetId, ...preview },
     actions: preview.action && !preview.problem ? [preview.action] : [],
@@ -73,27 +96,32 @@ export function aimAt(bout: Bout, aim: Aim, { spot, targetId, at }: Pointed, rea
   /** Does something to someone, after walking up to them if that is what it takes. */
   const reachFor = (
     action: FightAction,
-    look: (from: Spot) => Pick<Preview, 'odds' | 'shove'>,
+    look: (from: Spot) => Look,
+    fits: (movement: number) => boolean = () => true,
   ): Aimed => {
     const here = look(me);
     const problem = problemWith(bout, action);
-    const sentBy = (seen: Pick<Preview, 'shove'>): Aimed['sent'] =>
-      seen.shove?.result && target
-        ? { from: { x: target.x, z: target.z }, to: seen.shove.result.end }
+    const sentBy = ({ shove }: Look): Aimed['sent'] =>
+      shove?.result && target
+        ? { from: { x: target.x, z: target.z }, to: shove.result.end }
         : undefined;
     if (problem === undefined) return done({ ...here, action }, { sent: sentBy(here) });
-    const ready = action.type === 'attack' && action.hand === 'off' ? me.quick : me.action;
-    const isOutOfReach = (here.odds ?? here.shove)?.problem !== undefined;
+    const ability =
+      action.type === 'ability' ? bout.content.abilities[action.abilityId] : undefined;
+    const isQuick = action.type === 'attack' ? action.hand === 'off' : ability?.takes === 'quick';
+    const isAffordable = me.stamina >= (ability?.stamina ?? 0);
+    const ready = (isQuick ? me.quick : me.action) && isAffordable;
+    const isOutOfReach = seen(here)?.problem !== undefined;
     if (!ready || !isOutOfReach) return done({ ...here, action, problem });
     for (const from of reach.spots) {
-      const seen = look(from);
-      if ((seen.odds ?? seen.shove)?.problem !== undefined) continue;
+      const there = look(from);
+      if (seen(there)?.problem !== undefined) continue;
       const plan = planMove(bout, me, from, reach);
-      if (plan.problem !== undefined) continue;
+      if (plan.problem !== undefined || !fits(me.movement - plan.cost)) continue;
       const to = { x: from.x, z: from.z };
       return done(
-        { ...seen, action, cost: plan.cost, openings: names(plan) },
-        { actions: [{ type: 'move', to }, action], way: [me, ...plan.way], sent: sentBy(seen) },
+        { ...there, action, cost: plan.cost, openings: names(plan) },
+        { actions: [{ type: 'move', to }, action], way: [me, ...plan.way], sent: sentBy(there) },
       );
     }
     return done({ ...here, action, problem });
@@ -132,8 +160,51 @@ export function aimAt(bout: Bout, aim: Aim, { spot, targetId, at }: Pointed, rea
       };
     case 'ability': {
       const ability = bout.content.abilities[aim.abilityId];
-      if (ability?.does !== 'charge') {
-        return simply({ type: 'ability', abilityId: aim.abilityId, ...(targetId && { targetId }) });
+      if (!ability) return done({});
+      const { abilityId } = aim;
+      switch (aimedAt(ability)) {
+        case 'nothing':
+          return simply({ type: 'ability', abilityId });
+        case 'friend': {
+          // On the ground beside them it means whoever acts.
+          const patient = enemy ? undefined : (friend ?? me);
+          if (!patient) return done({ problem: 'Choose a friend, or yourself.' });
+          return simply(
+            { type: 'ability', abilityId, targetId: patient.id },
+            { targetId: patient.id, mends: mends(me, ability) },
+          );
+        }
+        case 'spot': {
+          const at = enemy ? { x: enemy.x, z: enemy.z } : spot;
+          const { caught } = planBurst(bout, me, ability, at);
+          return {
+            ...simply({ type: 'ability', abilityId, to: at }, { caught }),
+            burst: {
+              at,
+              radius: ability.radius ?? 0,
+              from: { x: me.x, z: me.z },
+              metres: ability.metres,
+            },
+          };
+        }
+        case 'enemy':
+          if (!enemy) return done({ problem: 'Choose an enemy.' });
+          return reachFor(
+            { type: 'ability', abilityId, targetId: enemy.id },
+            (from) =>
+              ability.does === 'hinder'
+                ? {
+                    odds: undefined,
+                    shove: undefined,
+                    hinder: hinderOdds(bout, me, ability, enemy, from),
+                  }
+                : {
+                    odds: strikeOdds(bout, { attacker: me, target: enemy, from, ability }),
+                    shove: undefined,
+                  },
+            (movement) => problemWithStance(bout, me, ability, movement) === undefined,
+          );
+        case 'way':
       }
       const to = enemy ? { x: enemy.x, z: enemy.z } : spot;
       const plan = planCharge(bout, me, to);

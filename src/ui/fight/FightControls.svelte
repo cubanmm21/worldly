@@ -17,7 +17,7 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte';
   import type { GameContent } from '../../core/content';
-  import { currentFighter } from '../../core/fight';
+  import { aimedAt, currentFighter } from '../../core/fight';
   import Acting from './Acting.svelte';
   import { itemsOf, type ActionItem, type Hint } from './actions';
   import Actions from './Actions.svelte';
@@ -100,6 +100,12 @@
           (view.aim.kind === 'ability' && aim.abilityId === view.aim.abilityId)),
     ),
   );
+  /** Whether a click means a spot rather than a person. */
+  const aimsAtSpot = $derived.by(() => {
+    if (view.aim.kind === 'jump') return true;
+    const ability = view.aim.kind === 'ability' ? content.abilities[view.aim.abilityId] : undefined;
+    return ability !== undefined && ['spot', 'way'].includes(aimedAt(ability));
+  });
   const pointed = $derived(
     view.yours && view.preview && !asking && !listing
       ? pointedAt(view.preview, view.bout, names)
@@ -319,9 +325,7 @@
         <FightLog {lines} />
         {#if view.yours && chosen && view.aim.kind !== 'go'}
           <button class="aiming" onclick={() => controls.aim({ kind: 'go' })}>
-            {chosen.name}: choose {view.aim.kind === 'jump' || view.aim.kind === 'ability'
-              ? 'where'
-              : 'whom'}. <kbd>Esc</kbd> to stop
+            {chosen.name}: choose {aimsAtSpot ? 'where' : 'whom'}. <kbd>Esc</kbd> to stop
           </button>
         {/if}
       </div>
@@ -418,7 +422,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.4rem;
-    width: min(64rem, calc(100% - 1rem));
+    width: min(68rem, calc(100% - 1rem));
     transform: translateX(-50%);
   }
 

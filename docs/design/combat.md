@@ -123,7 +123,7 @@ of their file, or fields in the data. Where the design above was open:
 - **A second weapon** strikes as the quick action, without the strength of skill.
 - **Guard** makes a fighter 12% harder to hit until their next turn.
 - **Shoving** can be done by anyone, 1 to 2 m. The Fighter's training makes it up
-  to 4 m and 15% surer, for 1 stamina; without stamina they shove like others.
+  to 4 m and 15% surer ("Trained at this"), for 1 stamina; without stamina they shove like others.
 - **Falls** beyond 1 m do 3 damage a metre, and from 2 m on leave one lying down.
   A jump saves a metre. Running into something does 2, and 2 for each metre of
   the push that was left.
@@ -148,26 +148,73 @@ fight's dice, so it cannot foresee a roll. It never strikes the downed. Fear is
 what they have lost, how the sides compare, and a little chance, against their
 `nerve`.
 
+### The classes' abilities
+
+All are data (`abilities.json`), learned at class ranks 1, 2, 4, and 6. The first one carries a
+class through its early fights, so balance rests on it. These are the abilities *for a fight*; the
+ones for the road (Track, Inspect) are in [the starters](characters.md#the-starters).
+
+| | Rank 1 | Rank 2 | Rank 4 | Rank 6 |
+|---|---|---|---|---|
+| **Fighter**: where people stand | Shove | Whirl | Charge | Hold the line |
+| **Ranger**: distance and calm | **Careful aim**: needs half the movement and takes the rest; surer, harder, past half cover | **Slip away** (quick): nobody strikes as they leave | **Pinning shot**: weak, but the target cannot walk next turn | |
+| **Scholar**: what others miss | **Weak spot** (quick): for 3 turns an enemy is hit more easily and more often critically, without armour, and their blows are foreseen | **Dress wounds**: health and an end to bleeding, for a bandage | **Flash powder**: blinds everyone within 2 m, better by night | **Rime**: the ground freezes, and whoever stands there may fall |
+| **Wanderer**: anyone's dirty tricks | **Kick dirt** (quick): blinds one enemy up close for a turn | **Trip**: little harm, but down they go | **Second wind** (quick): some health back | |
+
+**Kinds of ability** (`does`). `strike`, `hinder`, and `mend` were added, since no existing kind was
+a better blow, a condition without a blow, or healing. `hold` became `stance`, which gives any
+condition. Each is general: a new trick of these kinds is only data. Areas catch friends too.
+
+**New conditions** (`conditions.ts`): *marked* (weak spot known), *blinded*, *pinned*, and
+*nimble*. They end with the turn of whoever has them. Someone blinded or lying down cannot strike
+at whoever walks away.
+
+**In haste.** Whoever has walked more than half of their movement shoots 30% worse. It holds for
+everyone with a bow, enemies too. Without it the best way to play a Ranger was to back away and
+shoot each turn, which no enemy could answer (80% against two), and no price on Careful aim changed that.
+
+**Not chosen.** The Ranger's Snare and the Scholar's Kindle wait for surfaces, since both leave
+something lying on the ground. Healing that brings back the downed: that is what bandages and
+draughts are for. A weaker bow: a Ranger who backs away still won
+80% against two, and enemy archers became weaker as well.
+
 ### Balance
 
-`npm run fights` plays and prints this (2026-12-26, 60 fights each, 14 m apart in
-a clearing, level 1, no draughts; wins and average rounds):
+`npm run fights` prints this. 2026-12-26, 1000 fights each, 14 m apart in a clearing, level 1, class
+rank 1, no draughts; wins and average rounds. Other seeds (`SEED=again`) agree within 3%.
 
 | Alone against | Fighter | Ranger | Scholar | Wanderer |
 |---|---|---|---|---|
-| A bandit | 100%, 4.2 | 100%, 3.9 | 90%, 5.8 | 97%, 5.6 |
-| Bandit and archer | 48%, 6.9 | 55%, 7.1 | 17%, 6.2 | 20%, 6.9 |
-| Bandit and spearman | 53%, 6.3 | 83%, 7.4 | 10%, 6.1 | 25%, 7.1 |
-| All three | 5%, 5.5 | 2%, 5.0 | 0%, 4.3 | 0%, 4.8 |
-| Bandit captain | 68%, 7.4 | 52%, 9.3 | 12%, 8.7 | 18%, 9.3 |
-| Two wolves | 100%, 4.1 | 100%, 3.1 | 97%, 5.0 | 100%, 4.8 |
-| Three goblins | 95%, 3.4 | 95%, 4.1 | 70%, 4.4 | 85%, 4.1 |
+| A bandit | 98%, 4.4 | 95%, 4.4 | 97%, 5.2 | 98%, 5.1 |
+| Bandit and archer | 60%, 7.5 | 50%, 7.1 | 40%, 7.0 | 44%, 7.6 |
+| Bandit and spearman | 54%, 6.3 | 55%, 8.1 | 46%, 6.7 | 42%, 7.5 |
+| All three | 10%, 5.8 | 4%, 5.8 | 2%, 4.8 | 1%, 5.0 |
+| Bandit captain | 69%, 7.4 | 28%, 10.2 | 81%, 7.5 | 46%, 10.1 |
+| Two wolves | 100%, 4.1 | 99%, 3.7 | 100%, 4.5 | 100%, 4.4 |
+| Old wolf and two wolves | 64%, 6.7 | 34%, 7.8 | 41%, 6.6 | 38%, 7.4 |
+| Three goblins | 97%, 3.6 | 89%, 4.3 | 80%, 4.4 | 88%, 4.1 |
 
-- The goal was 85%, 50%, and rarely. One and two cannot both be met: whoever
-  beats two half the time has far more than one needs. Two was held to.
-- The Scholar and the Wanderer are weak alone until their own abilities exist.
-- A decision takes about 1 ms on average and under 7 ms at worst on the owner's
-  computer (budget: 10 ms), and pauses on the way.
+Before the abilities (400 fights each):
+
+| Alone against | Fighter | Ranger | Scholar | Wanderer |
+|---|---|---|---|---|
+| A bandit | 99% | 99% | 84% | 94% |
+| Bandit and archer | 53% | 54% | 13% | 19% |
+| Bandit and spearman | 51% | 79% | 10% | 21% |
+| All three | 7% | 2% | 0% | 0% |
+| Bandit captain | 71% | 37% | 9% | 18% |
+| Two wolves | 100% | 100% | 98% | 100% |
+| Old wolf and two wolves | 69% | 36% | 11% | 19% |
+| Three goblins | 95% | 98% | 66% | 82% |
+
+- The goal: at least 90% against one, 35 to 60% against two, and nobody far better everywhere.
+- Each class has an enemy that suits it: the Scholar undoes a captain's armour, and the Ranger,
+  whose arrows it stops, should not meet one alone.
+- The haste of enemy archers made them weaker, so the bandit archer has 20 health instead of 18.
+- These are fights between minds, not people, on nearly open ground.
+- A decision takes about 2 ms on average and under 9 ms in 99 of 100 cases, with three helpers at
+  work on the same computer (budget: 10 ms). The longest took 24 ms; before the abilities it was
+  22 ms. Most pause on the way.
 
 ## Connecting it
 
@@ -200,7 +247,7 @@ new fight, and its events travel beside the state, not in the save.
 **Left for later, and where it fits:** surfaces and breaking things change the
 field, so wrap `Battlefield` with what the fight has changed and keep those
 changes in the fight's state; `Standing.kind` is where an object's data will
-hang. Throwing is an action. New abilities of the four kinds are only data.
+hang. Throwing is an action. New abilities of the kinds there are need only data and an icon.
 The real land is gentle: apart from bridges and mountains it has hardly a ledge,
 so places meant for shoving must be built by hand.
 
@@ -234,8 +281,10 @@ added at the end of the bar, or behind "More" if the bar is full, which then say
   party, shields and pointed cards for its enemies.
 - **What is not possible stays in its place, grey, with the reason.** Hiding it
   would move everything else and hide what one could learn.
-- **Words instead of icons on the buttons.** There are few actions, and nobody has
-  to learn a sign for "steady". Icons can be added beside the words later.
+- **A picture above the word on every button** (M3-08), never instead of it. With up to
+  eleven buttons a shape is found faster than a word, but nobody has to learn a sign for
+  "steady". They are drawn in ink and flat washes, 28 pixels large; the asset ID is `fight.<id>`,
+  and a test fails if an ability has none. Screen readers skip them.
 - **A list of targets** offers every enemy with the odds, the way up to those out
   of reach, and the eight directions, so that a fight can be played by keyboard
   alone and with a screen reader. It calls the same actions as a click.
@@ -301,6 +350,11 @@ body turns, and the hands at the first three. The body turns by itself so that i
 **When it lands.** `lands` is the moment the blow arrives. For a block, parry, or dodge it is the
 moment they meet the blow, so the stage starts them 0.19 seconds before it. In a jump people and
 creatures raise their own bodies; the stage carries them along, and higher only over long gaps.
+
+**Abilities** use movements there were: a kick for dirt (with a two-handed staff; otherwise the off
+hand), `cast` for powder and frost, kneeling for wounds. `fight/puffs.ts` throws up the dirt, sparks, or
+frost that `shows` in the data asks for. An ability that falls on a spot draws its circle on the
+ground before it is used.
 
 **Lying** (`figure/lying.ts`, `figure/rest.ts`): the lowest point of the body, with what is worn on
 the head, is measured each frame and rests on the ground.

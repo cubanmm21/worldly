@@ -2,12 +2,14 @@
  * Tests that one scroll of the wheel leads from the hero up to the map and
  * down again, and that it never shows more than the party has explored.
  *
- * Depends on: vitest, three.js, cameraRig.ts, chart/sheet.ts.
+ * Depends on: vitest, three.js, cameraRig.ts, chart/sheet.ts,
+ * talk/conversation.ts.
  */
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { CameraRig, CEILING, MAP_HEIGHT, USUAL_DISTANCE } from './cameraRig';
 import { openArea, SHEET, type Area } from './chart/sheet';
+import { cameraOf, type Shot } from './talk/conversation';
 
 const FRAME = 1 / 60;
 const HERO = new Vector3(5000, 0, 3200);
@@ -315,6 +317,88 @@ describe('a conversation', () => {
     expect(rig.height).toBeCloseTo(USUAL_DISTANCE, 1);
     expect(rig.yaw).toBeCloseTo(0, 2);
     expect(row(HERO.x, HERO.z).y).toBeCloseTo(0, 1);
+  });
+
+  const OTHER = { x: HERO.x, z: HERO.z - 1.9 };
+  const SHOT: Shot = {
+    aim: { x: HERO.x, y: 1.4, z: HERO.z - 1 },
+    yaw: 0.5,
+    tilt: 0.07,
+    distance: 4.5,
+  };
+
+  /** A conversation that has come down to its view. */
+  function closeBy(): CameraRig {
+    const rig = newRig();
+    rig.goTo(USUAL_DISTANCE, true);
+    rig.converse(OTHER);
+    rig.frame({ shot: SHOT, change: 'glide' }, 0.4);
+    run(rig, 3);
+    return rig;
+  }
+
+  it('comes down to the view it is given without a jump, and goes back up the same way', () => {
+    const rig = newRig();
+    rig.goTo(USUAL_DISTANCE, true);
+    run(rig, 0.5);
+    let last = rig.camera.position.clone();
+    let fastest = 0;
+    const measure = (): void => {
+      fastest = Math.max(fastest, rig.camera.position.distanceTo(last) / FRAME);
+      last = rig.camera.position.clone();
+      // The picture is never squeezed.
+      expect(rig.camera.aspect).toBe(1.6);
+    };
+    rig.converse(OTHER);
+    rig.frame({ shot: SHOT, change: 'glide' }, 0.4);
+    run(rig, 3, measure);
+    const goal = cameraOf(SHOT);
+    expect(rig.camera.position.distanceTo(new Vector3(goal.x, goal.y, goal.z))).toBeLessThan(0.01);
+    // The words cover 0.4 of the picture, so its middle is at 0.2 above the middle of the window.
+    const { x, y, z } = SHOT.aim;
+    expect(new Vector3(x, y, z).project(rig.camera).y).toBeCloseTo(0.4, 2);
+    expect(rig.close).toBe(1);
+
+    rig.converse(undefined);
+    run(rig, 3, measure);
+    expect(rig.close).toBe(0);
+    expect(rig.distance).toBeCloseTo(USUAL_DISTANCE, 1);
+    expect(rig.focus.distanceTo(HERO)).toBeLessThan(0.05);
+    expect(fastest).toBeLessThan(USUAL_DISTANCE * 2.5);
+  });
+
+  it('cuts at once when the way is not free, and stays above the ground', () => {
+    const rig = closeBy();
+    const other: Shot = { ...SHOT, yaw: -2.6 };
+    rig.frame({ shot: other, change: 'cut' }, 0.4);
+    run(rig, FRAME);
+    const { x, z } = cameraOf(other);
+    expect(Math.hypot(rig.camera.position.x - x, rig.camera.position.z - z)).toBeLessThan(0.01);
+    rig.update(FRAME, HERO, () => 3);
+    expect(rig.camera.position.y).toBeGreaterThan(3.2);
+  });
+
+  it("is the player's for the rest of the conversation once they scroll or turn", () => {
+    for (const move of [
+      (rig: CameraRig) => rig.zoom(OUT),
+      (rig: CameraRig) => {
+        rig.turn(0.4);
+      },
+    ]) {
+      const rig = closeBy();
+      move(rig);
+      expect(rig.isTaken).toBe(true);
+      for (let i = 0; i < 200; i++) {
+        rig.frame({ shot: SHOT, change: 'none' }, 0.4);
+        run(rig, FRAME);
+      }
+      expect(rig.close).toBe(0);
+      expect(rig.camera.position.y).toBeGreaterThan(5);
+      // The next conversation is shown again.
+      rig.converse(undefined);
+      rig.converse({ ...OTHER });
+      expect(rig.isTaken).toBe(false);
+    }
   });
 });
 

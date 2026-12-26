@@ -1,0 +1,9 @@
+<!-- Asset ID: fight.charge. A shield driven forward, with lines of speed behind it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 12 H58 V32 C58 44 50 52 43 55 C36 52 28 44 28 32 Z" fill="#9A4A2A" stroke-width="3" />
+    <path d="M43 12 V55 C50 52 58 44 58 32 V12 Z" fill="#E8D5A8" stroke-width="2.4" />
+    <circle cx="43" cy="30" r="5" fill="#C08A3E" stroke-width="3" />
+    <path d="M4 20 H20 M8 32 H20 M4 44 H22" fill="none" stroke-width="4" />
+  </g>
+</svg>

@@ -2,13 +2,14 @@
  * Wounds: losing health, going down, bleeding out, being steadied and healed,
  * and what is left when the fight is over.
  *
- * Depends on: dice.ts, character.ts (tests); fight.ts, injuries.ts of this
- * folder.
+ * Depends on: dice.ts, character.ts (tests); conditions.ts, fight.ts, injuries.ts
+ * of this folder.
  */
 import { chanceOfSuccess, rollTest } from '../character';
 import { Dice } from '../dice';
 import type { RngState } from '../rng';
-import { BLEED_TURNS, has, type Bout, type ConditionId, type Fighter, type Fray } from './fight';
+import type { ConditionId } from './conditions';
+import { BLEED_TURNS, has, type Bout, type Fighter, type Fray } from './fight';
 import { drawInjury, type Cause } from './injuries';
 
 /** Health that a healing draught gives back. */
@@ -107,14 +108,21 @@ function die(fray: Fray, who: Fighter): void {
   fray.events.push({ type: 'died', who: who.id, at: { x: who.x, z: who.z } });
 }
 
-/** Gives health back. A downed one gets to their feet. */
-export function heal(fray: Fray, who: Fighter, by: Fighter, amount: number): void {
+/** Gives health back, by a draught or an ability. A downed one gets to their feet. */
+export function heal(
+  fray: Fray,
+  who: Fighter,
+  by: Fighter,
+  amount: number,
+  ability: string | null = null,
+): void {
   const before = who.health;
   who.health = Math.min(who.maxHealth, who.health + amount);
   fray.events.push({
     type: 'healed',
     who: who.id,
     by: by.id,
+    ability,
     amount: who.health - before,
     healthLeft: who.health,
   });

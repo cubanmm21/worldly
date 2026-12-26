@@ -14,17 +14,18 @@
  * - A blow is one `struck` or `missed`; whatever it leads to (a condition, being
  *   downed, a push) follows as events of its own.
  *
- * Depends on: field.ts, fight.ts, injuries.ts (types).
+ * Depends on: conditions.ts, field.ts, fight.ts, injuries.ts (types).
  */
 import type { Spot } from './field';
-import type { ConditionId, Fight, Side } from './fight';
+import type { ConditionId } from './conditions';
+import type { Fight, Side } from './fight';
 import type { Cause } from './injuries';
 
 /** How someone gets from one place to another. */
 export type Manner = 'walk' | 'run' | 'swim' | 'jump' | 'charge' | 'drag';
 
 /** What kept a blow from landing. "dodge" is the target's own doing. */
-export type Foil = 'cover' | 'shield' | 'parry' | 'guard' | 'dark' | 'far' | 'dodge';
+export type Foil = 'cover' | 'shield' | 'parry' | 'guard' | 'dark' | 'far' | 'blind' | 'dodge';
 
 /** What someone or something was pushed into. */
 export type Obstacle =
@@ -78,12 +79,21 @@ type Happening =
   /** Health lost to anything but a blow. */
   | { type: 'hurt'; who: string; at: Spot; cause: Cause; damage: number; healthLeft: number }
   | { type: 'condition'; who: string; condition: ConditionId; gained: boolean }
-  /** An ability begins; its blows and pushes follow. */
-  | { type: 'ability'; who: string; ability: string; at: Spot }
+  /** An ability begins; its blows, pushes, and conditions follow. `to` is where it is aimed. */
+  | { type: 'ability'; who: string; ability: string; at: Spot; to?: Spot }
+  /** An ability that hinders did not work on someone. */
+  | { type: 'resisted'; who: string; by: string; ability: string }
   /** Something else is in their hands now. */
   | { type: 'switched'; who: string; grip: number; main: string | null; off: string | null }
-  /** A draught, drunk or given. */
-  | { type: 'healed'; who: string; by: string; amount: number; healthLeft: number }
+  /** A draught, drunk or given, or an ability that mends. */
+  | {
+      type: 'healed';
+      who: string;
+      by: string;
+      ability: string | null;
+      amount: number;
+      healthLeft: number;
+    }
   | { type: 'downed'; who: string; at: Spot; by: string | null }
   /** A downed one is closer to death. */
   | { type: 'bled'; who: string; turnsLeft: number }

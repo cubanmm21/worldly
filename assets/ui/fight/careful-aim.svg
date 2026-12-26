@@ -1,0 +1,11 @@
+<!-- Asset ID: fight.careful-aim. An eye above an arrow. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 24 C16 6 48 6 58 24 C48 42 16 42 6 24 Z" fill="#E8D5A8" stroke-width="3" />
+    <circle cx="32" cy="24" r="9" fill="#8FA6B2" stroke-width="3" />
+    <circle cx="32" cy="24" r="4" fill="#2B2118" stroke="none" />
+    <path d="M8 53 H48" fill="none" stroke-width="3.8" />
+    <path d="M60 53 L46 46 V60 Z" fill="#8FA6B2" stroke-width="2.8" />
+    <path d="M8 53 L4 48 M8 53 L4 58 M15 53 L11 48 M15 53 L11 58" fill="none" stroke-width="2.6" />
+  </g>
+</svg>

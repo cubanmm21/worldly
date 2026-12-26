@@ -13,10 +13,14 @@
  * meanwhile, and draw back if they stop. The rig can also turn to something
  * worth seeing for a while (`look`), and back.
  *
- * Depends on: three.js.
+ * In a conversation (`converse`) it looks at both people from above, or from
+ * wherever talk/conversation.ts found best (`frame`), until the player moves it.
+ *
+ * Depends on: three.js, talk/conversation.ts (views, and the way between two).
  */
 import { PerspectiveCamera, Vector3 } from 'three';
 import { SHEET, type Area } from './chart/sheet';
+import { between, type Direction, type Shot } from './talk/conversation';
 
 /** The nearest the camera goes to what it looks at, in metres. */
 export const NEAREST = 7;
@@ -70,6 +74,10 @@ const SETTLING = 3;
 const TALK_DISTANCE = 13;
 const TALK_SIDE = 1.15;
 const TALK_LIFT = 0.2;
+/** Seconds to go down to the people who talk, from one view of them to another, and back. */
+const TALK_SPANS = { down: 1.7, over: 1.9, back: 1.3 } as const;
+/** How far the camera stays above the ground between it and what it looks at: usually, and among people who talk. */
+const ABOVE = { usual: 1.2, talk: 0.3 } as const;
 /** Looking at something: seconds to turn to it, and back. */
 const TURNS_TO = 1.5;
 const TURNS_BACK = 1.2;
@@ -162,6 +170,18 @@ export class CameraRig {
   /** Who the hero is talking to, and the view to go back to afterwards. */
   #other: Spot | undefined;
   #before: { readonly yaw: number; readonly goal: number } | undefined;
+  /** The view of the conversation from up close, unless the player has moved the camera since. */
+  #shot: Shot | undefined;
+  #isTaken = false;
+  /** The part of the picture that the words cover, if that is known. */
+  #covered: number | undefined;
+  /** The view it is on the way from, how long that takes, and how far it has come, from 0 to 1. */
+  #from: Shot | undefined;
+  #span = 1;
+  #way = 1;
+  /** The view of the last frame, and how much of it is that of the conversation, from 0 to 1. */
+  #view: Shot = { aim: this.focus, yaw: 0, tilt: 0, distance: USUAL_DISTANCE };
+  #close = 0;
   /** Seconds that scrolling on at the ceiling still counts, and how far that has led, from 0 to 1. */
   #keeps = 0;
   #push = 0;
@@ -179,8 +199,28 @@ export class CameraRig {
 
   /** Metres from the camera to what it looks at in the 3D world. It never leaves the clouds. */
   get distance(): number {
+    return this.#isClose ? this.#view.distance : this.#usualDistance;
+  }
+
+  /** The same, without regard to a view of a conversation from up close. */
+  get #usualDistance(): number {
     const usual = Math.min(CLOUD_FULL, this.height) * (this.#sight === 'away' ? ALOOF : 1);
     return this.#seen?.look === 'grand' ? usual + (GRAND.distance - usual) * this.shown : usual;
+  }
+
+  /** Whether it is at a view of a conversation from up close, or on the way there or back. */
+  get #isClose(): boolean {
+    return this.#sight === 'hero' && (this.#shot !== undefined || this.#way < 1);
+  }
+
+  /** How far it has come down to people who talk, from 0 to 1. */
+  get close(): number {
+    return this.#sight === 'hero' ? this.#close : 0;
+  }
+
+  /** The direction the picture is seen from, in radians, whatever it shows. */
+  get seenFrom(): number {
+    return this.#isClose ? this.#view.yaw : this.heading;
   }
 
   /** What is seen now. */
@@ -241,6 +281,7 @@ export class CameraRig {
     this.#rested = 0;
     this.#homing = false;
     this.look(undefined);
+    this.#letGo();
     const ceiling = onLine(CEILING);
     if (this.#sight !== 'map') {
       let lowest = onLine(this.#sight === 'hero' ? NEAREST : LOWEST_AWAY);
@@ -262,6 +303,7 @@ export class CameraRig {
   /** Goes to a height, easing or at once. */
   goTo(height: number, atOnce = false): void {
     this.look(undefined);
+    this.#letGo();
     if (this.#sight === 'hero' && height > CEILING && this.#goal <= onLine(CEILING)) {
       this.#left = heightAt(this.#goal);
     }
@@ -278,6 +320,7 @@ export class CameraRig {
   /** Looks from one side at once, in radians. 0 looks from +Z. */
   face(yaw: number): void {
     this.look(undefined);
+    this.#letGo();
     this.yaw = yaw;
     this.#yawGoal = yaw;
   }
@@ -289,6 +332,7 @@ export class CameraRig {
   converse(other: Spot | undefined): void {
     if (other === this.#other) return;
     this.look(undefined);
+    this.#letGo();
     if (other && !this.#before) {
       this.#before = { yaw: this.#yawGoal, goal: this.#goal };
       const back = Math.atan2(this.#follow.x - other.x, this.#follow.z - other.z);
@@ -308,6 +352,44 @@ export class CameraRig {
       this.#before = undefined;
     }
     this.#other = other;
+    this.#isTaken = false;
+    this.#covered = undefined;
+  }
+
+  /**
+   * Shows the conversation from up close, or from above again if there is nowhere good to
+   * stand. The words cover a part of the picture from the bottom, `covered`, and both views
+   * leave it free. Nothing happens once the player has moved the camera.
+   */
+  frame(direction: Direction | undefined, covered: number): void {
+    if (!this.#other) return;
+    this.#covered = covered;
+    if (this.#isTaken) return;
+    if (direction?.change === 'cut' && this.#close > 0.5) this.#way = 1;
+    else if (direction ? direction.change !== 'none' : this.#shot !== undefined) {
+      this.#leave(this.#shot ? TALK_SPANS.over : TALK_SPANS.down);
+    }
+    this.#shot = direction?.shot;
+  }
+
+  /** Whether the player has moved the camera away from the conversation it was in. */
+  get isTaken(): boolean {
+    return this.#isTaken;
+  }
+
+  /** Gives the camera to the player: back to the view from above, which they can turn and move. */
+  #letGo(): void {
+    if (this.#other) this.#isTaken = true;
+    if (!this.#shot) return;
+    this.#leave(TALK_SPANS.back);
+    this.#shot = undefined;
+  }
+
+  /** Begins to move from the view of the last frame to another. */
+  #leave(span: number): void {
+    this.#from = this.#view;
+    this.#span = span;
+    this.#way = 0;
   }
 
   /** The row of the picture that the view is centred on, from 0 at the bottom to 1. */
@@ -319,6 +401,7 @@ export class CameraRig {
   turn(angle: number): void {
     if (this.#sight === 'map') return;
     this.look(undefined);
+    this.#letGo();
     this.#yawGoal += angle;
   }
 
@@ -367,6 +450,7 @@ export class CameraRig {
   /** The hero is somewhere else all at once: clouds hide the change, and the map stays where it is. */
   cutTo(target: Vector3): void {
     this.look(undefined);
+    this.#letGo();
     const to = target.clone();
     this.#known = false;
     if (this.#sight === 'map') {
@@ -389,7 +473,11 @@ export class CameraRig {
       : Math.max(0, this.#turned - seconds / TURNS_BACK);
     this.#part(seconds);
     this.yaw += (this.#yawGoal - this.yaw) * ease(9);
-    this.#lift += ((this.#other ? TALK_LIFT : 0) - this.#lift) * ease(5);
+    const lift = this.#covered === undefined ? TALK_LIFT : this.#covered / 2;
+    this.#lift += ((this.#other ? lift : 0) - this.#lift) * ease(5);
+    this.#way = Math.min(1, this.#way + seconds / this.#span);
+    const step = seconds / (this.#shot ? TALK_SPANS.down : TALK_SPANS.back);
+    this.#close = Math.min(1, Math.max(0, this.#close + (this.#shot ? step : -step)));
     if (!this.#jump) {
       // Halfway between two people talking, or at the hero.
       const [dx, dz] = this.#other ? [this.#other.x - target.x, this.#other.z - target.z] : [0, 0];
@@ -556,41 +644,53 @@ export class CameraRig {
 
   /** Puts the camera where it belongs above the 3D world. */
   #place(groundAt: (x: number, z: number) => number): void {
-    const { camera, focus, distance } = this;
-    const yaw = this.heading;
-    const usual = this.#tilt(distance);
+    const { camera, focus } = this;
+    const far = this.#usualDistance;
+    const usual = this.#tilt(far);
     const { flatter } = GLANCE;
     const wanted =
       this.#seen?.look === 'grand' ? GRAND.tilt : Math.max(GRAND.tilt, usual - flatter);
     const tilt = ((usual + (this.#seen ? (wanted - usual) * this.shown : 0)) * Math.PI) / 180;
     // Up close, look at the chest instead of the feet.
-    const lift = 1.15 * Math.min(1, 40 / distance);
-    const flat = Math.cos(tilt) * distance;
-    camera.position.set(
-      focus.x + Math.sin(yaw) * flat,
-      focus.y + lift + Math.sin(tilt) * distance,
-      focus.z + Math.cos(yaw) * flat,
-    );
-    // Above every bit of ground between here and there.
-    let raise = 0;
-    for (let i = 2; i <= 8; i++) {
-      const t = i / 8;
-      const x = focus.x + (camera.position.x - focus.x) * t;
-      const z = focus.z + (camera.position.z - focus.z) * t;
-      const line = focus.y + lift + (camera.position.y - focus.y - lift) * t;
-      raise = Math.max(raise, (groundAt(x, z) + 1.2 - line) / t);
-    }
-    camera.position.y += raise;
-    camera.lookAt(focus.x, focus.y + lift, focus.z);
-    const near = Math.max(0.4, distance * 0.04);
+    const aim = { x: focus.x, y: focus.y + 1.15 * Math.min(1, 40 / far), z: focus.z };
+    const above: Shot = { aim, yaw: this.heading, tilt, distance: far };
+    if (this.#sight !== 'hero') this.#way = 1;
+    const goal = (this.#sight === 'hero' && this.#shot) || above;
+    this.#view = this.#way < 1 && this.#from ? between(this.#from, goal, this.#way) : goal;
+    if (this.#isClose) focus.set(this.#view.aim.x, focus.y, this.#view.aim.z);
+    this.#stand(this.#view, groundAt);
+    const near = Math.max(0.4, this.#view.distance * 0.04);
     const lifted = camera.view?.enabled ? camera.view.offsetY : 0;
     const lifting = Math.abs(lifted - this.#lift) > 0.0005;
     // Shifting the picture, and not turning the camera, keeps the ground as tilted as it was.
-    if (lifting) camera.setViewOffset(1, 1, 0, this.#lift, 1, 1);
+    // Three.js takes the shape of the picture from the first two numbers.
+    if (lifting) camera.setViewOffset(camera.aspect, 1, 0, this.#lift, camera.aspect, 1);
     if (Math.abs(camera.near - near) > near * 0.02) {
       camera.near = near;
       camera.updateProjectionMatrix();
     }
+  }
+
+  /** Puts the camera where a view is seen from, above every bit of ground between here and there. */
+  #stand({ aim, yaw, tilt, distance }: Shot, groundAt: (x: number, z: number) => number): void {
+    const { position } = this.camera;
+    const flat = Math.cos(tilt) * distance;
+    position.set(
+      aim.x + Math.sin(yaw) * flat,
+      aim.y + Math.sin(tilt) * distance,
+      aim.z + Math.cos(yaw) * flat,
+    );
+    const above = ABOVE.usual + (ABOVE.talk - ABOVE.usual) * smooth(0, 1, this.#close);
+    let raise = 0;
+    for (let i = 2; i <= 8; i++) {
+      const t = i / 8;
+      const x = aim.x + (position.x - aim.x) * t;
+      const z = aim.z + (position.z - aim.z) * t;
+      const line = aim.y + (position.y - aim.y) * t;
+      raise = Math.max(raise, (groundAt(x, z) + above - line) / t);
+    }
+    position.y += raise;
+    this.camera.lookAt(aim.x, aim.y, aim.z);
   }
 
   /** Keeps the view of the map on its sheet, and the view of far land on the land. */

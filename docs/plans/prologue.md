@@ -27,21 +27,34 @@ keep their worlds.
 
 ## The land
 
-`worldly-template-3838`, chosen among some 7,000 worlds. Places are `[east, north]` in metres from
-Ashfield's square; the main road in comes from the south.
+`worldly-template-1101976`, found among some 40,000 worlds for the owner's story. Places are
+`[east, north]` in metres from Ashfield's square; the main road in comes from the south.
 
-- **Ashfield** (`place-52`, level 15 m) on a **headland**: sea from about 450 m east and 550 m north.
-- **Hills** west and north-west, up to 65 m; **farmland** south and east, sloping to the shore.
-- **Hartton** (`place-42`, village, 0, -490): plains, on the main road in. Handmade.
-- **Oakton** (`place-51`, small town, -480, 145): in the hills. Handmade.
-- **Crowford** (`place-55`, village, -337, 441): on the heights near the north shore, reached by Oakton.
-  By the generator at first, handmade if there is time.
-- **Beyond the edge:** Fenbridge (-1143, 140), Ravenstead (-1098, 415), Langton (361, -701), and the
-  south road to them. The edge runs about 150 m outside the outermost places: along the shore in the
-  north and east, near east -900 in the west, and near north -640 in the south.
-- **The cave** belongs in the western hills, between Oakton and Crowford or south-west of Oakton,
-  far enough that Ashfield cannot be seen from its mouth, with a rise on the way back from which
-  it can.
+- **Ashfield** (`place-69`, level 5 m): open farmland in every direction, nearly flat.
+- **The North Wood** begins about 375 m north and goes on past 1,200 m, from the marsh in the west to
+  the sea in the east. No road leads into it: the **north road** is drawn by hand.
+- **Marsh** north-west, from about 300 m out: the land's own border there.
+- **Sea** in the east, from about 650 m.
+- **The town with the lodge** (`place-65`, 0, -400, "Ashham" by the generator): on the main road in.
+  Renamed **Stowbridge**, since two names in Ash- confuse. Handmade.
+- **Kingstead** (`place-67`, village, 416, 188): a track east. Handmade.
+- **Beyond the edge:** Thornbury (-730, -340), Elley (-432, 624), Hartbridge (42, -844), Bramham
+  (98, 1214), Langley (376, 1168).
+- **The edge**, about: (-430, -300), (-200, -560), (230, -560), (520, -330), (600, 0), (600, 330),
+  (400, 480), (330, 1040), (-60, 1080), (-250, 960), (-260, 420), (-430, 200).
+
+Along the way north, to be adjusted on the ground:
+
+| Place | About | Ground |
+|---|---|---|
+| The crest | (20, 215) | A long, open rise, 14 to 18 m above the village, raised by hand, with the road going over it |
+| First camp, and the cairn | (-20, 375) | Level, at the edge of the wood |
+| Sign 1, the stripped trees | (30, 440) | |
+| Sign 2, the ford | (55, 560) | A creek dug across the way, running to the marsh |
+| Sign 3, the buried fire | (-30, 690) | A small clearing |
+| Sign 4, the stake | (25, 790) | |
+| The Rooks' Hollow | (20, 890) | A bowl about 80 m across and 6 to 8 m deep; ways in south and east; the cave runs north from behind the platform |
+| The Few's cold camp | (-330, -60) | An old sheepfold among hedges |
 
 ## Groundwork 1: the region (core)
 

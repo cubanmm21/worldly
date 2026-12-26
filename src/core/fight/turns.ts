@@ -3,12 +3,13 @@
  * fight ends. A fight always ends: if nobody is hurt for long enough, both
  * sides draw off.
  *
- * Depends on: character.ts (tests), dice.ts, rng.ts (type); field.ts, fight.ts,
+ * Depends on: character.ts (tests), dice.ts, rng.ts (type); conditions.ts, field.ts, fight.ts,
  * odds.ts, wounds.ts of this folder.
  */
 import { chanceOfSuccess, rollTest } from '../character';
 import { Dice } from '../dice';
 import type { RngState } from '../rng';
+import { UNTIL_TURNS_END } from './conditions';
 import type { FightEvent } from './events';
 import { apart, isDeep, toward, type Battlefield, type Spot } from './field';
 import {
@@ -178,7 +179,15 @@ export function endTurn(fray: Fray): void {
 }
 
 /** Moves on to the next in the order, and to the next round after the last. */
-function nextInOrder({ fight, events }: Fray): void {
+function nextInOrder(fray: Fray): void {
+  const { fight, events } = fray;
+  const who = currentFighter(fight);
+  for (const id of UNTIL_TURNS_END) {
+    const condition = who.conditions.find((c) => c.id === id);
+    if (!condition) continue;
+    if (condition.turns > 1) condition.turns -= 1;
+    else lose(fray, who, id);
+  }
   fight.turn += 1;
   if (fight.turn < fight.order.length) return;
   fight.turn = 0;
@@ -241,6 +250,7 @@ function beginOwnTurn(fray: Fray, who: Fighter): boolean {
     lose(fray, who, 'prone');
     who.movement *= GETTING_UP;
   }
+  if (has(who, 'pinned')) who.movement = 0;
   return true;
 }
 

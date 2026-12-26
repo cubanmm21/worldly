@@ -20,10 +20,18 @@ export interface Speaker {
   readonly z: number;
 }
 
-/** A spot on the ground, in metres. */
+/** A spot on the ground, in metres. With a height, heads turn up or down to it as well. */
 interface Spot {
   readonly x: number;
   readonly z: number;
+  readonly y?: number;
+}
+
+/** Somebody in a dialogue, what they look at, and how far their head is bent in a nod, in radians. */
+export interface Attention {
+  readonly who: Speaker;
+  readonly about: Spot;
+  readonly nod: number;
 }
 
 /** Words waiting to be shown. */
@@ -54,10 +62,15 @@ const USUAL_HEIGHT = 1.75;
 /** How far a head turns to either side, in radians, and past what angle it does not try. */
 const MOST_TURN = 0.95;
 const TOO_FAR = 2;
+/** How far it turns up or down, and how high the eyes of a usual figure are, in metres. */
+const MOST_TILT = 0.5;
+const EYES = 1.52;
 /** How quickly heads turn, per second. */
 const TURNING = 5;
 
 const UP = new Vector3(0, 1, 0);
+const ACROSS = new Vector3(1, 0, 0);
+const TILT = new Quaternion();
 const TURN = new Quaternion();
 
 /** Seconds that words need to be read. */
@@ -69,6 +82,8 @@ export function readingTime(text: string): number {
 interface Turning {
   /** How far it is turned now, in radians. */
   angle: number;
+  /** The same downward. */
+  tilt: number;
   /** How the pose held the head, and what was made of it. */
   readonly posed: Quaternion;
   readonly set: Quaternion;
@@ -81,7 +96,9 @@ export class Speech {
   /** Seconds since the bubble appeared. Below 0 it is still to come. */
   #age = 0;
   #label: Label | undefined;
-  readonly #heads = new Map<Speaker, Turning>();
+  readonly #heads = new Map<Figure, Turning & { who: Speaker }>();
+  /** Who looks at what for as long as a dialogue lasts. */
+  #attending: readonly Attention[] = [];
 
   /** Says lines one after the other, in place of anything being said. */
   say(...lines: readonly Line[]): void {
@@ -91,9 +108,15 @@ export class Speech {
 
   /** Stops everyone at once, such as when a dialogue begins. */
   hush(): void {
+    this.#quiet();
     this.#waiting = [];
     this.#now = undefined;
     this.#label = undefined;
+  }
+
+  /** Has people look at each other's faces, wherever those go, until called again. */
+  attend(people: readonly Attention[]): void {
+    this.#attending = people;
   }
 
   /** The bubble, if anyone is speaking. A new one for every line. */
@@ -114,19 +137,33 @@ export class Speech {
       else if (this.#age >= readingTime(line.text) + (line.longer ?? 0)) this.#next(-BREATH);
     }
     const speaking = this.#age >= 0 ? this.#now : undefined;
-    if (speaking?.about && !this.#heads.has(speaking.who)) {
-      const [posed, set] = [new Quaternion(), new Quaternion()];
-      this.#heads.set(speaking.who, { angle: 0, posed, set });
+    const looking = speaking?.about
+      ? [...this.#attending, { who: speaking.who, about: speaking.about, nod: 0 }]
+      : this.#attending;
+    for (const { who } of looking) {
+      const head = this.#heads.get(who.figure);
+      if (head) head.who = who;
+      else {
+        const [posed, set] = [new Quaternion(), new Quaternion()];
+        this.#heads.set(who.figure, { who, angle: 0, tilt: 0, posed, set });
+      }
     }
-    for (const [who, head] of this.#heads) {
-      const about = who === speaking?.who ? speaking.about : undefined;
-      turnHead(who, head, about, seconds);
-      if (!about && Math.abs(head.angle) < 0.01) this.#heads.delete(who);
+    for (const [figure, head] of this.#heads) {
+      const now = looking.find(({ who }) => who.figure === figure);
+      turnHead(head.who, head, now?.about, now?.nod ?? 0, seconds);
+      if (!now && Math.abs(head.angle) + Math.abs(head.tilt) < 0.01) this.#heads.delete(figure);
     }
+  }
+
+  /** Whoever was speaking stops moving their mouth and hands. */
+  #quiet(): void {
+    const figure = this.#now?.who.figure;
+    if (figure?.pose === 'talk') figure.play('stand', { blend: 0.4 });
   }
 
   #next(age: number): void {
     const line = this.#waiting.shift();
+    this.#quiet();
     this.#now = line;
     this.#age = age;
     this.#label = undefined;
@@ -159,13 +196,33 @@ export function headAngle(from: Spot, facing: number, about: Spot | undefined): 
   return Math.max(-MOST_TURN, Math.min(MOST_TURN, angle));
 }
 
+/** The angle to look up or down at a spot, in radians downward. */
+function headTilt({ x, z, figure }: Speaker, about: Spot | undefined): number {
+  if (about?.y === undefined) return 0;
+  const { position, scale } = figure.group;
+  const drop = position.y + EYES * scale.y - about.y;
+  const tilt = Math.atan2(drop, Math.hypot(about.x - x, about.z - z));
+  return Math.max(-MOST_TILT, Math.min(MOST_TILT, tilt));
+}
+
 /** Eases a head toward a spot, or back to how the pose holds it. */
-function turnHead(who: Speaker, head: Turning, about: Spot | undefined, seconds: number): void {
+function turnHead(
+  who: Speaker,
+  head: Turning,
+  about: Spot | undefined,
+  nod: number,
+  seconds: number,
+): void {
   const bone = who.figure.sockets.head;
   // The pose sets the head anew each time the figure moves; far off, not every frame.
   if (!bone.quaternion.equals(head.set)) head.posed.copy(bone.quaternion);
   const goal = headAngle(who, who.figure.group.rotation.y, about);
-  head.angle += (goal - head.angle) * (1 - Math.exp(-seconds * TURNING));
-  bone.quaternion.copy(head.posed).premultiply(TURN.setFromAxisAngle(UP, head.angle));
+  const ease = 1 - Math.exp(-seconds * TURNING);
+  head.angle += (goal - head.angle) * ease;
+  head.tilt += (headTilt(who, about) - head.tilt) * ease;
+  bone.quaternion
+    .copy(head.posed)
+    .premultiply(TILT.setFromAxisAngle(ACROSS, head.tilt + nod))
+    .premultiply(TURN.setFromAxisAngle(UP, head.angle));
   head.set.copy(bone.quaternion);
 }

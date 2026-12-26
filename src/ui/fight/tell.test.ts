@@ -145,6 +145,12 @@ const CASES: Readonly<
     [{ type: 'condition', who: 'foe-3', condition: 'guarding', gained: false }, undefined],
   ],
   ability: [[{ type: 'ability', who: 'player', ability: 'whirl', at }, 'Ada uses Whirl.']],
+  resisted: [
+    [
+      { type: 'resisted', who: 'foe-1', by: 'player', ability: 'kick-dirt' },
+      'It does not work on bandit 1.',
+    ],
+  ],
   switched: [
     [
       { type: 'switched', who: 'player', grip: 1, main: 'knife', off: null },
@@ -157,11 +163,11 @@ const CASES: Readonly<
   ],
   healed: [
     [
-      { type: 'healed', who: 'player', by: 'player', amount: 9, healthLeft: 20 },
+      { type: 'healed', who: 'player', by: 'player', ability: null, amount: 9, healthLeft: 20 },
       'Ada drinks a draught and gains 9 health.',
     ],
     [
-      { type: 'healed', who: 'player', by: 'friend', amount: 9, healthLeft: 20 },
+      { type: 'healed', who: 'player', by: 'friend', ability: null, amount: 9, healthLeft: 20 },
       'Corin gives Ada a draught, worth 9 health.',
     ],
   ],

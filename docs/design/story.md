@@ -71,11 +71,12 @@ yet. Not like this."
 | **Ashfield**, far bigger than today | [ashfield.md](ashfield.md); elder's hall, square, tithe barn, shrine, inn, smithy, checkpoint, scorched north fields |
 | **The staging field and three camps** | As in the bible, 8.1. The cold camp half a mile off |
 | **The rise by the south road** | The first sight of Ashfield |
-| **The crest by the north road** | About 120 to 150 m from the northern houses and high above them, with nothing between. The bible's 300 to 500 feet |
+| **The crest by the north road** | About 120 to 150 m from the northern houses and well above them, with nothing between. The bible's 300 to 500 feet |
 | **The rendezvous cairn** | At the southern edge of the North Wood, by the company's first camp |
 | **The North Wood** | Four signs on the way north: stripped fruit trees, the ford, the buried fire, the stake. Denser and quieter with every sign; no birds in the north half |
 | **The Rooks' Hollow** | The bible's 10.1, and behind the platform the cave |
-| **Two neighbours** | A village to the south and a small town with the lodge |
+| **Stowbridge**, a small town on the south road | The lodge. The hero comes from here at the start |
+| **Kingstead**, a village to the east | Its people have made a quiet bargain with the goblins |
 
 ## Systems the story asks for
 
@@ -94,6 +95,26 @@ The bible's 14.4, and what carries each.
 Facts are kept as flags with the bible's names (14.3), with a dash for the underscore:
 `a1-met-maud`, `a2-sign1-found`, `a3-map-taken`. Every scene that the bible lists in 14.2 names its
 number in its `title`'s note, so that nothing is lost.
+
+## Names in the data
+
+So that everyone building at the same time means the same thing.
+
+- **Quests:** `the-silent-village` (the main one, from the road to the ash). Side quests: `blue-wheel`
+  (Jory and Nell Ketch), `a-pass-and-a-calling` (the writ, the first calling), `more-hands` (Calt would
+  like the hero to bring people), and those of the places: `the-goats-of-kingstead`, `sela-s-fine`, and
+  others that begin with where they are given.
+- **People:** `vane`, `hest`, `rhys`, `mast`, `calt`, `mara-venn`, `pell-harker`, `joss-tilney`,
+  `dorran-keck`, `wen-alder`, `hadley-roke`, `osric-wend`, `maud-fennick`, `jory-ketch`, `bessa-croll`,
+  `hobb-daley`, `ansel-pry`; companions `idony-marsh`, `nell-ketch`, `garrick-stoll`, `sela-thorne`;
+  goblins `skreel`, `nib`.
+- **Scenes** begin with their chapter: `road-vane`, `muster-calt`, `wood-second-night`, `hollow-quiet`.
+- **Flags** are the bible's (14.3) with dashes: `p-met-vane`, `a1-herbs-taken`, `a3-map-taken`,
+  `a5-hill-choice-village`. New ones follow the same pattern.
+- **Counters** (`a1-calt-bond`, the pace clock) as the systems hold them; if there is none, as flags
+  `a1-calt-bond-1` to `-3`.
+- **Sites:** `south-rise`, `north-crest`, `first-camp`, `stripped-trees`, `the-ford`, `buried-fire`,
+  `the-stake`, `rooks-hollow`, `cold-camp`.
 
 ## Companions
 

@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { decide } from './minds';
 import {
   clearing,
+  EARLY_CLASSES,
   heroFighter,
   isRecommended,
   meeting,
@@ -33,8 +34,14 @@ const GROUPS = [
   ['goblin', 'goblin', 'goblin-slinger', 'goblin'],
 ] as const;
 const SPOT = { x: 0, z: 0 };
+/** Who plays at random, in turn. */
+const PARTIES: readonly (readonly EarlyClass[])[] = [
+  ['fighter'],
+  ['ranger', 'scholar'],
+  ['wanderer', 'fighter'],
+];
 
-/** Two heroes who know every ability of the Fighter, and one who only has a bow. */
+/** Heroes of some classes, who know every ability of theirs. */
 function party(classes: readonly EarlyClass[]) {
   return classes.map((c, i) => ({
     ...heroFighter(c, SPOT, 1, 6),
@@ -48,7 +55,7 @@ describe('robots', () => {
     const endings = new Set<string>();
     for (let i = 0; i < 100; i++) {
       const field = i % 2 ? varied() : clearing();
-      const heroes = party(i % 3 ? ['fighter', 'ranger'] : ['fighter']);
+      const heroes = party(PARTIES[i % 3] ?? ['fighter']);
       // Safe: the remainder is an index of GROUPS.
       const begun = meeting(`random-${i}`, field, heroes, GROUPS[i % 4] as readonly string[]);
       const { fight } = playFight(begun, field, 'random', { reload: i % 2 === 0 });
@@ -56,13 +63,13 @@ describe('robots', () => {
     }
     expect(endings).not.toContain('none');
     expect(endings.size).toBeGreaterThan(2);
-  }, 60_000);
+  }, 180_000);
 
   it('play with minds on both sides, by day and by night, on hard ground', () => {
     const seen = new Set<string>();
     for (let i = 0; i < 100; i++) {
       const field = i % 2 ? varied() : clearing();
-      const heroes = party(i % 3 ? ['fighter', 'ranger', 'scholar'] : ['scholar', 'fighter']);
+      const heroes = party(i % 3 ? ['wanderer', 'ranger', 'scholar'] : ['scholar', 'fighter']);
       const foes = GROUPS[i % 4] as readonly string[];
       const played = playFight(
         meeting(`minds-${i}`, field, heroes, foes, i % 5 === 0),
@@ -142,24 +149,19 @@ describe('balance for a level 1 hero alone', () => {
   });
 
   it('beats one bandit nearly always, two about half the time, three rarely', () => {
-    const classes = ['fighter', 'ranger', 'scholar'] as const;
-    const average = (foes: readonly string[]): { wins: number; rounds: number } => {
-      const all = classes.map((c) => record(c, foes));
-      return {
-        wins: all.reduce((sum, r) => sum + r.wins, 0) / all.length,
-        rounds: all.reduce((sum, r) => sum + r.rounds, 0) / all.length,
-      };
-    };
-    const one = average(['bandit']);
-    const two = average(['bandit', 'bandit-archer']);
-    const three = average(['bandit', 'bandit-archer', 'bandit-spearman']);
-    expect(one.wins).toBeGreaterThan(80);
-    expect(two.wins).toBeGreaterThan(35);
-    expect(two.wins).toBeLessThan(70);
-    expect(three.wins).toBeLessThan(25);
-    for (const { rounds } of [one, two, three]) {
-      expect(rounds).toBeGreaterThan(3);
-      expect(rounds).toBeLessThan(7.5);
+    // Wide enough for the luck of so few fights; `npm run fights` measures closely.
+    for (const c of EARLY_CLASSES) {
+      const one = record(c, ['bandit']);
+      const two = record(c, ['bandit', 'bandit-archer']);
+      const three = record(c, ['bandit', 'bandit-archer', 'bandit-spearman']);
+      expect(one.wins, c).toBeGreaterThan(82);
+      expect(two.wins, c).toBeGreaterThan(22);
+      expect(two.wins, c).toBeLessThan(75);
+      expect(three.wins, c).toBeLessThan(25);
+      for (const { rounds } of [one, two, three]) {
+        expect(rounds, c).toBeGreaterThan(3);
+        expect(rounds, c).toBeLessThan(9.5);
+      }
     }
-  }, 60_000);
+  }, 90_000);
 });

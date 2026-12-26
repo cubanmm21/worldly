@@ -1,0 +1,10 @@
+<!-- Asset ID: fight.trip. A staff sweeps a leg away. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 4 H46 L42 28 L52 46 L42 50 L30 32 Z" fill="#6B7A3A" stroke-width="3" />
+    <path d="M42 50 L52 46 L62 48 L60 55 L44 57 Z" fill="#C08A3E" stroke-width="3" />
+    <path d="M4 34 L46 60" fill="none" stroke-width="5.6" />
+    <path d="M4 34 L46 60" fill="none" stroke-width="2" stroke="#C08A3E" />
+    <path d="M6 54 C10 58 14 60 20 60 M4 18 C10 14 16 14 22 16" fill="none" stroke-width="3.2" stroke="#9A4A2A" />
+  </g>
+</svg>

@@ -8,6 +8,7 @@
       "classId": "fighter",
       "rank": 1,
       "does": "shove",
+      "takes": "action",
       "stamina": 1,
       "metres": 4,
       "damage": 0
@@ -19,6 +20,7 @@
       "classId": "fighter",
       "rank": 2,
       "does": "whirl",
+      "takes": "action",
       "stamina": 3,
       "metres": 1.5,
       "damage": 0.8
@@ -30,6 +32,7 @@
       "classId": "fighter",
       "rank": 4,
       "does": "charge",
+      "takes": "action",
       "stamina": 3,
       "metres": 8,
       "damage": 1
@@ -40,10 +43,197 @@
       "description": "Until your next turn, whoever tries to pass within your reach is struck and stopped.",
       "classId": "fighter",
       "rank": 6,
-      "does": "hold",
+      "does": "stance",
+      "takes": "action",
       "stamina": 3,
       "metres": 0,
-      "damage": 0
+      "damage": 0,
+      "gives": {
+        "condition": "holding",
+        "turns": 1
+      }
+    },
+    {
+      "id": "careful-aim",
+      "name": "Careful aim",
+      "description": "Stand still and take your time. The shot is surer, hits harder, and half cover does not count. Needs half of your movement, and takes the rest.",
+      "classId": "ranger",
+      "rank": 1,
+      "does": "strike",
+      "takes": "action",
+      "stamina": 5,
+      "metres": 0,
+      "damage": 1.4,
+      "aim": 5,
+      "weapon": "bow",
+      "still": true,
+      "seesPast": true
+    },
+    {
+      "id": "slip-away",
+      "name": "Slip away",
+      "description": "Until the end of this turn nobody gets to strike as you leave their reach. Whoever holds the line still does.",
+      "classId": "ranger",
+      "rank": 2,
+      "does": "stance",
+      "takes": "quick",
+      "stamina": 2,
+      "metres": 0,
+      "damage": 0,
+      "gives": {
+        "condition": "nimble",
+        "turns": 1
+      }
+    },
+    {
+      "id": "pinning-shot",
+      "name": "Pinning shot",
+      "description": "A lighter shot, through a boot or a sleeve. Whoever it hits cannot walk, run, or jump on their next turn.",
+      "classId": "ranger",
+      "rank": 4,
+      "does": "strike",
+      "takes": "action",
+      "stamina": 3,
+      "metres": 0,
+      "damage": 0.6,
+      "weapon": "bow",
+      "gives": {
+        "condition": "pinned",
+        "turns": 1
+      }
+    },
+    {
+      "id": "weak-spot",
+      "name": "Weak spot",
+      "description": "Read how an enemy stands and what they protect, from up to 12 metres. For three turns anyone hits them more easily and more often critically, armour does not help them, and you see their blows coming.",
+      "classId": "scholar",
+      "rank": 1,
+      "does": "hinder",
+      "takes": "quick",
+      "stamina": 2,
+      "metres": 12,
+      "damage": 0,
+      "gives": {
+        "condition": "marked",
+        "turns": 3
+      }
+    },
+    {
+      "id": "dress-wounds",
+      "name": "Dress wounds",
+      "description": "Bind your own wounds, or those of a friend beside you. Stops the bleeding, and heals more the better you know Medicine. Uses up a bandage.",
+      "classId": "scholar",
+      "rank": 2,
+      "does": "mend",
+      "takes": "action",
+      "stamina": 1,
+      "metres": 1.6,
+      "damage": 0,
+      "heals": {
+        "health": 8,
+        "skill": "medicine",
+        "bandage": true
+      }
+    },
+    {
+      "id": "flash-powder",
+      "name": "Flash powder",
+      "description": "Throw a pinch of something bright, up to 8 metres. Whoever is within 2 metres of it, friends too, may be blinded for two turns. Works better at night.",
+      "classId": "scholar",
+      "rank": 4,
+      "does": "hinder",
+      "takes": "action",
+      "stamina": 3,
+      "metres": 8,
+      "damage": 0,
+      "gives": {
+        "condition": "blinded",
+        "turns": 2
+      },
+      "shows": "flash",
+      "test": {
+        "skill": "lore",
+        "base": 65,
+        "dark": 20
+      },
+      "radius": 2
+    },
+    {
+      "id": "rime",
+      "name": "Rime",
+      "description": "Say what should not be said, and the ground freezes, up to 9 metres away. Whoever stands within 2.5 metres of the spot, friends too, may slip and fall.",
+      "classId": "scholar",
+      "rank": 6,
+      "does": "hinder",
+      "takes": "action",
+      "stamina": 4,
+      "metres": 9,
+      "damage": 0,
+      "gives": {
+        "condition": "prone",
+        "turns": 1
+      },
+      "shows": "frost",
+      "test": {
+        "skill": "lore",
+        "base": 65
+      },
+      "radius": 2.5
+    },
+    {
+      "id": "kick-dirt",
+      "name": "Kick dirt",
+      "description": "Kick dirt into the eyes of an enemy up to 2.5 metres away. Blinded for a turn, they strike badly, and cannot strike at you when you walk away.",
+      "classId": "wanderer",
+      "rank": 1,
+      "does": "hinder",
+      "takes": "quick",
+      "stamina": 3,
+      "metres": 2.5,
+      "damage": 0,
+      "gives": {
+        "condition": "blinded",
+        "turns": 1
+      },
+      "shows": "dirt",
+      "test": {
+        "skill": "athletics",
+        "base": 75
+      }
+    },
+    {
+      "id": "trip",
+      "name": "Trip",
+      "description": "Sweep the legs away. It does little harm, but whoever it hits goes down. Walk away then: getting up takes them half of their movement.",
+      "classId": "wanderer",
+      "rank": 2,
+      "does": "strike",
+      "takes": "action",
+      "stamina": 2,
+      "metres": 0,
+      "damage": 0.5,
+      "weapon": "arms",
+      "gives": {
+        "condition": "prone",
+        "turns": 1
+      }
+    },
+    {
+      "id": "second-wind",
+      "name": "Second wind",
+      "description": "Breathe, spit, and stand up straight. Gives back health, more the better you know Survival, and stops your bleeding.",
+      "classId": "wanderer",
+      "rank": 4,
+      "does": "mend",
+      "takes": "quick",
+      "stamina": 4,
+      "metres": 0,
+      "damage": 0,
+      "heals": {
+        "health": 6,
+        "skill": "survival",
+        "bandage": false
+      }
     }
   ]
 }
