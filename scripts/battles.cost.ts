@@ -18,6 +18,8 @@ import { testContent } from '../src/core/testFixtures';
 
 const FIGHTS = Number(process.env['FIGHTS'] ?? 40);
 const LEVEL = Number(process.env['LEVEL'] ?? 1);
+/** How the party plays: "minds", or "ordinary" for somebody who makes mistakes (robots.testing.ts). */
+const HOW = process.env['HOW'] === 'ordinary' ? 'ordinary' : 'minds';
 const CLASSES = EARLY_CLASSES.filter((c) => (process.env['CLASS'] ?? c) === c);
 const BATTLES = Object.values(testContent.battles).flatMap((b) =>
   b.ways
@@ -43,7 +45,7 @@ it('balance', { timeout: 3_600_000 }, () => {
       for (let i = 0; i < FIGHTS; i++) {
         const party = company(classId, LEVEL);
         const begun = openedBattle(`${way}-${i}`, field, id, way, party);
-        const { fight, events } = playFight(begun, field, 'minds', { checks: false });
+        const { fight, events } = playFight(begun, field, HOW, { checks: false });
         // Follows the health of the party, to know it at the start of each stage.
         const health = new Map(party.map((f) => [f.id, f.health]));
         const whole = party.reduce((all, f) => all + f.maxHealth, 0);

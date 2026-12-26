@@ -236,11 +236,12 @@ function check(fight: Fight, land: Battlefield): Fight {
 
 /**
  * Plays a fight to its end. "clumsy" has those whom a player plays do anything they may, and
- * minds decide for the rest. With `reload`, every step goes on from a saved and loaded state. */
+ * minds decide for the rest. "ordinary" has them do so with every third of their actions: a
+ * player who has not learned the game. With `reload`, every step goes on from a saved and loaded state. */
 export function playFight(
   begun: { fight: Fight; events: readonly FightEvent[] },
   field: Battlefield,
-  how: 'minds' | 'random' | 'clumsy',
+  how: 'minds' | 'random' | 'clumsy' | 'ordinary',
   { reload = false, checks = true } = {},
 ): Played {
   const dice = new Dice(seedRng(`robot:${begun.fight.rng.join()}`));
@@ -251,7 +252,10 @@ export function playFight(
   for (let i = 0; !fight.ending; i++) {
     if (i > TOO_MANY) throw new Error('The fight does not end.');
     let action = plan.shift();
-    const isRandom = how === 'random' || (how === 'clumsy' && isPlayed(currentFighter(fight)));
+    const isRandom =
+      how === 'random' ||
+      ((how === 'clumsy' || (how === 'ordinary' && dice.chance(100 / 3))) &&
+        isPlayed(currentFighter(fight)));
     if (isRandom) action = anyAction(fight, field, dice);
     else if (!action || problemWith(boutWith(fight, field), action)) {
       const deciding = decide(boutWith(fight, field));
