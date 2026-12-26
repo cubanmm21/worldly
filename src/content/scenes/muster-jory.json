@@ -33,7 +33,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"You came back with friends,\" says Jory Ketch.\n\nHe goes on forking. He's a year or two older than you, and this spring he has looked like his father.\n\n\"I'm not saying anything. You went, and that's more than anybody did. It's just that I've seen people come before. They had a look. They said it was very bad.\"",
+      "text": "\"You came back with friends,\" says Jory Ketch.\n\nHe goes on forking. This spring he has begun to look like his father.\n\n\"I'm not saying anything. You went, and that's more than anybody did. It's just that I've seen people come before. They had a look. They said it was very bad.\"",
       "effects": [
         {
           "setFlag": "a1-met-jory"
