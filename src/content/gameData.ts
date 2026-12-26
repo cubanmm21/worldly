@@ -23,6 +23,7 @@ import { companionSchema } from '../core/companions';
 import { gearSchema } from '../core/gear';
 import { guardSchema } from '../core/guards';
 import { counterSchema, evidenceSchema, paperSchema } from '../core/keepsakes';
+import { dressingSchema } from '../core/dressing';
 import { chapterSchema, cueSchema } from '../core/story';
 import { pointSchema } from '../core/points';
 import { questSchema } from '../core/quests';
@@ -54,6 +55,7 @@ import places from './data/places.json';
 import chapters from './data/chapters.json';
 import counters from './data/counters.json';
 import cues from './data/cues.json';
+import dressings from './data/dressings.json';
 import evidence from './data/evidence.json';
 import guards from './data/guards.json';
 import papers from './data/papers.json';
@@ -110,6 +112,7 @@ export const tables = {
   chapters: { entry: chapterSchema, file: chapters, mayBeEmpty: true },
   counters: { entry: counterSchema, file: counters, mayBeEmpty: true },
   cues: { entry: cueSchema, file: cues, mayBeEmpty: true },
+  dressings: { entry: dressingSchema, file: dressings, mayBeEmpty: true },
   evidence: { entry: evidenceSchema, file: evidence, mayBeEmpty: true },
   guards: { entry: guardSchema, file: guards, mayBeEmpty: true },
   papers: { entry: paperSchema, file: papers, mayBeEmpty: true },
@@ -333,6 +336,7 @@ function loadGameData(): GameContent {
     chapters: loadTable('chapters', chapterSchema, tables.chapters.file, true),
     counters: loadTable('counters', counterSchema, tables.counters.file, true),
     cues: loadTable('cues', cueSchema, tables.cues.file, true),
+    dressings: loadTable('dressings', dressingSchema, tables.dressings.file, true),
     evidence: loadTable('evidence', evidenceSchema, tables.evidence.file, true),
     guards: loadTable('guards', guardSchema, tables.guards.file, true),
     papers: loadTable('papers', paperSchema, tables.papers.file, true),

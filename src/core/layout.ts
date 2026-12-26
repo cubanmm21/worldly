@@ -330,7 +330,8 @@ const placeBox = (on: Frame, b: { at: At; faces: At; size: At }): Box => ({
   depth: b.size[1],
 });
 
-const placeThings = (id: string, on: Frame, list: Layout['things']): Fixture[] =>
+/** Puts things in their places in the world. `id` belongs to whoever brings them, and varies their looks. */
+export const placeThings = (id: string, on: Frame, list: Layout['things']): Fixture[] =>
   list.flatMap(({ kind, at, faces, count = 1, step = [0, 0], variety }) =>
     Array.from({ length: count }, (_, i) => {
       const own: At = [at[0] + step[0] * i, at[1] + step[1] * i];

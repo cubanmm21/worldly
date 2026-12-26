@@ -3,8 +3,9 @@
  * them. Both have a plan, so one builder raises their houses, one painter
  * their streets, and one planter keeps trees out of them.
  *
- * Depends on: core/land.ts, core/townPlan.ts (types), core/world.ts.
+ * Depends on: core/dressing.ts, core/land.ts, core/townPlan.ts (types), core/world.ts.
  */
+import { dressingPlan, type Dressing } from '../../core/dressing';
 import type { Land } from '../../core/land';
 import type { TownPlan } from '../../core/townPlan';
 import { countryOf, settlementById } from '../../core/world';
@@ -41,6 +42,8 @@ export interface Place {
   readonly beyond: number;
   /** Metres from a spot to the nearest part of it. */
   readonly metresTo: (x: number, z: number) => number;
+  /** The dressing it is, if it is only there while the story says so. */
+  readonly dressing?: string;
   /** What stands in it. Asked anew each time, because the world editor changes it. */
   readonly plan: () => TownPlan;
 }
@@ -82,4 +85,16 @@ export function placesOf(land: Land): readonly Place[] {
       };
     }),
   ];
+}
+
+/** What the story puts at the sites of a land, each as a place of its own on the ground of its site. */
+export function dressingPlaces(land: Land, dressings: readonly Dressing[]): readonly Place[] {
+  const sites = placesOf(land);
+  return dressings.flatMap((d) => {
+    const site = sites.find(({ id }) => id === `site:${d.site}`);
+    const plan = dressingPlan(land, d);
+    return site && plan
+      ? [{ ...site, id: `dressing:${d.id}`, dressing: d.id, plan: () => plan }]
+      : [];
+  });
 }

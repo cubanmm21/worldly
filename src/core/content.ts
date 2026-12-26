@@ -16,6 +16,7 @@ import type { Counter, Evidence, Paper } from './keepsakes';
 import type { Point } from './points';
 import type { Quest } from './quests';
 import type { Chapter, Cue } from './story';
+import type { Dressing } from './dressing';
 import type { Region } from './region';
 import type { Remark } from './remarks';
 import type { FightContent } from './fight/fight';
@@ -37,6 +38,7 @@ export interface GameContent extends CharacterData, FightContent {
   readonly chapters: Readonly<Record<string, Chapter>>;
   /** What happens by itself, once. */
   readonly cues: Readonly<Record<string, Cue>>;
+  readonly dressings: Readonly<Record<string, Dressing>>;
   readonly companions: Readonly<Record<string, Companion>>;
   readonly gear: Readonly<Record<string, Gear>>;
   readonly guards: Readonly<Record<string, Guard>>;

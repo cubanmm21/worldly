@@ -29,6 +29,7 @@ import { Dice } from '../../core/dice';
 import { FOG_CELL, isSeen } from '../../core/fog';
 import { squareOf } from '../../core/walking';
 import { smoothstep } from '../../core/noise';
+import { dressingsNow } from '../../core/dressing';
 import { landOf, METRES, type Land } from '../../core/land';
 import { PLAYER_ID } from '../../core/character';
 import { partyMembers, playerOf } from '../../core/party';
@@ -309,7 +310,13 @@ export class Stage {
     this.#caves = new CaveView(this.#land, this.#look, this.#ground);
     this.#finish = new Finish(renderer, this.#scene, this.#rig.camera);
     const surface = (x: number, z: number): number => this.#ground.surfaceAt(x, z);
-    this.#settlements = new Settlements(this.#land, this.#look, surface);
+    this.#settlements = new Settlements(
+      this.#land,
+      this.#look,
+      surface,
+      Object.values(hooks.content.dressings),
+    );
+    this.#settlements.dress(dressingsNow(game, hooks.content));
     this.#nature = new Nature(
       this.#land,
       this.#look,
@@ -320,7 +327,7 @@ export class Stage {
     );
     this.#crowd = new Crowd(this.#land, this.#look, surface, hooks.content.races, hooks.quality);
     this.#followers = new Followers(this.#land, this.#look, hooks.content, surface, (x, z) =>
-      this.#nature.trunkNear(x, z, BODY),
+      this.#isBarred(x, z),
     );
     this.#pack = new Pack(this.#land, this.#look, surface);
     this.#talk = new TalkStage(this.#land, surface, (x, z, reach) =>
@@ -379,7 +386,7 @@ export class Stage {
     this.#walker = new Walker(
       this.#land,
       game.position,
-      (x, z) => this.#nature.trunkNear(x, z, BODY),
+      (x, z) => this.#isBarred(x, z),
       (x, z) => {
         this.#edge.note(x, z);
         hooks.act({ type: 'walk', x, z });
@@ -656,6 +663,7 @@ export class Stage {
   #notice(game: GameState): void {
     const before = this.#seen;
     this.#seen = game;
+    this.#settlements.dress(dressingsNow(game, this.#hooks.content));
     // Every action copies the state, so this looks at what is in it.
     if (!before || game.explored.some((word, i) => word !== before.explored[i])) {
       showExplored(this.#look, game.explored);
@@ -725,6 +733,11 @@ export class Stage {
     if (game.scene) this.#speech.hush();
     else if (before && game.remarks.count !== before.remarks.count) this.#hear(game);
     this.#relabel();
+  }
+
+  /** Whether something that core does not know of is in the way: a trunk, or what the story put there. */
+  #isBarred(x: number, z: number): boolean {
+    return this.#nature.trunkNear(x, z, BODY) || this.#settlements.isBarred(x, z);
   }
 
   /** How much the trees around the hero dim what is shown. Whoever looks from high above sees over them. */
@@ -1304,7 +1317,7 @@ export class Stage {
     const walker = new Walker(
       this.#land,
       { x: from.x, z: from.z },
-      (atX, atZ) => this.#nature.trunkNear(atX, atZ, BODY),
+      (atX, atZ) => this.#isBarred(atX, atZ),
       () => undefined,
     );
     walker.goTo({ x: x + (from.x - x) * near, z: z + (from.z - z) * near });
