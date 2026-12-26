@@ -1,8 +1,9 @@
 /**
  * Hats, hoods, and helmets.
  *
- * Depends on: skull.ts, fur.ts, models.ts, paint.ts, piece.ts, sculpt.ts.
+ * Depends on: three.js, skull.ts, fur.ts, models.ts, paint.ts, piece.ts, sculpt.ts.
  */
+import { Matrix4 } from 'three';
 import { headAt } from '../skull';
 import { partNames, partsOf } from '../models';
 import { frosted, furTrim, pelt } from '../fur';
@@ -311,100 +312,45 @@ const kettleHelm: Piece = {
   },
 };
 
-/** A riveted dome with a guard around the eyes and mail behind. */
+/** A riveted bowl with a guard around the eyes, and mail that hangs from its rim. */
 const norseHelm: Piece = {
   colours: ['#858c94', '#d0a044'],
   hair: 'below',
+  // The mail covers them.
+  hides: ['ears'],
   make: ({ sculpt: s }, colours) => {
     const [steel, brass] = [pick(colours, 0), pick(colours, 1)];
-    const gold = ramp(brass);
-    dome(s, steel, 0.022, 1.628, 1.79);
-    s.loft(ringBand(1.632, 0.034, 0.022), {
-      around: 20,
-      hang: 'head',
-      patch: patch(
-        48,
-        4,
-        (at) => tone(gold, at.x % 4 === 1 && at.y === 1 ? 0.98 : 0.35 + at.y * 0.14, at, 0),
-        { metal: 1 },
-      ),
-    });
-    // Bands over the crown, front to back and side to side.
-    const strap = patch(
-      4,
-      30,
-      (at) => tone(gold, at.y % 4 === 1 && (at.x === 1 || at.x === 2) ? 0.98 : 0.55, at, 0),
-      { metal: 1 },
-    );
-    const over = (turn: number): Point[] =>
-      Array.from({ length: 9 }, (_, i) => {
-        const t = (i / 8) * Math.PI;
-        return [
-          Math.sin(turn) * Math.cos(t) * 0.158,
-          1.638 + Math.sin(t) * 0.158,
-          Math.cos(turn) * Math.cos(t) * 0.164 - 0.006,
-        ];
+    const put = partsOf(s, 'model.norsehelm', colours);
+    for (const name of ['bowl', 'knob', 'nasal']) put(name, 'head');
+    // The brow and the bow under one eye serve the other, mirrored.
+    for (const side of [1, -1]) {
+      s.within(new Matrix4().makeScale(side, 1, 1), () => {
+        put('brow', 'head');
+        put('bow', 'head');
       });
-    s.tube(over(0), () => [0.017, 0.007], {
-      hang: 'head',
-      patch: strap,
-      rows: 12,
-      around: 4,
-      side: [1, 0, 0],
-    });
-    s.tube(over(Math.PI / 2), () => [0.017, 0.007], {
-      hang: 'head',
-      patch: strap,
-      rows: 12,
-      around: 4,
-      side: [0, 0, 1],
-    });
-    s.ball([0, 1.808, -0.006], [0.016, 0.022, 0.016], {
-      hang: 'head',
-      patch: patch(6, 6, metal(brass, { base: 0.6 }), { metal: 1 }),
-      around: 6,
-      rows: 4,
-    });
-    // The eye guard: a bow under each eye, meeting at the nose.
-    const guard = patch(4, 20, metal(brass, { base: 0.62 }), { metal: 1 });
-    for (const side of [-1, 1]) {
-      s.tube(
-        [
-          [side * 0.006, 1.628, 0.166],
-          [side * 0.012, 1.57, 0.172],
-          [side * 0.026, 1.5, 0.168],
-          [side * 0.07, 1.478, 0.152],
-          [side * 0.112, 1.5, 0.12],
-          [side * 0.134, 1.555, 0.095],
-          [side * 0.138, 1.625, 0.09],
-        ],
-        () => [0.011, 0.006],
-        { hang: 'head', patch: guard, rows: 9, around: 4, side: [0.3, 1, 0.3] },
-      );
     }
-    s.tube(
-      [
-        [0, 1.64, 0.168],
-        [0, 1.55, 0.176],
-        [0, 1.468, 0.186],
-      ],
-      (v) => [0.012 + v * 0.006, 0.007],
-      { hang: 'head', patch: guard, rows: 4, around: 5 },
-    );
-    // Mail hangs from the back edge.
+    // Mail hangs from inside the rim, behind the bows of the guard, and spreads towards the neck.
     s.surface(
-      14,
+      16,
       4,
       (u, v) => {
-        const angle = Math.PI + (u - 0.5) * 3.5;
-        const y = 1.36 + v * 0.27;
-        const wide = 0.168 + (1 - v) * 0.014 + Math.sin(angle * 9) * 0.004 * (1 - v);
-        return [Math.sin(angle) * wide, y, Math.cos(angle) * (wide + 0.008)];
+        const angle = Math.PI + (u - 0.5) * 2 * CURTAIN.reach;
+        const down = 1 - v;
+        const ripple = Math.sin(angle * 9) * 0.005 * down;
+        const out = CURTAIN.wide + Math.min(1, down * 4) * 0.005 + down * down * 0.006 + ripple;
+        const y = CURTAIN.low + v * (CURTAIN.high - CURTAIN.low);
+        return [Math.sin(angle) * out, y, Math.cos(angle) * (out + 0.008)];
       },
-      { hang: 'head', patch: patch(34, 14, mailPaint(steel, 0.46, brass), { metal: 0.55 }) },
+      {
+        hang: ([, y]) => neckHang(y),
+        patch: patch(38 * MAIL.fine, 14 * MAIL.fine, mailPaint(steel, 0.42, brass, 5), MAIL.finish),
+      },
     );
   },
 };
+
+/** The mail behind the northern helm: its lowest and highest point, half its width, and how far round it reaches from behind, in radians. */
+const CURTAIN = { low: 1.36, high: 1.632, wide: 0.166, reach: 1.82 } as const;
 
 /** A smooth steel dome from a height up to its top. */
 function dome(

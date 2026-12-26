@@ -146,6 +146,9 @@ list appears in the game's credits.
 | `model.armingsword` | A one-handed sword with a fullered, tapering blade, a brass guard, a grip wound in leather cord, and a wheel pommel. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py) |
 | `model.mace` | A mace with seven pierced steel flanges, a wooden haft held by riveted straps, a leather grip, and brass fittings. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/mace.py) |
 | `model.kettlehelm` | A wide-brimmed kettle helm with a comb, a riveted band, and a rolled edge. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kettlehelm.py) |
+| `model.norsehelm` | A northern helm: an iron bowl under ridged brass bands, a browband with an engraved twist, a knob, and a guard of nasal, brows, and bows around the eyes. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/norsehelm.py) |
+| `model.roundshield` | A round shield of planks painted in a whirl of two colours, chipped and cut, with an iron boss and clamped rim, laths behind, and a bound grip. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/roundshield.py) |
+| `model.axe` | A bearded axe with a brass knot let into its cheeks, riveted langets, a wedged ash haft, a grip bound in crossed leather, and a brass butt. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/axe.py) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License

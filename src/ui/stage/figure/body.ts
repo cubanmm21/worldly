@@ -3,10 +3,12 @@
  * legs are shaped and hung on the bones. Clothes are the same shapes made a
  * little larger, so they always fit and bend with the body.
  *
- * Depends on: core/appearance.ts, sculpt.ts, skeleton.ts, paint.ts.
+ * Depends on: core/appearance.ts, sculpt.ts, skeleton.ts, paint.ts,
+ * and pixels.ts (types).
  */
 import type { Appearance } from '../../../core/appearance';
-import { skin, skinRamp, tone, type Painter } from './paint';
+import type { Rgb } from '../pixels';
+import { skin, skinRamp, tone, touched, type Dab, type Painter } from './paint';
 import {
   patch,
   PIXELS,
@@ -749,20 +751,25 @@ const FOOT: readonly (readonly [number, number, number, number])[] = [
 export function feet(
   s: Sculpt,
   painter: Painter,
-  options: { finish?: Finish; toe?: number; grow?: number; sole?: string; thick?: number } = {},
+  options: {
+    finish?: Finish;
+    toe?: number;
+    grow?: number;
+    sole?: string;
+    thick?: number;
+    /** How many times as fine as usual its picture is. */
+    fine?: number;
+  } = {},
 ): void {
-  const { finish, toe = 0, grow = 0, sole = '#3a2a20', thick = 0.018 } = options;
+  const { finish, toe = 0, grow = 0, sole = '#3a2a20', thick = 0.018, fine = 1 } = options;
   const soleRamp = skinRamp(sole);
-  const top = patch(
-    16,
-    14,
-    (dab) => {
-      // The underside and a rim around it are the sole.
-      const rim = Math.cos((dab.u - 0.5) * Math.PI * 2) < -0.55;
-      return rim ? tone(soleRamp, 0.35 + dab.v * 0.2, dab) : painter(dab);
-    },
-    finish,
-  );
+  // The underside and a rim around it are the sole.
+  const under = (dab: Dab): boolean => Math.cos((dab.u - 0.5) * Math.PI * 2) < -0.55;
+  const paint = (dab: Dab): Rgb | null =>
+    under(dab) ? tone(soleRamp, 0.35 + dab.v * 0.2, dab) : painter(dab);
+  const { touch } = painter;
+  const whole = touch ? touched(paint, (dab) => (under(dab) ? { rough: 0.9 } : touch(dab))) : paint;
+  const top = patch(16 * fine, 14 * fine, whole, finish);
   const g = grow;
   const last = FOOT.length - 1;
   const rings = FOOT.map(([z, ...rest], i) => {

@@ -3,9 +3,10 @@
  * around the grip: +Y runs along the handle past the thumb, and +Z points
  * the way the knuckles do, so an axe bites and a shield faces that way.
  *
- * Depends on: paint.ts, piece.ts, sculpt.ts, and content/assets.ts for those
+ * Depends on: three.js, paint.ts, piece.ts, sculpt.ts, and content/assets.ts for those
  * made in Blender.
  */
+import { Matrix4 } from 'three';
 import { partNames, partsOf } from '../models';
 import { cloth, leather, metal, near, plain, ramp, tone, wood, type Painter } from '../paint';
 import { inHand, moved, pick, turned, type Piece, type Workshop } from '../piece';
@@ -341,64 +342,23 @@ const rapier: Piece = {
   },
 };
 
-/** A bearded axe with a brass-bound haft. */
+/** A bearded axe with a knot let into its cheeks, and a grip bound in crossed leather. */
 const axe: Piece = {
-  colours: ['#b4bcc4', '#85592f', '#d0a044'],
+  // Its head, haft, fittings, and the leather around the grip.
+  colours: ['#b4bcc4', '#85592f', '#d0a044', '#5a3a24'],
   hold: 'blade',
+  handle: 0.0155,
   make: (shop, colours) => {
-    const [steel, haft, brass] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#d0a044'];
     const { sculpt: s, side } = shop;
     const hang = `grip${side}`;
-    const main = ramp(steel);
-    const gold = ramp(brass);
+    const put = partsOf(s, 'model.axe', colours);
     inHand(shop, () => {
-      const grain = wood(haft);
-      handle(
-        s,
-        hang,
-        -0.22,
-        0.52,
-        0.0145,
-        (at) =>
-          at.y < 2 || Math.abs(at.v - 0.62) < 0.02
-            ? tone(gold, 0.66, at, 0)
-            : at.v > 0.18 && at.v < 0.4
-              ? wrapped('#5a3a24')(at)
-              : grain(at),
-        4,
-      );
-      s.block([0, 0.44, 0], [0.021, 0.042, 0.027], {
-        hang,
-        patch: patch(8, 5, metal(steel, { base: 0.5 }), STEEL),
-      });
-      // The head: thick at the haft, thin and broad at the edge, with a beard below.
-      for (const x of [-1, 1]) {
-        s.surface(
-          5,
-          5,
-          (u, v) => {
-            const z = 0.02 + u * 0.165;
-            const top = 0.478 + u * u * 0.055;
-            const low = 0.405 - Math.pow(u, 1.8) * 0.135;
-            const curve = Math.sin(v * Math.PI) * 0.024 * u * u;
-            return [x * 0.019 * (1 - Math.pow(u, 0.8) * 0.96), low + (top - low) * v, z + curve];
-          },
-          {
-            hang,
-            patch: patch(
-              11,
-              14,
-              (at) => {
-                if (at.x >= 9) return tone(main, 0.98, at, 0);
-                if (at.x === 8) return tone(main, 0.4, at, 0);
-                const knot =
-                  (at.x + at.y) % 4 === 0 && at.x > 2 && at.x < 7 && at.y > 3 && at.y < 11;
-                return knot ? tone(gold, 0.6, at, 0) : tone(main, 0.42 + at.v * 0.22, at, 0.3);
-              },
-              STEEL,
-            ),
-          },
-        );
+      for (const name of ['haft', 'grip', 'butt']) put(name, hang);
+      // The head is one half and its mirror image.
+      for (const half of [1, -1]) {
+        s.within(new Matrix4().makeScale(half, 1, 1), () => {
+          put('head', hang);
+        });
       }
     });
   },
@@ -688,77 +648,13 @@ function shieldGrip(s: Sculpt, hang: Hang, long: number): void {
   );
 }
 
-/** A round wooden shield, painted in quarters, with an iron boss and rim. */
+/** A round shield of planks, painted in a whirl of two colours, with an iron boss and rim. */
 const roundShield: Piece = {
-  colours: ['#4d6b82', '#e2d2a6', '#858c94'],
+  // Its two paints, its iron, and the wood under the paint and behind.
+  colours: ['#4d6b82', '#e2d2a6', '#858c94', '#7a5532'],
   hold: 'shield',
   make: (shop, colours) => {
-    const [main, second, iron] = [ramp(pick(colours, 0)), ramp(pick(colours, 1)), pick(colours, 2)];
-    const { sculpt: s, side } = shop;
-    const hang = `grip${side}`;
-    const board = patch(40, 40, (at) => {
-      const [x, y] = [at.x - 19.5, at.y - 19.5];
-      const far = Math.hypot(x, y);
-      if (far > 20.4) return tone(ramp(iron), 0.5, at, 0);
-      const turn = Math.atan2(y, x) + far * 0.045;
-      const quarter = Math.floor((turn / (Math.PI * 2) + 1) * 8) % 2 === 0;
-      const plank = at.x % 7 === 0 ? -0.24 : ((at.x * 13) % 7) * 0.012;
-      const wear = ((at.x * 31 + at.y * 17) % 29 === 0 ? -0.25 : 0) + (y / 20) * 0.12;
-      return tone(quarter ? main : second, 0.54 + plank + wear, at, 0.2);
-    });
-    const r = 0.3;
-    inHand(shop, () => {
-      s.within(moved(0, 0, 0.035), () => {
-        const disc =
-          (z: number, dome: number) =>
-          (u: number, v: number): Point => {
-            // A square grid bent into a disc keeps the painted boards straight.
-            const [a, b] = [u * 2 - 1, v * 2 - 1];
-            const x = a * Math.sqrt(1 - (b * b) / 2);
-            const y = b * Math.sqrt(1 - (a * a) / 2);
-            return [x * r, y * r, z + dome * (1 - x * x - y * y)];
-          };
-        s.surface(8, 8, disc(0.012, 0.03), { hang, patch: board });
-        s.surface(6, 6, disc(0, 0.028), { hang, patch: patch(24, 24, wood('#7a5532')) });
-        s.surface(
-          24,
-          4,
-          (u, v) => {
-            const [a, t] = [u * Math.PI * 2, v * Math.PI * 2];
-            return [
-              Math.sin(a) * (r + Math.cos(t) * 0.012),
-              Math.cos(a) * (r + Math.cos(t) * 0.012),
-              0.008 + Math.sin(t) * 0.013,
-            ];
-          },
-          {
-            hang,
-            closed: true,
-            patch: patch(
-              72,
-              4,
-              (at) => tone(ramp(iron), at.x % 9 === 0 ? 0.95 : 0.5 + at.v * 0.15, at, 0),
-              STEEL,
-            ),
-          },
-        );
-        s.surface(
-          12,
-          5,
-          (u, v) => {
-            const a = u * Math.PI * 2;
-            const out = v < 0.21 ? 0.084 : 0.062 * Math.cos(((v - 0.2) / 0.8) * Math.PI * 0.5);
-            return [
-              Math.sin(a) * out,
-              Math.cos(a) * out,
-              0.042 + (v < 0.21 ? 0 : 0.045 * Math.sin(((v - 0.2) / 0.8) * Math.PI * 0.5)),
-            ];
-          },
-          { hang, closed: true, patch: patch(20, 8, metal(iron, { base: 0.58 }), STEEL) },
-        );
-      });
-      shieldGrip(s, hang, 0.09);
-    });
+    fromModel(shop, 'model.roundshield', colours);
   },
 };
 
