@@ -182,11 +182,12 @@ const BODIES = [
 
 const CLASSES_AND_ADVANCED = new Set<string>([...CLASSES, ...ADVANCED].map(([id]) => id));
 
-/** Only the clothing layers of what a class wears. */
+/** What a class wears on body, legs, feet, and hands. */
 function layersOfClass(id: string): Partial<Outfit> {
   const culture = [...CLASSES, ...ADVANCED].find(([name]) => name === id)?.[1] ?? 'aldermark';
   const outfit = startingOutfit(id, culture);
-  return Object.fromEntries(OUTFIT_LAYERS.map((layer) => [layer, outfit[layer]]));
+  const worn = [...OUTFIT_LAYERS, 'legs', 'feet', 'hands'] as const;
+  return Object.fromEntries(worn.map((slot) => [slot, outfit[slot]]));
 }
 
 /** Clothes on bodies of every shape, to see that they fit. */

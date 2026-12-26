@@ -15,7 +15,7 @@ in progress. See [CLAUDE.md](../CLAUDE.md) for the workflow.
 | M0 | Foundation | Title screen, new game, one scene, save and load, installers on Releases | done |
 | M1 | A walk in the world | Create a character and walk a seamless 3D world of generated settlements, with fog of war, people, and encounters | in progress |
 | M2 | Survive | Food, water, sleep, mood; items, money, and shops; living as a [fugitive](design/ashfield.md#the-fugitive) | todo |
-| M3 | Fight | Turn-based tactical combat in the world itself: cover, height, shoving, breakables, fire; injuries and medicine | todo |
+| M3 | Fight | Turn-based tactical combat in the world itself: cover, height, shoving, breakables, fire; injuries and medicine; then a pass over fighting movements, such as hit reactions | todo |
 | M4 | Companions | Generated recruits with stories, party, relationships, [remarks](design/narrative.md#remarks-short-words-above-a-head) on the road, permanent death | todo |
 | M5 | Work | Context-aware quests offered by settlements, and the secret questlines of Jake and Christian ([people.md](design/people.md)) | todo |
 | M6 | The Company | Founding a company, hero roster, paid missions, resurrection | todo |

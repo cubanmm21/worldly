@@ -15,8 +15,8 @@ import type { DataTexture } from 'three';
 import { STEEPEST } from '../../../content/model';
 import { Painting } from '../pixels';
 import type { Work } from '../work';
-import type { Dab, Touch } from './paint';
-import type { Packed, Patch } from './sculpt';
+import type { Touch } from './paint';
+import type { Packed } from './sculpt';
 
 /** How many pixels are worked out before pausing: about a millisecond's worth. */
 const STEP = 1000;
@@ -36,18 +36,6 @@ export const NO_RELIEF: DataTexture = (() => {
   return nothing.toTexture(true);
 })();
 
-/** How each pixel of a patch leans, from how high its neighbours stand. */
-function leansOf(touches: readonly Touch[], { width, height }: Patch, x: number, y: number) {
-  const own = touches[y * width + x];
-  if (own?.lean) return own.lean;
-  const high = (px: number, py: number): number => {
-    const cx = Math.max(0, Math.min(width - 1, px));
-    const cy = Math.max(0, Math.min(height - 1, py));
-    return touches[cy * width + cx]?.high ?? 0;
-  };
-  return [(high(x + 1, y) - high(x - 1, y)) / 2, (high(x, y + 1) - high(x, y - 1)) / 2] as const;
-}
-
 /** Paints the relief of every patch in its place; null if there is none at all. */
 export function* paintRelief(
   { places, width, height }: Packed,
@@ -57,38 +45,51 @@ export function* paintRelief(
   const painting = new Painting(width, height);
   const byte = (lean: number): number =>
     128 + Math.round(Math.max(-1, Math.min(1, lean / STEEPEST)) * 127);
-  for (const [patch, place] of places) {
+  for (const [patch, { x, y, left, low, width: wide, height: high }] of places) {
     const { painter, finish, width: w, height: h } = patch;
     const metal = finish.metal ?? 0;
+    // One pixel more on every side, to see how the ones at the edge lean.
+    const across = wide + 2;
     const touches: Touch[] = [];
-    const rows = Math.max(1, Math.round(STEP / w));
+    const rows = Math.max(1, Math.round(STEP / wide));
     if (painter.touch) {
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const at: Dab = { x, y, w, h, u: (x + 0.5) / w, v: (y + 0.5) / h };
-          touches.push(painter.touch(at));
+      for (let py = -1; py <= high; py++) {
+        for (let px = -1; px <= wide; px++) {
+          const at = {
+            x: Math.max(0, Math.min(w - 1, left + px)),
+            y: Math.max(0, Math.min(h - 1, low + py)),
+          };
+          touches.push(painter.touch({ ...at, w, h, u: (at.x + 0.5) / w, v: (at.y + 0.5) / h }));
         }
-        if ((y + 1) % rows === 0) yield;
+        if ((py + 2) % rows === 0) yield;
       }
     }
-    for (let py = -gutter; py < h + gutter; py++) {
-      for (let px = -gutter; px < w + gutter; px++) {
-        const x = Math.max(0, Math.min(w - 1, px));
-        const y = Math.max(0, Math.min(h - 1, py));
-        const touch = touches[y * w + x];
-        const [across, up] = touch ? leansOf(touches, patch, x, y) : [0, 0];
+    const touchAt = (px: number, py: number): Touch | undefined =>
+      touches[(py + 1) * across + px + 1];
+    const standing = (px: number, py: number): number => touchAt(px, py)?.high ?? 0;
+    for (let py = -gutter; py < high + gutter; py++) {
+      for (let px = -gutter; px < wide + gutter; px++) {
+        const cx = Math.max(0, Math.min(wide - 1, px));
+        const cy = Math.max(0, Math.min(high - 1, py));
+        const touch = touchAt(cx, cy);
+        // A pixel leans by how high its neighbours stand.
+        const [side, up] = !touch
+          ? [0, 0]
+          : (touch.lean ?? [
+              (standing(cx + 1, cy) - standing(cx - 1, cy)) / 2,
+              (standing(cx, cy + 1) - standing(cx, cy - 1)) / 2,
+            ]);
         const shiny = touch?.metal ?? metal * PAINTED;
         const rough = touch?.rough ?? ROUGH.cloth + (ROUGH.metal - ROUGH.cloth) * metal;
         painting.set(
-          place.x + px,
-          place.y + py,
-          [byte(across), byte(up), Math.round(shiny * 255)],
+          x + px,
+          y + py,
+          [byte(side), byte(up), Math.round(shiny * 255)],
           Math.max(1, Math.round(rough * 255)),
         );
       }
       if ((py + gutter + 1) % rows === 0) yield;
     }
-    yield;
   }
   return painting.toTexture(true);
 }

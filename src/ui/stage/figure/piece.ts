@@ -3,13 +3,14 @@
  * itself onto a body, plus a few facts the rest of the figure needs, such as
  * how a weapon is held or how much hair a helmet leaves showing.
  *
- * Depends on: core/appearance.ts, sculpt.ts, body.ts, hair.ts, skeleton.ts.
+ * Depends on: core/appearance.ts, sculpt.ts, body.ts, hair.ts, skeleton.ts, work.ts.
  */
 import { Matrix4 } from 'three';
 import type { Appearance, Outfit } from '../../../core/appearance';
 import type { Measures } from './body';
 import type { HairShown } from './hair';
 import type { Sculpt } from './sculpt';
+import type { Work } from '../work';
 import { gripSpace, type Side } from './skeleton';
 
 /** How something is held, which decides how arms carry it. */
@@ -34,16 +35,25 @@ export interface Workshop {
 
 /** Something that can be worn or held. */
 export interface Piece {
-  /** Sculpts the piece. `colours` always has an entry; see `pick`. */
-  readonly make: (shop: Workshop, colours: readonly string[]) => void;
+  /**
+   * Sculpts the piece. `colours` always has an entry; see `pick`. Large ones
+   * are generators that `yield` now and then, so that no frame waits for them.
+   */
+  readonly make: (shop: Workshop, colours: readonly string[]) => void | Work<void>;
   /** Colours used where the outfit gives none. */
   readonly colours: readonly string[];
   readonly hold?: Hold;
+  /** For things held: half the thickness of the handle, in metres. */
+  readonly handle?: number;
+  /** For gloves: how thick they are, in metres. */
+  readonly glove?: number;
   readonly hair?: HairShown;
   /** For layers: how far it stands off what is beneath, in metres. */
   readonly bulk?: number;
   /** For layers: how far skirts spread for each metre below the hips. */
   readonly flare?: number;
+  /** For layers: how much further it stands off at the hips, in metres, as hoops of steel do. */
+  readonly hips?: number;
   /** For base layers: the lowest height at which bare skin shows at the neck, if it is open. */
   readonly neckline?: number;
   /** For layers: worn open or narrow, so that what is beneath stays in view. */

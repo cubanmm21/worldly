@@ -117,7 +117,13 @@ export interface Sculpted {
   readonly texture: DataTexture;
   /** Relief and shine for each pixel, if any patch has them. */
   readonly relief: DataTexture | null;
+  /** Where everything is in the picture, for `shape`. */
+  readonly packed: Packed;
 }
+
+/** How far to feel around a point of a wrapped model, in metres. */
+const NUDGE = 0.0005;
+const STEP = new Vector3();
 
 /** Collects shapes and turns them into one mesh with one texture. */
 export class Sculpt {
@@ -307,19 +313,44 @@ export class Sculpt {
     }
   }
 
-  /** A shape made elsewhere, hung on bones and wearing a patch like any other. */
-  model(shape: ModelShape, options: Pick<ShapeOptions, 'hang' | 'patch'>): void {
+  /**
+   * A shape made elsewhere, hung on bones and wearing a patch like any other.
+   * `wrap` bends it, such as around a body; its normals follow.
+   */
+  model(
+    shape: ModelShape,
+    options: Pick<ShapeOptions, 'hang' | 'patch'>,
+    wrap?: (point: Point) => Point,
+  ): void {
     const first = this.#patchOf.length;
     const turn = new Matrix3().getNormalMatrix(this.#space);
     const [spot, facing] = [new Vector3(), new Vector3()];
+    const [right, up, off] = [new Vector3(), new Vector3(), new Vector3()];
+    // Mirrored shapes would face inwards, so their triangles run the other way.
+    let mirrored = this.#space.determinant() < 0;
     const { points, normals, places, faces } = shape;
     for (let i = 0; i * 3 < points.length; i++) {
-      const point: Point = [points[i * 3] ?? 0, points[i * 3 + 1] ?? 0, points[i * 3 + 2] ?? 0];
+      const raw: Point = [points[i * 3] ?? 0, points[i * 3 + 1] ?? 0, points[i * 3 + 2] ?? 0];
+      const point = wrap ? wrap(raw) : raw;
       spot.set(...point).applyMatrix4(this.#space);
-      facing
-        .fromArray(normals, i * 3)
-        .applyMatrix3(turn)
-        .normalize();
+      facing.fromArray(normals, i * 3);
+      if (wrap) {
+        // How the wrap stretches each direction here turns the normal with it.
+        const [x, y, z] = raw;
+        const along = (out: Vector3, dx: number, dy: number, dz: number): Vector3 =>
+          out.set(...wrap([x + dx, y + dy, z + dz])).sub(STEP.set(...point));
+        along(right, NUDGE, 0, 0);
+        along(up, 0, NUDGE, 0);
+        along(off, 0, 0, NUDGE);
+        const { x: a, y: b, z: c } = facing;
+        const flip = STEP.crossVectors(right, up).dot(off) < 0;
+        if (i === 0 && flip) mirrored = !mirrored;
+        facing.copy(STEP).multiplyScalar(c);
+        facing.addScaledVector(STEP.crossVectors(up, off), a);
+        facing.addScaledVector(STEP.crossVectors(off, right), b);
+        if (flip) facing.negate();
+      }
+      facing.applyMatrix3(turn).normalize();
       const [u, v] = [(places[i * 2] ?? 0) / 65535, (places[i * 2 + 1] ?? 0) / 65535];
       this.#positions.push(spot.x, spot.y, spot.z);
       this.#normals.push(facing.x, facing.y, facing.z);
@@ -327,7 +358,10 @@ export class Sculpt {
       this.#patchOf.push(options.patch);
       this.#hang(options.hang, point, u, v);
     }
-    for (const corner of faces) this.#index.push(first + corner);
+    for (let i = 0; i < faces.length; i += 3) {
+      const [a, b, c] = [faces[i], faces[i + 1], faces[i + 2]] as unknown as Point;
+      this.#index.push(first + a, first + (mirrored ? c : b), first + (mirrored ? b : c));
+    }
   }
 
   /** Whether this is the coarser version, for figures seen from far away. */
@@ -500,34 +534,73 @@ export class Sculpt {
 
   /** The same as `finish`, but bit by bit. */
   *finishSlowly(): Work<Sculpted> {
-    const packed = packPatches([...new Set(this.#patchOf)]);
-    const geometry = this.#toGeometry(packed);
+    const patches = [...new Set(this.#patchOf)];
+    const packed = packPatches(patches, this.#shown());
+    yield;
+    const geometry = this.#toGeometry(packed, packed.places);
     yield;
     const painting = yield* paintPatches(packed);
     const relief = yield* paintRelief(packed, GUTTER);
-    return { geometry, texture: painting.toTexture(), relief };
+    return { geometry, texture: painting.toTexture(), relief, packed };
   }
 
   /**
-   * Only the shape, for a coarser version of a figure. It fits the texture of
-   * the full one, because the same patches always get the same places.
+   * Only the shape, for a coarser version of a figure, wearing the picture of
+   * the full one: both use the same patches in the same order.
    */
-  shape(): BufferGeometry {
-    return this.#toGeometry(packPatches([...new Set(this.#patchOf)]));
+  shape(packed: Packed): BufferGeometry {
+    const patches = [...new Set(this.#patchOf)];
+    const places = new Map<Patch, Place>();
+    patches.forEach((worn, i) => {
+      const place = packed.order[i];
+      if (place) places.set(worn, place);
+    });
+    return this.#toGeometry(packed, places);
   }
 
-  #toGeometry({ places, width, height }: Packed): BufferGeometry {
+  /** Finds which part of each patch the faces that are left still use. Nothing else is painted. */
+  #shown(): Map<Patch, Shown> {
+    const ends = new Map<Patch, [number, number, number, number]>();
+    for (const i of this.#index) {
+      const worn = this.#patchOf[i] as Patch;
+      const [u, v] = [this.#uvs[i * 2] ?? 0, this.#uvs[i * 2 + 1] ?? 0];
+      const known = ends.get(worn);
+      if (!known) {
+        ends.set(worn, [u, v, u, v]);
+        continue;
+      }
+      if (u < known[0]) known[0] = u;
+      if (v < known[1]) known[1] = v;
+      if (u > known[2]) known[2] = u;
+      if (v > known[3]) known[3] = v;
+    }
+    const shown = new Map<Patch, Shown>();
+    for (const [worn, [left, low, right, high]] of ends) {
+      const from = (at: number, size: number): number => Math.max(0, Math.floor(at * size) - 1);
+      const to = (at: number, size: number): number => Math.min(size, Math.ceil(at * size) + 1);
+      const [x, y] = [from(left, worn.width), from(low, worn.height)];
+      shown.set(worn, {
+        left: x,
+        low: y,
+        width: Math.max(1, to(right, worn.width) - x),
+        height: Math.max(1, to(high, worn.height) - y),
+      });
+    }
+    return shown;
+  }
+
+  #toGeometry({ width, height }: Packed, places: ReadonlyMap<Patch, Place>): BufferGeometry {
     const uv: number[] = [];
     const finishes: number[] = [];
     this.#patchOf.forEach((worn, i) => {
-      const place = places.get(worn) ?? { x: 0, y: 0 };
+      const { x, y, left, low, width: wide, height: high } = places.get(worn) ?? NOWHERE;
       // Kept just inside the patch so neighbours never show at the edges.
-      const u = Math.min(worn.width - 0.02, Math.max(0.02, (this.#uvs[i * 2] ?? 0) * worn.width));
-      const v = Math.min(
-        worn.height - 0.02,
-        Math.max(0.02, (this.#uvs[i * 2 + 1] ?? 0) * worn.height),
+      const u = (this.#uvs[i * 2] ?? 0) * worn.width - left;
+      const v = (this.#uvs[i * 2 + 1] ?? 0) * worn.height - low;
+      uv.push(
+        (x + Math.min(wide - 0.02, Math.max(0.02, u))) / width,
+        (y + Math.min(high - 0.02, Math.max(0.02, v))) / height,
       );
-      uv.push((place.x + u) / width, (place.y + v) / height);
       finishes.push(worn.finish.metal ?? 0, worn.finish.glow ?? 0);
     });
     const geometry = new BufferGeometry();
@@ -624,51 +697,76 @@ function spread(rings: readonly Ring[], upright: boolean): readonly number[] {
 
 /** Pixels repeated around each patch, so neighbours do not bleed in from afar. */
 const GUTTER = 2;
+/** Stands in for the place of a patch that does not show. */
+const NOWHERE: Place = { x: 0, y: 0, left: 0, low: 0, width: 1, height: 1 };
 
-/** Where each patch goes in a picture, and the size of the picture. */
-export interface Packed {
-  readonly places: ReadonlyMap<Patch, { readonly x: number; readonly y: number }>;
+/** The part of a patch that shows, and where it goes in the picture, in pixels. */
+export interface Place {
+  /** Where its first pixel goes. */
+  readonly x: number;
+  readonly y: number;
+  /** Which pixel of the patch that is, and how many follow. */
+  readonly left: number;
+  readonly low: number;
   readonly width: number;
   readonly height: number;
 }
 
-/** Packs patches into one picture, tallest first, in rows, and paints them. */
-function packPatches(patches: readonly Patch[]): Packed {
-  const sorted = [...patches].sort((a, b) => b.height - a.height);
-  const area = sorted.reduce((sum, p) => sum + (p.width + GUTTER * 2) * (p.height + GUTTER * 2), 0);
-  let width = 128;
-  while (width * width < area * 1.1) width *= 2;
-  const places = new Map<Patch, { x: number; y: number }>();
-  let x = 0;
-  let y = 0;
-  let row = 0;
-  for (const p of sorted) {
-    if (x + p.width + GUTTER * 2 > width) {
-      x = 0;
-      y += row;
-      row = 0;
-    }
-    places.set(p, { x: x + GUTTER, y: y + GUTTER });
-    x += p.width + GUTTER * 2;
-    row = Math.max(row, p.height + GUTTER * 2);
-  }
-  let height = 64;
-  while (height < y + row) height *= 2;
-  return { places, width, height };
+/** Where each patch goes in a picture, and the size of the picture. */
+export interface Packed {
+  /** Patches of which nothing shows have no place. */
+  readonly places: ReadonlyMap<Patch, Place>;
+  /** The same in the order the patches were first used, for the coarser version of a figure. */
+  readonly order: readonly (Place | undefined)[];
+  readonly width: number;
+  readonly height: number;
 }
 
-/** Paints every patch in its place. */
+/** Which part of a patch shows, in pixels. */
+type Shown = Pick<Place, 'left' | 'low' | 'width' | 'height'>;
+
+/** Widths a picture may have, and what its height is rounded up to. */
+const WIDTHS = [128, 256, 512, 1024, 2048] as const;
+const EVEN = 64;
+/** A picture is at most this many times as high as it is wide. */
+const TALL = 4;
+
+/** Packs what shows of the patches into the smallest picture, tallest first, in rows. */
+function packPatches(patches: readonly Patch[], shown: ReadonlyMap<Patch, Shown>): Packed {
+  const sorted = [...shown].sort(([, a], [, b]) => b.height - a.height);
+  const widest = sorted.reduce((most, [, { width }]) => Math.max(most, width), 0) + GUTTER * 2;
+  let best: Omit<Packed, 'order'> | undefined;
+  for (const width of WIDTHS) {
+    if (width < widest) continue;
+    const places = new Map<Patch, Place>();
+    let [x, y, row] = [0, 0, 0];
+    for (const [p, part] of sorted) {
+      if (x + part.width + GUTTER * 2 > width) [x, y, row] = [0, y + row, 0];
+      places.set(p, { ...part, x: x + GUTTER, y: y + GUTTER });
+      x += part.width + GUTTER * 2;
+      row = Math.max(row, part.height + GUTTER * 2);
+    }
+    const height = Math.max(1, Math.ceil((y + row) / EVEN)) * EVEN;
+    const smaller = !best || width * height < best.width * best.height;
+    if (smaller && (height <= width * TALL || !best)) best = { places, width, height };
+  }
+  if (!best) throw new Error('A patch is too wide for any picture.');
+  const { places } = best;
+  return { ...best, order: patches.map((p) => places.get(p)) };
+}
+
 /** How many pixels are painted before pausing: about a millisecond's worth. */
 const PAINT_STEP = 1000;
 
+/** Paints what shows of every patch in its place. */
 function* paintPatches({ places, width, height }: Packed): Work<Painting> {
   const painting = new Painting(width, height);
   let done = 0;
-  for (const [p, place] of places) {
-    for (let py = -GUTTER; py < p.height + GUTTER; py++) {
-      for (let px = -GUTTER; px < p.width + GUTTER; px++) {
-        const dx = Math.max(0, Math.min(p.width - 1, px));
-        const dy = Math.max(0, Math.min(p.height - 1, py));
+  for (const [p, { x, y, left, low, width: wide, height: high }] of places) {
+    for (let py = -GUTTER; py < high + GUTTER; py++) {
+      for (let px = -GUTTER; px < wide + GUTTER; px++) {
+        const dx = left + Math.max(0, Math.min(wide - 1, px));
+        const dy = low + Math.max(0, Math.min(high - 1, py));
         const dab: Dab = {
           x: dx,
           y: dy,
@@ -678,17 +776,16 @@ function* paintPatches({ places, width, height }: Packed): Work<Painting> {
           v: (dy + 0.5) / p.height,
         };
         const colour = p.painter(dab);
-        if (colour) painting.set(place.x + px, place.y + py, colour);
-        else painting.set(place.x + px, place.y + py, [60, 48, 44], 0);
+        if (colour) painting.set(x + px, y + py, colour);
+        else painting.set(x + px, y + py, [60, 48, 44], 0);
       }
       // Large patches, such as those of fur and of models, are too much for one go.
-      done += p.width;
+      done += wide;
       if (done > PAINT_STEP) {
         done = 0;
         yield;
       }
     }
-    yield;
   }
   return painting;
 }

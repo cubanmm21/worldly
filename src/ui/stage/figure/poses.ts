@@ -107,10 +107,10 @@ function carry(out: Stance, now: Moment): void {
     arm.face.set(0.75, 0, 0.66);
     switch (holds[side]) {
       case 'blade':
-        setArm(arm, [0.1, -0.385, 0.09], [0.14, -0.5, 0.86], 1);
+        setArm(arm, [0.115, -0.375, 0.1], [0.04, -0.5, 0.86], 1);
         break;
       case 'long':
-        setArm(arm, [0.12, -0.37, 0.1], [0.2, -0.46, 0.86], 1);
+        setArm(arm, [0.13, -0.36, 0.11], [0.04, -0.46, 0.86], 1);
         break;
       case 'pole':
         setArm(arm, [0.13, -0.225, 0.235], [0.03, 1, 0.02], 1, [0.5, -0.5, -1]);
@@ -136,6 +136,8 @@ function plant(out: Stance, wide = 0.02, stagger = 0.03): void {
   out.tilt.set(0, 0, 0);
   out.twist.set(0, 0, 0);
   out.look.set(0, 0, 0);
+  out.join = 0;
+  out.joinAt = 0;
   out.lids = 0;
   out.mouth = 0;
   out.draw = 0;
@@ -150,7 +152,10 @@ function plant(out: Stance, wide = 0.02, stagger = 0.03): void {
   }
 }
 
-/** Places the other hand on the same handle, `reach` metres along it from the main hand. */
+/**
+ * Places the other hand on the same handle, `reach` metres along it from the
+ * main hand. This says about where; the solver then locks the palm onto it.
+ */
 function joinHands(out: Stance, now: Moment, reach: number): void {
   const { R, L } = out.arms;
   const thumb = R.thumb.clone().normalize();
@@ -162,6 +167,8 @@ function joinHands(out: Stance, now: Moment, reach: number): void {
   L.thumb.set(-R.thumb.x, R.thumb.y, R.thumb.z);
   L.elbow.set(0.8, -0.8, -0.3);
   L.curl = 1;
+  out.join = 1;
+  out.joinAt = reach;
 }
 
 /** Breathing, a slow shift of weight, and small glances. */
@@ -259,7 +266,7 @@ function gait(out: Stance, now: Moment): void {
     if (hold === 'empty') {
       const forward = swing * between(0.15, 0.17, run);
       arm.hand.set(
-        between(0.07, 0.03, run),
+        between(0.07, 0.1, run),
         between(-0.415 + Math.abs(swing) * 0.02, -0.22 + swing * 0.08, run),
         between(0.03, 0.15, run) + forward,
       );
@@ -394,7 +401,7 @@ function ready(out: Stance, now: Moment): void {
     default:
       setArm(
         out.arms.R,
-        twoHands ? [-0.09, -0.23, 0.26] : [0.08, -0.2, 0.24],
+        twoHands ? [-0.12, -0.17, 0.25] : [0.08, -0.2, 0.24],
         [-0.22, 0.84, 0.52],
         1,
         [0.8, -0.7, -0.6],
@@ -440,8 +447,9 @@ function strike(out: Stance, now: Moment): void {
   moveArm(
     out.arms.R,
     wind,
-    twoHands ? [-0.03, 0.17, 0.12] : [0.13, 0.17, 0.02],
-    [0.1, 0.75, -0.75],
+    twoHands ? [0.0, 0.05, 0.2] : [0.13, 0.17, 0.02],
+    // Over the shoulder, clear of the head.
+    twoHands ? [0.62, 0.62, -0.48] : [0.1, 0.75, -0.75],
     [0.9, 0.3, 0.2],
   );
   moveArm(
@@ -638,9 +646,11 @@ function hurt(out: Stance, now: Moment): void {
   out.lids = jolt > 0.35 ? 1 : 0;
   out.mouth = jolt > 0.35 ? 1 : 0;
   out.legs.R.foot.z -= 0.13 * jolt;
+  // A weapon in both hands is thrown up, not pulled into the belly.
+  const [up, back] = out.join > 0 ? [0.12, -0.03] : [0.03, 0.05];
   for (const side of SIDES) {
     const { hand } = out.arms[side];
-    hand.set(hand.x + 0.05 * jolt, hand.y + 0.03 * jolt, hand.z - 0.05 * jolt);
+    hand.set(hand.x + 0.05 * jolt, hand.y + up * jolt, hand.z - back * jolt);
   }
 }
 

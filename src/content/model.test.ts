@@ -17,7 +17,8 @@ describe('models', () => {
       const { parts } = assetModel(id);
       const count = (range: 'near' | 'far'): number =>
         parts.reduce((sum, part) => sum + part[range].faces.length / 3, 0);
-      expect(count('near'), id).toBeLessThanOrEqual(1500);
+      // A whole suit is one model; what a figure may have in all is tested in figure.test.ts.
+      expect(count('near'), id).toBeLessThanOrEqual(2000);
       expect(count('far'), id).toBeLessThan(count('near') / 3);
     }
   });
