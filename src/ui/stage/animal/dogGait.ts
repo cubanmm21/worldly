@@ -33,7 +33,7 @@ interface Gait {
 /** The gaits. A walk goes hind, then front on the same side; a gallop hind pair, then front pair. */
 export const GAITS: Readonly<Record<GaitName, Gait>> = {
   walk: { stride: 1.7, grounded: 0.62, lift: 0.15, lands: [0.25, 0.75, 0, 0.5] },
-  trot: { stride: 2.7, grounded: 0.44, lift: 0.2, lands: [0.5, 0, 0, 0.5] },
+  trot: { stride: 2.25, grounded: 0.44, lift: 0.2, lands: [0.5, 0, 0, 0.5] },
   gallop: { stride: 4.6, grounded: 0.28, lift: 0.3, lands: [0.55, 0.44, 0, 0.1] },
 };
 
@@ -121,6 +121,11 @@ export class Footing {
     this.#dog = dog;
     this.feet = dog.homes.map(() => ({ x: 0, y: 0, z: 0, swing: 0, lifted: false }));
     this.#from = dog.homes.map(() => 0);
+  }
+
+  /** How fast it turns, in radians a second; positive is to its left. */
+  get turning(): number {
+    return this.#turning;
   }
 
   /** Puts all feet in their places at once. */

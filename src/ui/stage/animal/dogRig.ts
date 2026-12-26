@@ -1,15 +1,16 @@
 /**
- * A dog's measures and skeleton. The body is one stiff barrel with a neck,
- * head, jaw, two ears, two upper eyelids, and a tail in four links. Each leg
+ * A dog's measures and skeleton. The body bends between chest and hips, and has
+ * a neck, head, jaw, two ears, two upper eyelids, and a tail in four links. Each leg
  * has three joints; hind legs bend forward at the knee and back at the hock,
  * and have a fourth joint at the toes, so that the foot lies flat when the
  * dog sits. Lids and toes move only finely sculpted dogs.
  *
  * Space: metres, the dog faces +Z, and the ground is at 0.
  *
- * Depends on: core/animals.ts, figure/skeleton.ts.
+ * Depends on: core/animals.ts, figure/sculpt.ts (types), figure/skeleton.ts.
  */
 import type { DogLooks } from '../../../core/animals';
+import type { Weights } from '../figure/sculpt';
 import { buildRig, type BoneSpec, type Rig } from '../figure/skeleton';
 
 /** The four legs, left before right, front before back. */
@@ -120,6 +121,25 @@ export const tailRoot = (d: DogSize): readonly [number, number] => [
   -d.half - d.deep * 0.62,
 ];
 
+/** How far before and behind its middle the back bends: at the last ribs, and at the loins. */
+export const bendsAt = (d: DogSize): number => d.half * 0.3;
+
+/** Which bones carry a point of the trunk, by how far forward it is. */
+export function trunkAt(d: DogSize, z: number): Weights {
+  const share = (from: number, to: number, at: number): number => {
+    const t = Math.max(0, Math.min(1, (at - from) / (to - from)));
+    return t * t * (3 - 2 * t);
+  };
+  const chest = share(-0.05, 0.75, z / d.half);
+  const rump = share(-0.05, 0.75, -z / d.half);
+  const middle = Math.max(0, 1 - chest - rump);
+  return [
+    ['chest', chest],
+    ['body', middle],
+    ['rump', rump],
+  ];
+}
+
 /** Makes the bones of a dog. */
 export function dogRig(d: DogSize): Rig {
   const [ny, nz] = neckRoot(d);
@@ -128,7 +148,9 @@ export function dogRig(d: DogSize): Rig {
   const [, knee, hock, toe] = hindRest(d);
   const bones: BoneSpec[] = [
     { name: 'body', parent: null, at: [0, d.middle, 0] },
-    { name: 'neck', parent: 'body', at: [0, ny - d.middle, nz] },
+    { name: 'chest', parent: 'body', at: [0, 0, bendsAt(d)] },
+    { name: 'rump', parent: 'body', at: [0, 0, -bendsAt(d)] },
+    { name: 'neck', parent: 'chest', at: [0, ny - d.middle, nz - bendsAt(d)] },
     { name: 'head', parent: 'neck', at: [0, hy - ny, hz - nz] },
     { name: 'jaw', parent: 'head', at: [0, -d.skull * 0.42, d.skull * 0.35] },
     { name: 'earL', parent: 'head', at: [d.skull * 0.62, d.skull * 0.66, -d.skull * 0.1] },
@@ -139,21 +161,25 @@ export function dogRig(d: DogSize): Rig {
   for (let i = 0; i < TAIL_LINKS; i++) {
     bones.push({
       name: `tail${i}`,
-      parent: i === 0 ? 'body' : `tail${i - 1}`,
-      at: i === 0 ? [0, ty - d.middle, tz] : [0, 0, -d.tail / TAIL_LINKS],
+      parent: i === 0 ? 'rump' : `tail${i - 1}`,
+      at: i === 0 ? [0, ty - d.middle, tz + bendsAt(d)] : [0, 0, -d.tail / TAIL_LINKS],
     });
   }
   for (const leg of LEGS) {
     const x = leg.endsWith('L') ? d.apart : -d.apart;
     if (leg.startsWith('F')) {
       bones.push(
-        { name: `upper${leg}`, parent: 'body', at: [x, d.shoulder - d.middle, d.half] },
+        {
+          name: `upper${leg}`,
+          parent: 'chest',
+          at: [x, d.shoulder - d.middle, d.half - bendsAt(d)],
+        },
         { name: `lower${leg}`, parent: `upper${leg}`, at: [0, -d.front[0], 0] },
         { name: `paw${leg}`, parent: `lower${leg}`, at: [0, -d.front[1] + d.shoulder * 0.08, 0] },
       );
     } else if (knee && hock && toe) {
       bones.push(
-        { name: `upper${leg}`, parent: 'body', at: [x, d.hip - d.middle, -d.half] },
+        { name: `upper${leg}`, parent: 'rump', at: [x, d.hip - d.middle, bendsAt(d) - d.half] },
         { name: `lower${leg}`, parent: `upper${leg}`, at: [0, knee[0] - d.hip, knee[1]] },
         { name: `paw${leg}`, parent: `lower${leg}`, at: [0, hock[0] - knee[0], hock[1] - knee[1]] },
         { name: `toe${leg}`, parent: `paw${leg}`, at: [0, toe[0] - hock[0], toe[1] - hock[1]] },

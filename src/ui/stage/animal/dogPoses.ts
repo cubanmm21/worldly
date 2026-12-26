@@ -5,7 +5,7 @@
  *
  * Depends on: dogRig.ts.
  */
-import type { DogSize } from './dogRig';
+import type { GaitName } from './dogGait';
 
 /** Everything a dog can be doing. */
 export const DOG_POSES = ['stand', 'walk', 'run', 'sit', 'lie', 'sniff', 'bow', 'petted'] as const;
@@ -27,6 +27,11 @@ export interface DogStance {
   rear: number;
   /** How far the body is shifted forward, in body lengths. */
   ahead: number;
+  /** How far the back is folded: 1 with the hips drawn under the belly, -1 stretched out. */
+  fold: number;
+  /** How far the hips and the chest are turned to the left, in radians. */
+  hipTurn: number;
+  chestTurn: number;
   roll: number;
   /** The way the head points, up or down and to the side, as seen from outside. */
   headPitch: number;
@@ -50,8 +55,9 @@ export interface DogStance {
 /** What a pose needs to know. */
 export interface DogMoment {
   readonly time: number;
-  /** How far through a stride it is, 0 to 1. */
+  /** How far through a stride it is, 0 to 1, and in which gait. The feet are in dogGait.ts. */
   readonly stride: number;
+  readonly gait: GaitName;
   /** How happy it is, 0 to 1: decides the tail and the panting. */
   readonly joy: number;
   /** A steady number from 0 to 1 that differs between dogs. */
@@ -65,6 +71,9 @@ export function createDogStance(): DogStance {
     front: 1,
     rear: 1,
     ahead: 0,
+    fold: 0,
+    hipTurn: 0,
+    chestTurn: 0,
     roll: 0,
     headPitch: 0,
     headYaw: 0,
@@ -86,6 +95,9 @@ export function easeStance(now: DogStance, to: DogStance, t: number): void {
     'front',
     'rear',
     'ahead',
+    'fold',
+    'hipTurn',
+    'chestTurn',
     'roll',
     'headPitch',
     'headYaw',
@@ -108,23 +120,6 @@ export function easeStance(now: DogStance, to: DogStance, t: number): void {
 
 const turn = Math.PI * 2;
 
-/** Metres covered in one stride, for each gait. */
-export const strideOf = (size: DogSize, pose: DogPose): number =>
-  size.shoulder * (pose === 'run' ? 4.6 : 1.9);
-
-/** A paw in a gait: on the ground for part of the stride, then swung forward. */
-function step(paw: PawPlace, at: number, grounded: number, reach: number, lift: number): void {
-  const t = ((at % 1) + 1) % 1;
-  if (t < grounded) {
-    paw.z = reach * (1 - (t / grounded) * 2);
-    paw.y = 0;
-  } else {
-    const swing = (t - grounded) / (1 - grounded);
-    paw.z = reach * (Math.cos((1 - swing) * Math.PI) * 1);
-    paw.y = Math.sin(swing * Math.PI) * lift;
-  }
-}
-
 /** Writes a pose into a stance. */
 export function writePose(stance: DogStance, pose: DogPose, moment: DogMoment): void {
   Object.assign(stance, { ...createDogStance(), paws: stance.paws });
@@ -142,36 +137,58 @@ export function writePose(stance: DogStance, pose: DogPose, moment: DogMoment): 
   if (joy > 0.5 && pose !== 'sniff') stance.jaw = 0.2 + Math.sin(time * 17) * 0.05;
 }
 
-const WRITERS: Readonly<Record<DogPose, (s: DogStance, m: DogMoment) => void>> = {
-  stand: () => undefined,
+/** How high the body is carried: the faster, the lower, or the legs would be too short for the steps. */
+const CROUCH = { walk: 0.96, trot: 0.92, gallop: 0.95 } as const;
+
+/** How the body is carried in each gait. A stride begins as the left hind foot comes down. */
+const GOING: Readonly<Record<GaitName, (s: DogStance, m: DogMoment) => void>> = {
   walk: (s, { stride }) => {
-    // Hind left, front left, hind right, front right, a quarter stride apart.
-    const at = [0.25, 0.75, 0, 0.5];
-    s.paws.forEach((paw, i) => {
-      step(paw, stride + (at[i] ?? 0), 0.62, 0.32, 0.16);
-    });
-    s.front = 1 + Math.sin(stride * turn * 2) * 0.014;
-    s.rear = 1 - Math.sin(stride * turn * 2) * 0.014;
-    s.roll = Math.sin(stride * turn) * 0.025;
-    s.headPitch = Math.sin(stride * turn * 2 + 1) * 0.04;
-    s.neck = 0.18;
+    // Hips follow the hind feet, and the bend runs forward through the back to the chest.
+    s.hipTurn = -Math.cos(stride * turn) * 0.13;
+    s.chestTurn = -Math.cos((stride - 0.25) * turn) * 0.1;
+    s.front = CROUCH.walk + Math.sin(stride * turn * 2) * 0.014;
+    s.rear = CROUCH.walk - Math.sin(stride * turn * 2) * 0.014;
+    s.roll = Math.sin(stride * turn) * 0.03;
+    // The head nods as each front foot takes the weight.
+    s.headPitch = Math.sin(stride * turn * 2 + 1) * 0.05;
+    s.neck = 0.18 + Math.sin(stride * turn * 2 + 0.4) * 0.05;
   },
-  run: (s, { stride }) => {
-    // A gallop: hind feet together, then front feet, with the back arching between.
-    const at = [0.42, 0.52, 0, 0.1];
-    s.paws.forEach((paw, i) => {
-      step(paw, stride + (at[i] ?? 0), 0.34, 0.62, 0.34);
-    });
+  trot: (s, { stride }) => {
+    // Up between the two pairs of feet, down on each.
+    const bounce = -Math.cos(stride * turn * 2 - 0.9) * 0.03;
+    s.front = CROUCH.trot + bounce;
+    s.rear = CROUCH.trot + bounce;
+    s.hipTurn = -Math.cos(stride * turn) * 0.06;
+    s.chestTurn = Math.cos(stride * turn) * 0.06;
+    s.neck = 0.28;
+    s.headYaw *= 0.4;
+    s.ears = 0.15;
+    s.tailLift += 0.15;
+  },
+  gallop: (s, { stride }) => {
+    // Folded as the hind feet land ahead of where the front ones were, then
+    // stretched out as they push off.
     const beat = Math.sin(stride * turn);
-    s.front = 1.02 + beat * 0.1;
-    s.rear = 1.02 - beat * 0.1;
+    s.fold = Math.cos((stride - 0.03) * turn);
+    s.front = CROUCH.gallop + beat * 0.1;
+    s.rear = CROUCH.gallop - beat * 0.09;
     s.ahead = beat * 0.03;
     s.neck = 0.42 - beat * 0.12;
     s.headPitch = -0.05;
     s.headYaw = 0;
-    s.ears = 0.55 + beat * 0.25;
+    s.ears = 0.5 + beat * 0.2;
     s.tailLift = 0.35 + beat * 0.2;
     s.tailWag = 0.15;
+  },
+};
+
+const WRITERS: Readonly<Record<DogPose, (s: DogStance, m: DogMoment) => void>> = {
+  stand: () => undefined,
+  walk: (s, m) => {
+    GOING[m.gait](s, m);
+  },
+  run: (s, m) => {
+    GOING[m.gait](s, m);
   },
   sit: (s, { time, self }) => {
     s.rear = 0.34;

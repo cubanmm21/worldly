@@ -29,6 +29,12 @@ const MORNING = 6;
 const NIGHT = 21;
 /** Speeds in metres a second, for a dog 50 cm tall; smaller ones are a little slower. */
 const PACE = { walk: 1.15, run: 5 } as const;
+/** How quickly they gather speed, in metres a second for each second. */
+const GATHERS = { walk: 2.4, run: 6.5 } as const;
+/** The same for slowing down before they stop. */
+const SLOWS = { walk: 2, run: 5.5 } as const;
+/** How much of its speed a dog keeps while it still faces the wrong way. */
+const SIDEWAYS = 0.12;
 /** How quickly they turn, per second. */
 const TURNING = { walk: 6, run: 9 } as const;
 /** How far away they notice the player, in metres. */
@@ -66,6 +72,8 @@ interface Roaming extends PackAnimal {
   x: number;
   z: number;
   facing: number;
+  /** Metres a second, now. */
+  speed: number;
   way: Step[];
   errands: Errand[];
   now: Errand | undefined;
@@ -187,6 +195,7 @@ export class Pack {
       x: next.x,
       z: next.z,
       facing: Math.atan2(next.faceX, next.faceZ),
+      speed: 0,
       way: [],
       errands: [],
       now: undefined,
@@ -352,8 +361,15 @@ export class Pack {
     if (next && !one.indoors) {
       const [dx, dz] = [next.x - one.x, next.z - one.z];
       const left = Math.hypot(dx, dz);
-      const speed = PACE[gait] * (0.6 + (0.4 * one.animal.looks.height) / 50);
-      const step = Math.min(left, speed * seconds);
+      const full = PACE[gait] * (0.6 + (0.4 * one.animal.looks.height) / 50);
+      // It slows for corners it does not face yet, and before the end of its way.
+      const off = Math.atan2(dx, dz) - one.facing;
+      const faces = SIDEWAYS + (1 - SIDEWAYS) * Math.max(0, Math.cos(off));
+      const last = one.way.length === 1 ? Math.sqrt(2 * SLOWS[gait] * left) + 0.12 : full;
+      const goal = Math.min(full * faces, last);
+      const change = (goal > one.speed ? GATHERS[gait] : SLOWS[gait] * 1.6) * seconds;
+      one.speed += Math.max(-change, Math.min(change, goal - one.speed));
+      const step = Math.min(left, one.speed * seconds);
       if (left > 0.001) {
         one.x += (dx / left) * step;
         one.z += (dz / left) * step;
@@ -361,9 +377,10 @@ export class Pack {
       }
       // Running dogs cut corners instead of stopping at each.
       if (left - step < (gait === 'run' ? 0.35 : 0.08)) one.way.shift();
-      dog.speed = speed;
+      dog.speed = one.speed;
       dog.play(gait);
     } else if (now && now.then !== 'run') {
+      one.speed = 0;
       if (now.face !== undefined) this.#turn(one, now.face, seconds * 5);
       dog.play(now.then);
     }
@@ -384,7 +401,7 @@ export class Pack {
     const back = this.#heightAt(one.x - sin, one.z - cos);
     dog.group.position.set(one.x, (front + back) / 2, one.z);
     dog.group.rotation.set(-Math.atan2(front - back, reach * 2), one.facing, 0, 'YXZ');
-    dog.update(seconds);
+    dog.update(seconds, { x: one.x, z: one.z, facing: one.facing, heightAt: this.#heightAt });
   }
 
   #turn(one: Roaming, angle: number, amount: number): void {

@@ -16,7 +16,16 @@ import { tilingNoise } from '../pixels';
 import { hash } from '../random';
 import { finishNow, type Work } from '../work';
 import { sculptFine } from './dogFine';
-import { headAt, hindRest, LEGS, neckRoot, TAIL_LINKS, tailRoot, type DogSize } from './dogRig';
+import {
+  headAt,
+  hindRest,
+  LEGS,
+  neckRoot,
+  TAIL_LINKS,
+  tailRoot,
+  trunkAt,
+  type DogSize,
+} from './dogRig';
 
 /** Pixels per metre on the body and on the head. */
 const PIXELS = { body: 150, head: 200 } as const;
@@ -148,7 +157,7 @@ function trunk(s: Sculpt, looks: DogLooks, d: DogSize): void {
     s.loft(rings, {
       around: 16,
       steps: 2,
-      hang: 'body',
+      hang: ([, y]) => trunkAt(d, y),
       patch: patch(40, long, coat(looks, 'body')),
     });
   });
@@ -177,7 +186,7 @@ function trunk(s: Sculpt, looks: DogLooks, d: DogSize): void {
             const t = slide(-d.deep * 0.3, far * 0.4, y);
             const up = slide(far * 0.7, far * 1.1, y);
             return [
-              ['body', 1 - t],
+              ['chest', 1 - t],
               ['neck', t * (1 - up)],
               ['head', t * up],
             ];
@@ -217,7 +226,7 @@ function legs(s: Sculpt, looks: DogLooks, d: DogSize, leg: (typeof LEGS)[number]
     const upper = slide(elbow - soft, elbow + soft, y);
     const paw = 1 - slide(wrist - soft * 0.6, wrist + soft * 0.6, y);
     return [
-      ['body', top],
+      [front ? 'chest' : 'rump', top],
       [`upper${leg}`, upper * (1 - top)],
       [`lower${leg}`, (1 - upper) * (1 - paw)],
       [`paw${leg}`, (1 - upper) * paw],
@@ -264,7 +273,7 @@ function tail(s: Sculpt, looks: DogLooks, d: DogSize): void {
     {
       hang: ([, , pz]) => {
         const place = (z - pz) / link;
-        if (place < 0) return [['body', 1]];
+        if (place < 0) return [['rump', 1]];
         const i = Math.min(TAIL_LINKS - 1, Math.floor(place));
         const t = slide(0.6, 1.2, place - i);
         const next = Math.min(TAIL_LINKS - 1, i + 1);

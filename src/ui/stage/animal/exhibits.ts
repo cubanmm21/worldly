@@ -1,15 +1,17 @@
 /**
  * Animals for the model gallery (gallery.html), for development only:
  * ?show=dogs shows every dog side by side; &pose=all shows every pose of
- * one (&dog=noxus); &face= turns them.
+ * one (&dog=noxus); &face= turns them. &strip=8 shows eight moments of one
+ * stride, one behind the other, of a dog that goes &speed= metres a second.
  *
- * Depends on: three.js, content/data/animals.json, dog.ts.
+ * Depends on: three.js, content/data/animals.json, dog.ts, dogGait.ts.
  */
 import { Group } from 'three';
 import data from '../../../content/data/animals.json';
-import { animalSchema } from '../../../core/animals';
+import { animalSchema, type Animal } from '../../../core/animals';
 import type { Look } from '../look';
 import { Dog } from './dog';
+import { gaitFor, GAITS } from './dogGait';
 import { DOG_POSES } from './dogPoses';
 
 /** Every dog, or every pose of one. */
@@ -18,6 +20,8 @@ export function showDogs(look: Look): Promise<{ group: Group; update: (seconds: 
   const group = new Group();
   const animals = data.animals.map((entry) => animalSchema.parse(entry));
   const one = animals.find((a) => a.id === query.get('dog'));
+  const strip = Number(query.get('strip') ?? 0);
+  if (one && strip > 0) return Promise.resolve(moments(one, look, strip, query));
   const every = query.get('pose') === 'all';
   const pose = DOG_POSES.find((p) => p === query.get('pose')) ?? 'stand';
   const shown = (one ? [one] : animals).flatMap((animal) =>
@@ -44,4 +48,38 @@ export function showDogs(look: Look): Promise<{ group: Group; update: (seconds: 
       for (const dog of dogs) dog.update(seconds);
     },
   });
+}
+
+/** One dog at so many moments of the same stride, for looking at a gait frame by frame. */
+function moments(
+  animal: Animal,
+  look: Look,
+  count: number,
+  query: URLSearchParams,
+): { group: Group; update: () => void } {
+  const group = new Group();
+  const speed = Number(query.get('speed') ?? 1);
+  const turning = Number(query.get('turning') ?? 0);
+  for (let i = 0; i < count; i++) {
+    const dog = new Dog(animal.looks, look, 0.1);
+    dog.play('run');
+    dog.speed = speed;
+    const { shoulder } = dog.size;
+    const stride = (GAITS[gaitFor(speed, shoulder)].stride * shoulder) / speed;
+    let [x, z, facing] = [0, 0, 0];
+    // Two seconds and more to get going, and then on to this moment.
+    const frames = Math.round(120 + ((Math.ceil(2 / stride) + i / count) * stride - 2) * 60 + 60);
+    for (let frame = 0; frame < frames; frame++) {
+      facing += turning / 60;
+      x += (Math.sin(facing) * speed) / 60;
+      z += (Math.cos(facing) * speed) / 60;
+      dog.group.position.set(x, 0, z);
+      dog.group.rotation.set(0, facing, 0);
+      dog.update(1 / 60, { x, z, facing, heightAt: () => 0 });
+    }
+    dog.group.position.set(((i % 4) - 1.5) * 1.05, 0, -Math.floor(i / 4) * 0.95);
+    dog.group.rotation.y = (Number(query.get('face') ?? 90) * Math.PI) / 180;
+    group.add(dog.group);
+  }
+  return { group, update: () => undefined };
 }

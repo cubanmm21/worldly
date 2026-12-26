@@ -30,7 +30,16 @@ import {
   type Joint,
   type Station,
 } from './dogForm';
-import { headAt, hindRest, LEGS, neckRoot, TAIL_LINKS, tailRoot, type DogSize } from './dogRig';
+import {
+  headAt,
+  hindRest,
+  LEGS,
+  neckRoot,
+  TAIL_LINKS,
+  tailRoot,
+  trunkAt,
+  type DogSize,
+} from './dogRig';
 
 /** Pixels per metre on the body and legs. */
 const PIXELS = 250;
@@ -110,7 +119,7 @@ function* trunk(s: Sculpt, coat: Coat, d: DogSize): Work {
   s.surface(AROUND.trunk, body.rows, body.point, {
     closed: true,
     rise: body.rise,
-    hang: 'body',
+    hang: ([, , z]) => trunkAt(d, z),
     patch: yield* painted(skin(body, fur)),
   });
   yield;
@@ -170,7 +179,7 @@ function* neck(s: Sculpt, coat: Coat, d: DogSize): Work {
   s.surface(AROUND.neck, shape.rows, shape.point, {
     closed: true,
     rise: shape.rise,
-    hang: (_, __, v) => chain(['head', 'neck', 'body'], slide(0.12, 0.4, v) + slide(0.5, 0.9, v)),
+    hang: (_, __, v) => chain(['head', 'neck', 'chest'], slide(0.12, 0.4, v) + slide(0.5, 0.9, v)),
     patch: yield* painted(skin(shape, fur)),
   });
   yield;
@@ -295,8 +304,8 @@ function* legs(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, front: boolea
   for (const leg of LEGS.filter((name) => name.startsWith('F') === front)) {
     const side = leg.endsWith('L') ? 1 : -1;
     const names = front
-      ? ['body', `upper${leg}`, `lower${leg}`, `paw${leg}`]
-      : ['body', `upper${leg}`, `lower${leg}`, `paw${leg}`, `toe${leg}`];
+      ? ['chest', `upper${leg}`, `lower${leg}`, `paw${leg}`]
+      : ['rump', `upper${leg}`, `lower${leg}`, `paw${leg}`, `toe${leg}`];
     const soft = t * 0.7;
     // Which bones move a point, by its height: each joint bends over about the thickness of the leg.
     const hang: Hang = ([, y]) => {
@@ -372,7 +381,7 @@ function tail(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize): void {
     {
       hang: ([, , pz]) => {
         const place = (z - pz) / link;
-        if (place < 0) return [['body', 1]];
+        if (place < 0) return [['rump', 1]];
         const i = Math.min(TAIL_LINKS - 1, Math.floor(place));
         return chain(
           [`tail${i}`, `tail${Math.min(TAIL_LINKS - 1, i + 1)}`],

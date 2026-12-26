@@ -98,6 +98,44 @@ describe('dogs on the stage', () => {
     }
   });
 
+  it('set their paws down in one place and keep them there, uphill and in turns', () => {
+    const slope = (x: number, z: number): number => x * 0.05 + z * 0.12;
+    const toes = ['pawFL', 'pawFR', 'toeHL', 'toeHR'];
+    for (const { id, looks } of animals) {
+      for (const speed of [0.8, 2.2]) {
+        const dog = new Dog(looks, createLook(), 0.1);
+        dog.play('run');
+        dog.speed = speed;
+        let [x, z, facing] = [0, 0, 0];
+        let before: Vector3[] = [];
+        const still = [0, 0, 0, 0];
+        for (let frame = 0; frame < 240; frame++) {
+          facing += 0.5 / 60;
+          x += (Math.sin(facing) * speed) / 60;
+          z += (Math.cos(facing) * speed) / 60;
+          dog.group.position.set(x, slope(x, z), z);
+          const rises = Math.cos(facing) * 0.12 + Math.sin(facing) * 0.05;
+          dog.group.rotation.set(-Math.atan(rises), facing, 0, 'YXZ');
+          dog.update(1 / 60, { x, z, facing, heightAt: slope });
+          dog.group.updateMatrixWorld(true);
+          const now = toes.map(
+            (name) =>
+              dog.group.getObjectByName(name)?.getWorldPosition(new Vector3()) ?? new Vector3(),
+          );
+          now.forEach((paw, i) => {
+            const was = before[i];
+            // The joint sits above the pads, so it may roll a little over a paw that is down.
+            if (frame > 60 && was && paw.distanceTo(was) < (speed / 60) * 0.2)
+              still[i] = (still[i] ?? 0) + 1;
+          });
+          before = now;
+        }
+        // Each paw is down for a good part of every stride.
+        for (const frames of still) expect(frames, `${id} at ${speed}`).toBeGreaterThan(180 * 0.3);
+      }
+    }
+  });
+
   it('blink when finely sculpted', () => {
     const noxus = animals.find((animal) => animal.id === 'noxus');
     if (!noxus) throw new Error('Noxus is missing.');
