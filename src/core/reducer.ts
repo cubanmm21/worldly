@@ -61,7 +61,7 @@ export function modeOf(state: GameState): Mode {
   // Whoever opens a paper reads it before the film that it leads to.
   if (state.reading !== null) return 'reading';
   if (state.film.length > 0) return 'film';
-  if (state.call !== null) return 'called';
+  if (state.call !== null || state.battle !== null) return 'called';
   if (state.scene) return 'scene';
   if (state.ending) return 'ending';
   if (state.journey) return 'journey';

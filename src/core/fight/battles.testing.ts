@@ -16,6 +16,7 @@ import type { FightEvent } from './events';
 import type { Battlefield } from './field';
 import type { Fight, Fighter } from './fight';
 import { characterFighter } from './fighters';
+import { FIELD_RADIUS } from './landField';
 import { EARLY_CLASSES, newHero, type EarlyClass } from './robots.testing';
 import { sketch } from './sketch.testing';
 import { beginFight } from './turns';
@@ -23,10 +24,10 @@ import { beginFight } from './turns';
 /** Where the middle of these battles is, in metres. */
 export const MIDDLE = { x: 0, z: 0 } as const;
 
-/** Open ground, as large as a battle needs. */
+/** Open ground, as large as the field of a fight in the game. */
 export function openGround(): Battlefield {
   const field = sketch([''], 40);
-  return { ...field, holds: (x, z) => x * x + z * z <= 34 * 34 };
+  return { ...field, holds: (x, z) => x * x + z * z <= FIELD_RADIUS ** 2 };
 }
 
 /** A hero of a class and one companion of each other class, all of a level. */

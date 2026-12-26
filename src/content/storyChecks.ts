@@ -8,6 +8,7 @@
 import type { Condition } from '../core/conditions';
 import type { GameContent } from '../core/content';
 import type { Effect } from '../core/effects';
+import { flagsOf } from '../core/fight';
 import type { Place } from '../core/places';
 import { saidKey } from '../core/said';
 import { unknownPlaceholders } from '../core/text';
@@ -322,6 +323,7 @@ export function storyProblems(data: GameContent): string[] {
   const setFlags = new Set([
     ...caused.flatMap((e) => ('setFlag' in e ? [e.setFlag] : [])),
     ...Object.values(data.guards).flatMap((g) => g.flag ?? []),
+    ...Object.values(data.battles).flatMap(flagsOf),
   ]);
   /** Records a problem unless a settlement or site can have a state. */
   const needPlace = (id: string, where: string): void => {
@@ -381,6 +383,13 @@ export function storyProblems(data: GameContent): string[] {
       if ('hearOf' in e) need(data.sites, e.hearOf, where);
       if ('becomes' in e) needPlace(e.place, where);
       if ('fight' in e) need(data.guards, e.fight, where);
+      if ('battle' in e) {
+        need(data.sites, e.site, where);
+        need(data.battles, e.battle, where);
+        if (data.battles[e.battle]?.ways.every((w) => w.id !== e.way)) {
+          problems.push(`${where} begins the battle "${e.battle}" in an unknown way "${e.way}".`);
+        }
+      }
       if ('count' in e) need(data.counters, e.count, where);
       if ('join' in e) need(data.companions, e.join, where);
       if ('leave' in e) need(data.companions, e.leave, where);

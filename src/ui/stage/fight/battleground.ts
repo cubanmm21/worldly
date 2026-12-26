@@ -400,6 +400,9 @@ export class Battleground {
     this.#shown = undefined;
   }
 
+  /** Which way the ground is turned as a whole, as an angle around the upright axis. */
+  north = 0;
+
   /** Goats stand in a pen until it is open. */
   #pen(thing: Thing): void {
     if (thing.kind !== 'goat-pen') return;
@@ -421,15 +424,18 @@ export class Battleground {
     const known = this.#things.get(thing.id);
     if (known?.look === look) return;
     known?.dispose();
+    this.#things.delete(thing.id);
+    // The place has it already. Only what is left of it after a fire is new.
+    if (thing.theirs && form !== 'burnt') return;
     const { x, z } = thing;
-    const turn = (thing.turned * Math.PI) / 180;
+    const turn = (thing.turned * Math.PI) / 180 + this.north;
     const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
     const base = this.#floor(x, z);
     const mason = new Mason();
     const seed = numberOf(thing.id);
     const site = new Site(
       mason,
-      { lamps: [], smoke: [] },
+      { lamps: [], smoke: [], sails: [] },
       { use: 'house', width: 1, depth: 1, floors: 1, variety: seed % 1000 },
       seed,
       (px, pz) => this.#floor(x + px * cos + pz * sin, z - px * sin + pz * cos) - base,

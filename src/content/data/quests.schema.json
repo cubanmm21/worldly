@@ -2971,6 +2971,32 @@
                       {
                         "type": "object",
                         "properties": {
+                          "battle": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "This battle of battles.json begins now. If it is not won, it can be called for again, and goes on where it had got to."
+                          },
+                          "way": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "The way it begins."
+                          },
+                          "site": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Where it is fought: around the middle of this site."
+                          }
+                        },
+                        "required": [
+                          "battle",
+                          "way",
+                          "site"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
                           "count": {
                             "type": "string",
                             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -6084,6 +6110,32 @@
                       {
                         "type": "object",
                         "properties": {
+                          "battle": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "This battle of battles.json begins now. If it is not won, it can be called for again, and goes on where it had got to."
+                          },
+                          "way": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "The way it begins."
+                          },
+                          "site": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Where it is fought: around the middle of this site."
+                          }
+                        },
+                        "required": [
+                          "battle",
+                          "way",
+                          "site"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
                           "count": {
                             "type": "string",
                             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -6850,6 +6902,32 @@
                   },
                   "required": [
                     "fight"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "battle": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This battle of battles.json begins now. If it is not won, it can be called for again, and goes on where it had got to."
+                    },
+                    "way": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The way it begins."
+                    },
+                    "site": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Where it is fought: around the middle of this site."
+                    }
+                  },
+                  "required": [
+                    "battle",
+                    "way",
+                    "site"
                   ],
                   "additionalProperties": false
                 },

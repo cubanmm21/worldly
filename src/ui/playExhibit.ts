@@ -156,7 +156,10 @@ export async function showPlay(): Promise<Exhibit> {
   const battle = query.get('battle');
   if (battle !== null) {
     const { position } = session.game;
-    stage.startBattle(battle, query.get('way') ?? 'dawn', position);
+    const site = query.get('site');
+    if (site === null) {
+      stage.startBattle({ battleId: battle, way: query.get('way') ?? 'dawn', at: position });
+    }
     const until = query.get('until');
     const most = number('fight', until === null ? 0 : 600);
     let left = number('nth', 1);

@@ -7,7 +7,8 @@
  * whoever loads a game sees the fight as it stands.
  *
  * Depends on: fight/ (the rules), companions.ts, gear.ts (what people wear), bands.ts,
- * applyEffects.ts (experience), guards.ts, scene.ts, ids.ts, land.ts, medicine.ts, party.ts, passTime.ts, schema.ts, time.ts, turn.ts;
+ * applyEffects.ts (experience), guards.ts, scene.ts, ids.ts, land.ts, medicine.ts, party.ts,
+ * passTime.ts, places.ts, schema.ts, time.ts, turn.ts;
  * state.ts and content.ts (types).
  */
 import { distanceTo, STARTING_DISTANCE } from './bands';
@@ -27,7 +28,9 @@ import {
   openBattle,
   over,
   placeInGroup,
+  retreatFrom,
   withoutScene,
+  type BattleGround,
   type Battlefield,
   type Bout,
   type Fight,
@@ -44,6 +47,7 @@ import { landOf } from './land';
 import { injure } from './medicine';
 import { partyMembers, playerOf } from './party';
 import { passTime } from './passTime';
+import { groundsOf } from './places';
 import { goOnAfterFight } from './scene';
 import { z } from './schema';
 import type { GameState } from './state';
@@ -189,20 +193,51 @@ export interface BattleCall {
   readonly way: string;
   readonly at: Spot;
   readonly things: readonly Thing[];
-  /** Where its named points are, if a place has its own. The others are as in the data. */
-  readonly points?: Readonly<Record<string, Spot>>;
+  /** The site it is at, which has its own spots and things. Without one it is open ground. */
+  readonly site?: string;
+}
+
+/** The battle that the story has called for, and where; undefined if none, or nowhere. */
+export function calledBattle(
+  state: GameState,
+  content: GameContent,
+): Omit<BattleCall, 'things'> | undefined {
+  if (state.battle === null) return undefined;
+  const { id, way, site } = state.battle;
+  const at = groundsOf(state, content, { site });
+  return at && { battleId: id, way, at: { x: at.x, z: at.z }, site };
+}
+
+/** What a site knows of itself, for a battle there. */
+function groundAt(
+  state: GameState,
+  content: GameContent,
+  site: string | undefined,
+): Omit<BattleGround, 'flags'> {
+  const at = site === undefined ? undefined : groundsOf(state, content, { site });
+  if (!at) return {};
+  return {
+    north: { x: at.northX, z: at.northZ },
+    points: Object.fromEntries(at.spots.map(({ id, x, z }) => [id, { x, z }])),
+    things: at.fixtures.map(({ kind, x, z }) => ({ kind, x, z })),
+  };
 }
 
 /**
  * Begins a battle of the story (battles.json). What happened in it is told by flags
- * of the game, set as they come: `flags['a3-pell-died']`, and `won` of the battle.
+ * of the game, set as they come, e.g. `a3-pell-dead`. If it is not won, the cue that called
+ * for it may do so again, and it goes on where it had got to.
  */
 export function startBattle(turn: Turn, call: BattleCall): void {
   const { state, content, dice } = turn;
-  const { battleId, way, at, points } = call;
+  const { battleId, way, at, site } = call;
   const things = thingsSchema.parse(call.things);
   const centre = { x: at.x, z: at.z };
-  const opening = openBattle(content, battleId, way, centre, (name) => points?.[name]);
+  const opening = openBattle(content, battleId, way, centre, {
+    ...groundAt(state, content, site),
+    flags: state.flags,
+  });
+  state.battle = null;
   const party = partyAt(turn, (_, i) => placeInGroup(opening.party, i));
   const step = beginFight(
     {
@@ -358,6 +393,10 @@ export function leaveFight(turn: Turn): void {
     notice(turn, `You learn from it: ${after.xp} experience.`);
     awardXp(turn, after.xp);
   }
+  if (fight.battle && kind !== 'won') {
+    letComeAgain(state, content, fight.battle.id);
+    state.position = standNear(state, retreatFrom(content, fight.battle) ?? state.position);
+  }
   const guard = guardOf(content, { id: bandId });
   if (guard) {
     afterGuards(turn, guard, fight.fighters, kind === 'won');
@@ -376,6 +415,15 @@ export function leaveFight(turn: Turn): void {
     lose(KEPT_BY_YIELDING, (silver) => `They let you go, and keep ${silver} silver.`);
   }
   goOnAfterFight(turn, kind === 'won');
+}
+
+/** Has the cues that call for a battle do so again, as soon as they hold. */
+function letComeAgain(state: GameState, content: GameContent, battleId: string): void {
+  for (const { id, effects = [] } of Object.values(content.cues)) {
+    if (effects.some((e) => 'battle' in e && e.battle === battleId)) {
+      state.cues = Object.fromEntries(Object.entries(state.cues).filter(([cue]) => cue !== id));
+    }
+  }
 }
 
 /** The kind of a band, from its ID: the kind, the hour, and a number. */

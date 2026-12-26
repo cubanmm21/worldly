@@ -21,8 +21,15 @@ export {
   type ShoveOdds,
 } from './acting';
 export type { PropKind } from './props';
-export { goalOf, openBattle, placeInGroup, withoutScene } from './battle';
-export type { Battle, BattleState } from './battleData';
+export {
+  goalOf,
+  openBattle,
+  placeInGroup,
+  retreatFrom,
+  withoutScene,
+  type BattleGround,
+} from './battle';
+export { flagsOf, type Battle, type BattleState } from './battleData';
 export type { FightEvent, Foil, Manner, Obstacle } from './events';
 export { footing, viewBetween, type Battlefield, type Spot, type Standing } from './field';
 export {

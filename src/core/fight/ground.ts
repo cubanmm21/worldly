@@ -62,6 +62,10 @@ export const groundSchema = z.strictObject({
         turned: z.number().min(-360).max(360).describe('Which way it faces, in degrees.'),
         state: z.enum(['whole', 'burning', 'burnt', 'safe', 'open']),
         left: z.int().min(0).max(12).describe('Rounds until it has burnt out, while it burns.'),
+        theirs: z
+          .literal(true)
+          .optional()
+          .describe('The place has this one itself, so that nobody has to draw it.'),
       }),
     )
     .max(MOST.props),

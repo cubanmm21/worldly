@@ -159,6 +159,11 @@ export const gameStateSchema = z
       .nullable()
       .default(null)
       .describe('The band that a scene has attack. The fight begins at once.'),
+    battle: z
+      .strictObject({ id: idSchema, way: idSchema, site: idSchema })
+      .nullable()
+      .default(null)
+      .describe('The battle that the story has called for. It begins at once, at this site.'),
     chapter: idSchema.nullable().default(null).describe('The chapter the story is in.'),
     cues: z.record(idSchema, hour).default({}).describe('The cues that have happened, and when.'),
     places: z
@@ -264,6 +269,7 @@ export function createGame(
     followed: null,
     guards: {},
     call: null,
+    battle: null,
     chapter: null,
     cues: {},
     places: {},
@@ -388,7 +394,7 @@ export function withoutLostScenes(state: GameState, content: GameContent): GameS
         Object.hasOwn(content.quests, id) && content.quests[id]?.stages.some((s) => s.id === stage),
     ),
   );
-  const { followed, call, chapter, reading } = state;
+  const { followed, call, battle, chapter, reading } = state;
   const bands = state.bands.filter(
     (b) =>
       !isGuards(b) ||
@@ -402,6 +408,7 @@ export function withoutLostScenes(state: GameState, content: GameContent): GameS
     quests,
     bands,
     call: bands.some((b) => b.id === call) ? call : null,
+    battle: battle !== null && Object.hasOwn(content.battles, battle.id) ? battle : null,
     chapter: chapter !== null && Object.hasOwn(content.chapters, chapter) ? chapter : null,
     reading: reading !== null && Object.hasOwn(content.papers, reading) ? reading : null,
     followed: followed !== null && Object.hasOwn(quests, followed) ? followed : null,

@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { seedRng } from '../rng';
 import { testContent } from '../testFixtures';
 import { act, problemWith, type FightAction } from './acting';
-import { goalOf } from './battle';
+import { goalOf, openBattle } from './battle';
 import { battleProblems, type Battle } from './battleData';
 import { company, MIDDLE, openedBattle, openGround } from './battles.testing';
 import type { FightEvent } from './events';
@@ -65,10 +65,10 @@ describe('the camp of the Rooks', () => {
       const { fight, events } = playFight(begun, field, 'minds', { reload: true });
       const stages = events.flatMap((e) => (e.type === 'stage' ? [e.stage] : []));
       const usual = ['camp', 'platform'];
-      expect(stages).toEqual(way.id === 'dawn' ? usual : ['perimeter', ...usual]);
+      expect(stages).toEqual(['dawn', 'loud'].includes(way.id) ? usual : ['perimeter', ...usual]);
       expect(fight.ending?.kind).toBe('won');
       expect(fight.battle?.flags).toEqual(
-        expect.arrayContaining(['a3-joss-died', 'a3-dorran-died', 'a3-camp-taken']),
+        expect.arrayContaining(['a3-joss-dead', 'a3-dorran-dead', 'a3-camp-taken']),
       );
       const gone = ['joss', 'dorran'].map((id) => fighterOf(fight, id).state);
       expect(gone).toEqual(['dead', 'dead']);
@@ -92,6 +92,32 @@ describe('the camp of the Rooks', () => {
       }
     }
     expect(lived).toBeGreaterThan(0);
+  });
+
+  it('goes on where it had got to when it is tried again', () => {
+    const flags = { 'a3-pell-dead': 9, 'a3-stage-two': 9, unknown: 9 };
+    const again = openBattle(testContent, camp.id, 'lure', MIDDLE, { flags });
+    expect(camp.stages[again.battle.stage]?.id).toBe('camp');
+    expect(again.battle.flags).not.toContain('unknown');
+    const there = again.fighters.map((f) => f.id);
+    expect(there).toContain('calt');
+    expect(there).not.toContain('pell');
+  });
+
+  it('lies as its place lies, on the spots and with the things that the place has', () => {
+    const plain = openBattle(testContent, camp.id, 'dawn', MIDDLE);
+    // North is to the east here: what lay to the south lies to the west.
+    const { battle, ground } = openBattle(testContent, camp.id, 'dawn', MIDDLE, {
+      north: { x: 1, z: 0 },
+      points: { stair: { x: 7, z: 7 } },
+      things: [{ kind: 'goat-pen', x: -3, z: 18 }],
+    });
+    const { x, z } = plain.battle.points['south-entry']!;
+    expect(battle.points['south-entry']).toEqual({ x: -z, z: x });
+    expect(battle.points['stair']).toEqual({ x: 7, z: 7 });
+    const pen = ground.props.find((p) => p.id === 'goat-pen');
+    expect(pen).toMatchObject({ x: -3, z: 18, theirs: true });
+    expect(ground.props.find((p) => p.id === 'sacks-1')?.theirs).toBeUndefined();
   });
 
   it('survives anything a player might do, saved and loaded at every step', () => {
@@ -187,6 +213,7 @@ describe('a battle', () => {
           stage: 0,
           since: 1,
           points: { platform: { x: 9, z: 0 }, stair: { x: 5, z: 5 }, sacks: { x: 0, z: 0 } },
+          north: { x: 0, z: -1 },
           gone: 0,
           entered: 0,
           done: [],

@@ -7,14 +7,15 @@
  * Depends on: battleData.ts, field.ts, fight.ts, fighters.ts, ground.ts,
  * pushing.ts, wounds.ts of this folder.
  */
-import type {
-  Battle,
-  BattleCondition,
-  BattleDeed,
-  BattleState,
-  Enter,
-  Moment,
-  Place,
+import {
+  flagsOf,
+  type Battle,
+  type BattleCondition,
+  type BattleDeed,
+  type BattleState,
+  type Enter,
+  type Moment,
+  type Place,
 } from './battleData';
 import { apart, toward, type Spot } from './field';
 import { standing, type Fight, type FightContent, type Fighter, type Fray } from './fight';
@@ -44,12 +45,19 @@ function plotOf(content: FightContent, battle: BattleState): Battle {
   return plot;
 }
 
+/** Something measured east and south in the data, as it lies in the world. */
+const turned = ({ north }: Pick<BattleState, 'north'>, { x, z }: Spot): Spot => ({
+  x: -north.z * x - north.x * z,
+  z: north.x * x - north.z * z,
+});
+
 /** Where a place is. */
-function spotOf(points: BattleState['points'], place: Place): Spot {
+function spotOf(battle: Pick<BattleState, 'points' | 'north'>, place: Place): Spot {
   const [name, x, z] = typeof place === 'string' ? [place, 0, 0] : [place.from, place.x, place.z];
-  const point = points[name];
+  const point = battle.points[name];
   if (!point) throw new Error(`There is no point "${name}".`);
-  return { x: point.x + x, z: point.z + z };
+  const by = turned(battle, { x, z });
+  return { x: point.x + by.x, z: point.z + by.z };
 }
 
 /** Where the `i`th of some people stands who come to one place: around it, ring by ring. */
@@ -118,7 +126,7 @@ function recruits(
       if (!known) throw new Error(`Nobody called "${person}" is in this battle.`);
       // Whoever is here already, or has fallen, does not come again.
       if (fight?.fighters.some((f) => f.id === person)) return [];
-      const at = spotOf(battle.points, way?.people?.[person] ?? enter.at);
+      const at = spotOf(battle, way?.people?.[person] ?? enter.at);
       return [
         {
           ...foeFighter(content, known.kind, person, at, known.side),
@@ -129,7 +137,7 @@ function recruits(
         },
       ];
     }
-    const middle = spotOf(battle.points, enter.at);
+    const middle = spotOf(battle, enter.at);
     return Array.from({ length: enter.count ?? 1 }, (_, i) => {
       battle.entered += 1;
       const id = `${enter.kind}-${battle.entered}`;
@@ -149,21 +157,37 @@ export interface Opening {
   readonly unnoticed: 'party' | 'foes' | undefined;
 }
 
-/** Sets up a battle. `pointAt` is what the ground knows; the rest lies around `centre`. */
+/** What a place knows of itself, for a battle that is fought there. */
+export interface BattleGround {
+  /** Which way its north is, as a step of length 1. Up the map if left out. */
+  readonly north?: Spot;
+  /** Where its own spots are, by name. The points it does not know lie around the middle. */
+  readonly points?: Readonly<Record<string, Spot>>;
+  /** Its own things that a battle can use instead of bringing its own. */
+  readonly things?: readonly (Spot & { readonly kind: string })[];
+  /** What the story remembers: a battle that is tried again goes on where it had got to. */
+  readonly flags?: Readonly<Record<string, unknown>>;
+}
+
+/** How far a thing of the place may be from where the data has one, in metres. */
+const THEIRS_WITHIN = 9;
+
+/** Sets up a battle around a spot. */
 export function openBattle(
   content: FightContent,
   battleId: string,
   wayId: string,
   centre: Spot,
-  pointAt: (name: string) => Spot | undefined = () => undefined,
+  { north = { x: 0, z: -1 }, points: known = {}, things = [], flags = {} }: BattleGround = {},
 ): Opening {
   const plot = content.battles[battleId];
   const way = plot?.ways.find((w) => w.id === wayId);
   if (!plot || !way) throw new Error(`There is no battle "${battleId}" that begins "${wayId}".`);
   const points = Object.fromEntries(
-    Object.entries(plot.points).map(([name, { x, z }]) => {
-      const known = pointAt(name);
-      return [name, { x: known?.x ?? centre.x + x, z: known?.z ?? centre.z + z }];
+    Object.entries(plot.points).map(([name, point]) => {
+      const by = turned({ north }, point);
+      const { x, z } = known[name] ?? { x: centre.x + by.x, z: centre.z + by.z };
+      return [name, { x, z }];
     }),
   );
   const battle: BattleState = {
@@ -172,10 +196,11 @@ export function openBattle(
     stage: 0,
     since: 1,
     points,
+    north: { x: north.x, z: north.z },
     gone: 0,
     entered: 0,
     done: [],
-    flags: [],
+    flags: flagsOf(plot).filter((flag) => Object.hasOwn(flags, flag)),
     rout: null,
     scene: null,
   };
@@ -186,17 +211,25 @@ export function openBattle(
     battle,
     ground: {
       ...bareGround(),
-      props: plot.props.map((p) => ({
-        id: p.id,
-        kind: p.kind,
-        ...spotOf(points, p.at),
-        turned: p.turned ?? 0,
-        state: 'whole',
-        left: 0,
-      })),
+      props: plot.props.map((p) => {
+        const spot = spotOf(battle, p.at);
+        const [own] = things
+          .filter((t) => t.kind === p.stands && apart(t, spot) <= THEIRS_WITHIN)
+          .sort((a, b) => apart(a, spot) - apart(b, spot));
+        return {
+          id: p.id,
+          kind: p.kind,
+          x: own?.x ?? spot.x,
+          z: own?.z ?? spot.z,
+          turned: p.turned ?? 0,
+          state: 'whole',
+          left: 0,
+          ...(own ? { theirs: true as const } : {}),
+        };
+      }),
     },
     fighters: recruits(content, battle, stage.enter, undefined),
-    party: spotOf(points, way.party),
+    party: spotOf(battle, way.party),
     unnoticed: way.unnoticed,
   };
 }
@@ -210,6 +243,12 @@ function nextStage(
 ): number {
   const found = plot.stages.findIndex((s, i) => i >= from && allHold(s.only, battle, fight));
   return found < 0 ? plot.stages.length : found;
+}
+
+/** Where the party finds itself after a battle that it did not win, if the data says. */
+export function retreatFrom(content: FightContent, battle: BattleState): Spot | undefined {
+  const { retreat } = plotOf(content, battle);
+  return retreat === undefined ? undefined : spotOf(battle, retreat);
 }
 
 /** What the player is after now, or undefined if this is no battle or it is over. */
@@ -296,7 +335,7 @@ function happen(fray: Fray, battle: BattleState, deed: BattleDeed): void {
     if (!battle.flags.includes(deed.flag)) battle.flags.push(deed.flag);
   } else if ('rally' in deed) {
     const { most, at } = deed.rally;
-    const spot = spotOf(battle.points, at);
+    const spot = spotOf(battle, at);
     const back = fight.fighters.filter((f) => f.side === 'foes' && f.state === 'escaped');
     enter(
       fray,
@@ -308,12 +347,12 @@ function happen(fray: Fray, battle: BattleState, deed: BattleDeed): void {
       })),
     );
   } else if ('rout' in deed) {
-    const spot = spotOf(battle.points, deed.rout);
+    const spot = spotOf(battle, deed.rout);
     battle.rout = { ...spot, round: fight.round };
     events.push({ type: 'routed', to: spot });
   } else if ('breathe' in deed) {
     breathe(fray, deed.breathe / 100);
-  } else {
+  } else if (allHold(deed.when, battle, fight)) {
     battle.scene = deed.scene;
   }
 }
@@ -361,19 +400,21 @@ function scatter({ fight, events }: Fray): void {
 function fall(
   fray: Fray,
   battle: BattleState,
-  { who: id, by, from, shielding }: Extract<BattleDeed, { fall: unknown }>['fall'],
+  { who: id, by, from, at: stand, shielding }: Extract<BattleDeed, { fall: unknown }>['fall'],
 ): void {
   const { fight, events } = fray;
   const who = fight.fighters.find((f) => f.id === id);
   if (!who || who.state === 'dead') return;
   // Down, they get up once more: what they do last is their own.
   if (who.state === 'downed') rise(fray, who, LAST_DEED);
-  const source = from === undefined ? undefined : spotOf(battle.points, from);
+  const source = from === undefined ? undefined : spotOf(battle, from);
   const hero = shielding && fight.fighters.find((f) => f.hero && f.state === 'standing');
-  if (hero) {
-    const way = toward(hero, source ?? fight.centre);
-    const beside = { x: hero.x + way.x * SHIELDING, z: hero.z + way.z * SHIELDING };
-    const to = roomNear(fray, who, beside);
+  const way = hero && toward(hero, source ?? fight.centre);
+  const goal = way
+    ? { x: hero.x + way.x * SHIELDING, z: hero.z + way.z * SHIELDING }
+    : stand && spotOf(battle, stand);
+  if (goal) {
+    const to = roomNear(fray, who, goal);
     events.push({
       type: 'moved',
       who: who.id,

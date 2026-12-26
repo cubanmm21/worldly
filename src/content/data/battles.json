@@ -4,100 +4,108 @@
     {
       "id": "rooks-camp",
       "name": "The camp of the Rooks",
+      "retreat": {
+        "from": "south-way",
+        "x": -3,
+        "z": 11
+      },
       "points": {
-        "south-wood": {
+        "south-way": {
           "x": 0,
-          "z": 27
+          "z": 26
         },
         "south-entry": {
           "x": 0,
-          "z": 19
+          "z": 20
         },
         "east-entry": {
-          "x": 19,
-          "z": 4
-        },
-        "east-out": {
-          "x": 29,
-          "z": 4
+          "x": 22,
+          "z": -1.4
         },
         "lookout-west": {
-          "x": -9,
-          "z": 9
+          "x": -13,
+          "z": 14.6
         },
         "lookout-east": {
-          "x": 9,
-          "z": 10
+          "x": 21,
+          "z": 14
         },
         "fire-pit": {
           "x": 0,
-          "z": 2
+          "z": 3.8
         },
         "shelters-west": {
-          "x": -10,
-          "z": -3
+          "x": -10.4,
+          "z": -1.6
         },
         "shelters-east": {
-          "x": 9,
-          "z": -4
+          "x": 10,
+          "z": -2.4
         },
         "sacks": {
-          "x": -5,
-          "z": -2
+          "x": -5.6,
+          "z": 0.9
         },
         "pen": {
-          "x": 14,
-          "z": -2
+          "x": 15.4,
+          "z": 1.6
         },
         "stair": {
           "x": 0,
-          "z": -11
+          "z": -12.6
         },
         "platform": {
           "x": 0,
-          "z": -17
+          "z": -20.4
         }
       },
       "people": {
         "calt": {
           "kind": "squad-leader",
           "name": "Brennan Calt",
+          "resident": "calt",
           "side": "party",
           "kept": true
         },
         "mara": {
           "kind": "squad-tracker",
           "name": "Mara Venn",
+          "resident": "mara-venn",
           "side": "party",
           "kept": true
         },
         "pell": {
           "kind": "squad-archer",
           "name": "Pell Harker",
+          "resident": "pell-harker",
           "side": "party",
           "kept": true
         },
         "joss": {
           "kind": "squad-spearman",
           "name": "Joss Tilney",
+          "resident": "joss-tilney",
           "side": "party",
           "kept": true
         },
         "dorran": {
           "kind": "squad-shield",
           "name": "Dorran Keck",
+          "resident": "dorran-keck",
           "side": "party",
           "kept": true
         },
         "wen": {
           "kind": "squad-surgeon",
           "name": "Wen Alder",
+          "resident": "wen-alder",
           "side": "party",
           "kept": true
         },
         "had": {
           "kind": "squad-veteran",
           "name": "Had Roke",
+          "resident": "hadley-roke",
           "side": "party",
           "kept": true
         },
@@ -115,7 +123,8 @@
           "id": "lean-to-west",
           "kind": "lean-to",
           "at": "shelters-west",
-          "turned": 90
+          "turned": 90,
+          "stands": "shelter-frame"
         },
         {
           "id": "lean-to-north",
@@ -125,36 +134,43 @@
             "x": 2,
             "z": -5
           },
-          "turned": 40
+          "turned": 40,
+          "stands": "shelter-frame"
         },
         {
           "id": "lean-to-east",
           "kind": "lean-to",
           "at": "shelters-east",
-          "turned": -90
+          "turned": -90,
+          "stands": "shelter-frame"
         },
         {
           "id": "lean-to-far",
           "kind": "lean-to",
           "at": {
             "from": "shelters-east",
-            "x": -1,
-            "z": -5
+            "x": 5,
+            "z": -10
           },
-          "turned": -50
+          "turned": -50,
+          "stands": "shelter-frame"
         },
         {
           "id": "sacks-1",
           "kind": "marked-sacks",
-          "at": "sacks"
+          "at": {
+            "from": "sacks",
+            "x": 0.6,
+            "z": 1.6
+          }
         },
         {
           "id": "sacks-2",
           "kind": "marked-sacks",
           "at": {
             "from": "sacks",
-            "x": -2.4,
-            "z": -1.2
+            "x": 1.2,
+            "z": -2.6
           },
           "turned": 70
         },
@@ -163,8 +179,8 @@
           "kind": "marked-sacks",
           "at": {
             "from": "shelters-east",
-            "x": -2.6,
-            "z": 1.6
+            "x": -3,
+            "z": -6
           },
           "turned": -30
         },
@@ -172,40 +188,58 @@
           "id": "supplies",
           "kind": "supplies",
           "at": {
-            "from": "shelters-west",
-            "x": 2.6,
-            "z": 2
+            "from": "sacks",
+            "x": -1.4,
+            "z": -2.8
           }
+        },
+        {
+          "id": "stores",
+          "kind": "supplies",
+          "at": {
+            "from": "shelters-east",
+            "x": -4.6,
+            "z": -4.4
+          },
+          "turned": 40
         },
         {
           "id": "cart",
           "kind": "broken-cart",
           "at": {
             "from": "fire-pit",
-            "x": 5.5,
-            "z": 3
+            "x": 8.5,
+            "z": -7.4
           },
-          "turned": 25
+          "turned": 25,
+          "stands": "blue-wheel"
         },
         {
           "id": "goat-pen",
           "kind": "goat-pen",
-          "at": "pen"
+          "at": {
+            "from": "pen",
+            "x": 3.6,
+            "z": 2.8
+          },
+          "stands": "goat-pen"
         },
         {
           "id": "boulder",
           "kind": "rock",
           "at": {
             "from": "lookout-west",
-            "x": -1.8,
-            "z": 1
+            "x": -2,
+            "z": 1.6
           },
-          "turned": 10
+          "turned": 10,
+          "stands": "tree-floor"
         },
         {
           "id": "fire-pit",
           "kind": "fire-ring",
-          "at": "fire-pit"
+          "at": "fire-pit",
+          "stands": "spit-fire"
         }
       ],
       "ways": [
@@ -254,20 +288,35 @@
           "name": "Lure a patrol out",
           "about": "Draw a patrol into the wood and be waiting for it. The camp will be thinner, and it will know that somebody is there.",
           "party": {
-            "from": "south-wood",
+            "from": "south-entry",
             "x": -4,
-            "z": -1
+            "z": 5
           },
           "unnoticed": "party"
+        },
+        {
+          "id": "loud",
+          "name": "With no surprise left",
+          "about": "Somebody trod on a stick. They know that you are there, and you go in at the south with the squad.",
+          "party": {
+            "from": "south-entry",
+            "x": -3,
+            "z": -1
+          }
         }
       ],
       "stages": [
         {
           "id": "quiet",
-          "goal": "Take the lookouts before they can shout",
+          "goal": "Take the last lookout before it can shout",
           "only": [
             {
               "way": "infiltration"
+            },
+            {
+              "not": {
+                "flag": "a3-stage-two"
+              }
             }
           ],
           "enter": [
@@ -280,8 +329,12 @@
               "at": "lookout-west"
             },
             {
-              "kind": "goblin-archer",
-              "at": "lookout-east"
+              "kind": "goblin-warrior",
+              "at": {
+                "from": "lookout-west",
+                "x": 4,
+                "z": -2
+              }
             }
           ],
           "moments": [
@@ -299,7 +352,7 @@
                 {
                   "say": {
                     "who": ["mara"],
-                    "text": "That is both. Bring them up."
+                    "text": "That was the last of them. Bring them up."
                   }
                 }
               ]
@@ -340,63 +393,68 @@
           "only": [
             {
               "way": "lure"
+            },
+            {
+              "not": {
+                "flag": "a3-stage-two"
+              }
             }
           ],
           "enter": [
             {
               "person": "calt",
               "at": {
-                "from": "south-wood",
+                "from": "south-entry",
                 "x": 4,
-                "z": -1
+                "z": 5
               }
             },
             {
               "person": "mara",
               "at": {
-                "from": "south-wood",
-                "x": -6,
-                "z": -3
+                "from": "south-entry",
+                "x": -7,
+                "z": 4
               }
             },
             {
               "person": "pell",
               "at": {
-                "from": "south-wood",
+                "from": "south-entry",
                 "x": 6,
-                "z": 0
+                "z": 5
               }
             },
             {
               "person": "joss",
               "at": {
-                "from": "south-wood",
+                "from": "south-entry",
                 "x": 5,
-                "z": -3
+                "z": 2
               }
             },
             {
               "person": "dorran",
               "at": {
-                "from": "south-wood",
+                "from": "south-entry",
                 "x": 2,
-                "z": -1
+                "z": 4
               }
             },
             {
               "person": "wen",
               "at": {
-                "from": "south-wood",
+                "from": "south-entry",
                 "x": 0,
-                "z": 1
+                "z": 7
               }
             },
             {
               "person": "had",
               "at": {
-                "from": "south-wood",
+                "from": "south-entry",
                 "x": -2,
-                "z": 0
+                "z": 6
               }
             },
             {
@@ -405,16 +463,16 @@
               "at": {
                 "from": "south-entry",
                 "x": 0,
-                "z": -2
+                "z": -4
               }
             },
             {
               "kind": "goblin-forker",
-              "count": 3,
+              "count": 2,
               "at": {
                 "from": "south-entry",
                 "x": 0,
-                "z": -5
+                "z": -7
               }
             },
             {
@@ -422,7 +480,7 @@
               "at": {
                 "from": "south-entry",
                 "x": 1,
-                "z": -7
+                "z": -9
               }
             }
           ],
@@ -447,6 +505,13 @@
         {
           "id": "perimeter",
           "goal": "Take the edge of the camp",
+          "only": [
+            {
+              "not": {
+                "flag": "a3-stage-two"
+              }
+            }
+          ],
           "enter": [
             {
               "person": "calt",
@@ -470,7 +535,14 @@
                 "from": "south-entry",
                 "x": 3,
                 "z": 3
-              }
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-pell-dead"
+                  }
+                }
+              ]
             },
             {
               "person": "joss",
@@ -478,7 +550,14 @@
                 "from": "south-entry",
                 "x": 3,
                 "z": 1
-              }
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-joss-dead"
+                  }
+                }
+              ]
             },
             {
               "person": "dorran",
@@ -486,7 +565,14 @@
                 "from": "south-entry",
                 "x": 1,
                 "z": 0
-              }
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-dorran-dead"
+                  }
+                }
+              ]
             },
             {
               "person": "wen",
@@ -561,7 +647,7 @@
             },
             {
               "kind": "goblin-warrior",
-              "count": 4,
+              "count": 3,
               "at": {
                 "from": "east-entry",
                 "x": -6,
@@ -614,6 +700,11 @@
                   "not": {
                     "flag": "lookouts-silenced"
                   }
+                },
+                {
+                  "not": {
+                    "flag": "a3-pell-dead"
+                  }
                 }
               ],
               "sure": true,
@@ -632,7 +723,7 @@
                   }
                 },
                 {
-                  "flag": "a3-pell-died"
+                  "flag": "a3-pell-dead"
                 },
                 {
                   "say": {
@@ -651,13 +742,118 @@
           "after": [
             {
               "breathe": 30
+            },
+            {
+              "flag": "a3-stage-two"
+            },
+            {
+              "scene": "hollow-pell",
+              "when": [
+                {
+                  "flag": "a3-pell-dead"
+                }
+              ]
+            },
+            {
+              "scene": "hollow-pell-lives",
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-pell-dead"
+                  }
+                }
+              ]
             }
           ]
         },
         {
           "id": "camp",
           "goal": "Break the camp. Save the sacks with Ashfield’s mark.",
+          "only": [
+            {
+              "not": {
+                "flag": "a3-stage-three"
+              }
+            }
+          ],
           "enter": [
+            {
+              "person": "calt",
+              "at": {
+                "from": "south-entry",
+                "x": -1,
+                "z": 1
+              }
+            },
+            {
+              "person": "mara",
+              "at": {
+                "from": "south-entry",
+                "x": -4,
+                "z": 1
+              }
+            },
+            {
+              "person": "pell",
+              "at": {
+                "from": "south-entry",
+                "x": 3,
+                "z": 3
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-pell-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "joss",
+              "at": {
+                "from": "south-entry",
+                "x": 3,
+                "z": 1
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-joss-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "dorran",
+              "at": {
+                "from": "south-entry",
+                "x": 1,
+                "z": 0
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-dorran-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "wen",
+              "at": {
+                "from": "south-entry",
+                "x": -1,
+                "z": 3
+              }
+            },
+            {
+              "person": "had",
+              "at": {
+                "from": "south-entry",
+                "x": -2,
+                "z": -1
+              }
+            },
             {
               "kind": "goblin-pyro",
               "at": {
@@ -727,7 +923,7 @@
               ],
               "do": [
                 {
-                  "ignite": ["lean-to-west"]
+                  "ignite": ["lean-to-west", "supplies"]
                 },
                 {
                   "say": {
@@ -769,7 +965,7 @@
               ],
               "do": [
                 {
-                  "ignite": ["lean-to-east"]
+                  "ignite": ["lean-to-east", "stores"]
                 }
               ]
             },
@@ -806,6 +1002,13 @@
                   "round": 3
                 }
               ],
+              "only": [
+                {
+                  "not": {
+                    "flag": "a3-joss-dead"
+                  }
+                }
+              ],
               "sure": true,
               "do": [
                 {
@@ -827,7 +1030,7 @@
                   }
                 },
                 {
-                  "flag": "a3-joss-died"
+                  "flag": "a3-joss-dead"
                 },
                 {
                   "say": {
@@ -889,6 +1092,12 @@
               "breathe": 40
             },
             {
+              "flag": "a3-stage-three"
+            },
+            {
+              "scene": "hollow-joss"
+            },
+            {
               "say": {
                 "who": ["calt", "mara"],
                 "text": "There. The one by the drum. Everything they do, they do for her."
@@ -900,6 +1109,83 @@
           "id": "platform",
           "goal": "Bring down Warchief Skreel",
           "enter": [
+            {
+              "person": "calt",
+              "at": {
+                "from": "south-entry",
+                "x": -1,
+                "z": 1
+              }
+            },
+            {
+              "person": "mara",
+              "at": {
+                "from": "south-entry",
+                "x": -4,
+                "z": 1
+              }
+            },
+            {
+              "person": "pell",
+              "at": {
+                "from": "south-entry",
+                "x": 3,
+                "z": 3
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-pell-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "joss",
+              "at": {
+                "from": "south-entry",
+                "x": 3,
+                "z": 1
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-joss-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "dorran",
+              "at": {
+                "from": "south-entry",
+                "x": 1,
+                "z": 0
+              },
+              "when": [
+                {
+                  "not": {
+                    "flag": "a3-dorran-dead"
+                  }
+                }
+              ]
+            },
+            {
+              "person": "wen",
+              "at": {
+                "from": "south-entry",
+                "x": -1,
+                "z": 3
+              }
+            },
+            {
+              "person": "had",
+              "at": {
+                "from": "south-entry",
+                "x": -2,
+                "z": -1
+              }
+            },
             {
               "person": "skreel",
               "at": "platform"
@@ -973,6 +1259,13 @@
                   "round": 2
                 }
               ],
+              "only": [
+                {
+                  "not": {
+                    "flag": "a3-dorran-dead"
+                  }
+                }
+              ],
               "sure": true,
               "do": [
                 {
@@ -984,11 +1277,12 @@
                 {
                   "fall": {
                     "who": "dorran",
-                    "by": "blades"
+                    "by": "blades",
+                    "at": "stair"
                   }
                 },
                 {
-                  "flag": "a3-dorran-died"
+                  "flag": "a3-dorran-dead"
                 }
               ]
             },
@@ -1017,7 +1311,11 @@
               ],
               "do": [
                 {
-                  "rout": "east-out"
+                  "rout": {
+                    "from": "east-entry",
+                    "x": 6,
+                    "z": -1.5
+                  }
                 },
                 {
                   "say": {

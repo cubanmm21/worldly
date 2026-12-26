@@ -306,6 +306,22 @@ export function brokenLinks(data: GameContent): string[] {
   return [...problems, ...storyProblems(data)];
 }
 
+/** Residents who have a look of the same ID wear it wherever they are met. */
+function dressed(
+  residents: GameContent['residents'],
+  looks: GameContent['looks'],
+): GameContent['residents'] {
+  return Object.fromEntries(
+    Object.entries(residents).map(([id, resident]) => {
+      const look = Object.hasOwn(looks, id) ? looks[id] : undefined;
+      return [
+        id,
+        look ? { ...resident, appearance: look.appearance, outfit: look.outfit } : resident,
+      ];
+    }),
+  );
+}
+
 /** What is wrong with one remark beyond its shape, to follow its name in a sentence. */
 function remarkProblems(r: Remark): string[] {
   const long = [r.text, r.answer ?? ''].some((t) => t.split(/\s+/).length > MOST_WORDS);
@@ -401,7 +417,10 @@ function loadGameData(): GameContent {
       ...loadTable('remarks', remarkSchema, tables.remarks.file),
       ...placeLines(Object.values(allSites), Object.values(regions)),
     },
-    residents: loadTable('residents', residentSchema, tables.residents.file),
+    residents: dressed(
+      loadTable('residents', residentSchema, tables.residents.file),
+      loadTable('looks', lookSchema, tables.looks.file),
+    ),
     traits: loadTable('traits', traitSchema, tables.traits.file),
     weapons: loadTable('weapons', weaponSchema, tables.weapons.file),
     scenes,

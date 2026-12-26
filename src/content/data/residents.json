@@ -775,6 +775,24 @@
           "when": [
             {
               "quest": "the-silent-village",
+              "stage": "the-camp-seven"
+            },
+            {
+              "not": {
+                "flag": "a3-calt-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [0, -11.4],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
               "stage": "the-platform"
             },
             {
@@ -1133,6 +1151,24 @@
           "when": [
             {
               "quest": "the-silent-village",
+              "stage": "the-camp-seven"
+            },
+            {
+              "not": {
+                "flag": "a3-mara-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [4.5, -10],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
               "stage": "the-platform"
             },
             {
@@ -1429,6 +1465,24 @@
             {
               "quest": "the-silent-village",
               "stage": "the-camp"
+            },
+            {
+              "not": {
+                "flag": "a3-pell-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-3.4, -12.4],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-camp-seven"
             },
             {
               "not": {
@@ -1759,6 +1813,24 @@
           "when": [
             {
               "quest": "the-silent-village",
+              "stage": "the-camp-seven"
+            },
+            {
+              "not": {
+                "flag": "a3-joss-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [2.6, -14.6],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
               "stage": "the-platform"
             },
             {
@@ -2055,6 +2127,24 @@
             {
               "quest": "the-silent-village",
               "stage": "the-camp"
+            },
+            {
+              "not": {
+                "flag": "a3-dorran-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [3.6, -13],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-camp-seven"
             },
             {
               "not": {
@@ -2385,6 +2475,24 @@
           "when": [
             {
               "quest": "the-silent-village",
+              "stage": "the-camp-seven"
+            },
+            {
+              "not": {
+                "flag": "a3-wen-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-2.4, -16.2],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
               "stage": "the-platform"
             },
             {
@@ -2681,6 +2789,24 @@
             {
               "quest": "the-silent-village",
               "stage": "the-camp"
+            },
+            {
+              "not": {
+                "flag": "a3-had-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-1.6, -10.8],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-camp-seven"
             },
             {
               "not": {

@@ -52,6 +52,42 @@
             },
             "description": "The places of this battle, for ground that does not know them."
           },
+          "retreat": {
+            "description": "Where the party finds itself if it does not win, to try again when it is ready.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "A named point."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": -60,
+                    "maximum": 60
+                  },
+                  "z": {
+                    "type": "number",
+                    "minimum": -60,
+                    "maximum": 60
+                  }
+                },
+                "required": [
+                  "from",
+                  "x",
+                  "z"
+                ],
+                "additionalProperties": false,
+                "description": "Beside a named point: metres to the east (x) and to the south (z) of it."
+              }
+            ]
+          },
           "people": {
             "type": "object",
             "propertyNames": {
@@ -152,6 +188,11 @@
                   "type": "number",
                   "minimum": -360,
                   "maximum": 360
+                },
+                "stands": {
+                  "description": "A kind of thing that places have. If the place has one near there, it is that one.",
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
                 }
               },
               "required": [
@@ -384,7 +425,7 @@
                           "flag": {
                             "type": "string",
                             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                            "description": "This battle has set this flag."
+                            "description": "This battle has set this flag, now or when it was tried before."
                           }
                         },
                         "required": [
@@ -535,7 +576,7 @@
                                   "flag": {
                                     "type": "string",
                                     "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                    "description": "This battle has set this flag."
+                                    "description": "This battle has set this flag, now or when it was tried before."
                                   }
                                 },
                                 "required": [
@@ -698,7 +739,7 @@
                                     "flag": {
                                       "type": "string",
                                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                      "description": "This battle has set this flag."
+                                      "description": "This battle has set this flag, now or when it was tried before."
                                     }
                                   },
                                   "required": [
@@ -918,7 +959,7 @@
                                 "flag": {
                                   "type": "string",
                                   "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                  "description": "This battle has set this flag."
+                                  "description": "This battle has set this flag, now or when it was tried before."
                                 }
                               },
                               "required": [
@@ -1069,7 +1110,7 @@
                                         "flag": {
                                           "type": "string",
                                           "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                          "description": "This battle has set this flag."
+                                          "description": "This battle has set this flag, now or when it was tried before."
                                         }
                                       },
                                       "required": [
@@ -1232,7 +1273,7 @@
                                           "flag": {
                                             "type": "string",
                                             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                            "description": "This battle has set this flag."
+                                            "description": "This battle has set this flag, now or when it was tried before."
                                           }
                                         },
                                         "required": [
@@ -1413,7 +1454,7 @@
                                 "flag": {
                                   "type": "string",
                                   "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                  "description": "This battle has set this flag."
+                                  "description": "This battle has set this flag, now or when it was tried before."
                                 }
                               },
                               "required": [
@@ -1564,7 +1605,7 @@
                                         "flag": {
                                           "type": "string",
                                           "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                          "description": "This battle has set this flag."
+                                          "description": "This battle has set this flag, now or when it was tried before."
                                         }
                                       },
                                       "required": [
@@ -1727,7 +1768,7 @@
                                           "flag": {
                                             "type": "string",
                                             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                            "description": "This battle has set this flag."
+                                            "description": "This battle has set this flag, now or when it was tried before."
                                           }
                                         },
                                         "required": [
@@ -1892,7 +1933,7 @@
                                 "flag": {
                                   "type": "string",
                                   "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                  "description": "This battle has set this flag."
+                                  "description": "This battle has set this flag, now or when it was tried before."
                                 }
                               },
                               "required": [
@@ -2043,7 +2084,7 @@
                                         "flag": {
                                           "type": "string",
                                           "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                          "description": "This battle has set this flag."
+                                          "description": "This battle has set this flag, now or when it was tried before."
                                         }
                                       },
                                       "required": [
@@ -2206,7 +2247,7 @@
                                           "flag": {
                                             "type": "string",
                                             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                            "description": "This battle has set this flag."
+                                            "description": "This battle has set this flag, now or when it was tried before."
                                           }
                                         },
                                         "required": [
@@ -2445,7 +2486,7 @@
                                                 "flag": {
                                                   "type": "string",
                                                   "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                                  "description": "This battle has set this flag."
+                                                  "description": "This battle has set this flag, now or when it was tried before."
                                                 }
                                               },
                                               "required": [
@@ -2596,7 +2637,7 @@
                                                         "flag": {
                                                           "type": "string",
                                                           "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                                          "description": "This battle has set this flag."
+                                                          "description": "This battle has set this flag, now or when it was tried before."
                                                         }
                                                       },
                                                       "required": [
@@ -2759,7 +2800,7 @@
                                                           "flag": {
                                                             "type": "string",
                                                             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                                            "description": "This battle has set this flag."
+                                                            "description": "This battle has set this flag, now or when it was tried before."
                                                           }
                                                         },
                                                         "required": [
@@ -2909,6 +2950,42 @@
                                     },
                                     "from": {
                                       "description": "Where the bolt or the flame comes from.",
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                          "description": "A named point."
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "from": {
+                                              "type": "string",
+                                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                            },
+                                            "x": {
+                                              "type": "number",
+                                              "minimum": -60,
+                                              "maximum": 60
+                                            },
+                                            "z": {
+                                              "type": "number",
+                                              "minimum": -60,
+                                              "maximum": 60
+                                            }
+                                          },
+                                          "required": [
+                                            "from",
+                                            "x",
+                                            "z"
+                                          ],
+                                          "additionalProperties": false,
+                                          "description": "Beside a named point: metres to the east (x) and to the south (z) of it."
+                                        }
+                                      ]
+                                    },
+                                    "at": {
+                                      "description": "They run there first, and make their stand.",
                                       "anyOf": [
                                         {
                                           "type": "string",
@@ -3121,6 +3198,484 @@
                                   "type": "string",
                                   "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
                                   "description": "The fight waits for this conversation, and goes on after it."
+                                },
+                                "when": {
+                                  "description": "Only then.",
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 30,
+                                            "description": "This many rounds of the stage have begun."
+                                          }
+                                        },
+                                        "required": [
+                                          "round"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "fallen": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 40,
+                                            "description": "This many enemies are out of it since it began."
+                                          }
+                                        },
+                                        "required": [
+                                          "fallen"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "left": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 40,
+                                            "description": "No more enemies than this stand."
+                                          }
+                                        },
+                                        "required": [
+                                          "left"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "down": {
+                                            "type": "string",
+                                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                            "description": "This person is no longer on their feet."
+                                          }
+                                        },
+                                        "required": [
+                                          "down"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "way": {
+                                            "type": "string",
+                                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                            "description": "The battle was begun this way."
+                                          }
+                                        },
+                                        "required": [
+                                          "way"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "flag": {
+                                            "type": "string",
+                                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                            "description": "This battle has set this flag, now or when it was tried before."
+                                          }
+                                        },
+                                        "required": [
+                                          "flag"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "saved": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many things were dragged to safety."
+                                          }
+                                        },
+                                        "required": [
+                                          "saved"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "burning": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many things burn now."
+                                          }
+                                        },
+                                        "required": [
+                                          "burning"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "burnt": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many things have burnt up."
+                                          }
+                                        },
+                                        "required": [
+                                          "burnt"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "opened": {
+                                            "type": "string",
+                                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                            "description": "This thing has been opened."
+                                          }
+                                        },
+                                        "required": [
+                                          "opened"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "not": {
+                                            "anyOf": [
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "round": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 30,
+                                                    "description": "This many rounds of the stage have begun."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "round"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "fallen": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 40,
+                                                    "description": "This many enemies are out of it since it began."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "fallen"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "left": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 40,
+                                                    "description": "No more enemies than this stand."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "left"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "down": {
+                                                    "type": "string",
+                                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                                    "description": "This person is no longer on their feet."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "down"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "way": {
+                                                    "type": "string",
+                                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                                    "description": "The battle was begun this way."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "way"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "flag": {
+                                                    "type": "string",
+                                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                                    "description": "This battle has set this flag, now or when it was tried before."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "flag"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "saved": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 9007199254740991,
+                                                    "description": "This many things were dragged to safety."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "saved"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "burning": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 9007199254740991,
+                                                    "description": "This many things burn now."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "burning"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "burnt": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 9007199254740991,
+                                                    "description": "This many things have burnt up."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "burnt"
+                                                ],
+                                                "additionalProperties": false
+                                              },
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "opened": {
+                                                    "type": "string",
+                                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                                    "description": "This thing has been opened."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "opened"
+                                                ],
+                                                "additionalProperties": false
+                                              }
+                                            ],
+                                            "description": "The condition inside does not hold."
+                                          }
+                                        },
+                                        "required": [
+                                          "not"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "any": {
+                                            "minItems": 2,
+                                            "type": "array",
+                                            "items": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "round": {
+                                                      "type": "integer",
+                                                      "minimum": 1,
+                                                      "maximum": 30,
+                                                      "description": "This many rounds of the stage have begun."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "round"
+                                                  ],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "fallen": {
+                                                      "type": "integer",
+                                                      "minimum": 1,
+                                                      "maximum": 40,
+                                                      "description": "This many enemies are out of it since it began."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "fallen"
+                                                  ],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "left": {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 40,
+                                                      "description": "No more enemies than this stand."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "left"
+                                                  ],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "down": {
+                                                      "type": "string",
+                                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                                      "description": "This person is no longer on their feet."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "down"
+                                                  ],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "way": {
+                                                      "type": "string",
+                                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                                      "description": "The battle was begun this way."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "way"
+                                                  ],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "flag": {
+                                                      "type": "string",
+                                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                                      "description": "This battle has set this flag, now or when it was tried before."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "flag"
+                                                  ],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "saved": {
+                                                      "type": "integer",
+                                                      "minimum": 1,
+                                                      "maximum": 9007199254740991,
+                                                      "description": "This many things were dragged to safety."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "saved"
+                                                  ],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "burning": {
+                                                      "type": "integer",
+                                                      "minimum": 1,
+                                                      "maximum": 9007199254740991,
+                                                      "description": "This many things burn now."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "burning"
+                                                  ],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "burnt": {
+                                                      "type": "integer",
+                                                      "minimum": 1,
+                                                      "maximum": 9007199254740991,
+                                                      "description": "This many things have burnt up."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "burnt"
+                                                  ],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "opened": {
+                                                      "type": "string",
+                                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                                      "description": "This thing has been opened."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "opened"
+                                                  ],
+                                                  "additionalProperties": false
+                                                }
+                                              ]
+                                            },
+                                            "description": "At least one of these holds."
+                                          }
+                                        },
+                                        "required": [
+                                          "any"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
                                 }
                               },
                               "required": [
@@ -3223,7 +3778,7 @@
                           "flag": {
                             "type": "string",
                             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                            "description": "This battle has set this flag."
+                            "description": "This battle has set this flag, now or when it was tried before."
                           }
                         },
                         "required": [
@@ -3374,7 +3929,7 @@
                                   "flag": {
                                     "type": "string",
                                     "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                    "description": "This battle has set this flag."
+                                    "description": "This battle has set this flag, now or when it was tried before."
                                   }
                                 },
                                 "required": [
@@ -3537,7 +4092,7 @@
                                     "flag": {
                                       "type": "string",
                                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                      "description": "This battle has set this flag."
+                                      "description": "This battle has set this flag, now or when it was tried before."
                                     }
                                   },
                                   "required": [
@@ -3767,7 +4322,7 @@
                                           "flag": {
                                             "type": "string",
                                             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                            "description": "This battle has set this flag."
+                                            "description": "This battle has set this flag, now or when it was tried before."
                                           }
                                         },
                                         "required": [
@@ -3918,7 +4473,7 @@
                                                   "flag": {
                                                     "type": "string",
                                                     "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                                    "description": "This battle has set this flag."
+                                                    "description": "This battle has set this flag, now or when it was tried before."
                                                   }
                                                 },
                                                 "required": [
@@ -4081,7 +4636,7 @@
                                                     "flag": {
                                                       "type": "string",
                                                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                                      "description": "This battle has set this flag."
+                                                      "description": "This battle has set this flag, now or when it was tried before."
                                                     }
                                                   },
                                                   "required": [
@@ -4231,6 +4786,42 @@
                               },
                               "from": {
                                 "description": "Where the bolt or the flame comes from.",
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "A named point."
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "from": {
+                                        "type": "string",
+                                        "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "x": {
+                                        "type": "number",
+                                        "minimum": -60,
+                                        "maximum": 60
+                                      },
+                                      "z": {
+                                        "type": "number",
+                                        "minimum": -60,
+                                        "maximum": 60
+                                      }
+                                    },
+                                    "required": [
+                                      "from",
+                                      "x",
+                                      "z"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "Beside a named point: metres to the east (x) and to the south (z) of it."
+                                  }
+                                ]
+                              },
+                              "at": {
+                                "description": "They run there first, and make their stand.",
                                 "anyOf": [
                                   {
                                     "type": "string",
@@ -4443,6 +5034,484 @@
                             "type": "string",
                             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
                             "description": "The fight waits for this conversation, and goes on after it."
+                          },
+                          "when": {
+                            "description": "Only then.",
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "round": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 30,
+                                      "description": "This many rounds of the stage have begun."
+                                    }
+                                  },
+                                  "required": [
+                                    "round"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "fallen": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 40,
+                                      "description": "This many enemies are out of it since it began."
+                                    }
+                                  },
+                                  "required": [
+                                    "fallen"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "left": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 40,
+                                      "description": "No more enemies than this stand."
+                                    }
+                                  },
+                                  "required": [
+                                    "left"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "down": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "This person is no longer on their feet."
+                                    }
+                                  },
+                                  "required": [
+                                    "down"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "way": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "The battle was begun this way."
+                                    }
+                                  },
+                                  "required": [
+                                    "way"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "flag": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "This battle has set this flag, now or when it was tried before."
+                                    }
+                                  },
+                                  "required": [
+                                    "flag"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "saved": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 9007199254740991,
+                                      "description": "This many things were dragged to safety."
+                                    }
+                                  },
+                                  "required": [
+                                    "saved"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "burning": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 9007199254740991,
+                                      "description": "This many things burn now."
+                                    }
+                                  },
+                                  "required": [
+                                    "burning"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "burnt": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 9007199254740991,
+                                      "description": "This many things have burnt up."
+                                    }
+                                  },
+                                  "required": [
+                                    "burnt"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "opened": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "This thing has been opened."
+                                    }
+                                  },
+                                  "required": [
+                                    "opened"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "not": {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "round": {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 30,
+                                              "description": "This many rounds of the stage have begun."
+                                            }
+                                          },
+                                          "required": [
+                                            "round"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "fallen": {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 40,
+                                              "description": "This many enemies are out of it since it began."
+                                            }
+                                          },
+                                          "required": [
+                                            "fallen"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "left": {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 40,
+                                              "description": "No more enemies than this stand."
+                                            }
+                                          },
+                                          "required": [
+                                            "left"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "down": {
+                                              "type": "string",
+                                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                              "description": "This person is no longer on their feet."
+                                            }
+                                          },
+                                          "required": [
+                                            "down"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "way": {
+                                              "type": "string",
+                                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                              "description": "The battle was begun this way."
+                                            }
+                                          },
+                                          "required": [
+                                            "way"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "flag": {
+                                              "type": "string",
+                                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                              "description": "This battle has set this flag, now or when it was tried before."
+                                            }
+                                          },
+                                          "required": [
+                                            "flag"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "saved": {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 9007199254740991,
+                                              "description": "This many things were dragged to safety."
+                                            }
+                                          },
+                                          "required": [
+                                            "saved"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "burning": {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 9007199254740991,
+                                              "description": "This many things burn now."
+                                            }
+                                          },
+                                          "required": [
+                                            "burning"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "burnt": {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 9007199254740991,
+                                              "description": "This many things have burnt up."
+                                            }
+                                          },
+                                          "required": [
+                                            "burnt"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "opened": {
+                                              "type": "string",
+                                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                              "description": "This thing has been opened."
+                                            }
+                                          },
+                                          "required": [
+                                            "opened"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      ],
+                                      "description": "The condition inside does not hold."
+                                    }
+                                  },
+                                  "required": [
+                                    "not"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "any": {
+                                      "minItems": 2,
+                                      "type": "array",
+                                      "items": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "round": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 30,
+                                                "description": "This many rounds of the stage have begun."
+                                              }
+                                            },
+                                            "required": [
+                                              "round"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "fallen": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 40,
+                                                "description": "This many enemies are out of it since it began."
+                                              }
+                                            },
+                                            "required": [
+                                              "fallen"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "left": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 40,
+                                                "description": "No more enemies than this stand."
+                                              }
+                                            },
+                                            "required": [
+                                              "left"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "down": {
+                                                "type": "string",
+                                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                                "description": "This person is no longer on their feet."
+                                              }
+                                            },
+                                            "required": [
+                                              "down"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "way": {
+                                                "type": "string",
+                                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                                "description": "The battle was begun this way."
+                                              }
+                                            },
+                                            "required": [
+                                              "way"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "flag": {
+                                                "type": "string",
+                                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                                "description": "This battle has set this flag, now or when it was tried before."
+                                              }
+                                            },
+                                            "required": [
+                                              "flag"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "saved": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 9007199254740991,
+                                                "description": "This many things were dragged to safety."
+                                              }
+                                            },
+                                            "required": [
+                                              "saved"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "burning": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 9007199254740991,
+                                                "description": "This many things burn now."
+                                              }
+                                            },
+                                            "required": [
+                                              "burning"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "burnt": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 9007199254740991,
+                                                "description": "This many things have burnt up."
+                                              }
+                                            },
+                                            "required": [
+                                              "burnt"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "opened": {
+                                                "type": "string",
+                                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                                "description": "This thing has been opened."
+                                              }
+                                            },
+                                            "required": [
+                                              "opened"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      },
+                                      "description": "At least one of these holds."
+                                    }
+                                  },
+                                  "required": [
+                                    "any"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
                           }
                         },
                         "required": [

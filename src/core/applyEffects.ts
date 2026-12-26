@@ -112,6 +112,8 @@ function applyEffect(turn: Turn, effect: Effect, who: Character): void {
     state.places[effect.place] = effect.becomes;
   } else if ('fight' in effect) {
     callGuards(turn, effect.fight);
+  } else if ('battle' in effect) {
+    state.battle = { id: effect.battle, way: effect.way, site: effect.site };
   } else if ('count' in effect) {
     const { most } = lookup(turn.content.counters, effect.count, 'counter');
     const now = countOf(state, turn.content, effect.count) + effect.by;

@@ -339,80 +339,178 @@
       "sceneId": "hollow-before"
     },
     {
-      "id": "fight-lookouts",
+      "id": "battle-dawn",
       "when": [
         {
           "flag": "a3-assault"
         },
         {
-          "near": {
-            "site": "rooks-hollow",
-            "spot": "south-way"
-          },
-          "within": 14
+          "not": {
+            "flag": "a3-camp-taken"
+          }
+        },
+        {
+          "flag": "a3-plan-dawn"
+        },
+        {
+          "any": [
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "south-way"
+              },
+              "within": 8
+            },
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "by-the-fire"
+              },
+              "within": 12
+            }
+          ]
         }
       ],
       "effects": [
         {
-          "fight": "hollow-lookouts"
+          "battle": "rooks-camp",
+          "way": "dawn",
+          "site": "rooks-hollow"
         }
       ]
     },
     {
-      "id": "after-the-lookouts",
+      "id": "battle-infiltration",
       "when": [
         {
-          "beaten": "hollow-lookouts"
-        }
-      ],
-      "sceneId": "hollow-pell"
-    },
-    {
-      "id": "fight-camp",
-      "when": [
-        {
-          "flag": "a3-stage-two"
+          "flag": "a3-assault"
         },
         {
-          "near": {
-            "site": "rooks-hollow",
-            "spot": "by-the-fire"
-          },
-          "within": 12
+          "not": {
+            "flag": "a3-camp-taken"
+          }
+        },
+        {
+          "flag": "a3-lookouts-down"
+        },
+        {
+          "any": [
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "south-way"
+              },
+              "within": 8
+            },
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "by-the-fire"
+              },
+              "within": 12
+            }
+          ]
         }
       ],
       "effects": [
         {
-          "fight": "hollow-camp"
+          "battle": "rooks-camp",
+          "way": "infiltration",
+          "site": "rooks-hollow"
         }
       ]
     },
     {
-      "id": "after-the-camp",
+      "id": "battle-lure",
       "when": [
         {
-          "beaten": "hollow-camp"
-        }
-      ],
-      "sceneId": "hollow-joss"
-    },
-    {
-      "id": "fight-platform",
-      "when": [
-        {
-          "flag": "a3-stage-three"
+          "flag": "a3-assault"
         },
         {
-          "near": {
-            "site": "rooks-hollow",
-            "spot": "on-the-platform"
-          },
-          "within": 14
+          "not": {
+            "flag": "a3-camp-taken"
+          }
+        },
+        {
+          "flag": "a3-round-taken"
+        },
+        {
+          "any": [
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "south-way"
+              },
+              "within": 8
+            },
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "by-the-fire"
+              },
+              "within": 12
+            }
+          ]
         }
       ],
       "effects": [
         {
-          "fight": "hollow-platform"
+          "battle": "rooks-camp",
+          "way": "lure",
+          "site": "rooks-hollow"
+        }
+      ]
+    },
+    {
+      "id": "battle-loud",
+      "when": [
+        {
+          "flag": "a3-assault"
+        },
+        {
+          "not": {
+            "flag": "a3-camp-taken"
+          }
+        },
+        {
+          "not": {
+            "flag": "a3-plan-dawn"
+          }
+        },
+        {
+          "not": {
+            "flag": "a3-lookouts-down"
+          }
+        },
+        {
+          "not": {
+            "flag": "a3-round-taken"
+          }
+        },
+        {
+          "any": [
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "south-way"
+              },
+              "within": 8
+            },
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "by-the-fire"
+              },
+              "within": 12
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "battle": "rooks-camp",
+          "way": "loud",
+          "site": "rooks-hollow"
         }
       ]
     },
@@ -420,7 +518,7 @@
       "id": "the-quiet",
       "when": [
         {
-          "beaten": "hollow-platform"
+          "flag": "a3-camp-taken"
         }
       ],
       "sceneId": "hollow-quiet"

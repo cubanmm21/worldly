@@ -22,6 +22,7 @@ import {
 import type { Action } from '../../core/actions';
 import { emptyOutfit, randomAppearance, townsfolkOutfit } from '../../core/appearance';
 import { outfitOf } from '../../core/gear';
+import type { BattleCall } from '../../core/fights';
 import { isElsewhere } from '../../core/guardLog';
 import { modeOf } from '../../core/reducer';
 import type { GameContent } from '../../core/content';
@@ -541,9 +542,10 @@ export class Stage {
     if (free) {
       this.#runClock(seconds);
       if (this.#fights.checkNoticed(game)) this.#walker.stop();
-    } else if (game.call !== null && modeOf(game) === 'called' && !this.#hooks.waits()) {
+    } else if (modeOf(game) === 'called' && !this.#hooks.waits()) {
       this.#walker.settle();
-      this.#fights.start(this.#hooks.game(), game.call, 'them');
+      if (game.call !== null) this.#fights.start(this.#hooks.game(), game.call, 'them');
+      else this.#fights.startCalled(this.#hooks.game());
     }
     this.#placeHero();
 
@@ -906,13 +908,8 @@ export class Stage {
   }
 
   /** Begins a battle of the story around a spot, such as the middle of a camp. */
-  startBattle(
-    battleId: string,
-    way: string,
-    at: { readonly x: number; readonly z: number },
-    points?: Readonly<Record<string, { readonly x: number; readonly z: number }>>,
-  ): void {
-    this.#fights.startBattle(battleId, way, at, points);
+  startBattle(call: Omit<BattleCall, 'things'>): void {
+    this.#fights.startBattle(call);
   }
 
   /** Sees to it that the column core wants on the road is there, and no other. */

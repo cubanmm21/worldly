@@ -40,7 +40,9 @@ const simpleConditions = [
   z.strictObject({ left: z.int().min(0).max(40).describe('No more enemies than this stand.') }),
   z.strictObject({ down: idSchema.describe('This person is no longer on their feet.') }),
   z.strictObject({ way: idSchema.describe('The battle was begun this way.') }),
-  z.strictObject({ flag: idSchema.describe('This battle has set this flag.') }),
+  z.strictObject({
+    flag: idSchema.describe('This battle has set this flag, now or when it was tried before.'),
+  }),
   z.strictObject({ saved: z.int().min(1).describe('This many things were dragged to safety.') }),
   z.strictObject({ burning: z.int().min(1).describe('This many things burn now.') }),
   z.strictObject({ burnt: z.int().min(1).describe('This many things have burnt up.') }),
@@ -92,6 +94,7 @@ const deedSchema = z.union([
             '"bolt": shot from afar. "flame": caught in fire. "blades": cut down by the nearest enemies.',
           ),
         from: placeSchema.optional().describe('Where the bolt or the flame comes from.'),
+        at: placeSchema.optional().describe('They run there first, and make their stand.'),
         shielding: z
           .literal('hero')
           .optional()
@@ -122,6 +125,7 @@ const deedSchema = z.union([
   }),
   z.strictObject({
     scene: idSchema.describe('The fight waits for this conversation, and goes on after it.'),
+    when: conditions.optional().describe('Only then.'),
   }),
 ]);
 /** Something that happens in a battle. */
@@ -164,6 +168,9 @@ export const battleSchema = z
         z.strictObject({ x: metres, z: metres }).describe('Metres east and south of the middle.'),
       )
       .describe('The places of this battle, for ground that does not know them.'),
+    retreat: placeSchema
+      .optional()
+      .describe('Where the party finds itself if it does not win, to try again when it is ready.'),
     people: z
       .record(
         idSchema,
@@ -187,6 +194,11 @@ export const battleSchema = z
         kind: idSchema.describe('From props.json.'),
         at: placeSchema,
         turned: z.number().min(-360).max(360).optional().describe('In degrees.'),
+        stands: idSchema
+          .optional()
+          .describe(
+            'A kind of thing that places have. If the place has one near there, it is that one.',
+          ),
       }),
     ),
     ways: z
@@ -222,6 +234,10 @@ export const battleStateSchema = z.strictObject({
   stage: z.int().min(0).max(12).describe('The stage under way, or how many there are, at the end.'),
   since: z.int().min(1).describe('The round in which the stage began.'),
   points: z.record(idSchema, z.strictObject({ x: z.number(), z: z.number() })),
+  north: z
+    .strictObject({ x: z.number(), z: z.number() })
+    .default({ x: 0, z: -1 })
+    .describe('Which way the north of its place is.'),
   gone: z.int().min(0).describe('Enemies out of it when the stage began.'),
   entered: z.int().min(0).describe('How many have come in, for their ids.'),
   done: z
@@ -289,12 +305,14 @@ export function battleProblems(battle: Battle): string[] {
       if ('fall' in deed) {
         person(deed.fall.who);
         if (deed.fall.from !== undefined) place(deed.fall.from);
+        if (deed.fall.at !== undefined) place(deed.fall.at);
       }
       if ('ignite' in deed) deed.ignite.forEach(prop);
       if ('rally' in deed) place(deed.rally.at);
       if ('rout' in deed) place(deed.rout);
     }
   };
+  if (battle.retreat !== undefined) place(battle.retreat);
   battle.props.forEach((p) => {
     place(p.at);
   });
@@ -326,6 +344,18 @@ export function battleProblems(battle: Battle): string[] {
     }
   }
   return problems;
+}
+
+/** Every flag that a battle can set. */
+export function flagsOf(battle: Battle): string[] {
+  const deeds = battle.stages.flatMap((s) => [
+    ...s.moments.flatMap((m) => m.do),
+    ...(s.after ?? []),
+  ]);
+  return [
+    ...deeds.flatMap((d) => ('flag' in d ? [d.flag] : [])),
+    ...(battle.won ? [battle.won] : []),
+  ];
 }
 
 /** Every kind of fighter, every person's looks, and every scene that a battle names. */

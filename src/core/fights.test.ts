@@ -10,9 +10,10 @@ import { boutOf, newsOf } from './fights';
 import { applyAction, modeOf } from './reducer';
 import { landOf, outwardFrom, roadInto } from './land';
 import { seedRng } from './rng';
+import { viewPassage } from './scene';
 import { parseSave, serializeSave } from './save';
 import type { GameState } from './state';
-import { newTestGame, testContent, testScene } from './testFixtures';
+import { newTestGame, testContent } from './testFixtures';
 import type { GameContent } from './content';
 import { playTurn } from './turn';
 import { moveTo } from './walking';
@@ -37,12 +38,22 @@ function nearBand(seed: string, kindId: string): { state: GameState; band: Band 
   throw new Error('No room for a band beside the road.');
 }
 
+/** Takes the last choice of a scene, which leads on. */
+function talk(state: GameState): GameState {
+  const choiceId = viewPassage(state, testContent)?.choices.at(-1)?.id ?? '';
+  return applyAction(state, { type: 'choose', choiceId }, testContent);
+}
+
 /** Plays a fight to its end with the minds of enemies on both sides. */
 function fightItOut(state: GameState): { state: GameState; steps: number } {
   let now = state;
   for (let steps = 0; steps < 2000; steps++) {
     const bout = boutOf(now, testContent);
     if (!bout) throw new Error('There is no fight.');
+    if (now.scene) {
+      now = talk(now);
+      continue;
+    }
     if (bout.fight.ending) return { state: now, steps };
     const thinking = decide(bout);
     let next = thinking.next();
@@ -188,7 +199,7 @@ describe('a battle of the story in a game', () => {
   it('tells the story by flags what happened, and goes on the same after a save', () => {
     const begun = begin();
     expect(modeOf(begun)).toBe('fight');
-    const died = until(begun, ({ flags }) => 'a3-pell-died' in flags, testContent);
+    const died = until(begun, ({ flags }) => 'a3-pell-dead' in flags, testContent);
     expect(died.flags['a3-camp-taken']).toBeUndefined();
     const loaded = parseSave(serializeSave(died), testContent);
     if (!loaded.ok) throw new Error(loaded.error.message);
@@ -213,29 +224,28 @@ describe('a battle of the story in a game', () => {
   });
 
   it('waits for a conversation, and goes on after it', () => {
-    const battle = testContent.battles['rooks-camp']!;
-    const content: GameContent = {
-      ...testContent,
-      battles: {
-        'rooks-camp': {
-          ...battle,
-          stages: battle.stages.map((s) =>
-            s.id === 'perimeter'
-              ? { ...s, after: [...(s.after ?? []), { scene: testScene.id }] }
-              : s,
-          ),
-        },
-      },
-    };
-    let now = until(begin(content), ({ scene }) => scene !== null, content);
+    let now = until(begin(), ({ scene }) => scene !== null, testContent);
+    expect(now.scene?.sceneId).toBe('hollow-pell');
     expect(modeOf(now)).toBe('scene');
     expect(now.fight!.fight.ending).toBeNull();
     expect(() =>
-      applyAction(now, { type: 'fight-on', action: { type: 'end' } }, content),
+      applyAction(now, { type: 'fight-on', action: { type: 'end' } }, testContent),
     ).toThrow();
-    now = applyAction(now, { type: 'choose', choiceId: 'leave' }, content);
+    while (now.scene) now = talk(now);
     expect(modeOf(now)).toBe('fight');
     expect(now.fight!.fight.battle!.scene).toBeNull();
     fightItOut(now);
   }, 60_000);
+
+  it('can be tried again when it was not won, from the place to which the party drew back', () => {
+    const cue = 'battle-dawn';
+    const begun = begin();
+    const lost = structuredClone(begun);
+    lost.fight!.fight.ending = { kind: 'fled', robbed: false };
+    lost.cues = { [cue]: 1, 'the-rim': 1 };
+    const after = applyAction(lost, { type: 'leave-fight' }, testContent);
+    expect(after.cues).toEqual({ 'the-rim': 1 });
+    const { x, z } = begun.fight!.fight.battle!.points['south-way']!;
+    expect(Math.hypot(after.position.x - x, after.position.z - z)).toBeGreaterThan(8);
+  });
 });

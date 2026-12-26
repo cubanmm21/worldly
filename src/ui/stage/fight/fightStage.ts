@@ -39,6 +39,8 @@ import {
   type Beginner,
   type Places,
   type Thing,
+  calledBattle,
+  type BattleCall,
 } from '../../../core/fights';
 import type { GameState } from '../../../core/state';
 import type { Aim, FightControls, FightView, Told } from '../../fight/view';
@@ -344,15 +346,16 @@ export class FightStage {
     this.#host.act({ type: 'fight', bandId, by, things, places: this.#host.places() });
   }
 
-  /** Begins a battle of the story around a spot. `points` are those the place itself has. */
-  startBattle(
-    battleId: string,
-    way: string,
-    at: Spot,
-    points?: Readonly<Record<string, Spot>>,
-  ): void {
-    const things = this.#thingsAround(at);
-    this.#host.act({ type: 'battle', battleId, way, at, things, ...(points && { points }) });
+  /** Begins a battle of the story around a spot. */
+  startBattle(call: Omit<BattleCall, 'things'>): void {
+    this.#host.act({ type: 'battle', ...call, things: this.#thingsAround(call.at) });
+  }
+
+  /** Begins the battle that the story has called for. */
+  startCalled(game: GameState): void {
+    const call = calledBattle(game, this.#host.content);
+    if (!call) throw new Error('The battle that was called for has no place in this world.');
+    this.startBattle(call);
   }
 
   /** The trees and rocks around a spot, for core to know. */
@@ -472,6 +475,10 @@ export class FightStage {
     // They dress as they do, and hold what they fight with.
     const { mainHand = null, offHand = null } = foe.outfit;
     const outfit = { ...emptyOutfit(), ...foe.outfit, ...resident.outfit, mainHand, offHand };
+    // What was in the sheath is in the hand.
+    for (const slot of ['belt1', 'belt2'] as const) {
+      if (outfit[slot]?.piece === 'sheathedSword') outfit[slot] = null;
+    }
     const handed = this.#host.take(resident.id);
     if (!handed) {
       const work = raisePerson(raiseFigure(resident.appearance, outfit, look));
@@ -479,17 +486,17 @@ export class FightStage {
       return;
     }
     handed.figure.setOutfit(outfit);
-    this.#enter(id, new Person(handed.figure, { owned: true }), spot, facing);
+    this.#place(id, new Person(handed.figure, { owned: true }), spot, facing);
   }
 
   *#raise1(id: string, work: Work<FoeActor>, spot: Spot, facing: number): Work<FoeActor> {
     const actor = yield* work;
-    this.#enter(id, actor, spot, facing);
+    this.#place(id, actor, spot, facing);
     return actor;
   }
 
   /** Puts an enemy or an ally on the stage. */
-  #enter(id: string, actor: FoeActor, spot: Spot, facing: number): void {
+  #place(id: string, actor: FoeActor, spot: Spot, facing: number): void {
     actor.heightAt = this.#host.heightAt;
     this.#seat(id, actor, spot, facing);
     this.#foes.set(id, actor);
@@ -568,6 +575,8 @@ export class FightStage {
     if (news.length > 0) {
       for (const f of this.#shown.fighters) f.conditions = [];
     }
+    const { x = 0, z = -1 } = fight.battle?.north ?? {};
+    this.#ground.north = Math.atan2(-x, -z);
     this.#ground.show(fight.ground);
     this.#marks.lay(fight.centre, heightAt);
     this.#watch(game.position);
@@ -599,7 +608,9 @@ export class FightStage {
         else this.group.add(seat.actor.group);
         continue;
       }
-      if (seat && f.side === 'party' && this.#goesHome(game, f.id, seat)) continue;
+      // Whoever has died in a battle lies where they fell.
+      const isDead = fight?.battle && f.state === 'dead';
+      if (seat && !isDead && f.side === 'party' && this.#goesHome(game, f.id, seat)) continue;
       if (!seat || f.state === 'dead' || f.state === 'downed') continue;
       if (f.state === 'escaped') this.#remove(f.id);
       else this.#sendOff(seat, game.position);
@@ -901,9 +912,6 @@ export class FightStage {
     }
   }
 }
-
-/** Whether a player decides for someone. Enemies and allies decide for themselves. */
-const isPlayed = ({ foeId }: { readonly foeId: string | null }): boolean => foeId === null;
 
 /** The figure of a resident, once made, as someone in a fight. */
 function* raisePerson(work: Work<Figure>): Work<FoeActor> {
