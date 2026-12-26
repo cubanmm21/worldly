@@ -245,6 +245,9 @@ export function brokenLinks(data: GameContent): string[] {
   for (const b of Object.values(data.bands)) {
     for (const { foeId } of b.foes) need(data.foes, foeId, `Band "${b.id}"`);
   }
+  for (const r of Object.values(data.region)) {
+    for (const h of r.haunts) for (const id of h.bands) need(data.bands, id, `Haunt "${h.id}"`);
+  }
   need(data.weapons, FISTS, 'Whoever has no weapon');
   for (const f of Object.values(data.foes)) {
     const where = `Foe "${f.id}"`;

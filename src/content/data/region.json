@@ -263,6 +263,80 @@
           "bank": 16,
           "rough": 5
         }
+      ],
+      "haunts": [
+        {
+          "id": "wolf-wood",
+          "within": [
+            [-260, 400],
+            [-120, 392],
+            [40, 392],
+            [260, 376],
+            [470, 450],
+            [400, 480],
+            [330, 1040],
+            [-60, 1080],
+            [-250, 960]
+          ],
+          "bands": ["wolf-pack", "old-wolf-pack"]
+        },
+        {
+          "id": "south-road",
+          "within": [
+            [-200, -560],
+            [230, -560],
+            [200, -330],
+            [130, -230],
+            [-130, -230],
+            [-200, -330]
+          ],
+          "bands": ["bandit-pair"]
+        },
+        {
+          "id": "north-fields",
+          "within": [
+            [-250, 215],
+            [250, 215],
+            [250, 376],
+            [40, 392],
+            [-120, 392],
+            [-250, 400]
+          ],
+          "bands": ["goblin-patrol"]
+        }
+      ],
+      "quiet": [
+        {
+          "any": [
+            {
+              "chapter": "road"
+            },
+            {
+              "chapter": "march"
+            },
+            {
+              "chapter": "wood"
+            },
+            {
+              "chapter": "recon"
+            },
+            {
+              "chapter": "hollow"
+            },
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            },
+            {
+              "chapter": "hill"
+            },
+            {
+              "chapter": "ash"
+            }
+          ]
+        }
       ]
     }
   ]

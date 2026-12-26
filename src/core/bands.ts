@@ -102,22 +102,40 @@ export function worthFor(state: GameState): number {
   );
 }
 
-/** Puts a band somewhere ahead of a party walking in a direction (a unit vector). */
-export function addBandAhead(turn: Turn, dirX: number, dirZ: number): boolean {
+/**
+ * Puts a band somewhere ahead of a party walking in a direction (a unit vector). With `only`, it is
+ * of one of these kinds.
+ */
+export function addBandAhead(
+  turn: Turn,
+  dirX: number,
+  dirZ: number,
+  only?: readonly string[],
+): boolean {
   const { state, dice } = turn;
+  if (only?.length === 0) return false;
   if (state.bands.filter((b) => !isGuards(b)).length >= MAX_BANDS) return false;
   for (let attempt = 0; attempt < 8; attempt++) {
     const far = dice.int(...AHEAD);
     const side = dice.int(-ASIDE * 10, ASIDE * 10) / 10;
     const x = state.position.x + dirX * far - dirZ * side;
     const z = state.position.z + dirZ * far + dirX * side;
-    if (addBand(turn, x, z)) return true;
+    if (addBand(turn, x, z, undefined, only)) return true;
   }
   return false;
 }
 
-/** Puts a band at a spot, of a kind that fits there. Returns whether there was one. */
-export function addBand(turn: Turn, x: number, z: number, kindId?: string): boolean {
+/**
+ * Puts a band at a spot: of the kind asked for, or of one that fits there, out of `only` if given.
+ * Returns whether there was one.
+ */
+export function addBand(
+  turn: Turn,
+  x: number,
+  z: number,
+  kindId?: string,
+  only?: readonly string[],
+): boolean {
   const { state, dice, content } = turn;
   const land = landOf(state);
   const isFree = (atX: number, atZ: number): boolean =>
@@ -126,7 +144,8 @@ export function addBand(turn: Turn, x: number, z: number, kindId?: string): bool
   const nearTown = land.towns.some(
     (t) => (t.x - x) ** 2 + (t.z - z) ** 2 < (t.radius + TOWN_PEACE) ** 2,
   );
-  if (nearTown && kindId === undefined) return false;
+  // What is at a site was put there by hand.
+  if ((nearTown || land.siteAt(x, z)) && kindId === undefined) return false;
 
   const terrain = TERRAINS.find((t) => t === land.terrainAt(x, z));
   const time = clockAt(state.hour).isNight ? 'night' : 'day';
@@ -136,7 +155,8 @@ export function addBand(turn: Turn, x: number, z: number, kindId?: string): bool
     k.foes.reduce((sum, f) => sum + f.least * xpOf(f.foeId), 0);
   const kinds = Object.values(content.bands).filter((k) =>
     kindId === undefined
-      ? (!k.lands || (terrain !== undefined && k.lands.includes(terrain))) &&
+      ? (!only || only.includes(k.id)) &&
+        (!k.lands || (terrain !== undefined && k.lands.includes(terrain))) &&
         (!k.when || k.when === time) &&
         leastWorth(k) <= worth
       : k.id === kindId,

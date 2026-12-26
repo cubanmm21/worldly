@@ -2,12 +2,14 @@
  * The region: the part of the template world that the story plays in
  * (src/content/data/region.json). It holds the edge, beyond which the hero
  * cannot go for now, and the ways drawn by hand between places that the world
- * has no road to, and what grows on parts of the land (stretches.ts). The rules of the edge are in edge.ts, and the ways are laid
- * by land.ts. See docs/design/open-world.md, "The region".
+ * has no road to, what grows on parts of the land (stretches.ts), and where
+ * bands may be met by chance (haunts.ts). The rules of the edge are in edge.ts,
+ * and the ways are laid by land.ts. See docs/design/open-world.md, "The region".
  *
- * Depends on: schema.ts (Zod), ids.ts, outlines.ts, roadPaths.ts (kinds),
+ * Depends on: schema.ts (Zod), haunts.ts, ids.ts, outlines.ts, roadPaths.ts (kinds),
  * stretches.ts.
  */
+import { hauntSchema, quietSchema } from './haunts';
 import { idSchema } from './ids';
 import { mapSpotSchema } from './outlines';
 import { WAY_KINDS } from './roadPaths';
@@ -50,6 +52,8 @@ export const regionSchema = z
       .array(stretchSchema)
       .max(60)
       .describe('Parts of the land whose growth was chosen by hand, one over another.'),
+    haunts: z.array(hauntSchema).max(20).describe('Where bands may be met by chance, and which.'),
+    quiet: quietSchema,
   })
   .describe('A part of the template world made by hand, and how far the hero can go in it.');
 /** A part of the template world made by hand. */
