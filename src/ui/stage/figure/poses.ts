@@ -1,10 +1,10 @@
 /**
  * Poses: how figures stand, walk, run, talk, sit, and sleep, and the list of
- * all poses, those of a fight included (fightPoses.ts). Each pose is a function
+ * all poses, those of a fight (fightPoses.ts) and still ones (stillPoses.ts) included. Each pose is a function
  * that writes a stance for a moment in time. Arms follow what is held: a spear is
  * carried upright, a shield is kept in front.
  *
- * Depends on: stance.ts, poseKit.ts, fightPoses.ts, fightMoves.ts, piece.ts
+ * Depends on: stance.ts, poseKit.ts, fightPoses.ts, fightMoves.ts, stillPoses.ts, piece.ts
  * (kinds of hold), skeleton.ts.
  */
 import {
@@ -26,6 +26,18 @@ import type { Hold } from './piece';
 import { atCart, between, carry, ease, idle, moveArm, plant, setArm, type Moment } from './poseKit';
 import { HIP_WIDE, JOINT, SIDES, sign, type Side } from './skeleton';
 import type { Stance } from './stance';
+import {
+  carryBucket,
+  eat,
+  huddle,
+  kneel,
+  laid,
+  mend,
+  play,
+  rest,
+  shielding,
+  slumped,
+} from './stillPoses';
 
 /** Every pose, by name. */
 export const POSES = [
@@ -38,6 +50,16 @@ export const POSES = [
   'tend',
   'camp',
   'sleep',
+  'eat',
+  'mend',
+  'play',
+  'rest',
+  'kneel',
+  'huddle',
+  'bucket',
+  'laid',
+  'slumped',
+  'shielding',
   'ready',
   'shoot',
   'shove',
@@ -373,6 +395,16 @@ export const POSE_WRITERS: Readonly<Record<Pose, (out: Stance, now: Moment) => v
   tend,
   camp,
   sleep,
+  eat,
+  mend,
+  play,
+  rest,
+  kneel,
+  huddle,
+  bucket: carryBucket,
+  laid,
+  slumped,
+  shielding,
   ready: onGuard,
   shoot,
   shove,

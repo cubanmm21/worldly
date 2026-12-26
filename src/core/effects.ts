@@ -117,6 +117,9 @@ export const effectSchema = tagged('an effect', [
       .describe('Words between the black bars of a film. Several are shown one after the other.'),
     title: z.string().min(1).max(60).optional().describe('Large words over the picture.'),
     at: placeSchema.optional().describe('What the camera turns to meanwhile.'),
+    shows: idSchema
+      .optional()
+      .describe('A tableau for a film (tableaux.json) whose people are in the picture.'),
   }),
   z.strictObject({
     endPrologue: z

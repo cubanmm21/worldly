@@ -184,6 +184,7 @@ export const gameStateSchema = z
           title: z.string().max(200).optional(),
           x: z.number().optional(),
           z: z.number().optional(),
+          shows: idSchema.optional(),
         }),
       )
       .max(16)

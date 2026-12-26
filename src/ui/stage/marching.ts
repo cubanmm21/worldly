@@ -9,6 +9,7 @@
  */
 import { Group } from 'three';
 import {
+  FOLLOWS,
   formationOf,
   type Column,
   type Formation,
@@ -187,7 +188,12 @@ export class Marching {
     const { pace } = this.column;
     // It comes to rest over the last stretch.
     const brake = 0.25 + left * 0.8;
-    if (pace !== 'hero') return Math.min(pace, brake);
+    if (typeof pace === 'number') return Math.min(pace, brake);
+    if (pace === 'behind') {
+      // It stops short of a hero who stands, and does not turn back for one who does.
+      const gap = this.#way.nearest(x, z) - FOLLOWS - this.#at;
+      return gap < 0.5 ? 0 : Math.min(SPEEDS.most, gap * EAGER + SPEEDS.least, brake);
+    }
     const lead = this.#at - this.#formation.length - this.#way.nearest(x, z);
     const wanted = 1.5 + (AHEAD - lead) * EAGER;
     return Math.min(Math.max(SPEEDS.least, Math.min(SPEEDS.most, wanted)), brake);

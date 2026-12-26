@@ -3262,6 +3262,11 @@
                               }
                             },
                             "additionalProperties": false
+                          },
+                          "shows": {
+                            "description": "A tableau for a film (tableaux.json) whose people are in the picture.",
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
                           }
                         },
                         "required": [
@@ -6375,6 +6380,11 @@
                               }
                             },
                             "additionalProperties": false
+                          },
+                          "shows": {
+                            "description": "A tableau for a film (tableaux.json) whose people are in the picture.",
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
                           }
                         },
                         "required": [
@@ -7147,6 +7157,11 @@
                         }
                       },
                       "additionalProperties": false
+                    },
+                    "shows": {
+                      "description": "A tableau for a film (tableaux.json) whose people are in the picture.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
                     }
                   },
                   "required": [

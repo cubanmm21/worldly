@@ -8,8 +8,8 @@
  * Places are named as residents name theirs ("settlement" and "spot",
  * "patrol", "indoors"), so that one way of finding them can serve both.
  *
- * Depends on: schema.ts (Zod), ids.ts, conditions.ts, land.ts, time.ts,
- * townPlan.ts; content.ts and state.ts (types).
+ * Depends on: schema.ts (Zod), ids.ts, conditions.ts, land.ts, tableaux.ts,
+ * time.ts, townPlan.ts; content.ts and state.ts (types).
  */
 import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
@@ -18,6 +18,7 @@ import { landOf, type Land } from './land';
 import { findPlace, settlementOf } from './places';
 import { z } from './schema';
 import type { GameState } from './state';
+import { castById } from './tableaux';
 import { shiftOf } from './time';
 import { FIXTURE_KINDS, type Fixture, type FixtureKind, type NamedSpot } from './townPlan';
 
@@ -181,20 +182,24 @@ export function postPlaces(state: GameState, content: GameContent): PostPlace[] 
   });
 }
 
-/** How somebody speaks, if they are at a post, by their ID on the stage. */
+/** How somebody speaks, if they are at a post or in a tableau, by their ID on the stage. */
 export function voiceOf(
-  content: Pick<GameContent, 'posts'>,
+  content: Pick<GameContent, 'posts' | 'tableaux'>,
   personId: string,
-): PostVoice | undefined {
+): PostVoice | 'folk' | undefined {
   const postId = personId.replace(/-\d+$/, '');
   const post = Object.hasOwn(content.posts, postId) ? content.posts[postId] : undefined;
-  return post && (post.voice ?? 'soldier');
+  return post ? (post.voice ?? 'soldier') : castById(content, personId)?.voice;
 }
 
-/** The IDs of all named spots of a layout, its camps included. */
+/** The IDs of all named spots of a layout, those in its camps and its rooms included. */
 export function spotIdsOf(layout: GameContent['layouts'][string]): string[] {
   const camps = [...layout.camps, layout.checkpoint?.camp, layout.hidden?.camp];
-  return [...layout.spots, ...camps.flatMap((camp) => camp?.spots ?? [])].map(({ id }) => id);
+  return [
+    ...layout.spots,
+    ...camps.flatMap((camp) => camp?.spots ?? []),
+    ...layout.buildings.flatMap((b) => b.inside?.spots ?? []),
+  ].map(({ id }) => id);
 }
 
 /** All the spots a duty needs, one for each person. */

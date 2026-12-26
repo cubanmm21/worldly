@@ -5,13 +5,15 @@
  * owner's friends in the first village (docs/design/people.md). How to write
  * one is in docs/design/narrative.md.
  *
- * Depends on: schema.ts (Zod), ids.ts, appearance.ts, conditions.ts, land.ts,
- * looks.ts (types), places.ts, scene.ts, time.ts, townPlan.ts, turn.ts.
+ * Depends on: schema.ts (Zod), ids.ts, appearance.ts, conditions.ts, escorts.ts,
+ * land.ts, looks.ts (types), places.ts, scene.ts, tableaux.ts, time.ts, townPlan.ts,
+ * turn.ts.
  */
 import { appearanceSchema, OUTFIT_SLOTS, wornSchema, type Appearance } from './appearance';
 import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
 import { isElsewhere } from './guardLog';
+import { escortedPlace } from './escorts';
 import { idSchema, nameSchema } from './ids';
 import { landOf } from './land';
 import type { Manner } from './looks';
@@ -21,6 +23,7 @@ import { memberOf } from './party';
 import { startScene } from './scene';
 import { z } from './schema';
 import type { GameState } from './state';
+import { roleOf, type TableauDoing } from './tableaux';
 import { clockAt } from './time';
 import { FIXTURE_KINDS, BUILDING_USES } from './townPlan';
 import type { Turn } from './turn';
@@ -153,6 +156,8 @@ export interface ResidentPlace extends Spot {
   readonly settlementId?: string;
   /** Whether they are behind a door, so that nobody can see or talk to them. */
   readonly indoors: boolean;
+  /** What they do there, if a tableau says so. */
+  readonly doing?: TableauDoing;
 }
 
 /** Where every resident who is in the world is now. */
@@ -167,7 +172,11 @@ export function residentPlace(
   resident: Resident,
 ): ResidentPlace | undefined {
   if (isElsewhere(state, content, resident.id)) return undefined;
-  const stay = stayOf(state, content, resident);
+  const escorted = escortedPlace(state, content, resident.id);
+  if (escorted) return { resident, ...escorted, indoors: false };
+  // What the story has them do now counts for more than where they live.
+  const role = roleOf(state, content, resident.id);
+  const stay: Stay | undefined = role ? role.place : stayOf(state, content, resident);
   const place = stay?.patrol ? stay.patrol[turnOfRound(state, stay)] : stay;
   const spot = place && findPlace(state, content, place);
   if (!stay || !place || !spot) return undefined;
@@ -178,6 +187,7 @@ export function residentPlace(
     ...(settlementId !== undefined && { settlementId }),
     ...spot,
     indoors: stay.indoors ?? false,
+    ...(role && { doing: role.doing }),
   };
 }
 

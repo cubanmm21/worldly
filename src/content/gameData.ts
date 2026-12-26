@@ -35,6 +35,8 @@ import { applyHandwork, handworkSchema } from '../core/handwork';
 import { layoutSchema, type Layout } from '../core/layout';
 import { lookSchema } from '../core/looks';
 import { postSchema, spotIdsOf } from '../core/posts';
+import { escortSchema } from '../core/escorts';
+import { tableauProblems, tableauSchema } from '../core/tableaux';
 import { dressed, residentSchema } from '../core/residents';
 import { siteLineId, siteSchema, type Site } from '../core/sites';
 import { z } from '../core/schema';
@@ -71,6 +73,8 @@ import races from './data/races.json';
 import region from './data/region.json';
 import remarks from './data/remarks.json';
 import animals from './data/animals.json';
+import escorts from './data/escorts.json';
+import tableaux from './data/tableaux.json';
 import residents from './data/residents.json';
 import sites from './data/sites.json';
 import traits from './data/traits.json';
@@ -126,6 +130,8 @@ export const tables = {
   points: { entry: pointSchema, file: points, mayBeEmpty: true },
   quests: { entry: questSchema, file: quests, mayBeEmpty: true },
   posts: { entry: postSchema, file: posts },
+  escorts: { entry: escortSchema, file: escorts, mayBeEmpty: true },
+  tableaux: { entry: tableauSchema, file: tableaux, mayBeEmpty: true },
   races: { entry: raceSchema, file: races },
   region: { entry: regionSchema, file: region },
   remarks: { entry: remarkSchema, file: remarks },
@@ -180,6 +186,11 @@ export function brokenLinks(data: GameContent): string[] {
   /** Records a problem unless `table` has an entry `id`. */
   const need = (table: Readonly<Record<string, unknown>>, id: string, where: string): void => {
     if (!Object.hasOwn(table, id)) problems.push(`${where} names "${id}", which does not exist.`);
+  };
+  const drawn = Object.values(data.region).flatMap((r) => r.ways.map((w) => w.id));
+  /** Records a problem unless a way with this ID was drawn by hand. */
+  const needWay = (id: string, where: string): void => {
+    if (!drawn.includes(id)) problems.push(`${where} is on the way "${id}", which does not exist.`);
   };
   for (const c of Object.values(data.cultures)) {
     for (const name of Object.values(c.rulerTitles ?? {}).flat()) {
@@ -265,10 +276,17 @@ export function brokenLinks(data: GameContent): string[] {
   }
   for (const c of Object.values(data.columns)) {
     const where = `Column "${c.id}"`;
-    need(data.layouts, c.settlement, where);
+    if (c.settlement !== undefined) need(data.layouts, c.settlement, where);
+    if (c.way) needWay(c.way.along, where);
     for (const id of c.ranks.flatMap((r) => r.looks)) need(data.looks, id, where);
     if (c.until >= c.from) problems.push(`${where} must begin farther out than it halts.`);
   }
+  for (const e of Object.values(data.escorts)) {
+    const where = `Escort "${e.id}"`;
+    needWay(e.way.along, where);
+    for (const { resident } of e.people) need(data.residents, resident, where);
+  }
+  problems.push(...tableauProblems(data));
   for (const a of Object.values(data.animals)) {
     need(data.scenes, a.sceneId, `Animal "${a.id}"`);
     for (const id of a.people) need(data.residents, id, `Animal "${a.id}"`);
@@ -379,6 +397,8 @@ function loadGameData(): GameContent {
     quests: loadTable('quests', questSchema, tables.quests.file, true),
     looks: allLooks,
     posts: loadTable('posts', postSchema, tables.posts.file),
+    escorts: loadTable('escorts', escortSchema, tables.escorts.file, true),
+    tableaux: loadTable('tableaux', tableauSchema, tables.tableaux.file, true),
     races: loadTable('races', raceSchema, tables.races.file),
     remarks: {
       ...loadTable('remarks', remarkSchema, tables.remarks.file),

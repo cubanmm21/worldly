@@ -11,7 +11,8 @@
 import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
 import { idSchema } from './ids';
-import { landOf, outwardFrom, roadInto } from './land';
+import { landOf, outwardFrom, roadInto, type Land } from './land';
+import { findPlace, placeSchema, type Spot } from './places';
 import { z } from './schema';
 import type { GameState } from './state';
 
@@ -23,29 +24,49 @@ export const CART = { hauls: 1.95, pushes: -1.62 } as const;
 
 const when = z.array(conditionSchema).min(1).optional();
 
+/** Schema for a stretch of a way that was drawn by hand. */
+export const stretchSchema = z
+  .strictObject({
+    along: idSchema.describe('A way drawn by hand, by its ID in region.json, e.g. "north-road".'),
+    from: placeSchema.describe('It begins on the way beside this place.'),
+    to: placeSchema.describe('It ends at this place, if need be with some steps off the way.'),
+  })
+  .describe('A stretch of a way drawn by hand, in the direction in which it is walked.');
+/** A stretch of a way that was drawn by hand. */
+export type Stretch = z.infer<typeof stretchSchema>;
+
 /** Schema for one column. */
 export const columnSchema = z
   .strictObject({
     id: idSchema.max(50).describe('Unique column ID.'),
-    settlement: idSchema.describe(
-      'It marches on the main road into this settlement, by its layout.',
-    ),
+    settlement: idSchema
+      .optional()
+      .describe('It marches on the main road into this settlement, by its layout.'),
+    way: stretchSchema.optional().describe('Or on this stretch of a way drawn by hand.'),
     from: z
       .number()
       .min(40)
       .max(900)
-      .describe('Where its head is at first, in metres along the road from the middle.'),
+      .describe('Where its head is at first, in metres from the middle, or the end of the way.'),
     until: z
       .number()
       .min(0)
       .max(900)
-      .describe('Where its head comes to a halt by itself, in metres from the middle.'),
+      .describe('Where its head comes to a halt by itself, measured like "from".'),
     pace: z
-      .union([z.literal('hero'), z.number().min(0.5).max(3)])
-      .describe('Metres a second, or "hero" to keep a little ahead of the player.'),
+      .union([z.enum(['hero', 'behind']), z.number().min(0.5).max(3)])
+      .describe(
+        'Metres a second, or "hero" to keep a little ahead of the player, or "behind" to follow.',
+      ),
     when: when.describe('It is on the road only while all of these hold. Always if left out.'),
     halts: when.describe('It stands still while all of these hold.'),
     disperses: when.describe('It breaks up, and its people go to their tents, once these hold.'),
+    camp: z
+      .array(placeSchema)
+      .min(1)
+      .max(12)
+      .optional()
+      .describe('Where they go then, by turns. The tents of the first village if left out.'),
     ranks: z
       .array(
         z.strictObject({
@@ -74,6 +95,9 @@ export const columnSchema = z
       .min(1)
       .max(40)
       .describe('From the head to the tail.'),
+  })
+  .refine((c) => (c.settlement === undefined) !== (c.way === undefined), {
+    message: 'Give either a "settlement" or a "way".',
   })
   .describe('Soldiers who march along a road.');
 /** Soldiers who march along a road. */
@@ -214,6 +238,40 @@ export class March {
 /** Metres before and after a spot that a way is smoothed over. */
 const SMOOTH = 2.2;
 
+/** What was worked out for each land. */
+const stretches = new WeakMap<Land, WeakMap<Stretch, { readonly way: March | undefined }>>();
+
+/** A stretch of a way drawn by hand, or undefined in a world that does not have it. */
+export function stretchOf(
+  state: Pick<GameState, 'seed' | 'world'>,
+  content: Pick<GameContent, 'layouts'>,
+  stretch: Stretch,
+): March | undefined {
+  const land = landOf(state);
+  const known = stretches.get(land) ?? new WeakMap<Stretch, { readonly way: March | undefined }>();
+  stretches.set(land, known);
+  let found = known.get(stretch);
+  if (!found) {
+    const drawn = land.ways.find((w) => w.id === stretch.along);
+    const [from, to] = [stretch.from, stretch.to].map((p) => findPlace(state, content, p));
+    found = { way: drawn && from && to && cutOut(new March(drawn.points), from, to) };
+    known.set(stretch, found);
+  }
+  return found.way;
+}
+
+/** The part of a way from beside one spot to beside another, with the last steps to that one. */
+function cutOut(whole: March, from: Spot, to: Spot): March {
+  const [a, b] = [whole.nearest(from.x, from.z), whole.nearest(to.x, to.z)];
+  const steps = Math.max(1, Math.ceil(Math.abs(b - a) / CUT_EVERY));
+  const points = Array.from({ length: steps + 1 }, (_, i) => whole.spot(a + ((b - a) * i) / steps));
+  const last = points[steps];
+  const isAside = last && (last.x - to.x) ** 2 + (last.z - to.z) ** 2 > CUT_EVERY ** 2;
+  return new March(isAside ? [...points, to] : points);
+}
+/** Metres from one point to the next of a stretch that is cut out of a way. */
+const CUT_EVERY = 4;
+
 /** The column that is on the road now, if any, and what it does. */
 export function columnNow(
   state: GameState,
@@ -229,8 +287,16 @@ export function columnNow(
   };
 }
 
-/** In front of which tents of the settlement people go when a column breaks up: the nearest to the road first. */
-export function tentsFor(state: GameState): { readonly x: number; readonly z: number }[] {
+/**
+ * Where people go when a column breaks up: to the places its data names, or in
+ * front of the tents of the first village, the nearest to the road first.
+ */
+export function tentsFor(
+  state: GameState,
+  content?: Pick<GameContent, 'layouts'>,
+  camp?: Column['camp'],
+): { readonly x: number; readonly z: number }[] {
+  if (content && camp) return camp.flatMap((place) => findPlace(state, content, place) ?? []);
   const plan = landOf(state).planOf(state.world.startId);
   const { x, z } = spotOnRoad(state);
   return plan.camps
@@ -254,11 +320,23 @@ function spotOnRoad(state: GameState): { x: number; z: number } {
  */
 export function marchOf(
   state: GameState,
-  { from, until }: Pick<Column, 'from' | 'until'>,
+  { from, until, way: stretch, pace }: Pick<Column, 'from' | 'until'> & Partial<Column>,
+  content?: Pick<GameContent, 'layouts'>,
 ): { readonly way: March; readonly starts: number; readonly ends: number } {
-  const land = landOf(state);
+  const drawn = stretch && content && stretchOf(state, content, stretch);
+  const way = drawn ?? mainRoad(state);
+  const { x, z } = state.position;
+  const starts = way.length - from;
+  const ends = way.length - until;
+  // One that follows the hero is never far behind, wherever the game goes on.
+  const caughtUp = pace === 'behind' ? Math.min(ends, way.nearest(x, z) - FOLLOWS) : starts;
+  return { way, starts: Math.max(starts, caughtUp), ends };
+}
+/** How far behind the hero the head of a column that follows is, in metres. */
+export const FOLLOWS = 24;
+
+/** The main road into the first village, from far off to its middle. */
+function mainRoad(state: GameState): March {
   const { startId } = state.world;
-  const points = [...outwardFrom(roadInto(land, startId), startId)].reverse();
-  const way = new March(points);
-  return { way, starts: way.length - from, ends: way.length - until };
+  return new March([...outwardFrom(roadInto(landOf(state), startId), startId)].reverse());
 }
