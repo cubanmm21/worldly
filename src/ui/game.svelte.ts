@@ -124,15 +124,17 @@ export class GameSession {
   }
 
   /**
-   * Starts a new game and saves it. A blank seed picks a random one. Returns
-   * false, with `problem` set, if the game could not be started.
+   * Starts a new game and saves it, in the world that was shown while the hero
+   * was made, or in any world. The save keeps its seed for good. Returns false, with `problem` set, if the game could not be started.
    */
-  async startNewGame(character: NewGameOptions['character'], seed: string): Promise<boolean> {
+  async startNewGame(
+    character: NewGameOptions['character'],
+    seed = randomSeed(this.#random),
+  ): Promise<boolean> {
     this.problem = undefined;
     let game: GameState;
     try {
-      const worldSeed = seed.trim() === '' ? randomSeed(this.#random) : seed.trim();
-      game = createGame({ seed: worldSeed, character }, this.content);
+      game = createGame({ seed, character }, this.content);
     } catch (error) {
       this.problem = describeError(error);
       return false;

@@ -47,10 +47,8 @@ export class Draft {
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a memory, not something shown
   readonly #looks = new Map<string, Appearance>();
 
-  /** The world whose land is shown. */
-  readonly shownSeed = randomSeed();
-  /** The world that will be played. */
-  seed = $state('');
+  /** The world that is shown, and then played. Chosen for the player, once for each campaign. */
+  readonly seed = randomSeed();
   cultureId = $state('');
   raceId = $state('human');
   appearance = $state.raw<Appearance>() as Appearance;
@@ -62,7 +60,6 @@ export class Draft {
 
   constructor(content: GameContent) {
     this.content = content;
-    this.seed = this.shownSeed;
     this.setCulture(this.#dice.pick(Object.values(content.cultures)).id);
   }
 

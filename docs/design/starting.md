@@ -59,8 +59,12 @@ are below the picture.
    recommended class, which changes as points are spent.
 6. **Two words.** The traits, in pairs of opposites. Someone from home says what
    they think of the last one chosen.
-7. **Name.** First name and Family Name, in the order of the homeland. The
-   **world seed** is behind a button.
+7. **Name.** First name and Family Name, in the order of the homeland.
+
+The world is chosen for the player when a campaign is made, and the save keeps its
+seed for good. It cannot be typed in or changed (the owner's word, 2026-12-26): people
+should set out into a world, not pick one. The settings show it in small letters while
+playing, so that a report of a fault can name it.
 
 Steps open in order, and any earlier one can be revisited. **Leave the rest to
 fate** fills in whatever has not been chosen, so a campaign can start in a few

@@ -72,6 +72,7 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-15 | Movement and bearing: weapons drawn and put away, stances by class and gear, small idle movements, living eyes, and looking at what matters (see [figures](design/figures.md#carried-drawn-and-at-rest)); short remarks in bubbles for townsfolk, landmarks, and the lone hero (see [narrative](design/narrative.md#remarks-short-words-above-a-head)). The dogs go first, now (part 1 of the plan); people right after M1-14, and their remarks are in. | M1-14 | in progress |
 | M1-13 | The night Ashfield burns, the end of every campaign's introduction: the stranger, the shot from the hill, the burning village and what can be saved from it, the survivors' town, and the warrant (see [Ashfield](design/ashfield.md#the-night-ashfield-burns)). Goes before M1-10 | M1-08, M1-11 | todo |
 | M1-16 | Ashfield's region, handcrafted for many kilometres around: the farming village of wood and stone, huge granaries, wide fields, and hills with few trees (see [Ashfield](design/ashfield.md#how-it-should-look)). Planned with the owner first | M3-10 | todo |
+| M1-17 | Places of interest: ruins, camps, shrines, lairs, caves, and more in the lands between, built from handmade pieces and laid out by the seed, each with a small story told by what is there; seen from afar, and marked on the map once seen or heard of (see [open world](design/open-world.md#places-of-interest)). Planned with the owner first | M3-10 | todo |
 
 ## M3: Fight
 

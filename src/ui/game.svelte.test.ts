@@ -65,9 +65,9 @@ describe('GameSession', () => {
     ]);
   });
 
-  it('picks a random seed when the seed is blank', async () => {
+  it('makes up the seed of a campaign, and keeps it', async () => {
     const session = sessionFor(memoryStore());
-    await session.startNewGame(testCharacter, '   ');
+    await session.startNewGame(testCharacter);
     expect(session.game?.seed).toMatch(/^[a-z]+-[a-z]+-\d{3}$/);
   });
 

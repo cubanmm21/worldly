@@ -141,7 +141,7 @@
     let gone = false;
     // Let the first words appear before the world is worked out, which takes a moment.
     const timer = setTimeout(() => {
-      const seed = draft.shownSeed;
+      const seed = draft.seed;
       const world = generateWorld(
         seed,
         Object.values(session.content.cultures),

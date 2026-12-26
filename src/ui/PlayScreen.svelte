@@ -120,7 +120,7 @@
     {:else if panel === 'settings'}
       <!-- No veil: changes should be seen as they will be. -->
       <section class="panel side" aria-label="Settings">
-        <Settings close={() => (panel = 'menu')} />
+        <Settings close={() => (panel = 'menu')} world={session.game?.seed} />
       </section>
     {/if}
 

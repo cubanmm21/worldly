@@ -47,7 +47,13 @@ Rules:
   settlements, in camp, and at sea that described things nobody could see. Pages no longer open
   by themselves on a journey. Saves that stand in one of them still load (M1-08).
 
+- The box for typing a world's seed. Every campaign gets a world of its own, and keeps it (M1-04).
+
 ### Fixed
+- Bridges where two roads run side by side had gaps in them, and one could not step onto a bridge
+  from beside it (M1-05).
+- Ashfield was built in the style of a different land in every world. It and its country are now
+  always a farming land of timber and stone (M1-11).
 - Whoever the player talked to on the road vanished as soon as they spoke (M1-08).
 - Conversations hid the hero behind the text. The camera now comes down beside the two who
   talk, and shows them above the words (M1-08).
@@ -75,6 +81,8 @@ Rules:
 - The controls of a fight: whose turn comes when, what can be done, and the chance to hit with
   every reason for it, shown at the pointer (M3-03).
 - Fighting movements: blows by weapon, blocks, dodges, blows taken, falls, and death (M3-04).
+- The dead and the downed fall limp, pushed by the last blow, and drop what they hold (M3-05).
+- Music of their own for fights, while the game has only placeholder music (M3-02).
 - Injuries from going down in a fight. They weaken skills until they heal, and heal three times
   as fast when bound. Health comes back slowly with time (M3-06).
 - Death is for good: a hero who dies has their story closed, and the title screen remembers

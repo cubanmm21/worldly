@@ -115,4 +115,15 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
 - Agree on the contract between the parts first (`actor.ts`, `view.ts`), with a stand-in for
   each part that is not there yet. Then rules, movements, creatures, and controls can be built
   at the same time, and the whole can be played long before they are done.
+- Put the parts together early and look at **when** things happen: a jump that raised itself was
+  also raised by the stage, and a block began when the blow had already landed. Both parts were
+  right alone, and every test passed.
+- Judge a movement as a strip of moments beside each other, and measure every blow by a test at
+  exactly the moment it lands. Stills chosen by hand hide the bad ones.
+- Joint limits of a ragdoll must take speed away. If they only push back, the dead jump up.
+- To blend from one pose to another, never blend towards the bone's own place unless something puts
+  it there again each frame: it then walks towards itself and never arrives. A shield ended up
+  floating beside the hand.
+- A change that gives other worlds from the same seed is worth a look over 40 seeds at once: it
+  found a broken bridge and a camp in a pond that three seeds never showed.
 - A mind that plays the hero as well (`decide`) lets a whole fight be watched in seconds.

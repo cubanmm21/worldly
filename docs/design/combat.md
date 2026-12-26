@@ -299,7 +299,8 @@ To add a blow, add an entry with its four times (wound up, lands, swung through,
 body turns, and the hands at the first three. The body turns by itself so that it lands straight ahead.
 
 **When it lands.** `lands` is the moment the blow arrives. For a block, parry, or dodge it is the
-moment they meet the blow, so start them that much before it.
+moment they meet the blow, so the stage starts them 0.19 seconds before it. In a jump people and
+creatures raise their own bodies; the stage carries them along, and higher only over long gaps.
 
 **Lying** (`figure/lying.ts`, `figure/rest.ts`): the lowest point of the body, with what is worn on
 the head, is measured each frame and rests on the ground.
@@ -309,6 +310,30 @@ the head, is measured each frame and rests on the ground.
 `offHand`, `from` (degrees), `force`, and `after` (a deed before it) can be set; see
 `figure/exhibits.ts`. `person.test.ts` plays every blow of every style and measures weapons in the
 body, palms off handles, feet that slide, and anything in the ground.
+
+## The dead
+
+Whoever dies or goes down falls limp (`src/ui/stage/ragdoll.ts`), pushed by the last blow, and lies
+as the ground lies. Asked for by the owner: a fall that is always the same looks stiff.
+
+**Chosen: a small solver of our own.** A body is about twenty weighted points at the joints and
+corners of the trunk and head, held together by rods and moved in steps of a ninetieth of a second
+(position based dynamics, as in Jakobsen's work for Hitman). Not chosen: a physics engine such as
+Rapier (a megabyte and a dependency for one thing, and its bodies would have to be kept in step with
+ours), and falls as movements (they fit neither slopes nor the side the blow came from).
+
+- **Joints have limits:** hinges for elbows and knees, cones for the rest. A limit takes speed away
+  and never gives any, or the body bounces up again.
+- **Life leaves it over a moment:** muscles hold the last pose at first and let go, so that people
+  crumple instead of dropping like a sack.
+- **What is held comes loose** and falls beside the body, lying on its real edges.
+- **It ends.** A body that is still, or has fallen for five seconds, rests and costs nothing.
+- **The downed** fall in the same way. When they rise they gather themselves for 0.45 seconds, from
+  how they lie to how the movement begins, face up or face down.
+- A fight that is opened again shows the dead lying already.
+
+What is particular to a kind of body is data: `figure/personLimp.ts`, `animal/dogLimp.ts`, and `LIMP`
+in `fight/scrattling.ts`. A new creature needs its points, its rods, and its limits, and no new code.
 
 ## How it is built
 

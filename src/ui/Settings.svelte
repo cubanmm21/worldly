@@ -11,7 +11,14 @@
   import { PRESET_NAMES, type PresetName } from './stage/quality';
 
   /** Called to go back. */
-  let { close }: { close: () => void } = $props();
+  let {
+    close,
+    world,
+  }: {
+    close: () => void;
+    /** The seed of the world being played, for reports of what went wrong in it. */
+    world?: string | undefined;
+  } = $props();
 
   const LEVELS: Record<PresetName, string> = {
     low: 'Low',
@@ -164,6 +171,7 @@
 
   <p class="quiet">F3 shows how fast the game is running.</p>
   <button class="link-button" onclick={close}>Back</button>
+  {#if world !== undefined}<small>World {world}</small>{/if}
 </div>
 
 <style>
