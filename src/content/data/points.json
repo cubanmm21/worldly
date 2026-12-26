@@ -12,6 +12,9 @@
       "when": [
         {
           "chapter": "march"
+        },
+        {
+          "flag": "a2-first-camp"
         }
       ],
       "sceneId": "march-cairn"

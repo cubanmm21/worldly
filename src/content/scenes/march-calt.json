@@ -8,6 +8,22 @@
     {
       "when": [
         {
+          "flag": "a2-watching-hollow"
+        }
+      ],
+      "passage": "last"
+    },
+    {
+      "when": [
+        {
+          "flag": "a2-day-two"
+        }
+      ],
+      "passage": "wood"
+    },
+    {
+      "when": [
+        {
           "flag": "a2-first-camp"
         }
       ],
@@ -451,6 +467,57 @@
         {
           "id": "leave",
           "text": "Take the bowl",
+          "end": true
+        }
+      ]
+    },
+    "wood": {
+      "text": "Calt's lips are moving. He gets as far as you, and nods. \"All here. Go on, get back in the line. I hate doing it twice.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "not": {
+                "companion": "idony-marsh",
+                "is": "with"
+              }
+            },
+            {
+              "not": {
+                "companion": "nell-ketch",
+                "is": "with"
+              }
+            },
+            {
+              "not": {
+                "companion": "garrick-stoll",
+                "is": "with"
+              }
+            },
+            {
+              "not": {
+                "companion": "sela-thorne",
+                "is": "with"
+              }
+            }
+          ],
+          "text": "\"Six, seven,\" says Calt, under his breath, and touches his own chest, and then points at you. \"Eight. Go on, get back in the line. I hate doing it twice.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Get back in the line",
+          "end": true
+        }
+      ]
+    },
+    "last": {
+      "text": "Calt is sitting with his back to the drum, sharpening nothing.\n\n\"It's got a good beat,\" he says. \"I'll give them that.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave him to it",
           "end": true
         }
       ]

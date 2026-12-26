@@ -828,13 +828,39 @@
         {
           "when": [
             {
-              "chapter": "march"
+              "any": [
+                {
+                  "chapter": "march"
+                },
+                {
+                  "chapter": "wood"
+                },
+                {
+                  "chapter": "recon"
+                }
+              ]
             }
           ],
           "sceneId": "march-calt"
         },
         {
-          "sceneId": "muster-calt"
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
+        },
+        {
+          "sceneId": "muster-calt",
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ]
         }
       ]
     },
@@ -1139,6 +1165,14 @@
             }
           ],
           "sceneId": "march-mara"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
         }
       ]
     },
@@ -1444,6 +1478,14 @@
             }
           ],
           "sceneId": "march-pell"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
         }
       ]
     },
@@ -1749,6 +1791,14 @@
             }
           ],
           "sceneId": "march-joss"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
         }
       ]
     },
@@ -2054,6 +2104,14 @@
             }
           ],
           "sceneId": "march-dorran"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
         }
       ]
     },
@@ -2359,6 +2417,14 @@
             }
           ],
           "sceneId": "march-wen"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
         }
       ]
     },
@@ -2664,6 +2730,14 @@
             }
           ],
           "sceneId": "march-had"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hollow"
+            }
+          ],
+          "sceneId": "hollow-squad"
         }
       ]
     },
