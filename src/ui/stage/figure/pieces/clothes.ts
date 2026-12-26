@@ -4,7 +4,7 @@
  *
  * Depends on: body.ts, paint.ts, piece.ts, sculpt.ts.
  */
-import { band, hangTorso, skirt, sleeves, torso, torsoAt, type Measures } from '../body';
+import { band, bustAt, hangTorso, skirt, sleeves, torso, torsoAt, type Measures } from '../body';
 import {
   cloth,
   leather,
@@ -48,7 +48,8 @@ export function strip(
 
 /** A point on the clothed torso at a height and angle. */
 export function onBody(m: Measures, y: number, angle: number, grow: number): Point {
-  return ringPoint(torsoAt(m, y, grow), angle);
+  const [x, high, z] = ringPoint(torsoAt(m, y, grow), angle);
+  return [x, high, z > 0 ? z + bustAt(m, x, y, grow) : z];
 }
 
 /** A buckle at the front of a belt. */

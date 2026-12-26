@@ -22,6 +22,7 @@ import {
 import {
   armSpace,
   FOREARM,
+  HIP_WIDE,
   handSpace,
   JOINT,
   legSpace,
@@ -38,13 +39,19 @@ export interface Measures {
   readonly hips: number;
   readonly limbs: number;
   readonly belly: number;
+  /** How far the bust stands out, in metres. */
   readonly bust: number;
+  /** The size of the upper legs, on top of `limbs`. */
+  readonly thighs: number;
   /** Half the distance between the shoulder joints, in metres. */
   readonly shoulder: number;
 }
 
 const BUILD_SIZES: Readonly<
-  Record<Appearance['build'], Omit<Measures, 'bust' | 'shoulder'> & { readonly wide: number }>
+  Record<
+    Appearance['build'],
+    Omit<Measures, 'bust' | 'thighs' | 'shoulder'> & { readonly wide: number }
+  >
 > = {
   slight: { chest: 0.92, waist: 0.88, hips: 0.92, limbs: 0.88, belly: 0, wide: 0.172 },
   average: { chest: 1, waist: 1, hips: 1, limbs: 1, belly: 0, wide: 0.184 },
@@ -52,19 +59,55 @@ const BUILD_SIZES: Readonly<
   heavy: { chest: 1.13, waist: 1.3, hips: 1.17, limbs: 1.16, belly: 0.045, wide: 0.198 },
 };
 
+/** How a feminine body differs from a masculine one of the same build. */
+const FEMININE = {
+  chest: 0.9,
+  waist: 0.82,
+  hips: 1.13,
+  limbs: 0.87,
+  thighs: 1.2,
+  shoulder: 0.87,
+  /** Metres, before the build changes it. */
+  bust: 0.036,
+} as const;
+
 /** The measures of a person. */
 export function measure({ build, form }: Appearance): Measures {
   const { wide, ...size } = BUILD_SIZES[build];
-  if (form === 'broad') return { ...size, bust: 0, shoulder: wide };
+  if (form === 'broad') return { ...size, bust: 0, thighs: 1, shoulder: wide };
   return {
     ...size,
-    chest: size.chest * 0.91,
-    waist: size.waist * 0.88,
-    hips: size.hips * 1.06,
-    limbs: size.limbs * 0.9,
-    bust: 0.022,
-    shoulder: wide * 0.89,
+    chest: size.chest * FEMININE.chest,
+    waist: size.waist * FEMININE.waist,
+    hips: size.hips * FEMININE.hips,
+    limbs: size.limbs * FEMININE.limbs,
+    thighs: FEMININE.thighs,
+    bust: FEMININE.bust * size.chest * size.chest,
+    shoulder: wide * FEMININE.shoulder,
   };
+}
+
+/** Where the bust is: its height, and how far each side is from the middle, in metres. */
+const BUST = { y: 1.128, x: 0.066, wide: 0.074, above: 0.105, below: 0.068 } as const;
+/** How far from the skin a layer stops following each side and spans both, in metres. */
+const SPANS = { from: 0.012, to: 0.03 } as const;
+
+/**
+ * How far the bust pushes the front out at a place on the torso. Cloth close
+ * to the skin follows it; thicker layers and armour bridge it in one curve,
+ * which is always at least as far out, so layers never cut through each other.
+ */
+export function bustAt(m: Measures, x: number, y: number, grow: number): number {
+  if (m.bust === 0) return 0;
+  const bump = (away: number): number => {
+    const t = Math.max(0, 1 - away * away);
+    return t * t * (3 - 2 * t);
+  };
+  const high = bump((y - BUST.y) / (y > BUST.y ? BUST.above : BUST.below));
+  const side = bump((Math.abs(x) - BUST.x * m.chest) / BUST.wide);
+  const spanned = Math.abs(x) < BUST.x * m.chest ? 1 : side;
+  const stiff = slide(SPANS.from, SPANS.to, grow);
+  return m.bust * high * (side + (spanned - side) * stiff);
 }
 
 /** The rings of the bare torso, from the crotch to the neck. */
@@ -76,9 +119,9 @@ export function torsoRings(m: Measures): Ring[] {
     { y: 0.79, x: 0.137 * h, z: 0.1 * h, back: 0.112 * h, square: 2.3 },
     { y: 0.87, x: 0.146 * h, z: 0.101 * h + belly * 0.6, back: 0.114 * h, square: 2.3 },
     { y: 0.965, x: 0.126 * w, z: 0.096 * w + belly, back: 0.092 * w, square: 2.3 },
-    { y: 1.06, x: 0.142 * c, z: 0.106 * c + belly * 0.7 + bust * 0.4, back: 0.1 * c, square: 2.4 },
-    { y: 1.15, x: 0.164 * c, z: 0.112 * c + bust, back: 0.112 * c, square: 2.5 },
-    { y: 1.215, x: 0.18 * wide, z: 0.105 * c + bust * 0.4, back: 0.11 * c, square: 2.5 },
+    { y: 1.06, x: 0.142 * c, z: 0.106 * c + belly * 0.7, back: 0.1 * c, square: 2.4 },
+    { y: 1.15, x: 0.164 * c, z: 0.112 * c + bust * 0.12, back: 0.112 * c, square: 2.5 },
+    { y: 1.215, x: 0.18 * wide, z: 0.105 * c + bust * 0.08, back: 0.11 * c, square: 2.5 },
     { y: 1.262, x: 0.178 * wide, z: 0.09, back: 0.098, square: 2.3 },
     { y: 1.298, x: 0.138 * wide, z: 0.073, back: 0.08, square: 2.1 },
     { y: 1.328, x: 0.086, z: 0.062, back: 0.068 },
@@ -172,11 +215,18 @@ export interface TorsoOptions {
   readonly warp?: (point: Point, u: number, v: number) => Point;
 }
 
+/** Heights of the extra rows that shape the bust. */
+const BUST_ROWS = [1.085, 1.11, 1.13, 1.175, 1.195] as const;
+
 /** Makes a torso, or a garment that follows it. */
 export function torso(s: Sculpt, m: Measures, options: TorsoOptions): void {
   const { painter, finish, grow = 0, from = 0.74, to = 1.352, warp } = options;
   const more = typeof grow === 'number' ? () => grow : grow;
-  const inside = torsoRings(m).filter((ring) => ring.y > from + 0.012 && ring.y < to - 0.012);
+  // The bust needs more rows to be round.
+  const shaped = [...torsoRings(m), ...(m.bust > 0 ? BUST_ROWS.map((y) => torsoAt(m, y)) : [])];
+  const inside = shaped
+    .sort((a, b) => a.y - b.y)
+    .filter((ring) => ring.y > from + 0.012 && ring.y < to - 0.012);
   const rings = [torsoAt(m, from), ...inside, torsoAt(m, to)].map((ring) => {
     const extra = more(ring.y);
     return {
@@ -187,10 +237,14 @@ export function torso(s: Sculpt, m: Measures, options: TorsoOptions): void {
     };
   });
   s.loft(rings, {
-    around: 20,
+    around: m.bust > 0 ? 28 : 20,
     hang: hangTorso,
     patch: patch(48, (to - from) * PIXELS.body * 1.1, painter, finish),
-    ...(warp ? { warp } : {}),
+    warp: (point, u, v) => {
+      const [x, y, z] = point;
+      const out: Point = z > 0 ? [x, y, z + bustAt(m, x, y, more(y))] : point;
+      return warp ? warp(out, u, v) : out;
+    },
   });
 }
 
@@ -223,7 +277,9 @@ export function legSize(m: Measures, y: number): number {
     [0.76, 0.086],
     [0.86, 0.07],
   ];
-  return at(sizes, y) * (0.35 + 0.65 * m.limbs);
+  // The thigh takes its own size, easing in above the knee.
+  const thigh = 1 + (m.thighs - 1) * slide(JOINT.knee, 0.66, y);
+  return at(sizes, y) * (0.35 + 0.65 * m.limbs) * thigh;
 }
 
 /** Reads a value from a list of pairs, blending between them. */
@@ -462,7 +518,11 @@ export function skirt(s: Sculpt, m: Measures, options: SkirtOptions): void {
   const long = top - hem;
   const { rows = Math.max(3, Math.round(long / 0.1)), around = 26 } = options;
   const waist = torsoAt(m, top, grow);
-  const hips = torsoAt(m, 0.87, grow + 0.008);
+  const usual = torsoAt(m, 0.87, grow + 0.008);
+  // Wide thighs push a skirt out from the hips down.
+  const thigh = HIP_WIDE + legSize(m, 0.76) * 0.96 + grow + 0.004;
+  const reach = thigh - flare * (0.11 / Math.max(0.11, 0.87 - hem));
+  const hips = { ...usual, x: Math.max(usual.x, reach) };
   const swell = (y: number, from: number, wide: number): number => {
     // From waist to hips it follows the body; below, it widens evenly.
     if (y >= 0.87) return from + (wide - from) * slide(top, 0.87, y);

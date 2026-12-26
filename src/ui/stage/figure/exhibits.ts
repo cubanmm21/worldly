@@ -4,12 +4,15 @@
  * - ?show=figure&class=knight&pose=ready: one figure. Any slot can be
  *   changed, for example &head=greatHelm&mainHand=mace, or left empty with
  *   &head=none. &pose=all shows every pose side by side. &culture=, &folk=1 (townsfolk), and &seed= choose who it is.
+ * - ?show=fit&wear=plate,mail: clothes, one kind in each row, on bodies of every build.
+ *   &wear=none shows the bodies in their shirts, and &face= turns everyone.
  * - ?show=walk: one figure of each culture, walking or running on the spot.
  *
  * Depends on: figure.ts, core/appearance.ts, core/dice.ts, core/rng.ts.
  */
 import { Group } from 'three';
 import {
+  emptyOutfit,
   OUTFIT_SLOTS,
   randomAppearance,
   startingOutfit,
@@ -152,6 +155,39 @@ export function showWalk(look: Look): Promise<Shown> {
       figure.group.position.set((i - 2.5) * 1.3, 0, row * -1.8);
       figure.group.rotation.y = (Number(query.get('face') ?? 0) * Math.PI) / 180;
       figure.play(name);
+      return figure;
+    }),
+  );
+  return Promise.resolve(show(figures));
+}
+
+/** The bodies clothes are tried on: form, build, and height in hundredths. */
+const BODIES = [
+  ['broad', 'average', 100],
+  ['curved', 'average', 97],
+  ['curved', 'slight', 94],
+  ['curved', 'heavy', 98],
+  ['curved', 'sturdy', 114],
+  ['curved', 'sturdy', 80],
+  ['broad', 'heavy', 80],
+] as const;
+
+/** Clothes on bodies of every shape, to see that they fit. */
+export function showFit(look: Look): Promise<Shown> {
+  const query = new URLSearchParams(location.search);
+  const pose = POSES.find((name) => name === query.get('pose')) ?? 'stand';
+  const wear = (query.get('wear') ?? 'none').split(',');
+  const figures = wear.flatMap((piece, row) =>
+    BODIES.map(([form, build, height], i) => {
+      const person = { ...someone('fit', 'aldermark', String(i)), form, build, height };
+      const outfit: Outfit = {
+        ...emptyOutfit(),
+        ...(piece === 'none' ? {} : { body: { piece, colours: [] } }),
+      };
+      const figure = new Figure(person, outfit, look);
+      figure.group.position.set((i - (BODIES.length - 1) / 2) * 0.85, 0, row * -1.6);
+      figure.group.rotation.y = (Number(query.get('face') ?? 0) * Math.PI) / 180;
+      figure.play(pose, { loop: true });
       return figure;
     }),
   );
