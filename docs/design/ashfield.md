@@ -105,6 +105,36 @@ costs little more than a village ([performance.md](performance.md)).
 Light: warm and low over the camps, and the village a little cooler and in
 shade. The camps are the living part, and the village is what is watched.
 
+## How the village and the camps are described and built
+
+Everything above that stands still is data: `src/content/data/layouts.json`, one
+entry, with a note on every field in its schema. Moving a tent needs no code.
+
+- **A map of its own.** Places are `[east, north]` in metres from the square.
+  South is always the road in, so the whole map is turned to that road
+  (`roadInto` in `land.ts`: the first road that keeps clear of other settlements
+  on its last 176 m, or else the first). The village is the same in every world;
+  only its direction, its culture's houses, and the land around it differ.
+- **The same planner.** `layout.ts` turns the map into places, and `townPlan.ts`
+  finishes it as it does any settlement. The land is levelled out to `reach`,
+  and other roads go around that and come in by the north, east, or west street.
+- **Camps** are a list in the plan: ground, lanes, worn yards, things, and named
+  spots. Spots (`east-officer`, `barn-sentry-west`, and so on) are for the people
+  of stage 1; nothing stands there yet. A camp counts as part of the village.
+- **The checkpoint** stands on the road in at 101 m, and everything on that road
+  is within about 105 m, so that whoever arrives sees it all from outside. There
+  is no bridge or ford: the land does not promise water there, so it is a barrier
+  on the open road.
+- **The cold camp** is an old sheepfold 620 to 800 m out, in a place found for
+  each world: dry, level, away from roads, and with a way there on foot.
+- **Building.** The army's things are in `stage/town/encampment.ts`, merged with
+  the rest of the village; the barn and stables, in any culture's own wood and
+  roofing, in `outbuildings.ts`. To look: `gallery.html?show=army`, and
+  `show=town&place=home&camp=staging-field`.
+
+`layout.test.ts` checks 20 worlds and 24 directions: nothing overlaps, every
+named place can be walked to from the road in, and clicking finds the way.
+
 ## The scenario
 
 1. **Dusk before the march** (the opening). See
