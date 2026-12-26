@@ -30,6 +30,9 @@ interface Named {
   readonly place: Place;
 }
 
+/** A list that must have an entry somewhere for something to ever happen. */
+type Has = (test: (effect: Effect) => boolean) => boolean;
+
 /** The conditions inside a condition that combines others, or just itself. */
 export function simpleOnes(condition: Condition): Condition[] {
   if ('not' in condition) return [condition.not];
@@ -68,6 +71,12 @@ export function allConditions(data: GameContent): Asked[] {
         ];
       }),
     ]),
+    ...Object.values(data.quests).flatMap((q) =>
+      [...q.stages, ...(q.optional ?? [])].map((s) => ({
+        where: `Quest "${q.id}", "${s.id}"`,
+        conditions: s.doneWhen ?? [],
+      })),
+    ),
   ];
 }
 
@@ -89,7 +98,14 @@ export function allEffects(data: GameContent): Caused[] {
       ];
     }),
   );
-  return [...points, ...scenes];
+  const quests = Object.values(data.quests).flatMap((q) => [
+    { where: `Quest "${q.id}", reward`, effects: q.reward ?? [] },
+    ...[...q.stages, ...(q.optional ?? [])].map((s) => ({
+      where: `Quest "${q.id}", "${s.id}"`,
+      effects: s.effects ?? [],
+    })),
+  ]);
+  return [...points, ...scenes, ...quests];
 }
 
 /** Every place that the game data names. */
@@ -102,6 +118,12 @@ export function allPlaces(data: GameContent): Named[] {
         .map((place) => ({ where: `Resident "${r.id}"`, place })),
     ),
     ...Object.values(data.points).map((p) => ({ where: `Point "${p.id}"`, place: p.place })),
+    ...Object.values(data.quests).flatMap((q) =>
+      q.stages.flatMap(({ id, where }) => {
+        if (!where || where.person !== undefined || where.point !== undefined) return [];
+        return [{ where: `Quest "${q.id}", "${id}"`, place: where }];
+      }),
+    ),
     ...allConditions(data).flatMap(({ where, conditions }) =>
       conditions
         .flatMap(simpleOnes)
@@ -159,6 +181,66 @@ function neverReached(
     : [];
 }
 
+/** What is wrong with a quest: what it names, and stages or an end that can never come. */
+function questProblems(data: GameContent, has: Has): string[] {
+  return Object.values(data.quests).flatMap((q) => {
+    const problems: string[] = [];
+    const where = `Quest "${q.id}"`;
+    const { stages, optional = [], giver } = q;
+    const targets = stages.flatMap((s) => s.where ?? []);
+    for (const id of [giver, ...targets.map((t) => t.person)]) {
+      if (id !== undefined && !Object.hasOwn(data.residents, id)) {
+        problems.push(`${where} names the resident "${id}", who does not exist.`);
+      }
+    }
+    for (const { point } of targets) {
+      if (point !== undefined && !Object.hasOwn(data.points, point)) {
+        problems.push(`${where} names the point "${point}", which does not exist.`);
+      }
+    }
+    const begins = has(
+      (e) =>
+        ('startQuest' in e && e.startQuest === q.id) ||
+        ('advanceQuest' in e && e.advanceQuest === q.id),
+    );
+    if (!begins) problems.push(`${where} is never begun. An effect "startQuest" must name it.`);
+    stages.forEach(({ id }, i) => {
+      const comes =
+        i === 0 ||
+        stages[i - 1]?.doneWhen ||
+        has((e) => 'advanceQuest' in e && e.advanceQuest === q.id && e.to === id);
+      if (comes) return;
+      problems.push(
+        `${where} can never reach "${id}". Give the stage before it "doneWhen", or use the effect "advanceQuest".`,
+      );
+    });
+    if (!stages.at(-1)?.doneWhen && !has((e) => 'endQuest' in e && e.endQuest === q.id)) {
+      problems.push(
+        `${where} can never end. Give its last stage "doneWhen", or use the effect "endQuest".`,
+      );
+    }
+    for (const { id, from, doneWhen } of optional) {
+      if (from !== undefined && !stages.some((s) => s.id === from)) {
+        problems.push(`${where}, "${id}" is from the stage "${from}", which does not exist.`);
+      }
+      if (!doneWhen && !has((e) => 'doneTask' in e && e.of === q.id && e.doneTask === id)) {
+        problems.push(
+          `${where}, "${id}" can never be done. Give it "doneWhen", or use the effect "doneTask".`,
+        );
+      }
+    }
+    const texts = [
+      ...stages.flatMap((s) => [s.task, s.journal]),
+      ...optional.map((t) => t.task),
+      ...Object.values(q.endings ?? {}).flatMap((text) => text ?? []),
+    ];
+    for (const name of texts.flatMap(unknownPlaceholders)) {
+      problems.push(`${where} uses the unknown placeholder {${name}}.`);
+    }
+    return problems;
+  });
+}
+
 /** Everything wrong between the parts of the story, as readable sentences. */
 export function storyProblems(data: GameContent): string[] {
   const problems: string[] = [];
@@ -166,6 +248,19 @@ export function storyProblems(data: GameContent): string[] {
   const need = (table: Readonly<Record<string, unknown>>, id: string, where: string): void => {
     if (!Object.hasOwn(table, id)) problems.push(`${where} names "${id}", which does not exist.`);
   };
+  /** Records a problem unless a quest exists and has a stage. */
+  const needStage = (questId: string, stage: string | undefined, where: string): void => {
+    const quest = Object.hasOwn(data.quests, questId) ? data.quests[questId] : undefined;
+    if (!quest) problems.push(`${where} names the quest "${questId}", which does not exist.`);
+    else if (stage !== undefined && !quest.stages.some((s) => s.id === stage)) {
+      const all = quest.stages.map((s) => s.id).join(', ');
+      problems.push(
+        `${where} names the stage "${stage}", which the quest "${questId}" does not have. It has: ${all}.`,
+      );
+    }
+  };
+  const caused = allEffects(data).flatMap(({ effects }) => effects);
+  problems.push(...questProblems(data, (test) => caused.some(test)));
   const setFlags = new Set(
     allEffects(data).flatMap(({ effects }) =>
       effects.flatMap((e) => ('setFlag' in e ? [e.setFlag] : [])),
@@ -189,6 +284,7 @@ export function storyProblems(data: GameContent): string[] {
       if ('localCulture' in c) need(data.cultures, c.localCulture, where);
       if ('heard' in c) need(data.scenes, c.heard, where);
       if ('used' in c) need(data.points, c.used, where);
+      if ('quest' in c) needStage(c.quest, c.stage ?? c.reached, where);
       if ('flag' in c && !setFlags.has(c.flag)) {
         problems.push(`${where} asks for the flag "${c.flag}", which nothing ever sets.`);
       }
@@ -200,7 +296,21 @@ export function storyProblems(data: GameContent): string[] {
     }
   }
   for (const { where, effects } of allEffects(data)) {
-    for (const e of effects) if ('becomeClass' in e) need(data.classes, e.becomeClass, where);
+    for (const e of effects) {
+      if ('becomeClass' in e) need(data.classes, e.becomeClass, where);
+      if ('startQuest' in e) needStage(e.startQuest, undefined, where);
+      if ('advanceQuest' in e) needStage(e.advanceQuest, e.to, where);
+      if ('endQuest' in e) needStage(e.endQuest, undefined, where);
+      if ('doneTask' in e) {
+        needStage(e.of, undefined, where);
+        const tasks = data.quests[e.of]?.optional?.map((t) => t.id) ?? [];
+        if (!tasks.includes(e.doneTask)) {
+          problems.push(
+            `${where} names the task "${e.doneTask}", which the quest "${e.of}" does not have.`,
+          );
+        }
+      }
+    }
   }
   for (const { where, place } of allPlaces(data)) {
     const broken = brokenPlace(data, place);

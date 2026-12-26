@@ -644,6 +644,40 @@
                 {
                   "type": "object",
                   "properties": {
+                    "quest": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "A quest, with one of the three below."
+                    },
+                    "is": {
+                      "description": "\"unknown\" before it began.",
+                      "type": "string",
+                      "enum": [
+                        "unknown",
+                        "under-way",
+                        "done",
+                        "failed"
+                      ]
+                    },
+                    "stage": {
+                      "description": "It is under way and at this stage now.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "reached": {
+                      "description": "It has come to this stage, now or earlier.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    }
+                  },
+                  "required": [
+                    "quest"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
                     "silver": {
                       "type": "integer",
                       "minimum": 1,
@@ -1173,6 +1207,40 @@
                           },
                           "required": [
                             "hours"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "quest": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "A quest, with one of the three below."
+                            },
+                            "is": {
+                              "description": "\"unknown\" before it began.",
+                              "type": "string",
+                              "enum": [
+                                "unknown",
+                                "under-way",
+                                "done",
+                                "failed"
+                              ]
+                            },
+                            "stage": {
+                              "description": "It is under way and at this stage now.",
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                            },
+                            "reached": {
+                              "description": "It has come to this stage, now or earlier.",
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "required": [
+                            "quest"
                           ],
                           "additionalProperties": false
                         },
@@ -1720,6 +1788,40 @@
                             },
                             "required": [
                               "hours"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "quest": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "A quest, with one of the three below."
+                              },
+                              "is": {
+                                "description": "\"unknown\" before it began.",
+                                "type": "string",
+                                "enum": [
+                                  "unknown",
+                                  "under-way",
+                                  "done",
+                                  "failed"
+                                ]
+                              },
+                              "stage": {
+                                "description": "It is under way and at this stage now.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "reached": {
+                                "description": "It has come to this stage, now or earlier.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              }
+                            },
+                            "required": [
+                              "quest"
                             ],
                             "additionalProperties": false
                           },

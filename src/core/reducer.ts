@@ -17,11 +17,13 @@ import { treat } from './medicine';
 import { passMinutes } from './passTime';
 import { pet } from './animals';
 import { usePoint } from './points';
+import { followQuest } from './quests';
 import { greet, remark } from './remarks';
 import { talk } from './residents';
 import { choose } from './scene';
 import type { GameState } from './state';
 import { setOut, sleep, travelOn, turnBack } from './travel';
+import { settleStory } from './story';
 import { playTurn, type Turn } from './turn';
 import { walk } from './walking';
 
@@ -45,6 +47,7 @@ const ALLOWED: Readonly<Record<Action['type'], readonly Mode[]>> = {
   meet: ['town', 'wild', 'journey'],
   talk: ['town', 'wild', 'journey'],
   use: ['town', 'wild', 'journey'],
+  'follow-quest': ['town', 'wild', 'journey', 'scene', 'fight'],
   pet: ['town'],
   greet: ['town', 'wild', 'journey'],
   remark: ['town', 'wild'],
@@ -69,7 +72,10 @@ export function applyAction(state: GameState, action: Action, content: GameConte
   if (!allowed.includes(modeOf(state))) {
     throw new Error(`The action "${action.type}" is not possible now.`);
   }
-  return playTurn(state, content, (turn) => perform(turn, action));
+  return playTurn(state, content, (turn) => {
+    perform(turn, action);
+    if (!isOver(turn.state)) settleStory(turn);
+  });
 }
 
 /** Runs the rules for an action. */
@@ -89,6 +95,8 @@ function perform(turn: Turn, action: Action): void {
       return talk(turn, action.residentId, action.by);
     case 'use':
       return usePoint(turn, action.pointId, action.by);
+    case 'follow-quest':
+      return followQuest(turn, action.questId);
     case 'pet':
       return pet(turn, action.animalId, action.by);
     case 'greet':

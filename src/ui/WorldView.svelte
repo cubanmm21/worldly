@@ -404,6 +404,25 @@
     background: #d9a441;
   }
 
+  /* Where the quest that is followed leads: a golden drop, in the world and on the map. */
+  .labels :global(.goal) {
+    width: 1.35rem;
+    height: 1.35rem;
+    background: #d9a441;
+    border: 2px solid #3a2a1e;
+    border-radius: 50% 50% 0;
+    box-shadow:
+      0 0 0 2px #f4e6bf,
+      0 2px 8px rgb(0 0 0 / 0.6);
+    rotate: 45deg;
+  }
+
+  /* Someone with a quest to give. */
+  .labels :global(.mark.quest) {
+    color: #2b2118;
+    background: #d9a441;
+  }
+
   .labels :global(.mark) {
     width: 1.7rem;
     height: 1.7rem;

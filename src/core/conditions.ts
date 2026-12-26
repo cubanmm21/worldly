@@ -10,7 +10,7 @@
  * (TypeScript reports an error until it is handled).
  *
  * Depends on: schema.ts (Zod), ids.ts, character.ts, culture.ts, world.ts,
- * time.ts, party.ts, places.ts, said.ts; state.ts and content.ts (types).
+ * time.ts, party.ts, places.ts, questLog.ts, said.ts; state.ts and content.ts (types).
  */
 import {
   attributeSchema,
@@ -25,6 +25,7 @@ import { terrainSchema } from './culture';
 import { idSchema } from './ids';
 import { bestAt, speakerOf, thoseWith } from './party';
 import { areaSchema, isAt } from './places';
+import { ENDINGS, questState } from './questLog';
 import { saidKeySchema, whoSaid } from './said';
 import { tagged, z } from './schema';
 import type { GameState } from './state';
@@ -93,6 +94,20 @@ const simpleConditions = [
       .strictObject({ from: z.int().min(0).max(23), until: z.int().min(0).max(23) })
       .describe('The hour of the day is between these. May go past midnight.'),
   }),
+  z
+    .strictObject({
+      quest: idSchema.describe('A quest, with one of the three below.'),
+      is: z
+        .enum(['unknown', 'under-way', ...ENDINGS])
+        .optional()
+        .describe('"unknown" before it began.'),
+      stage: idSchema.optional().describe('It is under way and at this stage now.'),
+      reached: idSchema.optional().describe('It has come to this stage, now or earlier.'),
+    })
+    .refine(
+      ({ is, stage, reached }) => [is, stage, reached].filter((v) => v !== undefined).length === 1,
+      'Say one of "is", "stage", or "reached".',
+    ),
   z.strictObject({ silver: z.int().min(1).describe('The party has at least this much money.') }),
   z.strictObject({ day: z.int().min(1).describe('At least this many days have passed.') }),
 ] as const;
@@ -144,6 +159,16 @@ export function holds(
     const { from, until } = condition.hours;
     const { hour } = clockAt(state.hour);
     return from < until ? hour >= from && hour < until : hour >= from || hour < until;
+  }
+  if ('quest' in condition) {
+    const quest = questState(state, condition.quest);
+    if (condition.is !== undefined) {
+      return condition.is === (quest ? (quest.ended?.how ?? 'under-way') : 'unknown');
+    }
+    if (condition.stage !== undefined) {
+      return quest?.ended === null && quest.stage === condition.stage;
+    }
+    return Object.hasOwn(quest?.reached ?? {}, condition.reached ?? '');
   }
   if ('heard' in condition) return Object.hasOwn(state.sceneHistory, condition.heard);
   if ('silver' in condition) return state.silver >= condition.silver;

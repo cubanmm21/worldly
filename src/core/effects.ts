@@ -23,6 +23,7 @@ import {
 import { idSchema } from './ids';
 import { partyMembers, speakerOf } from './party';
 import { passTime } from './passTime';
+import { advanceQuest, doneTask, endQuest, ENDINGS, questOf, startQuest } from './questLog';
 import { tagged, z } from './schema';
 import { notice, type Turn } from './turn';
 
@@ -47,6 +48,21 @@ export const effectSchema = tagged('an effect', [
       .min(-100)
       .max(100)
       .describe('Heal or hurt the speaker. A scene can never kill: health stops at 1.'),
+  }),
+  z.strictObject({
+    startQuest: idSchema.describe('Begins this quest, unless it began before.'),
+  }),
+  z.strictObject({
+    advanceQuest: idSchema.describe('Moves this quest on, and begins it first if need be.'),
+    to: idSchema.describe('The stage. A quest never goes back, so an earlier one does nothing.'),
+  }),
+  z.strictObject({
+    doneTask: idSchema.describe('This optional task is done.'),
+    of: idSchema.describe('The quest it belongs to.'),
+  }),
+  z.strictObject({
+    endQuest: idSchema.describe('This quest is over.'),
+    as: z.enum(ENDINGS).describe('How. "done" also brings its reward.'),
   }),
   z.strictObject({
     becomeClass: idSchema.describe('The speaker, still a Wanderer, takes up this base class.'),
@@ -103,6 +119,19 @@ function applyEffect(turn: Turn, effect: Effect, who: Character): void {
     takeFirstCalling(turn.content, who, effect.becomeClass);
     const { name } = lookup(turn.content.classes, effect.becomeClass, 'class');
     notice(turn, `${tell(who, 'are', 'is')} now a ${name}.`);
+  } else if ('startQuest' in effect || 'advanceQuest' in effect) {
+    const reached =
+      'startQuest' in effect
+        ? startQuest(turn, effect.startQuest, who.id)
+        : advanceQuest(turn, effect.advanceQuest, effect.to, who.id);
+    for (const stage of reached) applyEffects(turn, stage.effects, who);
+  } else if ('doneTask' in effect) {
+    if (!doneTask(turn, effect.of, effect.doneTask)) return;
+    const task = questOf(turn.content, effect.of).optional?.find((t) => t.id === effect.doneTask);
+    applyEffects(turn, task?.effects, who);
+  } else if ('endQuest' in effect) {
+    if (!endQuest(turn, effect.endQuest, effect.as) || effect.as !== 'done') return;
+    applyEffects(turn, questOf(turn.content, effect.endQuest).reward, who);
   } else if ('hours' in effect) {
     passTime(turn, effect.hours);
   } else {

@@ -28,6 +28,7 @@ import { idSchema, nameSchema } from './ids';
 import { firstLayout, landOf, outwardFrom, roadInto, WAY_IN } from './land';
 import { noRemarks, remarksStateSchema } from './remarks';
 import { usedSchema } from './points';
+import { questLogSchema } from './questLog';
 import { seedRng } from './rng';
 import { saidSchema } from './said';
 import { sceneStateSchema } from './scene';
@@ -136,6 +137,11 @@ export const gameStateSchema = z
       .default({})
       .describe('Choices that can be made only once and were, with who made them.'),
     used: usedSchema.default({}).describe('Points that were used, with who did so first.'),
+    quests: questLogSchema.default({}).describe('Every quest that was begun.'),
+    followed: idSchema
+      .nullable()
+      .default(null)
+      .describe('The quest whose marks are shown, if any.'),
     // Saves from before there were remarks begin with none said.
     remarks: remarksStateSchema.default(noRemarks),
     notices: z
@@ -199,6 +205,8 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     flags: {},
     said: {},
     used: {},
+    quests: {},
+    followed: null,
     remarks: noRemarks(),
     notices: [],
   };
@@ -293,16 +301,26 @@ export function brokenReference(state: GameState, content: GameContent): string 
 }
 
 /**
- * A loaded state without the scenes this version of the game no longer has.
- * Scenes come and go between versions, and losing one must not cost a campaign.
+ * A loaded state without the scenes and quests this version of the game no longer
+ * has. They come and go between versions, and losing one must not cost a campaign.
  */
 export function withoutLostScenes(state: GameState, content: GameContent): GameState {
   const known = (id: string) => Object.hasOwn(content.scenes, id);
   const { scene } = state;
+  // A quest whose stage is gone cannot go on, nor can one that is gone itself.
+  const quests = Object.fromEntries(
+    Object.entries(state.quests).filter(
+      ([id, { stage }]) =>
+        Object.hasOwn(content.quests, id) && content.quests[id]?.stages.some((s) => s.id === stage),
+    ),
+  );
+  const { followed } = state;
   const passages = scene && known(scene.sceneId) ? content.scenes[scene.sceneId]?.passages : {};
   return {
     ...state,
     scene: scene && Object.hasOwn(passages ?? {}, scene.passageId) ? scene : null,
     encounters: state.encounters.filter((e) => known(e.sceneId)),
+    quests,
+    followed: followed !== null && Object.hasOwn(quests, followed) ? followed : null,
   };
 }

@@ -30,6 +30,8 @@ export type Action =
   | { readonly type: 'meet'; readonly encounterId: string; readonly by?: string }
   /** Use a point: something in the world to look at, open, take, or pull. */
   | { readonly type: 'use'; readonly pointId: string; readonly by?: string }
+  /** Show the marks of a quest that is under way, or of none. */
+  | { readonly type: 'follow-quest'; readonly questId: string | null }
   /** Talk to a handcrafted person who is near. */
   | { readonly type: 'talk'; readonly residentId: string; readonly by?: string }
   /** In a settlement: pet an animal that lives there. */

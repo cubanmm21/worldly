@@ -6,7 +6,7 @@
   To add a panel: add it to `PANELS` and to the {#if} chain below.
 
   Depends on: WorldView (the 3D world), Dialogue, Fallen, News, PlacePanel,
-  JourneyPanel, CharacterSheet, Settings, and game.svelte.ts (the session).
+  JourneyPanel, Journal, QuestStrip, CharacterSheet, Settings, and game.svelte.ts (the session).
 -->
 <script lang="ts">
   import CharacterSheet from './CharacterSheet.svelte';
@@ -14,9 +14,11 @@
   import type { Action } from '../core/actions';
   import Fallen from './Fallen.svelte';
   import type { GameSession } from './game.svelte';
+  import Journal from './Journal.svelte';
   import JourneyPanel from './JourneyPanel.svelte';
   import News from './News.svelte';
   import PlacePanel from './PlacePanel.svelte';
+  import QuestStrip from './QuestStrip.svelte';
   import Settings from './Settings.svelte';
   import WorldView from './WorldView.svelte';
 
@@ -24,7 +26,10 @@
   let { session }: { session: GameSession } = $props();
 
   /** Panels that open over the world, with the key for each. */
-  const PANELS = [{ id: 'character', name: 'Character', key: 'KeyC', shown: 'C' }] as const;
+  const PANELS = [
+    { id: 'journal', name: 'Journal', key: 'KeyJ', shown: 'J' },
+    { id: 'character', name: 'Character', key: 'KeyC', shown: 'C' },
+  ] as const;
 
   let panel = $state<(typeof PANELS)[number]['id'] | 'menu' | 'settings' | undefined>();
   /** The settlement clicked on the map, if any. */
@@ -74,7 +79,15 @@
       <PlacePanel {session} {placeId} close={() => (placeId = undefined)} />
     {/if}
 
-    {#if panel === 'character'}
+    {#if !session.game.fight && !session.game.scene && (panel === undefined || panel === 'menu')}
+      <QuestStrip {session} open={() => (panel = 'journal')} />
+    {/if}
+
+    {#if panel === 'journal'}
+      <section class="panel side" aria-label="Journal">
+        <Journal {session} />
+      </section>
+    {:else if panel === 'character'}
       <section class="panel side" aria-label="Character">
         <CharacterSheet
           game={session.game}
@@ -87,7 +100,9 @@
         <section class="panel menu" aria-label="Menu">
           <h1>Worldly</h1>
           <button class="link-button" onclick={() => (panel = undefined)}>Resume</button>
-          <button class="link-button" onclick={() => (panel = 'character')}>Character</button>
+          {#each PANELS as { id, name } (id)}
+            <button class="link-button" onclick={() => (panel = id)}>{name}</button>
+          {/each}
           {#if !session.game.scene && !session.game.journey && !session.game.fight}
             <button
               class="link-button"

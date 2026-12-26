@@ -19,6 +19,7 @@ import { foeSchema } from '../core/fight/foes';
 import { armourSchema, FISTS, weaponSchema } from '../core/fight/gear';
 import { injurySchema } from '../core/fight/injuries';
 import { pointSchema } from '../core/points';
+import { questSchema } from '../core/quests';
 import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
 import { firstLayout, useLayouts } from '../core/land';
@@ -43,6 +44,7 @@ import foes from './data/foes.json';
 import injuries from './data/injuries.json';
 import places from './data/places.json';
 import points from './data/points.json';
+import quests from './data/quests.json';
 import races from './data/races.json';
 import remarks from './data/remarks.json';
 import animals from './data/animals.json';
@@ -88,6 +90,7 @@ export const tables = {
   injuries: { entry: injurySchema, file: injuries },
   places: { entry: placeTextSchema, file: places },
   points: { entry: pointSchema, file: points, mayBeEmpty: true },
+  quests: { entry: questSchema, file: quests, mayBeEmpty: true },
   races: { entry: raceSchema, file: races },
   remarks: { entry: remarkSchema, file: remarks },
   residents: { entry: residentSchema, file: residents },
@@ -257,6 +260,7 @@ function loadGameData(): GameContent {
     injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
     points: loadTable('points', pointSchema, tables.points.file, true),
+    quests: loadTable('quests', questSchema, tables.quests.file, true),
     races: loadTable('races', raceSchema, tables.races.file),
     remarks: loadTable('remarks', remarkSchema, tables.remarks.file),
     residents: loadTable('residents', residentSchema, tables.residents.file),

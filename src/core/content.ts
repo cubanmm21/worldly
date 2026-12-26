@@ -10,6 +10,7 @@ import type { BandKind } from './bands';
 import type { CharacterData } from './character';
 import type { Layout } from './layout';
 import type { Point } from './points';
+import type { Quest } from './quests';
 import type { Remark } from './remarks';
 import type { FightContent } from './fight/fight';
 import type { Resident } from './residents';
@@ -25,6 +26,7 @@ export interface GameContent extends CharacterData, FightContent {
   readonly scenes: SceneLibrary;
   /** Things in the world to use. */
   readonly points: Readonly<Record<string, Point>>;
+  readonly quests: Readonly<Record<string, Quest>>;
   /** Short lines said in a bubble, greetings among them. */
   readonly remarks: Readonly<Record<string, Remark>>;
   /** Settlements that are laid out the same in every world. */

@@ -64,14 +64,14 @@ const staySchema = z
       .describe('They are behind the door there, so that nobody sees or talks to them.'),
   })
   .superRefine((stay, context) => {
-    const { patrol, minutes, indoors: _indoors, ...place } = stay;
+    const { patrol, minutes } = stay;
     const message = patrol
-      ? Object.values(place).some((v) => v !== undefined)
+      ? Object.keys(placeFields).some((field) => field in stay)
         ? 'Give either one place or a "patrol", not both.'
         : undefined
       : minutes !== undefined
         ? '"minutes" only goes with "patrol".'
-        : placeProblem(place);
+        : placeProblem(stay);
     if (message !== undefined) context.addIssue({ code: 'custom', message });
   })
   .describe('Where they are.');

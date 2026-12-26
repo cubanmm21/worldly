@@ -643,6 +643,40 @@
                 {
                   "type": "object",
                   "properties": {
+                    "quest": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "A quest, with one of the three below."
+                    },
+                    "is": {
+                      "description": "\"unknown\" before it began.",
+                      "type": "string",
+                      "enum": [
+                        "unknown",
+                        "under-way",
+                        "done",
+                        "failed"
+                      ]
+                    },
+                    "stage": {
+                      "description": "It is under way and at this stage now.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "reached": {
+                      "description": "It has come to this stage, now or earlier.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    }
+                  },
+                  "required": [
+                    "quest"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
                     "silver": {
                       "type": "integer",
                       "minimum": 1,
@@ -1172,6 +1206,40 @@
                           },
                           "required": [
                             "hours"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "quest": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "A quest, with one of the three below."
+                            },
+                            "is": {
+                              "description": "\"unknown\" before it began.",
+                              "type": "string",
+                              "enum": [
+                                "unknown",
+                                "under-way",
+                                "done",
+                                "failed"
+                              ]
+                            },
+                            "stage": {
+                              "description": "It is under way and at this stage now.",
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                            },
+                            "reached": {
+                              "description": "It has come to this stage, now or earlier.",
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "required": [
+                            "quest"
                           ],
                           "additionalProperties": false
                         },
@@ -1725,6 +1793,40 @@
                           {
                             "type": "object",
                             "properties": {
+                              "quest": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "A quest, with one of the three below."
+                              },
+                              "is": {
+                                "description": "\"unknown\" before it began.",
+                                "type": "string",
+                                "enum": [
+                                  "unknown",
+                                  "under-way",
+                                  "done",
+                                  "failed"
+                                ]
+                              },
+                              "stage": {
+                                "description": "It is under way and at this stage now.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "reached": {
+                                "description": "It has come to this stage, now or earlier.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              }
+                            },
+                            "required": [
+                              "quest"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
                               "silver": {
                                 "type": "integer",
                                 "minimum": 1,
@@ -1890,6 +1992,83 @@
                   },
                   "required": [
                     "health"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "startQuest": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Begins this quest, unless it began before."
+                    }
+                  },
+                  "required": [
+                    "startQuest"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "advanceQuest": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Moves this quest on, and begins it first if need be."
+                    },
+                    "to": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The stage. A quest never goes back, so an earlier one does nothing."
+                    }
+                  },
+                  "required": [
+                    "advanceQuest",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "doneTask": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This optional task is done."
+                    },
+                    "of": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The quest it belongs to."
+                    }
+                  },
+                  "required": [
+                    "doneTask",
+                    "of"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "endQuest": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This quest is over."
+                    },
+                    "as": {
+                      "type": "string",
+                      "enum": [
+                        "done",
+                        "failed"
+                      ],
+                      "description": "How. \"done\" also brings its reward."
+                    }
+                  },
+                  "required": [
+                    "endQuest",
+                    "as"
                   ],
                   "additionalProperties": false
                 },

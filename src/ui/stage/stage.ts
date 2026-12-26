@@ -37,6 +37,7 @@ import { SECONDS_PER_HOUR } from '../../core/passTime';
 import { randomRace } from '../../core/race';
 import { animalPlaces, type AnimalPlace } from '../../core/animals';
 import { pointPlaces, type PointPlace } from '../../core/points';
+import { goalOf, hasQuestToGive } from '../../core/quests';
 import { residentPlaces, sceneWith, type ResidentPlace } from '../../core/residents';
 import type { GameState } from '../../core/state';
 import { clockAt } from '../../core/time';
@@ -115,6 +116,9 @@ const RUNNING = 4.4;
 
 /** How near a thing to use must be for its mark to show, in metres. */
 const POINTS_WITHIN = 22;
+/** How high above the ground marks over people are, in metres. */
+const OVERHEAD = 2.45;
+
 /** Someone or something near the player that can be used. */
 interface Target {
   readonly id: string;
@@ -213,6 +217,8 @@ export class Stage {
   #residents: readonly ResidentPlace[] = [];
   #animals: readonly AnimalPlace[] = [];
   #points: readonly PointPlace[] = [];
+  /** Where the quest that is followed leads, and marks over those with one to give. */
+  #questLabels: { readonly label: Label; readonly personId?: string }[] = [];
   /** The marks over things to use nearby, by their IDs. */
   #pointLabels = new Map<string, Label>();
   readonly #heroAt = new Vector3();
@@ -512,6 +518,7 @@ export class Stage {
       deadline: start + allowed,
     });
     if (near) this.#tread(seconds);
+    this.#followPeople();
     this.#speech.update(seconds);
     if (this.#speech.label !== this.#bubble) this.#relabel();
     this.#chart.work(start + allowed);
@@ -612,6 +619,7 @@ export class Stage {
     this.#residents = residentPlaces(game, this.#hooks.content);
     this.#animals = animalPlaces(game, this.#hooks.content);
     this.#points = pointPlaces(game, this.#hooks.content);
+    this.#markQuests(game);
     this.#placeWaiting(game, before);
     if (game.scene) this.#speech.hush();
     else if (before && game.remarks.count !== before.remarks.count) this.#hear(game);
@@ -776,6 +784,47 @@ export class Stage {
     if (this.#frame % OFFER_EVERY !== 0) return;
     this.#offer();
     this.#markPoints();
+  }
+
+  /** Marks where the followed quest leads, and whoever has one to give. */
+  #markQuests(game: GameState): void {
+    const { content } = this.#hooks;
+    const goal = goalOf(game, content);
+    const mark = (spot: { x: number; z: number }, label: Omit<Label, 'at'>): Label => ({
+      ...label,
+      at: new Vector3(spot.x, this.#ground.surfaceAt(spot.x, spot.z) + OVERHEAD, spot.z),
+    });
+    const givers = this.#residents.filter(
+      (r) =>
+        !r.indoors && r.resident.id !== goal?.personId && hasQuestToGive(game, content, r.resident),
+    );
+    this.#questLabels = givers.map((r) => ({
+      personId: r.resident.id,
+      label: mark(r, {
+        text: '!',
+        name: `${r.resident.name} has a task for you`,
+        kind: 'mark quest',
+        rank: 0,
+        shown: between(0, 110),
+        onClick: () => {
+          this.#approach(`person:${r.resident.id}`);
+        },
+      }),
+    }));
+    if (!goal) return;
+    this.#questLabels.push({
+      ...(goal.personId !== undefined && { personId: goal.personId }),
+      label: mark(goal, { text: '', name: goal.task, kind: 'goal', rank: 0, shown: () => 1 }),
+    });
+  }
+
+  /** Keeps the marks of quests over people who walk about. */
+  #followPeople(): void {
+    for (const { label, personId } of this.#questLabels) {
+      const person =
+        personId === undefined ? undefined : this.#crowd.people.find((p) => p.id === personId);
+      if (person) label.at.copy(person.figure.group.position).y += OVERHEAD;
+    }
   }
 
   /** Puts a mark over each thing to use nearby. */
@@ -1047,6 +1096,7 @@ export class Stage {
       ...this.#placeLabels,
       ...this.#encounterLabels,
       ...this.#pointLabels.values(),
+      ...this.#questLabels.map((q) => q.label),
       ...this.#fights.labels,
       ...(this.#bubble && !this.#cinema ? [this.#bubble] : []),
     ]);
