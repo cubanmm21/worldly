@@ -3,6 +3,29 @@
   "id": "pet-toqui",
   "title": "Toqui",
   "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "chapter": "ash",
+          "orLater": true
+        },
+        {
+          "flag": "a5-elder-alive"
+        }
+      ],
+      "passage": "ash"
+    },
+    {
+      "when": [
+        {
+          "chapter": "ash",
+          "orLater": true
+        }
+      ],
+      "passage": "hatch"
+    }
+  ],
   "passages": {
     "hello": {
       "text": "A small brown dog with enormous ears trots up as if you had an appointment. One eye closed for good a long time ago. The other is brown and bright, and has already found the pocket with the bread in it.\n\nThere is no collar, and no need of one: three different people have called \"Toqui!\" since you stopped.",
@@ -45,6 +68,26 @@
         {
           "id": "leave",
           "text": "Leave Toqui to those many homes",
+          "end": true
+        }
+      ]
+    },
+    "ash": {
+      "text": "There is no bark left in Toqui. He opens the one eye, finds you with it, and lets out a breath.\n\nYour hand comes away black from his coat.",
+      "choices": [
+        {
+          "id": "rest",
+          "text": "Let him sleep",
+          "end": true
+        }
+      ]
+    },
+    "hatch": {
+      "text": "Toqui barks at you, once, with hardly any voice. Then he looks at the boards he is sitting on, and back at you.",
+      "choices": [
+        {
+          "id": "look",
+          "text": "Look at the boards",
           "end": true
         }
       ]
