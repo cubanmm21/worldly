@@ -25,3 +25,7 @@ Thumbs.db
 
 # Placeholder media whose licence does not allow sharing it (docs/design/audio.md)
 /placeholders/
+
+# Pictures and measurements taken to judge a change (docs/methods.md)
+/out/
+__pycache__/

@@ -67,9 +67,9 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.node } },
   },
   {
-    // Release scripts are plain JavaScript run by Node. They are outside the
+    // Release scripts and measuring tools are run by Node. They are outside the
     // TypeScript project, so type-aware rules are off for them.
-    files: ['scripts/**/*.mjs'],
+    files: ['scripts/**/*.{mjs,ts}'],
     extends: [ts.configs.disableTypeChecked],
     languageOptions: { globals: { ...globals.node } },
   },

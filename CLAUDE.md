@@ -23,6 +23,8 @@ conversation that a future session needs must be written into the repo
 4. Read [docs/design/overview.md](docs/design/overview.md), plus the design
    doc for the system the task touches (`docs/design/<system>.md`) if one
    exists.
+5. Read [docs/methods.md](docs/methods.md): ways of working that proved themselves,
+   and mistakes not to repeat. Every helper (subagent) gets a link to it in its brief.
 
 ## Workflow for every task
 
@@ -42,6 +44,10 @@ conversation that a future session needs must be written into the repo
    roadmap, add an entry under Unreleased in [CHANGELOG.md](CHANGELOG.md), and
    delete the plan file (it stays in git history).
 5. **Open a PR** using the template. Never push directly to `main`.
+
+Branches serve speed (the owner's word, 2026-12-26): one branch may carry several
+tasks, and a pull request does not wait for the owner's review. It is merged only
+when every automatic check has passed.
 
 When a new system's milestone starts, its first task is writing
 `docs/design/<system>.md` with the owner. Do not write system design docs
@@ -153,4 +159,5 @@ it exists already or is new. It is not done until all four are:
 ## Process
 
 Efficiency matters. If you notice a weakness in this process, the docs, or the
-codebase, raise it with the owner rather than working around it.
+codebase, raise it with the owner rather than working around it. Whatever is learned
+goes into [docs/methods.md](docs/methods.md), so that it is not repeated.

@@ -104,17 +104,35 @@ and stay out of this public repository, so what matters in them is here:
   spends its days, and `src/ui/stage/animal/pack.ts` plays it out. Nothing
   they do changes the game.
 - At night Noxus is indoors; Nezuko lies by the door, and Toqui by the inn.
-- Noxus is "he" (the owner's word, 2026-12-26). The text avoids pronouns for the
-  other two, which the owner has not said.
+- Noxus and Toqui are "he", and Nezuko is "she" (the owner's word, 2026-12-26).
 - A tail can have a kink (`looks.tailBend`). It is bent by the tail's own bones, so
   it wags and swings like any other.
 - They have two levels of sculpture, chosen by `looks.sculpt`. `plain` is the
   first version. `fine` has a sculpted face with eyelids that blink, shaped
   joints, toes and claws, and a coat painted by its place on the body. Noxus
-  is the first fine dog, approved by the owner on 2026-12-26; Nezuko and Toqui
-  follow.
+  was the first, approved by the owner on 2026-12-26; Nezuko and Toqui followed
+  the same day.
 - A fine dog is one mesh of at most 6,000 triangles with one 512 by 512
   texture. It takes about 55 ms to make, so it is made in steps
   (`raiseDog`) within the frame's shared allowance for building.
-- Not chosen: fur in shells or cards (costly, and against the style), and
-  separate meshes for eyes and collar (more draw calls).
+- `looks.fur: "long"` gives a fine dog a ruff, tufted cheeks and thighs, and a bushy
+  tail. Toqui has it, and the owner chose it as the style to follow.
+- Not chosen: fur in many see-through shells (every shell draws the whole body
+  again), and separate meshes for eyes and collar (more draw calls).
+
+## Hair and fur
+
+One system for people, clothes, and animals, in `src/ui/stage/figure/`:
+
+- **`fur.ts`** paints and trims. `pelt` paints fur of one colour, and `clumped` lays
+  clumps of fur over any painter, so a coat keeps its markings. `fringe` is a strip
+  of tufts with a ragged edge that breaks up an outline, and `furTrim` is a thick roll
+  of fur for a collar, a brim, or a cuff. `tresses` paints fine strands in soft locks,
+  and `plaited` paints a braid.
+- **`drape.ts`** grows hair. A drape starts where hair does (a parting, the whorl, or
+  the hairline), lies over the skull, and falls free or runs to a tie. Hair must
+  never start as separate strands in a ring around the head: the owner saw that as
+  "playdoh strands coming out the crown" (2026-12-26).
+- **`hair.ts`** says which styles there are. A loose style is one entry in `LOOSE`.
+- They move with the springs that hair, beards, and cloaks hang on (`sway.ts`).
+- It is all part of the figure's one mesh and texture, so it adds no draw call.

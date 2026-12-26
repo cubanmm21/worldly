@@ -2,10 +2,11 @@
  * What is worn on the back: cloaks, a pack, and a quiver. Cloaks hang on
  * their own chain of bones, so they swing and trail.
  *
- * Depends on: body.ts, paint.ts, piece.ts, sculpt.ts, skeleton.ts.
+ * Depends on: body.ts, fur.ts, paint.ts, piece.ts, sculpt.ts, skeleton.ts.
  */
 import { torsoAt, type Measures } from '../body';
 import { tilingNoise } from '../../pixels';
+import { frosted, furTrim } from '../fur';
 import { cloth, fur, leather, metal, ramp, tone, wood, type Painter } from '../paint';
 import { moved, pick, turned, type Piece, type Workshop } from '../piece';
 import { patch, type Hang, type Point, type Sculpt } from '../sculpt';
@@ -139,39 +140,42 @@ const furCloak: Piece = {
   colours: ['#7a5f46', '#4d6b82'],
   make: (shop, colours) => {
     const { sculpt: s, body: m, bulk } = shop;
-    const [pelt, wool] = [pick(colours, 0), pick(colours, 1)];
-    const furry = fur(pelt);
+    const [hide, wool] = [pick(colours, 0), pick(colours, 1)];
     drapeCloak(
       shop,
       (at) => {
-        if (at.y < 6) return fur(pelt, 5)(at);
+        if (at.y < 6) return fur(hide, 5)(at);
         return cloth(wool, { folds: 7, depth: 1, salt: 25 })(at);
       },
       { hem: 0.24, flare: 0.08, thick: 0.008 },
     );
     // The collar: a lumpy roll of fur lying on the shoulders.
     const wide = m.shoulder + 0.02 + bulk * 0.5;
-    s.surface(
-      18,
-      6,
-      (u, v) => {
-        const angle = (u - 0.5) * Math.PI * 2;
-        const t = v * Math.PI * 2;
-        const lump = 0.85 + tilingNoise(u * 14, v * 4, 14, 6) * 0.42;
-        const back = Math.cos(angle) < 0 ? 1.12 : 1;
-        const out = Math.cos(t) * 0.082 * lump * back;
-        const lift = Math.sin(t) * 0.058 * lump * back;
-        const slope = Math.abs(Math.sin(angle)) * 0.052;
-        const front = Math.max(0, Math.cos(angle));
-        return [
-          Math.sin(angle) * (wide * 0.88 + out),
-          1.332 - slope + lift - front * 0.03 - out * 0.42,
-          Math.cos(angle) * (0.108 + bulk * 0.7 + out),
-        ];
-      },
-      { hang: 'chest', closed: true, patch: patch(66, 18, furry) },
-    );
-    clasp(s, m, bulk + 0.075, '#d0a044');
+    const roll = (u: number, t: number, swell: number): Point => {
+      const angle = (u - 0.5) * Math.PI * 2;
+      const lump = 0.85 + tilingNoise(u * 14, (t / Math.PI) * 2, 14, 6) * 0.34;
+      const back = Math.cos(angle) < 0 ? 1.12 : 1;
+      const out = Math.cos(t) * 0.088 * lump * back * swell;
+      const lift = Math.sin(t) * 0.07 * lump * back * swell;
+      const slope = Math.abs(Math.sin(angle)) * 0.052;
+      const front = Math.max(0, Math.cos(angle));
+      return [
+        Math.sin(angle) * (wide * 0.88 + out),
+        1.332 - slope + lift - front * 0.03 - out * 0.42,
+        Math.cos(angle) * (0.108 + bulk * 0.7 + out),
+      ];
+    };
+    furTrim(s, roll, {
+      colour: hide,
+      tips: frosted(hide),
+      round: 1.15,
+      girth: 0.42,
+      long: 0.078,
+      rings: 7,
+      pieces: 26,
+      hang: 'chest',
+    });
+    clasp(s, m, bulk + 0.128, '#d0a044');
   },
 };
 

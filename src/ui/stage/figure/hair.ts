@@ -1,16 +1,28 @@
 /**
- * Hair and beards. A cap of painted strands covers the skull, and thick
- * sculpted locks give each style its outline. Long hair hangs on its own
- * bones so it swings. Headwear can ask for the crown of the hair to be left
+ * Hair and beards. Each hairstyle is a scalp, drapes of hair that grow out of
+ * it (drape.ts), and what is made of the ends: a tail, a knot, or a braid.
+ * Long hair hangs on its own bones so it swings. Headwear can ask for the crown of the hair to be left
  * out, so nothing pokes through.
  *
- * Depends on: core/appearance.ts, sculpt.ts, skull.ts, paint.ts.
+ * Depends on: core/appearance.ts, sculpt.ts, skull.ts, paint.ts, drape.ts, fur.ts.
  */
 import type { Appearance } from '../../../core/appearance';
 import { hash } from '../random';
-import { faceOf, headAt, onHead } from './skull';
-import { hair as hairPaint, plain } from './paint';
-import { patch, ringPoint, type Hang, type Patch, type Point, type Sculpt } from './sculpt';
+import type { Work } from '../work';
+import { faceOf, headAt } from './skull';
+import { drape, HAT_LINE, hairlineRoots, middleParting, parting, whorl, type Roots } from './drape';
+import { FUR_PIXELS, plaited, tresses } from './fur';
+import { plain } from './paint';
+import {
+  patch,
+  ringPoint,
+  type Hang,
+  type Patch,
+  type Point,
+  type Sculpt,
+  type Weights,
+} from './sculpt';
+import type { BoneName } from './skeleton';
 
 /** How much of the hair headwear leaves showing. */
 export type HairShown =
@@ -22,7 +34,7 @@ export type HairShown =
   | 'none';
 
 /** Which bones move hair at a point: the head on top, swinging bones below. */
-const swing: Hang = ([, y, z]) => {
+const weightsBehind = ([, y, z]: Point): Weights => {
   if (z > 0.02 || y > 1.47) return [['head', 1]];
   const low = 1.47 - y;
   if (low < 0.1)
@@ -43,19 +55,23 @@ const swing: Hang = ([, y, z]) => {
   ];
 };
 
+const swing: Hang = (point) => weightsBehind(point);
+
 /** Which bones move the locks and braids at the sides: the head on top, two swinging bones below. */
+const weightsBeside = (side: number, [, y]: Point): Weights => {
+  const at = side > 0 ? 'L' : 'R';
+  const free = Math.max(0, Math.min(1, (1.5 - y) / 0.09));
+  const low = Math.max(0, Math.min(1, (1.35 - y) / 0.1));
+  return [
+    ['head', 1 - free],
+    [`lockA${at}`, free * (1 - low)],
+    [`lockB${at}`, free * low],
+  ];
+};
 const swingSide =
   (side: number): Hang =>
-  ([, y]) => {
-    const at = side > 0 ? 'L' : 'R';
-    const free = Math.max(0, Math.min(1, (1.5 - y) / 0.09));
-    const low = Math.max(0, Math.min(1, (1.35 - y) / 0.1));
-    return [
-      ['head', 1 - free],
-      [`lockA${at}`, free * (1 - low)],
-      [`lockB${at}`, free * low],
-    ];
-  };
+  (point) =>
+    weightsBeside(side, point);
 
 /** Which bones move a beard: the head at the chin, a swinging bone below. */
 const swingBeard: Hang = ([, y]) => {
@@ -65,9 +81,6 @@ const swingBeard: Hang = ([, y]) => {
     ['beard', free],
   ];
 };
-
-/** Hair above this height is under any hat, in metres. */
-const HAT_LINE = 1.69;
 
 /**
  * A cap over the skull. `line` gives the height of the hairline at an angle.
@@ -133,42 +146,6 @@ function lock(
   );
 }
 
-/** A ring of locks around part of the head, falling from the crown outwards. */
-function mop(
-  s: Sculpt,
-  worn: Patch,
-  options: {
-    readonly count: number;
-    readonly from: number;
-    readonly to: number;
-    readonly start: number;
-    /** Height at which each lock ends. */
-    readonly end: (angle: number) => number;
-    readonly out: number;
-    readonly wide: number;
-    readonly salt: number;
-    readonly hang?: Hang;
-    /** Leans the tips sideways. */
-    readonly sweep?: number;
-  },
-): void {
-  const { count, from, to, start, end, out, wide, salt, hang = 'head', sweep = 0 } = options;
-  for (let i = 0; i < count; i++) {
-    const wobble = (hash(i, salt) - 0.5) * 0.5;
-    const angle = from + ((to - from) * (i + 0.5 + wobble * 0.5)) / count;
-    const low = end(angle) + (hash(i, salt, 2) - 0.5) * 0.03;
-    const path: Point[] = [0, 0.33, 0.66, 1].map((t) => {
-      const y = start + (low - start) * t;
-      const bulge = out * (0.55 + 0.6 * Math.sin(t * Math.PI * 0.75));
-      const at = angle + sweep * t + wobble * 0.1 * t;
-      if (y >= 1.37) return onHead(y, at, bulge);
-      const [x, , z] = onHead(1.44, at, bulge + 0.004);
-      return [x, y, z];
-    });
-    lock(s, worn, path, wide * (0.85 + hash(i, salt, 3) * 0.35), 0.02, hang, 4, true);
-  }
-}
-
 /** Makes a braid: a chain of beads that narrows to a tied tip. */
 function braid(
   s: Sculpt,
@@ -205,50 +182,180 @@ function braid(
 export const capped = ({ hair: { style } }: Appearance, shown: HairShown): boolean =>
   shown !== 'none' && style !== 'bald' && style !== 'shavedSides';
 
+/** Which bones move loose hair at an angle around the head: the side locks in front of the ears, the long hair behind. */
+const swingLoose =
+  (angle: number) =>
+  (point: Point): Weights => {
+    const a = Math.atan2(Math.sin(angle), Math.cos(angle));
+    const back = Math.max(0, Math.min(1, (Math.abs(a) - 1.7) / 0.4));
+    const sums = new Map<BoneName, number>();
+    const add = (weights: Weights, share: number): void => {
+      for (const [bone, weight] of weights) sums.set(bone, (sums.get(bone) ?? 0) + weight * share);
+    };
+    if (back > 0) add(weightsBehind(point), back);
+    if (back < 1) add(weightsBeside(a < 0 ? -1 : 1, point), 1 - back);
+    return [...sums];
+  };
+
+/** A loose hairstyle: how it is parted and cut. */
+interface Loose {
+  /** Parted, or growing from the crown to all sides. */
+  readonly roots: Roots;
+  /** How far round to the front it reaches, as an angle. */
+  readonly reach: number;
+  /** The height of its ends beside the face, and behind. */
+  readonly side: number;
+  readonly back: number;
+  /** How far it stands off, and how rounded its locks are, in metres. */
+  readonly out: number;
+  readonly fold: number;
+  readonly locks: number;
+  /** How far up its ends are ragged, in metres. */
+  readonly ragged: number;
+  /** A fringe over the brow: the height of its ends, and how far it is swept to one side. */
+  readonly fringe?: { readonly end: number; readonly sweep: number };
+}
+
+/** The loose hairstyles. Another one is another entry here. */
+const LOOSE: Readonly<Partial<Record<Appearance['hair']['style'], Loose>>> = {
+  long: {
+    roots: parting,
+    reach: 1.22,
+    side: 1.27,
+    back: 1.1,
+    out: 0.024,
+    fold: 0.011,
+    locks: 13,
+    ragged: 0.16,
+  },
+  bob: {
+    roots: parting,
+    reach: 1.2,
+    side: 1.42,
+    back: 1.39,
+    out: 0.027,
+    fold: 0.009,
+    locks: 13,
+    ragged: 0.05,
+  },
+  short: {
+    roots: whorl,
+    reach: 1.12,
+    side: 1.545,
+    back: 1.46,
+    out: 0.02,
+    fold: 0.009,
+    locks: 15,
+    ragged: 0.05,
+    fringe: { end: 1.612, sweep: 0.35 },
+  },
+  shaggy: {
+    roots: whorl,
+    reach: 1.1,
+    side: 1.5,
+    back: 1.4,
+    out: 0.026,
+    fold: 0.015,
+    locks: 12,
+    ragged: 0.1,
+    fringe: { end: 1.588, sweep: 0.25 },
+  },
+};
+
+/** Loose hair in two layers: a dark one beneath, and one over it that is cut a little shorter. */
+function* looseHair(s: Sculpt, colour: string, cut: Loose, hatted: boolean): Work {
+  const { roots, reach, side, back, out, fold, locks, ragged, fringe } = cut;
+  const end =
+    (up: number) =>
+    (angle: number): number => {
+      const t = Math.max(0, Math.min(1, (Math.abs(angle) - 1.6) / 0.7));
+      return side + (back - side) * t * t * (3 - 2 * t) + up;
+    };
+  const shared = { colour, roots, hatted, hang: swingLoose, to: Math.PI * 2 - reach, from: reach };
+  drape(s, {
+    ...shared,
+    end: end(0),
+    out: out * 0.55,
+    fold: fold * 0.6,
+    locks: locks - 2,
+    ragged,
+    beneath: true,
+    salt: 3,
+  });
+  yield;
+  drape(s, { ...shared, end: end(ragged * 0.35), out, fold, locks, ragged: ragged * 1.2, salt: 5 });
+  if (!fringe || hatted) return;
+  yield;
+  drape(s, {
+    colour,
+    roots: whorl,
+    from: -reach - 0.1,
+    to: reach + 0.1,
+    end: (angle) => fringe.end - Math.abs(angle) * 0.035,
+    sweep: fringe.sweep,
+    out: out + 0.004,
+    fold,
+    locks: 9,
+    ragged: 0.032,
+    salt: 7,
+    hang: 'head',
+  });
+}
+
 /** Makes the hair. `shown` says how much of it headwear leaves. */
-export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
+export function* hair(s: Sculpt, person: Appearance, shown: HairShown): Work {
   const { style, colour } = person.hair;
   if (style === 'bald' || shown === 'none') return;
-  const strands = patch(80, 26, hairPaint(colour, { ragged: 2 }));
-  const tuft = patch(9, 24, hairPaint(colour, { shine: 0.62 }));
-  const tie = patch(6, 3, plain(person.cloth.second));
   const all = shown === 'all';
-
   const usual = hairline(1.655, 1.53, 1.41);
+  /** Strands for something made by hand: a tail, a knot, a braid. */
+  const strands = (across: number, long: number, locks: number, ragged = 0): Patch =>
+    patch(
+      across * FUR_PIXELS,
+      long * FUR_PIXELS,
+      tresses({ colour, locks, ragged: ragged * FUR_PIXELS, salt: 9 }),
+    );
+  const plait = patch(26, 110, plaited(colour, 9));
+  const tie = patch(6, 3, plain(person.cloth.second));
+
+  /** Hair pulled back from a line around the head into a tie. */
+  const gather = (
+    tie: Point,
+    line: (angle: number) => number,
+    salt: number,
+    out = 0.016,
+    reach = Math.PI,
+  ): void => {
+    drape(s, {
+      colour,
+      // The fine hair of the hairline itself stays on the scalp.
+      roots: hairlineRoots((angle) => line(angle) + 0.012),
+      from: -reach,
+      to: reach,
+      tie,
+      combed: true,
+      out,
+      fold: 0.006,
+      locks: 16,
+      hatted: !all,
+      salt,
+      hang: 'head',
+    });
+  };
+
   if (style === 'shavedSides') {
-    if (all) {
-      cap(
-        s,
-        all,
-        patch(64, 20, hairPaint(colour, { shine: 2 })),
-        hairline(1.665, 1.56, 1.45),
-        () => 0.003,
-      );
-      for (let i = 0; i < 6; i++) {
-        const t = i / 5;
-        const y = 1.7 + Math.sin(t * Math.PI) * 0.035;
-        const z = 0.1 - t * 0.2;
-        for (const side of [-1, 1]) {
-          lock(
-            s,
-            tuft,
-            [
-              [side * 0.022, y - 0.012, z + 0.03],
-              [side * 0.045, y + 0.035, z],
-              [side * 0.05, y + 0.02, z - 0.06],
-              [side * 0.03, y - 0.03 - t * 0.02, z - 0.12],
-            ],
-            0.036,
-            0.024,
-            'head',
-            4,
-          );
-        }
-      }
-    }
+    cap(
+      s,
+      all,
+      patch(150, 40, tresses({ colour, locks: 30, ragged: 3, shine: -1, dim: 0.12 })),
+      hairline(1.665, 1.56, 1.45),
+      () => 0.003,
+    );
+    // The long top is combed back over the shaved sides into the braid.
+    gather([0, 1.62, -0.158], (angle) => (Math.abs(angle) < 0.7 ? 1.672 : 1.69), 5, 0.024, 2.3);
     braid(
       s,
-      tuft,
+      plait,
       tie,
       [
         [0, 1.62, -0.158],
@@ -263,124 +370,15 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
     return;
   }
 
-  // Under a hat the cap stays thin, so the hat still fits.
-  const full = {
-    cropped: 0.008,
-    topknot: 0.012,
-    bun: 0.014,
-    ponytail: 0.015,
-    braid: 0.015,
-  } as const;
-  const thick = style in full ? full[style as keyof typeof full] : 0.022;
-  cap(s, all, strands, usual, () => (all ? thick : 0.006));
-
+  // The scalp under the hair, so that no skin shows between locks.
+  const scalp = tresses({ colour, locks: 22, ragged: 4, dim: style === 'cropped' ? 0 : 0.12 });
+  cap(s, all, patch(150, 40, scalp), usual, () => (style === 'cropped' && all ? 0.008 : 0.005));
   if (style === 'cropped') return;
+  yield;
 
-  if (style === 'short' || style === 'shaggy') {
-    const wild = style === 'shaggy' ? 1 : 0;
-    if (all) {
-      mop(s, tuft, {
-        count: 6,
-        from: -0.95,
-        to: 0.95,
-        start: 1.735,
-        end: (a) => 1.622 - Math.abs(a) * 0.03 - wild * 0.018,
-        out: 0.03,
-        wide: 0.04,
-        salt: 4 + wild,
-        sweep: 0.3,
-      });
-      mop(s, tuft, {
-        count: 9,
-        from: 1.2,
-        to: Math.PI * 2 - 1.2,
-        start: 1.735,
-        end: () => 1.6,
-        out: 0.034,
-        wide: 0.05,
-        salt: 8,
-        sweep: 0.15,
-      });
-    }
-    mop(s, tuft, {
-      count: 8 + wild * 2,
-      from: 1.45,
-      to: Math.PI * 2 - 1.45,
-      start: 1.62,
-      end: (a) => 1.45 - wild * 0.05 + 0.04 * Math.abs(Math.cos(a / 2)),
-      out: 0.022 + wild * 0.012,
-      wide: 0.044,
-      salt: 11,
-    });
-    return;
-  }
-
-  if (all) {
-    // Hair parted and swept to both sides of the brow.
-    for (const side of [-1, 1]) {
-      const part = 0.12;
-      lock(
-        s,
-        tuft,
-        [
-          onHead(1.738, side * 0.4 + part, 0.012),
-          onHead(1.7, side * 0.3 + part, 0.024),
-          onHead(1.645, side * 0.7, 0.022),
-          onHead(1.585, side * 1.12, 0.014),
-        ],
-        0.05,
-        0.02,
-      );
-      lock(
-        s,
-        tuft,
-        [
-          onHead(1.74, side * 0.9, 0.012),
-          onHead(1.69, side * 0.85, 0.024),
-          onHead(1.62, side * 1.18, 0.022),
-          onHead(1.55, side * 1.38, 0.012),
-        ],
-        0.045,
-        0.02,
-      );
-    }
-  }
-
-  if (style === 'bob' || style === 'long') {
-    const long = style === 'long';
-    mop(s, tuft, {
-      count: 4,
-      from: 1.12,
-      to: 1.62,
-      start: 1.65,
-      end: () => (long ? 1.34 : 1.43),
-      out: 0.024,
-      wide: 0.036,
-      salt: 21,
-      hang: swingSide(1),
-    });
-    mop(s, tuft, {
-      count: 4,
-      from: -1.62,
-      to: -1.12,
-      start: 1.65,
-      end: () => (long ? 1.34 : 1.43),
-      out: 0.024,
-      wide: 0.036,
-      salt: 22,
-      hang: swingSide(-1),
-    });
-    mop(s, tuft, {
-      count: 9,
-      from: 1.65,
-      to: Math.PI * 2 - 1.65,
-      start: 1.66,
-      end: () => (long ? 1.12 : 1.4),
-      out: 0.034,
-      wide: long ? 0.062 : 0.056,
-      salt: 23,
-      hang: swing,
-    });
+  const cut = LOOSE[style];
+  if (cut) {
+    yield* looseHair(s, colour, cut, !all);
     return;
   }
 
@@ -388,11 +386,12 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
     const high = style === 'topknot';
     if (!all && high) return;
     const at: Point = high ? [0, 1.775, -0.045] : [0, 1.6, -0.19];
+    gather(high ? [0, 1.752, -0.04] : [0, 1.6, -0.17], usual, 5);
     s.ball(at, high ? [0.036, 0.034, 0.042] : [0.062, 0.058, 0.05], {
       hang: 'head',
-      patch: tuft,
-      around: 8,
-      rows: 6,
+      patch: strands(0.3, 0.16, 6),
+      around: 10,
+      rows: 7,
     });
     s.ball(
       high ? [0, 1.75, -0.04] : [0, 1.6, -0.158],
@@ -402,7 +401,7 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
     if (high)
       lock(
         s,
-        tuft,
+        strands(0.1, 0.1, 2),
         [
           [0, 1.79, -0.03],
           [0, 1.815, -0.07],
@@ -417,16 +416,18 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
   }
 
   if (style === 'ponytail') {
+    gather([0, 1.625, -0.168], usual, 5);
     s.ball([0, 1.625, -0.168], [0.03, 0.03, 0.022], {
       hang: 'head',
       patch: tie,
       around: 8,
       rows: 3,
     });
+    const tail = strands(0.2, 0.4, 5);
     for (const lean of [-1, 0, 1]) {
       lock(
         s,
-        tuft,
+        tail,
         [
           [lean * 0.008, 1.63, -0.165],
           [lean * 0.025, 1.6, -0.222],
@@ -443,9 +444,10 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
   }
 
   if (style === 'braid') {
+    gather([0, 1.5, -0.158], usual, 5);
     braid(
       s,
-      tuft,
+      plait,
       tie,
       [
         [0, 1.5, -0.158],
@@ -460,11 +462,24 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
     return;
   }
 
-  // Twin braids fall in front of the shoulders.
+  // Twin braids fall in front of the shoulders, from hair parted down the middle.
   for (const side of [-1, 1]) {
+    drape(s, {
+      colour,
+      roots: middleParting,
+      from: side > 0 ? 0.05 : Math.PI + 0.02,
+      to: side > 0 ? Math.PI - 0.02 : Math.PI * 2 - 0.05,
+      tie: [side * 0.138, 1.5, 0.0],
+      out: 0.016,
+      fold: 0.006,
+      locks: 8,
+      hatted: !all,
+      salt: 6 + side,
+      hang: 'head',
+    });
     braid(
       s,
-      tuft,
+      plait,
       tie,
       [
         [side * 0.135, 1.5, 0.0],
@@ -476,6 +491,7 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
       0.029,
       swingSide(side),
     );
+    yield;
   }
 }
 
@@ -508,7 +524,10 @@ function goatee(s: Sculpt, person: Appearance): void {
       const low = 1.388 - GOATEE.long * full + (column % 2 === 0 ? -0.004 : 0.003) * full;
       return row === 2 ? [x * 0.85, (low + 1.396) / 2, z] : [x * 0.4, low, z * 0.97];
     },
-    { hang: 'head', patch: patch(20, 14, hairPaint(person.hair.colour, { shine: 0.5 })) },
+    {
+      hang: 'head',
+      patch: patch(34, 22, tresses({ colour: person.hair.colour, locks: 5, shine: 0.5 })),
+    },
   );
 }
 
@@ -517,7 +536,7 @@ export function beard(s: Sculpt, person: Appearance): void {
   const kind = person.beard;
   if (kind === 'none' || kind === 'stubble') return;
   const { colour } = person.hair;
-  const tuft = patch(8, 12, hairPaint(colour, { shine: 0.5 }));
+  const tuft = patch(20, 24, tresses({ colour, locks: 2 }));
   const onFace = faceOf(person);
   const chin = onFace(1.4, 0);
   const lip = onFace(1.447, 0);
@@ -576,7 +595,7 @@ export function beard(s: Sculpt, person: Appearance): void {
     },
     {
       hang: kind === 'short' ? 'head' : swingBeard,
-      patch: patch(44, 18, hairPaint(colour, { shine: 0.5 })),
+      patch: patch(100, 40, tresses({ colour, locks: 14, shine: 0.5 })),
     },
   );
   if (kind === 'braided') {

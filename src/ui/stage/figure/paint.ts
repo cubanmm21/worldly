@@ -245,19 +245,6 @@ export function fur(hex: string, ragged = 0): Painter {
   };
 }
 
-/** Hair: long strands with a band of shine. `ragged` leaves the bottom edge uneven. */
-export function hair(hex: string, options: { ragged?: number; shine?: number } = {}): Painter {
-  const { ragged = 0, shine = 0.68 } = options;
-  const main = ramp(hex);
-  return (at) => {
-    if (ragged > 0 && at.y < ragged && hash(at.x, 1, 55) * ragged > at.y + 0.2) return null;
-    const strand = hash(at.x, 0, 12) * 0.3 + hash(at.x >> 1, at.y >> 3, 6) * 0.1;
-    const wobble = hash(at.x, 4, 19) * 0.12;
-    const band = near(at.v, shine + wobble, 0.17) * 0.24;
-    return tone(main, 0.24 + strand + band + at.v * 0.14, at, 0.1);
-  };
-}
-
 /** Bare wood: grain along its length. */
 export function wood(hex: string): Painter {
   const main = ramp(hex);

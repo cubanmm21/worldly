@@ -18,8 +18,8 @@ import type { Work } from '../work';
 import type { Dab, Touch } from './paint';
 import type { Packed, Patch } from './sculpt';
 
-/** Rows painted before the work may pause. */
-const ROWS = 48;
+/** How many pixels are worked out before pausing: about a millisecond's worth. */
+const STEP = 1000;
 /** How rough cloth and skin are, and polished metal. */
 const ROUGH = { cloth: 0.94, metal: 0.36 } as const;
 
@@ -61,13 +61,14 @@ export function* paintRelief(
     const { painter, finish, width: w, height: h } = patch;
     const metal = finish.metal ?? 0;
     const touches: Touch[] = [];
+    const rows = Math.max(1, Math.round(STEP / w));
     if (painter.touch) {
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
           const at: Dab = { x, y, w, h, u: (x + 0.5) / w, v: (y + 0.5) / h };
           touches.push(painter.touch(at));
         }
-        if (y % ROWS === ROWS - 1) yield;
+        if ((y + 1) % rows === 0) yield;
       }
     }
     for (let py = -gutter; py < h + gutter; py++) {
@@ -85,7 +86,7 @@ export function* paintRelief(
           Math.max(1, Math.round(rough * 255)),
         );
       }
-      if (py % ROWS === ROWS - 1) yield;
+      if ((py + gutter + 1) % rows === 0) yield;
     }
     yield;
   }

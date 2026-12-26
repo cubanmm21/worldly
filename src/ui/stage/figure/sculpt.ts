@@ -658,8 +658,12 @@ function packPatches(patches: readonly Patch[]): Packed {
 }
 
 /** Paints every patch in its place. */
+/** How many pixels are painted before pausing: about a millisecond's worth. */
+const PAINT_STEP = 1000;
+
 function* paintPatches({ places, width, height }: Packed): Work<Painting> {
   const painting = new Painting(width, height);
+  let done = 0;
   for (const [p, place] of places) {
     for (let py = -GUTTER; py < p.height + GUTTER; py++) {
       for (let px = -GUTTER; px < p.width + GUTTER; px++) {
@@ -677,8 +681,12 @@ function* paintPatches({ places, width, height }: Packed): Work<Painting> {
         if (colour) painting.set(place.x + px, place.y + py, colour);
         else painting.set(place.x + px, place.y + py, [60, 48, 44], 0);
       }
-      // Tall patches, such as those of models, are too much for one go.
-      if (py % 48 === 47) yield;
+      // Large patches, such as those of fur and of models, are too much for one go.
+      done += p.width;
+      if (done > PAINT_STEP) {
+        done = 0;
+        yield;
+      }
     }
     yield;
   }

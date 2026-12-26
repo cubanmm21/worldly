@@ -197,7 +197,8 @@ function* sculptPerson(rig: Rig, person: Appearance, outfit: Outfit, share = 1):
     const ears = !hidden.has('ears');
     const cover = !ears || capped(person, shown) ? 'hair' : shown === 'all' ? 'none' : 'hat';
     head(sculpt, person, ears, cover);
-    hair(sculpt, person, shown);
+    yield;
+    yield* hair(sculpt, person, shown);
     beard(sculpt, person);
   }
   yield;

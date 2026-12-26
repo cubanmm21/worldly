@@ -4,9 +4,9 @@
  * Depends on: skull.ts, paint.ts, piece.ts, sculpt.ts.
  */
 import { headAt } from '../skull';
+import { frosted, furTrim, pelt } from '../fur';
 import {
   cloth,
-  fur,
   leather,
   mail as mailPaint,
   metal,
@@ -748,7 +748,7 @@ const furHat: Piece = {
   colours: ['#9a3c2c', '#6b4a34', '#d0a044'],
   hair: 'below',
   make: ({ sculpt: s }, colours) => {
-    const [felt, pelt, gold] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#d0a044'];
+    const [felt, hide, gold] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#d0a044'];
     const trim = ramp(gold);
     s.loft(
       [
@@ -779,28 +779,34 @@ const furHat: Piece = {
       around: 8,
       rows: 5,
     });
-    const furry = patch(56, 10, fur(pelt));
-    s.surface(
-      22,
-      7,
-      (u, v) => {
+    furTrim(
+      s,
+      (u, t, swell) => {
         const angle = (u - 0.5) * Math.PI * 2;
-        const t = v * Math.PI * 1.5 - Math.PI * 0.75;
-        const lump = 1 + Math.sin(angle * 9) * 0.05 + Math.sin(angle * 14 + 2) * 0.05;
-        const out = Math.cos(t) * 0.042 * lump;
-        const lift = Math.sin(t) * 0.05 * lump + Math.max(0, Math.cos(angle)) * 0.014;
+        const lump = (1 + Math.sin(angle * 9) * 0.05 + Math.sin(angle * 14 + 2) * 0.05) * swell;
+        const out = Math.cos(t) * 0.036 * lump;
+        const lift = Math.sin(t) * 0.044 * lump + Math.max(0, Math.cos(angle)) * 0.014;
         return [
           Math.sin(angle) * (0.15 + out),
           1.662 + lift,
           Math.cos(angle) * (0.152 + out) - 0.006,
         ];
       },
-      { hang: 'head', closed: true, patch: furry },
+      {
+        colour: hide,
+        tips: frosted(hide),
+        round: 0.95,
+        girth: 0.26,
+        long: 0.042,
+        rings: 4,
+        pieces: 22,
+        hang: 'head',
+      },
     );
     for (const side of [-1, 1]) {
       s.ball([side * 0.158, 1.545, -0.03], [0.026, 0.085, 0.055], {
         hang: 'head',
-        patch: patch(14, 12, fur(pelt)),
+        patch: patch(60, 40, pelt({ colour: hide, tips: frosted(hide) })),
         around: 8,
         rows: 6,
       });

@@ -8,10 +8,11 @@
  * and is as long again as the body (dogFine.ts).
  *
  * Depends on: three.js, core/animals.ts, dogCoat.ts, dogForm.ts, dogRig.ts,
- * figure (paint, sculpt), work.ts.
+ * figure (fur, paint, sculpt), work.ts.
  */
 import { Matrix4 } from 'three';
 import type { DogLooks } from '../../../core/animals';
+import { clumped, fringe, toward } from '../figure/fur';
 import { plain, ramp, speck, tone, type Painter } from '../figure/paint';
 import { patch, type Patch, type Point, type Sculpt } from '../figure/sculpt';
 import type { Rgb } from '../pixels';
@@ -112,9 +113,11 @@ export function* sculptFace(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize):
   };
   const space = new Matrix4().makeTranslation(0, ...headAt(d));
   // The two large pictures are painted first, in steps; then the shapes are made in place.
-  const skin = yield* painted(skullSkin(coat, head, d));
+  const long = looks.fur === 'long';
+  const skin = yield* painted(skullSkin(coat, head, d, long));
   s.within(space, () => {
     skull(s, skin, head, d);
+    if (long) cheeks(s, coat, head);
   });
   yield;
   const chin = yield* painted(jawSkin(looks, coat, head));
@@ -176,7 +179,7 @@ function skullForm({ k, jaw, root, tip, lip }: Head): Form {
 }
 
 /** The picture of the skull: the coat, with what a face has painted in. */
-function skullSkin(coat: Coat, head: Head, d: DogSize): Patch {
+function skullSkin(coat: Coat, head: Head, d: DogSize, long: boolean): Patch {
   const { k, root, tip, lip } = head;
   const shape = skullForm(head);
   const mouth = ramp('#33222a');
@@ -227,7 +230,59 @@ function skullSkin(coat: Coat, head: Head, d: DogSize): Patch {
       at,
     );
   };
-  return patch(shape.girth * head.pixels, shape.long * head.pixels, fur);
+  return patch(
+    shape.girth * head.pixels,
+    shape.long * head.pixels,
+    long ? clumped(fur, { long: 11, wide: 5 }) : fur,
+  );
+}
+
+/** The cheeks of a long coat: where on the skull the tufts grow, their length in skull radii, and how far they stand off. */
+const CHEEKS = { rows: [0.33, 0.25], from: 0.62, to: 0.97, long: 0.55, lift: 0.42 } as const;
+
+/** Tufts from the cheeks back over the ruff. */
+function cheeks(s: Sculpt, coat: Coat, head: Head): void {
+  const shape = skullForm(head);
+  const { k } = head;
+  for (const side of [0, 1]) {
+    for (const [i, v] of CHEEKS.rows.entries()) {
+      const around = (u: number): number => {
+        const place = CHEEKS.from + (CHEEKS.to - CHEEKS.from) * u;
+        return side ? place : 1 - place;
+      };
+      fringe(
+        s,
+        (u) => {
+          const at = shape.point(around(u), v);
+          return { at, out: toward([0, 0, at[2]], at), lie: [0, -0.25, -0.95] };
+        },
+        {
+          paint: (clumps) =>
+            clumped(
+              (at) => {
+                const [x, y, z] = shape.point(around(at.u), v);
+                return coat(
+                  {
+                    part: 'head',
+                    high: 1 - Math.abs(around(at.u) - 0.5) * 2,
+                    along: v,
+                    grain: [at.u * k, 0],
+                    head: [Math.abs(x) / k, y / k, z / k],
+                  },
+                  at,
+                );
+              },
+              { ...clumps, wide: 6, salt: 60 + i },
+            ),
+          round: shape.girth * (CHEEKS.to - CHEEKS.from),
+          long: k * CHEEKS.long,
+          lift: CHEEKS.lift,
+          pieces: 6,
+          hang: 'head',
+        },
+      );
+    }
+  }
 }
 
 /** Sculpts the skull in its picture. */

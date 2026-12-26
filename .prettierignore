@@ -13,3 +13,6 @@ src/content/scene.schema.json
 src/content/data/*.schema.json
 # Hand-written docs keep their own line wrapping.
 *.md
+
+# Written by Blender (tools/blender), never by hand
+assets/models/

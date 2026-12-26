@@ -61,6 +61,11 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- One system for hair and fur. Every hairstyle grows out of a parting, a whorl, or
+  the hairline and falls in fine strands; braids are plaited; Toqui has a long coat
+  with a ruff and a bushy tail; and collars and hats are trimmed with thick fur.
+- `npm run pictures` and `npm run cost`, to judge how figures look and what they
+  cost, and [docs/methods.md](docs/methods.md), what we learned about working well.
 - Relief and shine for each pixel of a figure: light falls on mail links, plates,
   and wound leather, and polished metal mirrors the sky. The longsword is now the
   finely made one from Blender (M1-14).

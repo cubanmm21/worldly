@@ -25,6 +25,9 @@ export const SCULPTS = ['plain', 'fine'] as const;
 /** How an animal spends its days. */
 export const TEMPERS = ['lively', 'watchful', 'wandering'] as const;
 
+/** How long the fur of a dog can be. */
+export const FURS = ['short', 'long'] as const;
+
 const share = (what: string): z.ZodNumber => z.number().min(0.3).max(2).describe(what);
 
 /** Schema for how a dog is built and marked. */
@@ -46,6 +49,12 @@ export const dogLooksSchema = z
         'A kink in the tail, in degrees toward the right of the animal, or below 0 to its left. A tail with one is as thick at its tip as a stub. Left out for a straight tail.',
       ),
     coat: z.enum(COATS).describe('How the coat is marked.'),
+    fur: z
+      .enum(FURS)
+      .optional()
+      .describe(
+        'How long the fur is. "long" has a ruff, tufted cheeks and thighs, and a bushy tail; only the fine sculpt shows it. Left out for "short".',
+      ),
     main: colourSchema.describe('The colour of most of the coat.'),
     second: colourSchema.describe('The colour of its markings.'),
     pale: colourSchema.describe('The colour of the chest and other light parts.'),

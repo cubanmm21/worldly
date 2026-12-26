@@ -76,8 +76,12 @@ describe('dogs on the stage', () => {
       // Plain dogs still sink a few centimetres when they sit or lie; each is put
       // right when it is sculpted finely in its turn.
       if (looks.sculpt !== 'fine') continue;
+      // Building a dog is the slow part, so one plays every pose, from standing each time.
+      const dog = new Dog(looks, createLook(), 0.1);
       for (const pose of DOG_POSES) {
-        const dog = new Dog(looks, createLook(), 0.1);
+        dog.play('stand');
+        dog.speed = 0;
+        for (let step = 0; step < 40; step++) dog.update(0.05);
         dog.play(pose);
         dog.speed = pose === 'run' ? 4 : 0.9;
         // Through a second and a half of the pose, a stride and more.

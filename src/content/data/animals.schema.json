@@ -93,6 +93,14 @@
                 ],
                 "description": "How the coat is marked."
               },
+              "fur": {
+                "description": "How long the fur is. \"long\" has a ruff, tufted cheeks and thighs, and a bushy tail; only the fine sculpt shows it. Left out for \"short\".",
+                "type": "string",
+                "enum": [
+                  "short",
+                  "long"
+                ]
+              },
               "main": {
                 "type": "string",
                 "pattern": "^#[0-9a-f]{6}$",

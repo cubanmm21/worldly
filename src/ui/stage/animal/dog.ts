@@ -80,6 +80,7 @@ interface Made {
   readonly rig: Rig;
   readonly geometry: BufferGeometry;
   readonly texture: DataTexture;
+  readonly relief: DataTexture | null;
 }
 
 /**
@@ -137,6 +138,7 @@ export class Dog {
   readonly size: DogSize;
   readonly #rig: Rig;
   readonly #skeleton: Skeleton;
+  readonly #relief: DataTexture | null;
   readonly #mesh: SkinnedMesh;
   readonly #self: number;
   /** Whether it is finely sculpted: then its elbows rest on the ground, not in it. */
@@ -184,13 +186,14 @@ export class Dog {
     });
     this.#blinkAt = 1 + (self % 1) * BLINK.least;
     this.#rig = made?.rig ?? dogRig(this.size);
-    const { geometry, texture } = made ?? sculptDog(this.#rig, looks, this.size).finish();
+    const { geometry, texture, relief } = made ?? sculptDog(this.#rig, looks, this.size).finish();
     this.group.add(this.#rig.list[0] as Bone);
     this.#skeleton = new Skeleton(
       [...this.#rig.list],
       this.#rig.bind.map((matrix) => matrix.clone().invert()),
     );
-    this.#mesh = new SkinnedMesh(geometry, figureMaterial(texture, look));
+    this.#mesh = new SkinnedMesh(geometry, figureMaterial(texture, look, relief));
+    this.#relief = relief;
     this.#mesh.castShadow = true;
     this.#mesh.receiveShadow = true;
     this.#mesh.boundingSphere = new Sphere(
@@ -257,6 +260,7 @@ export class Dog {
       if ('map' in each) (each.map as { dispose(): void } | null)?.dispose();
       each.dispose();
     }
+    this.#relief?.dispose();
     this.#skeleton.dispose();
   }
 

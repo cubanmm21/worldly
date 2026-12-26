@@ -14,13 +14,13 @@
  * Depends on: three.js, figure (paint, sculpt), pixels.ts, work.ts.
  */
 import { Vector3 } from 'three';
-import type { Dab } from '../figure/paint';
+import { touched, type Dab, type Touch } from '../figure/paint';
 import { along, curve, patch, type Patch, type Point, type Weights } from '../figure/sculpt';
 import type { Rgb } from '../pixels';
 import type { Work } from '../work';
 
-/** How many pixels are painted before pausing: about half a millisecond's worth. */
-const PAINT_STEP = 1200;
+/** How many pixels are painted before pausing, plain and with fur: about half a millisecond's worth. */
+const PAINT_STEP = { plain: 1200, fur: 400 } as const;
 
 /**
  * Paints a patch ahead of time, pausing often, and gives a patch that only
@@ -30,15 +30,20 @@ const PAINT_STEP = 1200;
 export function* painted(worn: Patch): Work<Patch> {
   const { width, height } = worn;
   const kept: (Rgb | null)[] = [];
+  const touches: Touch[] = [];
+  const { painter } = worn;
+  const step = painter.touch ? PAINT_STEP.fur : PAINT_STEP.plain;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      kept.push(
-        worn.painter({ x, y, w: width, h: height, u: (x + 0.5) / width, v: (y + 0.5) / height }),
-      );
-      if (kept.length % PAINT_STEP === 0) yield;
+      const at = { x, y, w: width, h: height, u: (x + 0.5) / width, v: (y + 0.5) / height };
+      kept.push(painter(at));
+      if (painter.touch) touches.push(painter.touch(at));
+      if (kept.length % step === 0) yield;
     }
   }
-  return patch(width, height, (at) => kept[at.y * width + at.x] ?? null, worn.finish);
+  const copy = (at: Dab): Rgb | null => kept[at.y * width + at.x] ?? null;
+  const touch = (at: Dab): Touch => touches[at.y * width + at.x] ?? {};
+  return patch(width, height, painter.touch ? touched(copy, touch) : copy, worn.finish);
 }
 
 /** The tallest shoulder, in metres, that is painted at full fineness. */
