@@ -328,6 +328,8 @@ export class Battleground {
   readonly #fires = new Map<string, Fire>();
   readonly #dying = new Set<Fire>();
   readonly #herds = new Set<Herd>();
+  /** Goats still in their pens, by the pen. */
+  readonly #penned = new Map<string, Herd>();
   #shown: Ground | undefined;
 
   constructor(look: Look, kinds: Readonly<Record<string, PropKind>>, floor: Heights) {
@@ -345,6 +347,7 @@ export class Battleground {
     for (const thing of ground.props) {
       this.#place(thing);
       const radius = this.#kinds[thing.kind]?.radius ?? 1;
+      this.#pen(thing);
       if (thing.state === 'burning') burning.set(thing.id, [thing, radius]);
     }
     for (const [id, fire] of this.#fires) {
@@ -376,6 +379,7 @@ export class Battleground {
       fire.dispose();
       this.#dying.delete(fire);
     }
+    for (const herd of this.#penned.values()) herd.update(seconds);
     for (const herd of this.#herds) {
       if (herd.update(seconds)) continue;
       herd.dispose();
@@ -387,12 +391,28 @@ export class Battleground {
   clear(): void {
     for (const thing of this.#things.values()) thing.dispose();
     for (const fire of [...this.#fires.values(), ...this.#dying]) fire.dispose();
-    for (const herd of this.#herds) herd.dispose();
+    for (const herd of [...this.#herds, ...this.#penned.values()]) herd.dispose();
     this.#things.clear();
     this.#fires.clear();
     this.#dying.clear();
     this.#herds.clear();
+    this.#penned.clear();
     this.#shown = undefined;
+  }
+
+  /** Goats stand in a pen until it is open. */
+  #pen(thing: Thing): void {
+    if (thing.kind !== 'goat-pen') return;
+    const there = this.#penned.get(thing.id);
+    const isIn = thing.state === 'whole';
+    if (isIn && !there) {
+      const herd = Herd.penned(thing, this.#floor);
+      this.#penned.set(thing.id, herd);
+      this.group.add(herd.group);
+    } else if (!isIn && there) {
+      there.dispose();
+      this.#penned.delete(thing.id);
+    }
   }
 
   #place(thing: Thing): void {

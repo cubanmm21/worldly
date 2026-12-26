@@ -44,6 +44,8 @@ import type { Stage } from './stage/stage';
 
 /** Milliseconds between frames, and the most frames drawn while the village is built. */
 const FRAME = 1000 / 60;
+/** How many frames a battle is moved on by at a time while it is played up to a moment. */
+const HASTE = 5;
 const MOST_FRAMES = 700;
 /** Minutes of quiet after which anybody would speak. */
 const LONG_QUIET = 5000;
@@ -155,9 +157,11 @@ export async function showPlay(): Promise<Exhibit> {
     let left = number('nth', 1);
     let seen = session.game.fight?.fight;
     let plan: FightAction[] = [];
-    for (let i = 0; i < most * 60 && left > 0; i++) {
+    // On the way there nobody watches, so a few longer steps will do.
+    for (let i = 0; i < (most * 60) / HASTE && left > 0; i++) {
+      now += FRAME * (HASTE - 1);
       draw();
-      if (i % 30 === 0) await new Promise((done) => setTimeout(done, 0));
+      if (i % 10 === 0) await new Promise((done) => setTimeout(done, 0));
       const { game } = session;
       if (game.fight && game.fight.fight !== seen) {
         seen = game.fight.fight;

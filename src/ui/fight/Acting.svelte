@@ -39,7 +39,9 @@
 
 <div class="acting" role="group" aria-label={name?.title}>
   <div class="who">
-    <span class="emblem"><Emblem initials={name?.initials ?? '?'} side={who.side} /></span>
+    <span class="emblem">
+      <Emblem initials={name?.initials ?? '?'} side={who.side} isFriend={who.ally} />
+    </span>
     <p class="title">{name?.title}</p>
   </div>
 

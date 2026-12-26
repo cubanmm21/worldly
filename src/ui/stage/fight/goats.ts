@@ -45,6 +45,9 @@ const HIPS = [
   [-0.09, -0.3],
 ] as const;
 
+/** Goats in a pen: how many, how far from its middle, and how they nod, in radians. */
+const PENNED = { many: 4, apart: 0.75, nod: 0.05 } as const;
+
 /** One goat. */
 interface Goat {
   readonly group: Group;
@@ -63,6 +66,7 @@ export class Herd {
   readonly #pace: number;
   readonly #made: (BufferGeometry | MeshStandardMaterial)[] = [];
   #age = 0;
+  #isPenned = false;
 
   constructor(
     ways: readonly (readonly Spot[])[],
@@ -80,6 +84,10 @@ export class Herd {
   /** Moves them on by some seconds. False once all have run out of sight. */
   update(seconds: number): boolean {
     this.#age += seconds;
+    if (this.#isPenned) {
+      this.#graze();
+      return true;
+    }
     let isAny = false;
     for (const { group, legs, way, behind, phase } of this.#goats) {
       const gone = this.#age * this.#pace - behind;
@@ -100,9 +108,35 @@ export class Herd {
     return isAny;
   }
 
+  /** Shifts from foot to foot, and looks about. */
+  #graze(): void {
+    this.#goats.forEach(({ group, way, phase }, i) => {
+      const { x, z } = way[0] ?? { x: 0, z: 0 };
+      const beat = this.#age * 0.9 + phase * 9;
+      group.position.set(x, this.#floor(x, z), z);
+      group.rotation.set(Math.sin(beat) * PENNED.nod, i * 1.9 + Math.sin(beat * 0.37) * 0.3, 0);
+    });
+  }
+
   dispose(): void {
     this.group.removeFromParent();
     for (const made of this.#made) made.dispose();
+  }
+
+  /** Goats that stand in a pen, and wait. */
+  static penned(middle: Spot, floor: (x: number, z: number) => number): Herd {
+    const herd = new Herd([], 0, floor);
+    herd.#isPenned = true;
+    for (let i = 0; i < PENNED.many; i++) {
+      const [x, z] = [i % 2 ? 1 : -1, i < 2 ? 1 : -1];
+      const at = {
+        x: middle.x + (x + hash(i, 61) - 0.5) * PENNED.apart,
+        z: middle.z + (z + hash(i, 62) - 0.5) * PENNED.apart,
+      };
+      herd.#raise([at], i, 0);
+    }
+    herd.update(0);
+    return herd;
   }
 
   #raise(way: readonly Spot[], number: number, behind: number): void {
