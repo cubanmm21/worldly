@@ -11,12 +11,17 @@
   import { gameData } from '../content/gameData';
   import { getSaveStore } from '../platform';
   import { GameSession } from './game.svelte';
+  import { music } from './music.svelte';
   import NewGame from './NewGame.svelte';
   import PlayScreen from './PlayScreen.svelte';
   import TitleScreen from './TitleScreen.svelte';
 
   const session = new GameSession({ store: getSaveStore(), content: gameData });
   void session.refresh();
+
+  $effect(() => {
+    music.play(session.screen === 'playing' ? 'world' : 'menu');
+  });
 </script>
 
 <main class="desk">

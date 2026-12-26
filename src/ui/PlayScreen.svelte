@@ -12,6 +12,7 @@
   import CharacterSheet from './CharacterSheet.svelte';
   import Dialogue from './Dialogue.svelte';
   import type { GameSession } from './game.svelte';
+  import { music } from './music.svelte';
   import JourneyPanel from './JourneyPanel.svelte';
   import News from './News.svelte';
   import PlacePanel from './PlacePanel.svelte';
@@ -92,6 +93,21 @@
           <button class="link-button" onclick={() => void session.returnToTitle()}>
             Save and leave to the title screen
           </button>
+          {#if music.available}
+            <label class="volume">
+              Music
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={music.volume}
+                oninput={(event) => {
+                  music.setVolume(event.currentTarget.valueAsNumber);
+                }}
+              />
+            </label>
+          {/if}
           <dl>
             <dt>Walk</dt>
             <dd>W A S D, or click the ground</dd>
@@ -159,6 +175,17 @@
     bottom: 1.25rem;
     width: min(27rem, calc(100vw - 2.5rem));
     overflow-y: auto;
+  }
+
+  .volume {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .volume input {
+    flex: 1;
+    accent-color: var(--rust);
   }
 
   .menu {
