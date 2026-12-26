@@ -46,6 +46,7 @@ const EXHIBITS: Readonly<Record<string, (look: Look) => Promise<Exhibit>>> = {
   trees: async (l) => (await import('./nature/exhibits')).showTrees(l),
   rocks: async (l) => (await import('./nature/exhibits')).showRocks(l),
   play: async () => (await import('../playExhibit')).showPlay(),
+  fight: async () => (await import('../fight/fightExhibit')).showFight(),
   nature: async (l) => (await import('./nature/exhibits')).showNature(l),
 };
 
