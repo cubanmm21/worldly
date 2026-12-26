@@ -235,6 +235,11 @@ export class FightStage {
     return this.#staging.isPlaying;
   }
 
+  /** What has been shown so far, at most the last 60. */
+  get told(): readonly Told[] {
+    return this.#told;
+  }
+
   /** Whether the player decides now. */
   get isYours(): boolean {
     if (!this.#bout || this.#bout.fight.ending) return false;

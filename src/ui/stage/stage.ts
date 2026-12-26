@@ -59,7 +59,7 @@ import { createLook, showExplored } from './look';
 import { Nature } from './nature/nature';
 import { buildMotes } from './particles';
 import { Finish } from './post';
-import type { FightControls, FightView } from '../fight/view';
+import type { FightControls, FightView, Told } from '../fight/view';
 import type { Quality } from './quality';
 import { buildBridges } from './roads';
 import { Settlements } from './settlements';
@@ -379,6 +379,11 @@ export class Stage {
   /** What the controls of a fight can do. */
   get fight(): FightControls {
     return this.#fights.controls;
+  }
+
+  /** What a fight has shown so far. */
+  get fightTold(): readonly Told[] {
+    return this.#fights.told;
   }
 
   /** Changes how finely the world is drawn. */

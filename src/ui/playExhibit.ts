@@ -33,7 +33,7 @@ import { createGame, type GameState } from '../core/state';
 import { animalPlaces } from '../core/animals';
 import { gainXp, PLAYER_ID, xpForLevel } from '../core/character';
 import { decide, problemWith, type FightAction } from '../core/fight';
-import { boutOf, newsOf } from '../core/fights';
+import { boutOf } from '../core/fights';
 import { EARLY_CLASSES, newHero } from '../core/fight/robots.testing';
 import { applyAction } from '../core/reducer';
 import { residentPlaces } from '../core/residents';
@@ -155,18 +155,20 @@ export async function showPlay(): Promise<Exhibit> {
     const until = query.get('until');
     const most = number('fight', until === null ? 0 : 600);
     let left = number('nth', 1);
-    let seen = session.game.fight?.fight;
+    let seen = 0;
     let plan: FightAction[] = [];
     // On the way there nobody watches, so a few longer steps will do.
     for (let i = 0; i < (most * 60) / HASTE && left > 0; i++) {
       now += FRAME * (HASTE - 1);
       draw();
       if (i % 10 === 0) await new Promise((done) => setTimeout(done, 0));
-      const { game } = session;
-      if (game.fight && game.fight.fight !== seen) {
-        seen = game.fight.fight;
-        if (newsOf(seen).some((e) => e.type === until)) left -= 1;
+      // Core runs ahead of what is shown, so it is the shown events that count.
+      for (const { id, event } of stage.fightTold) {
+        if (id <= seen) continue;
+        seen = id;
+        if (event.type === until) left -= 1;
       }
+      const { game } = session;
       const bout = boutOf(game, gameData);
       if (!bout || bout.fight.ending) break;
       if (!stage.isYourTurn) continue;
