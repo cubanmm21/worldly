@@ -53,7 +53,7 @@ class Dummy implements Actor {
 
 function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<Deed> } {
   const dice = new Dice(seedRng(seed));
-  const kinds = ['bandit', 'bandit-spearman', 'bandit-archer', 'wolf', 'scrattling'];
+  const kinds = ['bandit', 'bandit-spearman', 'bandit-archer', 'wolf', 'goblin'];
   const fighters = [0, 1, 2, 3].map((i) =>
     foeFighter(
       gameData,

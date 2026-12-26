@@ -1,11 +1,11 @@
 /**
- * How scrattlings move and fight. They never stand up straight: knees and
+ * How goblins move and fight. They never stand up straight: knees and
  * elbows out, head thrust forward, always twitching. In a hurry they go on all
  * fours. Each deed writes a stance of the skeleton people have (stance.ts), and
  * what no stance holds: where the whole body is thrown, how the jaw and the ears
  * are, and where the sling swings.
  *
- * Lengths are those of a figure 1.75 m tall; the scrattling is made small.
+ * Lengths are those of a figure 1.75 m tall; the goblin is made small.
  *
  * Depends on: actor.ts, figure (poses: how long steps are; skeleton, stance), random.ts.
  */
@@ -66,7 +66,7 @@ export const createExtra = (): Extra => ({
 });
 
 /** One way of doing something. */
-export interface ScrattlingDeed {
+export interface GoblinDeed {
   readonly timing: Timing;
   /** What it goes on to by itself; null if it is kept up. */
   readonly then: Deed | null;
@@ -631,7 +631,7 @@ function cower(out: Stance, more: Extra, now: Scuttle): void {
   more.ears = 1;
 }
 
-const kept = (write: ScrattlingDeed['write'], blend = 0.14): ScrattlingDeed => ({
+const kept = (write: GoblinDeed['write'], blend = 0.14): GoblinDeed => ({
   timing: { lasts: 0, lands: 0 },
   then: null,
   write,
@@ -640,11 +640,11 @@ const kept = (write: ScrattlingDeed['write'], blend = 0.14): ScrattlingDeed => (
 const once = (
   lasts: number,
   lands: number,
-  write: ScrattlingDeed['write'],
+  write: GoblinDeed['write'],
   then: Deed = 'ready',
-): ScrattlingDeed => ({ timing: { lasts, lands }, then, write, blend: 0.06 });
+): GoblinDeed => ({ timing: { lasts, lands }, then, write, blend: 0.06 });
 
-const DEEDS_OF: Readonly<Record<Deed, ScrattlingDeed>> = {
+const DEEDS_OF: Readonly<Record<Deed, GoblinDeed>> = {
   ready: kept(ready),
   walk: kept(walk),
   run: kept(run),
@@ -672,8 +672,8 @@ const DEEDS_OF: Readonly<Record<Deed, ScrattlingDeed>> = {
   fall: once(0.8, 0.36, fall, 'prone'),
 };
 
-/** How a scrattling does something. */
-export const scrattlingDeed = (deed: Deed): ScrattlingDeed => DEEDS_OF[deed];
+/** How a goblin does something. */
+export const goblinDeed = (deed: Deed): GoblinDeed => DEEDS_OF[deed];
 
 /** Three blows in a row differ; one with the other hand is that. */
 export const variantOf = (deed: Deed, { variant = 0 }: DeedOptions): number =>

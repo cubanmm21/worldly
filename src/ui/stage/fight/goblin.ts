@@ -1,10 +1,10 @@
 /**
- * A scrattling in a fight: its body (scrattlingBody.ts) on the skeleton people
- * have, bent by what it does (scrattlingDeeds.ts). Its ears and rags lag
+ * A goblin in a fight: its body (goblinBody.ts) on the skeleton people
+ * have, bent by what it does (goblinDeeds.ts). Its ears and rags lag
  * behind it, and a stone-thrower's sling hangs from its hand.
  *
  * Depends on: three.js, core/fight/foes.ts (type), actor.ts, beast.ts (type),
- * scrattlingBody.ts, scrattlingDeeds.ts, figure (figure: its material; poses,
+ * goblinBody.ts, goblinDeeds.ts, figure (figure: its material; poses,
  * skeleton, solve, stance), look.ts, random.ts, work.ts.
  */
 import {
@@ -33,14 +33,8 @@ import { groundUnder, Ragdoll, type Limp } from '../ragdoll';
 import type { Work } from '../work';
 import type { Deed, DeedOptions, Timing } from './actor';
 import type { FoeActor } from './beast';
-import { scrattlingLooks, scrattlingRig, sculptScrattling, SLING } from './scrattlingBody';
-import {
-  createExtra,
-  scrattlingDeed,
-  variantOf,
-  type Extra,
-  type ScrattlingDeed,
-} from './scrattlingDeeds';
+import { goblinLooks, goblinRig, sculptGoblin, SLING } from './goblinBody';
+import { createExtra, goblinDeed, variantOf, type Extra, type GoblinDeed } from './goblinDeeds';
 
 /** How tall it stands in its crouch, ears aside, in metres of the figure it is sculpted as. */
 const CROUCHED = 1.3;
@@ -64,20 +58,20 @@ interface Made {
   readonly relief: DataTexture | null;
 }
 
-/** Makes a scrattling bit by bit. The stone-thrower is told by the weapon of its body. */
-export function* raiseScrattling(foe: Foe, seed: number, look: Look): Work<Scrattling> {
+/** Makes a goblin bit by bit. The stone-thrower is told by the weapon of its body. */
+export function* raiseGoblin(foe: Foe, seed: number, look: Look): Work<Goblin> {
   const slinger = foe.natural === 'stones';
-  const looks = scrattlingLooks(seed, slinger);
-  const rig = scrattlingRig();
-  const sculpt = yield* sculptScrattling(rig, looks);
+  const looks = goblinLooks(seed, slinger);
+  const rig = goblinRig();
+  const sculpt = yield* sculptGoblin(rig, looks);
   yield;
   const { geometry, texture, relief, packed } = yield* sculpt.finishSlowly();
   yield;
-  const coarse = yield* sculptScrattling(rig, looks, COARSE);
+  const coarse = yield* sculptGoblin(rig, looks, COARSE);
   yield;
   const made = { rig, near: geometry, far: coarse.shape(packed), texture, relief };
   const scale = (foe.height / CROUCHED) * (1 + (hash(seed, 21) - 0.5) * 2 * VARIES);
-  return new Scrattling(made, { slinger, scale, self: hash(seed, 22) }, look);
+  return new Goblin(made, { slinger, scale, self: hash(seed, 22) }, look);
 }
 
 /** Used again and again, so that moving leaves nothing behind to clean up. */
@@ -102,8 +96,8 @@ const LIMP: Limp = {
   ],
 };
 
-/** A scrattling. */
-export class Scrattling implements FoeActor {
+/** A goblin. */
+export class Goblin implements FoeActor {
   readonly group = new Group();
   speed = 0;
   heightAt: ((x: number, z: number) => number) | null = null;
@@ -118,7 +112,7 @@ export class Scrattling implements FoeActor {
   readonly #scale: number;
   readonly #slinger: boolean;
 
-  #doing: ScrattlingDeed = scrattlingDeed('ready');
+  #doing: GoblinDeed = goblinDeed('ready');
   #options: Required<Omit<DeedOptions, 'already'>> = { variant: 0, from: 0, force: 0.5 };
   #age = 0;
   #time = 0;
@@ -188,7 +182,7 @@ export class Scrattling implements FoeActor {
     };
     if (deed === 'dead' || deed === 'downed') this.#goLimp(options.already === true);
     else this.#doll?.stop();
-    this.#begin(scrattlingDeed(deed));
+    this.#begin(goblinDeed(deed));
     return this.#doing.timing;
   }
 
@@ -197,7 +191,7 @@ export class Scrattling implements FoeActor {
     this.#age += seconds;
     this.#stride = (this.#stride + cadence(this.speed / this.#scale) * seconds) % 1;
     const { then, timing } = this.#doing;
-    if (then && this.#age >= timing.lasts) this.#begin(scrattlingDeed(then));
+    if (then && this.#age >= timing.lasts) this.#begin(goblinDeed(then));
     this.#blend = Math.min(1, this.#blend + seconds / this.#doing.blend);
     this.#write();
     const t = this.#blend * this.#blend * (3 - 2 * this.#blend);
@@ -256,7 +250,7 @@ export class Scrattling implements FoeActor {
     this.#skeleton.dispose();
   }
 
-  #begin(doing: ScrattlingDeed): void {
+  #begin(doing: GoblinDeed): void {
     // From wherever the body is now, even halfway through another blend.
     blendStances(this.#from, this.#now, this.#now, 0);
     Object.assign(this.#extraFrom, this.#extra);

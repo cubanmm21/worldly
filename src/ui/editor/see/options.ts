@@ -312,8 +312,8 @@ export function optionsOf(asset: Asset, picks: Picks): Option[] {
       return [option('dog', 'Dog', named(gameData.animals)), ...aboutMovement(asset.key)];
     case 'wolf-movement':
       return [option('foe', 'Wolf', foesOf('beast')), ...aboutMovement(asset.key)];
-    case 'scrattling-movement':
-      return [option('foe', 'Scrattling', foesOf('creature')), ...aboutMovement(asset.key)];
+    case 'goblin-movement':
+      return [option('foe', 'Goblin', foesOf('creature')), ...aboutMovement(asset.key)];
     case 'model':
       return [DETAIL];
     case 'sign':

@@ -93,7 +93,7 @@ Rules:
   is shown as in a film, with its name, and is then on the map; anything else out of sight gets a
   glance. Walking goes the way the camera looks. Cinematic Camera in the settings turns it off
   (M1-15).
-- Combat, in the world itself. Wolves, scrattlings, and bandits wait along the roads and in the
+- Combat, in the world itself. Wolves, goblins, and bandits wait along the roads and in the
   wild; they notice the hero, or the hero walks up to them, and the fight is played in turns on
   the very ground they stand on. Height, cover, walls, and darkness count (M3-01, M3-02).
 - The controls of a fight: whose turn comes when, what can be done, and the chance to hit with
@@ -105,7 +105,7 @@ Rules:
   as fast when bound. Health comes back slowly with time (M3-06).
 - Death is for good: a hero who dies has their story closed, and the title screen remembers
   where they fell (M3-06).
-- Bodies for every enemy: wolves that stalk, lunge, and slash; scrattlings that run on all fours
+- Bodies for every enemy: wolves that stalk, lunge, and slash; goblins that run on all fours
   and spit the stones they sling; and bandits, each with a face, a people, and worn clothes of
   their own (M3-05).
 - A new campaign opens over the painted map, with a few lines about the land and whoever rules it,

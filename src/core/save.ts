@@ -41,6 +41,19 @@ export const MAX_SAVE_LENGTH = 10_000_000;
  */
 const upgrades: readonly ((save: Record<string, unknown>) => Record<string, unknown>)[] = [];
 
+/** Things whose IDs changed without a change of format: what they began with, and begin with now. */
+const RENAMED = [[/^scrattling(?=$|-)/, 'goblin']] as const;
+
+/** Gives everything in a part of a save its present ID. Unvalidated data in and out. */
+function renamed(part: unknown): unknown {
+  if (typeof part === 'string') {
+    return RENAMED.reduce((id, [before, now]) => id.replace(before, now), part);
+  }
+  if (Array.isArray(part)) return part.map(renamed);
+  if (typeof part !== 'object' || part === null) return part;
+  return Object.fromEntries(Object.entries(part).map(([key, value]) => [key, renamed(value)]));
+}
+
 /** Why a save could not be loaded. */
 export type SaveErrorKind =
   /** The text is longer than `MAX_SAVE_LENGTH`. */
@@ -111,6 +124,9 @@ export function parseSave(text: string, content: GameContent): ParseSaveResult {
     }
     save = upgrade(save);
   }
+
+  save = { ...save };
+  for (const part of ['bands', 'fight']) if (part in save) save[part] = renamed(save[part]);
 
   const result = gameStateSchema.safeParse(save);
   if (!result.success) {

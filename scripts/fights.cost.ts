@@ -28,7 +28,7 @@ const GROUPS = [
   ['bandit-captain'],
   ['wolf', 'wolf'],
   ['old-wolf', 'wolf', 'wolf'],
-  ['scrattling', 'scrattling', 'scrattling-slinger'],
+  ['goblin', 'goblin', 'goblin-slinger'],
 ];
 /** Prints rows as columns. Vitest keeps what `console` prints to itself. */
 function print(rows: readonly (readonly string[])[]): void {
