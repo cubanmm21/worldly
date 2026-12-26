@@ -285,7 +285,7 @@ function shields(site: Site, x0: number, x1: number, y: number): void {
           [0.12, 0.1],
         ],
         12,
-        (_: number) => ({ skin: 'planks', tint }),
+        () => ({ skin: 'planks', tint }),
       );
       m.lathe(
         [

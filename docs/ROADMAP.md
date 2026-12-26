@@ -60,9 +60,9 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-02 | Characters and world generation: attributes, skills, classes, cultures, and the seeded world, as core rules and content | M1-01 | done |
 | M1-03 | Narrative engine, time, and travel: conditions, effects, tests, events, journeys, and the first set of scenes | M1-02 | done |
 | M1-04 | Screens: character creation, settlements, journeys, the world map, and the character sheet, on a two-page book | M1-03 | done |
-| M1-05 | The land: heights, water, roads, and town layouts from the seed; walking, fog of war, and encounters as core rules (see [open world](design/open-world.md)) | M1-04 | next |
-| M1-06 | The stage: the 3D world drawn with three.js, with a walking 3D character on a shared skeleton (see [figures](design/figures.md)), one camera from street to world map, lighting, plants, and buildings | M1-05 | todo |
-| M1-07 | Life in the world: townsfolk, encounters, dialogue over the world, wild sites, and travel by map. The book screens are removed | M1-06 | todo |
+| M1-05 | The land: heights, water, roads, and town layouts from the seed; walking, fog of war, and encounters as core rules (see [open world](design/open-world.md)) | M1-04 | in progress |
+| M1-06 | The stage: the 3D world drawn with three.js, with a walking 3D character on a shared skeleton (see [figures](design/figures.md)), one camera from street to world map, lighting, plants, and buildings | M1-05 | in progress |
+| M1-07 | Life in the world: townsfolk, encounters, dialogue over the world, wild sites, and travel by map. The book screens are removed | M1-06 | in progress |
 | M1-08 | Starting the game: the menu over a living scene, campaigns, making a hero in 3D, the opening descent, and settings (see [starting](design/starting.md)). Go through the four friends' looks with the owner first (see [people](design/people.md)) | M1-07 | todo |
 
 ## Later (unscheduled)

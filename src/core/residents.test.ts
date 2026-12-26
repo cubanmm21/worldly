@@ -61,7 +61,7 @@ describe('residents', () => {
     const home = homes.find((b) => b.use === 'house');
     if (!home || !miguel) throw new Error('They have no house.');
     const door = doorOf(home);
-    expect(Math.hypot(door.x - miguel.x, door.z - miguel.z)).toBeLessThan(3);
+    expect((door.x - miguel.x) ** 2 + (door.z - miguel.z) ** 2).toBeLessThan(9);
   });
 
   it('talk to the player, and only in their own village', () => {

@@ -345,7 +345,11 @@ export function awning(
   width: number,
   out: number,
   colours: readonly [string, string],
-  { drop = 0.7, poles = true, wood = { skin: 'timber', tint: '#a58a6a' } } = {},
+  {
+    drop = 0.7,
+    poles = true,
+    wood = { skin: 'timber', tint: '#a58a6a' },
+  }: { drop?: number; poles?: boolean; wood?: Coat } = {},
 ): void {
   const { mason: m } = site;
   const stripes = Math.max(4, Math.round(width / 0.42));
