@@ -22,7 +22,14 @@
 
   $effect(() => {
     const { game } = session;
-    if (!game || game.scene || game.notices === last || game.notices.length === 0) return;
+    if (
+      !game ||
+      game.scene ||
+      session.opening ||
+      game.notices === last ||
+      game.notices.length === 0
+    )
+      return;
     last = game.notices;
     const fresh = game.notices.map((text) => ({ id: nextId++, text }));
     lines = [...lines, ...fresh].slice(-MOST);

@@ -72,6 +72,8 @@ const AWAY_HOUR = 8;
 const NAMES_FROM = 1000;
 /** The hero moving farther than this at once is a journey, in metres. A shorter move is just a step. */
 const JOURNEY = 60;
+/** Where the opening is told from: over the map, near enough to read it, in metres. */
+const OPENING_HEIGHT = 1900;
 /** How near someone who called out comes to talk, in metres, and how fast. */
 const TALKING_DISTANCE = 1.9;
 const WALKING_UP = 2.6;
@@ -123,6 +125,10 @@ export interface StageHooks {
   readonly content: GameContent;
   /** How finely to draw, at first. `configure` changes it. */
   readonly quality: Quality;
+  /** Whether the world waits, as it does while the opening is told over the map. */
+  readonly waits: () => boolean;
+  /** The player did one of the things that hints teach. */
+  readonly onDone: (lesson: Lesson) => void;
   /** Applies an action to the game. */
   readonly act: (action: Action) => void;
   /** Shows what E would do now, or nothing. */
@@ -134,6 +140,9 @@ export interface StageHooks {
   /** Something went wrong while drawing. */
   readonly onError: (error: unknown) => void;
 }
+
+/** The things that hints teach. */
+export type Lesson = 'walk' | 'run' | 'look' | 'map';
 
 /** The 3D world on the screen. */
 export class Stage {
@@ -275,7 +284,7 @@ export class Stage {
     }
     this.#placeHero();
     this.#rig.jumpTo(this.#heroAt);
-    this.#rig.goTo(USUAL_DISTANCE, true);
+    this.#rig.goTo(hooks.waits() ? OPENING_HEIGHT : USUAL_DISTANCE, true);
     this.#listen();
     this.configure(hooks.quality);
     this.#rig.update(0, this.#heroAt, (x, z) => this.#ground.surfaceAt(x, z));
@@ -373,7 +382,7 @@ export class Stage {
 
     if (game !== this.#seen) this.#notice(game);
     // Dialogue holds the world still; everything else lets it run.
-    const free = game.scene === null;
+    const free = game.scene === null && !this.#hooks.waits();
     this.#walker.update(seconds, free ? this.#steering() : STILL, this.#rig.yaw);
     if (free) this.#runClock(seconds);
     this.#placeHero();
@@ -733,6 +742,7 @@ export class Stage {
     else if (speed > 0.15) hero.play('walk');
     else if (!free) hero.play('talk', { loop: true });
     else if (hero.pose !== 'use') hero.play('stand');
+    if (speed > 1) this.#hooks.onDone(this.#steering().running && speed > RUNNING ? 'run' : 'walk');
     hero.speed = speed;
     hero.update(seconds);
     this.#comeCloser(seconds);
@@ -875,7 +885,7 @@ export class Stage {
         if (isTyping(event) || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.code.startsWith('Arrow')) event.preventDefault();
         this.#keys.add(event.code);
-        if (event.repeat) return;
+        if (event.repeat || this.#hooks.waits()) return;
         if (MOVES.has(event.code) && !this.#hooks.game().scene) this.#rig.comeHome();
         if (event.code === 'KeyE') this.use();
         if (event.code === 'F3') {
@@ -885,6 +895,7 @@ export class Stage {
         if (event.code === 'KeyM') {
           if (this.#rig.sight !== 'hero') this.#rig.comeHome();
           else this.#rig.goTo(MAP_HEIGHT);
+          this.#hooks.onDone('map');
         }
       },
       { signal },
@@ -908,6 +919,7 @@ export class Stage {
           Math.exp(Math.max(-240, Math.min(240, pixels)) * 0.0022),
           this.#onScreen(event),
         );
+        this.#hooks.onDone('look');
       },
       { signal, passive: false },
     );
@@ -949,6 +961,7 @@ export class Stage {
       if (after > 0) this.#rig.zoom(before / after);
     } else if (this.#dragButton === 2 || this.#dragButton === 1) {
       this.#rig.turn(-dx * 0.006);
+      if (this.#dragged > 60) this.#hooks.onDone('look');
     } else if (this.#dragged > CLICK_SLOP) {
       const { clientHeight } = this.#host;
       this.#rig.drag(dx / clientHeight, dy / clientHeight);

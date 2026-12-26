@@ -11,7 +11,7 @@
  *
  * Depends on: dice.ts, rng.ts, geometry.ts, culture.ts, world.ts.
  */
-import { personName, placeName, type Culture, type Terrain } from './culture';
+import { placeName, rulerName, type Culture, type Terrain } from './culture';
 import { Dice } from './dice';
 import {
   centroid,
@@ -160,7 +160,7 @@ function addCountries(b: Builder, continent: Continent, cultures: readonly Cultu
       cultureId: culture.id,
       continentId: continent.id,
       capitalId: capital.id,
-      ruler: `${culture.rulerTitle} ${personName(b.dice, culture)}`,
+      ruler: rulerName(b.dice, culture),
       site,
     });
   });

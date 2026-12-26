@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { backgroundSchema, starterClasses } from '../core/character';
 import { unknownPlaceholders } from '../core/text';
-import { brokenLinks, gameData, loadTable } from './gameData';
+import { brokenLinks, gameData, hintLines, loadTable, openingLines } from './gameData';
 
 describe('the real game data', () => {
   it('gives every culture a regional class, and every base class somewhere to grow', () => {
@@ -29,6 +29,12 @@ describe('the real game data', () => {
       expect(errand, id).toContain('{place}');
       expect(unknownPlaceholders(errand + seal), id).toEqual([]);
       expect(errand + seal, id).not.toMatch(/\{(errand|seal)\}/);
+    }
+  });
+
+  it('only uses placeholders that exist in the opening and the hints', () => {
+    for (const { id, text } of [...openingLines, ...hintLines]) {
+      expect(unknownPlaceholders(text), id).toEqual([]);
     }
   });
 

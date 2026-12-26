@@ -68,6 +68,8 @@ export class GameSession {
   loading = $state(true);
   /** The game being played, if any. Replaced, never changed in place. */
   game = $state.raw<GameState | undefined>(undefined);
+  /** True while the opening of a new campaign is told over the map. The world waits for it. */
+  opening = $state(false);
   /** A message to show the player when something went wrong, if any. */
   problem = $state<string | undefined>(undefined);
 
@@ -135,6 +137,7 @@ export class GameSession {
     }
     this.#saveId = newSaveId(playerOf(game).name, this.#random);
     this.game = game;
+    this.opening = true;
     this.screen = 'playing';
     this.#queueSave();
     await this.#writes;
@@ -151,6 +154,7 @@ export class GameSession {
     }
     this.#saveId = saveId;
     this.game = onSolidGround(loaded.game);
+    this.opening = false;
     this.screen = 'playing';
   }
 

@@ -33,6 +33,10 @@ export const cultureSchema = z
       .max(400)
       .describe('A sentence or two for the character creation screen.'),
     rulerTitle: nameSchema.describe('What its ruler is called, e.g. "King" or "Shogun".'),
+    rulerTitles: z
+      .record(nameSchema, z.array(nameSchema).min(1))
+      .optional()
+      .describe('Other titles, each with the given names it goes with, e.g. "Queen" with "Maud".'),
     familyFirst: z.boolean().describe('True if the family name comes before the given name.'),
     givenNames: z.array(nameSchema).min(20).describe('Given names, usable by anyone.'),
     familyNames: z.array(nameSchema).min(16).describe('Family names or bynames.'),
@@ -49,11 +53,14 @@ export const cultureSchema = z
 /** One of the peoples of the world. */
 export type Culture = z.infer<typeof cultureSchema>;
 
-/** A random personal name in a culture's style and name order. */
-export function personName(dice: Dice, culture: Culture): string {
+/** A random ruler of a culture's country: a title that goes with the name, and the name. */
+export function rulerName(dice: Dice, culture: Culture): string {
   const given = dice.pick(culture.givenNames);
   const family = dice.pick(culture.familyNames);
-  return fullName(culture, given, family);
+  const other = Object.entries(culture.rulerTitles ?? {}).find(([, names]) =>
+    names.includes(given),
+  );
+  return `${other?.[0] ?? culture.rulerTitle} ${fullName(culture, given, family)}`;
 }
 
 /** A first and a family name in the order a culture says them. */

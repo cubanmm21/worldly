@@ -3,7 +3,7 @@
   the clock, a prompt for what E does, and whatever is given as children
   (dialogue, menus). Starts the stage and stops it when it leaves the screen.
 
-  Depends on: stage/stage.ts, game.svelte.ts, graphics.svelte.ts,
+  Depends on: Opening.svelte, Hints.svelte, stage/stage.ts, game.svelte.ts, graphics.svelte.ts,
   core/time.ts.
 -->
 <script lang="ts">
@@ -11,8 +11,10 @@
   import { clockAt, partOfDay } from '../core/time';
   import type { GameSession } from './game.svelte';
   import { graphics } from './graphics.svelte';
+  import Hints from './Hints.svelte';
+  import Opening from './Opening.svelte';
   import type { Sight } from './stage/cameraRig';
-  import { Stage, type Prompt } from './stage/stage';
+  import { Stage, type Lesson, type Prompt } from './stage/stage';
 
   let {
     session,
@@ -29,6 +31,7 @@
   let labels = $state<HTMLElement | undefined>();
   let prompt = $state<Prompt | undefined>();
   let sight = $state<Sight>('hero');
+  let done = $state<Lesson | undefined>();
   let stage: Stage | undefined;
   /** How often the stage was made. More than once for one screen is a bug, and a costly one. */
   let made = 0;
@@ -46,6 +49,8 @@
             return session.game;
           },
           content: session.content,
+          waits: () => session.opening,
+          onDone: (lesson) => (done = lesson),
           quality: graphics.quality,
           act: (action) => {
             session.act(action);
@@ -77,23 +82,34 @@
     untrack(() => stage?.configure(quality));
   });
 
+  /** Ends the opening: the view comes down from the map to the hero. */
+  function descend(): void {
+    session.opening = false;
+    stage?.comeHome();
+  }
+
   const clock = $derived(clockAt(session.game?.hour ?? 0));
 </script>
 
 <div class="world">
   <div class="picture" bind:this={host}></div>
   <div class="labels" bind:this={labels}></div>
-  <p class="clock">
+  <p class="clock" class:hidden={session.opening}>
     <span>{partOfDay(clock.hour)}</span>
     Day {clock.dayOfSeason} of {clock.season}, year {clock.year}
   </p>
   {#if prompt && !session.game?.scene}
     <button class="prompt" onclick={() => stage?.use()}><kbd>E</kbd> {prompt.text}</button>
   {/if}
-  {#if sight !== 'hero'}
+  {#if sight !== 'hero' && !session.opening}
     <button class="home" onclick={() => stage?.comeHome()}><kbd>M</kbd> Back to you</button>
   {/if}
-  {@render children?.()}
+  {#if session.opening && session.game}
+    <Opening game={session.game} content={session.content} {descend} />
+  {:else}
+    {@render children?.()}
+    <Hints {done} quiet={sight !== 'hero' || !!session.game?.scene || !!prompt} />
+  {/if}
 </div>
 
 <style>
@@ -238,6 +254,10 @@
     color: #f4e6bf;
     text-shadow: 0 1px 4px rgb(0 0 0 / 0.75);
     pointer-events: none;
+  }
+
+  .clock.hidden {
+    visibility: hidden;
   }
 
   .clock span {

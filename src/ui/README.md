@@ -27,6 +27,7 @@ Files:
 | `PlayScreen.svelte` | The game: the 3D world, with dialogue, panels, and menus over it. |
 | `WorldView.svelte` | Puts the 3D stage on the screen, with the clock, names, and prompts. |
 | `Dialogue.svelte`, `JourneyPanel.svelte`, `PlacePanel.svelte`, `News.svelte` | Talking, travelling, a settlement picked on the map, and what the last action changed. |
+| `Opening.svelte`, `Hints.svelte` | The lines told over the map as a campaign begins, and what a new player is taught once. Their words are in `content/data/`. |
 | `Settings.svelte`, `graphics.svelte.ts` | The settings, and what they mean for drawing. |
 | `stage/cameraRig.ts` | The camera: one movement of the wheel from the street, through clouds, to the map. |
 | `stage/clouds.ts` | The clouds between the world and its map. |

@@ -18,17 +18,28 @@ import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
 import { residentSchema } from '../core/residents';
 import { z } from '../core/schema';
+import { idSchema } from '../core/ids';
 import { SETTLEMENT_KINDS, placeTextSchema } from '../core/world';
 import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
 import cultures from './data/cultures.json';
 import greetings from './data/greetings.json';
+import hints from './data/hints.json';
+import opening from './data/opening.json';
 import places from './data/places.json';
 import races from './data/races.json';
 import animals from './data/animals.json';
 import residents from './data/residents.json';
 import traits from './data/traits.json';
 import { scenes } from './scenes';
+
+/** Schema for a line that the interface shows by itself. */
+const lineSchema = z
+  .strictObject({
+    id: idSchema.describe('Unique line ID. For a hint, the thing it teaches.'),
+    text: z.string().min(1).max(160).describe('What is shown. May use {placeholders}.'),
+  })
+  .describe('One line of words that no person says.');
 
 /** One kind of data: the schema of an entry, and the contents of its file. */
 interface Table {
@@ -43,6 +54,8 @@ export const tables = {
   classes: { entry: classSchema, file: classes },
   cultures: { entry: cultureSchema, file: cultures },
   greetings: { entry: greetingSchema, file: greetings },
+  hints: { entry: lineSchema, file: hints },
+  opening: { entry: lineSchema, file: opening },
   places: { entry: placeTextSchema, file: places },
   races: { entry: raceSchema, file: races },
   residents: { entry: residentSchema, file: residents },
@@ -91,6 +104,13 @@ export function brokenLinks(data: GameContent): string[] {
   const need = (table: Readonly<Record<string, unknown>>, id: string, where: string): void => {
     if (!Object.hasOwn(table, id)) problems.push(`${where} names "${id}", which does not exist.`);
   };
+  for (const c of Object.values(data.cultures)) {
+    for (const name of Object.values(c.rulerTitles ?? {}).flat()) {
+      if (!c.givenNames.includes(name)) {
+        problems.push(`Culture "${c.id}" gives a ruler's title to "${name}", who is not named.`);
+      }
+    }
+  }
   for (const c of Object.values(data.classes)) {
     const where = `Class "${c.id}"`;
     if (c.cultureId !== undefined) need(data.cultures, c.cultureId, where);
@@ -152,6 +172,11 @@ function simpleOnes(condition: Condition): Condition[] {
   if ('any' in condition) return condition.any;
   return [condition];
 }
+
+/** The lines told over the map as a campaign begins, in order. */
+export const openingLines = Object.values(loadTable('opening', lineSchema, tables.opening.file));
+/** What a new player is taught, in order. The stage tells when each has been done once. */
+export const hintLines = Object.values(loadTable('hints', lineSchema, tables.hints.file));
 
 /** Loads and checks everything. */
 function loadGameData(): GameContent {

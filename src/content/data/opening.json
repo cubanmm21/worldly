@@ -1,0 +1,21 @@
+{
+  "$schema": "./opening.schema.json",
+  "opening": [
+    {
+      "id": "realm",
+      "text": "This is {realm}, and it belongs to {ruler}."
+    },
+    {
+      "id": "roads",
+      "text": "The roads are mended where the tax carts go. Everywhere else, people have stopped asking."
+    },
+    {
+      "id": "letters",
+      "text": "The villages at its edge write letters. They are thanked for writing."
+    },
+    {
+      "id": "place",
+      "text": "One of them is {place}. You will be there before dark."
+    }
+  ]
+}

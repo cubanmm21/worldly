@@ -7,6 +7,22 @@
       "people": "Aldermen",
       "description": "Castles, charters, and long memories. Aldermen keep their oaths and their grudges, and trust stone walls more than strangers.",
       "rulerTitle": "King",
+      "rulerTitles": {
+        "Queen": [
+          "Edith",
+          "Maud",
+          "Isolde",
+          "Avice",
+          "Emmot",
+          "Sibyl",
+          "Joan",
+          "Rohese",
+          "Alys",
+          "Cecily",
+          "Hawise",
+          "Mabel"
+        ]
+      },
       "familyFirst": false,
       "givenNames": [
         "Osric",
@@ -345,6 +361,21 @@
       "people": "Qasiri",
       "description": "Caravans, gardens, and scholars who chart the stars. Among the Qasiri a guest is sacred for three days, and a clever answer is worth a good horse.",
       "rulerTitle": "Sultan",
+      "rulerTitles": {
+        "Sultana": [
+          "Amina",
+          "Darya",
+          "Golnar",
+          "Ilham",
+          "Layla",
+          "Mahin",
+          "Parisa",
+          "Salma",
+          "Yasmin",
+          "Nadira",
+          "Shirin"
+        ]
+      },
       "familyFirst": false,
       "givenNames": [
         "Amina",
@@ -422,6 +453,9 @@
       "people": "Oruuni",
       "description": "The grass sea, where children ride before they walk. The Oruuni own what they can carry, honour the sky, and never leave a rider behind.",
       "rulerTitle": "Khan",
+      "rulerTitles": {
+        "Khatun": ["Khulan", "Odval", "Saran", "Tuya", "Zaya", "Borte", "Oyun", "Alaqai"]
+      },
       "familyFirst": false,
       "givenNames": [
         "Altan",

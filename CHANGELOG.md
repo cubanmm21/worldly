@@ -69,7 +69,10 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
-- A new beginning: the hero is on the road to the first village at the end of the day, for a
+
+- A new campaign opens over the painted map, with a few lines about the land and whoever rules it,
+  and then comes down through the clouds to your character. Any key goes on. New players are shown
+  how to walk, look around, run, and open the map, once each.- A new beginning: the hero is on the road to the first village at the end of the day, for a
   reason that comes from their past, and a courier who knows their name brings a letter (M1-08).
 - Finely made kettle helm, mace, and arming sword (M1-14).
 - A finely made great helm and heater shield, and finer mail hoods (M1-14).
