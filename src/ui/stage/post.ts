@@ -87,13 +87,19 @@ void main() {
 const FINISH = /* glsl */ `
 varying vec2 vUv;
 uniform sampler2D tGlow; uniform sampler2D tBlurred;
-uniform float uNight; uniform float uGlow;
+uniform float uNight; uniform float uGlow; uniform float uHeat; uniform float uClock;
 ${MEND}
 ${FOCUS}
 void main() {
-  vec3 c = world(vUv) + texture2D(tGlow, vUv).rgb * uGlow;
+  vec2 at = vUv;
+  if (uHeat > 0.0) {
+    // Hot air wavers, more toward the edges of what one sees.
+    float edge = smoothstep(0.1, 0.62, length(vUv - 0.5));
+    at += vec2(sin(vUv.y * 46.0 + uClock * 7.0) + sin(vUv.y * 91.0 + uClock * 11.0) * 0.5, 0.0) * 0.0016 * uHeat * edge;
+  }
+  vec3 c = world(at) + texture2D(tGlow, at).rgb * uGlow;
   // The half-size picture takes over as soon as the blur would hide that it is.
-  c = mix(c, texture2D(tBlurred, vUv).rgb, smoothstep(0.02, 0.16, blurAt(vUv.y)));
+  c = mix(c, texture2D(tBlurred, at).rgb, smoothstep(0.02, 0.16, blurAt(vUv.y)));
   float light = dot(c, vec3(0.3, 0.55, 0.15));
   vec3 cool = vec3(0.93, 0.98, 1.1);
   vec3 warm = vec3(1.04, 1.0, 0.94);
@@ -101,6 +107,9 @@ void main() {
   c = mix(vec3(light), c, 1.14);
   vec2 d = (vUv - 0.5) * vec2(1.1, 1.0);
   c *= 1.0 - smoothstep(0.35, 0.95, length(d)) * 0.42;
+  // It glows in from the sides the nearer one comes to a fire that would burn.
+  float beat = 0.88 + 0.12 * sin(uClock * 5.0) * sin(uClock * 2.3);
+  c += vec3(0.62, 0.115, 0.012) * uHeat * uHeat * beat * smoothstep(0.24, 0.78, length(d));
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -144,6 +153,8 @@ const soft = (samples = 0): WebGLRenderTarget =>
 export class Finish {
   /** How strongly near and far ground blur, from 0 to 1. */
   tilt = 1;
+  /** How hot it is where the hero stands, from 0 to 1. */
+  heat = 0;
   /** The row of the picture that is in focus, from 0 at the bottom to 1. */
   centre = 0.5;
   readonly #renderer: WebGLRenderer;
@@ -163,6 +174,8 @@ export class Finish {
   readonly #row = { value: 0.5 };
   readonly #night = { value: 0 };
   readonly #glow = { value: 1 };
+  readonly #heat = { value: 0 };
+  readonly #clock = { value: 0 };
   readonly #stepAcross = { value: new Vector2() };
   readonly #stepDown = { value: new Vector2() };
   readonly #halve = step(HALVE, { tWorld: this.#tWorld, uPixel: this.#pixel });
@@ -202,6 +215,8 @@ export class Finish {
         uCentre: this.#row,
         uNight: this.#night,
         uGlow: this.#glow,
+        uHeat: this.#heat,
+        uClock: this.#clock,
       },
       true,
     );
@@ -239,8 +254,10 @@ export class Finish {
     this.#renderer.setRenderTarget(null);
   }
 
-  /** Draws one frame. */
-  render(night: number): void {
+  /** Draws one frame. `time` in seconds lets hot air waver. */
+  render(night: number, time = 0): void {
+    this.#heat.value = this.heat;
+    this.#clock.value = time;
     const renderer = this.#renderer;
     const blurred = this.#hasBlur && this.tilt > 0.01;
     const radius = 0.0135 * this.tilt;

@@ -99,7 +99,8 @@ ${BURN_GLSL}`;
 const PAINT = /* glsl */ `
 lookInside(cameraPosition);
 changeCrops();
-burnDown(max(step(abs(vLayer - ${skinLayer('planks').toFixed(1)}), 0.5), step(abs(vLayer - ${skinLayer('painted').toFixed(1)}), 0.5)));
+burnDown(max(step(abs(vLayer - ${skinLayer('planks').toFixed(1)}), 0.5),
+  max(step(abs(vLayer - ${skinLayer('painted').toFixed(1)}), 0.5), step(abs(vLayer - ${skinLayer('iron').toFixed(1)}), 0.5))));
 vec3 skinAt = vec3(vSkinUv, floor(vLayer + 0.5));
 vec4 texel = texture(uSkins, skinAt);
 float weather = lookNoise(vWorld.xz * 0.45 + vWorld.y * 0.6) * 0.6
@@ -122,6 +123,9 @@ if (charred > 0.0) {
 if (charred <= 0.0 && vPart.y < 0.5) {
   float much = scorchAt(vWorld.xz);
   if (isCrop() && vPart.x > ${PARTS.nearCrop}.0 - 0.5 && much > 0.25 + 0.5 * lookHash(floor(vWorld.xz * 5.0))) discard;
+  // Awnings and flags go before the wood that holds them.
+  bool cloth = abs(vLayer - ${skinLayer('cloth').toFixed(1)}) < 0.5 || abs(vLayer - ${skinLayer('banners').toFixed(1)}) < 0.5;
+  if (cloth && lookNoise(faceOf(floor(vWorld * 7.0)) * 0.11 + 3.0) < much * 1.9) discard;
   if (vPart.x < ${PARTS.ruin}.0 - 0.5) diffuseColor.rgb = scorched(diffuseColor.rgb, vWorld, much * 0.9);
 }`;
 
@@ -132,7 +136,7 @@ if (vTint.a > 0.01 && vBurnt.w > 0.5) {
   float glass = smoothstep(0.3, 0.9, texel.a) * step(0.5, vPart.y);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012), smoothstep(0.05, 0.3, vBurnt.x) * glass);
   float licks = lookNoise(vWorld.xz * 1.7 + vec2(vWorld.y * 1.4 - uTime * 3.4, uTime));
-  totalEmissiveRadiance += mix(vec3(1.0, 0.16, 0.012), vec3(2.3, 0.95, 0.16), smoothstep(0.25, 0.8, licks)) * glass * vBurnt.y * (0.2 + licks);
+  totalEmissiveRadiance += mix(vec3(1.0, 0.16, 0.012), vec3(2.3, 0.95, 0.16), smoothstep(0.25, 0.8, licks)) * glass * vBurnt.y * uFireAlive * (0.2 + licks);
 } else if (vTint.a > 0.01) {
   roughnessFactor = 0.32;
   float flicker = 0.9 + 0.1 * sin(uTime * 9.0 + vWorld.x * 3.0) * sin(uTime * 5.3 + vWorld.z * 2.0);
@@ -140,7 +144,7 @@ if (vTint.a > 0.01 && vBurnt.w > 0.5) {
   vec3 light = mix(vec3(1.0, 0.40, 0.09), vec3(1.0, 0.60, 0.24), fract(vTint.a * 7.3));
   if (always) light = texel.rgb * tint * 1.6;
   if (abs(vLayer - ${skinLayer('stained').toFixed(1)}) < 0.5) light = texel.rgb * 2.2;
-  float strength = always ? 1.5 * flicker : uNight * vTint.a * 2.1;
+  float strength = always ? 1.5 * flicker * (1.0 - 0.96 * smoothstep(0.1, 0.3, scorchAt(vWorld.xz))) : uNight * vTint.a * 2.1;
   totalEmissiveRadiance += light * strength * smoothstep(0.3, 0.9, texel.a);
 } else {
   float right = texture(uSkins, skinAt + vec3(${(1 / SKIN_PIXELS).toFixed(6)}, 0.0, 0.0)).a;

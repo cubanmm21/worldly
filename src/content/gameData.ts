@@ -252,7 +252,7 @@ export function brokenLinks(data: GameContent): string[] {
     const buildings = Object.fromEntries(
       (data.layouts[f.id]?.buildings ?? []).map((b) => [b.id, b]),
     );
-    for (const id of [...f.spared, ...f.also.map((a) => a.building)]) need(buildings, id, where);
+    for (const id of [...f.spared, ...f.razed, ...f.also.map((a) => a.building)]) need(buildings, id, where);
     for (const { cue } of f.stages) if (cue !== undefined) need(data.cues, cue, where);
   }
   for (const p of Object.values(data.posts)) {

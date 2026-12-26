@@ -668,7 +668,10 @@ export class Stage {
       // What the camera turned to stands high on the picture, and must be sharp there.
       const still = near ? Math.max(this.#rig.shown, this.#rig.close) : 0;
       this.#finish.tilt = (1 - flat * 0.93) * (1 - 0.9 * still);
-      this.#finish.render(look.uNight.value);
+      const heat = near && !this.#filmed ? this.#blaze.heatAt(this.#heroAt.x, this.#heroAt.z) : 0;
+      this.#finish.heat += (Math.min(1, heat) - this.#finish.heat) * (1 - Math.exp(-seconds * 4));
+      if (this.#finish.heat < 0.004) this.#finish.heat = 0;
+      this.#finish.render(look.uNight.value, look.uTime.value);
     }
     const dusk = near ? look.uNight.value : 0;
     this.#dusk += (dusk - this.#dusk) * (1 - Math.exp(-seconds * 3));

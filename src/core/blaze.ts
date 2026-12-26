@@ -73,6 +73,10 @@ export const fireSchema = z
       .strictObject({ at: atSchema, within: z.number().min(5).max(80) })
       .optional()
       .describe('Where all of it is seen. The camera turns to it there, as long as it burns.'),
+    razed: z
+      .array(idSchema)
+      .default([])
+      .describe('Buildings of which hardly a wall is left in the end.'),
     stages: z.array(stageSchema).min(1).describe('In the order of the story. The last one counts.'),
     barriers: z.array(barrierSchema).max(20),
   })

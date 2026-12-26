@@ -150,7 +150,7 @@ export function* scorchGround(plan: TownPlan, sources: readonly Source[]): Work 
       }
       // Among the houses hardly a blade is left; sparks lit patches farther out.
       const patch = hash(Math.floor(i / 5), Math.floor(row / 5), 31);
-      const drift = Math.min(0.62, near * 0.42) + (patch > 0.8 ? near * 0.4 : 0);
+      const drift = Math.min(0.76, near * 0.95) + (patch > 0.8 ? near * 0.4 : 0);
       if (drift > much) when = Math.min(when, 0.55);
       much = Math.max(much, drift);
       const at = (row * spots + i) * 2;

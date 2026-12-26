@@ -113,6 +113,15 @@
             ],
             "additionalProperties": false
           },
+          "razed": {
+            "default": [],
+            "description": "Buildings of which hardly a wall is left in the end.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
           "stages": {
             "minItems": 1,
             "type": "array",
@@ -280,6 +289,7 @@
           "lasts",
           "also",
           "spared",
+          "razed",
           "stages",
           "barriers"
         ],

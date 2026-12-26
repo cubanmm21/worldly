@@ -117,7 +117,7 @@ const SINGED_GLSL = /* glsl */ `{
   float much = scorchAt(vWorld.xz);
   if (much > 0.02) {
     float bit = lookHash(floor(vMapUv * vec2(textureSize(map, 0)) / 3.0) + 5.0);
-    if (bit < much * 0.8 * leaf) discard;
+    if (bit < much * 0.6 * leaf) discard;
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.032, 0.026, 0.022) * (0.6 + bit), min(1.0, much * 1.3) * 0.88);
   }
 }`;

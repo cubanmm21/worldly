@@ -24,9 +24,10 @@ const OWN_HOUSE = 'house-1';
 const COAL: Coat = { skin: 'timber', tint: '#2a2421' };
 const COALS: Coat = { skin: 'bark', tint: '#1f1b19' };
 const RUBBLE: Coat = { skin: 'rubble', tint: '#5d5650' };
+const STONE: Coat = { skin: 'ashlar', tint: '#a39a8e' };
 const HEAP: Coat = { skin: 'soil', tint: '#4a4542' };
 const POST: Coat = { skin: 'timber', tint: '#6a5a4c' };
-const PLANKS: Coat = { skin: 'planks', tint: '#80705c' };
+const PLANKS: Coat = { skin: 'planks', tint: '#b09a7c' };
 const TRODDEN: Coat = { skin: 'soil', tint: '#b8a888' };
 const IRON: Coat = { skin: 'iron', tint: '#8a8784' };
 
@@ -115,6 +116,9 @@ function remains(
 ): void {
   const between = (a: number, b: number): number => a + (b - a) * rand();
   const [w, d] = [width / 2 - 0.5, depth / 2 - 0.5];
+  // Where the door was one looks into the dark.
+  if (use !== 'silo' && use !== 'hall')
+    m.box(0, 0.06, depth / 2, 1.3, 2.1, 0.1, { skin: 'plain', tint: '#120f0e' });
   const large = Math.min(3, Math.max(1, (width * depth) / 50));
   for (let i = 0; i < 2 + large * 2; i++) {
     const [x, z] = [between(-w, w) * 0.75, between(-d, d) * 0.75];
@@ -173,13 +177,13 @@ function doorpost(m: Mason, b: Building): void {
 
 /** The cellar hatch before the hall, and the beam that came down across it. */
 function hatchUnderBeam(m: Mason, b: Building, ground: (x: number, z: number) => number): void {
-  const [x, z] = [4, b.depth / 2 + 1.5];
+  const [x, z] = [4, b.depth / 2 + 1.9];
   m.at(x, ground(x, z), z, 0.12, () => {
-    m.box(0, -0.1, 0, 1.7, 0.2, 1.5, RUBBLE);
-    m.box(0, 0.08, 0, 1.4, 0.08, 1.2, PLANKS);
-    for (const side of [-0.4, 0.4]) m.box(side, 0.15, 0, 0.09, 0.03, 1.2, IRON);
-    m.box(0, 0.16, 0.45, 0.24, 0.05, 0.06, IRON);
-    m.beam([-2.6, 0.12, -0.7], [2.3, 0.42, 0.55], 0.34, COAL);
+    m.box(0, -0.1, 0, 2.3, 0.3, 2.0, STONE);
+    m.box(0, 0.18, 0, 1.8, 0.08, 1.5, PLANKS);
+    for (const side of [-0.5, 0.5]) m.box(side, 0.25, 0, 0.1, 0.03, 1.5, IRON);
+    m.box(0, 0.26, 0.6, 0.26, 0.05, 0.07, IRON);
+    m.beam([-2.8, 0.1, -0.6], [2.5, 0.62, 0.3], 0.34, COAL);
     m.beam([2.0, 0.1, -1.5], [0.9, 1.5, -2.2], 0.2, COALS);
   });
   // What is left of the front: a leaning gable post on each side.

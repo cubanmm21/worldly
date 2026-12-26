@@ -209,23 +209,27 @@ void burnDown(float board) {
     return;
   }
   float late = smoothstep(0.42, 0.96, burnt);
+  // Above 1 it falls in altogether.
+  float razed = max(burnt - 1.0, 0.0);
   bool wood = abs(vPart.x - ${PARTS.frame}.0) < 0.5;
   float tall = lookNoise(vWorld.xz * 0.31 + 40.0);
+  if (board > 0.5) {
+    // Doors, shutters, floors, and the iron on them.
+    float gone = smoothstep(0.35, 0.85, burnt) * 1.05 - 0.05;
+    if (ragged < gone) discard;
+    emberEdge = 1.0 - smoothstep(0.0, 0.1, ragged - gone);
+  }
   if (wood) {
-    if (board > 0.5) {
-      float gone = smoothstep(0.35, 0.85, burnt) * 1.05 - 0.05;
-      if (ragged < gone) discard;
-      emberEdge = 1.0 - smoothstep(0.0, 0.1, ragged - gone);
-    } else if (late > 0.0) {
+    if (board < 0.5 && late > 0.0) {
       // Posts outlast the walls between them.
-      float stands = mix(14.0, 1.9 + tall * 5.2 + ragged, late);
+      float stands = mix(14.0, max(0.35 + ragged, 1.9 + tall * 5.2 + ragged - razed * 8.0), late);
       if (up > stands) discard;
       emberEdge = 1.0 - smoothstep(0.0, 0.35, stands - up);
     }
     charred = smoothstep(0.04, 0.32, burnt);
   } else {
     if (late > 0.0) {
-      float stands = mix(14.0, 0.5 + smoothstep(0.25, 0.8, tall) * 4.6 + ragged * 1.3, late);
+      float stands = mix(14.0, max(0.3 + ragged, 0.5 + smoothstep(0.25, 0.8, tall) * 4.6 + ragged * 1.3 - razed * 6.0), late);
       if (up > stands) discard;
       emberEdge = (1.0 - smoothstep(0.0, 0.12, stands - up)) * 0.5;
     }

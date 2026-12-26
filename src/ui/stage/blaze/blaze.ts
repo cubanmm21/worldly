@@ -25,7 +25,10 @@ import {
   blazeOf,
   burntShare,
   catchesAt,
+  FIRE_REACH,
+  HEAT_REACH,
   lineIn,
+  metresToFire,
   type Blaze,
   type FireLine,
 } from '../../../core/blaze';
@@ -77,6 +80,10 @@ const LAGS = 5;
 /** Seconds the flames take to die once the fire is out, and the ash to settle. */
 const DIES = 5;
 const SETTLES = 8;
+/** What still glows in burnt wood on the morning after, 1 being the fire itself. */
+const AFTERGLOW = 0.05;
+/** How much farther than others a building comes down that is razed. */
+const RAZED = 0.6;
 /** What stands about and burns, with the size of its flames. */
 const TINDER: Partial<Record<FixtureKind, number>> = {
   haystack: 2.2,
@@ -164,6 +171,17 @@ export class BlazeView {
   /** The middle of the fire, if there is one. */
   get middle(): { readonly x: number; readonly z: number } | undefined {
     return this.#blaze && this.#village?.plan;
+  }
+
+  /** How hot it is at a spot, from 0 to 1: a warning before fire closes the way. */
+  heatAt(x: number, z: number): number {
+    const [blaze, village] = [this.#blaze, this.#village];
+    if (!blaze || !village || blaze.isOut) return 0;
+    return village.lines.reduce((most, { line, from, until }) => {
+      if (blaze.clock < from || blaze.clock > until) return most;
+      const far = metresToFire(line, { x, z });
+      return Math.max(most, 1 - (far - FIRE_REACH) / (HEAT_REACH - FIRE_REACH));
+    }, 0);
   }
 
   /** What to look at from a spot, if all of the fire is seen from there. */
@@ -285,8 +303,11 @@ export class BlazeView {
     put(0, 0);
     plan.buildings.forEach((b, i) => {
       const burnt = burntShare(shown, catches[i]);
-      const heat = heatOf(burnt) * alive + (burnt > 0.9 ? 0.1 : 0);
-      put((i % 255) + 1, burnt, heat, this.#floors.get(b) ?? this.#floorOf(b));
+      const heat = heatOf(burnt) * alive + (burnt > 0.9 ? AFTERGLOW : 0);
+      const falls = b.id !== undefined && blaze.fire.razed.includes(b.id);
+      const since = blaze.isOut ? 1 : this.#clock - (catches[i] ?? 1) - blaze.fire.lasts;
+      const down = falls ? Math.max(0, Math.min(RAZED, since * 6)) : 0;
+      put((i % 255) + 1, burnt + down, heat, this.#floors.get(b) ?? this.#floorOf(b));
     });
     const isLate = this.#clock > 0.66;
     put(TAGS.felled, isLate ? 1 : 0);

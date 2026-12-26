@@ -154,7 +154,7 @@ export function buildFlames(flames: readonly Flame[], look: Look): Mesh<Instance
         vec2 cloud = vec2(x * 1.9 + vSeed * 17.0, y * shape * 1.9 - t * 2.0);
         float n = lookNoise(cloud) * 0.6 + lookNoise(cloud * 2.4 + 7.0) * 0.4;
         float body = (top - y) * 1.15 + (n - 0.55) * (0.35 + 1.1 * y);
-        body *= smoothstep(-0.05, 0.12, y + (n - 0.5) * 0.12) * smoothstep(1.0, 0.8, abs(x));
+        body *= smoothstep(0.0, 0.15, y + (n - 0.62) * 0.16) * smoothstep(1.0, 0.8, abs(x));
         if (body < 0.03) discard;
         float hot = body * (1.25 - y * 0.6);
         // Every pixel wavers a little, so that no colour lies flat.
@@ -316,7 +316,7 @@ export function buildSparks(flames: readonly Flame[], count: number, look: Look)
           vLight = heat * uFireAlive * (1.0 - age) * (0.55 + 0.45 * sin(uTime * 11.0 + aRandom.x * 60.0));
           vec4 seen = viewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * seen;
-          gl_PointSize = max(1.3, (0.06 + aRandom.y * 0.09) * projectionMatrix[1][1] * uHeight * 0.69 / -seen.z);
+          gl_PointSize = clamp((0.05 + aRandom.y * 0.07) * projectionMatrix[1][1] * uHeight * 0.69 / -seen.z, 1.3, uHeight * 0.011);
           if (vLight < 0.02) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
         }`,
       fragmentShader: /* glsl */ `
@@ -358,7 +358,7 @@ export function buildFlakes(count: number, look: Look): Points {
           vColour = ember ? vec4(vec3(3.0, 0.8, 0.1) * cover, cover * 0.4) : vec4(ash * cover, cover);
           vec4 seen = viewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * seen;
-          gl_PointSize = max(1.0, (0.035 + position.y * 0.05) * projectionMatrix[1][1] * uHeight * 0.69 / -seen.z);
+          gl_PointSize = clamp((0.035 + position.y * 0.05) * projectionMatrix[1][1] * uHeight * 0.69 / -seen.z, 1.0, uHeight * 0.009);
           if (cover < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
         }`,
       fragmentShader: /* glsl */ `

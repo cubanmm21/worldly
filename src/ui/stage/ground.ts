@@ -143,8 +143,8 @@ if (uScorchBox.w > 0.5) {
   float beat = lookNoise(vWorld.xz * 0.5 + uTime * 0.35);
   // From afar they become one faint glow, or they would only flicker.
   bits = mix(0.05, smoothstep(0.7, 0.95, bits), 1.0 - smoothstep(0.03, 0.12, length(fwidth(vWorld.xz))));
-  totalEmissiveRadiance += vec3(1.5, 0.3, 0.03) * bits * smoothstep(0.55, 0.95, much)
-    * beat * (uFireAlive + 0.12 * uAsh);
+  totalEmissiveRadiance += vec3(0.75, 0.11, 0.008) * bits * smoothstep(0.55, 0.95, much)
+    * beat * (uFireAlive + 0.05 * uAsh);
 }`;
 
 /** GLSL that cuts off the rock around an open cave a little above the hero's head. */

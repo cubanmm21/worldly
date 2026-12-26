@@ -16,6 +16,7 @@
         { "building": "ketch-shed", "from": 0.36 }
       ],
       "spared": ["shrine", "smithy", "cellar-hall", "cellar-ketch", "cellar-south", "cellar-west"],
+      "razed": ["hall"],
       "stages": [
         {
           "flag": "a4-slept",

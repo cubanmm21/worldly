@@ -280,6 +280,7 @@ export class Sky {
       const light = 1 - 0.62 * nightAt(hour);
       const much = this.#pall * 0.86;
       this.#sun.intensity *= 1 - 0.8 * this.#pall;
+      this.#fill.intensity *= 1 + 0.75 * this.#pall;
       this.#sun.color.lerp(SCRATCH.set(pall), much);
       this.#fill.color.lerp(SCRATCH.set(pall), much);
       this.#fill.groundColor.lerp(SCRATCH.set('#5c5a5a'), much);
@@ -301,7 +302,7 @@ export class Sky {
       this.#fill.color.lerp(SCRATCH.set(night), smother * 0.4);
       for (const name of ['uZenith', 'uHorizon']) {
         const colour = uniforms[name]?.value as Color;
-        colour.lerp(SCRATCH.set(night).multiplyScalar(0.07), smother * dims.sky);
+        colour.lerp(SCRATCH.set(night).multiplyScalar(0.05), smother * dims.sky);
       }
     }
 
@@ -362,7 +363,7 @@ export class Sky {
     const far = Math.max(1, Math.hypot(dx, dz));
     // From near by it stands high in the sky, from far away it is a low glow.
     const near = 1 / (1 + (far / 420) ** 2);
-    this.#smother = fire.strength * near;
+    this.#smother = fire.strength * (1 - smooth(350, 1500, far));
     way.set(
       dx / far,
       dz / far,
@@ -394,11 +395,11 @@ export class Sky {
 
 /** What a great fire leaves in the sky: the strength of its glow, and the grey of its smoke by day. */
 const EMBERS = {
-  glow: 0.34,
+  glow: 0.2,
   pall: '#a9a7a6',
   /** What is left of the night around it: the colour, and how much of each light goes. */
   night: '#6b6474',
-  dims: { sun: 0.8, fill: 0.8, sky: 1 },
+  dims: { sun: 0.84, fill: 0.84, sky: 1 },
 } as const;
 const SCRATCH = new Color();
 const AXES = { right: new Vector3(), up: new Vector3() };

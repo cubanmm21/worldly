@@ -253,6 +253,9 @@ export function putDoor(site: Site, x: number, style: DoorStyle, y = 0): void {
   });
 }
 
+/** Bricks that stood in a fire. */
+const SOOTY = '#4a3f3a';
+
 /** A chimney from y0 up to y1, smoking. */
 export function chimney(
   site: Site,
@@ -269,6 +272,8 @@ export function chimney(
   const foot = site.rooms ? y0 : Math.min(0, y0);
   const stack: Coat = { ...coat, upright: false };
   m.as('thing', () => m.box(x, foot, z, size, y1 - foot, size * 0.85, stack, 'sides'));
+  if (foot > 0)
+    m.as('ruin', () => m.box(x, 0, z, size, foot, size * 0.85, { ...stack, tint: SOOTY }, 'sides'));
   m.box(x, y1 - 0.12, z, size + 0.16, 0.16, size * 0.85 + 0.16, cap);
   for (const dx of [-0.2, 0.2]) {
     m.at(x + dx * size, y1 + 0.04, z, 0, () =>
