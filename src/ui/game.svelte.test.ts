@@ -10,7 +10,8 @@ import { describe, expect, it } from 'vitest';
 import { TEMPLATE_SEED } from '../core/handwork';
 import { parseSave } from '../core/save';
 import { findPlace } from '../core/places';
-import { testCharacter, testContent } from '../core/testFixtures';
+import { gameData } from '../content/gameData';
+import { testCharacter, testContent as withoutStory } from '../core/testFixtures';
 import type { SaveStore } from '../platform/saveStore';
 import { GameSession } from './game.svelte';
 
@@ -32,6 +33,9 @@ function memoryStore(failWrites = false): SaveStore & { saves: Map<string, strin
     },
   };
 }
+
+/** The test content with the story as it is told to players. */
+const testContent = { ...withoutStory, chapters: gameData.chapters, cues: gameData.cues };
 
 /** A session over `store`. */
 function sessionFor(store: SaveStore): GameSession {

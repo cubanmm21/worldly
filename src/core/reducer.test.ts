@@ -33,8 +33,8 @@ describe('createGame', () => {
     expect(game.scene).toBeNull();
     expect(game.inTown).toBe(false);
     expect(game.encounters).toEqual([]);
-    // Why they went for help, and the first task.
-    expect(game.notices).toHaveLength(2);
+    // Why they went for help.
+    expect(game.notices).toHaveLength(1);
     expect(game.notices.join()).not.toContain('{');
     expect(game.placeId).toBe(game.world.startId);
     expect(game.silver).toBe(60); // a merchant's purse
