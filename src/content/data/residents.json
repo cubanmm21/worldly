@@ -30,44 +30,27 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#2f5a6b",
-            "#e2c078",
-            "#6b4a30"
-          ]
+          "colours": ["#2f5a6b", "#e2c078", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "back": {
           "piece": "cloak",
-          "colours": [
-            "#7a3a2a",
-            "#e2c078"
-          ]
+          "colours": ["#7a3a2a", "#e2c078"]
         },
         "neck": {
           "piece": "amulet",
-          "colours": [
-            "#c9a04a",
-            "#3f7a8a"
-          ]
+          "colours": ["#c9a04a", "#3f7a8a"]
         }
       },
       "stays": [
@@ -125,43 +108,27 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#8a3f5a",
-            "#ecd9a8",
-            "#6b4a30"
-          ]
+          "colours": ["#8a3f5a", "#ecd9a8", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "neck": {
           "piece": "beads",
-          "colours": [
-            "#ecd9a8",
-            "#8a3f5a"
-          ]
+          "colours": ["#ecd9a8", "#8a3f5a"]
         },
         "ring1": {
           "piece": "ring",
-          "colours": [
-            "#c9a04a"
-          ]
+          "colours": ["#c9a04a"]
         }
       },
       "stays": [
@@ -219,43 +186,27 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#5f7a3c",
-            "#d9b566",
-            "#6b4a30"
-          ]
+          "colours": ["#5f7a3c", "#d9b566", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "belt2": {
           "piece": "knife",
-          "colours": [
-            "#6b4a30",
-            "#9aa0a8"
-          ]
+          "colours": ["#6b4a30", "#9aa0a8"]
         },
         "hands": {
           "piece": "gloves",
-          "colours": [
-            "#5a3d26"
-          ]
+          "colours": ["#5a3d26"]
         }
       },
       "stays": [
@@ -313,37 +264,23 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#b98234",
-            "#6b3a26",
-            "#6b4a30"
-          ]
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "head": {
           "piece": "feltCap",
-          "colours": [
-            "#6b3a26",
-            "#e2c078"
-          ]
+          "colours": ["#6b3a26", "#e2c078"]
         }
       },
       "stays": [
@@ -402,38 +339,23 @@
       "outfit": {
         "body": {
           "piece": "dress",
-          "colours": [
-            "#4a5a6a",
-            "#d8c9a0",
-            "#6b4a30"
-          ]
+          "colours": ["#4a5a6a", "#d8c9a0", "#6b4a30"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "belt2": {
           "piece": "book",
-          "colours": [
-            "#5a3a24",
-            "#c9a04a"
-          ]
+          "colours": ["#5a3a24", "#c9a04a"]
         },
         "back": {
           "piece": "cloak",
-          "colours": [
-            "#5a5044",
-            "#d8c9a0"
-          ]
+          "colours": ["#5a5044", "#d8c9a0"]
         }
       },
       "stays": [
@@ -452,14 +374,8 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "at": [
-              2.6,
-              -307
-            ],
-            "faces": [
-              0,
-              -1
-            ]
+            "at": [2.6, -307],
+            "faces": [0, -1]
           }
         },
         {
@@ -537,44 +453,27 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#6a5a48",
-            "#a8472f",
-            "#6b4a30"
-          ]
+          "colours": ["#6a5a48", "#a8472f", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#9a4a2e"
-          ]
+          "colours": ["#9a4a2e"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "back": {
           "piece": "cloak",
-          "colours": [
-            "#5c4a3a",
-            "#8a6a44"
-          ]
+          "colours": ["#5c4a3a", "#8a6a44"]
         },
         "head": {
           "piece": "hood",
-          "colours": [
-            "#5c4a3a",
-            "#8a6a44"
-          ]
+          "colours": ["#5c4a3a", "#8a6a44"]
         }
       },
       "stays": [
@@ -588,14 +487,8 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "at": [
-              -9,
-              -281
-            ],
-            "faces": [
-              1,
-              0.2
-            ]
+            "at": [-9, -281],
+            "faces": [1, 0.2]
           }
         },
         {
@@ -658,37 +551,23 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#7a2a30",
-            "#d8c088",
-            "#6b4a30"
-          ]
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#4a4540"
-          ]
+          "colours": ["#4a4540"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#9aa0a8",
-            "#6b4a30"
-          ]
+          "colours": ["#9aa0a8", "#6b4a30"]
         }
       },
       "stays": [
@@ -702,14 +581,8 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "at": [
-              2,
-              -254
-            ],
-            "faces": [
-              -1,
-              0.3
-            ]
+            "at": [2, -254],
+            "faces": [-1, 0.3]
           }
         },
         {
@@ -763,37 +636,23 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#7a2a30",
-            "#d8c088",
-            "#6b4a30"
-          ]
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#4a4540"
-          ]
+          "colours": ["#4a4540"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#9aa0a8",
-            "#6b4a30"
-          ]
+          "colours": ["#9aa0a8", "#6b4a30"]
         }
       },
       "stays": [
@@ -807,14 +666,8 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "at": [
-              3.4,
-              -251.6
-            ],
-            "faces": [
-              -1,
-              -0.3
-            ]
+            "at": [3.4, -251.6],
+            "faces": [-1, -0.3]
           }
         },
         {
@@ -868,58 +721,35 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#3a3c42",
-            "#8e2430",
-            "#6b4a30"
-          ]
+          "colours": ["#3a3c42", "#8e2430", "#6b4a30"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#7f858d",
-            "#6b4a30"
-          ]
+          "colours": ["#7f858d", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#33343a"
-          ]
+          "colours": ["#33343a"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#2e221a"
-          ]
+          "colours": ["#2e221a"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "back": {
           "piece": "cloak",
-          "colours": [
-            "#8e2430",
-            "#c9a04a"
-          ]
+          "colours": ["#8e2430", "#c9a04a"]
         },
         "neck": {
           "piece": "amulet",
-          "colours": [
-            "#c9a04a",
-            "#8e2430"
-          ]
+          "colours": ["#c9a04a", "#8e2430"]
         },
         "armour": {
           "piece": "plate",
-          "colours": [
-            "#4a4d55",
-            "#c9a04a"
-          ]
+          "colours": ["#4a4d55", "#c9a04a"]
         }
       },
       "stays": [
@@ -933,14 +763,8 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "at": [
-              14.4,
-              -236.5
-            ],
-            "faces": [
-              -1,
-              0
-            ]
+            "at": [14.4, -236.5],
+            "faces": [-1, 0]
           }
         },
         {
@@ -1007,44 +831,27 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#3a3c42",
-            "#8e2430",
-            "#6b4a30"
-          ]
+          "colours": ["#3a3c42", "#8e2430", "#6b4a30"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#7f858d",
-            "#6b4a30"
-          ]
+          "colours": ["#7f858d", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#33343a"
-          ]
+          "colours": ["#33343a"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#2e221a"
-          ]
+          "colours": ["#2e221a"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "armour": {
           "piece": "plate",
-          "colours": [
-            "#6a6f78",
-            "#6b4a30"
-          ]
+          "colours": ["#6a6f78", "#6b4a30"]
         }
       },
       "stays": [
@@ -1058,14 +865,8 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "at": [
-              16.4,
-              -239.4
-            ],
-            "faces": [
-              -1,
-              0.6
-            ]
+            "at": [16.4, -239.4],
+            "faces": [-1, 0.6]
           }
         },
         {
@@ -1131,51 +932,31 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#7a2a30",
-            "#d8c088",
-            "#6b4a30"
-          ]
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#4a4540"
-          ]
+          "colours": ["#4a4540"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#9aa0a8",
-            "#6b4a30"
-          ]
+          "colours": ["#9aa0a8", "#6b4a30"]
         }
       },
       "stays": [
         {
           "day": {
             "settlement": "ashfield",
-            "at": [
-              4.6,
-              -100
-            ],
-            "faces": [
-              -1,
-              -0.4
-            ]
+            "at": [4.6, -100],
+            "faces": [-1, -0.4]
           }
         }
       ],
@@ -1215,44 +996,27 @@
       "outfit": {
         "body": {
           "piece": "longCoat",
-          "colours": [
-            "#4b4a52",
-            "#e6e0d0",
-            "#6b4a30"
-          ]
+          "colours": ["#4b4a52", "#e6e0d0", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "belt2": {
           "piece": "book",
-          "colours": [
-            "#2e221a",
-            "#c9a04a"
-          ]
+          "colours": ["#2e221a", "#c9a04a"]
         },
         "head": {
           "piece": "coifCap",
-          "colours": [
-            "#e6e0d0",
-            "#4b4a52"
-          ]
+          "colours": ["#e6e0d0", "#4b4a52"]
         }
       },
       "stays": [
@@ -1309,51 +1073,31 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#3a3c42",
-            "#8e2430",
-            "#6b4a30"
-          ]
+          "colours": ["#3a3c42", "#8e2430", "#6b4a30"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#7f858d",
-            "#6b4a30"
-          ]
+          "colours": ["#7f858d", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#33343a"
-          ]
+          "colours": ["#33343a"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#2e221a"
-          ]
+          "colours": ["#2e221a"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "armour": {
           "piece": "plate",
-          "colours": [
-            "#aab0ba",
-            "#c9a04a"
-          ]
+          "colours": ["#aab0ba", "#c9a04a"]
         },
         "neck": {
           "piece": "amulet",
-          "colours": [
-            "#c9a04a",
-            "#8e2430"
-          ]
+          "colours": ["#c9a04a", "#8e2430"]
         }
       },
       "stays": [
@@ -1409,37 +1153,23 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#3a3c42",
-            "#8e2430",
-            "#6b4a30"
-          ]
+          "colours": ["#3a3c42", "#8e2430", "#6b4a30"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#7f858d",
-            "#6b4a30"
-          ]
+          "colours": ["#7f858d", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#33343a"
-          ]
+          "colours": ["#33343a"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#2e221a"
-          ]
+          "colours": ["#2e221a"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         }
       },
       "stays": [
@@ -1512,37 +1242,23 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#4a4434",
-            "#3a352a",
-            "#6b4a30"
-          ]
+          "colours": ["#4a4434", "#3a352a", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#3a352a"
-          ]
+          "colours": ["#3a352a"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#2e221a"
-          ]
+          "colours": ["#2e221a"]
         },
         "back": {
           "piece": "cloak",
-          "colours": [
-            "#3f3d33",
-            "#2e2c26"
-          ]
+          "colours": ["#3f3d33", "#2e2c26"]
         },
         "head": {
           "piece": "hood",
-          "colours": [
-            "#3f3d33",
-            "#2e2c26"
-          ]
+          "colours": ["#3f3d33", "#2e2c26"]
         }
       },
       "stays": [
@@ -1597,44 +1313,27 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#7a2a30",
-            "#d8c088",
-            "#6b4a30"
-          ]
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#4a4540"
-          ]
+          "colours": ["#4a4540"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#9aa0a8",
-            "#6b4a30"
-          ]
+          "colours": ["#9aa0a8", "#6b4a30"]
         },
         "belt2": {
           "piece": "book",
-          "colours": [
-            "#5a3a24",
-            "#c9a04a"
-          ]
+          "colours": ["#5a3a24", "#c9a04a"]
         }
       },
       "stays": [
@@ -1681,43 +1380,27 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#7a2a30",
-            "#d8c088",
-            "#6b4a30"
-          ]
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#4a4540"
-          ]
+          "colours": ["#4a4540"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#9aa0a8",
-            "#6b4a30"
-          ]
+          "colours": ["#9aa0a8", "#6b4a30"]
         },
         "hands": {
           "piece": "gloves",
-          "colours": [
-            "#5a3d26"
-          ]
+          "colours": ["#5a3d26"]
         }
       },
       "stays": [
@@ -1735,14 +1418,8 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "at": [
-              -28,
-              74
-            ],
-            "faces": [
-              0.1,
-              1
-            ]
+            "at": [-28, 74],
+            "faces": [0.1, 1]
           }
         },
         {
@@ -1809,44 +1486,27 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#7a2a30",
-            "#d8c088",
-            "#6b4a30"
-          ]
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#4a4540"
-          ]
+          "colours": ["#4a4540"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#9aa0a8",
-            "#6b4a30"
-          ]
+          "colours": ["#9aa0a8", "#6b4a30"]
         },
         "back": {
           "piece": "cloak",
-          "colours": [
-            "#4a5238",
-            "#2e2c26"
-          ]
+          "colours": ["#4a5238", "#2e2c26"]
         }
       },
       "stays": [
@@ -1893,37 +1553,23 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#7a2a30",
-            "#d8c088",
-            "#6b4a30"
-          ]
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#4a4540"
-          ]
+          "colours": ["#4a4540"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#9aa0a8",
-            "#6b4a30"
-          ]
+          "colours": ["#9aa0a8", "#6b4a30"]
         }
       },
       "stays": [
@@ -1970,37 +1616,23 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#7a2a30",
-            "#d8c088",
-            "#6b4a30"
-          ]
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#4a4540"
-          ]
+          "colours": ["#4a4540"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#9aa0a8",
-            "#6b4a30"
-          ]
+          "colours": ["#9aa0a8", "#6b4a30"]
         }
       },
       "stays": [
@@ -2047,37 +1679,23 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#7a2a30",
-            "#d8c088",
-            "#6b4a30"
-          ]
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#4a4540"
-          ]
+          "colours": ["#4a4540"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#9aa0a8",
-            "#6b4a30"
-          ]
+          "colours": ["#9aa0a8", "#6b4a30"]
         }
       },
       "stays": [
@@ -2124,44 +1742,27 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#7a2a30",
-            "#d8c088",
-            "#6b4a30"
-          ]
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#4a4540"
-          ]
+          "colours": ["#4a4540"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#9aa0a8",
-            "#6b4a30"
-          ]
+          "colours": ["#9aa0a8", "#6b4a30"]
         },
         "belt2": {
           "piece": "book",
-          "colours": [
-            "#6b3a26",
-            "#c9a04a"
-          ]
+          "colours": ["#6b3a26", "#c9a04a"]
         }
       },
       "stays": [
@@ -2208,51 +1809,31 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#7a2a30",
-            "#d8c088",
-            "#6b4a30"
-          ]
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
         },
         "legs": {
           "piece": "trousers",
-          "colours": [
-            "#4a4540"
-          ]
+          "colours": ["#4a4540"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#9aa0a8",
-            "#6b4a30"
-          ]
+          "colours": ["#9aa0a8", "#6b4a30"]
         }
       },
       "stays": [
         {
           "day": {
             "settlement": "ashfield",
-            "at": [
-              33,
-              68
-            ],
-            "faces": [
-              0.4,
-              1
-            ]
+            "at": [33, 68],
+            "faces": [0.4, 1]
           }
         }
       ],
@@ -2292,30 +1873,19 @@
       "outfit": {
         "body": {
           "piece": "longCoat",
-          "colours": [
-            "#5a4a3a",
-            "#b9a070",
-            "#6b4a30"
-          ]
+          "colours": ["#5a4a3a", "#b9a070", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         }
       },
       "stays": [
@@ -2373,31 +1943,19 @@
       "outfit": {
         "body": {
           "piece": "dress",
-          "colours": [
-            "#6d6a4a",
-            "#d8c9a0",
-            "#6b4a30"
-          ]
+          "colours": ["#6d6a4a", "#d8c9a0", "#6b4a30"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "head": {
           "piece": "coifCap",
-          "colours": [
-            "#d8c9a0",
-            "#6d6a4a"
-          ]
+          "colours": ["#d8c9a0", "#6d6a4a"]
         }
       },
       "stays": [
@@ -2456,30 +2014,19 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#5f7a3c",
-            "#d9b566",
-            "#6b4a30"
-          ]
+          "colours": ["#5f7a3c", "#d9b566", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         }
       },
       "stays": [
@@ -2538,55 +2085,32 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#6a6a50",
-            "#a08a58",
-            "#6b4a30"
-          ]
+          "colours": ["#6a6a50", "#a08a58", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         }
       },
       "stays": [
         {
           "day": {
             "settlement": "ashfield",
-            "at": [
-              -29,
-              31
-            ],
-            "faces": [
-              1,
-              0.3
-            ]
+            "at": [-29, 31],
+            "faces": [1, 0.3]
           },
           "evening": {
             "settlement": "ashfield",
-            "at": [
-              -27.6,
-              33
-            ],
-            "faces": [
-              1,
-              0
-            ]
+            "at": [-27.6, 33],
+            "faces": [1, 0]
           },
           "night": {
             "settlement": "ashfield",
@@ -2632,30 +2156,19 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#4a6a8c",
-            "#e2c078",
-            "#6b4a30"
-          ]
+          "colours": ["#4a6a8c", "#e2c078", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         }
       },
       "stays": [
@@ -2714,31 +2227,19 @@
       "outfit": {
         "body": {
           "piece": "dress",
-          "colours": [
-            "#a8472f",
-            "#e2c078",
-            "#6b4a30"
-          ]
+          "colours": ["#a8472f", "#e2c078", "#6b4a30"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "head": {
           "piece": "coifCap",
-          "colours": [
-            "#ecd9a8",
-            "#a8472f"
-          ]
+          "colours": ["#ecd9a8", "#a8472f"]
         }
       },
       "stays": [
@@ -2797,36 +2298,23 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#5a5048",
-            "#8a6a44",
-            "#6b4a30"
-          ]
+          "colours": ["#5a5048", "#8a6a44", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "hands": {
           "piece": "gloves",
-          "colours": [
-            "#5a3d26"
-          ]
+          "colours": ["#5a3d26"]
         }
       },
       "stays": [
@@ -2885,30 +2373,19 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#7a6a3c",
-            "#cfae70",
-            "#6b4a30"
-          ]
+          "colours": ["#7a6a3c", "#cfae70", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         }
       },
       "stays": [
@@ -2967,24 +2444,15 @@
       "outfit": {
         "body": {
           "piece": "dress",
-          "colours": [
-            "#3f3d45",
-            "#b9b0a0",
-            "#6b4a30"
-          ]
+          "colours": ["#3f3d45", "#b9b0a0", "#6b4a30"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         }
       },
       "stays": [
@@ -3043,31 +2511,19 @@
       "outfit": {
         "body": {
           "piece": "dress",
-          "colours": [
-            "#6b3a4a",
-            "#cfae70",
-            "#6b4a30"
-          ]
+          "colours": ["#6b3a4a", "#cfae70", "#6b4a30"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "back": {
           "piece": "cloak",
-          "colours": [
-            "#5a5044",
-            "#cfae70"
-          ]
+          "colours": ["#5a5044", "#cfae70"]
         }
       },
       "stays": [
@@ -3079,14 +2535,8 @@
           },
           "evening": {
             "settlement": "ashfield",
-            "at": [
-              -13,
-              99
-            ],
-            "faces": [
-              1,
-              0.5
-            ]
+            "at": [-13, 99],
+            "faces": [1, 0.5]
           },
           "night": {
             "settlement": "ashfield",
@@ -3152,37 +2602,23 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#5a4a3a",
-            "#a8472f",
-            "#6b4a30"
-          ]
+          "colours": ["#5a4a3a", "#a8472f", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "padding": {
           "piece": "mail",
-          "colours": [
-            "#9aa0a8",
-            "#6b4a30"
-          ]
+          "colours": ["#9aa0a8", "#6b4a30"]
         }
       },
       "stays": [
@@ -3258,24 +2694,15 @@
       "outfit": {
         "body": {
           "piece": "dress",
-          "colours": [
-            "#5d5a6a",
-            "#cfae70",
-            "#6b4a30"
-          ]
+          "colours": ["#5d5a6a", "#cfae70", "#6b4a30"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         }
       },
       "stays": [
@@ -3329,44 +2756,27 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#6d6a4a",
-            "#d9b566",
-            "#6b4a30"
-          ]
+          "colours": ["#6d6a4a", "#d9b566", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         }
       },
       "stays": [
         {
           "day": {
             "settlement": "kingstead",
-            "at": [
-              -12,
-              -22
-            ],
-            "faces": [
-              1,
-              0.4
-            ]
+            "at": [-12, -22],
+            "faces": [1, 0.4]
           },
           "night": {
             "settlement": "kingstead",
@@ -3412,30 +2822,19 @@
       "outfit": {
         "body": {
           "piece": "longCoat",
-          "colours": [
-            "#4d6b82",
-            "#c9a45a",
-            "#6b4a30"
-          ]
+          "colours": ["#4d6b82", "#c9a45a", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#6b4a30"
-          ]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         }
       },
       "stays": [
@@ -3489,51 +2888,31 @@
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": [
-            "#4a5238",
-            "#6b4a30",
-            "#6b4a30"
-          ]
+          "colours": ["#4a5238", "#6b4a30", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
-          "colours": [
-            "#5a5048"
-          ]
+          "colours": ["#5a5048"]
         },
         "feet": {
           "piece": "boots",
-          "colours": [
-            "#453024"
-          ]
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": [
-            "#6b4a30",
-            "#c9a04a"
-          ]
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "back": {
           "piece": "cloak",
-          "colours": [
-            "#434a34",
-            "#2e2c26"
-          ]
+          "colours": ["#434a34", "#2e2c26"]
         }
       },
       "stays": [
         {
           "day": {
             "settlement": "ashfield",
-            "at": [
-              70,
-              262
-            ],
-            "faces": [
-              -0.3,
-              -1
-            ]
+            "at": [70, 262],
+            "faces": [-0.3, -1]
           }
         }
       ],
@@ -3582,31 +2961,19 @@
       "outfit": {
         "body": {
           "piece": "dress",
-          "colours": [
-            "#6f3b2c",
-            "#d8c088",
-            "#3a2a1e"
-          ]
+          "colours": ["#6f3b2c", "#d8c088", "#3a2a1e"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": [
-            "#4a3524"
-          ]
+          "colours": ["#4a3524"]
         },
         "belt1": {
           "piece": "book",
-          "colours": [
-            "#5a3a24",
-            "#c9a24a"
-          ]
+          "colours": ["#5a3a24", "#c9a24a"]
         },
         "belt2": {
           "piece": "pouch",
-          "colours": [
-            "#5a3a24",
-            "#c9a24a"
-          ]
+          "colours": ["#5a3a24", "#c9a24a"]
         }
       },
       "stays": [

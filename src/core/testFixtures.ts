@@ -87,13 +87,13 @@ export function newTestGame(seed: string): GameState {
 
 /** Makes the game for `newTestGame`. */
 function makeGame(seed: string): GameState {
-  const game = createGame({ seed, character: testCharacter }, testContent);
+  // The story has not begun, so that tests can begin what they need.
+  const quiet = { ...testContent, chapters: {}, cues: {} };
+  const game = createGame({ seed, character: testCharacter }, quiet);
   const { x, z } = squareOf(game, game.placeId);
   // One step from the square's middle, so the game knows it is in town.
-  const arrived = playTurn(
-    { ...game, encounters: [], scene: null },
-    { ...testContent, scenes: {} },
-    (turn) => moveTo(turn, x, z),
+  const arrived = playTurn({ ...game, encounters: [] }, { ...testContent, scenes: {} }, (turn) =>
+    moveTo(turn, x, z),
   );
   return { ...arrived, notices: [], rng: game.rng };
 }

@@ -142,16 +142,6 @@
         {
           "id": "back",
           "text": "\"You're enjoying this.\"",
-          "goto": "mad-end"
-        }
-      ]
-    },
-    "mad-end": {
-      "text": "\"I'm having a lovely time,\" says Nell. \"Don't tell Jory. It's meant to be dreadful.\"",
-      "choices": [
-        {
-          "id": "back",
-          "text": "\"Your secret's safe.\"",
           "goto": "hub"
         }
       ]

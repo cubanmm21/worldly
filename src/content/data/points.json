@@ -29,10 +29,7 @@
       "does": "Look at the ash",
       "place": {
         "settlement": "ashfield",
-        "at": [
-          -31,
-          71
-        ]
+        "at": [-31, 71]
       },
       "sceneId": "muster-field-prints"
     },
@@ -71,10 +68,7 @@
       "does": "Look at the stake",
       "place": {
         "settlement": "ashfield",
-        "at": [
-          -48,
-          262
-        ]
+        "at": [-48, 262]
       },
       "when": [
         {

@@ -10,10 +10,7 @@
         {
           "near": {
             "settlement": "ashfield",
-            "at": [
-              2.6,
-              -307
-            ]
+            "at": [2.6, -307]
           },
           "within": 13
         }
@@ -29,10 +26,7 @@
         {
           "near": {
             "settlement": "ashfield",
-            "at": [
-              -9,
-              -281
-            ]
+            "at": [-9, -281]
           },
           "within": 11
         }
@@ -53,10 +47,7 @@
         {
           "near": {
             "settlement": "ashfield",
-            "at": [
-              14.4,
-              -236.5
-            ]
+            "at": [14.4, -236.5]
           },
           "within": 10
         }
@@ -74,10 +65,7 @@
         {
           "near": {
             "settlement": "ashfield",
-            "at": [
-              20,
-              -194
-            ]
+            "at": [20, -194]
           },
           "within": 12
         }

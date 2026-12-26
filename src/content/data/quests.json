@@ -25,10 +25,7 @@
           "journal": "The Captain sent me ahead. From the top of the rise one can see all of Ashfield.",
           "where": {
             "settlement": "ashfield",
-            "at": [
-              20,
-              -194
-            ]
+            "at": [20, -194]
           },
           "doneWhen": [
             {

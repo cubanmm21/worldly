@@ -123,12 +123,6 @@
           "goto": "filed"
         },
         {
-          "id": "quiet",
-          "text": "\"Do you ever go out on one yourself?\"",
-          "once": true,
-          "goto": "quiet"
-        },
-        {
           "id": "leave",
           "text": "\"I'll let you finish.\"",
           "end": true
@@ -191,16 +185,6 @@
         {
           "id": "more",
           "text": "\"He'll say 'acknowledged'.\"",
-          "goto": "hub"
-        }
-      ]
-    },
-    "quiet": {
-      "text": "\"I did. For fourteen years.\" She straightens the ledger. \"Then I came to a door, and everybody else went through it. Somebody has to know who they were.\"",
-      "choices": [
-        {
-          "id": "more",
-          "text": "Leave her a moment",
           "goto": "hub"
         }
       ]

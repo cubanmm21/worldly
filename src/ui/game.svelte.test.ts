@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { TEMPLATE_SEED } from '../core/handwork';
 import { parseSave } from '../core/save';
-import { findPlace, type Place } from '../core/places';
+import { findPlace } from '../core/places';
 import { testCharacter, testContent } from '../core/testFixtures';
 import type { SaveStore } from '../platform/saveStore';
 import { GameSession } from './game.svelte';
@@ -42,7 +42,7 @@ function sessionFor(store: SaveStore): GameSession {
 function meetIdony(session: GameSession): void {
   const { game } = session;
   const near = testContent.cues['idony-hails']?.when.find((c) => 'near' in c);
-  const spot = game && near && 'near' in near && findPlace(game, testContent, near.near as Place);
+  const spot = game && near && 'near' in near && findPlace(game, testContent, near.near);
   if (!spot) throw new Error('No Idony.');
   session.game = { ...game, position: { x: spot.x, z: spot.z } };
   session.act({ type: 'walk', x: spot.x, z: spot.z });

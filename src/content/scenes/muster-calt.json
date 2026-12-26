@@ -549,17 +549,7 @@
       "choices": [
         {
           "id": "back",
-          "text": "Wait, in case there's more",
-          "goto": "results-end"
-        }
-      ]
-    },
-    "results-end": {
-      "text": "There isn't.",
-      "choices": [
-        {
-          "id": "back",
-          "text": "Let it go",
+          "text": "Wait, in case there's more. There isn't",
           "goto": "hub"
         }
       ]
