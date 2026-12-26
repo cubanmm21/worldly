@@ -5,7 +5,7 @@
  * encampment.ts, those of yards and fields in yards.ts, furniture in indoors.ts.
  *
  * Depends on: the building kit (mason, parts, clutter, roofs, site, style),
- * encampment.ts, yards.ts, indoors.ts, rooks/.
+ * encampment.ts, yards.ts, indoors.ts, rooks/, wild/.
  */
 import type { FixtureKind } from '../../../core/townPlan';
 import { barrel, crate, firewood, GOODS, heap, jar, pot, sack, WOOD } from './clutter';
@@ -17,6 +17,7 @@ import { layRoof } from './roofs';
 import { ROOKS } from './rooks';
 import type { Site } from './site';
 import type { Style } from './style';
+import { WILD } from './wild';
 import { YARD } from './yards';
 
 /** A spoked wheel standing upright, its axle along x. */
@@ -376,6 +377,7 @@ function fence(site: Site, style: Style): void {
 const KINDS: Readonly<Record<FixtureKind, (site: Site, style: Style) => void>> = {
   ...ARMY,
   ...ROOKS,
+  ...WILD,
   ...YARD,
   ...FURNITURE,
   well,
