@@ -1,16 +1,30 @@
 /**
  * A dog in the 3D world: one mesh on its own skeleton. Say what it should be
- * doing with `play`, set `speed`, and call `update` every frame.
+ * doing with `play`, set `speed`, and call `update` every frame. `new Dog`
+ * makes one at once; `raiseDog` makes one bit by bit, while someone is playing.
  *
- * Depends on: three.js, core/animals.ts, dogModel.ts, dogPoses.ts, dogRig.ts,
- * figure/figure.ts (its material), look.ts.
+ * Depends on: three.js, core/animals.ts, dogFace.ts (how far a lid turns),
+ * dogModel.ts, dogPoses.ts, dogRig.ts, figure/figure.ts (its material),
+ * look.ts, random.ts, work.ts.
  */
-import { Bone, Group, Skeleton, SkinnedMesh, Sphere, Vector3 } from 'three';
+import {
+  Bone,
+  Group,
+  Skeleton,
+  SkinnedMesh,
+  Sphere,
+  Vector3,
+  type BufferGeometry,
+  type DataTexture,
+} from 'three';
 import type { DogLooks } from '../../../core/animals';
 import { figureMaterial } from '../figure/figure';
 import type { Rig } from '../figure/skeleton';
 import type { Look } from '../look';
-import { sculptDog } from './dogModel';
+import { hash } from '../random';
+import type { Work } from '../work';
+import { LID_SWEEP, LID_SWING } from './dogFace';
+import { sculptDog, sculptDogSlowly } from './dogModel';
 import { createDogStance, easeStance, strideOf, writePose, type DogPose } from './dogPoses';
 import { bend, dogRig, hindRest, LEGS, sizeOf, TAIL_LINKS, type DogSize } from './dogRig';
 
@@ -18,6 +32,44 @@ import { bend, dogRig, hindRest, LEGS, sizeOf, TAIL_LINKS, type DogSize } from '
 const EASE = 9;
 /** Gaits follow their steps closely. */
 const EASE_MOVING = 26;
+/**
+ * How high the elbows of a finely sculpted dog stay off the ground when it
+ * lies down or bows, as a share of the height of the shoulder: half the
+ * thickness of the leg there.
+ */
+const ELBOW_FLOOR = 0.13;
+/** The same for the hocks, as a share of the height of the hip; plain dogs keep theirs lower. */
+const HOCK_FLOOR = { plain: 0.07, fine: 0.1 } as const;
+/** How high the middle of a finely sculpted dog stays, in depths of its chest, so that it lies on the ground. */
+const CHEST_FLOOR = 1.1;
+/** The axes the two upper lids turn about: across each eye. */
+const LID_AXIS = {
+  left: new Vector3(Math.cos(LID_SWING), 0, -Math.sin(LID_SWING)),
+  right: new Vector3(Math.cos(LID_SWING), 0, Math.sin(LID_SWING)),
+} as const;
+/** Seconds between blinks, at least and at most, and how long one takes. */
+const BLINK = { least: 2.2, most: 6, takes: 0.16 } as const;
+
+/** What a dog is made of, once sculpted: its skeleton, its shape, and its picture. */
+interface Made {
+  readonly rig: Rig;
+  readonly geometry: BufferGeometry;
+  readonly texture: DataTexture;
+}
+
+/**
+ * Makes a dog bit by bit, for one that appears while someone is playing.
+ * `new Dog` does it all at once.
+ */
+export function* raiseDog(looks: DogLooks, look: Look, self: number): Work<Dog> {
+  const size = sizeOf(looks);
+  const rig = dogRig(size);
+  const sculpt = yield* sculptDogSlowly(rig, looks, size);
+  yield;
+  const model = yield* sculpt.finishSlowly();
+  yield;
+  return new Dog(looks, look, self, { rig, ...model });
+}
 
 /** The angle of a bone from one joint to the next, seen from the side: 0 is straight up. */
 const slant = (from: readonly [number, number], to: readonly [number, number]): number =>
@@ -39,18 +91,26 @@ export class Dog {
   readonly #skeleton: Skeleton;
   readonly #mesh: SkinnedMesh;
   readonly #self: number;
+  /** Whether it is finely sculpted: then its elbows rest on the ground, not in it. */
+  readonly #fine: boolean;
   readonly #goal = createDogStance();
   readonly #now = createDogStance();
   #pose: DogPose = 'stand';
   #time = 0;
   #stride = 0;
   #wag = 0;
+  /** When the next blink begins, in its own time, and how many there have been. */
+  #blinkAt = 1;
+  #blinks = 0;
 
-  constructor(looks: DogLooks, look: Look, self: number) {
+  /** `made` is for `raiseDog`, which has sculpted it already. */
+  constructor(looks: DogLooks, look: Look, self: number, made?: Made) {
     this.size = sizeOf(looks);
     this.#self = self;
-    this.#rig = dogRig(this.size);
-    const { geometry, texture } = sculptDog(this.#rig, looks, this.size).finish();
+    this.#fine = looks.sculpt === 'fine';
+    this.#blinkAt = 1 + (self % 1) * BLINK.least;
+    this.#rig = made?.rig ?? dogRig(this.size);
+    const { geometry, texture } = made ?? sculptDog(this.#rig, looks, this.size).finish();
     this.group.add(this.#rig.list[0] as Bone);
     this.#skeleton = new Skeleton(
       [...this.#rig.list],
@@ -118,6 +178,19 @@ export class Dog {
     return this.#rig.list[this.#rig.index[name] ?? 0] as Bone;
   }
 
+  /** How far a blink has shut the eyes, 0 to 1. Each dog blinks in its own time. */
+  #blink(): number {
+    const since = this.#time - this.#blinkAt;
+    if (since < 0) return 0;
+    if (since > BLINK.takes) {
+      this.#blinks++;
+      const wait = hash(this.#blinks, Math.round(this.#self * 1000), 61);
+      this.#blinkAt = this.#time + BLINK.least + (BLINK.most - BLINK.least) * wait;
+      return 0;
+    }
+    return Math.sin((since / BLINK.takes) * Math.PI);
+  }
+
   /** Turns the stance into the angles of every bone. */
   #bones(): void {
     const [d, s] = [this.size, this.#now];
@@ -130,7 +203,8 @@ export class Dog {
     );
     const [sin, cos] = [Math.sin(pitch), Math.cos(pitch)];
     const ahead = s.ahead * d.half * 2;
-    const middle = (shoulder + hip) / 2 + (d.middle - (d.shoulder + d.hip) / 2) * cos;
+    const hung = (shoulder + hip) / 2 + (d.middle - (d.shoulder + d.hip) / 2) * cos;
+    const middle = this.#fine ? Math.max(hung, d.deep * CHEST_FLOOR) : hung;
     const body = this.#bone('body');
     body.position.set(0, middle, ahead);
     body.rotation.set(pitch, 0, s.roll);
@@ -150,9 +224,19 @@ export class Dog {
       };
       if (front) {
         const ankle = d.shoulder * 0.08;
-        const foot = [lift + ankle, home + reach] as const;
+        let foot = [lift + ankle, home + reach] as const;
         const lower = d.front[1] - ankle;
-        const elbow = bend(top, foot, d.front[0], lower, -1);
+        let elbow = bend(top, foot, d.front[0], lower, -1);
+        const floor = d.shoulder * ELBOW_FLOOR;
+        if (this.#fine && elbow[0] < floor) {
+          // Lying or bowing: the elbow rests on the ground behind the shoulder,
+          // and the forearm lies from it toward where the paw was wanted.
+          const drop = Math.min(d.front[0], Math.max(0, top[0] - floor));
+          elbow = [top[0] - drop, top[1] - Math.sqrt(d.front[0] ** 2 - drop ** 2)];
+          const far = Math.hypot(foot[0] - elbow[0], foot[1] - elbow[1]) || 1;
+          const share = lower / far;
+          foot = [elbow[0] + (foot[0] - elbow[0]) * share, elbow[1] + (foot[1] - elbow[1]) * share];
+        }
         aim(`upper${leg}`, Math.PI, slant(top, elbow));
         aim(`lower${leg}`, Math.PI, slant(elbow, foot));
         // The paw stays flat, and droops while it swings.
@@ -166,13 +250,18 @@ export class Dog {
         const foot = slant(r2, r3) + (Math.PI * 0.52 - slant(r2, r3)) * flat + paw.y * 1.6;
         const long = d.hind[2];
         const hock = [
-          Math.max(d.hip * 0.07, toe[0] - Math.cos(foot) * long),
+          Math.max(
+            d.hip * (this.#fine ? HOCK_FLOOR.fine : HOCK_FLOOR.plain),
+            toe[0] - Math.cos(foot) * long,
+          ),
           toe[1] - Math.sin(foot) * long,
         ] as const;
         const knee = bend(top, hock, d.hind[0], d.hind[1], 1);
         aim(`upper${leg}`, slant(r0, r1), slant(top, knee));
         aim(`lower${leg}`, slant(r1, r2), slant(knee, hock));
         aim(`paw${leg}`, slant(r2, r3), foot);
+        // The toes stay flat on the ground, and droop while they swing.
+        aim(`toe${leg}`, 0, paw.y * 1.6);
       }
     });
 
@@ -183,6 +272,9 @@ export class Dog {
     this.#bone('jaw').rotation.x = s.jaw;
     this.#bone('earL').rotation.set(-s.ears * 0.5, 0, -s.ears * 0.35);
     this.#bone('earR').rotation.set(-s.ears * 0.5, 0, s.ears * 0.35);
+    const lids = Math.min(1, s.lids + this.#blink()) * LID_SWEEP;
+    this.#bone('lidL').quaternion.setFromAxisAngle(LID_AXIS.left, lids);
+    this.#bone('lidR').quaternion.setFromAxisAngle(LID_AXIS.right, lids);
     for (let i = 0; i < TAIL_LINKS; i++) {
       const wag = Math.sin(this.#wag - i * 0.7) * s.tailWag * (0.5 + i * 0.18);
       const lift = i === 0 ? s.tailLift * 1.1 - 0.25 - pitch * 0.8 : s.tailLift * 0.32;

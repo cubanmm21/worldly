@@ -20,6 +20,8 @@ import type { Turn } from './turn';
 export const COATS = ['brindle', 'patched', 'saddle'] as const;
 /** How ears are carried. */
 export const EAR_KINDS = ['sideways', 'folded', 'upright'] as const;
+/** How finely a dog is modelled. */
+export const SCULPTS = ['plain', 'fine'] as const;
 /** How an animal spends its days. */
 export const TEMPERS = ['lively', 'watchful', 'wandering'] as const;
 
@@ -42,6 +44,12 @@ export const dogLooksSchema = z
     eyes: colourSchema,
     underbite: z.boolean().describe('Whether the lower teeth always show.'),
     closedEye: z.enum(['none', 'left', 'right']).describe('An eye that is closed for good.'),
+    sculpt: z
+      .enum(SCULPTS)
+      .optional()
+      .describe(
+        'How finely it is modelled. "fine" has a sculpted face, eyes that blink, legs with shaped joints, paws with toes, and a coat painted in finer pixels. Left out for "plain".',
+      ),
     collar: z
       .strictObject({
         colour: colourSchema,

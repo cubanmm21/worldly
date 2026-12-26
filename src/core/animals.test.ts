@@ -27,6 +27,10 @@ describe('the dogs', () => {
     expect(nezuko?.looks).toMatchObject({ coat: 'patched', ears: 'folded' });
     expect(toqui?.looks).toMatchObject({ ears: 'upright', closedEye: 'right' });
     expect(toqui?.looks.collar).toBeUndefined();
+    // Noxus is the first to be sculpted finely; the others follow in the art pass.
+    expect(noxus?.looks.sculpt).toBe('fine');
+    expect(nezuko?.looks.sculpt).toBeUndefined();
+    expect(toqui?.looks.sculpt).toBeUndefined();
     expect(noxus?.people).toEqual(['miguel', 'angelle']);
     expect(nezuko?.people).toEqual(['miguel', 'angelle']);
   });

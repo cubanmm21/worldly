@@ -415,6 +415,7 @@ export class Stage {
       animals: this.#animals,
       people: this.#crowd.people,
       talking: this.#hooks.game().scene !== null,
+      deadline: start + allowed,
     });
     if (near) this.#tread(seconds);
     this.#follow();

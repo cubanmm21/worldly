@@ -1,7 +1,9 @@
 /**
  * A dog's measures and skeleton. The body is one stiff barrel with a neck,
- * head, jaw, two ears, and a tail in four links. Each leg has three joints;
- * hind legs bend forward at the knee and back at the hock.
+ * head, jaw, two ears, two upper eyelids, and a tail in four links. Each leg
+ * has three joints; hind legs bend forward at the knee and back at the hock,
+ * and have a fourth joint at the toes, so that the foot lies flat when the
+ * dog sits. Lids and toes move only finely sculpted dogs.
  *
  * Space: metres, the dog faces +Z, and the ground is at 0.
  *
@@ -101,6 +103,17 @@ export const headAt = (d: DogSize): readonly [number, number] => {
   const [y, z] = neckRoot(d);
   return [y + d.neck * 0.86, z + d.neck * 0.5];
 };
+/**
+ * The middle and the radius of a finely sculpted eye, from the middle of the
+ * skull. The upper lid turns about this point to blink. `side` is 1 for the left.
+ */
+export const eyeOf = (
+  d: DogSize,
+  side: 1 | -1,
+): { readonly at: readonly [number, number, number]; readonly radius: number } => ({
+  at: [side * d.skull * 0.6, d.skull * 0.2, d.skull * 0.64],
+  radius: d.skull * 0.265,
+});
 /** Where the tail begins, as [height, forward]. */
 export const tailRoot = (d: DogSize): readonly [number, number] => [
   d.middle + d.deep * 0.55,
@@ -112,7 +125,7 @@ export function dogRig(d: DogSize): Rig {
   const [ny, nz] = neckRoot(d);
   const [hy, hz] = headAt(d);
   const [ty, tz] = tailRoot(d);
-  const [, knee, hock] = hindRest(d);
+  const [, knee, hock, toe] = hindRest(d);
   const bones: BoneSpec[] = [
     { name: 'body', parent: null, at: [0, d.middle, 0] },
     { name: 'neck', parent: 'body', at: [0, ny - d.middle, nz] },
@@ -120,6 +133,8 @@ export function dogRig(d: DogSize): Rig {
     { name: 'jaw', parent: 'head', at: [0, -d.skull * 0.42, d.skull * 0.35] },
     { name: 'earL', parent: 'head', at: [d.skull * 0.62, d.skull * 0.66, -d.skull * 0.1] },
     { name: 'earR', parent: 'head', at: [-d.skull * 0.62, d.skull * 0.66, -d.skull * 0.1] },
+    { name: 'lidL', parent: 'head', at: eyeOf(d, 1).at },
+    { name: 'lidR', parent: 'head', at: eyeOf(d, -1).at },
   ];
   for (let i = 0; i < TAIL_LINKS; i++) {
     bones.push({
@@ -136,11 +151,12 @@ export function dogRig(d: DogSize): Rig {
         { name: `lower${leg}`, parent: `upper${leg}`, at: [0, -d.front[0], 0] },
         { name: `paw${leg}`, parent: `lower${leg}`, at: [0, -d.front[1] + d.shoulder * 0.08, 0] },
       );
-    } else if (knee && hock) {
+    } else if (knee && hock && toe) {
       bones.push(
         { name: `upper${leg}`, parent: 'body', at: [x, d.hip - d.middle, -d.half] },
         { name: `lower${leg}`, parent: `upper${leg}`, at: [0, knee[0] - d.hip, knee[1]] },
         { name: `paw${leg}`, parent: `lower${leg}`, at: [0, hock[0] - knee[0], hock[1] - knee[1]] },
+        { name: `toe${leg}`, parent: `paw${leg}`, at: [0, toe[0] - hock[0], toe[1] - hock[1]] },
       );
     }
   }

@@ -105,5 +105,12 @@ and stay out of this public repository, so what matters in them is here:
   they do changes the game.
 - At night Noxus is indoors; Nezuko lies by the door, and Toqui by the inn.
 - The text avoids pronouns for them, which the owner has not said.
-- What is there is a first version. Their joints and faces are due in the art
-  pass over all characters.
+- They have two levels of sculpture, chosen by `looks.sculpt`. `plain` is the
+  first version. `fine` has a sculpted face with eyelids that blink, shaped
+  joints, toes and claws, and a coat painted by its place on the body. Noxus
+  is the first fine dog; Nezuko and Toqui follow once the owner likes Noxus.
+- A fine dog is one mesh of at most 6,000 triangles with one 512 by 512
+  texture. It takes about 55 ms to make, so it is made in steps
+  (`raiseDog`) within the frame's shared allowance for building.
+- Not chosen: fur in shells or cards (costly, and against the style), and
+  separate meshes for eyes and collar (more draw calls).

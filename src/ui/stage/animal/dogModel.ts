@@ -1,9 +1,11 @@
 /**
  * The look of a dog: its body, head, legs, tail, coat, and collar, sculpted
- * in the same way as people and painted in the same pixels.
+ * in the same way as people and painted in the same pixels. Dogs whose looks
+ * ask for the "fine" sculpt are made in dogFine.ts instead; the plain one is
+ * here.
  *
- * Depends on: three.js, core/animals.ts, dogRig.ts, figure (paint, sculpt,
- * skeleton), pixels.ts, random.ts.
+ * Depends on: three.js, core/animals.ts, dogFine.ts, dogRig.ts, figure
+ * (paint, sculpt, skeleton), pixels.ts, random.ts, work.ts.
  */
 import { Matrix4 } from 'three';
 import type { DogLooks } from '../../../core/animals';
@@ -12,6 +14,8 @@ import { patch, Sculpt, type Hang, type Point, type Ring, type Weights } from '.
 import type { Rig } from '../figure/skeleton';
 import { tilingNoise } from '../pixels';
 import { hash } from '../random';
+import { finishNow, type Work } from '../work';
+import { sculptFine } from './dogFine';
 import { headAt, hindRest, LEGS, neckRoot, TAIL_LINKS, tailRoot, type DogSize } from './dogRig';
 
 /** Pixels per metre on the body and on the head. */
@@ -101,10 +105,20 @@ const MARKS: Readonly<
 
 /** Sculpts a whole dog. */
 export function sculptDog(rig: Rig, looks: DogLooks, d: DogSize): Sculpt {
+  return finishNow(sculptDogSlowly(rig, looks, d));
+}
+
+/** The same as `sculptDog`, but bit by bit, for dogs that appear while someone is playing. */
+export function* sculptDogSlowly(rig: Rig, looks: DogLooks, d: DogSize): Work<Sculpt> {
   const s = new Sculpt(rig);
+  if (looks.sculpt === 'fine') {
+    yield* sculptFine(s, looks, d);
+    return s;
+  }
   trunk(s, looks, d);
   for (const leg of LEGS) legs(s, looks, d, leg);
   tail(s, looks, d);
+  yield;
   s.within(new Matrix4().makeTranslation(0, ...headAt(d)), () => {
     head(s, looks, d);
   });

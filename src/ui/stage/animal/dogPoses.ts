@@ -12,6 +12,9 @@ export const DOG_POSES = ['stand', 'walk', 'run', 'sit', 'lie', 'sniff', 'bow', 
 /** Something a dog can be doing. */
 export type DogPose = (typeof DOG_POSES)[number];
 
+/** How far the eyes are shut when nothing is going on. Wide open, a dog looks startled. */
+const RESTING_LIDS = 0.26;
+
 /** Where a paw is, from its place when standing: forward and up, in leg lengths. */
 export interface PawPlace {
   z: number;
@@ -34,6 +37,8 @@ export interface DogStance {
   jaw: number;
   /** Ears laid back (positive) or pricked (negative). */
   ears: number;
+  /** How far the eyes are shut, 0 to 1. Blinking is added to this. */
+  lids: number;
   tailLift: number;
   tailWag: number;
   /** Wags a second. */
@@ -67,6 +72,7 @@ export function createDogStance(): DogStance {
     neck: 0,
     jaw: 0,
     ears: 0,
+    lids: RESTING_LIDS,
     tailLift: 0.5,
     tailWag: 0,
     wagSpeed: 2,
@@ -87,6 +93,7 @@ export function easeStance(now: DogStance, to: DogStance, t: number): void {
     'neck',
     'jaw',
     'ears',
+    'lids',
     'tailLift',
     'tailWag',
     'wagSpeed',
@@ -189,6 +196,8 @@ const WRITERS: Readonly<Record<DogPose, (s: DogStance, m: DogMoment) => void>> =
     s.neck = 0.25 + doze * 0.75;
     s.headPitch = doze * 0.05;
     s.ears = doze * 0.2;
+    // Asleep once the head is down.
+    s.lids = Math.max(RESTING_LIDS, doze * 2 - 1);
   },
   sniff: (s, { time }) => {
     s.front = 0.93;
@@ -217,6 +226,8 @@ const WRITERS: Readonly<Record<DogPose, (s: DogStance, m: DogMoment) => void>> =
     s.headYaw = Math.sin(time * 1.2) * 0.18;
     s.headRoll = Math.sin(time * 1.7) * 0.16;
     s.ears = 0.7;
+    // Eyes half shut with pleasure.
+    s.lids = 0.4;
     s.tailWag = 0.75;
     s.wagSpeed = 3.6;
     s.roll = Math.sin(time * 3.6 * turn) * 0.02;

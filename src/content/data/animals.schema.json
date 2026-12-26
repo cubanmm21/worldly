@@ -120,6 +120,14 @@
                 ],
                 "description": "An eye that is closed for good."
               },
+              "sculpt": {
+                "description": "How finely it is modelled. \"fine\" has a sculpted face, eyes that blink, legs with shaped joints, paws with toes, and a coat painted in finer pixels. Left out for \"plain\".",
+                "type": "string",
+                "enum": [
+                  "plain",
+                  "fine"
+                ]
+              },
               "collar": {
                 "description": "Left out for a stray.",
                 "type": "object",

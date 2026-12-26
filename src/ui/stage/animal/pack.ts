@@ -4,7 +4,7 @@
  * once there. All of it is for the eye: nothing here changes the game.
  *
  * Depends on: three.js, core (animals, dice, land, rng, townPlan,
- * wayfinding), dog.ts, dogPoses.ts, look.ts.
+ * wayfinding), dog.ts, dogPoses.ts, look.ts, work.ts.
  */
 import { Group } from 'three';
 import type { Animal, AnimalPlace } from '../../../core/animals';
@@ -14,7 +14,8 @@ import { seedRng } from '../../../core/rng';
 import { doorOf } from '../../../core/townPlan';
 import { findWay, type Step } from '../../../core/wayfinding';
 import type { Look } from '../look';
-import { Dog } from './dog';
+import type { Work } from '../work';
+import { raiseDog, type Dog } from './dog';
 import type { DogPose } from './dogPoses';
 
 /** Metres from its place at which an animal appears, and at which it is gone again. */
@@ -86,6 +87,8 @@ export interface PackMoment {
   readonly people: readonly { readonly id: string; readonly x: number; readonly z: number }[];
   /** Whether a scene is open, so that whoever is being petted stays. */
   readonly talking: boolean;
+  /** Until when an animal may be made, as `performance.now()` counts. */
+  readonly deadline: number;
 }
 
 /** The animals around the player. */
@@ -97,6 +100,8 @@ export class Pack {
   /** Chance here is for the eye only, so it need not repeat. */
   readonly #dice = new Dice(seedRng('pack'));
   #pack: Roaming[] = [];
+  /** The animal being made, a little each frame. */
+  #coming: { readonly place: AnimalPlace; readonly work: Work<Dog> } | undefined;
 
   constructor(land: Land, look: Look, heightAt: (x: number, z: number) => number) {
     this.#land = land;
@@ -139,6 +144,7 @@ export class Pack {
   dispose(): void {
     for (const one of this.#pack) this.#drop(one);
     this.#pack = [];
+    this.#coming = undefined;
   }
 
   #drop(one: Roaming): void {
@@ -146,21 +152,31 @@ export class Pack {
     one.dog.dispose();
   }
 
-  /** Makes animals as the player nears their place, one a frame, and lets them go again. */
-  #comeAndGo({ x, z, animals }: PackMoment): void {
+  /** Makes animals as the player nears their place, one at a time and a little each frame, and lets them go again. */
+  #comeAndGo({ x, z, animals, deadline }: PackMoment): void {
     this.#pack = this.#pack.filter((one) => {
       const stays = Math.hypot(one.spot.x - x, one.spot.z - z) < VANISH;
       if (!stays) this.#drop(one);
       return stays;
     });
-    const next = animals.find(
-      (place) =>
-        Math.hypot(place.x - x, place.z - z) < APPEAR &&
-        !this.#pack.some((one) => one.id === place.animal.id),
-    );
-    if (!next) return;
+    if (!this.#coming) {
+      const place = animals.find(
+        (each) =>
+          Math.hypot(each.x - x, each.z - z) < APPEAR &&
+          !this.#pack.some((one) => one.id === each.animal.id),
+      );
+      if (!place) return;
+      const self = this.#pack.length * 0.37 + 0.1;
+      this.#coming = { place, work: raiseDog(place.animal.looks, this.#look, self) };
+    }
+    const { place: next, work } = this.#coming;
+    // At least a little every frame, so that a busy town cannot keep it waiting for ever.
+    let step = work.next();
+    while (!step.done && performance.now() < deadline) step = work.next();
+    if (!step.done) return;
+    this.#coming = undefined;
     const { animal } = next;
-    const dog = new Dog(animal.looks, this.#look, this.#pack.length * 0.37 + 0.1);
+    const dog = step.value;
     this.group.add(dog.group);
     this.#pack.push({
       id: animal.id,
