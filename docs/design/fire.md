@@ -63,20 +63,22 @@ a `film` effect ([narrative.md](narrative.md)). The four pictures of the hill us
 
 ## Measured
 
-1440 x 900, preset high, same machine and session, `whole` frame median / slowest 5% in ms.
+1440 x 900, preset high, same machine and session, on the finished land. Whole frame, median / slowest 5%
+in ms.
 
-| View at night | Before the fire | Burning |
+| View | Village whole | With the fire |
 |---|---|---|
-| The square | 12.4 / 14.0, 188 draws, 0.67 M | 6.2 / 6.9, 99 draws, 0.30 M |
-| A lane | 9.9 / 13.8, 167 draws, 0.70 M | 7.1 / 10.9, 110 draws, 0.37 M |
-| The crest | 8.3 / 8.9, 439 draws, 1.37 M | 9.8 / 10.5, 405 draws, 1.13 M |
-| First picture of the film | 8.8 / 10.1, 382 draws, 1.24 M | 12.0 / 18.4, 345 draws, 1.01 M |
-| The square, morning after | 9.2 / 12.1, 200 draws, 0.72 M | 8.2 / 10.9, 215 draws, 0.72 M |
+| The square, night | 20.7 / 30.3, 198 draws, 0.69 M | 11.5 / 14.5, 109 draws, 0.31 M |
+| A lane, night | 10.6 / 15.2, 180 draws, 0.73 M | 9.3 / 14.6, 119 draws, 0.38 M |
+| The crest, night | 10.9 / 13.3, 474 draws, 1.49 M | 14.4 / 17.5, 436 draws, 1.24 M |
+| First picture of the film | 10.7 / 12.2, 410 draws, 1.36 M | 13.6 / 23.5, 368 draws, 1.12 M |
+| The square, morning after | 9.3 / 12.2, 209 draws, 0.73 M | 10.2 / 13.6, 224 draws, 0.73 M |
 
-Frames vary by several milliseconds between runs on this machine. From the hill, the presets low,
-medium, and high draw 299, 310, and 322 times (10.9, 10.5, and 11.2 ms). Low is within the most a laptop
-may draw (400), but over the 250 aimed at and the 0.8 M triangles (0.89 M). `fire` in `quality.ts` sets the
-number of flames, sparks, and smoke.
+Trust the draws and triangles more than the times: other work ran on the machine, and the same view differed
+by up to 9 ms between runs. From the hill, the presets low, medium, and high draw 346, 356, and 368 times with
+1.03, 1.09, and 1.18 M triangles. That is within the most a laptop may draw (400), but over the 250 aimed at
+and over its 0.8 M triangles, as the same view is without any fire. `fire` in `quality.ts` sets the number of flames,
+sparks, and smoke.
 
 ## Open
 

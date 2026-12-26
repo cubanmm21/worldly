@@ -124,7 +124,7 @@ Found by measuring, and worth remembering:
 - Shaders were thrown away with the last town in reach, and compiled again at
   the next. Materials shared by many are now kept as long as the world is.
 
-**The great fire** costs no more than the village before it: its numbers are in
+**The great fire** draws less than the whole village, but takes about 3 ms more from the hill:
 [fire.md](fire.md#measured).
 
 ## What we do, in order
