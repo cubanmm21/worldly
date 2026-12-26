@@ -2,20 +2,24 @@
  * What a person is made of when they are limp (ragdoll.ts): their heavy points, and
  * how far each joint gives. Scrattlings share the skeleton, and so this list.
  *
- * Depends on: ragdoll.ts (types), skeleton.ts.
+ * What they wear makes them thicker, and what they hold falls out of their hands.
+ *
+ * Depends on: three.js, ragdoll.ts (types), skeleton.ts, solve.ts (types).
  */
+import { Vector3 } from 'three';
 import type { Limp, LimpBone, LimpPoint } from '../ragdoll';
 import { SIDES, sign, type Side } from './skeleton';
+import type { HeldReach, Room } from './solve';
 
 const other = (side: Side): Side => (side === 'L' ? 'R' : 'L');
 
 const points: Record<string, LimpPoint> = {
   waist: { bone: 'spine', at: [0, 0.02, 0], thick: 0.1, mass: 4 },
   heart: { bone: 'chest', at: [0, 0.05, 0.015], thick: 0.125, mass: 4 },
-  neck: { bone: 'neck', thick: 0.055, mass: 1.5 },
+  neck: { bone: 'neck', thick: 0.075, mass: 1.5 },
   skull: { bone: 'head', at: [0, 0.1, -0.01], thick: 0.115, mass: 1.6 },
   // Heavier in front, so that a head on its back rolls to one side.
-  face: { bone: 'head', at: [0, 0.06, 0.1], thick: 0.035, mass: 0.6 },
+  face: { bone: 'head', at: [0, 0.06, 0.1], thick: 0.07, mass: 0.6 },
 };
 for (const side of SIDES) {
   points[`hip${side}`] = { bone: `thigh${side}`, thick: 0.09, mass: 3 };
@@ -24,7 +28,7 @@ for (const side of SIDES) {
   points[`wrist${side}`] = { bone: `hand${side}`, thick: 0.035, mass: 0.6 };
   points[`palm${side}`] = { bone: `hand${side}`, at: [0, -0.1, 0], thick: 0.03, mass: 0.3 };
   points[`knee${side}`] = { bone: `shin${side}`, thick: 0.06, mass: 1.8 };
-  points[`ankle${side}`] = { bone: `foot${side}`, thick: 0.05, mass: 1 };
+  points[`ankle${side}`] = { bone: `foot${side}`, thick: 0.06, mass: 1 };
   points[`toe${side}`] = { bone: `foot${side}`, at: [0, -0.055, 0.13], thick: 0.035, mass: 0.4 };
 }
 
@@ -194,3 +198,89 @@ export const PERSON_LIMP: Limp = {
     kneeR: 0.25,
   },
 };
+
+/** Shorter than this, a hand holds nothing that could fall, in metres. */
+const HELD = 0.05;
+/** Half of how thick what falls out of a hand can be, in metres. */
+const EDGE = { least: 0.014, most: 0.08 };
+
+/** What somebody wears and holds, as far as it matters to how they fall. */
+export interface Laden {
+  readonly held: Readonly<Record<Side, HeldReach>>;
+  /** The outermost points of the head with what is on it, from its bone. */
+  readonly skull: readonly Vector3[];
+  readonly room: Room | null;
+}
+
+/** Lists what somebody is made of when they are limp, with all they wear and hold. */
+export function personLimp({ held, skull, room }: Laden): Limp {
+  const own: Record<string, LimpPoint> = { ...points };
+  const thicker = (name: string, thick: number): void => {
+    const point = points[name];
+    if (point) own[name] = { ...point, thick: Math.max(point.thick * 0.9, thick) };
+  };
+  const deep = (y: number): number => {
+    const reach = room?.(y);
+    return reach ? Math.min(0.2, Math.max(reach.front, reach.back) + 0.012) : 0;
+  };
+  thicker('heart', deep(1.13));
+  thicker('waist', deep(0.97));
+  for (const side of SIDES) thicker(`hip${side}`, deep(0.84) * 0.95);
+  if (skull.length > 0) {
+    const far = skull.map(({ x, y, z }) => Math.hypot(x, y - 0.1, z + 0.01));
+    thicker('skull', Math.min(0.16, far.reduce((sum, each) => sum + each, 0) / far.length));
+  }
+  const rods = [...PERSON_LIMP.rods];
+  const dropped: LimpBone[] = [];
+  const struck: Record<string, number> = { ...PERSON_LIMP.struck };
+  const apart = [...PERSON_LIMP.apart];
+  for (const side of SIDES) {
+    const { up, down, box } = held[side];
+    if (up + down < HELD) continue;
+    const bone = `grip${side}`;
+    const middle = box.getCenter(new Vector3());
+    const size = box.getSize(new Vector3()).multiplyScalar(0.5);
+    // The broader way tells which side is flat: a blade lies on its flat, a shield on its back.
+    const thick = Math.max(EDGE.least, Math.min(EDGE.most, Math.min(size.x, size.z)));
+    const broad = Math.max(0.05, Math.max(size.x, size.z) - thick);
+    const long = Math.max(0.05, size.y - thick);
+    const at = (x: number, y: number, z: number): [number, number, number] => [
+      middle.x + x,
+      middle.y + y,
+      middle.z + z,
+    ];
+    const across = (much: number): [number, number, number] =>
+      size.x > size.z ? at(much, 0, 0) : at(0, 0, much);
+    const ends = {
+      [`tip${side}`]: at(0, long, 0),
+      [`butt${side}`]: at(0, -long, 0),
+      [`edgeA${side}`]: across(broad),
+      [`edgeB${side}`]: across(-broad),
+    };
+    const names = Object.keys(ends);
+    for (const [name, spot] of Object.entries(ends)) {
+      own[name] = { bone, at: spot, thick, mass: 0.3 };
+      struck[name] = 0.5;
+      apart.push([name, 'waist', 0.12], [name, 'heart', 0.14]);
+    }
+    names.forEach((a, i) => {
+      for (const b of names.slice(i + 1)) rods.push([a, b]);
+    });
+    dropped.push({
+      bone,
+      loose: true,
+      lines: [
+        [[`edgeB${side}`], [`edgeA${side}`]],
+        [[`butt${side}`], [`tip${side}`]],
+      ],
+    });
+  }
+  return {
+    ...PERSON_LIMP,
+    points: own,
+    rods,
+    struck,
+    apart,
+    bones: [...PERSON_LIMP.bones, ...dropped],
+  };
+}

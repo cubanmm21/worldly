@@ -195,6 +195,16 @@ every world must contain.
   and can be reached.
 - Story places are built with M5 (quests) and M7 (the main story).
 
+- **Handcrafted regions** (the owner's word, 2026-12-26): Ashfield and the land for many
+  kilometres around it are made by hand, not only the village. The generator makes the
+  first draft of the world, and the stretches between and beyond that carry no part of
+  the main story. Where a story region lies, its own map takes over, and the edges are
+  joined.
+- The assistant generates and builds the first full version of such a region. Then the
+  owner polishes and finishes it in a **world editor** (M3-10), in the running game. Their
+  edits are saved in the repository as a layer of their own on top of what was built, so
+  that improving what lies beneath never undoes them.
+
 ### Keeping the world large
 
 - The far map must not give the world away. Beyond what the party has seen or

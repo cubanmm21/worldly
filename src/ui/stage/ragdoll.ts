@@ -33,6 +33,8 @@ export type LimpBone =
   | {
       readonly bone: BoneName;
       readonly lines: readonly [Line, Line];
+      /** Whether it comes off its parent, like a sword from a hand. */
+      readonly loose?: boolean;
     }
   /** It points from one to the other, and turns with its parent otherwise. */
   | {
@@ -77,6 +79,8 @@ export interface Limp {
   readonly tone: readonly (readonly [string, string, number])[];
   /** Points a blow pushes, and how much of it each takes. */
   readonly struck: Readonly<Record<string, number>>;
+  /** What tips it onto its side, for those with four legs: speeds away from that side, in metres a second. */
+  readonly tips?: Readonly<Record<string, number>>;
 }
 
 /** The last blow. */
@@ -98,6 +102,8 @@ const ROUNDS = 7;
 const MOST_STEPS = 9;
 /** The share of its speed a point loses in a second in the air, and in one step on the ground. */
 const DRAG = 0.9;
+/** How much more once it is down, and when that begins and is whole, in seconds, so that nobody rolls on and on. */
+const CALM = { much: 6, from: 0.5, to: 1.1 };
 const GRIP = 0.3;
 /** The speed a blow gives, at least and for its force, and how much of it goes up, in metres a second. */
 const PUSH = { least: 0.7, force: 2.6, up: 0.35, aside: 0.45 };
@@ -107,6 +113,11 @@ const FASTEST = 7;
 const REST = { speed: 0.05, seconds: 0.35, latest: 5 };
 /** How strongly joints are put right each round. */
 const FIRM = 0.6;
+/**
+ * How much of what puts a joint right gives it no speed. Without this, joints at
+ * their limit work like springs, and throw a body back into the air.
+ */
+const DEAD = 0.85;
 /** How strongly muscles still hold at first. */
 const TONE = 0.35;
 /** From this bend on, in radians, a hinge turns the bone above it. */
@@ -169,6 +180,8 @@ export class Ragdoll {
   readonly #was: Vector3[];
   /** How each bone was turned on its parent when it began. */
   readonly #local = new Map<BoneName, Quaternion>();
+  /** Where bones that come loose belong. */
+  readonly #homes = new Map<Bone, Vector3>();
   #tone: { a: number; b: number; far: number; lasts: number }[] = [];
   #age = 0;
   #left = 0;
@@ -269,6 +282,8 @@ export class Ragdoll {
       this.#local.set(bone, own.clone());
       const frame = this.#frames.get(bone);
       if (!frame) continue;
+      const node = this.#rig.list[i] as Bone;
+      if (!this.#homes.has(node)) this.#homes.set(node, node.position.clone());
       frame.off.identity();
       this.#turn(frame);
       Q.copy(turned).multiply(solver.turn(bone));
@@ -290,15 +305,21 @@ export class Ragdoll {
       PUSH.up * force,
       -Math.cos(from) - aside * Math.sin(from),
     ).multiplyScalar(speed * STEP);
+    // Away from the side that was hit, or either way.
+    const side = Math.abs(Math.sin(from)) > 0.35 ? -Math.sign(Math.sin(from)) : self < 0.5 ? -1 : 1;
     this.#names.forEach((name, i) => {
       const share = this.#limp.struck[name] ?? 0;
-      (this.#was[i] as Vector3).copy(this.#now[i] as Vector3).addScaledVector(push, -share);
+      const was = (this.#was[i] as Vector3).copy(this.#now[i] as Vector3);
+      was.addScaledVector(push, -share);
+      was.x -= side * (this.#limp.tips?.[name] ?? 0) * STEP;
     });
   }
 
   /** The body is held by its pose again. */
   stop(): void {
+    if (this.#state === 'off') return;
     this.#state = 'off';
+    for (const [bone, home] of this.#homes) bone.position.copy(home);
   }
 
   /**
@@ -335,7 +356,10 @@ export class Ragdoll {
         if (part === root) {
           solver.bend(part.bone, frame.turn);
           this.#hang(solver, part.bone);
-        } else solver.aim(part.bone, frame.turn);
+        } else {
+          solver.aim(part.bone, frame.turn);
+          if ('loose' in part && part.loose) this.#hang(solver, part.bone);
+        }
         continue;
       }
       if ('lines' in part) continue;
@@ -382,7 +406,7 @@ export class Ragdoll {
     turn.premultiply(R.setFromAxisAngle(aim, angle * share));
   }
 
-  /** Puts the root where its own points are. */
+  /** Puts the root, or a bone that came loose, where its own points are. */
   #hang(solver: Solver, name: BoneName): void {
     const frame = this.#frames.get(name) as Frame;
     const own = [...new Set(frame.lines.flat(2))];
@@ -397,13 +421,19 @@ export class Ragdoll {
       at.add(this.#now[i] as Vector3).sub(A);
     }
     at.divideScalar(own.length);
+    const up = this.#rig.parents[solver.at(name)] ?? -1;
+    if (up >= 0) {
+      at.sub(solver.places[up] as Vector3);
+      at.applyQuaternion(Q.copy(solver.turns[up] as Quaternion).invert());
+    }
     solver.shift(name, at.x, at.y, at.z);
   }
 
   /** One step. Returns whether it has come to rest. */
   #step(ground: (x: number, z: number) => number, size: number): boolean {
     this.#age += STEP;
-    const keep = Math.exp(-DRAG * STEP);
+    const calm = Math.max(0, Math.min(1, (this.#age - CALM.from) / (CALM.to - CALM.from)));
+    const keep = Math.exp(-(DRAG + CALM.much * calm) * STEP);
     const fall = (GRAVITY / size) * STEP * STEP;
     const most = (FASTEST / size) * STEP;
     this.#now.forEach((now, i) => {
@@ -454,6 +484,9 @@ export class Ragdoll {
     line.multiplyScalar((wrong * firm) / (far * (one + other)));
     from.addScaledVector(line, one);
     to.addScaledVector(line, -other);
+    if (firm >= 1) return;
+    this.#was[a]?.addScaledVector(line, one * DEAD);
+    this.#was[b]?.addScaledVector(line, -other * DEAD);
   }
 
   /** Brings joints back within what they allow. */
@@ -492,9 +525,14 @@ export class Ragdoll {
       const out = C.copy(middle).sub(top).dot(ahead);
       if (out >= 0) continue;
       ahead.multiplyScalar(-out * FIRM * sure);
-      middle.addScaledVector(ahead, 0.5);
-      top.addScaledVector(ahead, -0.25);
-      end.addScaledVector(ahead, -0.25);
+      for (const [point, name, share] of [
+        [middle, joint[1], 0.5],
+        [top, joint[0], -0.25],
+        [end, joint[2], -0.25],
+      ] as const) {
+        point.addScaledVector(ahead, share);
+        this.#was[this.#at(name)]?.addScaledVector(ahead, share * DEAD);
+      }
     }
   }
 
@@ -503,8 +541,13 @@ export class Ragdoll {
     const [a, b] = [this.#at(from), this.#at(to)];
     const [one, other] = [this.#light[a] ?? 1, this.#light[b] ?? 1];
     const share = (FIRM * 0.5) / (one + other);
-    (this.#now[b] as Vector3).addScaledVector(by, other * share);
-    (this.#now[a] as Vector3).addScaledVector(by, -one * share);
+    for (const [i, much] of [
+      [b, other * share],
+      [a, -one * share],
+    ] as const) {
+      this.#now[i]?.addScaledVector(by, much);
+      this.#was[i]?.addScaledVector(by, much * DEAD);
+    }
   }
 
   /** Works out how a bone is turned from its lines. */

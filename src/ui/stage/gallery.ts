@@ -36,6 +36,7 @@ const EXHIBITS: Readonly<Record<string, (look: Look) => Promise<Exhibit>>> = {
   empty: () => Promise.resolve({ group: new Group() }),
   figures: async (l) => (await import('./figure/exhibits')).showFigures(l),
   figure: async (l) => (await import('./figure/exhibits')).showFigure(l),
+  deed: async (l) => (await import('./figure/exhibits')).showDeed(l),
   fit: async (l) => (await import('./figure/exhibits')).showFit(l),
   walk: async (l) => (await import('./figure/exhibits')).showWalk(l),
   foe: async (l) => (await import('./fight/exhibits')).showFoes(l),

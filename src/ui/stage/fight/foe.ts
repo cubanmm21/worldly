@@ -18,7 +18,7 @@ import type { Work } from '../work';
 import { raiseBeast, type FoeActor } from './beast';
 import { outlaw } from './outlaw';
 import { raiseScrattling } from './scrattling';
-import { StandIn } from './standIn';
+import { Person } from './person';
 
 export type { FoeActor } from './beast';
 
@@ -43,8 +43,7 @@ export function* raiseFoe(foe: Foe, id: string, self: string | number, look: Loo
   } else {
     const { person, outfit } = outlaw(foe, self);
     const figure = yield* raiseFigure(person, outfit, look);
-    // Swap this line for the maker in person.ts once it is there, and delete standIn.ts.
-    actor = new StandIn(figure);
+    actor = new Person(figure, { owned: true });
   }
   actor.group.name = id;
   actor.do('ready');

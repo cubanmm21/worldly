@@ -16,6 +16,20 @@ import { gripSpace, type Side } from './skeleton';
 /** How something is held, which decides how arms carry it. */
 export type Hold = 'empty' | 'blade' | 'long' | 'pole' | 'bow' | 'shield' | 'torch';
 
+/** How a weapon is fought with. Several weapons may share one; blows.ts has the blows of each. */
+export type Style =
+  | 'sword'
+  | 'curved'
+  | 'fence'
+  | 'chop'
+  | 'knife'
+  | 'great'
+  | 'katana'
+  | 'spear'
+  | 'pike'
+  | 'staff'
+  | 'fists';
+
 /** What a piece is given to sculpt with. */
 export interface Workshop {
   readonly sculpt: Sculpt;
@@ -43,6 +57,9 @@ export interface Piece {
   /** Colours used where the outfit gives none. */
   readonly colours: readonly string[];
   readonly hold?: Hold;
+  /** For weapons: how it is fought with, in one hand, and in both if that differs. */
+  readonly style?: Style;
+  readonly bothHands?: Style;
   /** For things held: half the thickness of the handle, in metres. */
   readonly handle?: number;
   /** For gloves: how thick they are, in metres. */

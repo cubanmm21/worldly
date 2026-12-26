@@ -87,6 +87,24 @@ assessment of obligations".
 The four friends and the three dogs live here as before
 ([people.md](people.md)), and the healer and general store stay open.
 
+### How it should look
+
+The owner's word (2026-12-26), with a picture from the hills of The Witcher 3,
+which stays out of the repository:
+
+- A **medieval farming village of wood and stone**, the same in every world: timber
+  frames, fieldstone, thatch and shingle. Never the houses of another culture.
+- **Huge granaries**, seen from far off, and **large fields** around the village. It
+  feeds the Realm, which is why the Crown is here.
+- **Hills at the outer edges with few trees.** From the picture: open, stony slopes of
+  dry golden grass with bare rock and patches of moss; low round bushes in loose
+  groups; tall, slender trees standing well apart, thicker down in the valleys; now and
+  then one great old broad-crowned tree on a knoll, with a small camp under it; and
+  behind it all, wooded ridges going blue with distance under a wide, cloudy sky.
+- **The whole region is handcrafted**, for many kilometres around, so that every new
+  player's first hours are as strong as they can be. See
+  [open-world.md](open-world.md#handcrafted-places). Planned as M1-16.
+
 ## The camps
 
 | Camp | Where | Feel |
@@ -340,6 +358,3 @@ lines, cook fires, a barrier, wax seals, chalk marks. Horses are new animals.
 1. **Who is the stranger?** Read here as one of the Obsidian Few, since the
    picture matches the guide's description of them, and as the person waiting at
    the tavern.
-2. **Is the Realm always the same land?** Today any of the six cultures may be
-   the Realm, which would put Ashfield and the crimson army in, say, Kaihara.
-   *Proposed:* the Realm always has the culture nearest the guide's.

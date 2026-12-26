@@ -7,15 +7,18 @@
 import type { Limp, LimpPoint } from '../ragdoll';
 import { bendsAt, LEGS, TAIL_LINKS, type DogSize } from './dogRig';
 
+/** How fast its back goes over to one side, in metres a second. */
+const TIPS = 2;
+
 /** Lists what a dog of this size is made of when it is limp. */
 export function dogLimp(d: DogSize): Limp {
   const long = d.half - bendsAt(d);
   const points: Record<string, LimpPoint> = {
     back: { bone: 'body', at: [0, d.deep * 0.25, 0], thick: d.wide * 0.8, mass: 4 },
     withers: { bone: 'chest', at: [0, d.deep * 0.4, long * 0.7], thick: d.wide * 0.75, mass: 4 },
-    brisket: { bone: 'chest', at: [0, -d.deep * 0.35, long * 0.6], thick: d.wide * 0.75, mass: 4 },
+    brisket: { bone: 'chest', at: [0, -d.deep * 0.45, long * 0.6], thick: d.wide * 0.78, mass: 3 },
     croup: { bone: 'rump', at: [0, d.deep * 0.35, -long * 0.8], thick: d.wide * 0.65, mass: 3 },
-    loin: { bone: 'rump', at: [0, -d.deep * 0.2, -long * 0.4], thick: d.wide * 0.7, mass: 3 },
+    loin: { bone: 'rump', at: [0, -d.deep * 0.2, -long * 0.4], thick: d.wide * 0.72, mass: 2 },
     nape: { bone: 'neck', thick: d.wide * 0.6, mass: 2 },
     skull: { bone: 'head', thick: d.skull * 0.85, mass: 1.6 },
     muzzle: {
@@ -110,12 +113,14 @@ export function dogLimp(d: DogSize): Limp {
     ],
     reach: [
       // The back folds, but does not break.
-      { between: ['withers', 'croup'], least: 0.88, most: 1.04 },
-      { between: ['brisket', 'loin'], least: 0.75, most: 1.1 },
-      { between: ['topFL', 'topHL'], least: 0.86, most: 1.06 },
-      { between: ['topFR', 'topHR'], least: 0.86, most: 1.06 },
-      { between: ['topFL', 'topHR'], least: 0.92, most: 1.04 },
-      { between: ['topFR', 'topHL'], least: 0.92, most: 1.04 },
+      { between: ['withers', 'croup'], least: 0.93, most: 1.03 },
+      { between: ['brisket', 'loin'], least: 0.85, most: 1.08 },
+      { between: ['withers', 'loin'], least: 0.92, most: 1.05 },
+      { between: ['brisket', 'croup'], least: 0.92, most: 1.05 },
+      { between: ['topFL', 'topHL'], least: 0.92, most: 1.03 },
+      { between: ['topFR', 'topHR'], least: 0.92, most: 1.03 },
+      { between: ['topFL', 'topHR'], least: 0.96, most: 1.02 },
+      { between: ['topFR', 'topHL'], least: 0.96, most: 1.02 },
       { between: ['nape', 'muzzle'], least: 0.75, most: 1.25 },
       ...tail.slice(2).map((to, i) => ({ between: [`tail${i}`, to] as const, least: 0.9 })),
       ...LEGS.flatMap((leg) => [
@@ -156,19 +161,29 @@ export function dogLimp(d: DogSize): Limp {
       ...LEGS.map((leg) => [`top${leg}`, `foot${leg}`, 0.35] as const),
       ['withers', 'skull', 0.4],
     ],
+    tips: {
+      withers: TIPS,
+      back: TIPS,
+      croup: TIPS,
+      nape: TIPS,
+      skull: TIPS,
+      ...Object.fromEntries(LEGS.map((leg) => [`foot${leg}`, -TIPS * 0.8])),
+      ...Object.fromEntries(LEGS.map((leg) => [`top${leg}`, TIPS * 0.6])),
+    },
+    // Heavier than people, and low: a blow moves it less.
     struck: {
-      withers: 1.5,
-      back: 1.4,
-      croup: 1.3,
-      topFL: 1.1,
-      topFR: 1.1,
-      topHL: 0.9,
-      topHR: 0.9,
-      nape: 1.2,
-      skull: 1.2,
-      muzzle: 1.1,
-      brisket: 0.8,
-      loin: 0.7,
+      withers: 0.9,
+      back: 0.84,
+      croup: 0.78,
+      topFL: 0.66,
+      topFR: 0.66,
+      topHL: 0.54,
+      topHR: 0.54,
+      nape: 0.72,
+      skull: 0.72,
+      muzzle: 0.66,
+      brisket: 0.48,
+      loin: 0.42,
     },
   };
 }

@@ -11,6 +11,7 @@
  * Depends on: three.js, core/appearance.ts, look.ts, and this folder.
  */
 import {
+  Box3,
   DoubleSide,
   Group,
   MeshStandardMaterial,
@@ -56,15 +57,20 @@ import {
 } from './body';
 import { beard, capped, hair } from './hair';
 import { head } from './head';
-import type { Hold, Piece, Workshop } from './piece';
+import type { Hold, Piece, Style, Workshop } from './piece';
 import { SHIRT_NECK, undershirt } from './pieces/clothes';
 import { PIECES } from './pieces';
 import { NO_RELIEF, RELIEF_GLSL } from './relief';
+import { fallenAs, movementOf, STILL, type Act, type Gear } from './fightMoves';
+import type { Movement } from './keys';
 import { cadence, ONCE, POSE_WRITERS, type Pose } from './poses';
+import { lowest, outermost } from './rest';
 import { Sculpt, type Packed } from './sculpt';
 import { graspOf } from './grasp';
-import { createRig, type BoneName, type Rig, type Side } from './skeleton';
-import { Solver } from './solve';
+import { createRig, gripSpace, type BoneName, type Rig, type Side } from './skeleton';
+import { personLimp } from './personLimp';
+import { NOTHING_HELD, Solver, type HeldReach } from './solve';
+import { groundUnder, Ragdoll, type LastBlow } from '../ragdoll';
 import { blendStances, createStance, unwind } from './stance';
 import { Sway, type Loose } from './sway';
 
@@ -108,6 +114,8 @@ export interface PlayOptions {
   readonly then?: Pose;
   /** Seconds to blend from the last pose. */
   readonly blend?: number;
+  /** For movements of a fight: which way to do it, and what it answers. */
+  readonly act?: Partial<Act>;
 }
 
 /** Seconds to blend from one pose to the next, unless told otherwise. */
@@ -131,6 +139,10 @@ interface Model {
   readonly packed: Packed;
   readonly bones: ReadonlySet<BoneName>;
   readonly material: MeshStandardMaterial;
+  /** How far what each hand holds reaches from the fist. */
+  readonly held: Readonly<Record<Side, HeldReach>>;
+  /** The outermost points of the head and what is on it. */
+  readonly skull: readonly Vector3[];
   users: number;
 }
 const MODELS = new WeakMap<Look, Map<string, Model>>();
@@ -281,6 +293,39 @@ export function figureMaterial(
   );
 }
 
+/** Measures how far what a hand holds reaches along its handle. */
+function reachOf(geometry: BufferGeometry, rig: Rig, side: Side, shoulder: number): HeldReach {
+  const { position, skinIndex, skinWeight } = geometry.attributes;
+  const grip = rig.index[`grip${side}`];
+  if (!position || !skinIndex || !skinWeight) return NOTHING_HELD;
+  const back = gripSpace(side, shoulder).invert();
+  const point = new Vector3();
+  let [up, down] = [0, 0];
+  const box = new Box3();
+  for (let i = 0; i < position.count; i++) {
+    if (skinIndex.getX(i) !== grip || skinWeight.getX(i) < 0.5) continue;
+    const { y } = point.fromBufferAttribute(position, i).applyMatrix4(back);
+    up = Math.max(up, y);
+    down = Math.max(down, -y);
+    box.expandByPoint(point);
+  }
+  return { up, down, box };
+}
+
+/** Finds what a head can lie on. */
+function skullOf(geometry: BufferGeometry, rig: Rig): Vector3[] {
+  const { position, skinIndex } = geometry.attributes;
+  const head = rig.index['head'];
+  const at = new Vector3().setFromMatrixPosition(rig.bind[head ?? 0] as Matrix4);
+  const points: Vector3[] = [];
+  if (!position || !skinIndex) return points;
+  for (let i = 0; i < position.count; i++) {
+    if (skinIndex.getX(i) !== head) continue;
+    points.push(new Vector3().fromBufferAttribute(position, i).sub(at));
+  }
+  return outermost(points);
+}
+
 /** Which model someone needs. People who look and dress exactly alike share one. */
 const modelKey = (person: Appearance, outfit: Outfit): string => JSON.stringify([person, outfit]);
 
@@ -291,7 +336,9 @@ function* makeModel(person: Appearance, outfit: Outfit, look: Look): Work<Model>
   MODELS.set(look, shelf);
   const known = shelf.get(key);
   if (known) return known;
-  const sculpt = yield* sculptPerson(createRig(measure(person).shoulder), person, outfit);
+  const { shoulder } = measure(person);
+  const rig = createRig(shoulder);
+  const sculpt = yield* sculptPerson(rig, person, outfit);
   yield;
   const { geometry, texture, relief, packed } = yield* sculpt.finishSlowly();
   const model = {
@@ -301,6 +348,8 @@ function* makeModel(person: Appearance, outfit: Outfit, look: Look): Work<Model>
     packed,
     bones: sculpt.bones,
     material: figureMaterial(texture, look, relief),
+    skull: skullOf(geometry, rig),
+    held: { L: reachOf(geometry, rig, 'L', shoulder), R: reachOf(geometry, rig, 'R', shoulder) },
     users: 0,
   };
   shelf.set(key, model);
@@ -329,6 +378,8 @@ export class Figure {
   speed = 0;
   /** How much of the loose things move: less for people further away. */
   loose: Loose = 'all';
+  /** The height of the ground of the world, for a limp body. Null for level ground. */
+  heightAt: ((x: number, z: number) => number) | null = null;
 
   readonly #person: Appearance;
   readonly #look: Look;
@@ -342,6 +393,13 @@ export class Figure {
   #mesh: SkinnedMesh | null = null;
   #sway!: Sway;
   #holds: Readonly<Record<Side, Hold>> = { L: 'empty', R: 'empty' };
+  #styles: Readonly<Record<Side, Style>> = { L: 'fists', R: 'fists' };
+  #act: Act = STILL;
+  #move: Movement | null = null;
+  /** The body as it falls when it is limp, made when it is needed. */
+  #doll: Ragdoll | null = null;
+  /** What is left of a jerk, 1 at its hardest. */
+  #jolt = 0;
 
   #pose: Pose = 'stand';
   #options: PlayOptions = {};
@@ -413,6 +471,22 @@ export class Figure {
     return this.#pose;
   }
 
+  /** The bones, by name, for measuring. */
+  get skeleton(): Skeleton {
+    return this.#skeleton;
+  }
+
+  /** What the hands hold, and how it is fought with. */
+  get gear(): Gear {
+    const { L, R } = this.#holds;
+    return { main: R, off: L, mainStyle: this.#styles.R, offStyle: this.#styles.L };
+  }
+
+  /** How far what each hand holds reaches from the fist, in metres. */
+  get held(): Readonly<Record<Side, HeldReach>> {
+    return this.#solver.held;
+  }
+
   /** Changes everything the person wears and holds. */
   setOutfit(outfit: Outfit): void {
     const key = modelKey(this.#person, outfit);
@@ -436,6 +510,13 @@ export class Figure {
     this.#holds = {
       R: pieceIn(outfit, 'mainHand')?.piece.hold ?? 'empty',
       L: pieceIn(outfit, 'offHand')?.piece.hold ?? 'empty',
+    };
+    this.#solver.held = model.held;
+    this.#solver.skull = model.skull;
+    const [right, left] = [pieceIn(outfit, 'mainHand')?.piece, pieceIn(outfit, 'offHand')?.piece];
+    this.#styles = {
+      R: (left ? right?.style : (right?.bothHands ?? right?.style)) ?? 'fists',
+      L: left?.style ?? 'fists',
     };
     const glove = pieceIn(outfit, 'hands')?.piece.glove;
     const main = pieceIn(outfit, 'mainHand')?.piece.handle;
@@ -483,6 +564,7 @@ export class Figure {
 
   /** Starts a pose, blending smoothly from the last one. */
   play(pose: Pose, options: PlayOptions = {}): void {
+    if (pose !== 'dead') this.#doll?.stop();
     if (pose === this.#pose && !options.restart) {
       this.#options = options;
       return;
@@ -495,6 +577,53 @@ export class Figure {
     this.#pose = pose;
     this.#options = options;
     this.#age = 0;
+    this.#act = { ...STILL, ...options.act };
+    this.#move = movementOf(pose, this.#act, this.gear);
+  }
+
+  /**
+   * Lets go of the body: it falls from the pose it is in, and what the hands held
+   * falls beside it. `already` if it has lain there for a while.
+   */
+  goLimp(blow: Omit<LastBlow, 'self'>, already = false): void {
+    if (this.#doll?.limp) return;
+    const { held, skull, room } = this.#solver;
+    this.#doll = new Ragdoll(this.#rig, personLimp({ held, skull, room: room?.reach ?? null }));
+    this.#doll.start(this.#solver, { ...blow, self: this.#self });
+    if (already) this.#doll.settle(this.#ground(), this.group.scale.y);
+    this.play('dead', { blend: 0.2 });
+  }
+
+  /** Whether the body is limp, and whether it has come to rest. */
+  get limp(): 'no' | 'falling' | 'resting' {
+    if (!this.#doll?.limp) return 'no';
+    return this.#doll.resting ? 'resting' : 'falling';
+  }
+
+  #ground(): (x: number, z: number) => number {
+    return groundUnder(this.group, this.heightAt, this.group.scale.y);
+  }
+
+  /** How long a pose would take, and when it lands, for poses made of keys. */
+  timing(pose: Pose, act: Partial<Act> = {}): { lasts: number; lands: number | null } {
+    const move = movementOf(pose, { ...STILL, ...act }, this.gear);
+    return { lasts: move?.lasts ?? ONCE[pose] ?? 0, lands: move?.lands ?? null };
+  }
+
+  /** How much of the pose being played is left, in seconds, if it plays once. */
+  get left(): number | undefined {
+    const { lasts } = this;
+    return lasts === undefined ? undefined : Math.max(0, lasts - this.#age);
+  }
+
+  /** Jerks the body where it is, as from a blow to somebody who lies. `force` is 0 to 1. */
+  jolt(force: number): void {
+    this.#jolt = Math.max(this.#jolt, 0.3 + 0.7 * force);
+  }
+
+  /** How long the pose being played takes, in seconds, if it plays once. */
+  get lasts(): number | undefined {
+    return this.#move?.lasts ?? ONCE[this.#pose];
   }
 
   /** Moves the figure on by some seconds. */
@@ -505,10 +634,14 @@ export class Figure {
     this.#stride = (this.#stride + cadence(moving) * seconds) % 1;
     this.#blend = Math.min(1, this.#blend + seconds / this.#blendTime);
 
-    const once = ONCE[this.#pose];
+    const once = this.lasts;
     if (once !== undefined && this.#age >= once) {
       if (this.#options.loop) this.#age %= once;
-      else this.play(this.#options.then ?? 'stand');
+      else {
+        // Whoever fell stays as they fell.
+        const { act, then } = this.#options;
+        this.play(fallenAs(this.#pose, this.#act) ?? then ?? 'stand', act ? { act } : {});
+      }
     }
     this.#write(this.#to);
     if (this.#blend < 1) {
@@ -517,7 +650,21 @@ export class Figure {
     } else {
       blendStances(this.#now, this.#to, this.#to, 0);
     }
+    if (this.#jolt > 0) {
+      this.#now.twist.x += this.#jolt * 0.45;
+      this.#now.look.x += this.#jolt * 0.35;
+      this.#jolt = Math.max(0, this.#jolt - seconds / 0.35);
+    }
     this.#solver.solve(this.#now, this.#holds);
+    const { lying } = this.#now;
+    if (this.#doll?.limp) {
+      this.#doll.update(seconds, this.#ground(), this.group.scale.y);
+      this.#doll.apply(this.#solver);
+    } else if (lying > 0) {
+      const low = lowest(this.#solver);
+      this.#now.hips.y -= low < 0 ? low : low * lying;
+      this.#solver.solve(this.#now, this.#holds);
+    }
 
     const facing = this.group.rotation.y;
     const turned = this.#facing === null ? 0 : facing - this.#facing;
@@ -556,23 +703,25 @@ export class Figure {
 
   /** How fast the figure is moving, or would be. */
   #moving(): number {
-    if (this.#pose !== 'walk' && this.#pose !== 'run') return 0;
-    const speed = this.speed > 0 ? this.speed : USUAL_SPEED[this.#pose];
+    const pose = this.#pose === 'charge' ? 'run' : this.#pose;
+    if (pose !== 'walk' && pose !== 'run') return 0;
+    const speed = this.speed > 0 ? this.speed : USUAL_SPEED[pose];
     // Steps are in the figure's own size: short people take more of them.
     return (speed * 100) / this.#person.height;
   }
 
   /** Writes the pose being played into a stance. */
   #write(stance: ReturnType<typeof createStance>): void {
-    const once = ONCE[this.#pose];
+    const once = this.lasts;
     POSE_WRITERS[this.#pose](stance, {
       age: this.#age,
       time: this.#time,
       progress: once === undefined ? 0 : Math.min(1, this.#age / once),
       stride: this.#stride,
       speed: this.#moving(),
-      main: this.#holds.R,
-      off: this.#holds.L,
+      ...this.gear,
+      move: this.#move,
+      act: this.#act,
       shoulder: measure(this.#person).shoulder,
       self: this.#self,
     });

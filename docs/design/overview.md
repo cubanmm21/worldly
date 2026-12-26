@@ -180,6 +180,9 @@ into GitHub Releases.
 | 2026-12-26 | Eyes move by themselves, and short remarks appear in bubbles above people: companions, townsfolk, and the hero at landmarks. Asked for by the owner. Nothing that matters is said only there. See [narrative.md](narrative.md#remarks-short-words-above-a-head). |
 | 2026-12-26 | Weapons are stowed and drawn as they really could be: nothing floats on a back or appears in a hand. Great swords sit in a harness with an open U-shaped socket. Hiding gear is a setting, off by default. Decided by the owner. See [figures.md](figures.md#the-back-harness). |
 | 2026-12-26 | Blender makes rigid gear and small details, from scripts kept in the repository; clothes, armour on the body, bodies, and animals stay in code because they fit themselves to every build. Decided after making one sword both ways. See [the plan](../plans/m1-14.md#blender). |
+| 2026-12-26 | Ashfield and the Realm look the same in every world: a wood and stone medieval farming country with huge granaries, wide fields, and hills with few trees. The whole region around Ashfield is handcrafted for many kilometres; generation is for first drafts and for land without main story. Decided by the owner. See [ashfield.md](ashfield.md#how-it-should-look). |
+| 2026-12-26 | The game gets a visual world editor: look at every asset, mark what needs rework, and place things by hand in a world that is saved as a layout file. Asked for by the owner; roadmap M3-10. |
+| 2026-12-26 | The dead fall limp instead of playing a movement (`ui/stage/ragdoll.ts`). Asked for by the owner. See [combat.md](combat.md#the-dead). |
 
 ## Open questions
 

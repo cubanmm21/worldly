@@ -71,6 +71,7 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-14 | The gear round: fine textures with relief, and modelled detail, on all armour, weapons, clothes, and accessories, for every class and background, near enough to admire (see [figures](design/figures.md#detail)). Goes before M1-11, whose uniforms are built from it. Armour, weapons, and shields are done; clothes, cloaks, jewellery, holders, and the body pass are left | M1-09 | in progress |
 | M1-15 | Movement and bearing: weapons drawn and put away, stances by class and gear, small idle movements, living eyes, and looking at what matters (see [figures](design/figures.md#carried-drawn-and-at-rest)); short remarks in bubbles for townsfolk, landmarks, and the lone hero (see [narrative](design/narrative.md#remarks-short-words-above-a-head)). The dogs go first, now (part 1 of the plan); people right after M1-14, and their remarks are in. | M1-14 | in progress |
 | M1-13 | The night Ashfield burns, the end of every campaign's introduction: the stranger, the shot from the hill, the burning village and what can be saved from it, the survivors' town, and the warrant (see [Ashfield](design/ashfield.md#the-night-ashfield-burns)). Goes before M1-10 | M1-08, M1-11 | todo |
+| M1-16 | Ashfield's region, handcrafted for many kilometres around: the farming village of wood and stone, huge granaries, wide fields, and hills with few trees (see [Ashfield](design/ashfield.md#how-it-should-look)). Planned with the owner first | M3-10 | todo |
 
 ## M3: Fight
 
@@ -89,6 +90,7 @@ whole game together and decide what needs review and polish before anything new 
 | M3-07 | Things that break, fire, and other surfaces; throwing | M3-02 | todo |
 | M3-08 | Abilities for the Scholar, the Ranger, and the Wanderer: today only the Fighter has one of their own, so the Scholar and the Wanderer are weak alone | M3-02 | todo |
 | M3-09 | Tuning with the robot, and the detail pass | M3-07, M3-08 | todo |
+| M3-10 | The world editor (asked for by the owner, 2026-12-26), in two steps. **See:** every asset of the game in one place, in a test world: characters, gear, creatures, buildings, plants, effects, sounds, icons. Its lists come from the game's own data, so nothing is added by hand. Each asset gets a mark, good or needs rework, and a note, kept in the repo. Time of day, gear, and movements can be changed. **Place:** the assistant generates and builds the first full version of a place; then the owner polishes and finishes it here. Their edits are a layer of their own on top, so that improving what lies beneath never undoes them. The owner puts down, moves, and turns buildings, trees, fields, and props in an editable world, and saves it as a layout file (`layouts.json` is the start of that), which the assistant reads, reviews, and builds on. Builds on the gallery page and the layouts. Best made before M1-16. Details are settled at the pause after combat | M3-06 | todo |
 
 ## Later (unscheduled)
 

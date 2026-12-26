@@ -48,7 +48,7 @@ import { Clouds } from './clouds';
 import { Gauge } from './gauge';
 import { Pack, type PackAnimal } from './animal/pack';
 import { Crowd, type Person } from './crowd';
-import { PersonStandIn } from './fight/cast';
+import { Person as PersonActor } from './fight/person';
 import { FightStage } from './fight/fightStage';
 import { Figure } from './figure/figure';
 import { Ground } from './ground';
@@ -265,12 +265,13 @@ export class Stage {
       startingOutfit(player.classId, player.cultureId, player.appearance.cloth),
       this.#look,
     );
+    this.#hero.heightAt = surface;
     // `heroAt` is moved every frame, so this always says where the hero is.
     this.#heroSpeaks = new HeroSpeaker(this.#hero, this.#heroAt);
     this.#fights = new FightStage({
       content: hooks.content,
       look: this.#look,
-      hero: new PersonStandIn(this.#hero),
+      hero: new PersonActor(this.#hero),
       heightAt: surface,
       thingsNear: (x, z, reach) => this.#nature.thingsNear(x, z, reach),
       act: hooks.act,

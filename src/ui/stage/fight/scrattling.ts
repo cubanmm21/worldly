@@ -29,7 +29,7 @@ import { Solver } from '../figure/solve';
 import { blendStances, createStance } from '../figure/stance';
 import type { Look } from '../look';
 import { hash } from '../random';
-import { groundUnder, Ragdoll } from '../ragdoll';
+import { groundUnder, Ragdoll, type Limp } from '../ragdoll';
 import type { Work } from '../work';
 import type { Deed, DeedOptions, Timing } from './actor';
 import type { FoeActor } from './beast';
@@ -83,6 +83,24 @@ export function* raiseScrattling(foe: Foe, seed: number, look: Look): Work<Scrat
 /** Used again and again, so that moving leaves nothing behind to clean up. */
 const [E, Q, P] = [new Euler(0, 0, 0, 'YXZ'), new Quaternion(), new Quaternion()];
 const [A, B, DOWN] = [new Vector3(), new Vector3(), new Vector3(0, -1, 0)];
+
+/** Limp like a person, but with a hump to lie on, a big head, and flat feet. */
+const LIMP: Limp = {
+  ...PERSON_LIMP,
+  points: {
+    ...PERSON_LIMP.points,
+    hump: { bone: 'chest', at: [0, 0, -0.17], thick: 0.12, mass: 1 },
+    skull: { bone: 'head', at: [0, 0.12, 0], thick: 0.18, mass: 1.8 },
+    face: { bone: 'head', at: [0, 0.07, 0.2], thick: 0.06, mass: 0.6 },
+    ...Object.fromEntries(
+      SIDES.map((side) => [`ankle${side}`, { bone: `foot${side}`, thick: 0.08, mass: 1 }]),
+    ),
+  },
+  rods: [
+    ...PERSON_LIMP.rods,
+    ...['waist', 'heart', 'neck', 'shoulderL', 'shoulderR'].map((name) => ['hump', name] as const),
+  ],
+};
 
 /** A scrattling. */
 export class Scrattling implements FoeActor {
@@ -211,7 +229,7 @@ export class Scrattling implements FoeActor {
 
   /** Lets go of the body, wherever it is. */
   #goLimp(already: boolean): void {
-    this.#doll ??= new Ragdoll(this.#made.rig, PERSON_LIMP);
+    this.#doll ??= new Ragdoll(this.#made.rig, LIMP);
     const { position, quaternion } = this.#body;
     const at = position.clone().divideScalar(this.#scale);
     const { from, force } = this.#options;
