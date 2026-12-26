@@ -10,7 +10,7 @@
  * Depends on: fight/, fights.ts, and remarks.ts (types).
  */
 import type { FightAction } from './fight';
-import type { Beginner, Thing } from './fights';
+import type { BattleCall, Beginner, Thing } from './fights';
 import type { Around, Pace } from './remarks';
 
 /** Every action the game understands, told apart by the `type` field. */
@@ -40,6 +40,8 @@ export type Action =
       readonly by: Beginner;
       readonly things: readonly Thing[];
     }
+  /** Begin a battle of the story in one of its ways. The stage tells where, and what is around. */
+  | ({ readonly type: 'battle' } & BattleCall)
   /** In a fight: the one whose turn it is does something. */
   | { readonly type: 'fight-on'; readonly action: FightAction }
   /** Leave the battlefield once the fight has ended. */

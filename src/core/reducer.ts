@@ -12,7 +12,15 @@
 import type { Action } from './actions';
 import type { GameContent } from './content';
 import { meet } from './encounters';
-import { fightOn, isOver, leaveFight, startFight } from './fights';
+import {
+  endFightScene,
+  fightOn,
+  isOver,
+  isTalkingInFight,
+  leaveFight,
+  startBattle,
+  startFight,
+} from './fights';
 import { treat } from './medicine';
 import { passMinutes } from './passTime';
 import { pet } from './animals';
@@ -30,7 +38,8 @@ export type Mode = 'over' | 'fight' | 'scene' | 'journey' | 'town' | 'wild';
 /** What the player is doing now. Death, a fight, and a scene come before everything else. */
 export function modeOf(state: GameState): Mode {
   if (isOver(state)) return 'over';
-  if (state.fight) return 'fight';
+  // Someone may speak in the middle of a battle, which waits for the answer.
+  if (state.fight) return isTalkingInFight(state) ? 'scene' : 'fight';
   if (state.scene) return 'scene';
   if (state.journey) return 'journey';
   return state.inTown ? 'town' : 'wild';
@@ -47,6 +56,7 @@ const ALLOWED: Readonly<Record<Action['type'], readonly Mode[]>> = {
   greet: ['town', 'wild', 'journey'],
   remark: ['town', 'wild'],
   fight: ['town', 'wild', 'journey'],
+  battle: ['town', 'wild'],
   'fight-on': ['fight'],
   'leave-fight': ['fight'],
   treat: ['town', 'wild', 'journey'],
@@ -74,7 +84,8 @@ export function applyAction(state: GameState, action: Action, content: GameConte
 function perform(turn: Turn, action: Action): void {
   switch (action.type) {
     case 'choose':
-      return choose(turn, action.choiceId);
+      choose(turn, action.choiceId);
+      return endFightScene(turn);
     case 'set-out':
       return setOut(turn, action.to);
     case 'walk':
@@ -93,6 +104,8 @@ function perform(turn: Turn, action: Action): void {
       return remark(turn, action.around, action.pace);
     case 'fight':
       return startFight(turn, action.bandId, action.by, action.things);
+    case 'battle':
+      return startBattle(turn, action);
     case 'fight-on':
       return fightOn(turn, action.action);
     case 'leave-fight':

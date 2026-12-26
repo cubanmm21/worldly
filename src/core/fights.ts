@@ -7,7 +7,7 @@
  * whoever loads a game sees the fight as it stands.
  *
  * Depends on: fight/ (the rules), appearance.ts (what people wear), bands.ts,
- * effects.ts (experience), ids.ts, land.ts, medicine.ts, party.ts, passTime.ts, schema.ts, time.ts, turn.ts;
+ * effects.ts (experience), ids.ts, land.ts, medicine.ts, party.ts, passTime.ts, scene.ts, schema.ts, time.ts, turn.ts;
  * state.ts and content.ts (types).
  */
 import { startingOutfit } from './appearance';
@@ -24,12 +24,17 @@ import {
   fieldOnLand,
   fightSchema,
   foeFighter,
+  openBattle,
+  over,
+  placeInGroup,
+  withoutScene,
   type Battlefield,
   type Bout,
   type Fight,
   type FightAction,
   type FightEvent,
   type Fighter,
+  type Spot,
   type Standing,
 } from './fight';
 import { idSchema } from './ids';
@@ -40,6 +45,7 @@ import { passTime } from './passTime';
 import { z } from './schema';
 import type { GameState } from './state';
 import { clockAt } from './time';
+import { startScene } from './scene';
 import { notice, type Turn } from './turn';
 
 /** The share of the silver that robbers leave, and that those who yield keep. */
@@ -72,7 +78,7 @@ const thingsSchema = z.array(thingSchema).max(MAX_THINGS);
 
 /** Schema for the fight of a game, with the ground it is on. */
 export const gameFightSchema = z.strictObject({
-  bandId: idSchema.describe('The band it is against.'),
+  bandId: idSchema.describe('The band it is against, or the battle it is.'),
   things: thingsSchema.describe('The trees and rocks around, as they were when it began.'),
   fight: fightSchema,
 });
@@ -131,13 +137,94 @@ function standingAmong(things: readonly Thing[]): (x: number, z: number) => Stan
 export function boutOf(state: GameState, content: GameContent): Bout | undefined {
   if (!state.fight) return undefined;
   const { fight, things } = state.fight;
-  return { fight, content, field: fieldOf(state, fight.centre, things) };
+  const field = over(fieldOf(state, fight.centre, things), fight, content.props);
+  return { fight, content, field };
 }
 
 /** What a member of the party wears and carries. */
 function outfitOf(character: Character): ReturnType<typeof startingOutfit> {
   const { classId, cultureId, appearance } = character;
   return startingOutfit(classId, cultureId, appearance.cloth);
+}
+
+/** The party as fighters, at a spot. */
+function partyAt({ state, content }: Turn, { x, z }: Spot): Fighter[] {
+  return partyMembers(state).map((member) =>
+    characterFighter(
+      content,
+      member,
+      { outfit: outfitOf(member), ...state.supplies },
+      { x, z },
+      member.id === PLAYER_ID,
+    ),
+  );
+}
+
+/** What begins a battle: which one, in which of its ways, and where its middle is. */
+export interface BattleCall {
+  readonly battleId: string;
+  readonly way: string;
+  readonly at: Spot;
+  readonly things: readonly Thing[];
+  /** Where its named points are, if a place has its own. The others are as in the data. */
+  readonly points?: Readonly<Record<string, Spot>>;
+}
+
+/**
+ * Begins a battle of the story (battles.json). What happened in it is told by flags
+ * of the game, set as they come: `flags['a3-pell-died']`, and `won` of the battle.
+ */
+export function startBattle(turn: Turn, call: BattleCall): void {
+  const { state, content, dice } = turn;
+  const { battleId, way, at, points } = call;
+  const things = thingsSchema.parse(call.things);
+  const centre = { x: at.x, z: at.z };
+  const opening = openBattle(content, battleId, way, centre, (name) => points?.[name]);
+  const party = partyAt(turn, opening.party).map((f, i) => ({
+    ...f,
+    ...placeInGroup(opening.party, i),
+  }));
+  const step = beginFight(
+    {
+      rng: dice.state,
+      centre,
+      dark: clockAt(state.hour).isNight,
+      fighters: [...party, ...opening.fighters],
+      unnoticed: opening.unnoticed,
+      battle: opening.battle,
+      ground: opening.ground,
+    },
+    fieldOf(state, centre, things),
+    content,
+  );
+  settle(turn, battleId, things, step);
+}
+
+/** Keeps what a step led to: the fight, its flags, and a conversation it waits for. */
+function settle(
+  turn: Turn,
+  bandId: string,
+  things: GameFight['things'],
+  step: { readonly fight: Fight; readonly events: readonly FightEvent[] },
+): void {
+  const { state } = turn;
+  state.fight = { bandId, things, fight: step.fight };
+  NEWS.set(step.fight, step.events);
+  const { battle } = step.fight;
+  if (!battle) return;
+  for (const flag of battle.flags) state.flags[flag] ??= state.hour;
+  if (battle.scene !== null) startScene(turn, battle.scene);
+}
+
+/** Goes on with a battle once the conversation it waited for is over. */
+export function endFightScene({ state }: Turn): void {
+  if (!state.fight?.fight.battle?.scene || state.scene) return;
+  state.fight = { ...state.fight, fight: withoutScene(state.fight.fight) };
+}
+
+/** Whether a conversation goes on in the middle of a fight. */
+export function isTalkingInFight(state: Pick<GameState, 'fight'>): boolean {
+  return (state.fight?.fight.battle?.scene ?? null) !== null;
 }
 
 /** Begins a fight with a band nearby. Throws if it is too far away. */
@@ -149,15 +236,7 @@ export function startFight(turn: Turn, bandId: string, by: Beginner, sent: reado
   const things = thingsSchema.parse(sent);
 
   const { x, z } = state.position;
-  const party = partyMembers(state).map((member) =>
-    characterFighter(
-      content,
-      member,
-      { outfit: outfitOf(member), ...state.supplies },
-      { x, z },
-      member.id === PLAYER_ID,
-    ),
-  );
+  const party = partyAt(turn, { x, z });
   const foes = band.foes.map((f) => foeFighter(content, f.foeId, f.id, f));
   const centre = { x: (x + band.x) / 2, z: (z + band.z) / 2 };
   const field = fieldOf(state, centre, things);
@@ -200,8 +279,7 @@ export function fightOn(turn: Turn, action: FightAction): void {
   const bout = boutOf(state, content);
   if (!bout || !state.fight) throw new Error('There is no fight.');
   const step = act(bout.fight, bout.field, content, action);
-  state.fight = { ...state.fight, fight: step.fight };
-  NEWS.set(step.fight, step.events);
+  settle(turn, state.fight.bandId, state.fight.things, step);
 }
 
 /** Leaves the battlefield once the fight has ended, with whatever came of it. */
