@@ -1,0 +1,15 @@
+{
+  "$schema": "./handwork.schema.json",
+  "handwork": [
+    {
+      "id": "ashfield",
+      "moved": [],
+      "removed": [],
+      "buildings": [],
+      "fields": [],
+      "things": [],
+      "plants": [],
+      "cleared": []
+    }
+  ]
+}

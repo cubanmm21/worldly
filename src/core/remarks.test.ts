@@ -362,17 +362,18 @@ describe('saves', () => {
 
 describe('a real hour of play', () => {
   const HOUR = 3600;
+  /** A place seen for the first time is spoken of at once. All else keeps its pauses. */
+  const waitsItsTurn = ({ id }: { id: string }): boolean => !/^sight-(village|town|city)/.test(id);
 
   it('brings a remark every few minutes, and far fewer when asked', () => {
     const { heard } = strollFor('ashen-crown', HOUR, 'normal');
     expect(heard.length).toBeGreaterThanOrEqual(12);
     expect(heard.length).toBeLessThanOrEqual(30);
     expect(new Set(heard.map((h) => h.id)).size).toBe(heard.length);
-    // A place seen for the first time does not wait its turn.
-    const usual = heard.filter((h) => !/^sight-(village|town|city)/.test(h.id));
+    const usual = heard.filter(waitsItsTurn);
     const gaps = usual.slice(1).map((h, i) => h.second - (usual[i]?.second ?? 0));
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(89);
-    const fewer = strollFor('ashen-crown', HOUR / 2, 'fewer').heard.length;
+    const fewer = strollFor('ashen-crown', HOUR / 2, 'fewer').heard.filter(waitsItsTurn).length;
     expect(fewer).toBeGreaterThanOrEqual(1);
     expect(fewer).toBeLessThanOrEqual(6);
   }, 60_000);

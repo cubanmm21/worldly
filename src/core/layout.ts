@@ -34,11 +34,20 @@ import {
 /** Metres between the points that streets and lanes are cut into. */
 const STREET_STEP = 3;
 
-const metres = z.number().min(-200).max(200);
-const atSchema = z.tuple([metres, metres]);
-const facesSchema = z.tuple([metres, metres]);
+const metres = z.number().min(-800).max(800);
+/** A place on a map: [right, forward], in metres. */
+export const atSchema = z.tuple([metres, metres]);
+/** A way on a map: [right, forward]. */
+export const facesSchema = z.tuple([metres, metres]);
 const lineSchema = z.array(atSchema).min(2).max(20);
 const sizeSchema = z.tuple([z.number().min(1).max(80), z.number().min(1).max(80)]);
+
+/** Chooses among the small differences between things of a kind. */
+export const varietySchema = z
+  .int()
+  .min(0)
+  .max(999)
+  .describe('Which of its looks it has. Worked out from its name or place if left out.');
 
 const place = {
   at: atSchema.describe('Its middle: [right, forward] on the map it belongs to, in metres.'),
@@ -51,6 +60,7 @@ const thingSchema = z
     ...place,
     count: z.int().min(2).max(20).optional().describe('How many stand in a row. One if left out.'),
     step: atSchema.optional().describe('From one in the row to the next. Needed with `count`.'),
+    variety: varietySchema.optional(),
   })
   .refine((t) => (t.count === undefined) === (t.step === undefined), {
     message: '`count` and `step` go together.',
@@ -79,6 +89,21 @@ const campSchema = z
   })
   .describe('A camp. Everything in it is measured from its own middle, with its front as north.');
 
+/** Something growing, or a rock, put in its place by hand. */
+export const plantSchema = z
+  .strictObject({
+    species: idSchema.describe('A species of `SPECIES` in src/ui/stage/nature/species.ts.'),
+    at: atSchema,
+    turn: z.number().min(0).max(360).describe('How far it is turned, in degrees.'),
+    size: z.number().min(0.3).max(3).describe('1 is the usual size of its kind.'),
+  })
+  .describe('A tree, bush, or rock put in its place by hand.');
+
+/** Ground where nothing taller than grass grows by itself. */
+export const clearedSchema = z
+  .strictObject({ at: atSchema, radius: z.number().min(0.5).max(200) })
+  .describe('A circle of ground where nothing taller than grass grows by itself.');
+
 /** Schema for one fixed layout. */
 export const layoutSchema = z
   .strictObject({
@@ -106,6 +131,11 @@ export const layoutSchema = z
           ...place,
           size: sizeSchema.describe('Width along its front, and depth, in metres.'),
           floors: z.int().min(1).max(3),
+          variety: varietySchema.optional(),
+          bare: z
+            .boolean()
+            .optional()
+            .describe('Whether nothing is left lying beside it by chance.'),
         }),
       )
       .min(1)
@@ -118,11 +148,14 @@ export const layoutSchema = z
           .array(z.tuple([metres, metres, z.number().min(1).max(12)]))
           .optional()
           .describe('Burnt patches: [right, forward, radius] from the middle of the field.'),
+        variety: varietySchema.optional(),
       }),
     ),
     things: z.array(thingSchema),
     spots: z.array(spotSchema),
     camps: z.array(campSchema),
+    plants: z.array(plantSchema).optional(),
+    cleared: z.array(clearedSchema).optional(),
     checkpoint: z
       .strictObject({
         along: z
@@ -154,6 +187,24 @@ export interface Frame extends Spot {
 }
 
 type At = readonly [number, number];
+
+/** The place on a map of a spot in the world: the way back from `onMap`. */
+export function offMap(frame: Frame, { x, z }: Spot): [east: number, north: number] {
+  const [dx, dz] = [x - frame.x, z - frame.z];
+  return [-dx * frame.northZ + dz * frame.northX, dx * frame.northX + dz * frame.northZ];
+}
+
+/**
+ * Which look something has if nobody chose one. It hangs on its own name or
+ * place alone, so changing one thing never changes how another looks.
+ */
+export function varietyOf(layoutId: string, name: string): number {
+  return new Dice(seedRng(`layout:${layoutId}:${name}`)).int(0, 999);
+}
+
+/** The name of a thing that has no ID, from where the layout puts it. */
+export const nameAt = (kind: string, [east, north]: At): string =>
+  `${kind}@${east.toFixed(2)},${north.toFixed(2)}`;
 
 /** A vector of length 1. */
 function unit(x: number, z: number): Spot {
@@ -249,9 +300,6 @@ export function placeLayout(
   roadIn: RoadPath['points'],
   hidden: Frame | undefined,
 ): FixedPlan {
-  // Not the world's seed: even the small differences between houses are the same everywhere.
-  const dice = new Dice(seedRng(`layout:${layout.id}`));
-
   const box = (on: Frame, b: { at: At; faces: At; size: At }): Box => ({
     ...onMap(on, b.at),
     ...facing(on, b.faces),
@@ -259,13 +307,16 @@ export function placeLayout(
     depth: b.size[1],
   });
   const things = (on: Frame, list: Layout['things']): Fixture[] =>
-    list.flatMap(({ kind, at, faces, count = 1, step = [0, 0] }) =>
-      Array.from({ length: count }, (_, i) => ({
-        kind,
-        ...onMap(on, [at[0] + step[0] * i, at[1] + step[1] * i]),
-        ...facing(on, faces),
-        variety: dice.int(0, 999),
-      })),
+    list.flatMap(({ kind, at, faces, count = 1, step = [0, 0], variety }) =>
+      Array.from({ length: count }, (_, i) => {
+        const own: At = [at[0] + step[0] * i, at[1] + step[1] * i];
+        return {
+          kind,
+          ...onMap(on, own),
+          ...facing(on, faces),
+          variety: variety ?? varietyOf(layout.id, nameAt(kind, own)),
+        };
+      }),
     );
   const spots = (on: Frame, list: Layout['spots']): NamedSpot[] =>
     list.map(({ id, at, faces }) => ({ id, ...onMap(on, at), ...facing(on, faces) }));
@@ -306,15 +357,23 @@ export function placeLayout(
       use: b.use,
       ...box(frame, b),
       floors: b.floors,
-      variety: dice.int(0, 999),
+      variety: b.variety ?? varietyOf(layout.id, b.id),
     })),
+    bare: layout.buildings.filter((b) => b.bare).map((b) => b.id),
     fields: layout.fields.map((f): Field => ({
       ...box(frame, f),
-      variety: dice.int(0, 999),
+      variety: f.variety ?? varietyOf(layout.id, nameAt('field', f.at)),
       scorched: (f.scorched ?? []).map(([x, z, radius]) => ({ x: -x, z, radius })),
     })),
     fixtures: things(frame, layout.things),
     spots: spots(frame, layout.spots),
     camps,
+    plants: (layout.plants ?? []).map(({ species, at, turn, size }) => ({
+      species,
+      ...onMap(frame, at),
+      turn,
+      size,
+    })),
+    cleared: (layout.cleared ?? []).map(({ at, radius }) => ({ ...onMap(frame, at), radius })),
   };
 }

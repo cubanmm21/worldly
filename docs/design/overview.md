@@ -188,6 +188,8 @@ into GitHub Releases.
 | 2026-12-26 | The main story is the owner's own homebrew campaign, made by hand with its places, people, and set pieces. What the seed makes is the filler around it. Which regions are handcrafted follows from the owner's notes on that campaign, which are still to come: ask for them before planning M5 and M7. |
 | 2026-12-26 | The hero has lived in Ashfield all their life. The homeland chosen in creation becomes their **Lineage**, the family's origin. A game begins knowing only Ashfield and the land around it. Decided by the owner; roadmap M1-18. See [starting.md](starting.md#lineage-not-homeland). |
 | 2026-12-26 | Ashfield becomes far bigger: homes, massive fields on every side, huge silos and barns, a solid square, and a lively quarter of trades. Decided by the owner; roadmap M1-16. See [ashfield.md](ashfield.md#far-bigger-than-today). |
+| 2026-12-26 | Co-op is wanted, after the single-player game is solid: a host, and friends as members of the party or the Company, with agency in dialogue. See [co-op](coop.md). |
+| 2026-12-26 | One template world, always from the same seed, is where handcrafted land is made. The owner's edits are a layer over the layouts, so they reach every campaign. See [editor](editor.md). |
 
 ## Open questions
 

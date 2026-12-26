@@ -82,6 +82,8 @@ function planOf(buildings: Building[], fixtures: Fixture[] = [], fields: Field[]
     fields,
     spots: [],
     camps: [],
+    plants: [],
+    cleared: [],
     blocks: () => false,
   };
 }

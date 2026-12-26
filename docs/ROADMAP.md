@@ -71,9 +71,10 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-14 | The gear round: fine textures with relief, and modelled detail, on all armour, weapons, clothes, and accessories, for every class and background, near enough to admire (see [figures](design/figures.md#detail)). Goes before M1-11, whose uniforms are built from it. Armour, weapons, and shields are done; clothes, cloaks, jewellery, holders, and the body pass are left | M1-09 | in progress |
 | M1-15 | Movement and bearing: weapons drawn and put away, stances by class and gear, small idle movements, living eyes, and looking at what matters (see [figures](design/figures.md#carried-drawn-and-at-rest)); short remarks in bubbles for townsfolk, landmarks, and the lone hero (see [narrative](design/narrative.md#remarks-short-words-above-a-head)). The dogs go first, now (part 1 of the plan); people right after M1-14, and their remarks are in. | M1-14 | in progress |
 | M1-13 | The night Ashfield burns, the end of every campaign's introduction: the stranger, the shot from the hill, the burning village and what can be saved from it, the survivors' town, and the warrant (see [Ashfield](design/ashfield.md#the-night-ashfield-burns)). Goes before M1-10 | M1-08, M1-11 | todo |
-| M1-16 | Ashfield's region, handcrafted for many kilometres around: the farming town of wood and stone, far bigger than today, with homes, trades, a real square, huge silos and barns, massive fields on every side, and hills with few trees (see [Ashfield](design/ashfield.md#far-bigger-than-today)). Planned with the owner first | M3-10 | todo |
+| M1-16 | Ashfield's region, handcrafted for many kilometres around: the farming town of wood and stone, far bigger than today, with homes, trades, a real square, huge silos and barns, massive fields on every side, and hills with few trees (see [Ashfield](design/ashfield.md#far-bigger-than-today)). Planned with the owner first | M3-10 | in progress |
 | M1-17 | Places of interest: ruins, camps, shrines, lairs, caves, and more in the lands between, built from handmade pieces and laid out by the seed, each with a small story told by what is there; seen from afar, and marked on the map once seen or heard of (see [open world](design/open-world.md#places-of-interest)). Planned with the owner first | M3-10 | todo |
 | M1-18 | Lineage instead of homeland: the hero has lived in Ashfield all their life. New words for the step in creation and for every background, and an opening that fits someone who is at home there (see [starting](design/starting.md#lineage-not-homeland)). Written with the owner | M1-16 | todo |
+| M1-19 | The dialogue camera: over the shoulder or wherever both speakers are seen best, worked out for each spot, with changes between the speakers; and mouths that move while people talk. Asked for by the owner, 2026-12-26 | M1-15 | in progress |
 
 ## M3: Fight
 
@@ -90,12 +91,15 @@ whole game together and decide what needs review and polish before anything new 
 | M3-05 | Enemies: wolves, scrattlings, bandits | M3-01 | done |
 | M3-06 | Injuries that weaken and heal, binding them, and the death of the hero | M3-02 | done |
 | M3-07 | Things that break, fire, and other surfaces; throwing | M3-02 | todo |
-| M3-08 | Abilities for the Scholar, the Ranger, and the Wanderer: today only the Fighter has one of their own, so the Scholar and the Wanderer are weak alone | M3-02 | todo |
+| M3-08 | Abilities for the Scholar, the Ranger, and the Wanderer: today only the Fighter has one of their own, so the Scholar and the Wanderer are weak alone | M3-02 | in progress |
 | M3-09 | Tuning with the robot, and the detail pass | M3-07, M3-08 | todo |
 | M3-10 | The world editor (asked for by the owner, 2026-12-26), in two steps. **See:** every asset of the game in one place, in a test world: characters, gear, creatures, buildings, plants, effects, sounds, icons. Its lists come from the game's own data, so nothing is added by hand. Each asset gets a mark, good or needs rework, and a note, kept in the repo. Time of day, gear, and movements can be changed. **Place:** the assistant generates and builds the first full version of a place; then the owner polishes and finishes it here. Their edits are a layer of their own on top, so that improving what lies beneath never undoes them. The owner puts down, moves, and turns buildings, trees, fields, and props in an editable world, and saves it as a layout file (`layouts.json` is the start of that), which the assistant reads, reviews, and builds on. Builds on the gallery page and the layouts. Best made before M1-16. Details are settled at the pause after combat | M3-06 | todo |
 
 ## Later (unscheduled)
 
+- **Co-op** (the owner wants it, 2026-12-26): a host with friends in the party or Company, who take
+  part in dialogue too. After the single-player game is solid. What it asks of everything built
+  before is in [co-op](design/coop.md).
 - Local image generation (for example ComfyUI or Stable Diffusion) connected
   to the asset manifest, so placeholders can be regenerated from stored
   prompts.

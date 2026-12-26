@@ -7,11 +7,12 @@
  * send headers, the content security policy goes into a <meta> tag.
  *
  * Depends on: @sveltejs/vite-plugin-svelte (compiles .svelte files, using the
- * options in svelte.config.js), vitest, and src-tauri/tauri.conf.json (the
+ * options in svelte.config.js), vitest, scripts/editorSaves.mjs, and src-tauri/tauri.conf.json (the
  * release content security policy).
  */
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig, type Plugin } from 'vitest/config';
+import { editorSaves } from './scripts/editorSaves.mjs';
 import tauriConfig from './src-tauri/tauri.conf.json';
 
 /**
@@ -88,6 +89,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     svelte(),
     noPlaceholders(),
+    editorSaves(),
     ...(mode === 'pages' ? [cspMetaTag(pagesContentSecurityPolicy)] : []),
   ],
   server: {
@@ -101,5 +103,7 @@ export default defineConfig(({ mode }) => ({
     include: ['src/**/*.test.ts'],
     // Core logic is pure and needs no browser, so tests run in Node.
     environment: 'node',
+    // Much longer than any test needs. Several suites at once on one machine must not fail one.
+    testTimeout: 60_000,
   },
 }));

@@ -73,13 +73,13 @@
                     "prefixItems": [
                       {
                         "type": "number",
-                        "minimum": -200,
-                        "maximum": 200
+                        "minimum": -800,
+                        "maximum": 800
                       },
                       {
                         "type": "number",
-                        "minimum": -200,
-                        "maximum": 200
+                        "minimum": -800,
+                        "maximum": 800
                       }
                     ],
                     "items": false,
@@ -97,13 +97,13 @@
                     "prefixItems": [
                       {
                         "type": "number",
-                        "minimum": -200,
-                        "maximum": 200
+                        "minimum": -800,
+                        "maximum": 800
                       },
                       {
                         "type": "number",
-                        "minimum": -200,
-                        "maximum": 200
+                        "minimum": -800,
+                        "maximum": 800
                       }
                     ],
                     "items": false,
@@ -156,13 +156,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     },
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     }
                   ],
                   "items": false,
@@ -175,13 +175,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     },
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     }
                   ],
                   "items": false,
@@ -212,6 +212,16 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 3
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
+                },
+                "bare": {
+                  "description": "Whether nothing is left lying beside it by chance.",
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -236,13 +246,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     },
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     }
                   ],
                   "items": false,
@@ -255,13 +265,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     },
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     }
                   ],
                   "items": false,
@@ -296,13 +306,13 @@
                     "prefixItems": [
                       {
                         "type": "number",
-                        "minimum": -200,
-                        "maximum": 200
+                        "minimum": -800,
+                        "maximum": 800
                       },
                       {
                         "type": "number",
-                        "minimum": -200,
-                        "maximum": 200
+                        "minimum": -800,
+                        "maximum": 800
                       },
                       {
                         "type": "number",
@@ -314,6 +324,12 @@
                     "minItems": 3,
                     "maxItems": 3
                   }
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
                 }
               },
               "required": [
@@ -368,13 +384,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     },
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     }
                   ],
                   "items": false,
@@ -387,13 +403,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     },
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     }
                   ],
                   "items": false,
@@ -413,18 +429,24 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     },
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     }
                   ],
                   "items": false,
                   "minItems": 2,
                   "maxItems": 2
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
                 }
               },
               "required": [
@@ -451,13 +473,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     },
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     }
                   ],
                   "items": false,
@@ -470,13 +492,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     },
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     }
                   ],
                   "items": false,
@@ -516,13 +538,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     },
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     }
                   ],
                   "items": false,
@@ -535,13 +557,13 @@
                   "prefixItems": [
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     },
                     {
                       "type": "number",
-                      "minimum": -200,
-                      "maximum": 200
+                      "minimum": -800,
+                      "maximum": 800
                     }
                   ],
                   "items": false,
@@ -579,13 +601,13 @@
                       "prefixItems": [
                         {
                           "type": "number",
-                          "minimum": -200,
-                          "maximum": 200
+                          "minimum": -800,
+                          "maximum": 800
                         },
                         {
                           "type": "number",
-                          "minimum": -200,
-                          "maximum": 200
+                          "minimum": -800,
+                          "maximum": 800
                         }
                       ],
                       "items": false,
@@ -605,13 +627,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           },
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           }
                         ],
                         "items": false,
@@ -624,13 +646,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           },
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           }
                         ],
                         "items": false,
@@ -711,13 +733,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           },
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           }
                         ],
                         "items": false,
@@ -730,13 +752,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           },
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           }
                         ],
                         "items": false,
@@ -756,18 +778,24 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           },
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           }
                         ],
                         "items": false,
                         "minItems": 2,
                         "maxItems": 2
+                      },
+                      "variety": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 999,
+                        "description": "Which of its looks it has. Worked out from its name or place if left out."
                       }
                     },
                     "required": [
@@ -794,13 +822,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           },
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           }
                         ],
                         "items": false,
@@ -813,13 +841,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           },
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           }
                         ],
                         "items": false,
@@ -857,6 +885,94 @@
               ],
               "additionalProperties": false,
               "description": "A camp. Everything in it is measured from its own middle, with its front as north."
+            }
+          },
+          "plants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "species": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "A species of `SPECIES` in src/ui/stage/nature/species.ts."
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "turn": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360,
+                  "description": "How far it is turned, in degrees."
+                },
+                "size": {
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 3,
+                  "description": "1 is the usual size of its kind."
+                }
+              },
+              "required": [
+                "species",
+                "at",
+                "turn",
+                "size"
+              ],
+              "additionalProperties": false,
+              "description": "A tree, bush, or rock put in its place by hand."
+            }
+          },
+          "cleared": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "radius": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 200
+                }
+              },
+              "required": [
+                "at",
+                "radius"
+              ],
+              "additionalProperties": false,
+              "description": "A circle of ground where nothing taller than grass grows by itself."
             }
           },
           "checkpoint": {
@@ -906,13 +1022,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           },
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           }
                         ],
                         "items": false,
@@ -932,13 +1048,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
@@ -951,13 +1067,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
@@ -1038,13 +1154,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
@@ -1057,13 +1173,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
@@ -1083,18 +1199,24 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
                           "minItems": 2,
                           "maxItems": 2
+                        },
+                        "variety": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 999,
+                          "description": "Which of its looks it has. Worked out from its name or place if left out."
                         }
                       },
                       "required": [
@@ -1121,13 +1243,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
@@ -1140,13 +1262,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
@@ -1251,13 +1373,13 @@
                         "prefixItems": [
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           },
                           {
                             "type": "number",
-                            "minimum": -200,
-                            "maximum": 200
+                            "minimum": -800,
+                            "maximum": 800
                           }
                         ],
                         "items": false,
@@ -1277,13 +1399,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
@@ -1296,13 +1418,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
@@ -1383,13 +1505,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
@@ -1402,13 +1524,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
@@ -1428,18 +1550,24 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
                           "minItems": 2,
                           "maxItems": 2
+                        },
+                        "variety": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 999,
+                          "description": "Which of its looks it has. Worked out from its name or place if left out."
                         }
                       },
                       "required": [
@@ -1466,13 +1594,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
@@ -1485,13 +1613,13 @@
                           "prefixItems": [
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             },
                             {
                               "type": "number",
-                              "minimum": -200,
-                              "maximum": 200
+                              "minimum": -800,
+                              "maximum": 800
                             }
                           ],
                           "items": false,
