@@ -70,6 +70,24 @@ Steps open in order, and any earlier one can be revisited. **Leave the rest to
 fate** fills in whatever has not been chosen, so a campaign can start in a few
 clicks.
 
+### Lineage, not homeland
+
+Decided by the owner (2026-12-26), **not built yet** (roadmap M1-18). Every hero has lived in
+Ashfield all their life. What is now called Homeland becomes **Lineage**: where the family came
+from. It still gives the name, the looks, the race, and whose masters teach gladly. It no
+longer says where the hero is from, so that nobody expects to begin there, and the map can
+begin with only Ashfield and the land around it.
+
+What has to change with it:
+
+- **The step in creation** is about a family that settled in Ashfield, not a land one lives in.
+- **Every background** must be a life led in Ashfield. Farmer, artisan, acolyte, hunter, novice,
+  scribe, miner, and guard need new words. Sailor, soldier, noble, merchant, urchin, and
+  performer speak of ports, wars, cities, and roads, and need another reason or another life.
+- **The opening:** the hero comes to Ashfield by the road, and a courier has to find them. Someone who
+  lives there needs another first evening. To be written with the owner.
+- **Reasons to be on the road, hints, and remarks** that treat the town as new to the hero.
+
 ## The opening
 
 1. The camera hangs over the painted map of the hero's own country at dusk,

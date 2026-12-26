@@ -186,6 +186,8 @@ into GitHub Releases.
 | 2026-12-26 | The world is explored like The Witcher 3's: full of places of interest worth a detour, each with a story of its own, between a handcrafted main story and generated lands. Decided by the owner. See [open-world.md](open-world.md#places-of-interest). |
 | 2026-12-26 | Players cannot see a box for, type in, or change the world's seed. It is made with the campaign and kept in its save. Decided by the owner. See [starting.md](starting.md). |
 | 2026-12-26 | The main story is the owner's own homebrew campaign, made by hand with its places, people, and set pieces. What the seed makes is the filler around it. Which regions are handcrafted follows from the owner's notes on that campaign, which are still to come: ask for them before planning M5 and M7. |
+| 2026-12-26 | The hero has lived in Ashfield all their life. The homeland chosen in creation becomes their **Lineage**, the family's origin. A game begins knowing only Ashfield and the land around it. Decided by the owner; roadmap M1-18. See [starting.md](starting.md#lineage-not-homeland). |
+| 2026-12-26 | Ashfield becomes far bigger: homes, massive fields on every side, huge silos and barns, a solid square, and a lively quarter of trades. Decided by the owner; roadmap M1-16. See [ashfield.md](ashfield.md#far-bigger-than-today). |
 
 ## Open questions
 

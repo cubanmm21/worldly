@@ -105,6 +105,27 @@ which stays out of the repository:
   player's first hours are as strong as they can be. See
   [open-world.md](open-world.md#handcrafted-places). Planned as M1-16.
 
+### Far bigger than today
+
+The owner walked it often and finds it much too small (2026-12-26). What it needs:
+
+| Part | What it is |
+|---|---|
+| **Homes** | A real residential area: lanes of cottages and longhouses with yards, gardens, wells, washing lines, animals, and people who live in them |
+| **Fields** | Massive, on every side of the town, with the roads running between them: strips, hedges, ditches, mills, carts, scarecrows, and people at work |
+| **Stores** | Huge silos, granaries, and barns, the tallest things for miles beside the church tower |
+| **Square** | A solid town square that everything leads to: well, market, notice board, church, and inn |
+| **Trades** | A lively quarter of small businesses: smith, baker, brewer, tailor, carpenter, butcher, tanner by the water, stalls, and their noise |
+
+The fixed layout (`src/content/data/layouts.json`) and the camps around it have to grow with
+it, and the distances in [the camps](#the-camps) are measured anew. Part of M1-16.
+
+### The hero has always lived here
+
+The owner's word (2026-12-26): the hero grew up in Ashfield and has never lived anywhere else.
+So the town knows them: neighbours use their name, someone taught them their trade, and they
+have a door of their own. When it burns, it is their home that burns.
+
 ## The camps
 
 | Camp | Where | Feel |
