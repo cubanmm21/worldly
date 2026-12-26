@@ -28,7 +28,18 @@ const STONE: Coat = { skin: 'ashlar', tint: '#a39a8e' };
 const HEAP: Coat = { skin: 'soil', tint: '#4a4542' };
 const POST: Coat = { skin: 'timber', tint: '#6a5a4c' };
 const PLANKS: Coat = { skin: 'planks', tint: '#b09a7c' };
-const TRODDEN: Coat = { skin: 'soil', tint: '#b8a888' };
+/** Grass that lay under a tent for weeks: flat and yellow. */
+const TRODDEN: readonly Coat[] = ['#6f6638', '#7a6f41', '#66603a'].map((tint) => ({
+  skin: 'felt',
+  tint,
+}));
+/** Soft ground that wheels went over. */
+const RUT: readonly Coat[] = [{ skin: 'soil', tint: '#d8c8a8' }];
+/** Cold ash in a fireplace, and the stones round it. */
+const COLD: Coat = { skin: 'felt', tint: '#6c6864' };
+const HEARTH: Coat = { skin: 'ashlar', tint: '#7d766e' };
+/** Metres of one tuft of flattened grass. */
+const TUFT = 0.3;
 const IRON: Coat = { skin: 'iron', tint: '#8a8784' };
 
 interface Facing {
@@ -247,15 +258,31 @@ function buckets(m: Mason, ground: (x: number, z: number) => number): void {
 
 /** What one thing of a camp leaves on the ground. */
 function campTrace(m: Mason, f: Fixture, ground: (x: number, z: number) => number): void {
-  /** A patch of the ground itself, a finger above it. */
-  const patch = (x: number, z: number, wide: number, deep: number, coat: Coat): void => {
-    const [l, r, n, o] = [x - wide / 2, x + wide / 2, z - deep / 2, z + deep / 2];
+  /** A patch of flattened grass, a finger above the ground, frayed at its edge. */
+  const patch = (
+    x: number,
+    z: number,
+    wide: number,
+    deep: number,
+    coats: readonly Coat[],
+  ): void => {
     const up = (px: number, pz: number): readonly [number, number, number] => [
       px,
       ground(px, pz) + 0.05,
       pz,
     ];
-    m.quad(up(l, o), up(r, o), up(r, n), up(l, n), coat);
+    const [across, along] = [Math.ceil(wide / TUFT), Math.ceil(deep / TUFT)];
+    const [w, d] = [wide / across, deep / along];
+    for (let i = 0; i < across; i++) {
+      for (let k = 0; k < along; k++) {
+        const rim = Math.min(i, k, across - 1 - i, along - 1 - k);
+        const kept = across < 3 ? 0.8 : rim === 0 ? 0.45 : rim === 1 ? 0.85 : 0.97;
+        if (hash(i * 3 + Math.round(x * 7), k, f.variety) > kept) continue;
+        const coat = coats[Math.floor(hash(i, k) * coats.length)] ?? RUBBLE;
+        const [l, n] = [x - wide / 2 + i * w, z - deep / 2 + k * d];
+        m.quad(up(l, n + d), up(l + w, n + d), up(l + w, n), up(l, n), coat);
+      }
+    }
   };
   switch (f.kind) {
     case 'tent':
@@ -278,12 +305,12 @@ function campTrace(m: Mason, f: Fixture, ground: (x: number, z: number) => numbe
           [0.001, 0.11],
         ],
         9,
-        HEAP,
+        COLD,
       );
       for (let i = 0; i < 9; i++) {
         const a = (i / 9) * Math.PI * 2;
         if (hash(i, f.variety) < 0.2) continue;
-        m.box(Math.sin(a) * r, -0.08, Math.cos(a) * r, 0.24, 0.24, 0.22, RUBBLE);
+        m.box(Math.sin(a) * r, -0.08, Math.cos(a) * r, 0.24, 0.24, 0.22, HEARTH);
       }
       m.beam([-0.4, 0.08, 0.1], [0.35, 0.16, -0.15], 0.1, COALS);
       break;
@@ -291,7 +318,7 @@ function campTrace(m: Mason, f: Fixture, ground: (x: number, z: number) => numbe
     case 'cart':
     case 'stores':
       // Loaded wagons went away over soft ground.
-      for (const x of [-0.7, 0.7]) patch(x, 2.5, 0.24, 9, { ...TRODDEN, tint: '#6d6050' });
+      for (const x of [-0.7, 0.7]) patch(x, 2.5, 0.24, 9, RUT);
       break;
     default:
   }
