@@ -71,11 +71,12 @@ yet. Not like this."
 | **Ashfield**, far bigger than today | [ashfield.md](ashfield.md); elder's hall, square, tithe barn, shrine, inn, smithy, checkpoint, scorched north fields |
 | **The staging field and three camps** | As in the bible, 8.1. The cold camp half a mile off |
 | **The rise by the south road** | The first sight of Ashfield |
-| **The crest by the north road** | About 120 to 150 m from the northern houses and high above them, with nothing between. The bible's 300 to 500 feet |
+| **The crest by the north road** | About 120 to 150 m from the northern houses and well above them, with nothing between. The bible's 300 to 500 feet |
 | **The rendezvous cairn** | At the southern edge of the North Wood, by the company's first camp |
 | **The North Wood** | Four signs on the way north: stripped fruit trees, the ford, the buried fire, the stake. Denser and quieter with every sign; no birds in the north half |
 | **The Rooks' Hollow** | The bible's 10.1, and behind the platform the cave |
-| **Two neighbours** | A village to the south and a small town with the lodge |
+| **Stowbridge**, a small town on the south road | The lodge. The hero comes from here at the start |
+| **Kingstead**, a village to the east | Its people have made a quiet bargain with the goblins |
 
 ## Systems the story asks for
 
