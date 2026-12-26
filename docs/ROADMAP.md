@@ -75,6 +75,7 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-17 | Places of interest: ruins, camps, shrines, lairs, caves, and more in the lands between, built from handmade pieces and laid out by the seed, each with a small story told by what is there; seen from afar, and marked on the map once seen or heard of (see [open world](design/open-world.md#places-of-interest)). Planned with the owner first | M3-10 | todo |
 | M1-18 | Lineage instead of homeland: the hero has lived in Ashfield all their life. New words for the step in creation and for every background, and an opening that fits someone who is at home there (see [starting](design/starting.md#lineage-not-homeland)). Written with the owner | M1-16 | todo |
 | M1-19 | The dialogue camera: over the shoulder or wherever both speakers are seen best, worked out for each spot, with changes between the speakers; and mouths that move while people talk. Asked for by the owner, 2026-12-26 | M1-15 | in progress |
+| M1-20 | Conversations know who speaks and what was said: a speaker for each conversation, one-time choices as a mark in the data, and a memory of who made which. The foundation of [co-op](design/coop.md), and useful alone: nobody repeats themselves | M1-19 | todo |
 
 ## M3: Fight
 
@@ -97,9 +98,9 @@ whole game together and decide what needs review and polish before anything new 
 
 ## Later (unscheduled)
 
-- **Co-op** (the owner wants it, 2026-12-26): a host with friends in the party or Company, who take
-  part in dialogue too. After the single-player game is solid. What it asks of everything built
-  before is in [co-op](design/coop.md).
+- **Co-op** (the owner wants it, 2026-12-26), as what is unique about this game: friends start
+  conversations and drive the story like the main player. After the single-player game is solid; its
+  foundation is M1-20. See [co-op](design/coop.md).
 - Local image generation (for example ComfyUI or Stable Diffusion) connected
   to the asset manifest, so placeholders can be regenerated from stored
   prompts.
