@@ -633,9 +633,9 @@
               "settlement": "ashfield",
               "at": [25, 223]
             },
-            "high": 1.25,
-            "aim": 7.5,
-            "lens": 19,
+            "high": 2.9,
+            "aim": 5,
+            "lens": 21,
             "drift": 0.2
           }
         },

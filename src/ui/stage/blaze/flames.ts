@@ -166,7 +166,7 @@ export function buildFlames(flames: readonly Flame[], look: Look): Mesh<Instance
         colour = mix(colour, vec3(2.5, 1.3, 0.28), step(0.68, hot));
         float cover = smoothstep(0.03, 0.16, body) * smoothstep(0.02, 0.25, vHeat);
         // Before the camera it would hide everything.
-        cover *= smoothstep(2.5, 7.0, distance(vWorld, cameraPosition));
+        cover *= smoothstep(4.0, 15.0, distance(vWorld, cameraPosition));
         gl_FragColor = vec4(colour * cover, cover * 0.9);
       }`,
   });
@@ -236,6 +236,8 @@ export function buildFireSmoke(
         // The fire shines into it from beneath.
         vLit = exp(-up / (9.0 + aAt.w * 1.1)) * heat;
         vCover = smoothstep(0.0, 0.06, age) * smoothstep(1.0, 0.45, age) * aKind.z * heat;
+        // As long as little burns, all that is seen of it is the thin lines from afar.
+        if (aBurn.y > 0.0) vCover *= smoothstep(0.16, 0.5, uFireClock);
         vWorld = p;
         vec4 seen = viewMatrix * vec4(p, 1.0);
         vCover *= smoothstep(8.0, 26.0, -seen.z - swell * 0.4);
@@ -254,12 +256,12 @@ export function buildFireSmoke(
         // Billows: their undersides catch the light, their tops the sky.
         float under = clamp(0.42 - vAt.y * 0.5 + (n - 0.5) * 2.4, 0.0, 1.0);
         under *= under;
-        vec3 sky = mix(vec3(0.30, 0.285, 0.27), vec3(0.018, 0.016, 0.018), uNight);
+        vec3 sky = mix(vec3(0.17, 0.158, 0.15), vec3(0.018, 0.016, 0.018), uNight);
         vec3 colour = sky * (0.62 + 0.6 * (1.0 - under));
         float lit = vLit * uFireAlive * uFireBox.w * mix(0.35, 1.0, uNight);
         colour += mix(vec3(0.50, 0.075, 0.008), vec3(1.25, 0.36, 0.05), under * lit) * under * lit * 1.5;
         float away = distance(vWorld, cameraPosition);
-        colour = mix(colour, uHaze, (1.0 - exp(-away * uHazeDensity * 0.7)) * mix(0.8, 0.4, uNight));
+        colour = mix(colour, uHaze, (1.0 - exp(-away * uHazeDensity * 0.5)) * mix(0.7, 0.4, uNight));
         float cover = body * vCover;
         gl_FragColor = vec4(colour * cover, cover);
       }`,

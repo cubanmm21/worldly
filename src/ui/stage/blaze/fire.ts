@@ -174,11 +174,17 @@ if (uBlazeAt.w > 0.5) {
  */
 export const BURN_GLSL = /* glsl */ `
 flat varying vec4 vBurnt;
+uniform vec4 uBlazeAt;
 float charred = 0.0;
 float emberEdge = 0.0;
-/** Flat coordinates on walls and roofs, whichever way they face. */
+/** The way the surface faces in the world. Shadows do without it. */
+vec3 faces = vec3(0.0, 1.0, 0.0);
+/** Flat coordinates on walls, roofs, and floors, whichever way they face. */
 vec2 faceOf(vec3 at) {
-  return vec2(at.x + at.z, at.y * 1.3 + (at.x - at.z) * 0.55);
+  // Near zero, or the numbers would be too large to turn exactly.
+  at.xz -= uBlazeAt.xy;
+  if (abs(faces.y) < 0.9) return vec2(dot(at.xz, normalize(vec2(-faces.z, faces.x))), at.y * 1.3);
+  return at.xz + at.y;
 }
 void burnDown(float board) {
   float burnt = vBurnt.x;
@@ -194,7 +200,7 @@ void burnDown(float board) {
   if (burnt <= 0.0 || vPart.y < 0.5) return;
   float up = vWorld.y - vBurnt.z;
   // Pieces go, not a smooth front: the noise is asked in little steps.
-  vec2 bit = faceOf(floor(vWorld * 7.0) / 7.0);
+  vec2 bit = floor(faceOf(vWorld) * 7.0) / 7.0;
   float broad = lookNoise(bit * 0.6);
   float ragged = broad * 0.62 + lookNoise(bit * 2.3 + 9.0) * 0.38;
   if (abs(vPart.x - ${PARTS.roof}.0) < 0.5) {

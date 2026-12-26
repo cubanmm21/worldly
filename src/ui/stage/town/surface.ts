@@ -99,6 +99,7 @@ ${BURN_GLSL}`;
 const PAINT = /* glsl */ `
 lookInside(cameraPosition);
 changeCrops();
+faces = (vec4(vNormal, 0.0) * viewMatrix).xyz;
 burnDown(max(step(abs(vLayer - ${skinLayer('planks').toFixed(1)}), 0.5),
   max(step(abs(vLayer - ${skinLayer('painted').toFixed(1)}), 0.5), step(abs(vLayer - ${skinLayer('iron').toFixed(1)}), 0.5))));
 vec3 skinAt = vec3(vSkinUv, floor(vLayer + 0.5));
@@ -125,7 +126,7 @@ if (charred <= 0.0 && vPart.y < 0.5) {
   if (isCrop() && vPart.x > ${PARTS.nearCrop}.0 - 0.5 && much > 0.25 + 0.5 * lookHash(floor(vWorld.xz * 5.0))) discard;
   // Awnings and flags go before the wood that holds them.
   bool cloth = abs(vLayer - ${skinLayer('cloth').toFixed(1)}) < 0.5 || abs(vLayer - ${skinLayer('banners').toFixed(1)}) < 0.5;
-  if (cloth && lookNoise(faceOf(floor(vWorld * 7.0)) * 0.11 + 3.0) < much * 1.9) discard;
+  if (cloth && lookNoise(floor(faceOf(vWorld) * 7.0) * 0.11 + 3.0) < much * 1.9) discard;
   if (vPart.x < ${PARTS.ruin}.0 - 0.5) diffuseColor.rgb = scorched(diffuseColor.rgb, vWorld, much * 0.9);
 }`;
 
@@ -168,7 +169,7 @@ if (vTint.a > 0.01 && vBurnt.w > 0.5) {
 if (emberEdge > 0.0 || charred > 0.2) {
   // Wood goes on glowing in its cracks, more where the fire is eating.
   float alive = lookNoise(vWorld.xz * 0.8 + vec2(uTime * 0.35, vWorld.y * 0.9 - uTime * 0.5));
-  float crack = smoothstep(0.7, 0.94, lookNoise(faceOf(floor(vWorld * 15.0)) * 0.37));
+  float crack = smoothstep(0.7, 0.94, lookNoise(floor(faceOf(vWorld) * 15.0) * 0.37));
   // From afar the single cracks would only flicker, so they become one even glow.
   float near = 1.0 - smoothstep(0.03, 0.12, length(fwidth(vWorld)));
   // They gather where it still eats, and wood holds them longer than daub.

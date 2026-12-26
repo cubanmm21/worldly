@@ -109,7 +109,7 @@ void main() {
   c *= 1.0 - smoothstep(0.35, 0.95, length(d)) * 0.42;
   // It glows in from the sides the nearer one comes to a fire that would burn.
   float beat = 0.88 + 0.12 * sin(uClock * 5.0) * sin(uClock * 2.3);
-  c += vec3(0.62, 0.115, 0.012) * uHeat * uHeat * beat * smoothstep(0.24, 0.78, length(d));
+  c += vec3(0.4, 0.07, 0.008) * uHeat * uHeat * beat * smoothstep(0.24, 0.78, length(d));
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

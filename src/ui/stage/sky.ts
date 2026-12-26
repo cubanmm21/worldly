@@ -363,11 +363,11 @@ export class Sky {
     const far = Math.max(1, Math.hypot(dx, dz));
     // From near by it stands high in the sky, from far away it is a low glow.
     const near = 1 / (1 + (far / 420) ** 2);
-    this.#smother = fire.strength * (1 - smooth(350, 1500, far));
+    this.#smother = fire.strength * (1 - smooth(260, 700, far));
     way.set(
       dx / far,
       dz / far,
-      fire.strength * (0.35 + 0.9 * near) * EMBERS.glow,
+      fire.strength * (1.9 - 0.9 * near) * EMBERS.glow,
       6 + 7 * (1 - near),
     );
   }

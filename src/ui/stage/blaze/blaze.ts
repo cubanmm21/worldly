@@ -511,7 +511,7 @@ export class BlazeView {
         from: 0,
         lasts: -1,
         puffs: size > 2 ? COLUMN_PUFFS.wide : COLUMN_PUFFS.thin,
-        thick: size > 2 ? 0.5 : 0.62,
+        thick: size > 2 ? 0.66 : 0.7,
       };
     });
     this.#columns = buildFireSmoke(sources, this.#look);
