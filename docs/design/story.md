@@ -144,6 +144,35 @@ Facts are kept as flags with the bible's names (14.3), with a dash for the under
 `a1-met-maud`, `a2-sign1-found`, `a3-map-taken`. Every scene that the bible lists in 14.2 names its
 number in its `title`'s note, so that nothing is lost.
 
+## How the second half hangs together
+
+From the moment the hero tells Calt that they are ready (flag `a1-ready`) the main quest is one chain:
+**chapters** (`briefing`, `march`, `wood`, `recon`, `hollow`, `silence`, `walk`, `hill`, `ash`, `after`),
+**stages** of `the-silent-village`, and **cues**, which start a scene when the hero comes to a place.
+`src/content/prologue.test.ts` walks it to the end in seven ways. Whoever changes a name finds out there.
+
+- **The clock.** Day 1 briefing and march, 2 trees and ford, 3 pit and stake, 4 the fight at dawn, 5 the
+  way back, 6 the hill at dusk. Every bed sets the hour; cues move it on to dusk, never back.
+- **The squad goes ahead.** At each stage they already stand where it happens. Mara, Wen: she. Pell,
+  Joss, Dorran, Had, Calt: he. Joss's sister is Gwen, his mother is Mum. The Ketches' father is Da.
+- **Calt's bond** is the counter `a1-calt-bond`. The first half may raise it by three; `march` and `wood`
+  offer as much again to those who did not ask there. Who heard of the cord in camp has the flag
+  `a1-calt-family`, and the road then asks after the daughter and not after the cord.
+- **What the second half reads of the first:** `a1-ready`, `a1-calt-asked-why`, `a1-calt-family`,
+  `a1-calt-bond`, `p-soldier-praise-vane`, `a1-herbs-taken`, `a1-ketch-cart-known`, and the quest
+  `blue-wheel`, which ends when Jory has the tailboard or a spoke back.
+- **The fights** are three guards with the squad beside the party (`hollow-lookouts`, `hollow-camp`,
+  `hollow-platform`), until the battle in stages takes their place. It begins by one of the ways
+  `dawn`, `infiltration`, `lure` (flags `a3-plan-...`). Between its stages come the scenes
+  `hollow-pell` and `hollow-joss`, and after it `hollow-quiet`. A death counts once its scene is there:
+  `a3-pell-dead`, `a3-joss-dead`, `a3-dorran-dead`, `a3-mara-dead`, `a3-wen-dead`, `a3-had-dead`,
+  `a3-calt-dead`. Mara, Wen, Had, and Calt always outlive the battle and die in `hollow-quiet`.
+- **The choice on the hill** is made by walking. Within 100 m of the square it is `a5-hill-choice-village`,
+  at the dark fields `a5-hill-choice-chase`. Companions can be sent the other way, by talking to one of
+  them: `a5-hill-choice-split`. There is no mark and no task that says what to do.
+- **If Nell was not brought along,** she went in to fetch her father. If she fell on the way, Jory sees
+  that she is not there. Nobody says that it could have gone otherwise.
+
 ## Names in the data
 
 So that everyone building at the same time means the same thing.
