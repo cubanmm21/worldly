@@ -51,6 +51,28 @@ const HIGH: Readonly<Partial<Record<FixtureKind, number>>> = {
   stakes: 1.4,
   drystone: 1.1,
   'lean-to': 2,
+  'shelter-frame': 2.1,
+  'shelter-hides': 2.1,
+  'shelter-canvas': 2.1,
+  'chief-shelter': 3.1,
+  'store-frame': 2.4,
+  'store-roof': 2.4,
+  'marked-sacks': 1.1,
+  'loot-heap': 1.5,
+  'spit-fire': 1.6,
+  'goat-pen': 1.2,
+  'weapon-heap': 1.2,
+  'barred-way': 1.4,
+  'broken-tower': 6,
+  'barrow-door': 2.6,
+  'standing-stone': 2.4,
+  hedge: 1.8,
+};
+/** The ground under roofs that reach far beyond what stops a walker. */
+const ROOFED: Readonly<Partial<Record<FixtureKind, readonly [number, number]>>> = {
+  'chief-shelter': [9.2, 4.5],
+  'shelter-hides': [4.4, 3.6],
+  'shelter-canvas': [4.4, 3.6],
 };
 /** The ground that some fixtures cover which can be walked through. */
 const LOOSE: Readonly<Partial<Record<FixtureKind, readonly [number, number]>>> = {
@@ -86,7 +108,7 @@ function house(b: Building, heightAt: Heights): Thing[] {
 
 /** A stall, a cart, a tent, or the like. */
 function fixture({ kind, x, z, faceX, faceZ }: Fixture, heightAt: Heights): Thing[] {
-  const size = SOLID_SIZES[kind] ?? LOOSE[kind];
+  const size = ROOFED[kind] ?? SOLID_SIZES[kind] ?? LOOSE[kind];
   const high = HIGH[kind];
   if (!size || !high) return [];
   const low = heightAt(x, z);
@@ -118,9 +140,10 @@ export function thingsAround(
   const isNear = (thing: { x: number; z: number }, size: number): boolean =>
     Math.hypot(thing.x - x, thing.z - z) < REACH + size;
   const towns = land.towns.filter((t) => land.metresTo(t, x, z) < REACH * 2);
+  const sites = land.sites.all.filter((s) => isNear(s, s.reach));
+  const plans = [...towns.map((t) => land.planOf(t.settlement.id)), ...sites.map((s) => s.plan)];
   return [
-    ...towns.flatMap(({ settlement }) => {
-      const plan = land.planOf(settlement.id);
+    ...plans.flatMap((plan) => {
       return [
         ...plan.buildings
           .filter((b) => isNear(b, (b.width + b.depth) / 2))

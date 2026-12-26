@@ -118,6 +118,17 @@ The march, on the north road at 9:00 (median of 200 frames, waited for, window 1
 13.6 ms, 270 draws, 0.81 M triangles with Calt and his six around the hero; 10.8 ms, 123 draws, 0.26 M
 on the same spot without them.
 
+Goats, the great room, and the gate (2026-12-26; window 1482 x 1249, a machine busy with other work, so
+times are rough):
+
+| Scene | Before | After |
+|---|---|---|
+| Kingstead's pen, 31 goats | 153 draws, 0.44 M | 157 draws, 0.49 M; with goats 16.9 ms, without 16.3 ms |
+| The great room, by the table | 14.8 to 16.1 ms, 150 to 153 draws, 0.51 to 0.53 M | 11.4 to 14.2 ms, 157 to 161 draws, 0.56 to 0.58 M |
+
+The herd's own work is 0.75 ms a frame for 31 goats. Their shape is made once, in about 235 ms spread
+over frames.
+
 Found by measuring, and worth remembering:
 
 - Whatever makes things only in the time left in a frame may never get any in a battle. The cast

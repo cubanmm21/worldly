@@ -28,7 +28,7 @@ export function* raiseCart(look: Look, cultureId: string, variety: number): Work
   const part = function* (build: (site: Site) => void) {
     const mason = new Mason();
     const plan = { use: 'house', width: 1, depth: 1, floors: 1, variety } as const;
-    build(new Site(mason, { lamps: [], smoke: [], sails: [] }, plan, 1, () => 0));
+    build(new Site(mason, { lamps: [], smoke: [], sails: [], goats: [] }, plan, 1, () => 0));
     return yield* raiseShapes(mason, look);
   };
   const body = yield* part((site) => {

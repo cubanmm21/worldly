@@ -180,6 +180,13 @@ entry, with a note on every field in its schema. Moving a tent needs no code.
   a map of its own whose north is its front. The hall has the great room with the elder's table,
   the kitchen, and the records. When the hero is within, the roof is not drawn, and the walls
   toward the camera are cut low (`surface.ts`, `lookInside`).
+- **The great room** is the heart of the village, and cold (`town/greatRoom.ts`): the map table in the
+  middle of the light, and around it what ten generations were proud of. A garland of ten harvests
+  hangs on the beam, woven hangings and the harvest crown on the hearth's wall, boards with the names of
+  all who were born here and a post with the heights of children beside them. There are long tables, one
+  with the prizes of old fairs, a chest, candle stands, and rushes on the floor. The elder sits on a
+  crate by his oilskin case, and has cut a notch in the table's edge for every raid. What hangs on a wall
+  that is cut open has faces only toward the room, so that nothing floats when seen from behind.
 - **Numbers in chalk.** `chalk` is the number for a building's door, in the order in which the
   clerk goes round. They are drawn as soon as the game has the flag `a1-doors-chalked`.
 - **Fields** say what grows on them. Large ones are drawn in two finenesses (`crops.ts`): blade
@@ -193,6 +200,33 @@ entry, with a note on every field in its schema. Moving a tent needs no code.
 
 `layout.test.ts` checks 20 worlds and 24 directions: nothing overlaps, every
 named place can be walked to from the road in, and clicking finds the way.
+
+## The camera in the lanes
+
+Houses are higher than the lanes are wide, so a camera 27 metres away often looked through one, and
+the hole that was cut for the hero took away much of the picture (2026-12-26). `stage/hemmedIn.ts`
+now looks five times a second at what stands between the camera and the hero, the ground around them,
+and the way ahead, and the camera answers in three ways:
+
+- **It comes nearer and steeper**, by up to 30 % and 24 degrees, and goes back only after 1.6 seconds
+  of a free view, so that it does not breathe between two houses. It starts and stops gently.
+- **It turns along the lane, only while the hero walks**, at most 35 degrees a second, and not within
+  six seconds of the player's own hand. A held key keeps its direction in the world meanwhile, so the
+  hero walks straight on.
+- **What is still in the way is cut by a cone, not a tube**: the hole is as large on the screen wherever
+  the wall is, with a narrow dotted edge. Tables and low walls are left whole.
+
+In a cave, the hill between it and the camera is cut off as well (`hillCut` in `look.ts`).
+
+| Known way | Why, or why not |
+|---|---|
+| Feelers that find what is in the way before it hides the hero ([Epic](https://www.unrealengine.com/tech-blog/six-ingredients-for-a-dynamic-third-person-camera), [notes on *Journey*](https://matellion.blogspot.de/2016/08/50-common-game-camera-mistakes-and-how.html)) | **Chosen**, with the blocks of the houses in place of rays into the scene |
+| A [spring arm](https://docs.godotengine.org/en/4.7/tutorials/3d/spring_arm.html) that pulls the camera in up to the wall | Not chosen: from 27 metres it would end at the hero's neck, and jump at every corner |
+| Coming lower | Not chosen: lower is behind more house. Steeper looks into the lane from above |
+| Turning whenever something is in the way | Not chosen: it takes the camera out of the [player's hand](https://www.vice.com/en/article/lights-camera-distraction-the-problem-with-virtual-camera-systems) while they stand and look |
+| Hiding whole houses | Not chosen: the lane would stop being one |
+
+Weak: right behind a house with no lane beside it, the hole is still what shows the hero.
 
 ## The scenario
 

@@ -92,6 +92,23 @@ describe('a quest', () => {
     expect(() => applyAction(noon, follow, both)).toThrow('not under way');
   });
 
+  it('drops what was not done in time, and keeps what was', () => {
+    const quest = content.quests['lost-satchel']!;
+    const optional = [{ id: 'early', task: 'Ask about', until: 'return' }];
+    const late = { ...content, quests: { 'lost-satchel': { ...quest, optional } } };
+    const run = (state: GameState, ...effects: Effect[]): GameState =>
+      playTurn(state, late, (turn) => applyEffects(turn, effects));
+    const shown = (state: GameState) => questView(state, late, 'lost-satchel')?.optional;
+    const open = run(noon, { startQuest: 'lost-satchel' });
+    expect(shown(open)).toEqual([{ task: 'Ask about', done: false }]);
+    const onward: Effect = { advanceQuest: 'lost-satchel', to: 'return' };
+    expect(shown(run(open, onward))).toEqual([]);
+    const did = run(open, { doneTask: 'early', of: 'lost-satchel' }, onward);
+    expect(shown(did)).toEqual([{ task: 'Ask about', done: true }]);
+    const wrong = { ...quest, optional: [{ ...optional[0], until: 'nowhere' }] };
+    expect(questSchema.safeParse(wrong).success).toBe(false);
+  });
+
   it('is saved, and a save survives losing it', () => {
     const given = play(noon, atWren, talk, choose('help'));
     const text = serializeSave(given);

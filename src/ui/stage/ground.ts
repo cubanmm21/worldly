@@ -168,7 +168,7 @@ if (uCaveOpen > 0.0) {
   float aside = abs(dot(off, vec2(-view.y, view.x)));
   float nearer = smoothstep(0.4, 1.4, along) * (1.0 - smoothstep(5.0, 8.0, along))
     * (1.0 - smoothstep(2.0, 4.5, aside));
-  float above = spot.y - caveAt(spot.xz).x + 1.5 * nearer;
+  float above = spot.y - min(caveAt(spot.xz).x, hillCut(spot.xz, uPlayer)) + 1.5 * nearer;
   if (above > 0.0) {
     float opening = caveOpening(spot.xz, uPlayer.xz);
     transformed.y -= above * opening;

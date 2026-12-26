@@ -203,3 +203,16 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
   flame. What is right before the eyes of someone who looks into a fire is black.
 - Flat dark rectangles on grass look like graves. Fray the edge, and mix three tints.
 - Rerun the tests of `storyFixtures.ts` after adding a data table: the sample shares the real ones.
+- Judge whether a camera is calm by numbers: draw frames with a clock of your own while a key is held, and
+  look at how much its speed changes from one frame to the next. A plain exponential blend starts with a
+  jerk; a damped spring does not.
+- In the gallery's play exhibit, `before=0` puts the hero on a named spot. Otherwise they stand seven
+  metres in front of it, often inside a house. `hold=KeyD&play=3` walks.
+- Things on walls that may be cut away need faces only toward the room, or they float when seen from behind.
+- Many animals of one kind: one instanced mesh with their bones in a texture, not a skeleton for each.
+- What is made only "in the time left of a frame" may never be made during a battle. Give it a small share.
+- Walk the whole way in simulated time with a player that follows the marker, answers, and presses E. It
+  found in minutes what no test saw: a talk left blank behind a film, and Calt answering for the tree.
+- After setting `session.game` by hand, wait a moment before drawing, or people and clouds are still on the
+  way. To see whether somebody is there twice, count skinned meshes near the spot.
+- A storyboard from the states that the test reader goes through shows the whole story on seven sheets.

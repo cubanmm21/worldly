@@ -2,16 +2,19 @@
  * Fixtures: the small things standing about a settlement. Each kind is one
  * entry in the table; they stand at the middle of the current frame, facing
  * +z, with the ground at y = 0. An army's things are in
- * encampment.ts, those of yards and fields in yards.ts, furniture in indoors.ts.
+ * encampment.ts, those of yards and fields in yards.ts, furniture in indoors.ts
+ * and greatRoom.ts.
  *
  * Depends on: the building kit (mason, parts, clutter, roofs, site, style),
- * encampment.ts, yards.ts, indoors.ts, neighbours.ts, rooks/, wild/.
+ * encampment.ts, yards.ts, indoors.ts, greatRoom.ts, neighbours.ts, oldGate.ts, rooks/, wild/.
  */
 import type { FixtureKind } from '../../../core/townPlan';
 import { barrel, crate, firewood, GOODS, heap, jar, pot, sack, WOOD } from './clutter';
 import { darker, type Coat, type Mason } from './mason';
 import { ARMY } from './encampment';
+import { GREAT_ROOM } from './greatRoom';
 import { FURNITURE } from './indoors';
+import { OLD_GATE } from './oldGate';
 import { IRON, lantern } from './parts';
 import { NEIGHBOURS } from './neighbours';
 import { layRoof } from './roofs';
@@ -388,6 +391,8 @@ const KINDS: Readonly<Record<FixtureKind, (site: Site, style: Style) => void>> =
   ...ARMY,
   ...YARD,
   ...FURNITURE,
+  ...GREAT_ROOM,
+  ...OLD_GATE,
   ...ROOKS,
   ...NEIGHBOURS,
   ...WILD,

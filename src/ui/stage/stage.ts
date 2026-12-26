@@ -79,6 +79,7 @@ import { FightStage } from './fight/fightStage';
 import { Figure } from './figure/figure';
 import { Ground } from './ground';
 import { groundColour } from './groundColour';
+import { HemmedIn } from './hemmedIn';
 import { between, Labels, type Label } from './labels';
 import { createLook, showExplored } from './look';
 import { Nature } from './nature/nature';
@@ -136,10 +137,14 @@ const BODY = 0.25;
 const LOW = 0.35;
 /** How near someone must be to talk to, in metres. */
 const REACH = 3.4;
+/** By how much a thing may be farther than a person and still be offered first: people walk along, in metres. */
+const THING_LEAD = 1.8;
 /** How far down the camera must have come to people who talk for walls to stay whole. */
 const LOW_FROM = 0.75;
 /** Metres of camera distance within which things in front of the hero open up. */
 const REVEAL_WITHIN = 140;
+/** Faster than this the hero walks, in metres a second, and the camera may turn along a lane. */
+const WALKS = 1;
 /** Milliseconds of each frame for building the world, and the shares of it by which each part stops. */
 const BUILDING = 4;
 /** The same while clouds hide the view, and while the map lies over it. */
@@ -170,6 +175,8 @@ interface Target {
   readonly use: () => void;
   /** Not offered with a prompt, only by clicking: companions are always near. */
   readonly isQuiet?: true;
+  /** A thing that waits to be used, not a person. */
+  readonly isThing?: true;
 }
 
 /** Something near the player that can be used, for the prompt on screen. */
@@ -231,6 +238,7 @@ export class Stage {
   /** Measures every frame. F3 shows it. */
   readonly gauge: Gauge;
   readonly #rig = new CameraRig();
+  readonly #hemmed = new HemmedIn();
   readonly #sky: Sky;
   readonly #ground: Ground;
   readonly #caves: CaveView;
@@ -625,7 +633,7 @@ export class Stage {
     const isOut = ['town', 'wild', 'journey'].includes(modeOf(game));
     const free = isOut && !this.#hooks.waits() && !fighting;
     const steering = free ? this.#edge.steer(seconds, this.#steering(), this.#walker) : STILL;
-    this.#walker.update(seconds, steering, this.#rig.heading);
+    this.#walker.update(seconds, steering, this.#hemmed.heading(this.#rig.heading, steering));
     if (free) {
       this.#runClock(seconds);
       if (this.#fights.checkNoticed(game)) this.#walker.stop();
@@ -641,6 +649,7 @@ export class Stage {
     this.#converse(seconds, game);
     if (this.#filmed) this.#rig.turn(seconds * FILM_TURNS);
     const watched = fighting ? this.#fights.watched : (this.#filmed ?? this.#heroAt);
+    this.#findRoom(seconds, free);
     this.#rig.update(seconds, watched, surface);
     const { camera, focus, distance, sight, cloud, height } = this.#rig;
     const near = sight === 'hero';
@@ -785,6 +794,26 @@ export class Stage {
     if (this.#steady.note(since, work, Math.max(wanted, 1000 / 60), this.#quality.leastSharpness)) {
       this.#resize();
     }
+  }
+
+  /** Brings the camera out from behind houses, unless something else has the say over it. */
+  #findRoom(seconds: number, free: boolean): void {
+    const rig = this.#rig;
+    if (!free || !rig.isFollowing || this.#filmed) {
+      rig.nearer = this.#hemmed.rest(seconds);
+      return;
+    }
+    const { x, y, z } = this.#heroAt;
+    const { facing, speed } = this.#walker;
+    const { turn, nearer } = this.#hemmed.update(
+      {
+        ...{ seconds, x, y, z, facing, walks: speed > WALKS },
+        ...{ yaw: rig.yaw, untouched: rig.untouched, ...rig.free },
+      },
+      this.#settlements.standing(),
+    );
+    rig.drift(turn);
+    rig.nearer = nearer;
   }
 
   /** How high one stands at a spot: on the ground, or on the floor of a room. */
@@ -1421,7 +1450,8 @@ export class Stage {
       this.#sight !== 'hero' || modeOf(this.#hooks.game()) === 'scene' || this.#fights.isOn;
     for (const target of away ? [] : this.#targets().filter((t) => !t.isQuiet)) {
       const far = Math.hypot(target.x - this.#walker.x, target.z - this.#walker.z);
-      if (far < best) [best, nearest] = [far, target];
+      const counts = target.isThing ? far - THING_LEAD : far;
+      if (far < REACH && counts < best) [best, nearest] = [counts, target];
     }
     if (nearest?.id === this.#offered?.id) return;
     this.#offered = nearest;
@@ -1436,6 +1466,7 @@ export class Stage {
         x,
         z,
         text: does,
+        isThing: true as const,
         use: () => {
           this.#partner = { x, z };
           this.#hooks.act({ type: 'use', pointId: id });

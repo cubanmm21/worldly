@@ -371,12 +371,20 @@ its plan what its people do not say. The words are in [the story](story.md).
   lie fallow or in stubble. North of the gate the **Old Bridge** (a site, on the road) stands over a
   bed with no river in it. All water lies level with the sea, so a real one was not to be had there;
   a pond is what is left of it.
+- **Its gate** (`town/oldGate.ts`) is that of a town that lost its money: two stumps of towers that lean
+  apart, one under a cap of shingles and one open to the sky, a sagging beam with the town's flaking
+  arms, one door leaf that still hangs and one that leans on the wall. No battlements, no royal banner.
+  Any wall or tower in a layout can be `worn`, from 0 to 1, and comes down by degrees.
 - **Kingstead** is small, even, and far too neat: houses at equal distances with equal gardens, ricks
   in a row, and nowhere anything burnt. What is wrong has to be looked for: turf laid new and square
   where a fourth rick stood, forty pegs in the goat pen and thirty-one goats, and boards over the
   windows toward the hills, and only those.
 - **The lodge** in Stowbridge can be walked into, like the elder's hall. Any dwelling of Aldermark
   can now be given an `inside`.
+- **Goats** (`stage/animal/goat*.ts`) have bones, nine coats, horns, beards, and kids, and minds that let
+  them graze, chew, look up at whoever comes near, lie down, and take a step or two within their rope.
+  They share the way the dogs are made, but not their bodies: 31 dogs would be 31 skeletons and as many
+  draws, while a herd is three instanced meshes (near, far, and ropes), its bones in a texture.
 - What only these two have is drawn in `src/ui/stage/town/neighbours.ts`.
 - `neighbours.test.ts` asks of both what `layout.test.ts` asks of Ashfield (the questions are in
   `plans.testing.ts`), and walks the roads between the three. The number of goats is a test too.

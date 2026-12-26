@@ -41,7 +41,11 @@
     color: #f4e6bf;
     text-align: center;
     background: rgb(13 10 8 / 0.82);
-    animation: darken 3.5s ease-out;
+    animation: lift 7s ease-in;
+  }
+
+  .end > * {
+    animation: appear 3.5s 0.8s ease-out backwards;
   }
 
   h1 {
@@ -82,14 +86,22 @@
     background: var(--rust);
   }
 
-  @keyframes darken {
+  /* Black at once, so that the way back from the last picture is not seen; then the world shows through. */
+  @keyframes lift {
+    from {
+      background: rgb(13 10 8);
+    }
+  }
+
+  @keyframes appear {
     from {
       opacity: 0;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .end {
+    .end,
+    .end > * {
       animation: none;
     }
   }

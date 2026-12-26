@@ -15,7 +15,7 @@
  * Cinematic Camera off), road=130 (instead of at: metres out on the main road in), before=7 (metres in front of
  * the thing), turn=90 (the way the camera looks from, in degrees), flags=a,b (what the story has set),
  * place=ashfield:burning (what has become of a place), cue=the-hill (what has happened),
- * play=5 (seconds that go by), then=c (flags set after first=4 seconds of that), mark=1 (someone waiting beside the hero), press=Escape (a key, to open a
+ * play=5 (seconds that go by), hold=KeyD (keys held meanwhile), then=c (flags set after first=4 seconds of that), mark=1 (someone waiting beside the hero), press=Escape (a key, to open a
  * panel), click=Settings (a button of that panel), and race, trait, and hair
  * for the hero. battle=rooks-camp begins a battle on open ground, with way=dawn (or
  * another of its ways), class=fighter, level=2, and three companions; minds play the
@@ -25,7 +25,8 @@
  * site=rooks-hollow with spot=rim puts the hero there instead (or stand=20,890 on the map of the
  * region), with heading=0 degrees that the camera is turned from looking north, flags=a,b set, and
  * beaten=a,b guards beaten. measure=1 prints the time that frames take there, crowd=25 with so
- * many goblins around the middle of the site.
+ * many goblins around the middle of the site. town=place-67 with at=goat-gate, before=0, and off=0 puts
+ * the hero there in another settlement.
  *
  * A moment of the story: chapter=ash, stage=first-camp (of the main quest), heard=march-calt,
  * burnt=ashfield, and shows=eight-turn, the picture of a film that shows this tableau, or
@@ -235,7 +236,10 @@ export async function showPlay(): Promise<Exhibit> {
       for (let i = 0; i < number('first', 0) * 60; i++) draw();
       session.game = told(session.game, query.get('then'));
     }
+    const held = query.get('hold')?.split(',') ?? [];
+    for (const code of held) window.dispatchEvent(new KeyboardEvent('keydown', { code }));
     for (let i = 0; i < passing * 60; i++) draw();
+    for (const code of held) window.dispatchEvent(new KeyboardEvent('keyup', { code }));
   }
   const key = query.get('press');
   if (key !== null) window.dispatchEvent(new KeyboardEvent('keydown', { code: key }));
@@ -371,6 +375,22 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
       ),
     };
   }
+  const town = query.get('town');
+  if (town !== null) {
+    const at = spotOf(made, query.get('at') ?? '', town);
+    const before = Number(query.get('before') ?? 0);
+    return {
+      ...told(made, query.get('flags')),
+      scene: null,
+      encounters: [],
+      notices: [],
+      hour: (hour - 17 + 24) % 24,
+      position: { x: at.x + off, z: at.z - before },
+      placeId: town,
+      inTown: true,
+      explored: made.explored.map(() => 0xffffffff),
+    };
+  }
   const road = query.get('road');
   const { x, z } =
     road === null
@@ -498,9 +518,13 @@ function crowd(size: number, middle: { readonly x: number; readonly z: number })
   return bands;
 }
 
-/** Where a building or thing of the first village is. */
-function spotOf(game: GameState, name: string): { x: number; z: number } {
-  const plan = landOf(game).planOf(game.world.startId);
+/** Where a building or thing of a settlement is, usually of the first village. */
+function spotOf(
+  game: GameState,
+  name: string,
+  town: string = game.world.startId,
+): { x: number; z: number } {
+  const plan = landOf(game).planOf(town);
   return (
     plan.fixtures.find((f) => f.kind === name) ??
     plan.buildings.find((b) => b.use === name) ??
