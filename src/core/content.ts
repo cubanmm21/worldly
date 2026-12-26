@@ -8,6 +8,7 @@
 import type { Animal } from './animals';
 import type { BandKind } from './bands';
 import type { CharacterData } from './character';
+import type { Column } from './column';
 import type { Layout } from './layout';
 import type { Companion } from './companions';
 import type { Gear } from './gear';
@@ -17,6 +18,8 @@ import type { Point } from './points';
 import type { Quest } from './quests';
 import type { Chapter, Cue } from './story';
 import type { Region } from './region';
+import type { PersonLook } from './looks';
+import type { Post } from './posts';
 import type { Remark } from './remarks';
 import type { FightContent } from './fight/fight';
 import type { Resident } from './residents';
@@ -52,6 +55,12 @@ export interface GameContent extends CharacterData, FightContent {
   readonly sites: Readonly<Record<string, Site>>;
   /** The parts of the template world made by hand: how far the hero can go, and extra ways. */
   readonly region: Readonly<Record<string, Region>>;
+  /** How named people and soldiers look. */
+  readonly looks: Readonly<Record<string, PersonLook>>;
+  /** Soldiers of the camps and the village. */
+  readonly posts: Readonly<Record<string, Post>>;
+  /** Soldiers on the march. */
+  readonly columns: Readonly<Record<string, Column>>;
   /** Animals that are in every world. */
   readonly animals: Readonly<Record<string, Animal>>;
   /** People who are in every world. */

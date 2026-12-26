@@ -23,7 +23,7 @@ import {
 } from './fightPoses';
 import { movementOf, MOVES, STILL, type Move } from './fightMoves';
 import type { Hold } from './piece';
-import { between, carry, ease, idle, moveArm, plant, setArm, type Moment } from './poseKit';
+import { atCart, between, carry, ease, idle, moveArm, plant, setArm, type Moment } from './poseKit';
 import { HIP_WIDE, JOINT, SIDES, sign, type Side } from './skeleton';
 import type { Stance } from './stance';
 
@@ -35,6 +35,8 @@ export const POSES = [
   'talk',
   'use',
   'sit',
+  'tend',
+  'camp',
   'sleep',
   'ready',
   'shoot',
@@ -161,6 +163,7 @@ function gait(out: Stance, now: Moment): void {
         arm.thumb.lerp(arm.thumb.clone().set(0.05, 0.45, 0.9), run * 0.75);
     }
   }
+  atCart(out, now);
 }
 
 /** Talking: gestures with a free hand, nods, and a moving mouth. */
@@ -172,7 +175,11 @@ function talk(out: Stance, now: Moment): void {
   out.mouth = phrase && Math.sin(t * 17) + Math.sin(t * 11.3) > 0.1 ? 1 : 0;
   out.look.x += Math.sin(t * 2.6) * 0.055 * phrase;
   out.look.z += Math.sin(t * 1.1) * 0.05;
-  const free = (side: Side): boolean => (side === 'R' ? now.main : now.off) === 'empty';
+  // Who stands to attention, or with their hands behind them, speaks without them.
+  const { manner = 'ease' } = now;
+  const free = (side: Side): boolean =>
+    (side === 'R' ? now.main : now.off) === 'empty' &&
+    (manner === 'ease' || (manner === 'hilt' && side === 'R'));
   for (const side of SIDES) {
     if (!free(side)) continue;
     const beat = Math.sin(t * 2.3 + (side === 'L' ? 1.4 : 0));
@@ -188,11 +195,50 @@ function talk(out: Stance, now: Moment): void {
   }
 }
 
-/** Standing at ease. */
+/** How much somebody moves about while they stand, by manner. */
+const RESTLESS = { ease: 1, attention: 0.22, hilt: 0.8, behind: 0.6, folded: 0.7 } as const;
+
+/** Standing about, each in their own manner. Hands that hold something keep to that. */
 function stand(out: Stance, now: Moment): void {
+  const { manner = 'ease', shoulder } = now;
   plant(out);
   carry(out, now);
-  idle(out, now);
+  idle(out, now, RESTLESS[manner]);
+  if (now.cart) {
+    atCart(out, now);
+    return;
+  }
+  if (manner === 'ease') return;
+  const { L, R } = out.arms;
+  const free = { L: now.off === 'empty', R: now.main === 'empty' };
+  if (manner === 'attention') {
+    for (const side of SIDES) {
+      const leg = out.legs[side];
+      leg.foot.set(HIP_WIDE - 0.022, JOINT.ankle, 0);
+      leg.yaw = 0.24;
+      if (free[side]) setArm(out.arms[side], [0.045, -0.44, 0.012], [-0.1, -0.1, 1], 0.45);
+    }
+    out.twist.x -= 0.05;
+  } else if (manner === 'hilt') {
+    // The left hand lies on the pommel of the sword at that hip, the weight on the other leg.
+    if (free.L) setArm(L, [0.085, -0.225, 0.1], [-0.5, 0.1, 0.85], 0.5, [1, -0.1, -0.7]);
+    out.hips.x -= 0.018;
+    out.tilt.z += 0.03;
+    out.twist.z -= 0.03;
+    out.twist.x -= 0.03;
+  } else if (manner === 'behind') {
+    if (free.R) setArm(R, [0.03 - shoulder, -0.375, -0.2], [-0.4, 0.9, -0.1], 0.5, [1, 0, -0.35]);
+    if (free.L)
+      setArm(L, [0.045 - shoulder, -0.335, -0.225], [-0.4, 0.9, -0.1], 0.6, [1, 0, -0.35]);
+    out.twist.x -= 0.04;
+  } else if (free.R && free.L) {
+    // Arms folded: the right forearm lies over the left one.
+    setArm(R, [-1.55 * shoulder, -0.215, 0.235], [-0.25, 0.85, 0.4], 0.3, [0.9, -0.9, 0.15]);
+    setArm(L, [-1.45 * shoulder, -0.265, 0.19], [-0.2, 0.9, 0.35], 0.75, [0.9, -0.9, 0.15]);
+    out.twist.x -= 0.03;
+    out.hips.x += 0.015;
+    out.tilt.z -= 0.025;
+  }
 }
 
 /** Reaching out to open, take, or work something. */
@@ -236,6 +282,64 @@ function sit(out: Stance, held: Moment): void {
   }
 }
 
+/** Squatting to see to something low in front, such as a pot on a fire: one hand stirs, the other rests on a knee. */
+function tend(out: Stance, held: Moment): void {
+  const now: Moment = { ...held, main: 'empty', off: 'empty' };
+  plant(out, 0.055, 0.06);
+  carry(out, now);
+  out.stowed = 1;
+  idle(out, now, 0.5);
+  const t = now.time * 1.9 + now.self * 9;
+  // Now and then the stirring stops.
+  const busy = ease(Math.sin(now.time * 0.27 + now.self * 7), -0.7, -0.35);
+  out.hips.y = -0.4;
+  out.hips.z = -0.13;
+  out.tilt.x = 0.3;
+  out.twist.x += 0.2;
+  out.look.x += -0.12 + 0.06 * busy;
+  for (const side of SIDES) {
+    const leg = out.legs[side];
+    leg.knee.set(0.42, 0.35, 1);
+    leg.yaw = 0.42;
+  }
+  // The heel behind comes off the ground.
+  out.legs.R.pitch = 0.5;
+  out.legs.R.foot.y += 0.045;
+  setArm(
+    out.arms.R,
+    [-0.03 + Math.cos(t) * 0.035 * busy, -0.2, 0.36 + Math.sin(t) * 0.035 * busy],
+    [-0.55, 0.7, 0.3],
+    0.85,
+    [0.7, -0.6, -0.3],
+  );
+  setArm(out.arms.L, [0.03, -0.3, 0.25], [-0.8, 0.2, 0.6], 0.25, [1, -0.1, -0.6]);
+}
+
+/** Sitting on the ground with the knees up and the arms around them, as by a fire. */
+function camp(out: Stance, held: Moment): void {
+  const now: Moment = { ...held, main: 'empty', off: 'empty' };
+  plant(out, 0.03, 0);
+  carry(out, now);
+  out.stowed = 1;
+  idle(out, now, 0.8);
+  out.hips.y = 0.135 - JOINT.pelvis;
+  out.hips.z = -0.2;
+  out.tilt.x = -0.16;
+  out.twist.x += 0.34;
+  out.look.x -= 0.08;
+  // One leg is drawn up more than the other, not the same one for everybody.
+  const near: Side = now.self > 0.5 ? 'L' : 'R';
+  for (const side of SIDES) {
+    const leg = out.legs[side];
+    leg.foot.set(HIP_WIDE + 0.05, JOINT.ankle, side === near ? 0.27 : 0.38);
+    leg.knee.set(0.3, 1, 0.4);
+    leg.yaw = 0.25;
+  }
+  setArm(out.arms[near], [0.02, -0.15, 0.31], [-0.35, -0.1, 0.9], 0.45, [1, -0.5, -0.2]);
+  const other: Side = near === 'L' ? 'R' : 'L';
+  setArm(out.arms[other], [0.04, -0.2, 0.31], [-0.35, -0.2, 0.9], 0.3, [1, -0.5, -0.2]);
+}
+
 /** Lying on the back, asleep. */
 function sleep(out: Stance, now: Moment): void {
   plant(out, 0.03, 0);
@@ -266,6 +370,8 @@ export const POSE_WRITERS: Readonly<Record<Pose, (out: Stance, now: Moment) => v
   talk,
   use,
   sit,
+  tend,
+  camp,
   sleep,
   ready: onGuard,
   shoot,

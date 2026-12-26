@@ -101,6 +101,12 @@ Rules:
   it, a creek with a ford, and the Rooks' Hollow with its cave (M1-16).
 - Every new campaign plays in the same land, with luck of its own (M1-16).
 
+- The Royal Army is in Ashfield. Sentries keep watch, pairs walk their rounds, a row drills under a
+  sergeant, cooks tend their fires, and others sit by them; at night most are in their tents. They
+  greet the hero and talk among themselves. Captain Vane, his officers, the squad, the clerk, and the
+  scouts have their looks, with half-plate, scale, cloaks, cords, and the rest (M1-22).
+- A marching column with banners and carts, which the story can put on the road, halt, and send to its
+  tents (M1-22).
 - The world editor, for development only (`npm run editor`). **Assets** shows every asset of the game
   in one list, 529 so far, to turn, light, and mark as good or in need of rework, with a note.
   **World** opens the template world to move, turn, add, and remove buildings, things, and plants by

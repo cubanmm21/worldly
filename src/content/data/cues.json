@@ -1,4 +1,62 @@
 {
   "$schema": "./cues.schema.json",
-  "cues": []
+  "cues": [
+    {
+      "id": "column-sets-out",
+      "when": [
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [0, -300]
+          },
+          "within": 60
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "column-on-road"
+        }
+      ]
+    },
+    {
+      "id": "column-halts",
+      "when": [
+        {
+          "flag": "column-on-road"
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [0, -115]
+          },
+          "within": 20
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "column-halted"
+        }
+      ]
+    },
+    {
+      "id": "column-breaks-up",
+      "when": [
+        {
+          "flag": "column-halted"
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [0, -60]
+          },
+          "within": 30
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "column-dispersed"
+        }
+      ]
+    }
+  ]
 }

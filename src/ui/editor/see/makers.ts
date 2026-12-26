@@ -25,6 +25,7 @@ export function makerOf(asset: Asset, picks: Picks): Make | null {
   const { kind, key } = asset;
   switch (kind) {
     case 'person':
+    case 'look':
     case 'class':
     case 'folk':
     case 'race':

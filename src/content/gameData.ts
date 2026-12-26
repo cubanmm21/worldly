@@ -12,6 +12,7 @@
 import { backgroundSchema, classSchema, traitSchema } from '../core/character';
 import { bandKindSchema } from '../core/bands';
 import type { GameContent } from '../core/content';
+import { columnSchema } from '../core/column';
 import { cultureSchema, TERRAINS } from '../core/culture';
 import { regionSchema, type Region } from '../core/region';
 import { remarkSchema, type Remark } from '../core/remarks';
@@ -32,6 +33,8 @@ import { edgeLineId } from '../core/edge';
 import { firstLayout, useHandmade } from '../core/land';
 import { applyHandwork, handworkSchema } from '../core/handwork';
 import { layoutSchema, type Layout } from '../core/layout';
+import { lookSchema } from '../core/looks';
+import { postSchema, spotIdsOf } from '../core/posts';
 import { residentSchema } from '../core/residents';
 import { siteLineId, siteSchema, type Site } from '../core/sites';
 import { z } from '../core/schema';
@@ -43,6 +46,7 @@ import armour from './data/armour.json';
 import bands from './data/bands.json';
 import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
+import columns from './data/columns.json';
 import cultures from './data/cultures.json';
 import hints from './data/hints.json';
 import opening from './data/opening.json';
@@ -50,6 +54,7 @@ import handwork from './data/handwork.json';
 import layouts from './data/layouts.json';
 import foes from './data/foes.json';
 import injuries from './data/injuries.json';
+import looks from './data/looks.json';
 import places from './data/places.json';
 import chapters from './data/chapters.json';
 import counters from './data/counters.json';
@@ -61,6 +66,7 @@ import companions from './data/companions.json';
 import gear from './data/gear.json';
 import points from './data/points.json';
 import quests from './data/quests.json';
+import posts from './data/posts.json';
 import races from './data/races.json';
 import region from './data/region.json';
 import remarks from './data/remarks.json';
@@ -99,11 +105,13 @@ export const tables = {
   bands: { entry: bandKindSchema, file: bands },
   backgrounds: { entry: backgroundSchema, file: backgrounds },
   classes: { entry: classSchema, file: classes },
+  columns: { entry: columnSchema, file: columns },
   cultures: { entry: cultureSchema, file: cultures },
   hints: { entry: lineSchema, file: hints },
   opening: { entry: lineSchema, file: opening },
   handwork: { entry: handworkSchema, file: handwork },
   layouts: { entry: layoutSchema, file: layouts },
+  looks: { entry: lookSchema, file: looks },
   foes: { entry: foeSchema, file: foes },
   injuries: { entry: injurySchema, file: injuries },
   places: { entry: placeTextSchema, file: places },
@@ -117,6 +125,7 @@ export const tables = {
   gear: { entry: gearSchema, file: gear, mayBeEmpty: true },
   points: { entry: pointSchema, file: points, mayBeEmpty: true },
   quests: { entry: questSchema, file: quests, mayBeEmpty: true },
+  posts: { entry: postSchema, file: posts },
   races: { entry: raceSchema, file: races },
   region: { entry: regionSchema, file: region },
   remarks: { entry: remarkSchema, file: remarks },
@@ -234,6 +243,32 @@ export function brokenLinks(data: GameContent): string[] {
       problems.push(`Layout "${l.id}" has a hidden camp, which only the first village can have.`);
     }
   }
+  for (const p of Object.values(data.posts)) {
+    const where = `Post "${p.id}"`;
+    for (const id of p.looks) need(data.looks, id, where);
+    for (const { day, evening, night } of p.stays) {
+      for (const duty of [day, evening ?? day, night ?? day]) {
+        const spots: readonly { settlement?: string | undefined; spot?: string | undefined }[] =
+          duty.patrol ?? [duty];
+        for (const { settlement, spot } of spots) {
+          if (settlement === undefined || spot === undefined) continue;
+          need(data.layouts, settlement, where);
+          const layout = data.layouts[settlement];
+          if (layout && !spotIdsOf(layout).includes(spot)) {
+            problems.push(
+              `${where} names the spot "${spot}", which "${settlement}" does not have.`,
+            );
+          }
+        }
+      }
+    }
+  }
+  for (const c of Object.values(data.columns)) {
+    const where = `Column "${c.id}"`;
+    need(data.layouts, c.settlement, where);
+    for (const id of c.ranks.flatMap((r) => r.looks)) need(data.looks, id, where);
+    if (c.until >= c.from) problems.push(`${where} must begin farther out than it halts.`);
+  }
   for (const a of Object.values(data.animals)) {
     need(data.scenes, a.sceneId, `Animal "${a.id}"`);
     for (const id of a.people) need(data.residents, id, `Animal "${a.id}"`);
@@ -323,6 +358,7 @@ function loadGameData(): GameContent {
     bands: loadTable('bands', bandKindSchema, tables.bands.file),
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
+    columns: loadTable('columns', columnSchema, tables.columns.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
     layouts: finished(drawnLayouts),
     sites: allSites,
@@ -340,6 +376,8 @@ function loadGameData(): GameContent {
     gear: loadTable('gear', gearSchema, tables.gear.file, true),
     points: loadTable('points', pointSchema, tables.points.file, true),
     quests: loadTable('quests', questSchema, tables.quests.file, true),
+    looks: loadTable('looks', lookSchema, tables.looks.file),
+    posts: loadTable('posts', postSchema, tables.posts.file),
     races: loadTable('races', raceSchema, tables.races.file),
     remarks: {
       ...loadTable('remarks', remarkSchema, tables.remarks.file),

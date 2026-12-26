@@ -37,10 +37,12 @@
               "enum": [
                 "hero",
                 "companion",
-                "folk"
+                "folk",
+                "soldier",
+                "scout"
               ]
             },
-            "description": "Who can say it: \"hero\" to themselves, a \"companion\" who is with them, or \"folk\", the people of a settlement."
+            "description": "Who can say it: \"hero\" to themselves, a \"companion\" who is with them, \"folk\", the people of a settlement, a \"soldier\", or a \"scout\"."
           },
           "moment": {
             "type": "string",

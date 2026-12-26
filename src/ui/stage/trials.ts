@@ -8,9 +8,10 @@
  * Every frame is drawn and then waited for, so the times hold the graphics
  * card's work as well, even in a window that is not in front.
  *
- * Depends on: three.js, stage.ts, game.svelte.ts, core (land, walking).
+ * Depends on: three.js, stage.ts, game.svelte.ts, core (column, land, walking).
  */
 import { Vector3 } from 'three';
+import { marchOf } from '../../core/column';
 import { landOf } from '../../core/land';
 import { squareOf } from '../../core/walking';
 import type { GameSession } from '../game.svelte';
@@ -32,6 +33,8 @@ interface Trial {
   readonly distance: number;
   /** Metres walked each frame, to measure building the land on the way. */
   readonly pace?: number;
+  /** What the story has set, such as a column on the road. */
+  readonly flags?: readonly string[];
 }
 
 /** One line of results. Times are in milliseconds. */
@@ -69,6 +72,15 @@ export function runTrials(only?: string): Result[] {
   const trials: Trial[] = [
     { name: 'camp, noon', x: camp.x, z: camp.z, hour: 12, distance: 27 },
     { name: 'camp, night', x: camp.x, z: camp.z, hour: 22, distance: 27 },
+    {
+      name: 'column',
+      ...marchOf(game, { from: 300, until: 112 }).way.spot(
+        marchOf(game, { from: 285, until: 112 }).starts,
+      ),
+      hour: 16,
+      distance: 27,
+      flags: ['column-on-road'],
+    },
     { name: 'village, noon', ...start, hour: 12, distance: 27 },
     { name: 'city, noon', ...city, hour: 12, distance: 34 },
     { name: 'city, night', ...city, hour: 23, distance: 34 },
@@ -94,6 +106,7 @@ export function runTrials(only?: string): Result[] {
           hour,
           explored: game.explored.map(() => 0xffffffff),
           position: { x, z: trial.z },
+          flags: Object.fromEntries((trial.flags ?? []).map((flag) => [flag, 0])),
         };
       };
       at(trial.x);

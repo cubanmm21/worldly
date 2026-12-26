@@ -159,7 +159,7 @@ entry, with a note on every field in its schema. Moving a tent needs no code.
   and other roads go around that and come in by the north, east, or west street.
 - **Camps** are a list in the plan: ground, lanes, worn yards, things, and named
   spots. Spots (`east-officer`, `barn-sentry-west`, and so on) are for the people
-  of stage 1; nothing stands there yet. A camp counts as part of the village.
+  of stage 1; soldiers stand there ([below](#the-soldiers-and-the-column)). A camp counts as part of the village.
 - **The checkpoint** stands on the road in at 101 m, and everything on that road
   is within about 105 m, so that whoever arrives sees it all from outside. There
   is no bridge or ford: the land does not promise water there, so it is a barrier
@@ -193,6 +193,26 @@ named place can be walked to from the road in, and clicking finds the way.
 
 As everywhere, the hero may refuse, wander off, or never speak to an officer.
 The scenario goes on without them.
+
+## The soldiers and the column
+
+- **Looks** (`src/content/data/looks.json`, rules in `core/looks.ts`): how each officer, squad
+  member, the clerk, the scouts, and the plain soldiers look, what they wear, and their
+  `manner` (at ease, at attention, hand on the hilt, hands behind, arms folded). A resident, a
+  scene, or a fight takes the look by its ID. Names that would give something away stay out:
+  the Obsidian Few are `scout-1` to `scout-3`. To see them: `gallery.html?show=looks&who=vane,hest`.
+- **Posts** (`posts.json`, `core/posts.ts`): who stands, sits, cooks, drills, or walks a round at which
+  named spot, by day, evening, and night, and under which flags. It uses the same words as residents.
+  Core works out the places, so moving a spot in the layout moves its people.
+  `ui/stage/garrison.ts` shows them: nearest first, 30 at most, few models for all.
+- **What they say** is in `remarks.json`, by `soldier` or `scout`: ten words at most, and
+  nothing that hints at what is coming.
+- **Columns** (`columns.json`, `core/column.ts`): ranks, banners, carts, and an officer on the road in.
+  Three flags lead one: `column-on-road` puts it there, `column-halted` stops it, and
+  `column-dispersed` sends everyone to a tent. With `pace: "hero"` its tail keeps about 9 m ahead of
+  the hero; a number is a speed in metres a second. `ui/stage/marching.ts` shows it.
+- **Not chosen:** drawing soldiers as instances of one mesh (each has their own pose, and the draw calls
+  are within budget), and horses to pull the carts (there is no horse yet, so soldiers do).
 
 ## The night Ashfield burns
 

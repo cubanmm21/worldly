@@ -391,6 +391,8 @@ export const storyContent: GameContent = {
   gear,
   chapters,
   cues,
+  // The sample has no soldiers on the march: its cues do not lead them.
+  columns: {},
   guards,
   counters,
   papers,
