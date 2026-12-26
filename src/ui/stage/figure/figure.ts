@@ -378,6 +378,8 @@ export class Figure {
   speed = 0;
   /** How much of the loose things move: less for people further away. */
   loose: Loose = 'all';
+  /** How open the mouth is, 0 to 1, while somebody else says when they speak. The pose decides if it is not set. */
+  mouth: number | undefined;
   /** The height of the ground of the world, for a limp body. Null for level ground. */
   heightAt: ((x: number, z: number) => number) | null = null;
 
@@ -738,6 +740,7 @@ export class Figure {
       shoulder: measure(this.#person).shoulder,
       self: this.#self,
     });
+    if (this.mouth !== undefined) stance.mouth = this.mouth;
     // Everyone blinks every few seconds, now and then twice.
     const beat = this.#time / 3.4 + this.#self * 5;
     const into = (beat % 1) * 3.4;

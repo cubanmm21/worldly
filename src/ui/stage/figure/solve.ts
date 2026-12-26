@@ -10,6 +10,7 @@ import { graspOf, type Grasp } from './grasp';
 import type { Hold } from './piece';
 import { FACE_SUNK } from './head';
 import {
+  BEARD_AT,
   boneIndex,
   FOREARM,
   JOINT,
@@ -50,6 +51,8 @@ const CLEAR = [
 const TRIES = 6;
 /** Less than this share of the width of the body from its middle, an arm is in front of it. */
 const IN_FRONT = 0.75;
+/** How far a beard goes down with a wide open mouth, in metres. */
+const JAW = 0.009;
 /** How strongly a touching elbow swings away, for each metre it is inside. */
 const SWING = 14;
 /** How often two hands on one handle look for a place both can reach, and how often a hand settles there. */
@@ -198,9 +201,13 @@ export class Solver {
     this.bend('chest', Q.setFromEuler(E.set(twist.x * 0.55, twist.y * 0.55, twist.z * 0.55)));
     this.bend('neck', Q.setFromEuler(E.set(look.x * 0.35, look.y * 0.35, look.z * 0.35)));
     this.bend('head', Q.setFromEuler(E.set(look.x * 0.65, look.y * 0.65, look.z * 0.65)));
-    // Eyelids and the open mouth are either out in front of the face, or hidden behind it.
+    // Eyelids and both open mouths are either out in front of the face, or hidden behind it.
     this.shift('lids', 0, 0, stance.lids > 0.5 ? FACE_SUNK : 0);
-    this.shift('mouth', 0, 0, stance.mouth > 0.5 ? FACE_SUNK : 0);
+    const { mouth } = stance;
+    this.shift('mouth', 0, 0, mouth > 0.25 && mouth <= 0.75 ? FACE_SUNK : 0);
+    this.shift('mouthWide', 0, 0, mouth > 0.75 ? FACE_SUNK : 0);
+    // A beard goes down with the jaw.
+    this.shift('beard', BEARD_AT[0], BEARD_AT[1] - Math.min(1, mouth) * JAW, BEARD_AT[2]);
     this.bend('back', Q.identity());
     this.bend('necklace', Q.identity());
     for (const side of SIDES) this.#leg(stance, side);

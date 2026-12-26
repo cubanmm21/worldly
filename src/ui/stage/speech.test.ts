@@ -106,6 +106,24 @@ describe('speech', () => {
     expect(turned()).toBeCloseTo(0, 1);
   });
 
+  it('has two people look at each other, whatever their height, and lets go again', () => {
+    const speech = new Speech();
+    const [tall, small] = [speaker(0, 0), speaker(0, 1.9)];
+    small.group.rotation.y = Math.PI;
+    const look = (who: typeof tall): Vector3 => new Vector3(0, 0, 1).applyQuaternion(who.head);
+    speech.attend([
+      { who: tall, about: { x: 0, y: 0.95, z: 1.9 }, nod: 0 },
+      { who: small, about: { x: 0, y: 1.9, z: 0 }, nod: 0 },
+    ]);
+    for (let i = 0; i < 90; i++) speech.update(1 / 30);
+    expect(look(tall).y).toBeLessThan(-0.2);
+    expect(look(small).y).toBeGreaterThan(0.1);
+    speech.attend([]);
+    for (let i = 0; i < 200; i++) speech.update(1 / 30);
+    expect(look(tall).y).toBeCloseTo(0, 1);
+    expect(look(small).y).toBeCloseTo(0, 1);
+  });
+
   it('never turns a head too far', () => {
     const at = { x: 0, z: 0 };
     expect(headAngle(at, 0, { x: 5, z: 0 })).toBeLessThan(1);

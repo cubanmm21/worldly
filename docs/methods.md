@@ -31,6 +31,7 @@ or a test makes it unnecessary.
 | For | Use |
 |---|---|
 | Pictures of people, animals, and pieces, side by side | `npm run pictures -- out/<sheet> "<name>=<gallery query>" ...` |
+| A conversation, at any moment, with anyone | `gallery.html?show=play&talk=miguel&hour=22&second=6`; the options are in `playExhibit.ts` |
 | What a figure costs to build, against the last run | `npm run cost`, once before a change and once after |
 | Arms, hands, and weapons that pass through the body | `npm run clipping`; `GEAR=two` or `GEAR=shield` for one of them, both at once in two shells |
 | Frame time in a village or city | the trials in `src/ui/stage/trials.ts` |
@@ -144,3 +145,9 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
   WebGL renderer for the life of a page, and a fixed number of lamps.
 - Scripted clicks come without a movement first, so a press must read its own position.
 - On Windows, stopping `npx vite` can leave its process on the port. Check, and stop only your own.
+- Stop the stage's own draw loop when taking pictures at set moments, or the same second looks
+  different each time. A tab in the background draws no frames: drive `stage.draw` by hand there.
+- Run at most three headless browsers at once. With six, pictures time out.
+- **Search cheaply first.** Building the land of a world takes over a second, its map a few
+  thousandths. Looking for a world for the story went from 60 to 1,800 worlds in the same time by
+  asking the map before the land.

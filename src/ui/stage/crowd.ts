@@ -86,6 +86,8 @@ export interface CrowdMoment {
   /** The hour of the day, 0 to 24. */
   readonly hour: number;
   readonly residents: readonly ResidentPlace[];
+  /** Whoever is in a dialogue, who stays until it is over. */
+  readonly talking?: object | undefined;
   /** How far a spot is from the camera, or infinity if it is out of view. */
   readonly seenFrom: (x: number, y: number, z: number) => number;
   /** Until when people may be made and ways worked out, as `performance.now()` counts. */
@@ -154,7 +156,8 @@ export class Crowd {
     }
     this.#makeSome(moment.deadline);
     for (const person of this.#people) {
-      if (person.way.length === 0 && this.#seeking?.person !== person) this.#decide(person, moment);
+      const isFree = person.way.length === 0 && this.#seeking?.person !== person;
+      if (isFree && person !== moment.talking) this.#decide(person, moment);
       this.#move(person, moment);
     }
     this.#seek(moment.deadline);

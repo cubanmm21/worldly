@@ -5,6 +5,7 @@
  *   changed, for example &head=greatHelm&mainHand=mace, or left empty with
  *   &head=none. &pose=all shows every pose side by side. &culture=, &folk=1 (townsfolk), and &seed= choose who it is,
  *   and &beard=goatee and &hair=long give them another beard and other hair.
+ *   &mouth=0,0.5,1 shows one for each mouth, side by side: shut, a little open, and wide.
  * - ?show=fit&wear=robe,samurai: a base garment or a class's layers in each row, on bodies of every build.
  *   &wear=none shows the bodies in their shirts, and &face= turns everyone.
  * - ?show=deed&class=knight&deed=strike&variant=1&at=0.3: somebody in a fight, doing
@@ -168,6 +169,14 @@ export function showFigure(look: Look): Promise<Shown> {
     else freeze(figure, pose);
     return figure;
   });
+  const mouths = query.get('mouth')?.split(',').map(Number) ?? [];
+  for (const [i, mouth] of mouths.entries()) {
+    const figure = figures[i] ?? new Figure(person, outfit, look);
+    figures[i] = figure;
+    figure.mouth = mouth;
+    figure.group.rotation.y = (Number(query.get('face') ?? 0) * Math.PI) / 180;
+    figure.group.position.x = (i - (mouths.length - 1) / 2) * 0.75;
+  }
   const shown = show(figures);
   return Promise.resolve(at === null ? shown : { group: shown.group, update: () => undefined });
 }
