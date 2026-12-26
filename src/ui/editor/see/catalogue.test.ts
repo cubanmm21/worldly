@@ -51,8 +51,18 @@ describe('the catalogue', () => {
     const unseen = Object.keys({ ...gameData.weapons, ...gameData.armour })
       .filter((key) => !listed.has(key))
       .sort();
+    // Goblins are sculpted with what they hold (goblinGear.ts), so it is seen with its bearer.
+    const goblins = [
+      'drumsticks',
+      'firePots',
+      'goblinCrossbow',
+      'pitchfork',
+      'ploughblade',
+      'sickle',
+      'twinCleavers',
+    ];
     // These are part of a body, or thrown.
-    expect(unseen).toEqual(['claws', 'fists', 'jaws', 'stones']);
+    expect(unseen).toEqual(['claws', 'fists', 'jaws', 'stones', ...goblins].sort());
   });
 
   it('has every building of every culture', () => {

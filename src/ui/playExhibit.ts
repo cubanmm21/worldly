@@ -27,7 +27,7 @@
  * many goblins around the middle of the site.
  *
  * Depends on: Svelte, App.svelte (for its page-wide styles), PlayScreen.svelte,
- * game.svelte.ts, remarks.svelte.ts, core (column, land, state, walking), content.
+ * game.svelte.ts, remarks.svelte.ts, core (column, fight, fights, land, reducer, scene, state), content.
  */
 import { mount, unmount } from 'svelte';
 import { Group } from 'three';

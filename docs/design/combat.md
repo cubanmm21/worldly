@@ -400,7 +400,18 @@ else takes 1.2 s on average, and a round of the largest stage 14 s, without hold
 
 **What it costs to draw** is in [performance.md](performance.md).
 
-`npm run battles` plays the camp of the Rooks. BALANCE
+`npm run battles` plays the camp of the Rooks. On 2026-12-26, with an ordinary player (every third
+turn at random), 50 fights for each of the four classes; the ranges are over the classes:
+
+| Way | Won, level 1 | Hero dead | Won, level 2 | Hero dead | Health left, both |
+|---|---|---|---|---|---|
+| Dawn | 88 to 98% | 2 to 22% | 88 to 96% | 2 to 8% | 60 to 72% |
+| Infiltration | 100% | 0 to 8% | 100% | 0 to 4% | 75 to 82% |
+| Lure | 90 to 100% | 2 to 10% | 96 to 100% | 0 to 8% | 67 to 77% |
+| Loud | 90 to 98% | 0 to 14% | 90 to 100% | 0 to 14% | 63 to 74% |
+
+With 50 fights, a number can be off by 5 to 10 points. It takes about 10 rounds and 155 turns. The hero
+can die for good in a battle that the others win.
 
 ## The dead
 
