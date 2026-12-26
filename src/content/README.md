@@ -19,6 +19,8 @@ Files:
 | `assets.ts` | Loads and checks the manifest at startup; `assetUrl(id)` and `aiArtCredits()`. |
 | `disclosure.ts` | Generates the README's AI art disclosure from the manifest. |
 | `assets.test.ts` | The manifest check run in CI. |
+| `data/*.json` | Game data: one list per file. Each has a JSON Schema generated from core's schemas. |
+| `gameData.ts` | Loads and checks every data file at startup; `gameData`. |
 | `scenes/*.json` | Scenes: passages of story text linked by choices. The file name is the scene ID. |
 | `sceneSchema.ts` | Schema for scene files and `checkScene`, which also finds broken links and unreachable passages. |
 | `scene.schema.json` | JSON Schema for scene files, generated from `sceneSchema.ts` (for editors). |

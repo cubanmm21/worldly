@@ -1,0 +1,105 @@
+{
+  "$schema": "./backgrounds.schema.json",
+  "backgrounds": [
+    {
+      "id": "farmhand",
+      "name": "Farmhand",
+      "description": "You worked another's land from dark to dark, until the harvest failed and the wages stopped.",
+      "skills": {
+        "survival": 1,
+        "athletics": 1
+      },
+      "silver": 25
+    },
+    {
+      "id": "apprentice",
+      "name": "Runaway apprentice",
+      "description": "You left your master's workshop by the window, with half a trade and a few good tools.",
+      "skills": {
+        "lore": 1,
+        "stealth": 1
+      },
+      "silver": 40
+    },
+    {
+      "id": "pilgrim",
+      "name": "Pilgrim",
+      "description": "You have walked from shrine to shrine, sleeping in porches and sharing bread with strangers.",
+      "skills": {
+        "survival": 1,
+        "lore": 1
+      },
+      "silver": 20
+    },
+    {
+      "id": "poacher",
+      "name": "Poacher",
+      "description": "You fed your family from a lord's forest. The lord disagreed.",
+      "skills": {
+        "archery": 1,
+        "stealth": 1
+      },
+      "silver": 15
+    },
+    {
+      "id": "deserter",
+      "name": "Deserter",
+      "description": "You put down your spear in the middle of someone else's war and walked away. You still look behind you.",
+      "skills": {
+        "melee": 1,
+        "athletics": 1
+      },
+      "silver": 20
+    },
+    {
+      "id": "noble",
+      "name": "Fallen noble",
+      "description": "You were born to silver plate and a family name. The plate is sold. The name is trouble.",
+      "skills": {
+        "persuasion": 1,
+        "lore": 1
+      },
+      "silver": 80
+    },
+    {
+      "id": "peddler",
+      "name": "Peddler",
+      "description": "You carried ribbons, needles, and gossip from village to village, and never paid full price.",
+      "skills": {
+        "persuasion": 1,
+        "survival": 1
+      },
+      "silver": 60
+    },
+    {
+      "id": "orphan",
+      "name": "Street orphan",
+      "description": "You grew up in alleys and markets, one hand out and one hand busy.",
+      "skills": {
+        "stealth": 1,
+        "persuasion": 1
+      },
+      "silver": 10
+    },
+    {
+      "id": "novice",
+      "name": "Lapsed novice",
+      "description": "You swept the infirmary, copied the books, and left before the vows.",
+      "skills": {
+        "medicine": 1,
+        "lore": 1
+      },
+      "silver": 20
+    },
+    {
+      "id": "sailor",
+      "name": "Sailor",
+      "description": "You hauled rope on two seas and lost your last berth to a storm, or so you tell it.",
+      "skills": {
+        "athletics": 1,
+        "melee": 1
+      },
+      "silver": 35
+    }
+  ]
+}

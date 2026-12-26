@@ -57,8 +57,8 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | ID | Task | Depends on | Status |
 |---|---|---|---|
 | M1-01 | Design docs for characters, world and travel, and the narrative engine | none | done |
-| M1-02 | Characters and world generation: attributes, skills, classes, cultures, and the seeded world, as core rules and content | M1-01 | next |
-| M1-03 | Narrative engine, time, and travel: conditions, effects, tests, events, journeys, and the first set of scenes | M1-02 | todo |
+| M1-02 | Characters and world generation: attributes, skills, classes, cultures, and the seeded world, as core rules and content | M1-01 | done |
+| M1-03 | Narrative engine, time, and travel: conditions, effects, tests, events, journeys, and the first set of scenes | M1-02 | next |
 | M1-04 | Screens: character creation, settlements, journeys, the world map, and the character sheet, on a two-page book | M1-03 | todo |
 
 ## Later (unscheduled)

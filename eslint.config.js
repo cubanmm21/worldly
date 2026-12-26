@@ -85,6 +85,15 @@ export default defineConfig(
           property: 'random',
           message: 'Use the seeded RNG so the same seed gives the same world.',
         },
+        // Browsers may round these differently, which would make the same seed
+        // give different worlds. + - * / and Math.sqrt are exact everywhere.
+        ...['sin', 'cos', 'tan', 'atan', 'atan2', 'pow', 'exp', 'log', 'hypot', 'cbrt'].map(
+          (property) => ({
+            object: 'Math',
+            property,
+            message: 'Not exact on every machine; use + - * / and Math.sqrt.',
+          }),
+        ),
       ],
       'no-restricted-globals': [
         'error',

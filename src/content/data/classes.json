@@ -1,0 +1,122 @@
+{
+  "$schema": "./classes.schema.json",
+  "classes": [
+    {
+      "id": "soldier",
+      "name": "Soldier",
+      "description": "You stood in the line and lived. Steady with spear and shield, and hard to frighten.",
+      "mainAttribute": "grit",
+      "skills": {
+        "melee": 2,
+        "athletics": 1
+      }
+    },
+    {
+      "id": "hunter",
+      "name": "Hunter",
+      "description": "You know the woods and what walks in them. A good shot, a better tracker.",
+      "mainAttribute": "grace",
+      "skills": {
+        "archery": 2,
+        "survival": 1
+      }
+    },
+    {
+      "id": "cutpurse",
+      "name": "Cutpurse",
+      "description": "Quick hands, quiet feet, and an eye for the way out. You strike where it hurts.",
+      "mainAttribute": "grace",
+      "skills": {
+        "stealth": 2,
+        "melee": 1
+      }
+    },
+    {
+      "id": "physic",
+      "name": "Physic",
+      "description": "You set bones, stitch wounds, and brew bitter things that work. Everyone is glad of you too late.",
+      "mainAttribute": "wits",
+      "skills": {
+        "medicine": 2,
+        "lore": 1
+      }
+    },
+    {
+      "id": "wayfarer",
+      "name": "Wayfarer",
+      "description": "Teller of tales, singer of songs, carrier of news. You keep hearts up, and doors open for you.",
+      "mainAttribute": "charm",
+      "skills": {
+        "persuasion": 2,
+        "lore": 1
+      }
+    },
+    {
+      "id": "knight",
+      "name": "Knight",
+      "cultureId": "aldermark",
+      "description": "Sworn, armoured, and trained since childhood to stand between danger and those behind you.",
+      "mainAttribute": "might",
+      "skills": {
+        "melee": 2,
+        "persuasion": 1
+      }
+    },
+    {
+      "id": "huskarl",
+      "name": "Huskarl",
+      "cultureId": "skerrin",
+      "description": "Axe-bearer of a jarl's own hall. You hit first, hit hardest, and sing about it after.",
+      "mainAttribute": "might",
+      "skills": {
+        "melee": 2,
+        "athletics": 1
+      }
+    },
+    {
+      "id": "samurai",
+      "name": "Samurai",
+      "cultureId": "kaihara",
+      "description": "Bound by duty and a lifetime of drill. One breath, one step, one cut.",
+      "mainAttribute": "will",
+      "skills": {
+        "melee": 2,
+        "lore": 1
+      }
+    },
+    {
+      "id": "duellist",
+      "name": "Duellist",
+      "cultureId": "valdoro",
+      "description": "A blade for hire with a perfect bow and no patience for armour. You make fools of stronger fighters.",
+      "mainAttribute": "grace",
+      "skills": {
+        "melee": 2,
+        "persuasion": 1
+      }
+    },
+    {
+      "id": "faris",
+      "name": "Faris",
+      "cultureId": "qasiri",
+      "description": "A rider schooled in lance, verse, and courtesy, as deadly at a distance as up close.",
+      "mainAttribute": "charm",
+      "skills": {
+        "melee": 1,
+        "archery": 1,
+        "lore": 1
+      }
+    },
+    {
+      "id": "keshik",
+      "name": "Keshik",
+      "cultureId": "oruun",
+      "description": "Guard of the khan's own tent. You loose arrows the way others draw breath.",
+      "mainAttribute": "grace",
+      "skills": {
+        "archery": 2,
+        "athletics": 1
+      }
+    }
+  ]
+}
