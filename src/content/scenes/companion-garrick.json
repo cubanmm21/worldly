@@ -43,17 +43,6 @@
           "goto": "trial"
         },
         {
-          "id": "had",
-          "text": "\"What's the story with Had Roke?\"",
-          "when": [
-            {
-              "flag": "a1-had-met-garrick"
-            }
-          ],
-          "once": true,
-          "goto": "had"
-        },
-        {
           "id": "teach",
           "text": "\"Show me something useful.\"",
           "once": true,
@@ -141,16 +130,6 @@
         {
           "id": "back",
           "text": "\"I'll expect it from now on.\"",
-          "goto": "hub"
-        }
-      ]
-    },
-    "had": {
-      "text": "\"There was a ladder,\" says Garrick, \"and a colonel's daughter. And it turned out to be the colonel. And that's all you'll get from either of us, because we swore an oath, and Had's still got the trousers.\"",
-      "choices": [
-        {
-          "id": "back",
-          "text": "Swear never to ask again",
           "goto": "hub"
         }
       ]

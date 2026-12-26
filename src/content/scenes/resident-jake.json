@@ -86,12 +86,6 @@
           "goto": "goblins"
         },
         {
-          "id": "christian",
-          "text": "\"What's Christian making, under that cloth?\"",
-          "once": true,
-          "goto": "christian"
-        },
-        {
           "id": "leave",
           "text": "Leave before the next pop",
           "end": true
@@ -119,7 +113,7 @@
       ]
     },
     "scholar": {
-      "text": "\"I was going to write a book about why magic works. Then I found out that you could put it in a lantern.\" He shrugs, delighted all over again. \"Nobody has ever been kept warm by a footnote.\n\n\"The other scholars called it tinkering. They also asked me to fix the lantern.\"",
+      "text": "\"I was going to write a book about why magic works. Then I found out that you could put it in a lantern.\" He shrugs. \"Nobody has ever been kept warm by a footnote.\n\n\"The other scholars called it tinkering. They also asked me to fix the lantern.\"",
       "choices": [
         {
           "id": "more",
@@ -139,7 +133,7 @@
       ]
     },
     "goblins": {
-      "text": "He stops fiddling, which is rare.\n\n\"Small. Clever. They don't plan for next year, because nobody's ever let them have one. So when they stay in one place and come back on the same nights...\" He turns the bird round and round. \"That's not hunger. Somebody's organising them. Did anybody up at the hall ask you that?\"",
+      "text": "He stops fiddling, which is rare.\n\n\"Small. Clever. They don't plan for next year, because nobody's ever let them have one. So when they stay in one place and come back on the same nights...\" \"That's not hunger. Somebody's organising them. Did anybody up at the hall ask you that?\"",
       "effects": [
         {
           "setFlag": "a1-jake-on-goblins"
@@ -149,26 +143,6 @@
         {
           "id": "more",
           "text": "\"Nobody's asked anything yet.\"",
-          "goto": "hub"
-        }
-      ]
-    },
-    "christian": {
-      "text": "\"The finest thing you'll ever see, by the last person who'd say so. Ask about the leaves some time. Then watch the subject change.\"",
-      "choices": [
-        {
-          "id": "more",
-          "text": "\"I did. It did.\"",
-          "when": [
-            {
-              "said": "resident-christian/hub/blade"
-            }
-          ],
-          "goto": "hub"
-        },
-        {
-          "id": "on",
-          "text": "\"I'll try it.\"",
           "goto": "hub"
         }
       ]

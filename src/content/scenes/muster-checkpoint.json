@@ -43,7 +43,7 @@
       ]
     },
     "shout": {
-      "text": "The sergeant considers it. Behind him, a sentry has started to smile.\n\n\"No,\" the sergeant decides. \"I'd believe that. Go on.\"",
+      "text": "The sergeant considers it.\n\n\"No,\" the sergeant decides. \"I'd believe that. Go on.\"",
       "choices": [
         {
           "id": "out",
@@ -73,7 +73,7 @@
       ]
     },
     "out": {
-      "text": "\"Pass. Nobody goes out without a pass. For the safety of the operation.\"\n\n\"Whose safety?\"\n\nHe looks along the road you came by. There's nothing on it.\n\n\"It just says 'the operation'.\"",
+      "text": "\"Nobody goes out without a pass. For the safety of the operation.\"\n\n\"Whose safety?\"\n\nHe looks along the road you came by. There's nothing on it.\n\n\"It just says 'the operation'.\"",
       "effects": [
         {
           "startQuest": "a-pass-and-a-calling"

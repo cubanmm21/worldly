@@ -97,7 +97,7 @@
       ]
     },
     "sign": {
-      "text": "\"Then we were never here, I suppose.\" She sounds pleased with the neatness of it. \"But it's the Crown's own army. If they can't manage a signature, who can?\"",
+      "text": "\"Then we were never here, I suppose.\" \"But it's the Crown's own army. If they can't manage a signature, who can?\"",
       "choices": [
         {
           "id": "on",
@@ -132,7 +132,7 @@
       ]
     },
     "joined": {
-      "text": "\"Oh,\" says Idony. She had plainly prepared an answer to the other thing. \"Yes. Good. You lead, since you know where it goes.\"",
+      "text": "\"Oh,\" says Idony. \"Yes. Good. You lead, since you know where it goes.\"",
       "choices": [
         {
           "id": "go",

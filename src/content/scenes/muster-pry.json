@@ -50,7 +50,7 @@
       ]
     },
     "receipt": {
-      "text": "\"A receipt is issued for what has been requisitioned. A writ isn't requisitioned.\" He is really trying to help. \"It's received.\"",
+      "text": "\"A receipt is issued for what has been requisitioned. A writ isn't requisitioned.\" \"It's received.\"",
       "choices": [
         {
           "id": "press",

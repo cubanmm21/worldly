@@ -217,7 +217,7 @@
       ]
     },
     "honest": {
-      "text": "\"No,\" he says. You'd have thought it would hurt him, and he looks relieved. \"That's all right. You're the first that hasn't.\"\n\nHe holds out his hand, which he has never done before in his life, and you shake it.",
+      "text": "\"No,\" he says. He looks relieved. \"That's all right. You're the first that hasn't.\"\n\nHe holds out his hand, which he has never done before in his life, and you shake it.",
       "effects": [
         {
           "setFlag": "a1-jory-honest"

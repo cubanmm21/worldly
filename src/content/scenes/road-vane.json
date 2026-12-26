@@ -90,7 +90,7 @@
       ]
     },
     "home": {
-      "text": "\"You grew up here? Then you must tell me about it.\"\n\nHe has taken out a small book and a stub of pencil. It isn't for show; the book is nearly full.\n\n\"My companies have been in since yesterday, and all they can tell me is that the ale is good,\" says Captain Vane. \"One thing, before I walk in after them. What should I know?\"",
+      "text": "\"You grew up here? Then you must tell me about it.\"\n\nHe has taken out a small book and a stub of pencil. The book is nearly full.\n\n\"My companies have been in since yesterday, and all they can tell me is that the ale is good,\" says Captain Vane. \"One thing, before I walk in after them. What should I know?\"",
       "choices": [
         {
           "id": "raids",
@@ -145,7 +145,7 @@
       ]
     },
     "raids": {
-      "text": "He writes it down: \"Night, north.\" You can read it from where you stand. Nobody from the Crown has ever written down a thing that you said.\n\n\"And you walked to the next town to find somebody who'd do something about it,\" he says. \"That was well done, {name}.\"",
+      "text": "He writes it down: \"Night, north.\" You can read it from where you stand. Nobody from the Crown has ever done that.\n\n\"And you walked to the next town to find somebody who'd do something about it,\" he says. \"That was well done, {name}.\"",
       "choices": [
         {
           "id": "on",

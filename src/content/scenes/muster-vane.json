@@ -5,7 +5,7 @@
   "start": "hail",
   "passages": {
     "hail": {
-      "text": "\"{name}. Good morning.\" \"They tell me you've been everywhere. I'm glad somebody has. Come and see me when the lamps are lit, if you've an hour. The pavilion, south of here. Bring your village.\"",
+      "text": "\"{name}. They tell me you've been everywhere. I'm glad somebody has. Come and see me when the lamps are lit, if you've an hour. The pavilion, south of here. Bring your village.\"",
       "versions": [
         {
           "when": [

@@ -90,7 +90,7 @@
       ]
     },
     "true": {
-      "text": "\"Behind a barn,\" says Joss. He's so relieved that it hurts to look at. \"Nobody ever says the part with the barn.\"",
+      "text": "\"Behind a barn,\" says Joss. \"Nobody ever says the part with the barn.\"",
       "choices": [
         {
           "id": "on",

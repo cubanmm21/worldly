@@ -159,7 +159,7 @@
       ]
     },
     "calling": {
-      "text": "Christian looks at you for a long time, and puts the hammer down. That doesn't happen often.\n\n\"I've known you since you were small enough to fall in that trough. Twice. You were never any good at stepping back.\" A sword comes off the wall, and isn't given to you yet. \"It takes the afternoon. And it's your first calling. You only have the one. Is it this?\"",
+      "text": "Christian looks at you for a long time, and puts the hammer down.\n\n\"I've known you since you were small enough to fall in that trough. Twice. You were never any good at stepping back.\" A sword comes off the wall, and isn't given to you yet. \"It takes the afternoon. And it's your first calling. You only have the one. Is it this?\"",
       "choices": [
         {
           "id": "yes",

@@ -93,7 +93,7 @@
       ]
     },
     "loaf": {
-      "text": "There's a loaf on the log beside him, on a clean cloth. It hasn't been touched.\n\n\"It was on the fence,\" he says. \"This morning. I mended it last night, the fence, because our horse did it. I didn't know if it was for us, or if somebody had just put it down.\" He's worried about it. \"I didn't like to eat it if they'd come back.\"",
+      "text": "There's a loaf on the log beside him, on a clean cloth. It hasn't been touched.\n\n\"It was on the fence,\" he says. \"This morning. I mended it last night, the fence, because our horse did it. I didn't know if it was for us, or if somebody had just put it down.\" \"I didn't like to eat it if they'd come back.\"",
       "choices": [
         {
           "id": "yes",

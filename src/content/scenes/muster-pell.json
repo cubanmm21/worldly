@@ -55,7 +55,7 @@
       ]
     },
     "right": {
-      "text": "\"Fifty-eight.\"\n\nPell shuts up. It's so sudden that two people at the fire look round.\n\n\"Fifty-eight,\" says Pell. \"It is fifty-eight. How did you... Had! HAD! I've found one!\" A penny is put into your hand, and your fingers are closed over it.",
+      "text": "\"Fifty-eight.\"\n\nPell shuts up.\n\n\"Fifty-eight,\" says Pell. \"It is fifty-eight. How did you... Had! HAD! I've found one!\" A penny is put into your hand, and your fingers are closed over it.",
       "effects": [
         {
           "setFlag": "a1-beat-pell"
@@ -99,12 +99,6 @@
           "goto": "why"
         },
         {
-          "id": "sing",
-          "text": "\"Who's that singing?\"",
-          "once": true,
-          "goto": "sing"
-        },
-        {
           "id": "go",
           "text": "Get away while there's a gap",
           "end": true
@@ -117,16 +111,6 @@
         {
           "id": "back",
           "text": "Stay a little while",
-          "goto": "hub"
-        }
-      ]
-    },
-    "sing": {
-      "text": "\"That's Dorran. We don't mention it. If you mention it he stops, and then it's just quiet, and everyone starts thinking.\"",
-      "choices": [
-        {
-          "id": "back",
-          "text": "\"I didn't hear a thing.\"",
           "goto": "hub"
         }
       ]

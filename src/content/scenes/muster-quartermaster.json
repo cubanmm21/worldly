@@ -139,7 +139,7 @@
       ]
     },
     "order": {
-      "text": "Sibley takes that in.\n\n\"'For any purpose,'\" he says slowly. He's read it too. \"He signed that.\" You watch him imagine explaining to Captain Vane that he'd broken the Captain's word for the sake of bacon.\n\n\"I have never,\" says the quartermaster, \"heard a more devout man in my life.\"",
+      "text": "Sibley takes that in.\n\n\"'For any purpose,'\" he says slowly. He's read it too. \"He signed that.\" You watch him imagine explaining that to the Captain, for the sake of bacon.\n\n\"I have never,\" says the quartermaster, \"heard a more devout man in my life.\"",
       "effects": [
         {
           "setFlag": "a1-pigs-safe"

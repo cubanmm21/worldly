@@ -196,7 +196,7 @@
       ]
     },
     "tell": {
-      "text": "You give her the paper. She can't read it by the lamp, so you tell her: burnt ground does not owe, and Osric's name, and yours.\n\n\"Is that all it was?\" says Avice. \"It was written down?\"\n\nShe folds it small, and puts it inside her dress. She doesn't look as though she had won. She's working out how many winters she's paid.",
+      "text": "You give her the paper. She can't read it by the lamp, so you tell her: burnt ground does not owe, and Osric's name, and yours.\n\n\"Is that all it was?\" says Avice. \"It was written down?\"\n\nShe folds it small, and puts it inside her dress. She doesn't look as if she'd won. She's working out how many winters she's paid.",
       "effects": [
         {
           "endQuest": "the-boundary-stone",

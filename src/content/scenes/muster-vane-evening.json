@@ -106,7 +106,7 @@
       ]
     },
     "names": {
-      "text": "He asks good questions. He asks who's kin to whom, and who fell out, and over what. He gets the names right the first time, and uses them. By the second cup he's asking after Jory's father as if he had met him.\n\nYou've been talking for an hour. It's a long while since anyone wanted you to.",
+      "text": "He asks good questions. He asks who's kin to whom, and who fell out, and over what. By the second cup he's asking after Jory's father as if he had met him.\n\nYou've been talking for an hour. It's a long while since anyone wanted you to.",
       "effects": [
         {
           "setFlag": "a1-vane-names-learned"
@@ -184,11 +184,6 @@
           "goto": "letters"
         },
         {
-          "id": "fair",
-          "text": "\"I never thought of it that way.\"",
-          "goto": "fair"
-        },
-        {
           "id": "favour",
           "text": "\"Then do something for the people here.\"",
           "goto": "favour"
@@ -210,23 +205,8 @@
         }
       ]
     },
-    "fair": {
-      "text": "\"Why should you? You had a field to see to. It's my trade to think of it, and yours to be right about the field.\" He tops up your cup.",
-      "choices": [
-        {
-          "id": "favour",
-          "text": "\"You could do something for the field, then.\"",
-          "goto": "favour"
-        },
-        {
-          "id": "go",
-          "text": "Drink up, and say good night",
-          "goto": "bye"
-        }
-      ]
-    },
     "favour": {
-      "text": "He puts the pencil down, which you've not seen him do before.\n\n\"Ask me for something,\" says the Captain. \"One thing, that's in my gift tonight. I'd like there to have been one.\"",
+      "text": "He puts the pencil down.\n\n\"Ask me for something,\" says the Captain. \"One thing, that's in my gift tonight. I'd like there to have been one.\"",
       "choices": [
         {
           "id": "chair",

@@ -50,7 +50,7 @@
       ]
     },
     "barn": {
-      "text": "\"For its protection.\"\n\n\"It's empty. Has nobody asked you why?\"\n\nLieutenant Rhys looks toward the pavilion before he answers. It takes less than a second, and he doesn't seem to know that he's done it.\n\n\"I'm sure the Captain has it in hand,\" he says.",
+      "text": "\"For its protection.\"\n\n\"It's empty. Has nobody asked you why?\"\n\nLieutenant Rhys looks toward the pavilion before he answers. He doesn't seem to know that he's done it.\n\n\"I'm sure the Captain has it in hand,\" he says.",
       "choices": [
         {
           "id": "press",

@@ -24,12 +24,6 @@
           "goto": "wood"
         },
         {
-          "id": "poach",
-          "text": "\"How long have you been a poacher?\"",
-          "once": true,
-          "goto": "poach"
-        },
-        {
           "id": "others",
           "text": "\"What do you make of the others?\"",
           "when": [
@@ -93,16 +87,6 @@
         {
           "id": "back",
           "text": "Nod",
-          "goto": "hub"
-        }
-      ]
-    },
-    "poach": {
-      "text": "\"Since they said whose deer they were.\"",
-      "choices": [
-        {
-          "id": "back",
-          "text": "\"Fair.\"",
           "goto": "hub"
         }
       ]

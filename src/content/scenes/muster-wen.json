@@ -53,7 +53,7 @@
       ]
     },
     "kit": {
-      "text": "You roll, and Wen rolls. After a while Wen takes one of yours apart, looks at it, and rolls it up again exactly as you'd had it.\n\n\"Hm,\" says Wen. You suspect that you've just been given a medal.",
+      "text": "You roll, and Wen rolls. After a while Wen takes one of yours apart, looks at it, and rolls it up again exactly as you'd had it.\n\n\"Hm,\" says Wen.",
       "effects": [
         {
           "practise": {

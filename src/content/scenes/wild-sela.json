@@ -253,7 +253,7 @@
       ]
     },
     "believed": {
-      "text": "Nobody has said that to her before. You can tell, because she doesn't know what to do with her hands.",
+      "text": "Nobody has said that to her before. She doesn't know what to do with her hands.",
       "choices": [
         {
           "id": "north",

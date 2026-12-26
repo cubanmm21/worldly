@@ -88,7 +88,7 @@
       ]
     },
     "fight": {
-      "text": "\"Something. I'll do something.\" She has thought about this at night; you can tell. \"I stood behind Jory, that time. He'd the fork, and I had a jug. And I thought, if one comes in, I'll throw it, and none came in. I've been holding that jug ever since.\"",
+      "text": "\"Something. I'll do something.\" \"I stood behind Jory, that time. He'd the fork, and I had a jug. And I thought, if one comes in, I'll throw it, and none came in. I've been holding that jug ever since.\"",
       "choices": [
         {
           "id": "back",

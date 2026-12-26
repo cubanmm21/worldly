@@ -380,7 +380,7 @@
       ]
     },
     "prints": {
-      "text": "He's still for a moment.\n\n\"Which way?\"\n\n\"In from the north, light. Out again deep in the heel.\"\n\n\"Carrying,\" says Calt. He lets out a breath. \"I was up there this morning. I saw it too, and I thought, 'That's what you came to see, you old fool, so of course you see it.'.\" He looks at you with real liking. \"I wanted somebody to say it first.\"",
+      "text": "He's still for a moment.\n\n\"Which way?\"\n\n\"In from the north, light. Out again deep in the heel.\"\n\n\"Carrying,\" says Calt. He lets out a breath. \"I was up there this morning. I saw it too, and I thought, 'That's what you came to see, you old fool, so of course you see it.'\" He looks at you with real liking. \"I wanted somebody to say it first.\"",
       "choices": [
         {
           "id": "back",
@@ -445,7 +445,7 @@
       ]
     },
     "dorran": {
-      "text": "\"There isn't any more of it. That's all he knows. We've walked four hundred miles to that one verse.\" He considers. \"I'd miss it.\"",
+      "text": "\"There isn't any more of it. That's all he knows. We've walked four hundred miles to that one verse.\" \"I'd miss it.\"",
       "choices": [
         {
           "id": "back",
@@ -466,6 +466,11 @@
     },
     "cord": {
       "text": "His thumb goes to it: a braid of leather, and a wooden bead with something scratched on it that might be a horse.\n\n\"My daughter's work. It's a wolf, I'm told. She thinks I fight monsters.\" He pulls the sleeve down over it. \"I'd like to keep that story intact as long as possible.\"",
+      "effects": [
+        {
+          "setFlag": "a1-calt-family"
+        }
+      ],
       "choices": [
         {
           "id": "help",

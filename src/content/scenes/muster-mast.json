@@ -55,7 +55,7 @@
       ]
     },
     "press": {
-      "text": "\"I was counting years,\" says Mast. \"I've two left, and then a bench, and a pear tree against a wall.\" He says it very gently, as one shuts a gate. \"Good night to you.\"",
+      "text": "\"I was counting years,\" says Mast. \"I've two left, and then a bench, and a pear tree against a wall.\" \"Good night to you.\"",
       "choices": [
         {
           "id": "go",

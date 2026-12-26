@@ -35,7 +35,7 @@
       ]
     },
     "talked": {
-      "text": "\"I'd have talked well. They'd have made me captain.\" She links her arm through yours, as she's done since she was six. Then she stops being funny, all at once, the way she does.",
+      "text": "\"I'd have talked well. They'd have made me captain.\" She links her arm through yours, as she's done since she was six. Then she stops being funny, all at once.",
       "choices": [
         {
           "id": "on",
@@ -250,7 +250,7 @@
       ]
     },
     "refused": {
-      "text": "\"Oh,\" she says. \"No. Of course. Somebody has to.\" She gives you a push. \"Go on, then. Save everyone. I'll do the milk.\"\n\nShe waves until you're round the corner. You know that, because she always has.",
+      "text": "\"Oh,\" she says. \"No. Of course. Somebody has to.\" She gives you a push. \"Go on, then. Save everyone. I'll do the milk.\"\n\nShe waves until you're round the corner.",
       "choices": [
         {
           "id": "go",

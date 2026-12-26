@@ -80,12 +80,6 @@
           "goto": "mean"
         },
         {
-          "id": "company",
-          "text": "\"Tell me about the great companies.\"",
-          "once": true,
-          "goto": "company"
-        },
-        {
           "id": "idony",
           "text": "\"What did Idony Marsh put, when she signed?\"",
           "when": [
@@ -126,26 +120,6 @@
           "id": "leave",
           "text": "\"I'll let you finish.\"",
           "end": true
-        }
-      ]
-    },
-    "company": {
-      "text": "\"There are three that people have heard of, and forty that owe me fees. Every one of them began on that bench, on trial, saying something foolish. I write it down. It's the only part of the work I would do unpaid.\"",
-      "choices": [
-        {
-          "id": "more",
-          "text": "\"What did I say?\"",
-          "goto": "said"
-        }
-      ]
-    },
-    "said": {
-      "text": "She turns back a page.\n\n\"'Is there somewhere I can leave my boots?'\" reads Odile.",
-      "choices": [
-        {
-          "id": "more",
-          "text": "Say nothing foolish",
-          "goto": "hub"
         }
       ]
     },
