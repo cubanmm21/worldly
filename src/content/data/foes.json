@@ -15,7 +15,7 @@
         "charm": 2
       },
       "skills": {
-        "melee": 4,
+        "melee": 3,
         "athletics": 1
       },
       "health": 34,
@@ -68,7 +68,7 @@
       },
       "natural": null,
       "hide": 0,
-      "nerve": 65,
+      "nerve": 55,
       "cunning": 60,
       "leader": false,
       "fearsFire": false,
