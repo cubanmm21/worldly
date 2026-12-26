@@ -106,6 +106,8 @@ export interface FightHost {
   readonly take: (residentId: string) => Handed | undefined;
   /** Gives it back after a fight. */
   readonly giveBack: (residentId: string, handed: Handed) => void;
+  /** Whether the story shows this resident dead where its words say, and not where they fell. */
+  readonly isShownDead: (residentId: string) => boolean;
   /** A companion lives, and is here now; or has died, and their figure stays with the fight. */
   readonly settle: (id: string, seat: Seat | undefined) => void;
   readonly act: (action: Action) => void;
@@ -161,6 +163,8 @@ export class FightStage {
   readonly #said = new Map<string, Said>();
   /** Those who are made, and come into the fight later. */
   readonly #hidden = new Set<string>();
+  /** Which resident each one on the stage is, or null, so that it is looked up once. */
+  readonly #residents = new Map<string, string | null>();
   #goal: string | undefined;
   /** Those who run off after a fight, and for how much longer. */
   readonly #leaving = new Map<Seat, number>();
@@ -426,6 +430,21 @@ export class FightStage {
     if (this.#bout) this.#goOn(this.#bout);
     else this.#clearAway(hero);
     if (this.#stale) this.#refresh();
+    this.#layToRest();
+  }
+
+  /** Whom the story shows dead somewhere else, as its words say, no longer lies on the field. */
+  #layToRest(): void {
+    for (const [id, seat] of this.#seats) {
+      let resident = this.#residents.get(id);
+      if (resident === undefined) {
+        resident = residentBehind(this.#host.content, id) ?? null;
+        this.#residents.set(id, resident);
+      }
+      if (resident === null || !this.#host.isShownDead(resident)) continue;
+      if (this.#bout) seat.actor.group.visible = false;
+      else this.#remove(id);
+    }
   }
 
   dispose(): void {

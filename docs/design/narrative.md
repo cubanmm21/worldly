@@ -73,6 +73,8 @@ game in development and open `/?story=sample`.
 | Something to wear or hold | `gear.json` | A piece and where it is worn |
 | Something counted | `counters.json` | A bond, a clock with marks on screen |
 | Something to read | `papers.json` | Official or by hand |
+| People in the picture | `tableaux.json` | Who sits, lies, or stands where, and while what holds |
+| People who walk along | `escorts.json` | Who goes with the hero, along which stretch of a way |
 | Something that proves something | `evidence.json` | A line in the ledger |
 
 **IDs** are lowercase words with dashes. **Mistakes** (a name that does not exist, a stage that can
@@ -242,7 +244,7 @@ once, as soon as its `when` holds. With a `sceneId` it waits until nobody talks 
 | `moveTo` | Puts the party at a place |
 | `hearOf` | The party is told of a site, so that the map shows it if it is marked once heard of |
 | `place`, `becomes` | Makes a settlement or site `whole`, `burning`, or `burnt` |
-| `film` | Words between black bars, with `at` for where the camera goes and `title` for large words. Several come one after the other. A paper that is opened at the same time is read first With `view` it is seen from a place of its own: `from`, `high` and `aim` in metres, `lens` in degrees, `drift` in metres a second. |
+| `film` | Words between black bars, with `at` for where the camera goes and `title` for large words. Several come one after the other. A paper that is opened at the same time is read first. `stays` holds the picture for some seconds, and `shows` names a tableau made for films. With `view` it is seen from a place of its own: `from`, `high` and `aim` in metres, `lens` in degrees, `drift` in metres a second. |
 | `endPrologue` | Shows the end. The player may walk on |
 
 They are asked for with `{ "chapter": "ash" }` (and `"orLater": true`), `{ "beaten": "<guards>" }`,
@@ -265,6 +267,43 @@ effects `join` and `leave` do the rest. Four is the most, with the hero, so ask 
 Gear goes into the pack with `{ "gear": "thiefs-hood" }`, and the player picks who wears it.
 `loseGear` takes it, `{ "has": "thiefs-hood" }` asks for it. `bandages`, `draughts`, and `silver`
 give or take by a number.
+
+### People in the picture
+
+What the words say must be seen. A **tableau** puts people at places, each doing one thing, while its
+`when` holds (`core/tableaux.ts`, shown by `ui/stage/cast/`):
+
+```json
+{ "id": "had-fell", "note": "Had, far out on the east way.", "when": [{ "flag": "a3-had-dead" }],
+  "people": [{ "look": "hadley-roke", "doing": "laid",
+               "place": { "site": "rooks-hollow", "at": [36, 5.5], "faces": [1, -0.3] } }] }
+```
+
+- Somebody is a `resident` (who can then still be talked to there), a `look`, or `folk`: a made-up
+  one, the same for the same word, with `child` for a child. With `voice` they answer a greeting.
+- The living `eat`, `mend`, `play`, `rest`, `huddle`, `kneel`, `carry`, `work`, `sleep`, and so on. The dead are `slumped`,
+  `shielding`, or `laid`: quiet and whole, never a resident, and never greeted.
+- `cloaks` are spread over `one`, over a `row`, or on the `ground`.
+- `"film": true` shows it only in a picture that names it in `shows`. Give people the same `id` in two
+  tableaux and they walk from one place to the other, at their `pace`, `after` some seconds.
+- The battle leaves its dead where they fell. Whoever a tableau shows by the look of the same ID is
+  taken off the field, so nobody lies there twice. Things without people belong in `dressings.json`.
+
+An **escort** has residents walk with the hero along a stretch of a drawn way (`core/escorts.ts`,
+`ui/stage/escort.ts`). They keep the hero's pace, wait when the hero stops or falls back, step out of
+the way, and talk when clicked. Nothing of it is saved: they are where the hero is on the way.
+
+```json
+{ "id": "to-the-rim", "when": [{ "quest": "the-silent-village", "stage": "the-rim" }],
+  "way": { "along": "wood-path", "from": { "site": "last-camp", "spot": "by-calt" },
+           "to": { "site": "rooks-hollow", "spot": "beside-the-rim" } },
+  "people": [{ "resident": "mara-venn", "ahead": 3.5, "side": 1.2 }] }
+```
+
+`ahead` below zero is behind. Where the stretch ends, their `stays` take over. **Not chosen:** a
+script that says step by step who goes where, because it breaks when the hero turns round.
+
+`*Stars*` around words, in dialogue, papers, and films, show them in slanted letters.
 
 ### Counters, papers, and the ledger
 
@@ -348,6 +387,10 @@ bubble and the turning head in `src/ui/stage/speech.ts`.
   that turning remarks off never changes what happens in a world.
 - **Greetings** answer the player, so they come at once, may be longer than ten
   words, and stay when remarks are off.
+- **People of the story** speak unasked only by lines of their own: `by` names them by ID, and `to` who
+  of them answers a `chat`. They are company, so while one who has something to say is near, the pause
+  is 20 to 32 seconds instead of 90 and more. Otherwise the squad fell silent: the hero's own words
+  about each place used up every pause of the march.
 - The four friends, and others with dialogue, say nothing unasked.
 - **Companions** speak at every moment that the hero does. `who` can name one of them, or ask
   for a background, class, race, or trait.

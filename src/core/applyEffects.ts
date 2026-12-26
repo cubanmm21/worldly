@@ -145,7 +145,7 @@ function applyEffect(turn: Turn, effect: Effect, who: Character): void {
     state.papers[effect.read] ??= { by: who.id, hour: state.hour };
   } else if ('film' in effect) {
     if (state.film.length >= MOST_FILM) return;
-    const { film, title, at, view } = effect;
+    const { film, title, at, view, stays, shows } = effect;
     const spot = at && findPlace(state, turn.content, at);
     const from = view && findPlace(state, turn.content, view.from);
     state.film.push({
@@ -158,6 +158,8 @@ function applyEffect(turn: Turn, effect: Effect, who: Character): void {
           ...{ aim: view.aim, lens: view.lens, drift: view.drift },
         },
       }),
+      ...(stays !== undefined && { stays }),
+      ...(shows !== undefined && { shows }),
     });
   } else if ('endPrologue' in effect) {
     state.ending = true;

@@ -4,12 +4,14 @@
  * are, where they belong, and what happens when they are petted; how they
  * run about between is only for the eye, and is up to the stage.
  *
- * Depends on: schema.ts (Zod), appearance.ts, content.ts, ids.ts,
- * residents.ts, scene.ts, turn.ts.
+ * Depends on: schema.ts (Zod), appearance.ts, conditions.ts, content.ts, ids.ts,
+ * places.ts, residents.ts, scene.ts, turn.ts.
  */
 import { colourSchema } from './appearance';
+import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
 import { idSchema, nameSchema } from './ids';
+import { findPlace, placeSchema } from './places';
 import { hauntSchema, hauntSpot, type Spot } from './residents';
 import { startScene } from './scene';
 import { z } from './schema';
@@ -92,6 +94,20 @@ export const animalSchema = z
     people: z.array(idSchema).max(8).describe('The residents it loves best. Empty for a stray.'),
     haunt: hauntSchema.describe('Where it belongs, and comes back to.'),
     sceneId: idSchema.describe('What happens when the player pets it.'),
+    stays: z
+      .array(
+        z.strictObject({
+          when: z.array(conditionSchema).min(1).describe('Every condition must hold.'),
+          place: placeSchema,
+          doing: z
+            .enum(['sit', 'lie'])
+            .optional()
+            .describe('It keeps to that spot and does this. Left out, it only belongs there.'),
+        }),
+      )
+      .min(1)
+      .optional()
+      .describe('Where the story has it instead. The first that fits counts.'),
   })
   .describe('An animal that is in every world.');
 /** An animal that is in every world. */
@@ -101,16 +117,23 @@ export type Animal = z.infer<typeof animalSchema>;
 export interface AnimalPlace extends Spot {
   readonly animal: Animal;
   readonly settlementId: string;
+  /** What it does there and nowhere else, if the story says so. */
+  readonly keeps?: 'sit' | 'lie' | undefined;
 }
 
 /** Where every animal belongs. */
 export function animalPlaces(state: GameState, content: GameContent): AnimalPlace[] {
   const settlementId = state.world.startId;
-  return Object.values(content.animals).map((animal) => ({
-    animal,
-    settlementId,
-    ...hauntSpot(state, settlementId, animal.haunt),
-  }));
+  return Object.values(content.animals).map((animal) => {
+    const stay = animal.stays?.find((s) => allHold(s.when, state, content));
+    const spot = stay && findPlace(state, content, stay.place);
+    return {
+      animal,
+      settlementId,
+      ...(spot ?? hauntSpot(state, settlementId, animal.haunt)),
+      ...(spot && { keeps: stay.doing }),
+    };
+  });
 }
 
 /** Pets an animal of the settlement the player is in. */

@@ -6,6 +6,12 @@
       "looks": ["soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "pavilion-guard-north"
@@ -18,6 +24,12 @@
       "looks": ["soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "pavilion-guard-south"
@@ -31,6 +43,12 @@
       "voice": "scout",
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "pavilion-staff-1"
@@ -44,6 +62,12 @@
       "voice": "scout",
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "pavilion-staff-2"
@@ -65,6 +89,12 @@
       "looks": ["soldier-cook"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "staging-cook-1",
@@ -90,6 +120,12 @@
       "looks": ["soldier-sword", "soldier-cap", "soldier-sword"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "staging-cook-2",
@@ -117,6 +153,12 @@
       "looks": ["soldier-groom"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "staging-farrier",
@@ -142,6 +184,12 @@
       "looks": ["soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "staging-sentry-north"
@@ -154,6 +202,12 @@
       "looks": ["soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "staging-sentry-south"
@@ -166,6 +220,12 @@
       "looks": ["soldier-spear", "soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "patrol": [
               {
@@ -210,6 +270,18 @@
       "looks": ["soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "north-sentry-1"
@@ -222,6 +294,18 @@
       "looks": ["soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "north-sentry-2"
@@ -234,6 +318,18 @@
       "looks": ["soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "north-sentry-3"
@@ -246,6 +342,18 @@
       "looks": ["soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "north-sentry-4"
@@ -258,6 +366,18 @@
       "looks": ["soldier-spear", "soldier-spear-2", "soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "north-drill-2",
@@ -283,6 +403,18 @@
       "looks": ["drill-sergeant"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "north-drill-2",
@@ -307,6 +439,18 @@
       "looks": ["soldier-cook"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "north-cook",
@@ -332,6 +476,18 @@
       "looks": ["soldier-cap", "soldier-sword"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "north-cook",
@@ -359,6 +515,18 @@
       "looks": ["soldier-sword", "soldier-cap"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "north-cook",
@@ -396,6 +564,18 @@
       "looks": ["soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "east-sentry-1"
@@ -408,6 +588,18 @@
       "looks": ["soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "east-sentry-2"
@@ -420,6 +612,18 @@
       "looks": ["soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "east-sentry-3"
@@ -432,6 +636,18 @@
       "looks": ["soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "east-sentry-4"
@@ -444,6 +660,18 @@
       "looks": ["soldier-spear", "soldier-spear", "soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "east-drill-2",
@@ -470,6 +698,18 @@
       "looks": ["drill-sergeant"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "east-drill-2",
@@ -494,6 +734,18 @@
       "looks": ["soldier-cook"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "east-cook",
@@ -519,6 +771,18 @@
       "looks": ["soldier-spear", "soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "patrol": [
               {
@@ -547,6 +811,18 @@
       "looks": ["soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "west-sentry-1"
@@ -559,6 +835,18 @@
       "looks": ["soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "west-sentry-2"
@@ -571,6 +859,18 @@
       "looks": ["soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "west-sentry-3"
@@ -583,6 +883,18 @@
       "looks": ["soldier-spear-2", "soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "west-drill-1",
@@ -609,6 +921,18 @@
       "looks": ["soldier-cook"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "west-cook",
@@ -634,6 +958,18 @@
       "looks": ["soldier-sword", "soldier-cap"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "west-cook",
@@ -661,6 +997,18 @@
       "looks": ["soldier-spear", "soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            },
+            {
+              "not": {
+                "chapter": "wood",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "patrol": [
               {
@@ -681,6 +1029,12 @@
       "looks": ["soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "hall-guard-west"
@@ -693,6 +1047,12 @@
       "looks": ["soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "hall-guard-east"
@@ -705,6 +1065,12 @@
       "looks": ["soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "well-sentry-east"
@@ -725,6 +1091,12 @@
       "looks": ["soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "barn-sentry-west"
@@ -737,6 +1109,12 @@
       "looks": ["soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "barn-sentry-east"
@@ -749,6 +1127,12 @@
       "looks": ["soldier-sword", "soldier-cap"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "patrol": [
               {
@@ -777,6 +1161,12 @@
       "looks": ["soldier-spear"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "checkpoint-sentry-west"
@@ -789,6 +1179,12 @@
       "looks": ["soldier-spear-2"],
       "stays": [
         {
+          "when": [
+            {
+              "place": "ashfield",
+              "is": "whole"
+            }
+          ],
           "day": {
             "settlement": "ashfield",
             "spot": "checkpoint-sentry-east"

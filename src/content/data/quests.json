@@ -86,7 +86,7 @@
           "journal": "Three companies march today. Before that the elder is to show his records to the officers, in his own hall. I said that I would be there.",
           "where": {
             "settlement": "ashfield",
-            "building": "hall"
+            "spot": "hall-table-front"
           }
         },
         {
@@ -120,7 +120,8 @@
           "task": "Follow Mara into the wood",
           "journal": "Day two. Mara goes first. We have today, and as much of tomorrow as we care to walk back again.",
           "where": {
-            "site": "stripped-trees"
+            "site": "stripped-trees",
+            "spot": "the-pear"
           }
         },
         {
@@ -137,7 +138,8 @@
           "task": "Find somewhere for the night",
           "journal": "A dozen of them go over the ford and back, laden one way and light the other. Calt says that it isn’t a raiding party. It is a rotation.",
           "where": {
-            "site": "second-camp"
+            "site": "second-camp",
+            "spot": "blanket"
           }
         },
         {
@@ -145,7 +147,8 @@
           "task": "Go on north",
           "journal": "Day three. Dusk today, at the cairn. We are still walking the other way.",
           "where": {
-            "site": "buried-fire"
+            "site": "buried-fire",
+            "spot": "embers"
           }
         },
         {
@@ -153,7 +156,8 @@
           "task": "Go on, quietly",
           "journal": "A buried fire, less than a day old, and the tailboard of the Ketches’ cart.",
           "where": {
-            "site": "the-stake"
+            "site": "the-stake",
+            "spot": "first-stake"
           }
         },
         {
@@ -270,8 +274,23 @@
         },
         {
           "id": "the-ash",
-          "task": "Ashfield",
-          "journal": "It went from door to door, by the numbers."
+          "task": "A dog is barking by the hall",
+          "journal": "It went from door to door, by the numbers.",
+          "where": {
+            "settlement": "ashfield",
+            "building": "hall",
+            "aside": -4
+          },
+          "doneWhen": [
+            {
+              "flag": "a5-elder-alive"
+            }
+          ]
+        },
+        {
+          "id": "what-remains",
+          "task": "Hear whoever is left",
+          "journal": "It is morning, and the fire has nearly finished. Somebody is still here."
         },
         {
           "id": "the-well",
@@ -293,6 +312,7 @@
           "id": "tracks",
           "task": "Look at the ground in the burnt fields",
           "from": "ready",
+          "until": "first-camp",
           "doneWhen": [
             {
               "flag": "a1-read-field-prints"
@@ -303,6 +323,7 @@
           "id": "captain",
           "task": "Spend an evening with the Captain",
           "from": "ready",
+          "until": "first-camp",
           "doneWhen": [
             {
               "flag": "a1-vane-evening"
@@ -313,6 +334,7 @@
           "id": "seven-names",
           "task": "Take the tags of the seven",
           "from": "what-is-left",
+          "until": "home",
           "doneWhen": [
             {
               "flag": "a3-tags-taken"
@@ -323,6 +345,7 @@
           "id": "the-dead",
           "task": "See to the dead",
           "from": "what-is-left",
+          "until": "home",
           "doneWhen": [
             {
               "flag": "a4-squad-laid-to-rest"
@@ -333,6 +356,7 @@
           "id": "the-map",
           "task": "Find what Calt went to fetch",
           "from": "what-is-left",
+          "until": "home",
           "doneWhen": [
             {
               "evidence": "raid-map"
@@ -343,6 +367,7 @@
           "id": "the-sacks",
           "task": "Take a sack with Ashfield’s name",
           "from": "what-is-left",
+          "until": "home",
           "doneWhen": [
             {
               "evidence": "ashfield-sack"

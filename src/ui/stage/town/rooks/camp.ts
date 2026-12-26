@@ -299,67 +299,11 @@ const washing: Maker = (site) => {
   });
 };
 
-/** One goat. `pose` 0 stands, 1 has its head down in the grass, 2 lies. */
-function goat(site: Site, pose: 0 | 1 | 2, tint: string): void {
-  const m = site.mason;
-  const coat: Coat = { skin: 'felt', tint };
-  const dark: Coat = { skin: 'felt', tint: '#4a3f36' };
-  const back = pose === 2 ? 0.34 : 0.66;
-  // The body lies along z, its head in front.
-  m.placed(0, back, -0.42, [1, 0, 0], [0, 0, 1], () =>
-    m.lathe(
-      [
-        [0.05, -0.02],
-        [0.17, 0.05],
-        [0.2, 0.25],
-        [0.19, 0.55],
-        [0.15, 0.78],
-        [0.06, 0.86],
-      ],
-      9,
-      coat,
-      { squash: 1.12 },
-    ),
-  );
-  if (pose === 2) {
-    for (const x of [-0.17, 0.17]) m.box(x, 0, 0.22, 0.08, 0.1, 0.34, coat);
-  } else {
-    for (const x of [-0.11, 0.11]) {
-      for (const z of [-0.3, 0.3]) {
-        m.beam([x, back, z], [x * 1.05, 0.28, z - 0.02], 0.1, coat);
-        m.beam([x * 1.05, 0.3, z - 0.02], [x * 1.05, 0, z + 0.02], 0.055, dark);
-      }
-    }
-  }
-  const neck: P3 = [0, back + 0.05, 0.36];
-  const head: P3 = pose === 1 ? [0, 0.2, 0.72] : [0.02, back + 0.34, 0.58];
-  m.beam(neck, head, 0.16, coat, 0.13);
-  m.at(head[0], head[1], head[2], site.between(-0.5, 0.5), () => {
-    const nod = pose === 1 ? -0.16 : -0.06;
-    m.beam([0, 0.03, -0.05], [0, nod, 0.24], 0.13, coat, 0.11);
-    m.box(0, nod - 0.05, 0.24, 0.085, 0.09, 0.05, dark);
-    m.beam([0, nod, 0.18], [0, nod - 0.15, 0.17], 0.035, dark);
-    for (const s of [-1, 1]) {
-      m.beam([s * 0.05, 0.05, 0.02], [s * 0.17, 0.02, -0.02], 0.045, coat, 0.07);
-      m.beam([s * 0.035, 0.08, 0], [s * 0.06, 0.24, -0.1], 0.035, {
-        skin: 'plain',
-        tint: '#6b5f50',
-      });
-      m.box(s * 0.058, 0.01, 0.07, 0.012, 0.03, 0.03, { skin: 'plain', tint: '#1d1916' });
-    }
-  });
-  m.beam([0, back + 0.1, -0.44], [0, back + 0.2, -0.54], 0.05, coat);
-}
-
-/** Three goats of Kingstead, each doing something else. */
+/** Three goats of Kingstead, loose in the pen. They move (animal/goatHerd.ts). The smallest is a kid. */
 const goats: Maker = (site) => {
-  for (const [x, z, turn, pose, tint] of [
-    [-1.1, 0.4, 0.7, 0, '#cfc6b4'],
-    [0.9, -0.7, 2.6, 1, '#8d7a66'],
-    [0.7, 1, -1.9, 2, '#e0d9c8'],
-  ] as const) {
-    site.mason.at(x, site.ground(x, z), z, turn, () => goat(site, pose, tint));
-  }
+  site.goat(-1.1, 0.4, 0.7, { sort: 'nanny' });
+  site.goat(0.9, -0.7, 2.6, { sort: 'nanny' });
+  site.goat(0.7, 1, -1.9, { sort: 'kid' });
 };
 
 /** A pen of stolen rope round crooked posts, with a gap closed by a hurdle, and what goats leave. */

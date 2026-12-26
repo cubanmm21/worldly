@@ -1,0 +1,1717 @@
+{
+  "$schema": "./tableaux.schema.json",
+  "tableaux": [
+    {
+      "id": "squad-fire",
+      "note": "The squad around its fire in the north camp, before the march.",
+      "when": [
+        {
+          "chapter": "muster"
+        }
+      ],
+      "people": [
+        {
+          "resident": "mara-venn",
+          "place": {
+            "settlement": "ashfield",
+            "spot": "squad-seat-10"
+          },
+          "doing": "mend"
+        },
+        {
+          "resident": "pell-harker",
+          "place": {
+            "settlement": "ashfield",
+            "spot": "squad-seat-1"
+          },
+          "doing": "eat"
+        },
+        {
+          "resident": "dorran-keck",
+          "place": {
+            "settlement": "ashfield",
+            "spot": "squad-seat-2"
+          },
+          "doing": "eat"
+        },
+        {
+          "resident": "joss-tilney",
+          "place": {
+            "settlement": "ashfield",
+            "spot": "squad-seat-3"
+          },
+          "doing": "sit"
+        },
+        {
+          "resident": "hadley-roke",
+          "place": {
+            "settlement": "ashfield",
+            "spot": "squad-seat-6"
+          },
+          "doing": "play"
+        },
+        {
+          "resident": "wen-alder",
+          "place": {
+            "settlement": "ashfield",
+            "spot": "squad-seat-8"
+          },
+          "doing": "mend"
+        }
+      ]
+    },
+    {
+      "id": "hall-briefing",
+      "note": "The officers around the table in the hall, listening to the elder.",
+      "when": [
+        {
+          "chapter": "briefing"
+        }
+      ],
+      "people": [
+        {
+          "resident": "osric-wend",
+          "place": {
+            "settlement": "ashfield",
+            "spot": "hall-table-elder"
+          },
+          "doing": "work"
+        },
+        {
+          "resident": "hest",
+          "place": {
+            "settlement": "ashfield",
+            "spot": "hall-table-west"
+          },
+          "doing": "work"
+        },
+        {
+          "resident": "vane",
+          "place": {
+            "settlement": "ashfield",
+            "spot": "hall-table-head"
+          }
+        },
+        {
+          "resident": "rhys",
+          "place": {
+            "settlement": "ashfield",
+            "spot": "hall-table-east"
+          }
+        },
+        {
+          "resident": "mast",
+          "place": {
+            "settlement": "ashfield",
+            "spot": "hall-table-corner"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-camp-fire",
+      "note": "The squad around the fire at the edge of the wood. Mara sits a little apart, facing the trees.",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ]
+        }
+      ],
+      "people": [
+        {
+          "resident": "calt",
+          "place": {
+            "site": "first-camp",
+            "at": [0, 2.0],
+            "faces": [0.0, -1.0]
+          },
+          "doing": "sit"
+        },
+        {
+          "resident": "dorran-keck",
+          "place": {
+            "site": "first-camp",
+            "at": [1.75, 0.9],
+            "faces": [-0.89, -0.46]
+          },
+          "doing": "eat"
+        },
+        {
+          "resident": "joss-tilney",
+          "place": {
+            "site": "first-camp",
+            "at": [1.75, -0.9],
+            "faces": [-0.89, 0.46]
+          },
+          "doing": "eat"
+        },
+        {
+          "resident": "wen-alder",
+          "place": {
+            "site": "first-camp",
+            "at": [0, -2.0],
+            "faces": [0.0, 1.0]
+          },
+          "doing": "mend"
+        },
+        {
+          "resident": "hadley-roke",
+          "place": {
+            "site": "first-camp",
+            "at": [-1.75, -0.9],
+            "faces": [0.89, 0.46]
+          },
+          "doing": "play"
+        },
+        {
+          "resident": "pell-harker",
+          "place": {
+            "site": "first-camp",
+            "at": [-1.75, 0.9],
+            "faces": [0.89, -0.46]
+          },
+          "doing": "play"
+        },
+        {
+          "resident": "mara-venn",
+          "place": {
+            "site": "first-camp",
+            "at": [4.4, 3.4],
+            "faces": [-0.79, -0.61]
+          },
+          "doing": "mend"
+        }
+      ]
+    },
+    {
+      "id": "second-camp-fire",
+      "note": "The squad around a fire no bigger than a hat.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-small-fire"
+        }
+      ],
+      "people": [
+        {
+          "resident": "calt",
+          "place": {
+            "site": "second-camp",
+            "at": [0, 1.7],
+            "faces": [0.0, -1.0]
+          },
+          "doing": "sit"
+        },
+        {
+          "resident": "dorran-keck",
+          "place": {
+            "site": "second-camp",
+            "at": [1.5, 0.75],
+            "faces": [-0.89, -0.45]
+          },
+          "doing": "mend"
+        },
+        {
+          "resident": "joss-tilney",
+          "place": {
+            "site": "second-camp",
+            "at": [1.5, -0.75],
+            "faces": [-0.89, 0.45]
+          },
+          "doing": "huddle"
+        },
+        {
+          "resident": "wen-alder",
+          "place": {
+            "site": "second-camp",
+            "at": [0, -1.7],
+            "faces": [0.0, 1.0]
+          },
+          "doing": "eat"
+        },
+        {
+          "resident": "hadley-roke",
+          "place": {
+            "site": "second-camp",
+            "at": [-1.5, -0.75],
+            "faces": [0.89, 0.45]
+          },
+          "doing": "play"
+        },
+        {
+          "resident": "pell-harker",
+          "place": {
+            "site": "second-camp",
+            "at": [-1.5, 0.75],
+            "faces": [0.89, -0.45]
+          },
+          "doing": "eat"
+        },
+        {
+          "resident": "mara-venn",
+          "place": {
+            "site": "second-camp",
+            "at": [-4.2, 3.6],
+            "faces": [0.76, -0.65]
+          },
+          "doing": "kneel"
+        }
+      ]
+    },
+    {
+      "id": "last-camp-dark",
+      "note": "The squad above the Hollow, without a fire.",
+      "when": [
+        {
+          "any": [
+            {
+              "quest": "the-silent-village",
+              "stage": "cold-camp"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "the-plan"
+            },
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ]
+        }
+      ],
+      "people": [
+        {
+          "resident": "calt",
+          "place": {
+            "site": "last-camp",
+            "at": [0, 2.2],
+            "faces": [0.0, -1.0]
+          },
+          "doing": "sit"
+        },
+        {
+          "resident": "dorran-keck",
+          "place": {
+            "site": "last-camp",
+            "at": [2.0, 0.8],
+            "faces": [-0.93, -0.37]
+          },
+          "doing": "rest"
+        },
+        {
+          "resident": "joss-tilney",
+          "place": {
+            "site": "last-camp",
+            "at": [2.2, -0.5],
+            "faces": [-0.98, 0.22]
+          },
+          "doing": "huddle"
+        },
+        {
+          "resident": "wen-alder",
+          "place": {
+            "site": "last-camp",
+            "at": [-0.4, -2.2],
+            "faces": [0.18, 0.98]
+          },
+          "doing": "mend"
+        },
+        {
+          "resident": "hadley-roke",
+          "place": {
+            "site": "last-camp",
+            "at": [-2.2, -0.6],
+            "faces": [0.96, 0.26]
+          },
+          "doing": "rest"
+        },
+        {
+          "resident": "pell-harker",
+          "place": {
+            "site": "last-camp",
+            "at": [-1.9, 1.1],
+            "faces": [0.87, -0.5]
+          },
+          "doing": "mend"
+        },
+        {
+          "resident": "mara-venn",
+          "place": {
+            "site": "last-camp",
+            "at": [3.6, 3.2],
+            "faces": [-0.75, -0.66]
+          },
+          "doing": "kneel"
+        }
+      ]
+    },
+    {
+      "id": "last-camp-waits",
+      "note": "Those who wait while Mara and the hero look over the rim.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-rim"
+        }
+      ],
+      "people": [
+        {
+          "resident": "calt",
+          "place": {
+            "site": "last-camp",
+            "at": [0, 2.2],
+            "faces": [0.0, -1.0]
+          },
+          "doing": "sit"
+        },
+        {
+          "resident": "dorran-keck",
+          "place": {
+            "site": "last-camp",
+            "at": [2.0, 0.8],
+            "faces": [-0.93, -0.37]
+          },
+          "doing": "rest"
+        },
+        {
+          "resident": "joss-tilney",
+          "place": {
+            "site": "last-camp",
+            "at": [2.2, -0.5],
+            "faces": [-0.98, 0.22]
+          },
+          "doing": "huddle"
+        },
+        {
+          "resident": "wen-alder",
+          "place": {
+            "site": "last-camp",
+            "at": [-0.4, -2.2],
+            "faces": [0.18, 0.98]
+          },
+          "doing": "mend"
+        },
+        {
+          "resident": "hadley-roke",
+          "place": {
+            "site": "last-camp",
+            "at": [-2.2, -0.6],
+            "faces": [0.96, 0.26]
+          },
+          "doing": "rest"
+        },
+        {
+          "resident": "pell-harker",
+          "place": {
+            "site": "last-camp",
+            "at": [-1.9, 1.1],
+            "faces": [0.87, -0.5]
+          },
+          "doing": "mend"
+        }
+      ]
+    },
+    {
+      "id": "hollow-at-peace",
+      "note": "Twenty-five goblins about their camp, for whoever looks over the rim. The scene counts them.",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-rim"
+        }
+      ],
+      "creatures": [
+        {
+          "id": "hollow-skreel",
+          "foe": "skreel",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [0, 23.6],
+            "faces": [0.0, -1.0]
+          },
+          "doing": "stand",
+          "pace": 1.25
+        },
+        {
+          "foe": "nib-the-drum",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-2.4, 19.6],
+            "faces": [0.0, -1.0]
+          },
+          "high": 1.03,
+          "doing": "drum"
+        },
+        {
+          "foe": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-0.57, -2.53],
+            "faces": [-0.04, 1.0]
+          },
+          "high": 0.36,
+          "doing": "stir"
+        },
+        {
+          "foe": "goblin-warrior",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-1.64, -2.55],
+            "faces": [1.0, 0.1]
+          },
+          "doing": "scold"
+        },
+        {
+          "foe": "goblin-archer",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-14.18, -16.51],
+            "faces": [0.96, 0.29]
+          },
+          "high": 3.36,
+          "doing": "dangle"
+        },
+        {
+          "foe": "goblin-archer",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [27.4, 10.4],
+            "faces": [-0.45, -0.89]
+          },
+          "high": 0.05,
+          "doing": "sleep"
+        },
+        {
+          "foe": "goblin-archer",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [23.03, -15.32],
+            "faces": [-0.83, 0.55]
+          },
+          "high": 3.36,
+          "doing": "watch"
+        },
+        {
+          "foe": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [1.5, -2.77],
+            "faces": [-0.75, 0.66]
+          },
+          "high": 0.32,
+          "doing": "eat"
+        },
+        {
+          "foe": "goblin-pyro",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [2.22, -2.54],
+            "faces": [-0.89, 0.46]
+          },
+          "high": 0.32,
+          "doing": "sit"
+        },
+        {
+          "foe": "goblin-warrior",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-1.52, -3.45],
+            "faces": [0.55, 0.84]
+          },
+          "high": 0.3,
+          "doing": "eat"
+        },
+        {
+          "id": "hollow-guard-1",
+          "foe": "goblin-commando",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [1.3, 13.3],
+            "faces": [-0.29, -0.96]
+          },
+          "doing": "talk"
+        },
+        {
+          "id": "hollow-guard-2",
+          "foe": "goblin-commando",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [2.3, 12.5],
+            "faces": [-0.88, 0.48]
+          },
+          "doing": "sit"
+        },
+        {
+          "id": "hollow-guard-3",
+          "foe": "goblin-commando",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [6, 17.6],
+            "faces": [-0.51, -0.86]
+          },
+          "doing": "sit"
+        },
+        {
+          "id": "hollow-counter",
+          "foe": "goblin-forker",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-3.6, 11.4],
+            "faces": [0.51, -0.86]
+          },
+          "doing": "sit"
+        },
+        {
+          "foe": "goblin-slinger",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [4.8, 2.2],
+            "faces": [0.94, 0.33]
+          },
+          "doing": "talk"
+        },
+        {
+          "foe": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [5.9, 2.6],
+            "faces": [-0.94, -0.33]
+          },
+          "doing": "talk"
+        },
+        {
+          "foe": "goblin",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [7.6, 5.6],
+            "faces": [0.96, -0.29]
+          },
+          "doing": "sit"
+        },
+        {
+          "foe": "goblin-warrior",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [11.82, 9.04],
+            "faces": [-0.57, -0.82]
+          },
+          "high": 0.12,
+          "doing": "sleep"
+        },
+        {
+          "foe": "goblin-slinger",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-11.3, -3.8],
+            "faces": [-1.0, -0.1]
+          },
+          "doing": "busy"
+        },
+        {
+          "foe": "goblin-slinger",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [15.9, -3.3],
+            "faces": [0.96, -0.29]
+          },
+          "doing": "scold"
+        },
+        {
+          "foe": "goblin-forker",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [21.6, -0.7],
+            "faces": [-0.51, -0.86]
+          },
+          "doing": "watch"
+        },
+        {
+          "foe": "goblin-pyro",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-8.3, 5.4],
+            "faces": [-1.0, 0.0]
+          },
+          "doing": "busy"
+        },
+        {
+          "foe": "goblin-forker",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-1.4, -13.8],
+            "faces": [0.98, 0.2]
+          },
+          "doing": "talk"
+        },
+        {
+          "foe": "goblin-warrior",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-0.2, -13.5],
+            "faces": [-0.98, -0.2]
+          },
+          "doing": "talk"
+        },
+        {
+          "foe": "goblin-archer",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [24.6, 0.6],
+            "faces": [1.0, 0.1]
+          },
+          "doing": "watch"
+        }
+      ]
+    },
+    {
+      "id": "hollow-she-comes",
+      "note": "The warchief comes out with a sack, and everybody near her finds something to do.",
+      "film": true,
+      "creatures": [
+        {
+          "id": "hollow-skreel",
+          "foe": "skreel",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [2.0, 18.9],
+            "faces": [0.1, -1.0]
+          },
+          "doing": "haul",
+          "by": [[0.6, 20.4]],
+          "pace": 1.25,
+          "after": 0.8
+        },
+        {
+          "id": "hollow-guard-1",
+          "foe": "goblin-commando",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [3.3, 14.9],
+            "faces": [0.93, -0.37]
+          },
+          "doing": "busy",
+          "pace": 2.6,
+          "after": 1.9
+        },
+        {
+          "id": "hollow-guard-2",
+          "foe": "goblin-commando",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [0.7, 12.2],
+            "faces": [-0.98, 0.2]
+          },
+          "doing": "busy",
+          "pace": 2.4,
+          "after": 2.2
+        },
+        {
+          "id": "hollow-guard-3",
+          "foe": "goblin-commando",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [5.4, 18.1],
+            "faces": [-0.96, 0.29]
+          },
+          "doing": "busy",
+          "pace": 2.2,
+          "after": 1.4
+        },
+        {
+          "id": "hollow-counter",
+          "foe": "goblin-forker",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-4.1, 11.2],
+            "faces": [-0.62, 0.78]
+          },
+          "doing": "busy",
+          "pace": 1.6,
+          "after": 2.4
+        }
+      ]
+    },
+    {
+      "id": "pell-fell",
+      "note": "Pell against the oak, with his bow across his knees.",
+      "when": [
+        {
+          "flag": "a3-pell-dead"
+        },
+        {
+          "not": {
+            "flag": "a3-pell-lived"
+          }
+        },
+        {
+          "not": {
+            "flag": "a3-tags-taken"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-squad-laid-to-rest"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "people": [
+        {
+          "look": "pell-harker",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-11.5, -25.1],
+            "faces": [1, 0.35]
+          },
+          "doing": "slumped"
+        }
+      ]
+    },
+    {
+      "id": "pell-fell-east",
+      "note": "Pell, if he lived through the oak: he went after Had, and lies a little behind him.",
+      "when": [
+        {
+          "flag": "a3-pell-dead"
+        },
+        {
+          "flag": "a3-pell-lived"
+        },
+        {
+          "not": {
+            "flag": "a3-tags-taken"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-squad-laid-to-rest"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "people": [
+        {
+          "look": "pell-harker",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [33.4, 3.6],
+            "faces": [1, 0.1]
+          },
+          "doing": "laid"
+        }
+      ]
+    },
+    {
+      "id": "joss-fell",
+      "note": "Joss, under Wen’s cloak.",
+      "when": [
+        {
+          "flag": "a3-joss-dead"
+        },
+        {
+          "not": {
+            "flag": "a3-tags-taken"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-squad-laid-to-rest"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "people": [
+        {
+          "look": "joss-tilney",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [6.2, 4.4],
+            "faces": [-0.6, -0.8]
+          },
+          "doing": "laid"
+        }
+      ],
+      "cloaks": [
+        {
+          "place": {
+            "site": "rooks-hollow",
+            "at": [6.2, 4.4],
+            "faces": [-0.6, -0.8]
+          },
+          "over": "one",
+          "long": 2.0,
+          "colour": "#74222b"
+        }
+      ]
+    },
+    {
+      "id": "dorran-fell",
+      "note": "Dorran on the stair, on one knee behind his shield.",
+      "when": [
+        {
+          "flag": "a3-dorran-dead"
+        },
+        {
+          "not": {
+            "flag": "a3-tags-taken"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-squad-laid-to-rest"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "people": [
+        {
+          "look": "dorran-keck",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [0, 13.4],
+            "faces": [0, -1]
+          },
+          "doing": "shielding"
+        }
+      ]
+    },
+    {
+      "id": "mara-fell",
+      "note": "Mara by the stores, where she put herself in the way.",
+      "when": [
+        {
+          "flag": "a3-mara-dead"
+        },
+        {
+          "not": {
+            "flag": "a3-tags-taken"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-squad-laid-to-rest"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "people": [
+        {
+          "look": "mara-venn",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [11.4, 14.5],
+            "faces": [-0.9, 0.4]
+          },
+          "doing": "slumped"
+        }
+      ]
+    },
+    {
+      "id": "wen-and-calt-fell",
+      "note": "Wen beside Calt.",
+      "when": [
+        {
+          "flag": "a3-calt-dead"
+        },
+        {
+          "not": {
+            "flag": "a3-tags-taken"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-squad-laid-to-rest"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "people": [
+        {
+          "look": "wen-alder",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [7.4, 15.4],
+            "faces": [0.1, -1]
+          },
+          "doing": "laid"
+        },
+        {
+          "look": "calt",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [8.7, 15.0],
+            "faces": [0, -1]
+          },
+          "doing": "laid"
+        }
+      ]
+    },
+    {
+      "id": "had-fell",
+      "note": "Had, far out on the east way.",
+      "when": [
+        {
+          "flag": "a3-had-dead"
+        },
+        {
+          "not": {
+            "flag": "a3-tags-taken"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-squad-laid-to-rest"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "people": [
+        {
+          "look": "hadley-roke",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [36, 5.5],
+            "faces": [1, -0.3]
+          },
+          "doing": "laid"
+        }
+      ]
+    },
+    {
+      "id": "the-seven",
+      "note": "All seven by the oak, until something is decided. They lie as the graves will.",
+      "when": [
+        {
+          "flag": "a3-tags-taken"
+        },
+        {
+          "not": {
+            "flag": "a4-squad-laid-to-rest"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "people": [
+        {
+          "look": "pell-harker",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-2.35, -25.5],
+            "faces": [0, 1]
+          },
+          "doing": "laid"
+        },
+        {
+          "look": "mara-venn",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-3.4, -25.5],
+            "faces": [0, 1]
+          },
+          "doing": "laid"
+        },
+        {
+          "look": "joss-tilney",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-4.45, -25.5],
+            "faces": [0, 1]
+          },
+          "doing": "laid"
+        },
+        {
+          "look": "dorran-keck",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-5.5, -25.5],
+            "faces": [0, 1]
+          },
+          "doing": "laid"
+        },
+        {
+          "look": "wen-alder",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-6.55, -25.5],
+            "faces": [0, 1]
+          },
+          "doing": "laid"
+        },
+        {
+          "look": "hadley-roke",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-7.6, -25.5],
+            "faces": [0, 1]
+          },
+          "doing": "laid"
+        },
+        {
+          "look": "calt",
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-8.65, -25.5],
+            "faces": [0, 1]
+          },
+          "doing": "laid"
+        }
+      ],
+      "cloaks": [
+        {
+          "place": {
+            "site": "rooks-hollow",
+            "at": [-4.45, -25.5],
+            "faces": [0, 1]
+          },
+          "over": "one",
+          "long": 2.0,
+          "colour": "#74222b"
+        }
+      ]
+    },
+    {
+      "id": "eight-stand",
+      "note": "Eight dark figures at the western edge, looking at the fire. One is a little ahead.",
+      "film": true,
+      "people": [
+        {
+          "id": "eight-1",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-103.6, -16.4],
+            "faces": [1, -0.2]
+          }
+        },
+        {
+          "id": "eight-2",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-104.4, -14.2],
+            "faces": [1, -0.15]
+          }
+        },
+        {
+          "id": "eight-3",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-103.8, -12.2],
+            "faces": [1, -0.1]
+          }
+        },
+        {
+          "id": "eight-4",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-104.6, -10],
+            "faces": [1, -0.05]
+          }
+        },
+        {
+          "id": "eight-5",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-101.2, -8.4],
+            "faces": [1, 0.0]
+          }
+        },
+        {
+          "id": "eight-6",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-104.2, -6.4],
+            "faces": [1, 0.05]
+          }
+        },
+        {
+          "id": "eight-7",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-103.6, -4.2],
+            "faces": [1, 0.1]
+          }
+        },
+        {
+          "id": "eight-8",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-104.5, -2],
+            "faces": [1, 0.15]
+          }
+        }
+      ]
+    },
+    {
+      "id": "eight-turn",
+      "note": "The one ahead turns round. The others still look at the fire.",
+      "film": true,
+      "people": [
+        {
+          "id": "eight-1",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-103.6, -16.4],
+            "faces": [1, -0.2]
+          }
+        },
+        {
+          "id": "eight-2",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-104.4, -14.2],
+            "faces": [1, -0.15]
+          }
+        },
+        {
+          "id": "eight-3",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-103.8, -12.2],
+            "faces": [1, -0.1]
+          }
+        },
+        {
+          "id": "eight-4",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-104.6, -10],
+            "faces": [1, -0.05]
+          }
+        },
+        {
+          "id": "eight-5",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-101.2, -8.4],
+            "faces": [-1, -0.1]
+          },
+          "after": 1.2
+        },
+        {
+          "id": "eight-6",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-104.2, -6.4],
+            "faces": [1, 0.05]
+          }
+        },
+        {
+          "id": "eight-7",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-103.6, -4.2],
+            "faces": [1, 0.1]
+          }
+        },
+        {
+          "id": "eight-8",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-104.5, -2],
+            "faces": [1, 0.15]
+          }
+        }
+      ]
+    },
+    {
+      "id": "eight-leave",
+      "note": "They turn with him, and walk west into the dark. Nobody hurries.",
+      "film": true,
+      "people": [
+        {
+          "id": "eight-1",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-156.4, -17.1],
+            "faces": [-1, -0.15]
+          },
+          "pace": 1.25,
+          "after": 2.6
+        },
+        {
+          "id": "eight-2",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-154.8, -15.9],
+            "faces": [-1, -0.15]
+          },
+          "pace": 1.25,
+          "after": 2.2
+        },
+        {
+          "id": "eight-3",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-153.2, -14.8],
+            "faces": [-1, -0.15]
+          },
+          "pace": 1.25,
+          "after": 1.7
+        },
+        {
+          "id": "eight-4",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-151.6, -13.6],
+            "faces": [-1, -0.15]
+          },
+          "pace": 1.25,
+          "after": 1.2
+        },
+        {
+          "id": "eight-5",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-150.0, -12.7],
+            "faces": [-1, -0.15]
+          },
+          "pace": 1.25,
+          "after": 0.2
+        },
+        {
+          "id": "eight-6",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-151.6, -11.6],
+            "faces": [-1, -0.15]
+          },
+          "pace": 1.25,
+          "after": 1.4
+        },
+        {
+          "id": "eight-7",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-153.2, -10.4],
+            "faces": [-1, -0.15]
+          },
+          "pace": 1.25,
+          "after": 2
+        },
+        {
+          "id": "eight-8",
+          "look": "dark-one",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-154.8, -9.1],
+            "faces": [-1, -0.15]
+          },
+          "pace": 1.25,
+          "after": 2.9
+        }
+      ]
+    },
+    {
+      "id": "ash-line",
+      "note": "Survivors sitting in a line along the shrine, which still stands.",
+      "when": [
+        {
+          "chapter": "ash",
+          "orLater": true
+        }
+      ],
+      "people": [
+        {
+          "folk": "ash-1",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-32.35, 9.4],
+            "faces": [1, 0.0]
+          },
+          "doing": "rest",
+          "voice": "folk"
+        },
+        {
+          "folk": "ash-2",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-32.35, 10.32],
+            "faces": [1, 0.02]
+          },
+          "doing": "huddle",
+          "voice": "folk"
+        },
+        {
+          "folk": "ash-3",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-32.35, 11.24],
+            "faces": [1, 0.04]
+          },
+          "doing": "rest",
+          "voice": "folk"
+        },
+        {
+          "folk": "ash-4",
+          "child": true,
+          "place": {
+            "settlement": "ashfield",
+            "at": [-32.35, 11.91],
+            "faces": [1, -0.3]
+          },
+          "doing": "huddle"
+        },
+        {
+          "folk": "ash-5",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-32.35, 13.08],
+            "faces": [1, 0.02]
+          },
+          "doing": "rest",
+          "voice": "folk"
+        },
+        {
+          "folk": "ash-6",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-32.35, 14.0],
+            "faces": [1, 0.04]
+          },
+          "doing": "rest",
+          "voice": "folk"
+        },
+        {
+          "folk": "ash-7",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-32.35, 14.92],
+            "faces": [1, 0.0]
+          },
+          "doing": "huddle",
+          "voice": "folk"
+        }
+      ]
+    },
+    {
+      "id": "ash-children",
+      "note": "Nine children in a row under one long cloak, in the lee of the shrine.",
+      "when": [
+        {
+          "chapter": "ash",
+          "orLater": true
+        }
+      ],
+      "people": [
+        {
+          "folk": "ash-child-1",
+          "child": true,
+          "place": {
+            "settlement": "ashfield",
+            "at": [-41.75, 12.2],
+            "faces": [-1, 0]
+          },
+          "doing": "huddle"
+        },
+        {
+          "folk": "ash-child-2",
+          "child": true,
+          "place": {
+            "settlement": "ashfield",
+            "at": [-41.75, 12.66],
+            "faces": [-1, 0]
+          },
+          "doing": "huddle"
+        },
+        {
+          "folk": "ash-child-3",
+          "child": true,
+          "place": {
+            "settlement": "ashfield",
+            "at": [-41.75, 13.12],
+            "faces": [-1, 0]
+          },
+          "doing": "huddle"
+        },
+        {
+          "folk": "ash-child-4",
+          "child": true,
+          "place": {
+            "settlement": "ashfield",
+            "at": [-41.75, 13.58],
+            "faces": [-1, 0]
+          },
+          "doing": "huddle"
+        },
+        {
+          "folk": "ash-child-5",
+          "child": true,
+          "place": {
+            "settlement": "ashfield",
+            "at": [-41.75, 14.04],
+            "faces": [-1, 0]
+          },
+          "doing": "huddle"
+        },
+        {
+          "folk": "ash-child-6",
+          "child": true,
+          "place": {
+            "settlement": "ashfield",
+            "at": [-41.75, 14.5],
+            "faces": [-1, 0]
+          },
+          "doing": "huddle"
+        },
+        {
+          "folk": "ash-child-7",
+          "child": true,
+          "place": {
+            "settlement": "ashfield",
+            "at": [-41.75, 14.96],
+            "faces": [-1, 0]
+          },
+          "doing": "huddle"
+        },
+        {
+          "folk": "ash-child-8",
+          "child": true,
+          "place": {
+            "settlement": "ashfield",
+            "at": [-41.75, 15.42],
+            "faces": [-1, 0]
+          },
+          "doing": "huddle"
+        },
+        {
+          "folk": "ash-child-9",
+          "child": true,
+          "place": {
+            "settlement": "ashfield",
+            "at": [-41.75, 15.88],
+            "faces": [-1, 0]
+          },
+          "doing": "huddle"
+        }
+      ],
+      "cloaks": [
+        {
+          "place": {
+            "settlement": "ashfield",
+            "at": [-41.75, 14.04],
+            "faces": [-1, 0]
+          },
+          "over": "row",
+          "long": 4.14,
+          "colour": "#4a4038"
+        }
+      ]
+    },
+    {
+      "id": "ash-friends",
+      "note": "The four friends, each at what has to be done.",
+      "when": [
+        {
+          "chapter": "ash",
+          "orLater": true
+        }
+      ],
+      "people": [
+        {
+          "resident": "angelle",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-43.6, 17.4],
+            "faces": [0.6, -0.8]
+          },
+          "doing": "work"
+        },
+        {
+          "resident": "christian",
+          "place": {
+            "settlement": "ashfield",
+            "at": [3.6, -24.6],
+            "faces": [-0.4, 1]
+          },
+          "doing": "carry"
+        },
+        {
+          "resident": "jake",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-28.8, 8.2],
+            "faces": [-1, 0.6]
+          }
+        },
+        {
+          "resident": "miguel",
+          "place": {
+            "settlement": "ashfield",
+            "thing": "board"
+          },
+          "doing": "work"
+        }
+      ]
+    },
+    {
+      "id": "ash-maud",
+      "note": "Maud at the hatch behind the shrine, and two she has lifted out.",
+      "when": [
+        {
+          "chapter": "ash",
+          "orLater": true
+        }
+      ],
+      "people": [
+        {
+          "resident": "maud-fennick",
+          "place": {
+            "settlement": "ashfield",
+            "at": [-30.6, 18.2],
+            "faces": [-0.2, -1]
+          },
+          "doing": "kneel"
+        },
+        {
+          "folk": "hatch-child-1",
+          "child": true,
+          "place": {
+            "settlement": "ashfield",
+            "at": [-29.4, 19.4],
+            "faces": [0.4, 0.9]
+          }
+        },
+        {
+          "folk": "hatch-child-2",
+          "child": true,
+          "place": {
+            "settlement": "ashfield",
+            "at": [-28.9, 18.5],
+            "faces": [0.9, 0.2]
+          },
+          "doing": "huddle"
+        }
+      ]
+    },
+    {
+      "id": "ash-buckets",
+      "note": "Two who still carry water, though nothing is left to put out.",
+      "when": [
+        {
+          "chapter": "ash",
+          "orLater": true
+        }
+      ],
+      "people": [
+        {
+          "folk": "bucket-1",
+          "place": {
+            "settlement": "ashfield",
+            "at": [1.6, -20.4],
+            "faces": [0.3, -1]
+          },
+          "doing": "carry",
+          "voice": "folk"
+        },
+        {
+          "folk": "bucket-2",
+          "place": {
+            "settlement": "ashfield",
+            "at": [3.0, 2.4],
+            "faces": [0.7, 0.7]
+          },
+          "doing": "carry",
+          "voice": "folk"
+        }
+      ]
+    },
+    {
+      "id": "ash-osric",
+      "note": "Osric asleep in the lee of the well, on a cloak that somebody spread.",
+      "when": [
+        {
+          "chapter": "ash",
+          "orLater": true
+        },
+        {
+          "flag": "a5-elder-alive"
+        }
+      ],
+      "people": [
+        {
+          "resident": "osric-wend",
+          "place": {
+            "settlement": "ashfield",
+            "at": [3.4, 7.6],
+            "faces": [-0.5, -0.9]
+          },
+          "doing": "sleep"
+        }
+      ],
+      "cloaks": [
+        {
+          "place": {
+            "settlement": "ashfield",
+            "at": [3.4, 7.6],
+            "faces": [-0.5, -0.9]
+          },
+          "over": "ground",
+          "long": 2.0,
+          "colour": "#5a4a3c"
+        }
+      ]
+    }
+  ]
+}

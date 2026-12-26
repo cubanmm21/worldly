@@ -155,6 +155,12 @@ export const buildingSchema = z.strictObject({
   floors: z.int().min(1).max(3),
   variety: varietySchema.optional(),
   bare: z.boolean().optional().describe('Whether nothing is left lying beside it by chance.'),
+  worn: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe('For walls and towers: how far they have come down, 0 hardly, 1 almost gone.'),
   chalk: z
     .int()
     .min(1)
@@ -465,6 +471,7 @@ export function placeParts(
       ...placeBox(frame, b),
       floors: b.floors,
       variety: b.variety ?? varietyOf(id, b.id),
+      ...(b.worn !== undefined && { worn: b.worn }),
       ...(b.chalk !== undefined && { chalk: b.chalk }),
       ...(b.inside && { inside: placeRooms(roomsMap(frame, b), b.inside) }),
     })),

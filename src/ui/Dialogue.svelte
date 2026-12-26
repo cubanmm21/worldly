@@ -6,11 +6,13 @@
   Choices show what opened them (such as "Lore 3"), the odds of a skill test,
   and the hours they take.
 
-  Depends on: game.svelte.ts (the session).
+  Depends on: game.svelte.ts (the session), slanted.ts, Slanted.svelte.
 -->
 <script lang="ts">
   import { PLAYER_ID } from '../core/character';
   import type { GameSession } from './game.svelte';
+  import { cutAt, lettersIn, piecesOf } from './slanted';
+  import Slanted from './Slanted.svelte';
 
   /** The game session. */
   let { session }: { session: GameSession } = $props();
@@ -19,10 +21,11 @@
   const PACE = 75;
 
   const passage = $derived(session.passage);
-  const paragraphs = $derived(passage?.text.split(/\n\s*\n/) ?? []);
-  const length = $derived(paragraphs.reduce((sum, p) => sum + p.length, 0));
+  const paragraphs = $derived((passage?.text.split(/\n\s*\n/) ?? []).map(piecesOf));
+  const length = $derived(paragraphs.reduce((sum, p) => sum + lettersIn(p), 0));
+  /** Which passage is to be told. None while a film still hides the scene that waits behind it. */
   const passageKey = $derived(
-    `${session.game?.scene?.sceneId ?? ''}/${session.game?.scene?.passageId ?? ''}`,
+    passage && `${session.game?.scene?.sceneId ?? ''}/${session.game?.scene?.passageId ?? ''}`,
   );
   let shown = $state(0);
   const done = $derived(shown >= length);
@@ -30,15 +33,15 @@
   const parts = $derived.by(() => {
     let start = 0;
     return paragraphs.map((p) => {
-      const visible = Math.max(0, Math.min(p.length, shown - start));
-      start += p.length;
-      return { said: p.slice(0, visible), rest: p.slice(visible) };
+      const visible = shown - start;
+      start += lettersIn(p);
+      return cutAt(p, visible);
     });
   });
 
   // Tell each passage from its beginning.
   $effect(() => {
-    if (passageKey === '/') return;
+    if (!passageKey) return;
     shown = matchMedia('(prefers-reduced-motion: reduce)').matches ? Infinity : 0;
     let last = performance.now();
     let frame = requestAnimationFrame(function tell(now) {
@@ -98,7 +101,7 @@
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="text" onclick={() => (shown = Infinity)}>
       {#each parts as { said, rest }, i (i)}
-        <p>{said}<span class="rest">{rest}</span></p>
+        <p><Slanted text={said} /><span class="rest"><Slanted text={rest} /></span></p>
       {/each}
     </div>
     {#if session.game && session.game.notices.length > 0 && done}
@@ -111,7 +114,7 @@
             <span class="number">{i + 1}</span>
             <span>
               {#each choice.labels as label (label)}<span class="label">{label}</span>{/each}
-              {choice.text}
+              <Slanted text={choice.text} />
               {#if choice.test}
                 <small>{choice.test.skill}, {choice.test.chance}% for {choice.test.who}</small>
               {/if}

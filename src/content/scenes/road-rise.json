@@ -5,7 +5,7 @@
   "start": "see",
   "passages": {
     "see": {
-      "text": "There it is.\n\nFrom up here you could always cover Ashfield with one hand. You did it as a child, to see whether it would go away, and it never did. Chimneys, the square, the big barn. Beyond the last roofs, the north fields have black patches in them, like a coat the moths have been at.\n\nYou've been gone two days. You never have been before.",
+      "text": "You used to cover it with one hand, as a child, to see whether it would go away. It never did. Chimneys, the square, the big barn. Beyond the last roofs, the north fields have black patches in them, like a coat the moths have been at.\n\nYou've been gone two days. You never have been before.",
       "effects": [
         {
           "setFlag": "p-saw-home"

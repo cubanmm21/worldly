@@ -112,7 +112,7 @@ export function showExplored(look: Look, explored: readonly number[]): void {
 /**
  * GLSL for caves. `caveAt` gives how high the ground is cut (above the sea),
  * how dark it is, and how high the roof is; `caveOpening` how far the cave is
- * open at a spot, which is only around the hero.
+ * open at a spot, which is only around the hero and toward the camera.
  */
 export const CAVE_GLSL = /* glsl */ `
 uniform sampler2D uCave;
@@ -125,7 +125,15 @@ vec3 caveAt(vec2 at) {
   return vec3(found.r + uCaveBox.w, found.g, found.b + uCaveBox.w);
 }
 float caveOpening(vec2 at, vec2 hero) {
-  return uCaveOpen * (1.0 - smoothstep(${(20).toFixed(1)}, ${(27).toFixed(1)}, distance(at, hero)));
+  // Around the way from the hero to the camera too, or the hill it hangs over would be in the picture.
+  vec2 way = cameraPosition.xz - hero;
+  float along = clamp(dot(at - hero, way) / max(dot(way, way), 0.01), 0.0, 1.0);
+  return uCaveOpen * (1.0 - smoothstep(20.0, 27.0, distance(at, hero + way * along)));
+}
+/** How high the hill before an open cave may reach without standing in the picture. */
+float hillCut(vec2 at, vec3 hero) {
+  float along = dot(at - hero.xz, normalize(cameraPosition.xz - hero.xz + vec2(0.0001)));
+  return along < 4.0 ? 9999.0 : hero.y + 2.0 + 0.1 * along;
 }
 `;
 
@@ -186,10 +194,15 @@ void reveal(vec3 world, vec3 eye) {
   float far = length(line);
   line /= far;
   float along = dot(world - eye, line);
-  if (along > far - 1.6 || world.y < uPlayer.y + 0.35) return;
-  float aside = length(world - eye - line * along) - 1.1;
+  // What grows on a hill goes with it when it is cut off over an open cave.
+  if (uCaveOpen > 0.5 && world.y > hillCut(world.xz, uPlayer) && caveOpening(world.xz, uPlayer.xz) > 0.5) discard;
+  // Tables and low walls hide no more than feet.
+  if (along > far - 1.6 || world.y < uPlayer.y + 0.9) return;
+  // A cone and not a tube: as wide on the screen wherever the wall is. Near the camera a tube
+  // would take away half the picture.
+  float aside = length(world - eye - line * along) * far / max(along, 0.5) - 1.15;
   float dots = fract(dot(floor(gl_FragCoord.xy / 2.0), vec2(0.5, 0.25))) + 0.12;
-  if (aside < dots * 1.8) discard;
+  if (aside < dots * 0.9) discard;
 }
 
 /** Haze, then fog of war, on a finished colour. */

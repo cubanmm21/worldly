@@ -23,6 +23,32 @@
         "Not that way. Not yet.",
         "Leave now, and it is all decided without me."
       ],
+      "closed": [
+        {
+          "id": "hollow-awake",
+          "ring": [
+            [-10, 872],
+            [10, 868],
+            [32, 868],
+            [48, 866],
+            [58, 878],
+            [74, 886],
+            [74, 906],
+            [56, 914],
+            [62, 975],
+            [6, 975],
+            [0, 926],
+            [-12, 906]
+          ],
+          "when": [{ "quest": "the-silent-village", "stage": "the-rim" }],
+          "by": "mara-venn",
+          "lines": [
+            "No nearer. They have noses.",
+            "Look, I said. Not visit.",
+            "Up to the rim. On your belly."
+          ]
+        }
+      ],
       "ways": [
         {
           "id": "north-road",

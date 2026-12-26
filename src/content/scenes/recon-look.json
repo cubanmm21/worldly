@@ -16,7 +16,27 @@
             "difficulty": 13,
             "success": "posts",
             "failure": "low"
-          }
+          },
+          "effects": [
+            {
+              "film": "One tree has a floor in it.",
+              "at": {
+                "site": "rooks-hollow",
+                "spot": "lookout-west"
+              },
+              "view": {
+                "from": {
+                  "site": "rooks-hollow",
+                  "spot": "rim"
+                },
+                "high": 4.5,
+                "aim": 3.4,
+                "lens": 11,
+                "drift": -0.1
+              },
+              "stays": 5
+            }
+          ]
         },
         {
           "id": "east",
@@ -26,7 +46,27 @@
             "difficulty": 13,
             "success": "east",
             "failure": "low"
-          }
+          },
+          "effects": [
+            {
+              "film": "A second way in.",
+              "at": {
+                "site": "rooks-hollow",
+                "spot": "pen"
+              },
+              "view": {
+                "from": {
+                  "site": "rooks-hollow",
+                  "spot": "lookout-east"
+                },
+                "high": 4,
+                "aim": 1,
+                "lens": 34,
+                "drift": 0.15
+              },
+              "stays": 5
+            }
+          ]
         },
         {
           "id": "shelter",
@@ -36,7 +76,28 @@
             "difficulty": 12,
             "success": "shelter",
             "failure": "low"
-          }
+          },
+          "effects": [
+            {
+              "film": "The big shelter, and the one who lives in it.",
+              "at": {
+                "site": "rooks-hollow",
+                "at": [1, 18]
+              },
+              "view": {
+                "from": {
+                  "site": "rooks-hollow",
+                  "at": [12, -9]
+                },
+                "high": 4.2,
+                "aim": 1.1,
+                "lens": 15,
+                "drift": 0.12
+              },
+              "stays": 9,
+              "shows": "hollow-she-comes"
+            }
+          ]
         },
         {
           "id": "count",
@@ -61,7 +122,27 @@
             "difficulty": 13,
             "success": "east",
             "failure": "low"
-          }
+          },
+          "effects": [
+            {
+              "film": "A second way in.",
+              "at": {
+                "site": "rooks-hollow",
+                "spot": "pen"
+              },
+              "view": {
+                "from": {
+                  "site": "rooks-hollow",
+                  "spot": "lookout-east"
+                },
+                "high": 4,
+                "aim": 1,
+                "lens": 34,
+                "drift": 0.15
+              },
+              "stays": 5
+            }
+          ]
         },
         {
           "id": "shelter",
@@ -71,7 +152,28 @@
             "difficulty": 12,
             "success": "shelter",
             "failure": "low"
-          }
+          },
+          "effects": [
+            {
+              "film": "The big shelter, and the one who lives in it.",
+              "at": {
+                "site": "rooks-hollow",
+                "at": [1, 18]
+              },
+              "view": {
+                "from": {
+                  "site": "rooks-hollow",
+                  "at": [12, -9]
+                },
+                "high": 4.2,
+                "aim": 1.1,
+                "lens": 15,
+                "drift": 0.12
+              },
+              "stays": 9,
+              "shows": "hollow-she-comes"
+            }
+          ]
         },
         {
           "id": "count",
@@ -102,7 +204,28 @@
             "difficulty": 12,
             "success": "shelter",
             "failure": "low"
-          }
+          },
+          "effects": [
+            {
+              "film": "The big shelter, and the one who lives in it.",
+              "at": {
+                "site": "rooks-hollow",
+                "at": [1, 18]
+              },
+              "view": {
+                "from": {
+                  "site": "rooks-hollow",
+                  "at": [12, -9]
+                },
+                "high": 4.2,
+                "aim": 1.1,
+                "lens": 15,
+                "drift": 0.12
+              },
+              "stays": 9,
+              "shows": "hollow-she-comes"
+            }
+          ]
         },
         {
           "id": "count",

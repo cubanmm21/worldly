@@ -11,6 +11,7 @@
  * Depends on: content/gameData.ts and the schemas of what it holds, so that the
  * sample is written exactly as data files are.
  */
+import type { Condition } from './conditions';
 import { gameData } from '../content/gameData';
 import { companionSchema } from './companions';
 import type { GameContent } from './content';
@@ -19,8 +20,8 @@ import { guardSchema } from './guards';
 import { counterSchema, evidenceSchema, paperSchema } from './keepsakes';
 import { pointSchema } from './points';
 import { questSchema } from './quests';
-import { residentSchema } from './residents';
-import { sceneSchema } from './scene';
+import { dressed, residentSchema } from './residents';
+import { sceneSchema, type Scene } from './scene';
 import { chapterSchema, cueSchema } from './story';
 import type { z } from './schema';
 
@@ -34,7 +35,7 @@ const read = <T extends { readonly id: string }>(
 
 const { appearance, outfit } = gameData.residents['angelle'] ?? {};
 
-const residents = read(residentSchema, [
+const entries = read(residentSchema, [
   {
     id: 'wren',
     name: 'Wren',
@@ -63,6 +64,7 @@ const residents = read(residentSchema, [
     scenes: [],
   },
 ]);
+const residents = byId(Object.values(entries).map((entry) => dressed(entry, gameData.looks)));
 
 const companions = read(companionSchema, [
   {
@@ -392,9 +394,9 @@ const scenes = read(sceneSchema, [
   },
 ]);
 
-/** Whether something is said or done whatever the story of the game has come to. */
-const always = ({ when }: { readonly when?: readonly unknown[] | undefined }): boolean =>
-  !when?.length;
+/** Whether something is said or done whatever the story of the game has come to, while the village stands. */
+const always = ({ when = [] }: { readonly when?: readonly Condition[] | undefined }): boolean =>
+  when.every((c) => 'place' in c && c.is === 'whole');
 
 /** Who lives in Ashfield whatever happens there: the dogs are theirs. */
 const LIVE_HERE: readonly string[] = ['miguel', 'angelle', 'christian', 'jake'];
@@ -420,19 +422,33 @@ const chatter = Object.fromEntries(
     ([, r]) => always(r) && !absent.some((id) => JSON.stringify(r).includes(`"${id}"`)),
   ),
 );
-/** What they and the animals have to say then. */
-const small = Object.fromEntries(
-  [
-    ...Object.values(bystanders).flatMap((r) => r.scenes.map((x) => x.sceneId)),
-    ...Object.values(gameData.animals).map((a) => a.sceneId),
-  ].flatMap((id) => (gameData.scenes[id] ? [[id, gameData.scenes[id]]] : [])),
+/** Soldiers and animals keep to their places, too. */
+const posts = Object.fromEntries(
+  Object.values(gameData.posts).map((p) => [
+    p.id,
+    { ...p, stays: p.stays.map((s) => ({ ...s, when: s.when?.filter((c) => 'place' in c) })) },
+  ]),
 );
+const animals = Object.fromEntries(
+  Object.values(gameData.animals).map((a) => [a.id, { ...a, stays: undefined }]),
+);
+/** What they and the animals have to say then. Animals behave differently only later in the real story. */
+const small: Record<string, Scene> = Object.fromEntries([
+  ...Object.values(bystanders)
+    .flatMap((r) => r.scenes.map((x) => x.sceneId))
+    .flatMap((id) => (gameData.scenes[id] ? [[id, gameData.scenes[id]] as const] : [])),
+  ...Object.values(gameData.animals).flatMap(({ sceneId: id }) =>
+    gameData.scenes[id] ? [[id, { ...gameData.scenes[id], starts: undefined }] as const] : [],
+  ),
+]);
 
 /** The real game data with the sample story added. */
 export const storyContent: GameContent = {
   ...gameData,
   residents: { ...bystanders, ...residents },
   remarks: chatter,
+  posts,
+  animals,
   points,
   quests,
   scenes: { ...small, ...scenes },
@@ -445,6 +461,12 @@ export const storyContent: GameContent = {
   fires: {},
   // The sample has no soldiers on the march: its cues do not lead them.
   columns: {},
+  escorts: {},
+  tableaux: {},
+  // The real region, without the grounds that its own story closes.
+  region: Object.fromEntries(
+    Object.entries(gameData.region).map(([id, region]) => [id, { ...region, closed: [] }]),
+  ),
   dressings: {},
   guards,
   counters,

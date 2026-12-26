@@ -577,6 +577,9 @@
           "not": {
             "flag": "a4-squad-laid-to-rest"
           }
+        },
+        {
+          "flag": "a3-tags-taken"
         }
       ],
       "sceneId": "silence-dead"

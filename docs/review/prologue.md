@@ -29,7 +29,33 @@ or strike out. The story itself: [story bible](../design/story-bible.md); how it
       single captain (81 of 100), the Ranger weak (28).
 - [ ] Whether a rank gives both an ability for fights and one for the road (`characters.md` lists others).
 
+- [ ] In the battle for the camp the hero can die for good even when the others win: up to 22 of 100 times
+      for a beginning Wanderer at dawn. Is that right for permanent death, or should the first battle be milder?
+- [ ] Side tasks disappear once it is too late for them ("Spend an evening with the Captain").
+- [ ] In the burning village the lead is a barking dog, not a list of what to do.
+
+## What to look at first
+
+1. The look back at Ashfield from the last hill, and the same view when it burns.
+2. The four signs in the North Wood, and the fires in the evening.
+3. The Rooks' Hollow from the rim, then the battle, then the raid map on the wall.
+4. The cairn at the first camp on the way home.
+5. The well.
+
 ## Known to be weak
+
+- Sounds and music of its own are missing everywhere in the Prologue.
+- From the hill, far trees have coarse square holes, and the view draws more than its budget allows.
+- The party looks less worn out after the battle than the words say.
+- Sacks of grain are seldom saved in the battle: there is little reason to in the thick of it.
+- The burnt sacks stay visible, and a retreat takes the goats with it.
+- Films are tight on narrow windows.
+- Above the camp the words say that everyone lies in the leaves, but the figures stand.
+- The goblin asleep on the rock is told of, but trees hide him in every shot. After the look from the rim,
+  the camp is empty until the battle.
+- In parts of the wood the seasons mix: blossom beside autumn leaves.
+- Only abilities of the first rank can be learned within the Prologue.
+- Wolves are dark, and fallen figures can sink into each other.
 
 - Faces and clothes are coarse beside the armour; the pass over bodies and clothing comes later.
 - At a width of 900, the button to end a turn stands in a second row.
@@ -38,8 +64,7 @@ or strike out. The story itself: [story bible](../design/story-bible.md); how it
 
 ## Found while joining (2026-12-26)
 
-- Kingstead's goats, and the three at the Hollow, are simple shapes that do not move. They need the
-  care the dogs had.
 - The door in the rock at the end of the cave is an addition to the bible: nobody explains it. Keep it?
-- In Ashfield's narrow lanes the camera often looks through houses, and the great room is rather bare.
-- Stowbridge's gate is grander than the low old wall it should be.
+- Right behind a house with no lane beside it, the camera still looks through a hole in the house.
+- The Hollow's pen has three goats, as the story says, and four once its battle begins.
+- What is read in Calt's prints is told twice, once at the prints and once by a companion.

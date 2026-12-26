@@ -96,6 +96,26 @@ describe('who may say what', () => {
     expect(said({ when: [{ time: 'night' }] })).toBeUndefined();
   });
 
+  it('lets residents say their own lines, and answer only each other', () => {
+    const state = quietGame();
+    const near = { ...NOBODY, people: [beside(state, 'jake', 3), beside(state, 'miguel', 9)] };
+    const said = (...remarks: Remark[]) => nextRemark(state, only(...remarks), near, 'normal');
+    expect(said(line('a', { by: ['jake'] }))).toEqual({ id: 'a', by: 'jake' });
+    expect(said(line('a', { by: ['odile'] }))).toBeUndefined();
+    // They are not just anybody.
+    expect(said(line('a', { by: ['folk'] }))).toBeUndefined();
+    const chat = { moment: 'chat', answer: 'So it is.' } as const;
+    const answered = line('b', { ...chat, by: ['jake'], to: 'miguel' });
+    expect(said(answered)).toEqual({ id: 'b', by: 'jake', to: 'miguel' });
+    expect(said(line('b', { ...chat, by: ['jake'], to: 'odile' }))).toBeUndefined();
+    expect(said(line('b', { ...chat, by: ['folk'] }))).toBeUndefined();
+    // Company waits for a much shorter time than anybody else.
+    const soon = { ...state, remarks: { ...state.remarks, waited: 90 } };
+    const now = (by: string) => nextRemark(soon, only(line('a', { by: [by] })), near, 'normal');
+    expect(now('jake')).toBeDefined();
+    expect(now('hero')).toBeUndefined();
+  });
+
   it('lets townsfolk speak only when one is near, and companions not yet', () => {
     const state = quietGame();
     const folk = only(line('a', { by: ['folk'] }));

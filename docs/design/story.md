@@ -89,11 +89,11 @@ name and uses that.
 
 | Where | What must be there | Used by |
 |---|---|---|
-| `[0, -325]` | The hero begins here, on the road, looking north. Stowbridge's last roofs behind | the start |
+| `[0, -316]` | The hero begins here, on the crown of the old bridge, looking north. Stowbridge's last roofs behind | the start |
 | `[-9, -281]` | Room at the roadside for a rider. **Missing:** the horse | `road-rider` |
 | `[1, -262]` | Two soldiers who rest beside the last cart of the halted column | `road-soldiers` |
 | `[2, -246]` | **The halt:** the column (`road-column`) stands on the road from 244 m back, and the Captain and Lieutenant Hest beside its head. It breaks up once the hero has seen home | `road-vane` |
-| `[0, -222]` | **The rise**, the top of the road, 40 m before the checkpoint. It is only 2 m above the road behind it and less than half a metre above Ashfield: **still to be raised**, so that chimneys, the square, the tithe barn, and the scorched north fields are seen from it | `road-rise` |
+| `[0, -222]` | **The rise**, the top of the road, 40 m before the checkpoint. It is only 2 m above the road behind it and less than half a metre above Ashfield: the first sight of home is therefore a film from above it, with chimneys, the square, the tithe barn, and the scorched north fields | `road-rise` |
 
 **Ashfield**
 
@@ -183,6 +183,9 @@ Wen beside Calt; Had far out on the east way. Once the hero lets their tags be t
 the oak (`the-seven`). Then, by what was chosen: `a3-squad-buried` seven graves, `a3-squad-cairn` a
 waist-high cairn, `a3-squad-covered` seven red cloaks with stones on the corners.
 
+These are the tableaux `*-fell` and `the-seven`. If Pell outlived the oak (`a3-pell-lived`), he lies near
+Had on the east way.
+
 **Ashfield, from the last hill** (`hill`): deep in the fire, not catching. Its smoke must be seen from
 the wood's edge on: a thin line at `a4-slept`, four at `a4-morning`, one wide column at `a4-midday`. At
 the far western edge eight figures stand still, dark against it, one a little ahead. He turns, they turn
@@ -222,7 +225,8 @@ From the moment the hero tells Calt that they are ready (flag `a1-ready`) the ma
 
 - **The clock.** Day 1 briefing and march, 2 trees and ford, 3 pit and stake, 4 the fight at dawn, 5 the
   way back, 6 the hill at dusk. Every bed sets the hour; cues move it on to dusk, never back.
-- **No italics.** The dialogue shows stars as stars, so stress is left to the words.
+- **Slanted letters.** Words between *stars* are shown slanted, in dialogues, choices, papers, and films.
+  Use them for the one word that carries the weight, and seldom.
 - **The squad goes ahead.** At each stage they already stand where it happens. Mara, Wen: she. Pell,
   Joss, Dorran, Had, Calt: he. Joss's sister is Gwen, his mother is Mum. The Ketches' father is Da.
 - **Calt's bond** is the counter `a1-calt-bond`. The first half may raise it by three; `march` and `wood`

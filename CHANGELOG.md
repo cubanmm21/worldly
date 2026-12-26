@@ -50,6 +50,12 @@ Rules:
 - The box for typing a world's seed. Every campaign gets a world of its own, and keeps it (M1-04).
 
 ### Fixed
+- Talks at handmade places are seen past their walls and roofs; the raid map showed only darkness (M1-22).
+- Words after a film no longer stay nearly blank until a key is pressed (M1-22).
+- What lies on the ground is offered before the companion who stands beside it (M1-22).
+- Side tasks no longer stay on screen after it is too late for them (M1-22).
+- The North Wood can be read by night, and the order of turns keeps clear of the menu (M1-22).
+- The hill over a cave no longer stands in the picture while the hero is inside (M1-22).
 - By night, lamps no longer burn the wall behind them white, and the bloom no longer washes over
   what is next to a light. Lamps, fires, and windows keep a small, soft halo.
 - The picture was stretched for moments while the camera moved to or from a conversation (M1-19).
@@ -73,6 +79,10 @@ Rules:
 - The edge of the world no longer shows beside the map (M1-09).
 
 ### Changed
+- Between houses the camera comes nearer and looks down more steeply, and turns along the lane while the
+  hero walks, unless the player moves it. Only a small hole is cut where a house still hides the hero (M1-22).
+- The elder's great room is furnished as the heart of the village (M1-22).
+- Stowbridge has the old, leaning gate and crumbling wall of a town that lost its money (M1-22).
 - Ashfield is a real farming town now, many times larger: lanes of homes with yards and gardens,
   a square with the elder's hall, tradespeople's houses, huge barns, granaries and silos, a
   windmill and a watchtower, and fields on every side, some of them scorched. The camps around
@@ -93,9 +103,18 @@ Rules:
 
 ### Added
 
+- The goblin camp lives before the battle: twenty-five goblins cook, quarrel, drum, sleep, and keep watch,
+  and their warchief walks out while you look. Mara stops you from walking in (M1-22).
 - The great fire of Ashfield (M1-22): smoke over the trees on the way home, the burning village
   from behind the grass of the crest, lanes one can walk while it burns, and the ash of the morning
   after, all by the story's state and the same after loading. Films can say where they are seen from.
+- The people of the story are in the picture as its words say: Calt and his six walk with you, talk on
+  the way, and sit at their fires; the company follows; the officers stand around the table in the hall;
+  the fallen lie where they fell; eight figures walk off into the dark; and in the ash, those who are
+  left sit, carry water, and look after each other (M1-22).
+- Words can be slanted in dialogue, papers, and films (M1-22).
+- Goats that graze, chew, look up, lie down, and wander on their ropes, with horns, beards, nine coats, and
+  kids, in Kingstead, the Hollow, and its battle (M1-22).
 - The second half of the Prologue's story, as data: ten chapters from the briefing in the elder's hall to
   the well in the ash, with 103 scenes, the squad of seven, what the companions say on every night, the
   evidence and the papers of the Hollow, and bare sites from the north road to the dark fields. A test

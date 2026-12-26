@@ -203,3 +203,24 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
   flame. What is right before the eyes of someone who looks into a fire is black.
 - Flat dark rectangles on grass look like graves. Fray the edge, and mix three tints.
 - Rerun the tests of `storyFixtures.ts` after adding a data table: the sample shares the real ones.
+- Judge whether a camera is calm by numbers: draw frames with a clock of your own while a key is held, and
+  look at how much its speed changes from one frame to the next. A plain exponential blend starts with a
+  jerk; a damped spring does not.
+- In the gallery's play exhibit, `before=0` puts the hero on a named spot. Otherwise they stand seven
+  metres in front of it, often inside a house. `hold=KeyD&play=3` walks.
+- Things on walls that may be cut away need faces only toward the room, or they float when seen from behind.
+- Many animals of one kind: one instanced mesh with their bones in a texture, not a skeleton for each.
+- What is made only "in the time left of a frame" may never be made during a battle. Give it a small share.
+- Walk the whole way in simulated time with a player that follows the marker, answers, and presses E. It
+  found in minutes what no test saw: a talk left blank behind a film, and Calt answering for the tree.
+- After setting `session.game` by hand, wait a moment before drawing, or people and clouds are still on the
+  way. To see whether somebody is there twice, count skinned meshes near the spot.
+- A storyboard from the states that the test reader goes through shows the whole story on seven sheets.
+- **Play the story as a player would, from its first scene to its last.** Every scene had been seen alone
+  and was fine; only walking through showed a talk that stayed blank after a film, tasks that stayed on
+  screen over the burning village, and dogs that were merry in the ash.
+- **Many bodies of one kind:** sculpt a few moulds and cast them (`mouldGoblin`, `castGoblin`). A mould takes
+  110 to 300 ms, a cast 1 to 6 ms.
+- **When a ground is closed to the player,** test it against the ways the story uses.
+- **In a hidden browser pane** `requestAnimationFrame` hardly runs. Call `draw` in a loop, and read one pixel
+  back so that the time counts the graphics card's work too.

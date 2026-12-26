@@ -412,7 +412,7 @@
     flex-direction: column;
     align-items: center;
     width: max-content;
-    max-width: calc(100% - 34rem);
+    max-width: calc(100% - 41rem);
     transform: translateX(-50%);
   }
 

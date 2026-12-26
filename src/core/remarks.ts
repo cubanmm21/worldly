@@ -44,11 +44,13 @@ export type Pace = (typeof PACES)[number];
 /**
  * The least time between two remarks, in minutes of the game's clock spent
  * playing; 90 of them are a real minute. `event` is for something that
- * happened, `quiet` for when nothing did.
+ * happened, `quiet` for when nothing did. `company` holds instead of `event`
+ * while people of the story who have something to say are near: on the march
+ * there are eight who talk, and a stretch of the way takes about two minutes.
  */
-const PAUSE: Readonly<Record<Pace, { event: number; quiet: number }>> = {
-  normal: { event: 135, quiet: 240 },
-  fewer: { event: 420, quiet: 720 },
+const PAUSE: Readonly<Record<Pace, { event: number; quiet: number; company: number }>> = {
+  normal: { event: 135, quiet: 240, company: 30 },
+  fewer: { event: 420, quiet: 720, company: 120 },
 };
 /** A pause lasts up to this many percent longer, so nobody speaks like a clock. */
 const PAUSE_VARIES = 60;
@@ -68,6 +70,11 @@ const HURT = 0.5;
 const EARSHOT = 12;
 /** How near two townsfolk must be to each other to talk. */
 const TOGETHER = 3.5;
+/**
+ * How near two people of the story must be for one to answer the other: on the
+ * march they walk apart. Both must be in earshot of the hero, too.
+ */
+const NAMED_TOGETHER = 14;
 /** How near things in a settlement are when they catch the eye, and how far off one begins. */
 const NOTICE_THING = 20;
 const NOTICE_TOWN = 70;
@@ -83,7 +90,7 @@ const RIVER = { depth: 0.3, inland: 80 } as const;
 /** How many times likelier a line is for each thing about the speaker that it asks for. */
 const OWN_VOICE = 2;
 
-/** Who can say a remark. */
+/** Who can say a remark, besides a resident by their ID. */
 export const REMARK_SPEAKERS = ['hero', 'companion', 'folk', ...POST_VOICES] as const;
 /** When a remark can be said. */
 export const REMARK_MOMENTS = [
@@ -149,11 +156,14 @@ export const remarkSchema = z
       .optional()
       .describe('For "chat": what the other person says back, about ten words at most.'),
     by: z
-      .array(z.enum(REMARK_SPEAKERS))
+      .array(z.union([z.enum(REMARK_SPEAKERS), idSchema]))
       .min(1)
       .describe(
-        'Who can say it: "hero" to themselves, a "companion" who is with them, "folk", the people of a settlement, a "soldier", or a "scout".',
+        'Who can say it: "hero" to themselves, a "companion" who is with them, "folk", the people of a settlement, a "soldier", a "scout", or a resident by their ID, such as "calt".',
       ),
+    to: idSchema
+      .optional()
+      .describe('For "chat" of a resident: who answers, by the ID of that resident.'),
     moment: z
       .enum(REMARK_MOMENTS)
       .describe(
@@ -251,7 +261,7 @@ export function noRemarks(): RemarksState {
 export interface Around {
   /** The way the hero faces, as a unit vector. */
   readonly facing: Spot;
-  /** Townsfolk who are out. */
+  /** People who are out: townsfolk, soldiers, and residents under their own IDs. */
   readonly people: readonly (Spot & { readonly id: string })[];
   /** Animals that are out. */
   readonly animals: readonly (Spot & { readonly id: string; readonly doing: Doing })[];
@@ -260,7 +270,8 @@ export interface Around {
 /** Someone who could speak now. `character` is unknown for townsfolk. */
 interface Speaker {
   readonly id: string;
-  readonly kind: Remark['by'][number];
+  /** One of `REMARK_SPEAKERS`, or the ID of a resident. */
+  readonly kind: string;
   readonly character?: Character;
 }
 
@@ -275,13 +286,15 @@ interface Happening {
   readonly to?: string;
   /** A settlement that is seen for the first time, which is never passed over. */
   readonly first?: boolean;
+  /** People of the story are company: they do not wait for as long a quiet as others. */
+  readonly company?: boolean;
   /** Which lines of the moment fit, if not all. */
   readonly fits?: (remark: Remark) => boolean;
 }
 
-/** Whether enough of the clock has been played since the last remark for another one. */
+/** Whether enough of the clock has been played since the last remark for anyone to make another. */
 export function isRemarkDue(state: GameState, pace: Pace): boolean {
-  return !state.scene && !state.journey && state.remarks.waited >= PAUSE[pace].event;
+  return !state.scene && !state.journey && state.remarks.waited >= PAUSE[pace].company;
 }
 
 /**
@@ -309,13 +322,17 @@ export function remark(turn: Turn, around: Around, pace: Pace): void {
   if (town) clearFog(turn.state.explored, town.x, town.z, town.radius + SEEN_AROUND);
 }
 
-/** Has the hero say one of some lines at once, rather one not said lately. */
-export function murmur({ state, content }: Turn, ids: readonly string[]): void {
+/** Has the hero, or somebody else, say one of some lines at once, rather one not said lately. */
+export function murmur(
+  { state, content }: Turn,
+  ids: readonly string[],
+  by: string = PLAYER_ID,
+): void {
   const known = ids.filter((id) => Object.hasOwn(content.remarks, id));
   const fresh = known.filter((id) => isRested(state.remarks.said, id, state, 1));
   const other = known.filter((id) => id !== state.remarks.latest?.id);
   const lines = [fresh, other, known].find((list) => list.length > 0);
-  if (lines) say(state, { id: diceFor(state).pick(lines), by: PLAYER_ID });
+  if (lines) say(state, { id: diceFor(state).pick(lines), by });
 }
 
 /**
@@ -409,17 +426,31 @@ function choose(
   const { noticed } = state.remarks;
   // How long it has been, as if every pause were the usual one.
   const waited = (state.remarks.waited * 100) / (100 + dice.int(0, PAUSE_VARIES));
-  if (!isNews && waited < PAUSE[pace].event) return undefined;
-  const now = happenings(state, content, around).filter(
-    ({ moment, key, rest, first }) =>
+  const all = happenings(state, content, around);
+  const inCompany = all.some(
+    ({ company, moment, speakers, fits }) =>
+      company &&
+      Object.values(content.remarks).some(
+        (r) =>
+          r.moment === moment &&
+          speakers.some(({ kind }) => r.by.includes(kind)) &&
+          (fits?.(r) ?? true) &&
+          isRested(state.remarks.said, r.id, state, REST) &&
+          suits(r, state, content),
+      ),
+  );
+  if (!isNews && waited < PAUSE[pace][inCompany ? 'company' : 'event']) return undefined;
+  const now = all.filter(
+    ({ moment, key, rest, first, company }) =>
       (!isNews || first) &&
-      (!isIdle(moment) || waited >= PAUSE[pace].quiet) &&
+      (!isIdle(moment) || company || waited >= PAUSE[pace].quiet) &&
       (key === undefined || isRested(noticed, key, state, rest ?? REST)),
   );
   // What happened comes before what did not, and arriving somewhere before everything.
   const ranks = [
     now.filter((h) => h.key === undefined && !isIdle(h.moment)),
     now.filter((h) => h.key !== undefined),
+    now.filter((h) => h.company),
     now.filter((h) => isIdle(h.moment)),
   ];
   for (const rank of ranks) {
@@ -457,7 +488,9 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
     .map((person) => ({ ...person, away: apart(person, state.position) }))
     .filter((person) => person.away <= EARSHOT)
     .sort((a, b) => a.away - b.away);
-  const [closest] = near;
+  const isNamed = (id: string): boolean => Object.hasOwn(content.residents, id);
+  const closest = near.find((person) => !isNamed(person.id));
+  const named = near.filter((person) => isNamed(person.id));
   const party = [
     hero,
     ...partyMembers(state)
@@ -465,7 +498,7 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
       .map((character): Speaker => ({ id: character.id, kind: 'companion', character })),
   ];
   const other = (id: string): Speaker => ({ id, kind: voiceOf(content, id) ?? 'folk' });
-  const everyone = closest ? [...party, other(closest.id)] : party;
+  const everyone = [...party, ...(closest ? [other(closest.id)] : [])];
   const { hour } = clockAt(state.hour);
   const { arrival } = state.remarks;
   const list: Happening[] = [{ moment: 'quiet', speakers: everyone }];
@@ -515,10 +548,21 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
       fits: (r) => says.some((_, i) => r.id === siteLineId(id, i)),
     });
   }
-  for (const [i, a] of near.entries()) {
+  // People of the story have lines of their own, and some for each other that nobody else answers.
+  for (const a of named) {
+    const speakers = [{ id: a.id, kind: a.id }];
+    list.push({ moment: 'quiet', speakers, company: true });
+    for (const b of named) {
+      if (a === b || apart(a, b) > NAMED_TOGETHER) continue;
+      const fits = (r: Remark): boolean => r.to === b.id;
+      list.push({ moment: 'chat', speakers, to: b.id, company: true, fits });
+    }
+  }
+  const nameless = near.filter((person) => !isNamed(person.id));
+  for (const [i, a] of nameless.entries()) {
     const speaker = other(a.id);
     // People talk with their own: soldiers with soldiers.
-    const partner = near
+    const partner = nameless
       .slice(i + 1)
       .find((b) => apart(a, b) <= TOGETHER && other(b.id).kind === speaker.kind);
     if (!partner) continue;

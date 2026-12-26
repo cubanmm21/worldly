@@ -3,9 +3,11 @@
   picture. They close and open softly, and keep their words until they have
   opened. Clicks go through to the world.
 
-  Depends on: nothing.
+  Depends on: Slanted.svelte.
 -->
 <script lang="ts">
+  import Slanted from './Slanted.svelte';
+
   let {
     on,
     title,
@@ -27,7 +29,7 @@
 <div class="film" class:on>
   <div class="bar"></div>
   <p class="name" class:none={title === ''}>{last}</p>
-  <div class="bar"><p aria-live="polite">{on ? words : ''}</p></div>
+  <div class="bar"><p aria-live="polite"><Slanted text={on ? words : ''} /></p></div>
 </div>
 
 <style>
