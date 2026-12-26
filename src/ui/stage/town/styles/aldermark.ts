@@ -2,10 +2,13 @@
  * Aldermark: timber frames and stone, steep thatch and tile, leaded windows,
  * and flower boxes. Upper floors lean out over the street.
  *
- * Depends on: the town's building kit (mason, parts, roofs, site, trade).
+ * Depends on: the town's building kit (mason, parts, roofs, site, trade,
+ * chalk, indoors).
  */
 import type { BuildingUse } from '../../../../core/townPlan';
+import { chalkNumber } from '../chalk';
 import { firewood, pot } from '../clutter';
+import { buildRooms } from '../indoors';
 import { darker, type Coat } from '../mason';
 import {
   banner,
@@ -13,6 +16,7 @@ import {
   chimney,
   flag,
   gildedSun,
+  IRON,
   ivy,
   opening,
   putDoor,
@@ -716,14 +720,41 @@ function hall(site: Site): void {
   const { wood } = colours;
   const low = 3.3;
   site.footing(STONE);
-  m.box(0, 0, 0, width, low, depth, { skin: 'ashlar', tint: '#eadcc0', low: 0.75 }, 'sides');
-  m.box(0, 0, 0, width + 0.24, 0.45, depth + 0.24, DRESSED, 'noBottom');
+  const walls: Coat = { skin: 'ashlar', tint: '#eadcc0', low: 0.75 };
+  const way = site.rooms?.door;
+  if (site.rooms && way) {
+    // The front leaves a way in, and the rooms have a floor of their own.
+    site.side('front', width, depth, () => {
+      for (const side of [-1, 1]) {
+        const wide = (width - way) / 2;
+        const x = side * (way / 2 + wide / 2);
+        m.quad(
+          [x - wide / 2, 0, 0],
+          [x + wide / 2, 0, 0],
+          [x + wide / 2, low, 0],
+          [x - wide / 2, low, 0],
+          walls,
+        );
+        m.box(x + side * 0.06, 0, -0.06, wide + 0.12, 0.45, 0.36, DRESSED, 'noBottom');
+      }
+    });
+    for (const side of ['left', 'right', 'back'] as const) {
+      site.side(side, width, depth, (long) => {
+        m.quad([-long / 2, 0, 0], [long / 2, 0, 0], [long / 2, low, 0], [-long / 2, low, 0], walls);
+        m.box(0, 0, -0.06, long + 0.24, 0.45, 0.36, DRESSED, 'noBottom');
+      });
+    }
+    buildRooms(site, site.rooms, wood);
+  } else {
+    m.box(0, 0, 0, width, low, depth, walls, 'sides');
+    m.box(0, 0, 0, width + 0.24, 0.45, depth + 0.24, DRESSED, 'noBottom');
+  }
   for (const side of SIDES) {
     site.side(side, width, depth, (long) => {
       const count = Math.round(long / 2.4);
       for (let i = 0; i < count; i++) {
         const x = ((i + 0.5) / count - 0.5) * long;
-        if (side === 'front' && Math.abs(x) < 2) continue;
+        if (side === 'front' && Math.abs(x) < 3.1) continue;
         putWindow(site, x, 1, {
           ...LANCET,
           head: 'round',
@@ -755,16 +786,25 @@ function hall(site: Site): void {
   // The porch, with the lord's window over the door.
   const [pw, pd] = [4.6, 1];
   m.at(0, 0, depth / 2 + 0.2, 0, () => {
-    m.box(
-      0,
-      -0.5,
-      pd / 2 - 0.5,
-      pw,
-      low + 0.6,
-      pd + 1,
-      { skin: 'ashlar', tint: '#f2e6cc', low: 0.8 },
-      'noBottom',
-    );
+    const porch: Coat = { skin: 'ashlar', tint: '#f2e6cc', low: 0.8 };
+    if (way) {
+      // Two jambs and a lintel, with the doors standing open between them.
+      const jamb = (pw - way) / 2;
+      for (const side of [-1, 1]) {
+        const x = side * (way / 2 + jamb / 2);
+        m.box(x, -0.5, 0.35, jamb, low + 0.6, 1.3, porch, 'noBottom');
+        m.box(side * (way / 2 - 0.05), 0, 0.52, 0.09, 2.5, 0.9, {
+          skin: 'planks',
+          tint: '#8f5c40',
+          upright: true,
+        });
+        for (const y of [0.4, 1.9]) m.box(side * (way / 2 - 0.11), y, 0.52, 0.03, 0.09, 0.86, IRON);
+        m.box(side * (way / 2 + 0.12), 0, 1.02, 0.24, 2.6, 0.08, DRESSED);
+      }
+      m.box(0, 2.6, 0.35, way, low - 2.5, 1.3, porch);
+      m.box(0, 2.6, 1.02, way + 0.5, 0.26, 0.08, DRESSED);
+      m.box(0, -0.5, 0.35, way, 0.5, 1.35, DRESSED);
+    } else m.box(0, -0.5, pd / 2 - 0.5, pw, low + 0.6, pd + 1, porch, 'noBottom');
     m.at(0, low, pd / 2 - 0.5, 0, () => {
       m.box(0, 0, 0, pw + 0.3, 0.22, pd + 1.3, wood);
       m.box(0, 0.2, 0, pw + 0.2, top - low + 0.6, pd + 1.1, colours.plaster, 'sides');
@@ -785,24 +825,30 @@ function hall(site: Site): void {
       m.at(0, 0, 0, -Math.PI / 2, () => gableBeams(site, pw + 0.2, wood, long / 2 + 0.03));
     });
     m.at(0, 0, pd, 0, () => {
-      putDoor(site, 0, {
-        width: 1.9,
-        height: 2.6,
-        head: 'round',
-        leaf: { skin: 'planks', tint: '#8f5c40' },
-        frame: DRESSED,
-        thick: 0.3,
-        out: 0.2,
-        straps: true,
-        double: true,
-      });
+      if (way) {
+        // Its number stands on the jamb, as its doors are never shut.
+        if (site.chalk !== undefined) chalkNumber(m, site.chalk, way / 2 + 0.55, 1.7, 0.04);
+      } else {
+        putDoor(site, 0, {
+          width: 1.9,
+          height: 2.6,
+          head: 'round',
+          leaf: { skin: 'planks', tint: '#8f5c40' },
+          frame: DRESSED,
+          thick: 0.3,
+          out: 0.2,
+          straps: true,
+          double: true,
+        });
+      }
       wallLantern(site, -1.55, 2.4, 0.3);
       wallLantern(site, 1.55, 2.4, 0.3);
     });
   });
   site.steps(0, depth / 2 + 1.2, 2.8, DRESSED);
   site.side('front', width + 0.3, depth + 0.7, () => {
-    for (const x of [-4.1, 4.1]) banner(m, x, low + 0.1, 0.95, 2, BANNER.picture, BANNER.tint, 0.3);
+    const out = Math.min(4.1, width / 2 - 1.6);
+    for (const x of [-out, out]) banner(m, x, low + 0.1, 0.95, 2, BANNER.picture, BANNER.tint, 0.3);
   });
   const ridge = top + ((depth + 0.4) / 2) * pitchOf(depth + 0.4);
   // A turret on the ridge.

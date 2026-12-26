@@ -134,6 +134,8 @@ export interface Drape {
   readonly beneath?: boolean;
   /** Whether a hat covers the crown. */
   readonly hatted?: boolean;
+  /** The share of it that has gone grey at an angle around the head, 0 to 1. */
+  readonly grey?: ((angle: number) => number) | undefined;
   readonly salt: number;
   /** Which bones move it. */
   readonly hang: Hang | ((angle: number) => (point: Point) => Weights);
@@ -141,7 +143,7 @@ export interface Drape {
 
 /** Makes one layer of hair. */
 export function drape(s: Sculpt, layer: Drape): void {
-  const { roots, end, tie, out, fold, locks, sweep = 0, salt, hatted = false } = layer;
+  const { roots, end, tie, out, fold, locks, sweep = 0, salt, hatted = false, grey } = layer;
   const span = layer.to - layer.from;
   /** The way of the hair at an angle: over the scalp from `a` to `b`, then down by `fall`. */
   const way = (angle: number): { a: Point; b: Point; over: number; fall: number } => {
@@ -199,6 +201,7 @@ export function drape(s: Sculpt, layer: Drape): void {
           ragged: (layer.ragged ?? 0) * FUR_PIXELS,
           shine: tie ? 0.6 : 1 - 0.13 / Math.max(0.2, long),
           dim: layer.beneath ? 0.14 : 0,
+          grey: grey && ((u) => grey(layer.from + span * u)),
           salt,
         }),
       ),

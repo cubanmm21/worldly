@@ -12,13 +12,20 @@ import { layRoof } from './roofs';
 import type { Site } from './site';
 import type { Style } from './style';
 
-/** Lays the plain gabled roof both share, its ridge along x. */
-function roofOver(site: Site, style: Style, width: number, depth: number, walls: Coat): number {
+/** Lays the plain gabled roof they share, its ridge along x. */
+export function roofOver(
+  site: Site,
+  style: Style,
+  width: number,
+  depth: number,
+  walls: Coat,
+  rise = (depth / 2) * 0.95,
+): number {
   return layRoof(site.mason, {
     kind: 'gable',
     width,
     depth,
-    rise: (depth / 2) * 0.95,
+    rise,
     over: 0.55,
     ends: 0.45,
     sag: 0.18,
@@ -38,7 +45,7 @@ function roofOver(site: Site, style: Style, width: number, depth: number, walls:
 }
 
 /** Boards in a culture's own wood, a little greyed. */
-const boards = (style: Style): Coat => ({
+export const boards = (style: Style): Coat => ({
   skin: 'planks',
   tint: darker(style.wood.tint ?? '#ffffff', 1.12),
   upright: true,

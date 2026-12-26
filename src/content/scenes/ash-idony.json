@@ -1,0 +1,44 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-idony",
+  "title": "The Other Column",
+  "with": "idony-marsh",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "ash-idony"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Idony has turned to the page that she ruled in the Hollow. The left side is full. She looks at the right side.\n\n\"It'll be very well drafted,\" she says.",
+      "choices": [
+        {
+          "id": "write",
+          "text": "\"Then write ours better.\"",
+          "end": true
+        },
+        {
+          "id": "sit",
+          "text": "Sit with her",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I'm asking everyone how they spell it,\" says Idony. \"I don't care how long it takes.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Tell her who's sitting by the wall",
+          "end": true
+        }
+      ]
+    }
+  }
+}

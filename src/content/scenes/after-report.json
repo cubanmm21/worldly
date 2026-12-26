@@ -1,0 +1,44 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "after-report",
+  "title": "What Will Be Said",
+  "with": "miguel",
+  "start": "board",
+  "passages": {
+    "board": {
+      "text": "Miguel is still looking at the names.\n\n\"They'll have to put something down,\" says Miguel. \"Somewhere there's a person sitting at a table right now, with a clean sheet, thinking how to begin.\" The burnt stick goes round and round. \"And we aren't there.\"",
+      "effects": [
+        {
+          "setFlag": "a5-hook-report"
+        }
+      ],
+      "choices": [
+        {
+          "id": "were",
+          "text": "\"We were. We saw it.\"",
+          "goto": "saw"
+        },
+        {
+          "id": "write",
+          "text": "\"Then don't rub that out.\"",
+          "goto": "saw"
+        },
+        {
+          "id": "leave",
+          "text": "Look at the names",
+          "end": true
+        }
+      ]
+    },
+    "saw": {
+      "text": "\"I know,\" says Miguel. \"So that makes about forty of us.\" The stick goes back to the top of the board, and begins to go over the first name, to make it darker.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave Miguel the light",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -13,17 +13,19 @@
  * This file holds the shape of that data and turns it into places in the
  * world; townPlan.ts makes a plan of them like that of any other settlement.
  *
- * Depends on: schema.ts (Zod), ids.ts, dice.ts, rng.ts, townPlan.ts, outlines.ts;
- * roadPaths.ts (types).
+ * Depends on: schema.ts (Zod), ids.ts, dice.ts, rng.ts, townPlan.ts, outlines.ts,
+ * interior.ts; roadPaths.ts (types).
  */
 import { Dice } from './dice';
 import { idSchema, nameSchema } from './ids';
+import { PARTITION, type Inside } from './interior';
 import { seedRng } from './rng';
 import { MAP_REACH } from './outlines';
 import type { RoadPath } from './roadPaths';
 import { z } from './schema';
 import {
   BUILDING_USES,
+  FIELD_CROPS,
   FIXTURE_KINDS,
   type Box,
   type Building,
@@ -44,7 +46,7 @@ export const atSchema = z.tuple([metres, metres]);
 /** A way on a map: [right, forward]. */
 export const facesSchema = z.tuple([metres, metres]);
 const lineSchema = z.array(atSchema).min(2).max(20);
-const sizeSchema = z.tuple([z.number().min(1).max(80), z.number().min(1).max(80)]);
+const sizeSchema = z.tuple([z.number().min(1).max(120), z.number().min(1).max(120)]);
 
 /** Chooses among the small differences between things of a kind. */
 export const varietySchema = z
@@ -63,7 +65,7 @@ export const thingSchema = z
   .strictObject({
     kind: z.enum(FIXTURE_KINDS).describe('What it is.'),
     ...place,
-    count: z.int().min(2).max(20).optional().describe('How many stand in a row. One if left out.'),
+    count: z.int().min(2).max(60).optional().describe('How many stand in a row. One if left out.'),
     step: atSchema.optional().describe('From one in the row to the next. Needed with `count`.'),
     variety: varietySchema.optional(),
   })
@@ -80,6 +82,29 @@ export const spotSchema = z
     note: z.string().min(1).max(200).describe('Who or what it is meant for. Never shown.'),
   })
   .describe('A free spot kept for someone who stands there.');
+
+/** Schema for what is within a building one can walk into. */
+const insideSchema = z
+  .strictObject({
+    door: z
+      .number()
+      .min(1.4)
+      .max(4)
+      .describe('How wide the way in is, in the middle of its front.'),
+    walls: z
+      .array(z.tuple([atSchema, atSchema]))
+      .describe('Walls between rooms, from one end to the other. A gap between two is a doorway.'),
+    rooms: z.array(
+      z.strictObject({
+        id: idSchema.describe('Unique in the building.'),
+        at: atSchema,
+        size: sizeSchema.describe('Width and depth, in metres.'),
+      }),
+    ),
+    things: z.array(thingSchema),
+    spots: z.array(spotSchema),
+  })
+  .describe('Its rooms. Everything is measured from its own middle, with its front as north.');
 
 /** Schema for ground trodden bare. */
 export const yardSchema = z.strictObject({
@@ -130,6 +155,13 @@ export const buildingSchema = z.strictObject({
   floors: z.int().min(1).max(3),
   variety: varietySchema.optional(),
   bare: z.boolean().optional().describe('Whether nothing is left lying beside it by chance.'),
+  chalk: z
+    .int()
+    .min(1)
+    .max(99)
+    .optional()
+    .describe('The number chalked on its door, once somebody has been round with chalk.'),
+  inside: insideSchema.optional(),
 });
 
 /** Schema for a field. */
@@ -140,6 +172,8 @@ export const fieldSchema = z.strictObject({
     .array(z.tuple([metres, metres, z.number().min(1).max(12)]))
     .optional()
     .describe('Burnt patches: [right, forward, radius] from the middle of the field.'),
+  crop: z.enum(FIELD_CROPS).optional().describe('What stands on it. Left to chance if left out.'),
+  open: z.boolean().optional().describe('Whether it has no fence of its own.'),
   variety: varietySchema.optional(),
 });
 
@@ -152,8 +186,22 @@ export const layoutSchema = z
       'Which settlement: "start" is the first village of every world. Otherwise the ID of one in the template world, such as "place-42"; `npm run region` lists them.',
     ),
     radius: z.number().min(30).max(150).describe('How far its houses reach from the middle.'),
-    reach: z.number().min(30).max(220).describe('How far everything but the hidden camp reaches.'),
+    reach: z
+      .number()
+      .min(30)
+      .max(220)
+      .describe(
+        'How far its levelled ground reaches, with all camps but the hidden one. Fields and things may lie farther out; there they are left out where the land does not suit them.',
+      ),
     squareRadius: z.number().min(5).max(30).describe('Radius of the open square in the middle.'),
+    culture: idSchema
+      .optional()
+      .describe('Whose houses stand here in every world. Those of the country if left out.'),
+    lanes: z
+      .array(lineSchema)
+      .optional()
+      .describe('Lanes between houses and out to the fields, besides the ways out.'),
+    yards: z.array(yardSchema).optional().describe('Ground trodden bare, besides that of camps.'),
     streets: z
       .array(
         z.strictObject({
@@ -193,6 +241,9 @@ export const layoutSchema = z
         distance: z
           .tuple([z.number().min(200).max(1500), z.number().min(200).max(1500)])
           .describe('The nearest and farthest it may lie from the square, in metres.'),
+        at: atSchema
+          .optional()
+          .describe('Where it lies in every world that has a hidden spot there. Tried first.'),
         camp: campSchema.omit({ at: true, faces: true }),
       })
       .optional()
@@ -378,6 +429,29 @@ export function placeYard(yard: Layout['camps'][number]['yards'][number], frame:
   return { id: nameAt('yard', yard.at), ...box, isHidden: false, yards: [box], ...nothing };
 }
 
+/** The map of a building's rooms: its front is their north. */
+function roomsMap(frame: Frame, b: Layout['buildings'][number]): Frame {
+  const { faceX, faceZ } = wayOnMap(frame, b.faces);
+  return { ...onMap(frame, b.at), northX: faceX, northZ: faceZ };
+}
+
+/** The rooms of a building in their place in the world. */
+function placeRooms(on: Frame, inside: NonNullable<Layout['buildings'][number]['inside']>): Inside {
+  return {
+    door: inside.door,
+    partitions: inside.walls.map(([from, to]) => ({
+      ...onMap(on, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]),
+      ...wayOnMap(on, [from[1] - to[1], to[0] - from[0]]),
+      width: Math.sqrt((to[0] - from[0]) ** 2 + (to[1] - from[1]) ** 2),
+      depth: PARTITION,
+    })),
+    rooms: inside.rooms.map(({ id, ...room }) => ({
+      id,
+      ...placeBox(on, { ...room, faces: [0, 1] }),
+    })),
+  };
+}
+
 /** Puts buildings, fields, things, spots, and plants in their places in the world. */
 export function placeParts(
   { id, ...parts }: Parts,
@@ -390,14 +464,28 @@ export function placeParts(
       ...placeBox(frame, b),
       floors: b.floors,
       variety: b.variety ?? varietyOf(id, b.id),
+      ...(b.chalk !== undefined && { chalk: b.chalk }),
+      ...(b.inside && { inside: placeRooms(roomsMap(frame, b), b.inside) }),
     })),
     fields: parts.fields.map((f): Field => ({
       ...placeBox(frame, f),
       variety: f.variety ?? varietyOf(id, nameAt('field', f.at)),
       scorched: (f.scorched ?? []).map(([x, z, radius]) => ({ x: -x, z, radius })),
+      ...(f.crop && { crop: f.crop }),
+      ...(f.open && { isOpen: true }),
     })),
-    fixtures: placeThings(id, frame, parts.things),
-    spots: placeSpots(frame, parts.spots),
+    fixtures: [
+      ...placeThings(id, frame, parts.things),
+      ...parts.buildings.flatMap((b) =>
+        b.inside ? placeThings(id, roomsMap(frame, b), b.inside.things) : [],
+      ),
+    ],
+    spots: [
+      ...placeSpots(frame, parts.spots),
+      ...parts.buildings.flatMap((b) =>
+        b.inside ? placeSpots(roomsMap(frame, b), b.inside.spots) : [],
+      ),
+    ],
     plants: (parts.plants ?? []).map(({ species, at, turn, size, variety }) => ({
       species,
       ...onMap(frame, at),
@@ -434,7 +522,12 @@ export function placeLayout(
     id,
     radius: layout.radius,
     squareRadius: layout.squareRadius,
-    streets: layout.streets.map((s) => drawLine(frame, s.points)),
+    reach: layout.reach,
+    cultureId: layout.culture,
+    streets: [...layout.streets.map((s) => s.points), ...(layout.lanes ?? [])].map((line) =>
+      drawLine(frame, line),
+    ),
+    yards: (layout.yards ?? []).map((yard) => placeBox(frame, yard)),
     bare: layout.buildings.filter((b) => b.bare).map((b) => b.id),
     camps,
     ...placeParts(layout, frame),

@@ -262,6 +262,24 @@ export function facePainter(person: Appearance, { shut = false, open }: Expressi
     }
   };
 
+  /** Small old scars on the left: a cross on the cheek, and a cut along the jaw. */
+  const scarred = (at: Dab, away: number, side: number): Rgb | null => {
+    if (!face.scars || side < 0) return null;
+    // Two short cuts that cross, one pixel wide, with a shadow under each.
+    const [across, up] = [away - 17, at.y - (NOSE + 1)];
+    if (face.scars.includes('cheek') && Math.abs(across) < 4 && Math.abs(up) < 5) {
+      if (across === Math.round(up * 0.8) || across === -Math.round(up * 0.8))
+        return fleshTone(flesh, 0.92);
+      if (across === Math.round((up + 1) * 0.8)) return fleshTone(flesh, 0.44);
+    }
+    if (face.scars.includes('jaw') && away > 9 && away < 25) {
+      const line = MOUTH - 9 + Math.round((away - 9) * 0.55);
+      if (at.y === line) return fleshTone(flesh, away % 5 === 0 ? 0.6 : 0.93);
+      if (at.y === line - 1) return fleshTone(flesh, 0.42);
+    }
+    return null;
+  };
+
   return (at) => {
     const right = at.x >= WIDE / 2;
     const away = right ? at.x - WIDE / 2 : WIDE / 2 - 1 - at.x;
@@ -285,6 +303,8 @@ export function facePainter(person: Appearance, { shut = false, open }: Expressi
       const marked = mark(at, away, side);
       if (marked) return marked;
     }
+    const old = scarred(at, away, side);
+    if (old) return old;
 
     let value = 0.64 + (tilingNoise(at.u * 9, at.v * 6, 9, 3) - 0.5) * 0.07;
     // Light on the brow, the bridge of the nose, the cheekbones, and the chin.
@@ -305,6 +325,19 @@ export function facePainter(person: Appearance, { shut = false, open }: Expressi
     const high = shape.high[i];
     if (!shut && high !== undefined && j === high + (soft ? 3 : 2)) value -= 0.16;
     if (aged) value -= near(away, 9, 5) * near(y, EYES - 3, 2) * 0.16;
+    if (face.worn) {
+      // Bags under the eyes, folds from the nose down past the mouth, and hollow cheeks.
+      const pouch = EYES - 4 - near(away, 10, 6) * 2;
+      value -= near(away, 10, 6) * near(y, pouch, 1.6) * 0.24;
+      const foldAt = 7 + Math.max(0, NOSE + 2 - y) * 0.42;
+      if (y < NOSE + 3 && y > MOUTH - 7) {
+        value -= near(away, foldAt, 1.6) * 0.26;
+        value += near(away, foldAt + 2, 1.8) * 0.06;
+      }
+      value -= near(away, 21, 6) * near(y, MOUTH + 4, 8) * 0.1;
+      // Two short furrows between the brows.
+      if ((away === 2 || away === 3) && y > BROWS && y < BROWS + 6) value -= 0.12;
+    }
 
     const base = fleshTone(flesh, value);
     // Blood in the cheeks, the tip of the nose, around the eyes, and at the ears.

@@ -25,6 +25,7 @@ export function makerOf(asset: Asset, picks: Picks): Make | null {
   const { kind, key } = asset;
   switch (kind) {
     case 'person':
+    case 'look':
     case 'class':
     case 'folk':
     case 'race':
@@ -66,7 +67,7 @@ export function makerOf(asset: Asset, picks: Picks): Make | null {
     case 'dog-movement':
       return dogMaker(picks.dog ?? '', key, picks);
     case 'wolf-movement':
-    case 'scrattling-movement':
+    case 'goblin-movement':
       return foeMaker(picks.foe ?? '', key, picks);
     case 'model':
       return modelMaker(asset, picks);

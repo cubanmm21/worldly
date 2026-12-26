@@ -54,7 +54,7 @@ class Dummy implements Actor {
 
 function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<Deed> } {
   const dice = new Dice(seedRng(seed));
-  const kinds = ['bandit', 'bandit-spearman', 'bandit-archer', 'wolf', 'scrattling'];
+  const kinds = ['bandit', 'bandit-spearman', 'bandit-archer', 'wolf', 'goblin'];
   // On both sides someone who has learned every ability of a class.
   const learned = [EARLY_CLASSES[0], dice.pick(EARLY_CLASSES)].map((classId, i) => ({
     ...heroFighter(classId ?? 'fighter', { x: i * 5 - 5, z: 5 }, 1, 6),

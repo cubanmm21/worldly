@@ -11,7 +11,7 @@ import type { Culture } from '../../../core/culture';
 import { applyHandwork, TEMPLATE_SEED, type Handwork, type Target } from '../../../core/handwork';
 import { Land, METRES, outwardFrom, roadInto, worldFor, type Handmade } from '../../../core/land';
 import { frameToward, placeLayout, type Frame, type Layout } from '../../../core/layout';
-import { planTown, type Box, type Spot, type TownPlan } from '../../../core/townPlan';
+import { isIndoors, planTown, type Box, type Spot, type TownPlan } from '../../../core/townPlan';
 import { settlementById } from '../../../core/world';
 import { onItsMap, type Clutter, type Maps, type Ways } from './items';
 
@@ -93,7 +93,11 @@ export class DraftLand extends Land {
       .filter((r) => r.length > 0);
     return {
       ways: [...plan.streets, ...plan.camps.flatMap((c) => c.lanes), ...roads],
-      spots: [...plan.spots, ...plan.camps.flatMap((c) => c.spots)],
+      // Whoever stands in a room is in nobody's way outside.
+      spots: [
+        ...plan.spots.filter((s) => !isIndoors(plan, s)),
+        ...plan.camps.flatMap((c) => c.spots),
+      ],
     };
   }
 }

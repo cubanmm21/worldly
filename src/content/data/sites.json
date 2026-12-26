@@ -15,7 +15,7 @@
           "height": 20.5,
           "from": "sea",
           "bank": 58,
-          "rough": 5,
+          "rough": 2,
           "at": [20, 215],
           "faces": [0, -1],
           "size": [95, 12]
@@ -39,6 +39,12 @@
           "at": [20, 210],
           "faces": [0, -1],
           "note": "Whoever looks down on the village."
+        },
+        {
+          "id": "from-the-north",
+          "at": [20, 250],
+          "faces": [0, -1],
+          "note": "The foot of the hill, coming home: the smoke is one column."
         }
       ],
       "seenFrom": 45,
@@ -255,6 +261,84 @@
           "at": [50, 960],
           "faces": [-1, 0],
           "note": "Someone at the end of the cave."
+        },
+        {
+          "id": "rim",
+          "at": [38, 856],
+          "faces": [-1, 1],
+          "note": "Whoever lies down and looks."
+        },
+        {
+          "id": "beside-the-rim",
+          "at": [40, 857],
+          "faces": [-1, 1],
+          "note": "Mara."
+        },
+        {
+          "id": "under-the-oak",
+          "at": [11, 868],
+          "faces": [0, 1],
+          "note": "Where the hero sleeps after the fight."
+        },
+        {
+          "id": "by-the-oak",
+          "at": [14, 870],
+          "faces": [0, -1],
+          "note": "Whoever stands before the seven."
+        },
+        {
+          "id": "the-seven",
+          "at": [15, 867],
+          "faces": [0, 1],
+          "note": "Where the seven are laid."
+        },
+        {
+          "id": "map-wall",
+          "at": [24, 914],
+          "faces": [0, 1],
+          "note": "Before the skin on the wall of the big shelter."
+        },
+        {
+          "id": "sacks",
+          "at": [12, 890],
+          "faces": [-1, 0],
+          "note": "The grain sacks."
+        },
+        {
+          "id": "wheel",
+          "at": [29, 892],
+          "faces": [1, 0],
+          "note": "The wheel of the Ketches’ cart."
+        },
+        {
+          "id": "banner",
+          "at": [17, 913],
+          "faces": [0, 1],
+          "note": "The banner of feathers."
+        },
+        {
+          "id": "weapons",
+          "at": [11, 896],
+          "faces": [-1, 0],
+          "note": "The rack of small weapons."
+        },
+        {
+          "id": "fallen",
+          "at": [22, 892],
+          "faces": [0, -1],
+          "note": "The dead goblins by the fire."
+        },
+        {
+          "id": "calts-pack",
+          "at": [28, 904],
+          "faces": [1, 0],
+          "note": "Calt’s pack."
+        },
+        {
+          "id": "by-calt",
+          "at": [27, 906],
+          "faces": [1, 0],
+          "note": "Whoever kneels by Calt."
         }
       ],
       "plants": [],
@@ -321,6 +405,281 @@
       "seenFrom": 60,
       "says": ["There. Down in the hollow. Fires."],
       "marked": "heard"
+    },
+    {
+      "id": "north-road",
+      "name": "the north road",
+      "kind": "landmark",
+      "at": [-6, 165],
+      "faces": [0, -1],
+      "reach": 8,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [],
+      "spots": [
+        {
+          "id": "milestone",
+          "at": [-6, 165],
+          "faces": [0, 1],
+          "note": "Calt, forty yards ahead of the company."
+        }
+      ],
+      "plants": [],
+      "cleared": [],
+      "seenFrom": 30,
+      "says": ["Straight on for the wood."],
+      "marked": "seen"
+    },
+    {
+      "id": "first-camp",
+      "name": "the edge of the wood",
+      "kind": "camp",
+      "at": [-20, 372],
+      "faces": [0, -1],
+      "reach": 20,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "cook-fire",
+          "at": [-20, 372],
+          "faces": [0, -1]
+        }
+      ],
+      "spots": [
+        {
+          "id": "cairn",
+          "at": [-16, 377],
+          "faces": [0, 1],
+          "note": "Whoever puts a stone on the cairn."
+        },
+        {
+          "id": "lantern",
+          "at": [-23, 375],
+          "faces": [0, -1],
+          "note": "Lieutenant Hest with the orders."
+        },
+        {
+          "id": "blanket",
+          "at": [-15, 369],
+          "faces": [0, -1],
+          "note": "The hero’s blanket."
+        },
+        {
+          "id": "blaze",
+          "at": [-24, 378],
+          "faces": [0, 1],
+          "note": "Whoever reads the mark on the beech."
+        }
+      ],
+      "plants": [],
+      "cleared": [
+        {
+          "at": [-20, 372],
+          "radius": 14
+        }
+      ],
+      "seenFrom": 30,
+      "says": ["That’s where the trees begin."],
+      "marked": "seen"
+    },
+    {
+      "id": "stripped-trees",
+      "name": "the stripped trees",
+      "kind": "landmark",
+      "at": [30, 445],
+      "faces": [0, -1],
+      "reach": 10,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [],
+      "spots": [
+        {
+          "id": "the-pear",
+          "at": [32, 447],
+          "faces": [0, 1],
+          "note": "Whoever looks up into the pear."
+        }
+      ],
+      "plants": [],
+      "cleared": [
+        {
+          "at": [30, 445],
+          "radius": 7
+        }
+      ],
+      "seenFrom": 30,
+      "says": ["No fruit. Not one."],
+      "marked": "seen"
+    },
+    {
+      "id": "second-camp",
+      "name": "a small fire",
+      "kind": "camp",
+      "at": [42, 628],
+      "faces": [0, -1],
+      "reach": 9,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [],
+      "spots": [
+        {
+          "id": "blanket",
+          "at": [46, 624],
+          "faces": [0, -1],
+          "note": "The hero’s blanket."
+        }
+      ],
+      "plants": [],
+      "cleared": [
+        {
+          "at": [42, 628],
+          "radius": 7
+        }
+      ],
+      "seenFrom": 30,
+      "says": ["Flat enough to lie down on."],
+      "marked": "seen"
+    },
+    {
+      "id": "buried-fire",
+      "name": "the round clearing",
+      "kind": "camp",
+      "at": [-30, 690],
+      "faces": [0, -1],
+      "reach": 10,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [],
+      "spots": [
+        {
+          "id": "embers",
+          "at": [-30, 691],
+          "faces": [0, 1],
+          "note": "Whoever looks at the turned earth."
+        },
+        {
+          "id": "holly",
+          "at": [-24, 694],
+          "faces": [0, 1],
+          "note": "Where the tailboard is hidden."
+        }
+      ],
+      "plants": [],
+      "cleared": [
+        {
+          "at": [-30, 690],
+          "radius": 7
+        }
+      ],
+      "seenFrom": 30,
+      "says": ["You’d never see in here from outside."],
+      "marked": "seen"
+    },
+    {
+      "id": "the-stake",
+      "name": "the stake",
+      "kind": "landmark",
+      "at": [10, 775],
+      "faces": [0, -1],
+      "reach": 10,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [],
+      "spots": [],
+      "plants": [],
+      "cleared": [
+        {
+          "at": [10, 775],
+          "radius": 7
+        }
+      ],
+      "seenFrom": 30,
+      "says": ["Feathers. And it’s gone quiet."],
+      "marked": "seen"
+    },
+    {
+      "id": "last-camp",
+      "name": "the last camp",
+      "kind": "camp",
+      "at": [75, 790],
+      "faces": [0, -1],
+      "reach": 9,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [],
+      "spots": [
+        {
+          "id": "by-calt",
+          "at": [76, 791],
+          "faces": [0, 1],
+          "note": "Whoever sits by Calt."
+        },
+        {
+          "id": "blanket",
+          "at": [71, 787],
+          "faces": [0, -1],
+          "note": "The hero’s blanket."
+        }
+      ],
+      "plants": [],
+      "cleared": [
+        {
+          "at": [75, 790],
+          "radius": 7
+        }
+      ],
+      "seenFrom": 30,
+      "says": ["No fire here. No talking, either."],
+      "marked": "seen"
+    },
+    {
+      "id": "dark-fields",
+      "name": "the dark fields",
+      "kind": "farm",
+      "at": [-200, -40],
+      "faces": [0, -1],
+      "reach": 12,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [],
+      "spots": [],
+      "plants": [],
+      "cleared": [],
+      "seenFrom": 30,
+      "says": ["There’s a gate. It’s shut."],
+      "marked": "seen"
     }
   ]
 }

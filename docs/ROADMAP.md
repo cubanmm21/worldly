@@ -78,7 +78,7 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-19 | The dialogue camera: over the shoulder or wherever both speakers are seen best, worked out for each spot, with changes between the speakers; and mouths that move while people talk. Asked for by the owner, 2026-12-26 | M1-15 | done |
 | M1-20 | Conversations know who speaks and what was said: a speaker for each conversation, one-time choices as a mark in the data, and a memory of who made which. The foundation of [co-op](design/coop.md), and useful alone: nobody repeats themselves | M1-19 | done |
 | M1-21 | Reputation: people, places, and factions remember each character they dealt with, and the Company as a whole; word travels; it shows in what people say and do. Bounties on a character or the Company, each with a story to clear it. Needed by the time the Prologue ends (M1-13), whose warrant is the first of them. Starts with its design doc, from the outline in [co-op](design/coop.md#reputation-whom-the-world-remembers) | M1-20 | todo |
-| M1-22 | The Prologue, playable from the road home to the ash, from the owner's story bible: Ashfield, two neighbours, the wild land, the Rooks' Hollow, the army, companions, story fights, and the fire (see [the plan](plans/prologue.md) and [the story](design/story.md)) | in progress |
+| M1-22 | The Prologue, playable from the road home to the ash, from the owner's story bible: Ashfield, two neighbours, the wild land, the Rooks' Hollow, the army, companions, story fights, and the fire (see [the plan](plans/prologue.md) and [the story](design/story.md)) | M1-16, M1-20 | in progress |
 
 ## M3: Fight
 
@@ -92,7 +92,7 @@ whole game together and decide what needs review and polish before anything new 
 | M3-02 | Fights in the world: bands of enemies on the road and in the wild, beginning, aiming, playing out, and ending a fight | M3-01 | done |
 | M3-03 | The controls of a fight: order of turns, actions, odds at the pointer, how it ended | M3-01 | done |
 | M3-04 | Fighting movements for people: blows by weapon, being hit, blocking, falling, dying | M3-01 | done |
-| M3-05 | Enemies: wolves, scrattlings, bandits | M3-01 | done |
+| M3-05 | Enemies: wolves, goblins, bandits | M3-01 | done |
 | M3-06 | Injuries that weaken and heal, binding them, and the death of the hero | M3-02 | done |
 | M3-07 | Things that break, fire, and other surfaces; throwing | M3-02 | todo |
 | M3-08 | Abilities for the Scholar, the Ranger, and the Wanderer: today only the Fighter has one of their own, so the Scholar and the Wanderer are weak alone | M3-02 | done |

@@ -1,0 +1,74 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "after-family",
+  "title": "The Cord",
+  "with": "angelle",
+  "start": "cord",
+  "passages": {
+    "cord": {
+      "text": "Angelle has seen what is on your wrist. You don't remember putting it there.\n\n\"That's a child's knot,\" she says.",
+      "versions": [
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "a3-token-taken"
+              }
+            },
+            {
+              "flag": "a3-tags-taken"
+            }
+          ],
+          "text": "Angelle has seen the tags. You had them out, and were putting them in order.\n\n\"One of those had a child,\" she says. She is looking at your face, and not at them."
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "a3-token-taken"
+              }
+            }
+          ],
+          "text": "\"There was one that you liked,\" says Angelle. \"I can tell by which one you leave out.\""
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "a5-hook-family"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nine",
+          "text": "\"She's nine. She thinks he fights monsters.\"",
+          "when": [
+            {
+              "flag": "a1-calt-family"
+            }
+          ],
+          "goto": "tell"
+        },
+        {
+          "id": "wife",
+          "text": "\"He had a family. In a garrison town, somewhere.\"",
+          "goto": "tell"
+        },
+        {
+          "id": "no",
+          "text": "\"Not now.\"",
+          "end": true
+        }
+      ]
+    },
+    "tell": {
+      "text": "\"Then somebody will be writing to them,\" says Angelle. \"In a very nice hand.\" She pulls your sleeve down over your wrist, and pats it. \"I'd want it to be a person.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Nod",
+          "end": true
+        }
+      ]
+    }
+  }
+}

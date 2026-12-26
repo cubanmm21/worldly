@@ -53,6 +53,13 @@ export function allConditions(data: GameContent): Asked[] {
         conditions: s.when ?? [],
       })),
     ),
+    ...Object.values(data.posts).flatMap((p) =>
+      p.stays.map((s) => ({ where: `Post "${p.id}"`, conditions: s.when ?? [] })),
+    ),
+    ...Object.values(data.columns).map((c) => ({
+      where: `Column "${c.id}"`,
+      conditions: [...(c.when ?? []), ...(c.halts ?? []), ...(c.disperses ?? [])],
+    })),
     ...Object.values(data.points).map((p) => ({
       where: `Point "${p.id}"`,
       conditions: p.when ?? [],

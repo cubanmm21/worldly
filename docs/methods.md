@@ -163,3 +163,16 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
   loading fails with "reading '_zod'". Give the part of the state a small file, as `guardLog.ts`.
 - CSS `rotate` comes before `transform` and turns a `translate` too. Rotate a pseudo-element instead.
 - Load a save made in the middle of a fight, a scene, and a film. It found what no test had.
+- Test what takes minutes (walking home, a column breaking up) by running its stage part in vitest, in
+  steps of 0.1 s with nobody watching. It takes seconds, and pictures cannot show it.
+- `src/core` has no sine, arctangent, or `Math.hypot`: turn a direction by the half-angle fraction
+  (`turned` in `posts.ts`). Run lint before building on new core code.
+- New armour or a held thing also needs numbers in `armour.json` or `weapons.json` and a place in the
+  editor's catalogue. Look at every new pose in a skirt, up close.
+- For frame times open `gallery.html?show=play`, run `delete worldly.stage.draw`, then `runTrials()`.
+  Pictures without a window use a clock of their own.
+- Make a large layout with a small script that checks for overlaps and draws a map, then let the real
+  tests judge it. In tests over hundreds of things, work out the plan once.
+- Where a near and a far shape swap, light both the same way: the seam came from the light, not the
+  shapes. Fill dense planting with a low, uneven body and put a few real blades on top.
+- After a merge that changes modules, restart Vite before believing an error in the page.

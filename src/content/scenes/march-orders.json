@@ -1,0 +1,78 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-orders",
+  "title": "Orders by Lantern",
+  "with": "hest",
+  "start": "lantern",
+  "passages": {
+    "lantern": {
+      "text": "Hest stands the lantern on the ground and lays the Captain's orders beside it, so that everyone can see for themselves.\n\n\"Squads from here. More ground that way. Calt, the deep wood is yours.\" There are some low whistles. \"That heap of stones is the cairn. Everybody is back at it by dusk on the third day. That's the day after tomorrow, Tilney.\"\n\n\"I know, sir,\" says Joss.",
+      "effects": [
+        {
+          "setFlag": "a2-first-camp"
+        },
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "sleep-at-the-edge"
+        }
+      ],
+      "choices": [
+        {
+          "id": "read",
+          "text": "Read the orders",
+          "effects": [
+            {
+              "read": "the-orders"
+            }
+          ],
+          "goto": "read"
+        },
+        {
+          "id": "if",
+          "text": "\"And if we find what we're looking for?\"",
+          "goto": "if"
+        },
+        {
+          "id": "done",
+          "text": "Look at the wood",
+          "goto": "done"
+        }
+      ]
+    },
+    "read": {
+      "text": "Monster or separatist. The Captain has very clear handwriting.",
+      "choices": [
+        {
+          "id": "if",
+          "text": "\"And if we find what we're looking for?\"",
+          "goto": "if"
+        },
+        {
+          "id": "done",
+          "text": "Look at the wood",
+          "goto": "done"
+        }
+      ]
+    },
+    "if": {
+      "text": "\"Look, count, come back and tell me. Engage only if you must.\" She turns to Calt. \"He'll tell you he understands that.\"\n\n\"I understand that,\" says Calt.",
+      "choices": [
+        {
+          "id": "done",
+          "text": "Look at the wood",
+          "goto": "done"
+        }
+      ]
+    },
+    "done": {
+      "text": "The trees begin ten paces past the light. \"Get some sleep,\" says Hest. She picks up the lantern, and there are no trees at all.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Find your place in the camp",
+          "end": true
+        }
+      ]
+    }
+  }
+}

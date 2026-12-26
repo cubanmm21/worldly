@@ -1,0 +1,50 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "walk-smoke-three",
+  "title": "Afternoon",
+  "start": "column",
+  "passages": {
+    "column": {
+      "text": "It has all run together. It goes up wide and slow and very tidy, and the top of it leans over the road.\n\nNobody has said anything for a mile.",
+      "versions": [
+        {
+          "when": [
+            {
+              "any": [
+                {
+                  "companion": "idony-marsh",
+                  "is": "with"
+                },
+                {
+                  "companion": "nell-ketch",
+                  "is": "with"
+                },
+                {
+                  "companion": "garrick-stoll",
+                  "is": "with"
+                },
+                {
+                  "companion": "sela-thorne",
+                  "is": "with"
+                }
+              ]
+            }
+          ],
+          "text": "It has all run together. It goes up wide and slow and very tidy, and the top of it leans over the road.\n\nNone of you has said anything for a mile. You are all walking faster."
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "text": "Walk",
+          "effects": [
+            {
+              "setFlag": "a4-afternoon"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

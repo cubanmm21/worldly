@@ -73,6 +73,13 @@ Rules:
 - The edge of the world no longer shows beside the map (M1-09).
 
 ### Changed
+- Ashfield is a real farming town now, many times larger: lanes of homes with yards and gardens,
+  a square with the elder's hall, tradespeople's houses, huge barns, granaries and silos, a
+  windmill and a watchtower, and fields on every side, some of them scorched. The camps around
+  it have moved out to match (M1-16).
+- One can walk into the elder's hall. The roof opens, and shows the great room, the kitchen, and
+  the records (M1-16).
+- Large fields are planted blade by blade near the hero, and stay full to the horizon (M1-16).
 - Settings have their usual names and are grouped into Audio, Interface, Display, and Graphics (M1-06).
 - People's faces have real relief, finer eyes, and proper beards; hands have
   fingers; bodies, necks, and joints are better shaped (M1-08).
@@ -85,6 +92,10 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- The second half of the Prologue's story, as data: ten chapters from the briefing in the elder's hall to
+  the well in the ash, with 103 scenes, the squad of seven, what the companions say on every night, the
+  evidence and the papers of the Hollow, and bare sites from the north road to the dark fields. A test
+  walks it to its end alone, with companions, down to the village, into the dark, and both (M1-22).
 - Quests, with the task at hand on screen, a journal (J), and a mark that shows the way in the
   world, at the edge of the picture, and on the map (M1-20).
 - People and things to use anywhere, in settlements and at sites, that change as the story goes on.
@@ -101,6 +112,12 @@ Rules:
   it, a creek with a ford, and the Rooks' Hollow with its cave (M1-16).
 - Every new campaign plays in the same land, with luck of its own (M1-16).
 
+- The Royal Army is in Ashfield. Sentries keep watch, pairs walk their rounds, a row drills under a
+  sergeant, cooks tend their fires, and others sit by them; at night most are in their tents. They
+  greet the hero and talk among themselves. Captain Vane, his officers, the squad, the clerk, and the
+  scouts have their looks, with half-plate, scale, cloaks, cords, and the rest (M1-22).
+- A marching column with banners and carts, which the story can put on the road, halt, and send to its
+  tents (M1-22).
 - The world editor, for development only (`npm run editor`). **Assets** shows every asset of the game
   in one list, 529 so far, to turn, light, and mark as good or in need of rework, with a note.
   **World** opens the template world to move, turn, add, and remove buildings, things, and plants by
@@ -116,7 +133,7 @@ Rules:
   is shown as in a film, with its name, and is then on the map; anything else out of sight gets a
   glance. Walking goes the way the camera looks. Cinematic Camera in the settings turns it off
   (M1-15).
-- Combat, in the world itself. Wolves, scrattlings, and bandits wait along the roads and in the
+- Combat, in the world itself. Wolves, goblins, and bandits wait along the roads and in the
   wild; they notice the hero, or the hero walks up to them, and the fight is played in turns on
   the very ground they stand on. Height, cover, walls, and darkness count (M3-01, M3-02).
 - The controls of a fight: whose turn comes when, what can be done, and the chance to hit with
@@ -128,7 +145,7 @@ Rules:
   as fast when bound. Health comes back slowly with time (M3-06).
 - Death is for good: a hero who dies has their story closed, and the title screen remembers
   where they fell (M3-06).
-- Bodies for every enemy: wolves that stalk, lunge, and slash; scrattlings that run on all fours
+- Bodies for every enemy: wolves that stalk, lunge, and slash; goblins that run on all fours
   and spit the stones they sling; and bandits, each with a face, a people, and worn clothes of
   their own (M3-05).
 - A new campaign opens over the painted map, with a few lines about the land and whoever rules it,

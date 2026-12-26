@@ -13,7 +13,7 @@ import { partsOf, type Surface } from '../models';
 import { leather } from '../paint';
 import { pick, type Piece } from '../piece';
 import { rgb } from '../../pixels';
-import { patch, type Hang, type Point } from '../sculpt';
+import { patch, type Hang, type Point, type Sculpt } from '../sculpt';
 import { armSpace, SIDES } from '../skeleton';
 import { aroundArm, aroundHips, aroundTrunk, lifted, overShoulder, type Wrap } from '../wrap';
 import { belt, onBody } from './clothes';
@@ -72,8 +72,13 @@ function skirtWrap(
   };
 }
 
-/** A riding coat of overlapping scales, closed in front with toggles. */
-export const scale: Piece = {
+/**
+ * A riding coat of overlapping scales, closed in front with toggles. `shoulders`
+ * puts something else over them than a cap of scales.
+ */
+export const scaleCoat = (
+  shoulders?: (s: Sculpt, m: Measures, colours: readonly string[]) => void,
+): Piece => ({
   colours: ['#c09a4a', '#6e4526', '#d0a044'],
   bulk: 0.016,
   flare: SPREAD,
@@ -126,12 +131,20 @@ export const scale: Piece = {
           put('sleeve', upper, ([x, y, z]) => arm([x, low + y, z + (low + 0.148) * 0.03]));
         }
         bind(put, upper, 2, (t, y, z) => arm([(t * 2 - 1) * HALF.arm, -0.146 + y, z + 0.003]));
-        if (!mantled) put('cap', upper, lifted(overShoulder(m), 0.006));
+        if (!mantled && !shoulders) put('cap', upper, lifted(overShoulder(m), 0.006));
       });
     }
-    if (!covered) belt(s, m, 0.022, hide, { high: 0.046 });
+    if (!mantled) shoulders?.(s, m, colours);
+    if (!covered)
+      belt(s, m, 0.022, hide, {
+        high: 0.046,
+        ...(shoulders ? { metal: colours[2] ?? '#8a8f96' } : {}),
+      });
   },
-};
+});
+
+/** The coat as riders wear it. */
+export const scale: Piece = scaleCoat();
 
 /** Rows of small upright plates laced to each other, with shoulder guards and a skirt split for riding. */
 export const lamellar: Piece = {

@@ -28,6 +28,7 @@ export const HAIR_STYLES = [
   'topknot',
   'bun',
   'shavedSides',
+  'swept',
 ] as const;
 
 /** Every beard, by id. */
@@ -40,6 +41,12 @@ export const BEARDS = [
   'full',
   'braided',
 ] as const;
+
+/** Ways hair goes grey before it is grey altogether. */
+export const GREYING = ['temples', 'salted'] as const;
+
+/** Where small old scars can be, on the left of the face. */
+export const SCARS = ['cheek', 'jaw'] as const;
 
 /** Every build, from the lightest to the heaviest. */
 export const BUILDS = ['slight', 'average', 'sturdy', 'heavy'] as const;
@@ -68,6 +75,14 @@ export const appearanceSchema = z.object({
   hair: z.object({
     style: z.enum(HAIR_STYLES).describe('How the hair is worn'),
     colour: colourSchema.describe('Colour of hair, brows, and beard'),
+    loose: z
+      .literal(true)
+      .optional()
+      .describe('Strands that came loose fall beside the face, for hair that is tied back.'),
+    grey: z
+      .enum(GREYING)
+      .optional()
+      .describe('Going grey at the "temples", or "salted" with grey all over. Not if left out.'),
   }),
   beard: z.enum(BEARDS).describe('How the beard is worn'),
   face: z
@@ -78,6 +93,15 @@ export const appearanceSchema = z.object({
       mouth: variation.describe('Shape of the mouth'),
       eyeColour: colourSchema.describe('Colour of the eyes'),
       mark: z.enum(['none', 'freckles', 'scar', 'lines', 'paint']).describe('A mark on the face'),
+      scars: z
+        .array(z.enum(SCARS))
+        .max(SCARS.length)
+        .optional()
+        .describe('Old scars beside the mark: a cross on the left "cheek", a cut along the "jaw".'),
+      worn: z
+        .literal(true)
+        .optional()
+        .describe('Deep lines and tired eyes, on top of the lines of age.'),
     })
     .describe('Which variation of each part the face has'),
   cloth: z

@@ -1,0 +1,168 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "recon-look",
+  "title": "Above the Hollow",
+  "with": "mara-venn",
+  "start": "rim",
+  "passages": {
+    "rim": {
+      "text": "You lie on your bellies, with your chins in the leaves. Below is a bowl in the ground, and in it a village.\n\nThat is the only word for it. There are roofs, and washing. Somebody is stirring a pot, and somebody else is telling them that they are doing it wrong.",
+      "choices": [
+        {
+          "id": "posts",
+          "text": "Find out where they keep watch",
+          "test": {
+            "skill": "survival",
+            "difficulty": 13,
+            "success": "posts",
+            "failure": "low"
+          }
+        },
+        {
+          "id": "east",
+          "text": "Work round for a look at the east side",
+          "test": {
+            "skill": "stealth",
+            "difficulty": 13,
+            "success": "east",
+            "failure": "low"
+          }
+        },
+        {
+          "id": "shelter",
+          "text": "Watch the big shelter",
+          "test": {
+            "skill": "lore",
+            "difficulty": 12,
+            "success": "shelter",
+            "failure": "low"
+          }
+        },
+        {
+          "id": "count",
+          "text": "Just count with Mara",
+          "goto": "count"
+        }
+      ]
+    },
+    "posts": {
+      "text": "You wait, and look a little to one side of things, as Mara does. One tree has a floor in it. Another has a foot hanging out of it, swinging in time to the drum. On the big rock there is a goblin with a crossbow, and it is asleep.",
+      "effects": [
+        {
+          "setFlag": "a3-knows-lookouts"
+        }
+      ],
+      "choices": [
+        {
+          "id": "east",
+          "text": "Work round for a look at the east side",
+          "test": {
+            "skill": "stealth",
+            "difficulty": 13,
+            "success": "east",
+            "failure": "low"
+          }
+        },
+        {
+          "id": "shelter",
+          "text": "Watch the big shelter",
+          "test": {
+            "skill": "lore",
+            "difficulty": 12,
+            "success": "shelter",
+            "failure": "low"
+          }
+        },
+        {
+          "id": "count",
+          "text": "Count with Mara",
+          "goto": "count"
+        }
+      ]
+    },
+    "east": {
+      "text": "You go forty yards in the time it takes to boil a pot. There is a second way in, cut through the thorns, and trodden hard. By it is a rope pen with three goats. One of them looks straight at you, chewing, and tells nobody.",
+      "effects": [
+        {
+          "setFlag": "a3-knows-east-way"
+        },
+        {
+          "practise": {
+            "skill": "stealth",
+            "amount": 1
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "shelter",
+          "text": "Watch the big shelter",
+          "test": {
+            "skill": "lore",
+            "difficulty": 12,
+            "success": "shelter",
+            "failure": "low"
+          }
+        },
+        {
+          "id": "count",
+          "text": "Count with Mara",
+          "goto": "count"
+        }
+      ]
+    },
+    "shelter": {
+      "text": "It stands on a platform, with a stair, and behind it the hill goes in like a mouth. A big one with a scarred face comes out. Everything within ten steps of her finds something useful to do. She drops a sack on the pile without looking at it.\n\nYou can read the sack from here. You have carried a hundred like it.",
+      "effects": [
+        {
+          "setFlag": "a3-knows-platform"
+        }
+      ],
+      "choices": [
+        {
+          "id": "count",
+          "text": "Count with Mara",
+          "goto": "count"
+        }
+      ]
+    },
+    "low": {
+      "text": "A round goes by. You had not heard it, and Mara's hand is on the back of your neck, pressing your face into the leaves. Feet go past, close enough to count the toes. The last one drags a heel. An ant explores your ear.\n\nAfter a hundred breaths the hand goes away. \"Ants,\" whispers Mara, with feeling. She has them too.",
+      "choices": [
+        {
+          "id": "count",
+          "text": "Count from here",
+          "goto": "count"
+        }
+      ]
+    },
+    "count": {
+      "text": "\"Twenty-five,\" says Mara.\n\nYou had twenty-three, and one that was a bush.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Go back the way you came",
+          "effects": [
+            {
+              "setFlag": "a3-recon-done"
+            },
+            {
+              "hours": 2
+            },
+            {
+              "advanceQuest": "the-silent-village",
+              "to": "the-plan"
+            },
+            {
+              "moveTo": {
+                "site": "last-camp",
+                "spot": "by-calt"
+              }
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

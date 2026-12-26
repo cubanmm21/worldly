@@ -1,0 +1,33 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "walk-leaving",
+  "title": "Leaving",
+  "start": "go",
+  "passages": {
+    "go": {
+      "text": "Morning. The Hollow looks like any place that people have moved out of.\n\nYou check the pack, and the strap. Then you find that you are counting, and stop.",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a3-map-taken"
+            }
+          ],
+          "text": "Morning. The Hollow looks like any place that people have moved out of.\n\nThe map has got warm inside your shirt. You check the pack, and the strap. Then you find that you are counting, and stop."
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "a4-left-hollow"
+        }
+      ],
+      "choices": [
+        {
+          "id": "south",
+          "text": "South",
+          "end": true
+        }
+      ]
+    }
+  }
+}

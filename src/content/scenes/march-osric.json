@@ -1,0 +1,79 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-osric",
+  "title": "Osric Wend",
+  "with": "osric-wend",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "march-osric"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"They have the hall, so I have the kitchen. It's warmer.\" He has the oilskin on his knee. \"That lieutenant read all of it. Did you see? She turned them over.\"",
+      "choices": [
+        {
+          "id": "find",
+          "text": "\"We'll find them, Master Wend.\"",
+          "goto": "find"
+        },
+        {
+          "id": "eat",
+          "text": "\"Have you eaten?\"",
+          "goto": "eat"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Go on, {name}. You were always late for things that mattered, and early for pies.\"",
+      "choices": [
+        {
+          "id": "find",
+          "text": "\"We'll find them, Master Wend.\"",
+          "goto": "find"
+        },
+        {
+          "id": "eat",
+          "text": "\"Have you eaten?\"",
+          "goto": "eat"
+        },
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "find": {
+      "text": "\"Find them or don't. Only write it down, whichever it is. Then there'll be two of us who did.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    },
+    "eat": {
+      "text": "\"There was an egg.\" He thinks back. \"I believe I gave it to a captain.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Say goodbye",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-tags",
+  "title": "Six Names, and One",
+  "start": "tags",
+  "passages": {
+    "tags": {
+      "text": "Mara's tag is on a bootlace. Pell's has a second name scratched out on the back of it: he won it from somebody. Joss's is still bright.\n\nDorran's you have to reach for. Wen had hers sewn into her sleeve, with very small stitches. Had's you find on the east path, a long way out, and past all three of them.",
+      "versions": [
+        {
+          "when": [
+            {
+              "companion": "idony-marsh",
+              "is": "with"
+            },
+            {
+              "flag": "a2-names-in-ledger"
+            }
+          ],
+          "text": "Idony holds her ledger open and says the names as you find them, spelt the way they told her. She gets through Venn, and Harker, and Alder. At Tilney she says the letters one at a time.\n\nDorran's you have to reach for. Had's you find on the east path, a long way out, and past all three of them."
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "a3-tags-taken"
+        },
+        {
+          "evidence": "squad-tags"
+        }
+      ],
+      "choices": [
+        {
+          "id": "calt",
+          "text": "Then Calt's",
+          "goto": "calt"
+        }
+      ]
+    },
+    "calt": {
+      "text": "\"B. CALT. N CO.\" There is a dent in it. You will never hear about the dent now, or the pig.",
+      "choices": [
+        {
+          "id": "keep",
+          "text": "Put them where they won't rattle",
+          "end": true
+        }
+      ]
+    }
+  }
+}

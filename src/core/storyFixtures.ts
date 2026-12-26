@@ -130,7 +130,7 @@ const guards = read(guardSchema, [
   {
     id: 'cart-thieves',
     name: 'Thieves',
-    foes: [{ foeId: 'bandit', as: 'the-thief' }, { foeId: 'scrattling' }],
+    foes: [{ foeId: 'bandit', as: 'the-thief' }, { foeId: 'goblin' }],
     allies: [{ foeId: 'bandit-spearman', as: 'bram' }],
     flag: 'thieves-beaten',
     silver: 12,
@@ -380,17 +380,39 @@ const scenes = read(sceneSchema, [
   },
 ]);
 
+/** Whether something is said or done whatever the story of the game has come to. */
+const always = ({ when }: { readonly when?: readonly unknown[] | undefined }): boolean =>
+  !when?.length;
+
+/** The people of the game as they are without its story, so that the sample stands on its own. */
+const bystanders = Object.fromEntries(
+  Object.values(gameData.residents)
+    .filter((r) => r.stays.some(always))
+    .map((r) => [r.id, { ...r, stays: r.stays.filter(always), scenes: r.scenes.filter(always) }]),
+);
+const chatter = Object.fromEntries(Object.entries(gameData.remarks).filter(([, r]) => always(r)));
+/** What they and the animals have to say then. */
+const small = Object.fromEntries(
+  [
+    ...Object.values(bystanders).flatMap((r) => r.scenes.map((x) => x.sceneId)),
+    ...Object.values(gameData.animals).map((a) => a.sceneId),
+  ].map((id) => [id, gameData.scenes[id]!]),
+);
+
 /** The real game data with the sample story added. */
 export const storyContent: GameContent = {
   ...gameData,
-  residents: { ...gameData.residents, ...residents },
-  points: { ...gameData.points, ...points },
-  quests: { ...gameData.quests, ...quests },
-  scenes: { ...gameData.scenes, ...scenes },
+  residents: { ...bystanders, ...residents },
+  remarks: chatter,
+  points,
+  quests,
+  scenes: { ...small, ...scenes },
   companions,
   gear,
   chapters,
   cues,
+  // The sample has no soldiers on the march: its cues do not lead them.
+  columns: {},
   guards,
   counters,
   papers,

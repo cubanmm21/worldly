@@ -1,0 +1,57 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-mara",
+  "title": "Mara Venn",
+  "with": "mara-venn",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a2-watching-hollow"
+        }
+      ],
+      "passage": "last"
+    },
+    {
+      "when": [
+        {
+          "flag": "a2-day-two"
+        }
+      ],
+      "passage": "wood"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"You're walking on your heels,\" says Mara Venn. It is just what the ground told her.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Try walking on something else",
+          "end": true
+        }
+      ]
+    },
+    "wood": {
+      "text": "She holds up a hand, and you stop. She takes a breath through her nose. The hand comes down. You never find out.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Follow",
+          "end": true
+        }
+      ]
+    },
+    "last": {
+      "text": "Mara is winding a strip of rag around her scabbard so that it will not knock.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave her to it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,314 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-stake",
+  "title": "The Stake",
+  "with": "calt",
+  "start": "quiet",
+  "passages": {
+    "quiet": {
+      "text": "Pell has stopped talking. Then you notice what else has.",
+      "choices": [
+        {
+          "id": "listen",
+          "text": "Listen",
+          "goto": "stake"
+        }
+      ]
+    },
+    "stake": {
+      "text": "There is no bird, and there are no flies. The leaves move, and you cannot hear them do it.\n\nAt the foot of the biggest tree a stake has been driven into the ground. Crow feathers are tied to it, and small bones, with sinew. They turn a little.\n\n\"I'd like it noted,\" says Calt, very quietly. Nobody laughs.",
+      "choices": [
+        {
+          "id": "what",
+          "text": "\"What is it for?\"",
+          "test": {
+            "skill": "lore",
+            "difficulty": 13,
+            "success": "mark",
+            "failure": "plain"
+          }
+        },
+        {
+          "id": "track",
+          "text": "Look at how it was set",
+          "test": {
+            "skill": "survival",
+            "difficulty": 13,
+            "success": "mark",
+            "failure": "plain"
+          }
+        },
+        {
+          "id": "line",
+          "text": "Look for another like it",
+          "test": {
+            "skill": "survival",
+            "difficulty": 16,
+            "success": "line",
+            "failure": "plain"
+          }
+        },
+        {
+          "id": "leave",
+          "text": "Don't touch it",
+          "goto": "plain"
+        }
+      ]
+    },
+    "plain": {
+      "text": "Joss reaches out to stop the bones from turning. Mara takes hold of his wrist.\n\n\"It's a fence,\" she says. \"That's all it is. It's what they have instead of a fence.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Look at Calt",
+          "goto": "calt"
+        }
+      ]
+    },
+    "mark": {
+      "text": "Crow for a name, bone for a warning. Whoever put this here has neighbours, and wants them to know where the line runs. You don't mark a place that you're leaving next week.\n\nThe feathers are new. They have been changed since the last rain.",
+      "choices": [
+        {
+          "id": "line",
+          "text": "Look for the next one",
+          "test": {
+            "skill": "survival",
+            "difficulty": 15,
+            "success": "line",
+            "failure": "plain"
+          }
+        },
+        {
+          "id": "on",
+          "text": "Tell Calt",
+          "goto": "calt"
+        }
+      ]
+    },
+    "line": {
+      "text": "There. Thirty feet off, behind a holly, and another beyond it. They run in a curve. If you follow the curve with your eye it closes, away to the north, round a place where the tops of the trees are lower than they ought to be.\n\n\"A hollow,\" says Mara. \"That's why nobody ever saw the smoke.\"",
+      "effects": [
+        {
+          "setFlag": "a2-boundary-seen"
+        },
+        {
+          "practise": {
+            "skill": "survival",
+            "amount": 2
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Tell Calt",
+          "goto": "calt"
+        }
+      ]
+    },
+    "calt": {
+      "text": "\"This is a boundary,\" says Calt. \"We're inside it.\"\n\nHe looks up for the sun, finds it well over to the west, and goes on looking for as long as it takes to be sure. It is most of a day's walk to the cairn, and dusk is in four hours. It was always going to be about four hours.",
+      "effects": [
+        {
+          "count": "pace",
+          "by": 8
+        },
+        {
+          "setFlag": "a2-sign4-found"
+        },
+        {
+          "setFlag": "a2-pace-clock-final"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"So we're late.\"",
+          "goto": "decision"
+        },
+        {
+          "id": "wait",
+          "text": "Wait for him to say it",
+          "goto": "decision"
+        }
+      ]
+    },
+    "decision": {
+      "text": "\"We're late,\" says Calt. \"Come in close, all of you. I'll say this once and quietly, and then I want to hear from everyone.\"",
+      "choices": [
+        {
+          "id": "hear",
+          "text": "Come in close",
+          "goto": "honest"
+        }
+      ]
+    },
+    "honest": {
+      "text": "\"We can turn round now. We'll be half a day late, with a twig, a bone, and a good story. Or we go on, find what's in there, and count it. Then we're later still, and Hest's gone, and there's nobody behind us. Those are the two. I've looked for a third.\"",
+      "choices": [
+        {
+          "id": "hest",
+          "text": "\"Hest could bring fifty.\"",
+          "goto": "hest"
+        },
+        {
+          "id": "on",
+          "text": "\"We go on.\"",
+          "effects": [
+            {
+              "setFlag": "a2-voice-on"
+            }
+          ],
+          "goto": "voice-on"
+        },
+        {
+          "id": "back",
+          "text": "\"We should turn back. What we have is real.\"",
+          "effects": [
+            {
+              "setFlag": "a2-voice-back"
+            }
+          ],
+          "goto": "voice-back"
+        },
+        {
+          "id": "you",
+          "text": "\"You've made up your mind already.\"",
+          "goto": "mind"
+        }
+      ]
+    },
+    "hest": {
+      "text": "\"She could. I'd like that very much.\" He has been over it more than once already. \"There and back is two days, and then fifty pairs of boots over that creek. She'd find a nice clearing with a cold fire in it. And the paper would say 'inconclusive'.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Then we go on.\"",
+          "effects": [
+            {
+              "setFlag": "a2-voice-on"
+            }
+          ],
+          "goto": "voice-on"
+        },
+        {
+          "id": "back",
+          "text": "\"I'd still sooner be alive and inconclusive.\"",
+          "effects": [
+            {
+              "setFlag": "a2-voice-back"
+            }
+          ],
+          "goto": "voice-back"
+        },
+        {
+          "id": "you",
+          "text": "\"You've made up your mind already.\"",
+          "goto": "mind"
+        }
+      ]
+    },
+    "mind": {
+      "text": "\"I have,\" says Calt. \"But I've been wrong with my mind made up before now, and nobody told me until after. So tell me.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"I'd go on.\"",
+          "effects": [
+            {
+              "setFlag": "a2-voice-on"
+            }
+          ],
+          "goto": "voice-on"
+        },
+        {
+          "id": "back",
+          "text": "\"I'd turn back.\"",
+          "effects": [
+            {
+              "setFlag": "a2-voice-back"
+            }
+          ],
+          "goto": "voice-back"
+        }
+      ]
+    },
+    "voice-on": {
+      "voice": "joss-tilney",
+      "text": "\"Me too,\" says Joss, too fast. Then he looks at Dorran, and Dorran nods, and Joss breathes out.\n\n\"Fourteen,\" says Had. \"I've a copper on it.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Look at Calt",
+          "goto": "why"
+        }
+      ]
+    },
+    "voice-back": {
+      "voice": "wen-alder",
+      "text": "Nobody groans. Wen says, \"I'm with that one,\" and folds her arms.\n\n\"So am I, most days,\" says Calt. He looks at every one of them, and at you the longest. \"That was worth saying. It'd be easier if you were wrong.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Hear him out",
+          "goto": "why"
+        }
+      ]
+    },
+    "why": {
+      "text": "\"It's not enough to have a feeling about it. I've had four of those. If we bring back tracks, that old man gets a seventh letter. If we bring back sacks with his village's name on them, and whatever these people write things down on, then somebody has to put it in a report. In ink.\"",
+      "choices": [
+        {
+          "id": "reveal",
+          "text": "\"There's more to it than that.\"",
+          "when": [
+            {
+              "count": "a1-calt-bond",
+              "atLeast": 2
+            }
+          ],
+          "goto": "reveal"
+        },
+        {
+          "id": "on",
+          "text": "\"What do you need us to do?\"",
+          "goto": "done"
+        }
+      ]
+    },
+    "reveal": {
+      "text": "He looks at you, and then he tells all of them.\n\n\"Eleven years of clean tithe returns from Ashfield, and then ten months of silence. Separatists don't send you eleven years of clean returns and then quit. Frightened people do. I read the file at the garrison, and I asked for this one.\" He scratches his jaw. \"Nobody told me not to. I did wonder about that.\"",
+      "effects": [
+        {
+          "setFlag": "a2-calt-reveal"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Then let's go and get it in ink.\"",
+          "goto": "done"
+        }
+      ]
+    },
+    "done": {
+      "text": "\"Hest will wait the night,\" says Calt, \"and then she'll do what the book says, and she'll be right. Don't anybody hold it against her.\"\n\nHe looks round, and his lips move. It is only heads he is counting.",
+      "effects": [
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "cold-camp"
+        },
+        {
+          "setFlag": "a2-decided"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Pick up your pack",
+          "end": true
+        }
+      ]
+    }
+  }
+}

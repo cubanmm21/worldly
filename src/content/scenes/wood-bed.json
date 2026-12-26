@@ -1,0 +1,38 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-bed",
+  "title": "The Second Night",
+  "start": "bed",
+  "passages": {
+    "bed": {
+      "text": "The fire is a red dot in its hole. Dorran has the first watch. You can tell by the humming.",
+      "choices": [
+        {
+          "id": "sleep",
+          "text": "Sleep",
+          "effects": [
+            {
+              "untilHour": 6
+            },
+            {
+              "health": 25
+            },
+            {
+              "advanceQuest": "the-silent-village",
+              "to": "third-sign"
+            },
+            {
+              "setFlag": "a2-day-three"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "not",
+          "text": "Not yet",
+          "end": true
+        }
+      ]
+    }
+  }
+}

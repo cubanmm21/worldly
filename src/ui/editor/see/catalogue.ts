@@ -21,6 +21,8 @@ import { TRACKS } from '../../music.svelte';
 import { DOG_POSES } from '../../stage/animal/dogPoses';
 import { DEEDS } from '../../stage/fight/actor';
 import { PIECES } from '../../stage/figure/pieces';
+import { REGALIA_HELD } from '../../stage/figure/pieces/regalia';
+import { SOLDIERS_HELD } from '../../stage/figure/pieces/soldiers';
 import { SHIELDS, WEAPONS } from '../../stage/figure/pieces/weapons';
 import { POSES } from '../../stage/figure/poses';
 import { LAYERS } from '../../stage/groundTextures';
@@ -125,6 +127,16 @@ const pictures = (models: boolean): Source[] =>
 /** Every kind of asset, in the order of the list. */
 export const KINDS = {
   person: { group: 'People', name: 'Residents', list: () => described(gameData.residents) },
+  look: {
+    group: 'People',
+    name: 'People of the story',
+    list: () =>
+      Object.values(gameData.looks).map(({ id, note }) => ({
+        key: id,
+        name: wordsOf(id),
+        about: note,
+      })),
+  },
   class: { group: 'People', name: 'Classes', list: () => described(gameData.classes) },
   folk: { group: 'People', name: 'Townsfolk', list: () => described(gameData.cultures) },
   race: { group: 'People', name: 'Races', list: () => described(gameData.races) },
@@ -148,6 +160,11 @@ export const KINDS = {
 
   weapon: { group: 'Gear', name: 'Weapons', list: () => pieces(WEAPONS) },
   shield: { group: 'Gear', name: 'Shields', list: () => pieces(SHIELDS) },
+  carried: {
+    group: 'Gear',
+    name: 'Carried things',
+    list: () => pieces({ ...REGALIA_HELD, ...SOLDIERS_HELD }),
+  },
   head: { group: 'Gear', name: 'Headwear', list: () => pieces(PIECES.head) },
   body: { group: 'Gear', name: 'Clothes', list: () => pieces(PIECES.body) },
   padding: { group: 'Gear', name: 'Padding and mail', list: () => pieces(PIECES.padding) },
@@ -192,7 +209,7 @@ export const KINDS = {
   movement: { group: 'Movements', name: 'People', list: () => keys(POSES) },
   'dog-movement': { group: 'Movements', name: 'Dogs', list: () => keys(DOG_POSES) },
   'wolf-movement': { group: 'Movements', name: 'Wolves', list: () => keys(DEEDS) },
-  'scrattling-movement': { group: 'Movements', name: 'Scrattlings', list: () => keys(DEEDS) },
+  'goblin-movement': { group: 'Movements', name: 'Goblins', list: () => keys(DEEDS) },
 
   model: { group: 'Files', name: 'Models from Blender', list: () => pictures(true) },
   picture: { group: 'Files', name: 'Pictures', list: () => pictures(false) },

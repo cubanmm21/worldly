@@ -1,0 +1,74 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-night-idony",
+  "title": "The List",
+  "with": "idony-marsh",
+  "start": "names",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "wood-night-idony"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "names": {
+      "text": "Idony goes round the fire with her ledger, asking everybody how they spell it.\n\n\"T, I, L, N, E, Y,\" says Joss. \"Is it for the report?\"\n\n\"It's for me,\" says Idony. \"The report will say 'a squad'. I like to have it right somewhere.\"",
+      "choices": [
+        {
+          "id": "mine",
+          "text": "Spell yours for her",
+          "effects": [
+            {
+              "setFlag": "a2-names-in-ledger"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "keck",
+          "text": "\"Did Dorran tell you his?\"",
+          "goto": "keck"
+        }
+      ]
+    },
+    "again": {
+      "text": "\"All of them,\" says Idony. \"And the pig, under 'disputed'.\"",
+      "choices": [
+        {
+          "id": "mine",
+          "text": "Spell yours for her",
+          "effects": [
+            {
+              "setFlag": "a2-names-in-ledger"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "keck",
+          "text": "\"Did Dorran tell you his?\"",
+          "goto": "keck"
+        }
+      ]
+    },
+    "keck": {
+      "text": "\"He took the pen and wrote it himself.\" She shows you. \"Dorran Keck\", in a round, careful hand.",
+      "effects": [
+        {
+          "setFlag": "a2-names-in-ledger"
+        }
+      ],
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Hand it back",
+          "end": true
+        }
+      ]
+    }
+  }
+}

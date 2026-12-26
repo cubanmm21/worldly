@@ -1,10 +1,10 @@
 /**
- * The body of a scrattling: a thin digger from under the ground, with a
+ * The body of a goblin: a thin digger from under the ground, with a
  * humped back, a head too big for its neck, ears like torn leaves, pale eyes,
  * long clawed hands, and broad, splayed feet. It hangs on the skeleton people
- * have, sculpted standing up straight; only its stance bends it (scrattlingDeeds.ts).
+ * have, sculpted standing up straight; only its stance bends it (goblinDeeds.ts).
  *
- * Space: metres of a figure 1.75 m tall. scrattling.ts makes it small.
+ * Space: metres of a figure 1.75 m tall. goblin.ts makes it small.
  *
  * Depends on: three.js, animal/dogForm.ts (round shapes), figure (body, fur,
  * paint, sculpt, skeleton), pixels.ts, random.ts, work.ts.
@@ -51,8 +51,8 @@ const MOVED: Readonly<Record<string, Point>> = {
 /** The bones of the sling, from the hand down. */
 export const SLING = ['cloak10', 'cloak11', 'cloak12'] as const;
 
-/** What differs from one scrattling to the next. */
-export interface ScrattlingLooks {
+/** What differs from one goblin to the next. */
+export interface GoblinLooks {
   readonly hide: string;
   readonly back: string;
   readonly belly: string;
@@ -82,8 +82,8 @@ const EYES = ['#e4e08a', '#d8e4a0', '#f0cc6a'] as const;
 /** Cloth from other people's washing lines. */
 const RAGS = ['#8c3a2a', '#a87a34', '#4c6470', '#6a5a3c', '#70405a'] as const;
 
-/** The looks of a scrattling, the same every time for a seed. */
-export function scrattlingLooks(seed: number, slinger: boolean): ScrattlingLooks {
+/** The looks of a goblin, the same every time for a seed. */
+export function goblinLooks(seed: number, slinger: boolean): GoblinLooks {
   const pick = <T>(list: readonly T[], salt: number): T =>
     // Safe: the place is always inside the list.
     list[Math.floor(hash(seed, salt, 91) * list.length)] as T;
@@ -104,8 +104,8 @@ export function scrattlingLooks(seed: number, slinger: boolean): ScrattlingLooks
   };
 }
 
-/** The skeleton of a scrattling: that of people, with some bones put elsewhere. */
-export function scrattlingRig(): Rig {
+/** The skeleton of a goblin: that of people, with some bones put elsewhere. */
+export function goblinRig(): Rig {
   const rig = createRig(SHOULDER);
   for (const [name, at] of Object.entries(MOVED)) {
     const i = rig.index[name] ?? 0;
@@ -130,7 +130,7 @@ type Hide = (
   },
 ) => Rgb;
 
-function hideOf(looks: ScrattlingLooks): Hide {
+function hideOf(looks: GoblinLooks): Hide {
   const [skin, fur, belly] = [ramp(looks.hide), ramp(looks.back), ramp(looks.belly)];
   const earth = ramp('#4a3526');
   return (at, { back = 0, dirt = 0, pale = 0, light = 0 }) => {
@@ -173,8 +173,8 @@ const grown = (ring: Ring, by: number): Ring => ({
   back: (ring.back ?? ring.z) + by,
 });
 
-/** Sculpts a scrattling, part by part. A `share` below 1 uses fewer points. */
-export function* sculptScrattling(rig: Rig, looks: ScrattlingLooks, share = 1): Work<Sculpt> {
+/** Sculpts a goblin, part by part. A `share` below 1 uses fewer points. */
+export function* sculptGoblin(rig: Rig, looks: GoblinLooks, share = 1): Work<Sculpt> {
   const s = new Sculpt(rig, share);
   const hide = hideOf(looks);
   trunk(s, hide);
@@ -438,7 +438,7 @@ const CHIN: readonly Station[] = [
 /** The left eye: its middle, its radius, and how far it looks outward and up. */
 const EYE = { at: [0.088, 0.142, 0.092], radius: 0.056, out: 0.5, up: 0.05 } as const;
 
-function head(s: Sculpt, looks: ScrattlingLooks, hide: Hide): void {
+function head(s: Sculpt, looks: GoblinLooks, hide: Hide): void {
   const shape = hull(SKULL, 2);
   const [ex, ey, ez] = EYE.at;
   const raw = ramp('#8e4a44');
@@ -543,7 +543,7 @@ function jaw(s: Sculpt, hide: Hide): void {
 }
 
 /** Big, pale, and staring, with a pupil like a pinprick; and a lid that waits inside the head until it shuts. */
-function eye(s: Sculpt, looks: ScrattlingLooks, hide: Hide, side: Side): void {
+function eye(s: Sculpt, looks: GoblinLooks, hide: Hide, side: Side): void {
   const way = sign(side);
   const [x, y, z] = EYE.at;
   const iris = ramp(looks.eyes);
@@ -616,7 +616,7 @@ function cheeks(s: Sculpt, hide: Hide): void {
   }
 }
 
-function ears(s: Sculpt, looks: ScrattlingLooks, hide: Hide): void {
+function ears(s: Sculpt, looks: GoblinLooks, hide: Hide): void {
   const inside = ramp('#a8604e');
   const rows = 9;
   for (const side of SIDES) {
@@ -670,7 +670,7 @@ function ears(s: Sculpt, looks: ScrattlingLooks, hide: Hide): void {
 }
 
 /** Bristles from the brow over the hump to the loins. */
-function crest(s: Sculpt, looks: ScrattlingLooks): void {
+function crest(s: Sculpt, looks: GoblinLooks): void {
   const paint = (salt: number): Parameters<typeof fringe>[2]['paint'] => {
     return (clumps) => pelt({ ...clumps, colour: looks.crest, tips: looks.back, wide: 5, salt });
   };
@@ -725,7 +725,7 @@ function ragged(colour: string, salt: number): Painter {
   };
 }
 
-function rags(s: Sculpt, looks: ScrattlingLooks): void {
+function rags(s: Sculpt, looks: GoblinLooks): void {
   const rope = ramp('#8a744a');
   const cord = patch(60, 5, (at) => tone(rope, 0.4 + ((at.x + at.y) % 4 < 2 ? 0.2 : 0), at, 0));
   s.loft(
@@ -764,7 +764,7 @@ function rags(s: Sculpt, looks: ScrattlingLooks): void {
 }
 
 /** A strip of somebody's blanket around its neck and one shoulder. */
-function shawl(s: Sculpt, looks: ScrattlingLooks): void {
+function shawl(s: Sculpt, looks: GoblinLooks): void {
   s.surface(
     14,
     4,

@@ -1,0 +1,39 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "walk-night-idony",
+  "title": "The Third Day",
+  "with": "idony-marsh",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "walk-night-idony"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"I've got the days wrong,\" says Idony. \"I have one too many.\" She goes back through the pages, wetting her finger. \"No. No, they're all there.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Hold the ledger while she blots it",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"He asked me once if it was dull, writing everything down,\" says Idony. \"I said yes. I don't know why I said yes.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Hold the ledger while she blots it",
+          "end": true
+        }
+      ]
+    }
+  }
+}
