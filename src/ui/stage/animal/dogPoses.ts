@@ -191,10 +191,11 @@ const WRITERS: Readonly<Record<DogPose, (s: DogStance, m: DogMoment) => void>> =
     GOING[m.gait](s, m);
   },
   sit: (s, { time, self }) => {
-    s.rear = 0.34;
+    // On the rump, with the knees up beside the belly and the feet flat ahead of the hips.
+    s.rear = 0.36;
     s.front = 1.03;
     s.ahead = -0.1;
-    s.paws[2].z = s.paws[3].z = 0.3;
+    s.paws[2].z = s.paws[3].z = 0.78;
     s.headPitch = 0.05;
     s.headYaw *= 1.4;
     s.headRoll = Math.max(0, Math.sin(time * 0.31 + self * 5) - 0.85) * 2;
@@ -205,7 +206,7 @@ const WRITERS: Readonly<Record<DogPose, (s: DogStance, m: DogMoment) => void>> =
     s.rear = 0.3;
     s.front = 0.36;
     s.paws[0].z = s.paws[1].z = 0.62;
-    s.paws[2].z = s.paws[3].z = 0.34;
+    s.paws[2].z = s.paws[3].z = 0.8;
     s.tailLift = -0.12;
     s.tailWag *= 0.5;
     // The head sinks to the paws and comes up again.

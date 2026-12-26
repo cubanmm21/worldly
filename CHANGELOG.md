@@ -61,6 +61,11 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- Dogs move like dogs: paws stay where they land and follow the slope, in a
+  walk, a trot, and a gallop; the back bends, shoulders slide, ears and tail
+  lag behind, and they gather speed and slow down. Sitting and lying are put
+  right (M1-15).
+- Noxus is sculpted finely, with a face, joints, toes, and a mottled coat.
 - Engraved sea beasts, a wyrm, a ship, a compass, and signs for land and
   settlements on the world map (M1-12).
 - Grass bends under everyone's feet and springs back, and loose stones on the
