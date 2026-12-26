@@ -244,7 +244,7 @@ export class Goblin implements FoeActor {
   /** Lets go of the body, wherever it is. */
   #goLimp(already: boolean): void {
     if (this.#limp) return;
-    this.#doll ??= new Ragdoll(this.#made.rig, this.#rank === 'drum' ? DRUMMER_LIMP : LIMP);
+    this.#doll ??= new Ragdoll(this.#made.rig, LIMP);
     const { position, quaternion } = this.#body;
     const at = position.clone().divideScalar(this.#scale);
     const { from, force } = this.#options;
