@@ -266,10 +266,9 @@
           },
           "evening": {
             "settlement": "ashfield",
-            "spot": "north-squad-2",
-            "doing": "sit",
-            "apart": 1.5,
-            "around": "cook-fire"
+            "spot": "north-drill-2",
+            "doing": "talk",
+            "apart": 1.5
           },
           "night": {
             "settlement": "ashfield",

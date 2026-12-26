@@ -740,15 +740,12 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "spot": "staging-cook-1"
-          },
-          "evening": {
-            "settlement": "ashfield",
-            "spot": "staging-cook-1"
+            "spot": "staging-march-1"
           },
           "night": {
             "settlement": "ashfield",
-            "spot": "staging-sentry-north"
+            "spot": "staging-march-1",
+            "indoors": true
           }
         }
       ],
@@ -839,15 +836,12 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "spot": "staging-cook-2"
-          },
-          "evening": {
-            "settlement": "ashfield",
-            "spot": "staging-cook-2"
+            "spot": "staging-march-2"
           },
           "night": {
             "settlement": "ashfield",
-            "spot": "staging-sentry-south"
+            "spot": "staging-march-2",
+            "indoors": true
           }
         }
       ],
@@ -1591,11 +1585,13 @@
             "patrol": [
               {
                 "settlement": "ashfield",
-                "spot": "west-picket-north"
+                "at": [-112, 6],
+                "faces": [1, 0]
               },
               {
                 "settlement": "ashfield",
-                "spot": "west-picket-south"
+                "at": [-112, 31],
+                "faces": [1, 0]
               }
             ],
             "minutes": 20
@@ -1604,11 +1600,13 @@
             "patrol": [
               {
                 "settlement": "ashfield",
-                "spot": "west-picket-north"
+                "at": [-112, 6],
+                "faces": [1, 0]
               },
               {
                 "settlement": "ashfield",
-                "spot": "west-picket-south"
+                "at": [-112, 31],
+                "faces": [1, 0]
               }
             ],
             "minutes": 20
@@ -2856,7 +2854,7 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "spot": "north-drill-1"
+            "spot": "squad-seat-1"
           }
         }
       ],
@@ -3194,7 +3192,7 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "spot": "north-drill-2"
+            "spot": "squad-seat-3"
           }
         }
       ],
@@ -3532,7 +3530,7 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "spot": "squad-seat-4"
+            "spot": "squad-seat-2"
           }
         }
       ],
