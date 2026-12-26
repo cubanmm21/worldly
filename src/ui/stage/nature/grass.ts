@@ -48,6 +48,8 @@ interface Tips {
 interface Sward {
   /** The share of places that hold a tuft. */
   readonly cover: number;
+  /** How seldom there are bare patches: 0 as in most land, 1 for hardly any. 0 if left out. */
+  readonly even?: number;
   /** The usual height of a tuft, in metres. */
   readonly height: number;
   readonly tips: Tips;
@@ -165,7 +167,8 @@ const SWARDS: Readonly<Record<Growth, Sward>> = {
   },
   'dry-hill': {
     cover: 0.97,
-    height: 0.62,
+    even: 1,
+    height: 0.66,
     tips: tips(1.32, '#d2b262', 0.36),
     plants: [
       ['steppeA', 3],
@@ -466,9 +469,10 @@ export class Grass implements Layer {
         const shade = blend(wooded, x, z);
         // Bare patches, sand, and steep ground hold less.
         const patchy = this.#drifts(x / 6.5, z / 6.5) + this.#drifts(x / 27 + 40, z / 27) * 0.7;
+        const even = sward.even ?? 0;
         const cover =
           sward.cover *
-          smoothstep(-0.95, -0.25, patchy) *
+          smoothstep(-0.95 - even, -0.25 - even, patchy) *
           smoothstep(1, 0.55, slope) *
           smoothstep(0.4, 1.3, height + (wet ? 1.2 : low)) *
           (terrain === 'mountains' ? smoothstep(80, 45, height) : 1);
