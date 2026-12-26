@@ -277,9 +277,12 @@ describe('what stands in the way', () => {
   };
 
   it('is nothing in the village as it was drawn', () => {
-    for (const { ref, kind } of itemsWith(none)) {
-      expect([kind, ref, troubles(none, ref)]).toEqual([kind, ref, []]);
-    }
+    // Worked out once: the village holds hundreds of things.
+    const plan = planOf(none);
+    const [maps, ways] = [land.mapsOf(plan), land.waysOf(plan)];
+    const all = itemsWith(none).map((item) => ({ item, box: inWorld(maps, item) }));
+    const troubled = all.map((one) => [one.item.what, one.item.at, ...troublesOf(one, all, ways)]);
+    expect(troubled.filter(([, , ...found]) => found.length > 0)).toEqual([]);
   });
 
   it('is said of a house put into another, and onto the street', () => {
