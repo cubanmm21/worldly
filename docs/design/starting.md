@@ -93,9 +93,10 @@ seal, and each is remembered.
   something from it (a debt, a name, a grave).
 - The tavern is also where the **Adventurers' Company** keeps its chapter, so the
   same evening leads the Wanderer to their first calling.
-- At the tavern the person waiting is not who the letter said. What happens
-  there leads into the **first quest** (M5) and is the first thread of the
-  rebellion (M7).
+- At the tavern the person waiting is not who the letter said, but a hooded
+  stranger. What they ask takes the hero out of the village on **the night it
+  burns**, which ends the introduction of every campaign
+  ([ashfield.md](ashfield.md#the-night-ashfield-burns)).
 - The village is **Ashfield**, on the evening before a royal battle group
   marches ([ashfield.md](ashfield.md)). Soldiers check everyone at the bridge
   and nobody leaves without a pass, which is why the courier dares not go in.

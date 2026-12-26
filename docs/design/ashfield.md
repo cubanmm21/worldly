@@ -58,7 +58,8 @@ early, in the game's text or in its files' player-facing names.**
 - **Calt** has gallows humour, is fair, and takes the hero seriously. He asked
   for this posting because he wants the truth. He mentions his family in
   passing, so the player knows of them before it matters.
-- **The Obsidian Few** are on no roster. In this stage, at most a few plain
+- **The Obsidian Few** are on no roster. They dress as
+  [the stranger](#the-picture) does. In this stage, at most a few plain
   "scouts" by Vane's staff; Calt has never seen them eat.
 
 ## The village
@@ -117,11 +118,118 @@ shade. The camps are the living part, and the village is what is watched.
    Mast studies the floor.
 4. **The companies march** north, east, and west. Vane stays, and the village
    goes quiet.
-5. **What follows** ("The Ashfield Reckoning": the northern road, the goblins,
-   the reports, the fire) belongs to M5 and M7 and is written with the owner.
+5. **The night of the fire**, in every campaign: see
+   [below](#the-night-ashfield-burns). What the companies find on their roads
+   belongs to M5 and M7 and is written with the owner.
 
 As everywhere, the hero may refuse, wander off, or never speak to an officer.
 The scenario goes on without them.
+
+## The night Ashfield burns
+
+**The owner's word (2026-12-26):** Ashfield burns in every campaign, no matter
+what. The player cannot prevent it. It is the campaign's introduction and the
+hook for the main story and its great enemy. A player who tries to save it
+must end up somewhere very different from one who does not, and is rewarded for
+nearly saving it. Either way the hero comes out a **fugitive**.
+
+How that is carried out below is the assistant's design, and can be changed.
+
+### How it goes
+
+1. **The stranger.** The person waiting at the tavern
+   ([the hook](starting.md#the-hook)) is a stranger in a hood who knows the
+   hero's name, and gives them a reason to leave the village that night.
+2. **The hero is away.** The fire waits for the hero, not for an hour of the
+   clock: it starts once they are out of the village, by any road. One who
+   turns the stranger down and stays gets a reason from someone they trust:
+   Noxus has bolted over the north rise, and Miguel asks for help. (Noxus is
+   found, unhurt, on the hill.)
+3. **The hill.** On the way back they come over the rise and see it. This is
+   the one shot every campaign shares; see [the picture](#the-picture).
+4. **The village.** The player has control again at once. They can run down
+   into it, watch, or turn away.
+5. **The warrant.** By morning it is over, and the Crown has named who did it.
+
+### Trying, and not trying
+
+There is no score and no meter on screen. Each thing below is a fact of its
+own, remembered, with its own consequence. Some can be done on the evening
+before by those who look around; most are done in the fire, where there is
+never time for all of them.
+
+| Tried | What comes of it |
+|---|---|
+| Warned the elder, or showed Hest or Calt the chalked numbers | More villagers sleep dressed and near the fields. Hest remembers, and later doubts the official report |
+| Got the sealed barn or the shrine open | The people sheltering there live: the largest single difference |
+| Carried or led people out, house by house | Each is a named survivor, met again later with a home, a trade, and a memory of the hero |
+| Saved the elder's ledgers | **Proof.** Opens ways through the main story that are otherwise shut |
+| Faced the figures by the fire | Cannot be won. Brings away something of theirs, and a scar |
+| Saved a tool of the smith's or the alchemist's, or the Company's book | That shop, or the chapter, starts again further along |
+
+| | Tried hard | Did not |
+|---|---|---|
+| **Survivors** | Many, and they found a quarter in the town that takes them in | A handful |
+| **What people say** | Those who were there know the warrant is a lie. They hide, feed, and warn the hero | Nobody speaks up for them |
+| **The warrant** | A higher price, with a good likeness: they were seen | A lower price and a poor likeness, but no friends against it |
+| **Reward** | A title from the survivors, a keepsake that can be worn, proof, allies | A quiet, faster start, and the question of where they were, asked for years |
+
+- Not trying is a real choice, not a failure: nothing is locked for good, only
+  harder to come by.
+- **Be fair about it.** Nobody promises that the village can be saved, and no
+  prompt says "save Ashfield". What can be won is shown plainly: this door,
+  this person. Losing the village must never look like the player's bad aim.
+- **The four friends and the three dogs always get out**, whatever the player
+  does, and set up again in the town that takes in the survivors. This keeps the
+  standing rule in [people.md](people.md#the-four-friends) until the owner says
+  otherwise. Trying changes how much of their homes and shops they bring.
+
+### The fugitive
+
+The great enemy meant the hero to be found in the ashes. They never were, so he
+gives them the blame instead: a warrant, a bounty, and a likeness on every
+notice board.
+
+- **The secret: then he forgets them** (the owner's word). He takes it that a warrant and a price
+  will do the work in time, and never thinks of it again. Nobody at the top is
+  hunting the hero. The player should believe that he is, and learn otherwise
+  only when the two finally meet.
+- So the danger comes from ordinary people and not from him: guards who
+  compare faces, bounty hunters, an innkeeper who needs the money. It is worst
+  close by and soon after, fades with distance and months, and wakes again when
+  the hero does something loud in the Realm.
+- **It must make play richer, not shut it.** Small places, the Company, and
+  other lands still deal with the hero. A hood, a beard, night, a false name,
+  a bribe, or a friend gets them into a Crown town. There is always somewhere
+  to sleep, buy, and heal.
+- It can be lived with, bought down, or, with proof and allies, broken.
+- Ashfield stays on the map as a burnt place that can be visited, and slowly
+  grows over. What was tied to the first village (the four friends, the dogs,
+  the first shops) must be able to move to another town.
+
+### The picture
+
+The owner gave a painting for the shot from the hill, and one of the stranger.
+Both stay out of the repository; what matters in them is here.
+
+- **From the hill:** night, seen from behind a dark rim of grass and earth that
+  frames the lower half like cupped hands. The village lies in a bowl below,
+  burning from edge to edge, brightest behind the middle. Smoke rolls up in
+  brown-black banks lit orange from beneath, with sparks high above. Against
+  the brightest fire, small and black, **a row of about seven figures stands
+  quite still**, with one more alone on the open ground before them. A
+  watchtower, a church spire, a few roofs, and broken fences stand out as
+  shapes. Nearly everything is black or ember orange, and no face can be seen.
+- **The stranger:** a lean man in a deep, worn hood and a scarf wound round neck
+  and shoulders, so that only the nose, mouth, and chin catch the light. A fitted
+  black leather coat with stitched seams, layered shoulder caps, straps crossing
+  the chest, and two belts over split skirts. Nothing shines and there is no
+  badge. Lit from one side by a low fire.
+- The shot is played **in the game's own world**, not shown as a painting: the
+  hero's real clothes are at its edge, and the village is the one they walked
+  through that evening. The camera stays still, and there is no music at first.
+- The row on the green is dressed as the stranger is. The player is not told
+  so; they can see it.
 
 ## Order of work
 
@@ -131,7 +239,9 @@ The scenario goes on without them.
 | 2 | The opening set in it | M1-08 |
 | 3 | The briefing and the march | M5 (quests), though the scene itself needs only M1 |
 | 4 | The northern road | M3 (combat) and M5 |
-| 5 | The fire and what comes after | M7 |
+| 5 | The night of the fire: the stranger, the hill, the burning village, what can be saved, and the warrant being named | Roadmap M1-13. Fighting in it is added with M3 |
+| 6 | Living as a fugitive: likenesses, wary shops and guards, disguise; then bounty hunters | M2; hunters with M3 |
+| 7 | The enemy, the proof, and breaking the warrant | M7 |
 
 New pieces to build, for anyone to wear: officer's half-plate, high gorget,
 layered pauldrons, tassets, one-shouldered cloak with brooch, shoulder cord,
@@ -141,13 +251,13 @@ lines, cook fires, a barrier, wax seals, chalk marks. Horses are new animals.
 
 ## To settle with the owner
 
-Until answered, nothing is built that depends on these.
-
-1. **Does Ashfield burn in every campaign, and what becomes of the four
-   friends, the dogs, and their homes?** The standing rule is that they never
-   die or become victims without the owner's word. *Proposed:* it burns unless
-   the hero changes that; the four and the dogs always get out, whatever
-   happens, and set up again in the town that takes the survivors in.
-2. **Is the Realm always the same land?** Today any of the six cultures may be
+1. **Who is the great enemy?** Not said yet. Read here as **Captain Vane**: the
+   guide has him make an example of Ashfield, and he is the officer who prides
+   himself on remembering names, which gives his forgetting the hero its sting.
+   Nothing is built that depends on it until the owner confirms.
+2. **Who is the stranger?** Read here as one of the Obsidian Few, since the
+   picture matches the guide's description of them, and as the person waiting at
+   the tavern.
+3. **Is the Realm always the same land?** Today any of the six cultures may be
    the Realm, which would put Ashfield and the crimson army in, say, Kaihara.
    *Proposed:* the Realm always has the culture nearest the guide's.

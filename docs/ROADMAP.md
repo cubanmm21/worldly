@@ -14,7 +14,7 @@ in progress. See [CLAUDE.md](../CLAUDE.md) for the workflow.
 |---|---|---|---|
 | M0 | Foundation | Title screen, new game, one scene, save and load, installers on Releases | done |
 | M1 | A walk in the world | Create a character and walk a seamless 3D world of generated settlements, with fog of war, people, and encounters | in progress |
-| M2 | Survive | Food, water, sleep, mood; items, money, and shops | todo |
+| M2 | Survive | Food, water, sleep, mood; items, money, and shops; living as a [fugitive](design/ashfield.md#the-fugitive) | todo |
 | M3 | Fight | Turn-based tactical combat in the world itself: cover, height, shoving, breakables, fire; injuries and medicine | todo |
 | M4 | Companions | Generated recruits with stories, party, relationships, permanent death | todo |
 | M5 | Work | Context-aware quests offered by settlements, and the secret questlines of Jake and Christian ([people.md](design/people.md)) | todo |
@@ -68,6 +68,7 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-10 | Detail pass over every existing system, one at a time, by the standard in [CLAUDE.md](../CLAUDE.md#quality-bar): land and water, sky and light, plants, towns, figures and animation, animals, crowds, camera and controls, dialogue and scenes, clock and travel, saves, interface, and audio | M1-09 | todo |
 | M1-12 | The way up: clouds, the parchment world map, and looking at far places as bare grey land (see [open world](design/open-world.md#the-way-up-from-the-street-to-the-map)). Goes right after M1-09 | M1-09 | done |
 | M1-11 | Ashfield, stage 1: the first village's fixed layout, the Royal Army's camps, uniforms, and soldiers, and the five officers to be seen in it (see [Ashfield](design/ashfield.md)). Goes before M1-10, so that the detail pass covers it | M1-09 | todo |
+| M1-13 | The night Ashfield burns, the end of every campaign's introduction: the stranger, the shot from the hill, the burning village and what can be saved from it, the survivors' town, and the warrant (see [Ashfield](design/ashfield.md#the-night-ashfield-burns)). Goes before M1-10 | M1-08, M1-11 | todo |
 
 ## Later (unscheduled)
 
