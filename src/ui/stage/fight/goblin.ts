@@ -25,7 +25,7 @@ import type { Foe } from '../../../core/fight/foes';
 import { figureMaterial } from '../figure/figure';
 import { PERSON_LIMP } from '../figure/personLimp';
 import { cadence } from '../figure/poses';
-import { SIDES, sign, type Rig, type Side } from '../figure/skeleton';
+import { JOINT, SIDES, sign, type Rig, type Side } from '../figure/skeleton';
 import { Solver } from '../figure/solve';
 import { blendStances, createStance } from '../figure/stance';
 import type { Look } from '../look';
@@ -98,6 +98,19 @@ const LIMP: Limp = {
   rods: [
     ...PERSON_LIMP.rods,
     ...['waist', 'heart', 'neck', 'shoulderL', 'shoulderR'].map((name) => ['hump', name] as const),
+  ],
+};
+
+/** The same with a drum before it, which it cannot fall through. */
+const DRUMMER_LIMP: Limp = {
+  ...LIMP,
+  points: {
+    ...LIMP.points,
+    drum: { bone: 'hips', at: [0, 0.99 - JOINT.pelvis, 0.42], thick: 0.24, mass: 2 },
+  },
+  rods: [
+    ...LIMP.rods,
+    ...['waist', 'heart', 'hump', 'neck'].map((name) => ['drum', name] as const),
   ],
 };
 
@@ -239,7 +252,7 @@ export class Goblin implements FoeActor {
   /** Lets go of the body, wherever it is. */
   #goLimp(already: boolean): void {
     if (this.#limp) return;
-    this.#doll ??= new Ragdoll(this.#made.rig, LIMP);
+    this.#doll ??= new Ragdoll(this.#made.rig, this.#rank === 'drum' ? DRUMMER_LIMP : LIMP);
     const { position, quaternion } = this.#body;
     const at = position.clone().divideScalar(this.#scale);
     const { from, force } = this.#options;

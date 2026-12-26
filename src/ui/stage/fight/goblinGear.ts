@@ -10,7 +10,7 @@
  * Depends on: three.js, animal/dogForm.ts (leaf), figure (paint, sculpt,
  * skeleton), pixels.ts, random.ts.
  */
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { leaf } from '../animal/dogForm';
 import { cloth, plain, ramp, tone, wood, type Painter } from '../figure/paint';
 import { patch, type Hang, type Point, type Sculpt } from '../figure/sculpt';
@@ -90,7 +90,12 @@ export function weapons(s: Sculpt, rank: Rank, shoulder: number): void {
   };
   if (rank === 'sickle') hold('R', (hang) => sickle(s, hang));
   if (rank === 'fork') hold('R', (hang) => pitchfork(s, hang));
-  if (rank === 'bow') hold('R', (hang) => crossbow(s, hang));
+  if (rank === 'bow') {
+    hold('R', (hang) => {
+      // Held across the body the palm is up, and so is the groove the bolt lies in.
+      s.within(new Matrix4().makeRotationY(-Math.PI / 2), () => crossbow(s, hang));
+    });
+  }
   if (rank === 'pots') hold('R', (hang) => firePot(s, [0, 0.05, 0.01], hang, 1));
   if (rank === 'chief') hold('R', (hang) => ploughblade(s, hang));
   for (const side of SIDES) {
