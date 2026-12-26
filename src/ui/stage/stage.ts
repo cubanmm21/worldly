@@ -28,6 +28,7 @@ import type { GameContent } from '../../core/content';
 import { Dice } from '../../core/dice';
 import { FOG_CELL, isSeen } from '../../core/fog';
 import { squareOf } from '../../core/walking';
+import { smoothstep } from '../../core/noise';
 import { dressingsNow } from '../../core/dressing';
 import { landOf, METRES, type Land } from '../../core/land';
 import { PLAYER_ID } from '../../core/character';
@@ -105,6 +106,10 @@ const LEFT_BEHIND = 90;
 const ARRIVES = 2;
 /** The share of the haze that lifts from what the camera turns to. */
 const CLEARS = 0.6;
+/** How fast the light changes on the way into a dim wood, per second. */
+const GLOOM_EASE = 0.8;
+/** The gloom of a wood fades between these distances of the camera, in metres. */
+const GLOOM_WITHIN = [45, 110] as const;
 /** Where on the picture something is plain to see without moving the camera, from the middle, of 1. */
 const PLAIN = 0.8;
 /** Half the width of a walking person, which keeps them out of trees, in metres. */
@@ -288,6 +293,8 @@ export class Stage {
   #last = 0;
   /** The time of day last shown, which eases after jumps in time. */
   #hour: number;
+  /** How dim and misty it is around the hero. It eases after them. */
+  #gloom = 0;
 
   constructor(host: HTMLElement, labelHost: HTMLElement, hooks: StageHooks) {
     this.#host = host;
@@ -329,7 +336,7 @@ export class Stage {
     );
     this.#crowd = new Crowd(this.#land, this.#look, surface, hooks.content.races, hooks.quality);
     this.#followers = new Followers(this.#land, this.#look, hooks.content, surface, (x, z) =>
-      this.#nature.trunkNear(x, z, BODY),
+      this.#isBarred(x, z),
     );
     this.#garrison = new Garrison(
       this.#land,
@@ -396,7 +403,7 @@ export class Stage {
     this.#walker = new Walker(
       this.#land,
       game.position,
-      (x, z) => this.#nature.trunkNear(x, z, BODY),
+      (x, z) => this.#isBarred(x, z),
       (x, z) => {
         this.#edge.note(x, z);
         hooks.act({ type: 'walk', x, z });
@@ -588,6 +595,7 @@ export class Stage {
       sight === 'away' ? AWAY_HOUR : this.#hour,
       focus,
       Math.min(420, Math.max(26, distance * 1.15)),
+      this.#gloomHere(seconds, near, distance),
     );
 
     this.#followers.work(start + allowed);
@@ -772,6 +780,19 @@ export class Stage {
     if (game.scene) this.#speech.hush();
     else if (before && game.remarks.count !== before.remarks.count) this.#hear(game);
     this.#relabel();
+  }
+
+  /** Whether something that core does not know of is in the way: a trunk, or what the story put there. */
+  #isBarred(x: number, z: number): boolean {
+    return this.#nature.trunkNear(x, z, BODY) || this.#settlements.isBarred(x, z);
+  }
+
+  /** How much the trees around the hero dim what is shown. Whoever looks from high above sees over them. */
+  #gloomHere(seconds: number, near: boolean, distance: number): number {
+    const { x, z } = this.#filmed ?? this.#heroAt;
+    const gloom = this.#land.gloomAt(x, z);
+    this.#gloom += (gloom - this.#gloom) * (1 - Math.exp(-seconds * GLOOM_EASE));
+    return near ? this.#gloom * (1 - smoothstep(GLOOM_WITHIN[0], GLOOM_WITHIN[1], distance)) : 0;
   }
 
   /** Shows the conversation of the hero, if there is one. */
@@ -1374,7 +1395,7 @@ export class Stage {
     const walker = new Walker(
       this.#land,
       { x: from.x, z: from.z },
-      (atX, atZ) => this.#nature.trunkNear(atX, atZ, BODY),
+      (atX, atZ) => this.#isBarred(atX, atZ),
       () => undefined,
     );
     walker.goTo({ x: x + (from.x - x) * near, z: z + (from.z - z) * near });

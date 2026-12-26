@@ -14,7 +14,7 @@
  * over once with `useHandmade`.
  *
  * Depends on: noise.ts, geometry.ts, world.ts, culture.ts, roadPaths.ts,
- * townPlan.ts, layout.ts, region.ts (types), sites.ts, caves.ts, handwork.ts (the seed),
+ * townPlan.ts, layout.ts, region.ts (types), sites.ts, stretches.ts, caves.ts, handwork.ts (the seed),
  * worldgen.ts.
  */
 import { ceilingOf, isRoofed } from './caves';
@@ -33,6 +33,7 @@ import {
   type Way,
 } from './roadPaths';
 import { Sites, type PlacedSite, type Site } from './sites';
+import { Stretches, type Share } from './stretches';
 import { planTown, TOWN_RADIUS, type Spot, type TownPlan } from './townPlan';
 import { MAP_HEIGHT, MAP_WIDTH, settlementById, type Settlement, type World } from './world';
 import { generateWorld } from './worldgen';
@@ -117,6 +118,8 @@ export interface Ground {
   road: number;
   /** How much each kind of land shapes this spot, in the order of `TERRAINS`. Adds up to 1. */
   terrain: number[];
+  /** What was chosen to grow here by hand instead, and how much of the spot it has. Mostly empty. */
+  wild: readonly Share[];
 }
 
 /** What was made by hand in the template world, besides the first village. */
@@ -124,7 +127,7 @@ export interface Handmade {
   /** Layouts of settlements, by ID. That of the first village may be among them. */
   readonly layouts: Readonly<Record<string, Layout>>;
   readonly sites: Readonly<Record<string, Site>>;
-  /** For the ways in them. */
+  /** For the ways and stretches in them. */
   readonly region: Readonly<Record<string, Region>>;
 }
 
@@ -173,6 +176,8 @@ export class Land {
   readonly home: Frame;
   /** Everything about the places made by hand outside the settlements. */
   readonly sites: Sites;
+  /** The parts of the land whose growth was chosen by hand. */
+  readonly #stretches: Stretches;
 
   readonly #seed: string;
   readonly #hills;
@@ -239,6 +244,10 @@ export class Land {
       wayOut: (fromId, toId) => this.#wayOut(fromId, toId),
       covers: (x, z) => this.#covers(x, z),
     });
+    this.#stretches = new Stretches(
+      Object.values(made?.region ?? {}).flatMap((r) => r.stretches),
+      this.home,
+    );
     const drawn = Object.values(made?.region ?? {}).flatMap((r) => r.ways);
     this.ways = drawn.map(({ id, kind, line }) => {
       const spots = line.map((at) => this.onMap(at));
@@ -319,7 +328,13 @@ export class Land {
       height: this.#withCave(x, z, this.#withRoad(x, z, hit)),
       road: hit ? hit.distance - ROAD_HALF_WIDTH[hit.kind] : Infinity,
       terrain: this.#terrain.map((field) => sample(field, x, z)),
+      wild: this.#stretches.at(x, z),
     };
+  }
+
+  /** How dim and misty it is under the trees at a spot, from 0, as in the open, to 1. */
+  gloomAt(x: number, z: number): number {
+    return this.#stretches.gloomAt(x, z);
   }
 
   /** The kind of land that shapes a spot the most. */

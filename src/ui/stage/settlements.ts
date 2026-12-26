@@ -2,8 +2,8 @@
  * Keeps the settlements and sites around the player built, with their smoke and their
  * lamplight, and drops those far behind. One is built at a time, a little in
  * each frame. Opens the building the hero walks into, and tells how high its
- * floor is. What the story puts at a site (core/dressing.ts) is built
- * and dropped in the same way.
+ * floor is. What the story puts at a site (core/dressing.ts) is built and
+ * dropped in the same way as the rest.
  *
  * Depends on: three.js, core/land.ts, look.ts, particles.ts, places.ts,
  * quality.ts, town/town.ts, town/surface.ts, work.ts.
@@ -173,6 +173,19 @@ export class Settlements {
   renew(id: string): void {
     if (this.#building?.id === id) this.#building = undefined;
     if (this.#built.has(id)) this.#stale.add(id);
+  }
+
+  /** Whether something solid that the story put at a site is in the way. */
+  isBarred(x: number, z: number): boolean {
+    if (this.#dressed.size === 0) return false;
+    return this.#places.some(
+      (p) =>
+        p.dressing !== undefined &&
+        this.#dressed.has(p.dressing) &&
+        Math.abs(p.x - x) < p.reach &&
+        Math.abs(p.z - z) < p.reach &&
+        p.plan().blocks(x, z),
+    );
   }
 
   #isThere({ dressing }: Place): boolean {

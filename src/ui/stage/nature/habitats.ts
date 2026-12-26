@@ -1,11 +1,18 @@
 /**
  * Where things grow: how thickly each kind of land is planted, and with what.
  * These are the numbers to change to make a land greener, barer, or rockier.
+ * Besides the kinds of land there are growths chosen by hand for a stretch of
+ * it (core/stretches.ts).
  *
- * Depends on: core/culture.ts, species.ts.
+ * Depends on: core/culture.ts, core/stretches.ts, core/land.ts (types), species.ts.
  */
-import type { Terrain } from '../../../core/culture';
+import { TERRAINS, type Terrain } from '../../../core/culture';
+import type { Ground } from '../../../core/land';
+import type { WildGrowth } from '../../../core/stretches';
 import type { SpeciesId } from './species';
+
+/** What can grow somewhere: what a kind of land has by itself, or what was chosen by hand. */
+export type Growth = Terrain | WildGrowth;
 
 /** Species and how common each is beside the others. */
 export type Mix = readonly (readonly [species: SpeciesId, share: number])[];
@@ -28,8 +35,8 @@ export interface Habitat {
   readonly scrubKinds: Mix;
 }
 
-/** The planting of each kind of land. */
-export const HABITATS: Readonly<Record<Terrain, Habitat>> = {
+/** The planting of each kind of land, and of the growths chosen by hand. */
+export const HABITATS: Readonly<Record<Growth, Habitat>> = {
   plains: {
     wood: 0.72,
     open: 0.012,
@@ -152,7 +159,197 @@ export const HABITATS: Readonly<Record<Terrain, Habitat>> = {
       ['bush', 1],
     ],
   },
+  // Grazed or once tilled: open to the sky, with a tree left here and there for shade.
+  pasture: {
+    wood: 0.1,
+    open: 0.007,
+    wooded: 0.12,
+    scale: 150,
+    trees: [
+      ['oak', 5],
+      ['beech', 1],
+      ['fruit', 0.6],
+    ],
+    rocks: 0.001,
+    rockKinds: [['boulder', 1]],
+    scrub: 0.012,
+    scrubKinds: [
+      ['bush', 5],
+      ['bramble', 3],
+      ['stones', 2],
+    ],
+  },
+  // A dry back of land, too thin for trees: round bushes and bare rock.
+  'dry-hill': {
+    wood: 0,
+    open: 0,
+    wooded: 0.1,
+    scale: 125,
+    trees: [['thorn', 1]],
+    rocks: 0.012,
+    rockKinds: [['boulder', 1]],
+    scrub: 0.03,
+    scrubKinds: [
+      ['bush', 5],
+      ['stones', 4],
+      ['bramble', 1],
+    ],
+  },
+  // Where the wood begins: birches and young oaks, with the sun between them.
+  'light-wood': {
+    wood: 0.5,
+    open: 0.16,
+    wooded: 0.6,
+    scale: 60,
+    trees: [
+      ['birch', 5],
+      ['oak', 3],
+      ['beech', 2.5],
+      ['fruit', 0.3],
+    ],
+    rocks: 0.006,
+    rockKinds: [['boulder', 1]],
+    scrub: 0.07,
+    scrubKinds: [
+      ['bush', 6],
+      ['bramble', 2],
+      ['log', 1],
+      ['stones', 1],
+    ],
+  },
+  // Tall beeches and oaks that shade the ground, with room to walk under them.
+  'high-wood': {
+    wood: 0.66,
+    open: 0.34,
+    wooded: 0.85,
+    scale: 80,
+    trees: [
+      ['beech', 6],
+      ['oak', 4],
+      ['birch', 1],
+      ['spruce', 1],
+    ],
+    rocks: 0.02,
+    rockKinds: [['boulder', 1]],
+    scrub: 0.12,
+    scrubKinds: [
+      ['bush', 4],
+      ['bramble', 2],
+      ['log', 2.4],
+      ['holly', 0.8],
+      ['stones', 1],
+    ],
+  },
+  // Nobody has cut here for a long time: thick trunks, fallen ones, and more spruce.
+  'old-wood': {
+    wood: 0.76,
+    open: 0.52,
+    wooded: 0.92,
+    scale: 80,
+    trees: [
+      ['spruce', 6],
+      ['oak', 4],
+      ['beech', 3],
+      ['dead', 0.7],
+    ],
+    rocks: 0.03,
+    rockKinds: [['boulder', 1]],
+    scrub: 0.17,
+    scrubKinds: [
+      ['log', 4],
+      ['bramble', 3],
+      ['bush', 2],
+      ['holly', 1.2],
+      ['stones', 1.5],
+    ],
+  },
+  // The north of it: close, dim, and mostly spruce, with little green below.
+  'dark-wood': {
+    wood: 0.86,
+    open: 0.66,
+    wooded: 0.95,
+    scale: 80,
+    trees: [
+      ['spruce', 9],
+      ['dead', 2],
+      ['pine', 1.4],
+      ['oak', 1],
+    ],
+    rocks: 0.035,
+    rockKinds: [['boulder', 1]],
+    scrub: 0.17,
+    scrubKinds: [
+      ['log', 6],
+      ['stones', 2.4],
+      ['bramble', 2],
+      ['holly', 0.8],
+    ],
+  },
+  // The wet ground along a creek in a wood.
+  creek: {
+    wood: 0.3,
+    open: 0.12,
+    wooded: 0.6,
+    scale: 60,
+    trees: [
+      ['willow', 4],
+      ['birch', 2],
+      ['spruce', 1],
+    ],
+    rocks: 0.03,
+    rockKinds: [['boulder', 1]],
+    scrub: 0.16,
+    scrubKinds: [
+      ['stones', 5],
+      ['log', 2],
+      ['bush', 2],
+    ],
+  },
+  // Burnt over, not long ago.
+  scorched: {
+    wood: 0.1,
+    open: 0.06,
+    wooded: 0.4,
+    scale: 60,
+    trees: [['dead', 1]],
+    rocks: 0.004,
+    rockKinds: [['boulder', 1]],
+    scrub: 0.05,
+    scrubKinds: [
+      ['log', 3],
+      ['stones', 2],
+    ],
+  },
 };
+
+/** Picks what a spot is planted with, by how much each growth has of it and a number from 0 to 1. */
+export function pickGrowth(
+  { terrain, wild }: Pick<Ground, 'terrain' | 'wild'>,
+  roll: number,
+): Growth {
+  let left = roll;
+  for (const [growth, share] of wild) if ((left -= share) <= 0) return growth;
+  // What the growths chosen by hand leave is shared out among the kinds of land.
+  const free = 1 - wild.reduce((sum, [, share]) => sum + share, 0);
+  return TERRAINS.find((_, t) => (left -= (terrain[t] ?? 0) * free) <= 0) ?? 'plains';
+}
+
+/** Goes through every growth of a spot, with how much of it each has. */
+export function eachGrowth(
+  { terrain, wild }: Pick<Ground, 'terrain' | 'wild'>,
+  visit: (growth: Growth, share: number) => void,
+): void {
+  let free = 1;
+  for (const [growth, share] of wild) {
+    visit(growth, share);
+    free -= share;
+  }
+  if (free <= 0) return;
+  terrain.forEach((weight, t) => {
+    const kind = TERRAINS[t];
+    if (kind && weight > 0) visit(kind, weight * free);
+  });
+}
 
 /** Trees a people plants and lives among, and the lands they grow in. */
 export interface HomeTrees {

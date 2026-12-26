@@ -151,6 +151,269 @@
           "faces": [0, 1]
         }
       ]
+    },
+    {
+      "id": "column-halted",
+      "site": "south-halt",
+      "when": [
+        {
+          "not": {
+            "chapter": "march",
+            "orLater": true
+          }
+        }
+      ],
+      "things": [
+        {
+          "kind": "wagon",
+          "at": [20.5, -268],
+          "faces": [-0.2, 1]
+        },
+        {
+          "kind": "wagon",
+          "at": [18.8, -259.4],
+          "faces": [-0.4, 1]
+        },
+        {
+          "kind": "cart",
+          "at": [4.8, -275],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "standard",
+          "at": [10.4, -258.6],
+          "faces": [-1, 0]
+        },
+        {
+          "kind": "horse-line",
+          "at": [11, -270.6],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "stores",
+          "at": [16, -271.4],
+          "faces": [-1, 0]
+        }
+      ]
+    },
+    {
+      "id": "first-camp-march",
+      "site": "first-camp",
+      "when": [
+        {
+          "chapter": "march",
+          "orLater": true
+        },
+        {
+          "not": {
+            "chapter": "walk",
+            "orLater": true
+          }
+        }
+      ],
+      "things": [
+        {
+          "kind": "cook-fire",
+          "at": [-20, 372],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "tent",
+          "at": [-32.4, 369.6],
+          "faces": [1, 0.1]
+        },
+        {
+          "kind": "tent",
+          "at": [-30.4, 363],
+          "faces": [1, 0.7]
+        },
+        {
+          "kind": "tent",
+          "at": [-24, 358.2],
+          "faces": [0.4, 1]
+        },
+        {
+          "kind": "tent",
+          "at": [-6, 366.6],
+          "faces": [-1, 0.5]
+        },
+        {
+          "kind": "tent",
+          "at": [-6.4, 373.4],
+          "faces": [-1, -0.1]
+        },
+        {
+          "kind": "bell-tent",
+          "at": [-28, 376],
+          "faces": [0.6, -1]
+        },
+        {
+          "kind": "stores",
+          "at": [-11.8, 362],
+          "faces": [-0.4, 1]
+        },
+        {
+          "kind": "bedrolls",
+          "at": [-14.4, 366.8],
+          "faces": [-0.5, 1]
+        },
+        {
+          "kind": "standard",
+          "at": [-20.6, 362.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "rope-line",
+          "at": [-35.6, 364.4],
+          "faces": [1, 0.1]
+        },
+        {
+          "kind": "rope-line",
+          "at": [-29.4, 356.2],
+          "faces": [0.8, 1]
+        },
+        {
+          "kind": "rope-line",
+          "at": [-4, 361.4],
+          "faces": [-1, 0.6]
+        },
+        {
+          "kind": "rope-line",
+          "at": [-2.4, 370],
+          "faces": [-1, 0]
+        }
+      ]
+    },
+    {
+      "id": "first-camp-left",
+      "site": "first-camp",
+      "when": [
+        {
+          "chapter": "walk",
+          "orLater": true
+        }
+      ],
+      "things": [
+        {
+          "kind": "ash-stain",
+          "at": [-20, 372],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "blaze",
+          "at": [-25.4, 380.4],
+          "faces": [0.35, -1]
+        },
+        {
+          "kind": "turf",
+          "at": [-16.6, 371.6],
+          "faces": [0.2, 1]
+        },
+        {
+          "kind": "turf",
+          "at": [-30.6, 366],
+          "faces": [1, 0.4]
+        },
+        {
+          "kind": "turf",
+          "at": [-7, 370],
+          "faces": [-1, 0.2]
+        },
+        {
+          "kind": "turf",
+          "at": [-24, 360],
+          "faces": [0.4, 1]
+        },
+        {
+          "kind": "boot-prints",
+          "at": [-18.4, 367],
+          "faces": [0.25, -1]
+        },
+        {
+          "kind": "boot-prints",
+          "at": [-15.6, 361],
+          "faces": [0.4, -1]
+        },
+        {
+          "kind": "boot-prints",
+          "at": [-12.6, 355],
+          "faces": [0.45, -1]
+        }
+      ]
+    },
+    {
+      "id": "ford-boots",
+      "site": "ford",
+      "when": [
+        {
+          "chapter": "walk",
+          "orLater": true
+        }
+      ],
+      "things": [
+        {
+          "kind": "boot-prints",
+          "at": [54.6, 546.6],
+          "faces": [0.05, 1]
+        },
+        {
+          "kind": "boot-prints",
+          "at": [57.4, 573],
+          "faces": [0.1, 1]
+        }
+      ]
+    },
+    {
+      "id": "second-camp-fire",
+      "site": "second-camp",
+      "when": [
+        {
+          "chapter": "wood"
+        }
+      ],
+      "things": [
+        {
+          "kind": "hat-fire",
+          "at": [42, 628],
+          "faces": [0.3, -1]
+        }
+      ]
+    },
+    {
+      "id": "second-camp-cold",
+      "site": "second-camp",
+      "when": [
+        {
+          "chapter": "recon",
+          "orLater": true
+        }
+      ],
+      "things": [
+        {
+          "kind": "ash-stain",
+          "at": [42, 628],
+          "faces": [0.3, -1],
+          "variety": 10
+        }
+      ]
+    },
+    {
+      "id": "ketch-board",
+      "site": "buried-fire",
+      "when": [
+        {
+          "not": {
+            "evidence": "ketch-tailboard"
+          }
+        }
+      ],
+      "things": [
+        {
+          "kind": "tailboard",
+          "at": [-23.8, 695.8],
+          "faces": [-0.1, -1]
+        }
+      ]
     }
   ]
 }

@@ -4,9 +4,10 @@
  * graves. Each names a site, its conditions, and its things, in
  * src/content/data/dressings.json. The stage raises and removes them.
  *
- * The land never changes with the story, so nothing in a dressing blocks the
- * way: what does (the poles of a shelter, the stones of a hearth) belongs to
- * the site itself, and the dressing brings what is on it.
+ * The land never changes with the story, so what is solid in a dressing is in
+ * the way only on the stage, as trunks are: the rules of walking do not know of it.
+ * What the way of a fight depends on (the poles of a shelter, the stones of a
+ * hearth) belongs to the site itself.
  *
  * Depends on: schema.ts (Zod), ids.ts, conditions.ts, layout.ts, townPlan.ts;
  * content.ts, land.ts, and state.ts (types).
@@ -18,7 +19,7 @@ import type { Land } from './land';
 import { placeThings, thingSchema } from './layout';
 import { z } from './schema';
 import type { GameState } from './state';
-import { finished, SOLID_SIZES, type TownPlan } from './townPlan';
+import { finished, type TownPlan } from './townPlan';
 
 /** Schema for one dressing. */
 export const dressingSchema = z
@@ -30,10 +31,6 @@ export const dressingSchema = z
       .array(thingSchema)
       .min(1)
       .max(60)
-      .refine(
-        (things) => things.every((t) => !Object.hasOwn(SOLID_SIZES, t.kind)),
-        'Nothing that blocks the way can be in a dressing. Put that part of it in the site.',
-      )
       .describe('Things, measured on the map of the region as those of sites are.'),
   })
   .describe('Things that stand at a site only while the story says so.');

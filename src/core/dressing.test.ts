@@ -50,14 +50,16 @@ describe('dressings', () => {
   });
 
   it('change the Hollow once its fight is won, and show how the seven were left', () => {
-    expect(dressingsNow(game, content)).toEqual(['hollow-at-ease']);
-    expect(dressingsNow(after('hollow-platform'), content)).toEqual(['hollow-after']);
+    const inHollow = (state: GameState): string[] =>
+      dressingsNow(state, content).filter((id) => id.startsWith('hollow-'));
+    expect(inHollow(game)).toEqual(['hollow-at-ease']);
+    expect(inHollow(after('hollow-platform'))).toEqual(['hollow-after']);
     for (const [flag, id] of [
       ['a3-squad-buried', 'hollow-graves'],
       ['a3-squad-cairn', 'hollow-cairn'],
       ['a3-squad-covered', 'hollow-cloaks'],
     ] as const) {
-      expect(dressingsNow(after('hollow-platform', flag), content)).toEqual(['hollow-after', id]);
+      expect(inHollow(after('hollow-platform', flag))).toEqual(['hollow-after', id]);
     }
   });
 });

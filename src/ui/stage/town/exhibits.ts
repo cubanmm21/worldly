@@ -265,6 +265,38 @@ export function army(look: Look): Promise<Exhibit> {
   );
 }
 
+/** What stands in the wild land, in rows: small things before, large ones behind. */
+export function wild(look: Look): Promise<Exhibit> {
+  const rows: readonly (readonly [gap: number, z: number, kinds: readonly FixtureKind[]])[] = [
+    [3.6, 12, ['cairn', 'hat-fire', 'buried-embers', 'tailboard', 'turf', 'prints', 'boot-prints']],
+    [3.6, 6, ['goat-stake', 'cold-hearth', 'den', 'flat-stone', 'log-seat', 'brace', 'bone-cord']],
+    [4, 0, ['milestone', 'wayside-shrine', 'turnip-lantern', 'coin-well', 'blaze', 'tied-branch']],
+    [5.5, -7, ['standing-stone', 'fallen-stone', 'barrow-door', 'herb-beds', 'charcoal-stack']],
+    [
+      6.5,
+      -15,
+      ['wagon', 'rowing-boat', 'barred-way', 'drowned-posts', 'plank-walk', 'charred-tree'],
+    ],
+    [13, -25, ['broken-tower', 'fallen-giant', 'rope-line', 'sacking-scrap']],
+  ];
+  const list = rows.flatMap(([gap, z, kinds]) =>
+    kinds.map((kind, i): Fixture => ({
+      kind,
+      x: (i - (kinds.length - 1) / 2) * gap,
+      z,
+      faceX: 0,
+      faceZ: 1,
+      variety: (i * 311 + 77) % 1000,
+    })),
+  );
+  return Promise.resolve(
+    light(
+      timed(planOf([], list), () => 0, look),
+      look,
+    ),
+  );
+}
+
 /** A whole settlement from a real world, moved to the middle. */
 export async function town(look: Look): Promise<Exhibit> {
   // Loaded only here, so the other exhibits work while game data is being changed.

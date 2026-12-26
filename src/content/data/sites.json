@@ -12,25 +12,217 @@
       "ground": [
         {
           "do": "fill",
-          "height": 20.5,
-          "from": "sea",
-          "bank": 58,
-          "rough": 2,
-          "at": [20, 215],
-          "faces": [0, -1],
-          "size": [95, 12]
+          "height": [8.5, 12.5, 17, 20.5, 18.5, 13.5, 8.5],
+          "bank": 50,
+          "line": [
+            [-96, 236],
+            [-60, 226],
+            [-25, 218],
+            [20, 215],
+            [62, 217],
+            [104, 226],
+            [140, 240]
+          ],
+          "width": 12,
+          "rough": 1.5,
+          "from": "sea"
+        },
+        {
+          "do": "add",
+          "height": 1.6,
+          "bank": 9,
+          "at": [38, 224],
+          "radius": 4,
+          "rough": 2
+        },
+        {
+          "do": "add",
+          "height": 1.1,
+          "bank": 9,
+          "at": [-14, 221],
+          "radius": 3,
+          "rough": 2
         }
       ],
       "lanes": [],
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
-      "plants": [],
+      "things": [
+        {
+          "kind": "log-seat",
+          "at": [28.6, 214.4],
+          "faces": [-0.3, -1]
+        },
+        {
+          "kind": "rim-grass",
+          "at": [22.6, 203.4],
+          "faces": [0, -1],
+          "count": 6,
+          "step": [4, 0.35]
+        },
+        {
+          "kind": "rim-grass",
+          "at": [11.6, 203.8],
+          "faces": [0, -1],
+          "count": 5,
+          "step": [-4, 0.5]
+        },
+        {
+          "kind": "rim-grass",
+          "at": [25, 201.6],
+          "faces": [0, -1],
+          "count": 4,
+          "step": [4.4, 0.4]
+        }
+      ],
+      "plants": [
+        {
+          "species": "great-oak",
+          "at": [37, 222],
+          "turn": 40,
+          "size": 1,
+          "variety": 0
+        },
+        {
+          "species": "crag",
+          "at": [-13, 220],
+          "turn": 298,
+          "size": 0.8
+        },
+        {
+          "species": "boulder",
+          "at": [-9, 216.4],
+          "turn": 29,
+          "size": 1.1
+        },
+        {
+          "species": "stones",
+          "at": [-6.6, 213],
+          "turn": 259,
+          "size": 1.2
+        },
+        {
+          "species": "boulder",
+          "at": [1.6, 221.6],
+          "turn": 109,
+          "size": 0.7
+        },
+        {
+          "species": "stones",
+          "at": [12.6, 206.8],
+          "turn": 19,
+          "size": 1
+        },
+        {
+          "species": "boulder",
+          "at": [49, 209.6],
+          "turn": 44,
+          "size": 1.2
+        },
+        {
+          "species": "stones",
+          "at": [52.6, 212.4],
+          "turn": 222,
+          "size": 1.1
+        },
+        {
+          "species": "crag",
+          "at": [57, 219],
+          "turn": 214,
+          "size": 0.55
+        },
+        {
+          "species": "stones",
+          "at": [26.6, 203.4],
+          "turn": 35,
+          "size": 0.8
+        },
+        {
+          "species": "boulder",
+          "at": [-1, 240],
+          "turn": 123,
+          "size": 0.9
+        },
+        {
+          "species": "bush",
+          "at": [-18, 214],
+          "turn": 46,
+          "size": 1
+        },
+        {
+          "species": "bush",
+          "at": [-20.4, 216.6],
+          "turn": 282,
+          "size": 0.7
+        },
+        {
+          "species": "bush",
+          "at": [47, 226],
+          "turn": 217,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [5.4, 226.4],
+          "turn": 30,
+          "size": 0.8
+        },
+        {
+          "species": "bush",
+          "at": [35, 206],
+          "turn": 289,
+          "size": 0.7
+        },
+        {
+          "species": "bush",
+          "at": [12, 238],
+          "turn": 63,
+          "size": 0.9
+        },
+        {
+          "species": "thorn",
+          "at": [-2, 230.5],
+          "turn": 114,
+          "size": 0.9
+        }
+      ],
       "cleared": [
         {
           "at": [20, 205],
           "radius": 45
+        },
+        {
+          "at": [20, 235],
+          "radius": 40
+        },
+        {
+          "at": [-22, 256],
+          "radius": 20
+        },
+        {
+          "at": [-50, 280],
+          "radius": 20
+        },
+        {
+          "at": [-78, 304],
+          "radius": 20
+        },
+        {
+          "at": [-62, 212],
+          "radius": 18
+        },
+        {
+          "at": [-92, 212],
+          "radius": 18
+        },
+        {
+          "at": [84, 250],
+          "radius": 20
+        },
+        {
+          "at": [116, 270],
+          "radius": 20
         }
       ],
       "spots": [
@@ -45,10 +237,17 @@
           "at": [20, 250],
           "faces": [0, -1],
           "note": "The foot of the hill, coming home: the smoke is one column."
+        },
+        {
+          "id": "under-the-tree",
+          "at": [30, 216.8],
+          "faces": [-0.3, -1],
+          "note": "Whoever sits under the old oak."
         }
       ],
       "seenFrom": 45,
       "says": ["All of Ashfield, from up here."],
+      "view": "film",
       "marked": "start"
     },
     {
@@ -62,30 +261,131 @@
       "ground": [
         {
           "do": "cut",
-          "from": "sea",
-          "height": [2.2, -0.2, -1, -0.3, -0.3, -1, -1.2, -1.3],
-          "bank": 20,
-          "rough": 1.5,
+          "height": [6, 5, 4, 3.6, 3.4, 3.4, 3.4, 3.2, 3, 3, 3, 3],
+          "bank": 46,
           "line": [
             [175, 612],
-            [115, 588],
+            [140, 601],
+            [110, 588],
             [82, 571],
-            [62, 562],
-            [48, 558],
-            [20, 555],
-            [-50, 566],
+            [66, 563],
+            [55, 560],
+            [44, 559],
+            [20, 556],
+            [-14, 563],
+            [-50, 567],
+            [-90, 573],
             [-125, 578]
           ],
-          "width": 5
+          "width": 16,
+          "rough": 3,
+          "from": "sea"
+        },
+        {
+          "do": "cut",
+          "height": [2.4, 0.5, -0.5, -0.8, -0.55, -0.5, -0.6, -0.9, -1.05, -1.1, -1.2, -1.3],
+          "bank": 10,
+          "line": [
+            [175, 612],
+            [140, 601],
+            [110, 588],
+            [82, 571],
+            [66, 563],
+            [55, 560],
+            [44, 559],
+            [20, 556],
+            [-14, 563],
+            [-50, 567],
+            [-90, 573],
+            [-125, 578]
+          ],
+          "width": 3,
+          "rough": 1.2,
+          "from": "sea"
+        },
+        {
+          "do": "fill",
+          "height": [-0.34, -0.38, -0.34],
+          "bank": 2.4,
+          "line": [
+            [53.6, 556],
+            [55, 560],
+            [56.2, 564]
+          ],
+          "width": 3,
+          "from": "sea"
         }
       ],
       "lanes": [],
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
-      "plants": [],
-      "cleared": [],
+      "things": [
+        {
+          "kind": "prints",
+          "at": [52, 552.6],
+          "faces": [0.1, -1]
+        },
+        {
+          "kind": "prints",
+          "at": [56.4, 567.6],
+          "faces": [0.2, 1]
+        },
+        {
+          "kind": "wheel-scrapes",
+          "at": [54.4, 551.4],
+          "faces": [0.1, 1]
+        },
+        {
+          "kind": "wheel-scrapes",
+          "at": [56.8, 569],
+          "faces": [0.2, 1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "willow",
+          "at": [43, 551],
+          "turn": 52,
+          "size": 1
+        },
+        {
+          "species": "boulder",
+          "at": [47.6, 558],
+          "turn": 297,
+          "size": 0.9
+        },
+        {
+          "species": "stones",
+          "at": [61, 561.6],
+          "turn": 292,
+          "size": 1
+        },
+        {
+          "species": "boulder",
+          "at": [63.6, 558.4],
+          "turn": 327,
+          "size": 0.7
+        },
+        {
+          "species": "willow",
+          "at": [68, 569.6],
+          "turn": 96,
+          "size": 0.9
+        },
+        {
+          "species": "log",
+          "at": [41.6, 565],
+          "turn": 190,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [55, 560],
+          "radius": 10
+        }
+      ],
       "spots": [
         {
           "id": "south-bank",
@@ -4009,7 +4309,23 @@
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
+      "things": [
+        {
+          "kind": "milestone",
+          "at": [-9.8, 166.5],
+          "faces": [1, -0.2],
+          "variety": 520
+        },
+        {
+          "kind": "ditch",
+          "at": [-11.6, 162.4],
+          "faces": [1, 0.1],
+          "count": 2,
+          "step": [0.1, 4]
+        }
+      ],
+      "plants": [],
+      "cleared": [],
       "spots": [
         {
           "id": "milestone",
@@ -4018,15 +4334,13 @@
           "note": "Calt, forty yards ahead of the company."
         }
       ],
-      "plants": [],
-      "cleared": [],
       "seenFrom": 30,
       "says": ["Straight on for the wood."],
       "marked": "seen"
     },
     {
       "id": "first-camp",
-      "name": "the edge of the wood",
+      "name": "the old cairn",
       "kind": "camp",
       "at": [-20, 372],
       "faces": [0, -1],
@@ -4034,14 +4348,76 @@
       "onRoad": true,
       "ground": [],
       "lanes": [],
-      "yards": [],
+      "yards": [
+        {
+          "at": [-20, 372],
+          "faces": [0, -1],
+          "size": [9, 8]
+        }
+      ],
       "buildings": [],
       "fields": [],
       "things": [
         {
-          "kind": "cook-fire",
-          "at": [-20, 372],
-          "faces": [0, -1]
+          "kind": "cairn",
+          "at": [-14.6, 379.4],
+          "faces": [-0.2, -1]
+        },
+        {
+          "kind": "log-seat",
+          "at": [-24.6, 369.4],
+          "faces": [1, 0.4]
+        }
+      ],
+      "plants": [
+        {
+          "species": "beech",
+          "at": [-25.4, 380.4],
+          "turn": 0,
+          "size": 1.05,
+          "variety": 0
+        },
+        {
+          "species": "oak",
+          "at": [-34.6, 381],
+          "turn": 60,
+          "size": 1.1
+        },
+        {
+          "species": "beech",
+          "at": [-9, 386],
+          "turn": 292,
+          "size": 1
+        },
+        {
+          "species": "birch",
+          "at": [-18.6, 388.6],
+          "turn": 157,
+          "size": 1
+        },
+        {
+          "species": "oak",
+          "at": [-3.2, 380.6],
+          "turn": 286,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [-29, 386],
+          "turn": 349,
+          "size": 1
+        },
+        {
+          "species": "birch",
+          "at": [-36.6, 373.6],
+          "turn": 92,
+          "size": 0.9
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-20, 371],
+          "radius": 15
         }
       ],
       "spots": [
@@ -4070,31 +4446,81 @@
           "note": "Whoever reads the mark on the beech."
         }
       ],
-      "plants": [],
-      "cleared": [
-        {
-          "at": [-20, 372],
-          "radius": 14
-        }
-      ],
       "seenFrom": 30,
       "says": ["That’s where the trees begin."],
       "marked": "seen"
     },
     {
       "id": "stripped-trees",
-      "name": "the stripped trees",
+      "name": "the wild pear",
       "kind": "landmark",
       "at": [30, 445],
       "faces": [0, -1],
-      "reach": 10,
+      "reach": 11,
       "onRoad": true,
       "ground": [],
       "lanes": [],
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
+      "things": [
+        {
+          "kind": "tied-branch",
+          "at": [36.6, 451.6],
+          "faces": [-0.4, -1]
+        },
+        {
+          "kind": "tied-branch",
+          "at": [24.4, 446.4],
+          "faces": [0.4, -1]
+        },
+        {
+          "kind": "tied-branch",
+          "at": [36.4, 445.6],
+          "faces": [-0.8, -1]
+        },
+        {
+          "kind": "sacking-scrap",
+          "at": [34, 451],
+          "faces": [-0.3, -1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "fruit",
+          "at": [33.4, 450.6],
+          "turn": 20,
+          "size": 1.1,
+          "variety": 2
+        },
+        {
+          "species": "fruit",
+          "at": [25.4, 448.4],
+          "turn": 200,
+          "size": 1,
+          "variety": 0
+        },
+        {
+          "species": "fruit",
+          "at": [38, 447.4],
+          "turn": 80,
+          "size": 1.05,
+          "variety": 1
+        },
+        {
+          "species": "fruit",
+          "at": [23, 440.6],
+          "turn": 310,
+          "size": 0.9,
+          "variety": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [30, 445],
+          "radius": 10
+        }
+      ],
       "spots": [
         {
           "id": "the-pear",
@@ -4103,44 +4529,79 @@
           "note": "Whoever looks up into the pear."
         }
       ],
-      "plants": [],
-      "cleared": [
-        {
-          "at": [30, 445],
-          "radius": 7
-        }
-      ],
       "seenFrom": 30,
       "says": ["No fruit. Not one."],
       "marked": "seen"
     },
     {
       "id": "second-camp",
-      "name": "a small fire",
+      "name": "the flat ground",
       "kind": "camp",
       "at": [42, 628],
       "faces": [0, -1],
-      "reach": 9,
+      "reach": 10,
       "onRoad": true,
       "ground": [],
       "lanes": [],
-      "yards": [],
+      "yards": [
+        {
+          "at": [42, 628],
+          "faces": [0, -1],
+          "size": [3.4, 3]
+        }
+      ],
       "buildings": [],
       "fields": [],
-      "things": [],
+      "things": [
+        {
+          "kind": "log-seat",
+          "at": [39.6, 632.6],
+          "faces": [0.8, -0.8]
+        },
+        {
+          "kind": "flat-stone",
+          "at": [45.4, 631],
+          "faces": [-0.6, -1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "oak",
+          "at": [50.4, 633.4],
+          "turn": 49,
+          "size": 1.3
+        },
+        {
+          "species": "beech",
+          "at": [33.5, 638.5],
+          "turn": 280,
+          "size": 1.2
+        },
+        {
+          "species": "bush",
+          "at": [51, 626],
+          "turn": 32,
+          "size": 1.1
+        },
+        {
+          "species": "holly",
+          "at": [48.6, 636],
+          "turn": 288,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [42, 628],
+          "radius": 9
+        }
+      ],
       "spots": [
         {
           "id": "blanket",
           "at": [46, 624],
           "faces": [0, -1],
           "note": "The hero’s blanket."
-        }
-      ],
-      "plants": [],
-      "cleared": [
-        {
-          "at": [42, 628],
-          "radius": 7
         }
       ],
       "seenFrom": 30,
@@ -4153,14 +4614,160 @@
       "kind": "camp",
       "at": [-30, 690],
       "faces": [0, -1],
-      "reach": 10,
+      "reach": 13,
       "onRoad": true,
       "ground": [],
       "lanes": [],
-      "yards": [],
+      "yards": [
+        {
+          "at": [-30.4, 692.2],
+          "faces": [0, -1],
+          "size": [3.6, 3.4]
+        }
+      ],
       "buildings": [],
       "fields": [],
-      "things": [],
+      "things": [
+        {
+          "kind": "buried-embers",
+          "at": [-30.4, 692.6],
+          "faces": [0, -1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "holly",
+          "at": [-30.0, 698.7],
+          "turn": 348,
+          "size": 1.11
+        },
+        {
+          "species": "bush",
+          "at": [-27.3, 698.9],
+          "turn": 238,
+          "size": 1.28
+        },
+        {
+          "species": "bramble",
+          "at": [-21.3, 693.5],
+          "turn": 153,
+          "size": 1.19
+        },
+        {
+          "species": "holly",
+          "at": [-21.1, 690.8],
+          "turn": 124,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [-21.5, 688.2],
+          "turn": 253,
+          "size": 1.14
+        },
+        {
+          "species": "holly",
+          "at": [-28.3, 680.3],
+          "turn": 147,
+          "size": 1.27
+        },
+        {
+          "species": "bush",
+          "at": [-31.2, 680.6],
+          "turn": 262,
+          "size": 1.07
+        },
+        {
+          "species": "holly",
+          "at": [-33.7, 681.6],
+          "turn": 77,
+          "size": 1.28
+        },
+        {
+          "species": "thorn",
+          "at": [-36.5, 682.5],
+          "turn": 342,
+          "size": 1.18
+        },
+        {
+          "species": "bramble",
+          "at": [-37.4, 685.4],
+          "turn": 160,
+          "size": 1.22
+        },
+        {
+          "species": "holly",
+          "at": [-38.8, 687.7],
+          "turn": 254,
+          "size": 1.16
+        },
+        {
+          "species": "bush",
+          "at": [-39.4, 690.3],
+          "turn": 47,
+          "size": 1.19
+        },
+        {
+          "species": "holly",
+          "at": [-39.4, 693.2],
+          "turn": 340,
+          "size": 1.19
+        },
+        {
+          "species": "thorn",
+          "at": [-37.0, 695.1],
+          "turn": 158,
+          "size": 1.27
+        },
+        {
+          "species": "bramble",
+          "at": [-35.7, 697.6],
+          "turn": 228,
+          "size": 1.35
+        },
+        {
+          "species": "holly",
+          "at": [-33.1, 698.5],
+          "turn": 342,
+          "size": 1.17
+        },
+        {
+          "species": "bush",
+          "at": [-30.5, 699.1],
+          "turn": 181,
+          "size": 1.33
+        },
+        {
+          "species": "holly",
+          "at": [-23.4, 697.2],
+          "turn": 86,
+          "size": 1.35
+        },
+        {
+          "species": "spruce",
+          "at": [-41, 694],
+          "turn": 312,
+          "size": 1.2
+        },
+        {
+          "species": "spruce",
+          "at": [-37, 680],
+          "turn": 59,
+          "size": 1.15
+        },
+        {
+          "species": "oak",
+          "at": [-27.6, 701.4],
+          "turn": 252,
+          "size": 1.3
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-30, 690],
+          "radius": 8
+        }
+      ],
       "spots": [
         {
           "id": "embers",
@@ -4175,14 +4782,7 @@
           "note": "Where the tailboard is hidden."
         }
       ],
-      "plants": [],
-      "cleared": [
-        {
-          "at": [-30, 690],
-          "radius": 7
-        }
-      ],
-      "seenFrom": 30,
+      "seenFrom": 14,
       "says": ["You’d never see in here from outside."],
       "marked": "seen"
     },
@@ -4192,20 +4792,93 @@
       "kind": "landmark",
       "at": [10, 775],
       "faces": [0, -1],
-      "reach": 10,
-      "onRoad": true,
+      "reach": 22,
       "ground": [],
       "lanes": [],
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
-      "spots": [],
-      "plants": [],
+      "things": [
+        {
+          "kind": "crow-stake",
+          "at": [11, 772.6],
+          "faces": [0.2, -1]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [1.6, 768.6],
+          "faces": [0.5, -1]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [14.4, 785.8],
+          "faces": [-0.2, -1]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [24.4, 783.8],
+          "faces": [-0.4, -1]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [-5.6, 765.4],
+          "faces": [0.7, -1]
+        },
+        {
+          "kind": "bone-cord",
+          "at": [13.4, 777],
+          "faces": [0.3, -1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "great-oak",
+          "at": [4, 779],
+          "turn": 120,
+          "size": 1.12,
+          "variety": 1
+        },
+        {
+          "species": "holly",
+          "at": [17.4, 783.2],
+          "turn": 30,
+          "size": 1.3
+        },
+        {
+          "species": "bush",
+          "at": [11, 788],
+          "turn": 111,
+          "size": 1
+        },
+        {
+          "species": "log",
+          "at": [-6, 772],
+          "turn": 147,
+          "size": 1.2
+        },
+        {
+          "species": "boulder",
+          "at": [9, 783.6],
+          "turn": 66,
+          "size": 1
+        }
+      ],
       "cleared": [
         {
-          "at": [10, 775],
-          "radius": 7
+          "at": [10, 772],
+          "radius": 8
+        },
+        {
+          "at": [4, 779],
+          "radius": 9
+        }
+      ],
+      "spots": [
+        {
+          "id": "first-stake",
+          "at": [11.6, 769.8],
+          "faces": [-0.1, 1],
+          "note": "Whoever looks at the feathers."
         }
       ],
       "seenFrom": 30,
@@ -4214,17 +4887,60 @@
     },
     {
       "id": "last-camp",
-      "name": "the last camp",
+      "name": "the dark ground",
       "kind": "camp",
       "at": [75, 790],
-      "faces": [0, -1],
-      "reach": 9,
+      "faces": [-1, 0],
+      "reach": 10,
       "ground": [],
       "lanes": [],
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
+      "things": [
+        {
+          "kind": "flat-stone",
+          "at": [77.6, 792.8],
+          "faces": [-0.4, -1]
+        },
+        {
+          "kind": "log-seat",
+          "at": [72.6, 793.4],
+          "faces": [0.4, -1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "oak",
+          "at": [82.6, 787.4],
+          "turn": 126,
+          "size": 1.35
+        },
+        {
+          "species": "spruce",
+          "at": [82, 795],
+          "turn": 203,
+          "size": 1.2
+        },
+        {
+          "species": "holly",
+          "at": [67.4, 794.6],
+          "turn": 200,
+          "size": 1.2
+        },
+        {
+          "species": "boulder",
+          "at": [79.4, 784],
+          "turn": 254,
+          "size": 1.2
+        }
+      ],
+      "cleared": [
+        {
+          "at": [75, 790],
+          "radius": 8
+        }
+      ],
       "spots": [
         {
           "id": "by-calt",
@@ -4239,13 +4955,6 @@
           "note": "The hero’s blanket."
         }
       ],
-      "plants": [],
-      "cleared": [
-        {
-          "at": [75, 790],
-          "radius": 7
-        }
-      ],
       "seenFrom": 30,
       "says": ["No fire here. No talking, either."],
       "marked": "seen"
@@ -4253,20 +4962,77 @@
     {
       "id": "dark-fields",
       "name": "the dark fields",
-      "kind": "farm",
+      "kind": "landmark",
       "at": [-200, -40],
       "faces": [0, -1],
-      "reach": 12,
-      "onRoad": true,
+      "reach": 16,
       "ground": [],
       "lanes": [],
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
-      "spots": [],
-      "plants": [],
-      "cleared": [],
+      "things": [
+        {
+          "kind": "shut-gate",
+          "at": [-206, -47],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "hedge",
+          "at": [-211.7, -47.0],
+          "faces": [-0.0, 1.0]
+        },
+        {
+          "kind": "hedge",
+          "at": [-202.8, -43.9],
+          "faces": [-1.0, 0.0],
+          "count": 4,
+          "step": [0.0, 4.25]
+        },
+        {
+          "kind": "wheel-scrapes",
+          "at": [-206, -50.4],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "wheel-scrapes",
+          "at": [-205.6, -43.6],
+          "faces": [0.1, 1]
+        },
+        {
+          "kind": "ditch",
+          "at": [-213, -44],
+          "faces": [0, 1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-213, -41],
+          "turn": 41,
+          "size": 1
+        },
+        {
+          "species": "bush",
+          "at": [-205.4, -31],
+          "turn": 85,
+          "size": 0.9
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-206, -44],
+          "radius": 9
+        }
+      ],
+      "spots": [
+        {
+          "id": "gate",
+          "at": [-206, -49.4],
+          "faces": [0, 1],
+          "note": "Whoever stands at the shut gate."
+        }
+      ],
       "seenFrom": 30,
       "says": ["There’s a gate. It’s shut."],
       "marked": "seen"
@@ -4275,7 +5041,7 @@
       "id": "old-bridge",
       "name": "the Old Bridge",
       "kind": "crossing",
-      "at": [0, -294],
+      "at": [0, -316],
       "faces": [0, 1],
       "reach": 11,
       "onRoad": true,
@@ -4286,30 +5052,30 @@
           "bank": 6,
           "rough": 1.1,
           "line": [
-            [-66, -282],
-            [-38, -297],
-            [-8.5, -294.5],
-            [-4, -294],
-            [4, -294],
-            [8.5, -293.5],
-            [22, -289],
-            [30, -284]
+            [-66, -304],
+            [-38, -319],
+            [-8.5, -316.5],
+            [-4, -316],
+            [4, -316],
+            [8.5, -315.5],
+            [22, -311],
+            [30, -306]
           ],
           "width": 4
         },
         {
           "do": "fill",
-          "height": [0.8, 1.05, 1.7, 2, 1.85, 1.4, 1.25, 0.9],
+          "height": [0.65, 1.05, 1.7, 2, 1.85, 1.35, 0.2, -1.15],
           "bank": 0.35,
           "line": [
-            [0, -303],
-            [0, -300.5],
-            [0, -297],
-            [0, -294],
-            [0, -291],
-            [0, -287.5],
-            [0, -285],
-            [0, -282]
+            [0, -325],
+            [0, -322.5],
+            [0, -319],
+            [0, -316],
+            [0, -313],
+            [0, -309.5],
+            [0, -307],
+            [0, -304]
           ],
           "width": 3.7
         }
@@ -4321,13 +5087,13 @@
       "things": [
         {
           "kind": "bridge-side",
-          "at": [2.75, -294],
+          "at": [2.75, -316],
           "faces": [1, 0],
           "variety": 11
         },
         {
           "kind": "bridge-side",
-          "at": [-2.75, -294],
+          "at": [-2.75, -316],
           "faces": [-1, 0],
           "variety": 12
         }
@@ -4335,13 +5101,13 @@
       "spots": [
         {
           "id": "bridge-crown",
-          "at": [1.4, -294],
+          "at": [1.4, -316],
           "faces": [1, 0],
           "note": "Whoever leans on the parapet and looks down at the grass."
         },
         {
           "id": "bridge-south",
-          "at": [-1.2, -304.4],
+          "at": [-1.2, -326.4],
           "faces": [0, 1],
           "note": "Whoever comes out of the town."
         }
@@ -4349,7 +5115,7 @@
       "plants": [],
       "cleared": [
         {
-          "at": [0, -294],
+          "at": [0, -316],
           "radius": 16
         }
       ],
@@ -4357,6 +5123,1995 @@
       "says": ["A bridge, and no river. They paid for both."],
       "view": "glance",
       "marked": "start"
+    },
+    {
+      "id": "south-halt",
+      "name": "the halt",
+      "kind": "camp",
+      "at": [3, -272],
+      "faces": [0, 1],
+      "reach": 24,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [
+        {
+          "at": [13, -264],
+          "faces": [-1, 0],
+          "size": [16, 14]
+        }
+      ],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "wayside-shrine",
+          "at": [5.2, -288],
+          "faces": [-1, 0]
+        },
+        {
+          "kind": "ditch",
+          "at": [-9.5, -262],
+          "faces": [1, 0.1],
+          "count": 3,
+          "step": [0.4, 4]
+        },
+        {
+          "kind": "log-seat",
+          "at": [8.4, -277.5],
+          "faces": [-1, 0.2]
+        }
+      ],
+      "plants": [
+        {
+          "species": "oak",
+          "at": [-17, -268],
+          "turn": 165,
+          "size": 1.15
+        },
+        {
+          "species": "thorn",
+          "at": [-14, -279],
+          "turn": 77,
+          "size": 0.9
+        },
+        {
+          "species": "bush",
+          "at": [-12.6, -256],
+          "turn": 202,
+          "size": 0.9
+        },
+        {
+          "species": "bush",
+          "at": [20.5, -281],
+          "turn": 333,
+          "size": 1
+        },
+        {
+          "species": "oak",
+          "at": [22.5, -256],
+          "turn": 24,
+          "size": 0.95
+        }
+      ],
+      "cleared": [
+        {
+          "at": [3, -272],
+          "radius": 16
+        }
+      ],
+      "spots": [
+        {
+          "id": "dispatch-rider",
+          "at": [-9.5, -289],
+          "faces": [1, -0.4],
+          "note": "The dispatch rider, at the roadside."
+        },
+        {
+          "id": "by-the-cart-1",
+          "at": [1.6, -276.4],
+          "faces": [1, 0],
+          "note": "A soldier leaning on the stopped cart."
+        },
+        {
+          "id": "by-the-cart-2",
+          "at": [2.6, -273.6],
+          "faces": [-0.6, -1],
+          "note": "The other soldier."
+        },
+        {
+          "id": "captain",
+          "at": [12.4, -262],
+          "faces": [-1, -0.2],
+          "note": "The Captain at the halt."
+        },
+        {
+          "id": "lieutenant",
+          "at": [14.4, -265],
+          "faces": [-1, 0.4],
+          "note": "Lieutenant Hest beside the Captain."
+        },
+        {
+          "id": "shrine",
+          "at": [3.6, -288],
+          "faces": [1, 0],
+          "note": "Whoever stops at the wayside shrine."
+        }
+      ],
+      "seenFrom": 40,
+      "says": ["The column is stopping."],
+      "marked": "seen"
+    },
+    {
+      "id": "south-rise",
+      "name": "the rise",
+      "kind": "landmark",
+      "at": [0, -231],
+      "faces": [0, 1],
+      "reach": 10.6,
+      "onRoad": true,
+      "ground": [
+        {
+          "do": "fill",
+          "height": [9.5, 12.3, 11.6, 9],
+          "bank": 27,
+          "line": [
+            [-62, -235],
+            [-6, -230],
+            [26, -228],
+            [70, -233]
+          ],
+          "width": 7,
+          "rough": 2,
+          "from": "sea"
+        }
+      ],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "milestone",
+          "at": [4.4, -229],
+          "faces": [-1, 0],
+          "variety": 300
+        }
+      ],
+      "plants": [
+        {
+          "species": "oak",
+          "at": [-12.5, -231],
+          "turn": 37,
+          "size": 1.2
+        },
+        {
+          "species": "thorn",
+          "at": [11.5, -231],
+          "turn": 274,
+          "size": 0.95
+        },
+        {
+          "species": "stones",
+          "at": [8.8, -222],
+          "turn": 48,
+          "size": 1
+        },
+        {
+          "species": "bush",
+          "at": [-8.5, -222],
+          "turn": 187,
+          "size": 0.8
+        }
+      ],
+      "cleared": [
+        {
+          "at": [0, -222],
+          "radius": 26
+        },
+        {
+          "at": [0, -214],
+          "radius": 16
+        }
+      ],
+      "spots": [
+        {
+          "id": "first-sight",
+          "at": [1.5, -224],
+          "faces": [0, 1],
+          "note": "Where the hero first sees Ashfield."
+        }
+      ],
+      "seenFrom": 22,
+      "says": ["There. That’s home."],
+      "marked": "seen"
+    },
+    {
+      "id": "wood-edge",
+      "name": "the thorns",
+      "kind": "landmark",
+      "at": [71, 268],
+      "faces": [0, -1],
+      "reach": 12,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "brace",
+          "at": [74.6, 268.6],
+          "faces": [-0.5, -1]
+        },
+        {
+          "kind": "log-seat",
+          "at": [66.6, 266],
+          "faces": [1, -0.6]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [65.4, 270],
+          "turn": 322,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [76.6, 264.6],
+          "turn": 321,
+          "size": 1
+        },
+        {
+          "species": "bramble",
+          "at": [67.6, 271.6],
+          "turn": 298,
+          "size": 1.2
+        },
+        {
+          "species": "bush",
+          "at": [63.6, 266.8],
+          "turn": 31,
+          "size": 1.3
+        },
+        {
+          "species": "bush",
+          "at": [77.6, 268],
+          "turn": 295,
+          "size": 1.3
+        },
+        {
+          "species": "oak",
+          "at": [70.6, 275],
+          "turn": 299,
+          "size": 1.1
+        },
+        {
+          "species": "birch",
+          "at": [76.4, 273.4],
+          "turn": 203,
+          "size": 1
+        },
+        {
+          "species": "birch",
+          "at": [64.4, 275.4],
+          "turn": 25,
+          "size": 0.9
+        },
+        {
+          "species": "holly",
+          "at": [72.6, 271.8],
+          "turn": 113,
+          "size": 1
+        },
+        {
+          "species": "bramble",
+          "at": [75, 271.4],
+          "turn": 23,
+          "size": 1
+        },
+        {
+          "species": "bush",
+          "at": [66, 262.4],
+          "turn": 285,
+          "size": 0.9
+        }
+      ],
+      "cleared": [
+        {
+          "at": [71, 266],
+          "radius": 10
+        }
+      ],
+      "spots": [
+        {
+          "id": "hidden",
+          "at": [70, 263.5],
+          "faces": [0, -1],
+          "note": "Whoever hides at the edge of the wood."
+        }
+      ],
+      "seenFrom": 18,
+      "says": ["Thick in there. A deer could stand in it."],
+      "marked": "seen"
+    },
+    {
+      "id": "goat-stake",
+      "name": "the goat stake",
+      "kind": "landmark",
+      "at": [-48, 262],
+      "faces": [0, -1],
+      "reach": 12,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "goat-stake",
+          "at": [-48, 262],
+          "faces": [0.3, -1]
+        },
+        {
+          "kind": "log-seat",
+          "at": [-43.6, 259.6],
+          "faces": [-1, 0.5]
+        },
+        {
+          "kind": "prints",
+          "at": [-51, 267.6],
+          "faces": [-0.5, 1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "birch",
+          "at": [-54.6, 270],
+          "turn": 68,
+          "size": 1
+        },
+        {
+          "species": "oak",
+          "at": [-49, 272],
+          "turn": 148,
+          "size": 1.05
+        },
+        {
+          "species": "bush",
+          "at": [-57, 265.6],
+          "turn": 214,
+          "size": 1.1
+        },
+        {
+          "species": "birch",
+          "at": [-42.6, 270.6],
+          "turn": 73,
+          "size": 0.9
+        },
+        {
+          "species": "bramble",
+          "at": [-45.6, 271.4],
+          "turn": 276,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-48, 262],
+          "radius": 9
+        }
+      ],
+      "spots": [
+        {
+          "id": "stake",
+          "at": [-46.4, 260.4],
+          "faces": [-0.6, 0.6],
+          "note": "Whoever looks at the cut ropes."
+        },
+        {
+          "id": "log",
+          "at": [-43.2, 261.4],
+          "faces": [-1, 0],
+          "note": "Whoever sits there."
+        }
+      ],
+      "seenFrom": 24,
+      "says": ["Something was tied here."],
+      "marked": "seen"
+    },
+    {
+      "id": "empty-farm",
+      "name": "the empty farm",
+      "kind": "farm",
+      "at": [296, -66],
+      "faces": [0, 1],
+      "reach": 24,
+      "ground": [],
+      "lanes": [
+        [
+          [296, -66],
+          [296, -49],
+          [288, -20],
+          [276, 20],
+          [262, 70]
+        ]
+      ],
+      "yards": [
+        {
+          "at": [297, -61],
+          "faces": [0, -1],
+          "size": [12, 13]
+        }
+      ],
+      "buildings": [
+        {
+          "id": "farmhouse",
+          "use": "house",
+          "at": [296, -74],
+          "faces": [0, 1],
+          "size": [10, 8],
+          "floors": 1,
+          "bare": true,
+          "variety": 230
+        },
+        {
+          "id": "farm-shed",
+          "use": "shed",
+          "at": [310, -66],
+          "faces": [-1, 0.1],
+          "size": [7, 5.4],
+          "floors": 1,
+          "bare": true,
+          "variety": 410
+        }
+      ],
+      "fields": [],
+      "things": [
+        {
+          "kind": "closed-notice",
+          "at": [299.2, -68.6],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "gate",
+          "at": [296, -48.5],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "hedge",
+          "at": [280.0, -48.9],
+          "faces": [-0.03, 1.0],
+          "count": 4,
+          "step": [4.0, 0.12]
+        },
+        {
+          "kind": "hedge",
+          "at": [299.9, -48.6],
+          "faces": [0.07, 1.0],
+          "count": 4,
+          "step": [3.75, -0.28]
+        },
+        {
+          "kind": "garden",
+          "at": [284, -64],
+          "faces": [1, 0]
+        },
+        {
+          "kind": "goat-pen",
+          "at": [283.6, -74],
+          "faces": [1, 0.2]
+        },
+        {
+          "kind": "cold-hearth",
+          "at": [302.6, -59],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "washing-line",
+          "at": [287, -56.6],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "trough",
+          "at": [306, -60],
+          "faces": [-1, 0]
+        },
+        {
+          "kind": "coop",
+          "at": [305.6, -75],
+          "faces": [-0.2, 1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "fruit",
+          "at": [286, -79],
+          "turn": 229,
+          "size": 1.05,
+          "variety": 0
+        },
+        {
+          "species": "oak",
+          "at": [313, -78],
+          "turn": 205,
+          "size": 1.1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [296, -66],
+          "radius": 20
+        }
+      ],
+      "spots": [
+        {
+          "id": "door",
+          "at": [296, -68.4],
+          "faces": [0, -1],
+          "note": "Whoever stands at the shut door."
+        },
+        {
+          "id": "hearth",
+          "at": [302.6, -57.2],
+          "faces": [0, -1],
+          "note": "Whoever looks at the cold fire."
+        }
+      ],
+      "seenFrom": 70,
+      "says": ["Nobody’s home. Nobody’s been home for a while."],
+      "marked": "seen"
+    },
+    {
+      "id": "tithe-stone",
+      "name": "the counting stone",
+      "kind": "landmark",
+      "at": [303, 152],
+      "faces": [-1, 0.4],
+      "reach": 9,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "milestone",
+          "at": [306.6, 148.6],
+          "faces": [-1, 0.6],
+          "variety": 640
+        },
+        {
+          "kind": "bench",
+          "at": [309, 152],
+          "faces": [-1, 0.6]
+        },
+        {
+          "kind": "signpost",
+          "at": [299, 155.6],
+          "faces": [1, -0.6]
+        }
+      ],
+      "plants": [
+        {
+          "species": "oak",
+          "at": [309, 157.4],
+          "turn": 281,
+          "size": 1.2
+        }
+      ],
+      "cleared": [
+        {
+          "at": [303, 152],
+          "radius": 8
+        }
+      ],
+      "spots": [
+        {
+          "id": "stone",
+          "at": [305, 149.8],
+          "faces": [1, -0.6],
+          "note": "Whoever reads the marks."
+        }
+      ],
+      "seenFrom": 32,
+      "says": ["There are marks all over that stone."],
+      "marked": "seen"
+    },
+    {
+      "id": "burnt-break",
+      "name": "the black trees",
+      "kind": "landmark",
+      "at": [-152, 214],
+      "faces": [1, 0],
+      "reach": 20,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "charred-tree",
+          "at": [-154.0, 199.0],
+          "faces": [1, -0.3],
+          "variety": 31
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-153.6, 203.4],
+          "faces": [1, 0.0],
+          "variety": 204
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-153.2, 207.8],
+          "faces": [1, 0.3],
+          "variety": 377
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-152.8, 212.2],
+          "faces": [1, -0.3],
+          "variety": 550
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-152.4, 216.6],
+          "faces": [1, 0.0],
+          "variety": 723
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-152.0, 221.0],
+          "faces": [1, 0.3],
+          "variety": 896
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-151.6, 225.4],
+          "faces": [1, -0.3],
+          "variety": 69
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-151.2, 229.8],
+          "faces": [1, 0.0],
+          "variety": 242
+        },
+        {
+          "kind": "scorch",
+          "at": [-148, 208],
+          "faces": [1, 0]
+        },
+        {
+          "kind": "scorch",
+          "at": [-150, 221],
+          "faces": [1, 0.3]
+        }
+      ],
+      "plants": [
+        {
+          "species": "birch",
+          "at": [-144.4, 224],
+          "turn": 142,
+          "size": 0.45
+        },
+        {
+          "species": "log",
+          "at": [-157.6, 212],
+          "turn": 70,
+          "size": 0.9
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-152, 214],
+          "radius": 19
+        }
+      ],
+      "spots": [
+        {
+          "id": "row",
+          "at": [-150, 214],
+          "faces": [-1, 0],
+          "note": "Whoever walks along the black trees."
+        }
+      ],
+      "seenFrom": 150,
+      "says": ["That was a windbreak. They planted it for the wheat."],
+      "marked": "seen"
+    },
+    {
+      "id": "drowned-lane",
+      "name": "the drowned lane",
+      "kind": "crossing",
+      "at": [-212, 472],
+      "faces": [0, 1],
+      "reach": 30,
+      "ground": [
+        {
+          "do": "cut",
+          "height": [-0.45, -1.1, -1.2, -0.7],
+          "bank": 8,
+          "line": [
+            [-226, 452],
+            [-214, 466],
+            [-206, 480],
+            [-198, 492]
+          ],
+          "width": 17,
+          "rough": 3,
+          "from": "sea"
+        },
+        {
+          "do": "fill",
+          "height": 1.0,
+          "bank": 3.2,
+          "at": [-203, 482],
+          "radius": 3.2,
+          "rough": 0.6,
+          "from": "sea"
+        },
+        {
+          "do": "fill",
+          "height": [0.3, 0.1, 0.14, 0.3],
+          "bank": 1.6,
+          "line": [
+            [-223, 478],
+            [-217, 478.4],
+            [-210, 479.4],
+            [-204, 481.6]
+          ],
+          "width": 2.2,
+          "from": "sea"
+        }
+      ],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "drowned-posts",
+          "at": [-222, 466],
+          "faces": [0.8, 0.6]
+        },
+        {
+          "kind": "drowned-posts",
+          "at": [-214.6, 473],
+          "faces": [0.8, 0.6]
+        },
+        {
+          "kind": "drowned-posts",
+          "at": [-209, 485],
+          "faces": [0.8, 0.6]
+        },
+        {
+          "kind": "plank-walk",
+          "at": [-219, 478],
+          "faces": [1, -0.05]
+        },
+        {
+          "kind": "plank-walk",
+          "at": [-215.4, 478.4],
+          "faces": [1, 0.1]
+        },
+        {
+          "kind": "plank-walk",
+          "at": [-211.8, 479],
+          "faces": [1, 0.1]
+        },
+        {
+          "kind": "plank-walk",
+          "at": [-208.2, 480],
+          "faces": [1, 0.3]
+        },
+        {
+          "kind": "barrels",
+          "at": [-202, 484],
+          "faces": [-1, -0.4]
+        }
+      ],
+      "plants": [
+        {
+          "species": "willow",
+          "at": [-229, 464],
+          "turn": 220,
+          "size": 1
+        },
+        {
+          "species": "willow",
+          "at": [-193, 475],
+          "turn": 281,
+          "size": 0.9
+        },
+        {
+          "species": "dead",
+          "at": [-200.6, 480],
+          "turn": 142,
+          "size": 0.7
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-212, 472],
+          "radius": 16
+        }
+      ],
+      "spots": [
+        {
+          "id": "landing",
+          "at": [-226, 477.6],
+          "faces": [1, 0],
+          "note": "Whoever is about to try the planks."
+        },
+        {
+          "id": "island",
+          "at": [-203.6, 481.6],
+          "faces": [1, 0.4],
+          "note": "Whoever got across."
+        }
+      ],
+      "seenFrom": 45,
+      "says": ["There’s a lane under that water."],
+      "marked": "seen"
+    },
+    {
+      "id": "old-watch",
+      "name": "the old watch",
+      "kind": "watch",
+      "at": [172, 300],
+      "faces": [-0.6, -1],
+      "reach": 18,
+      "ground": [
+        {
+          "do": "fill",
+          "height": 9.5,
+          "bank": 38,
+          "at": [172, 300],
+          "radius": 7,
+          "rough": 3
+        }
+      ],
+      "lanes": [
+        [
+          [172, 300],
+          [164, 290],
+          [146, 276],
+          [122, 262]
+        ]
+      ],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "broken-tower",
+          "at": [174, 303],
+          "faces": [-0.6, -1]
+        },
+        {
+          "kind": "flat-stone",
+          "at": [165.6, 297.4],
+          "faces": [0.6, -1]
+        },
+        {
+          "kind": "cold-hearth",
+          "at": [168.4, 305.4],
+          "faces": [0.4, -1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [181, 297],
+          "turn": 212,
+          "size": 1
+        },
+        {
+          "species": "bush",
+          "at": [163, 303.6],
+          "turn": 183,
+          "size": 0.9
+        },
+        {
+          "species": "boulder",
+          "at": [179.4, 307.6],
+          "turn": 349,
+          "size": 1
+        },
+        {
+          "species": "stones",
+          "at": [168, 309],
+          "turn": 194,
+          "size": 1.2
+        }
+      ],
+      "cleared": [
+        {
+          "at": [172, 300],
+          "radius": 17
+        }
+      ],
+      "spots": [
+        {
+          "id": "foot",
+          "at": [170.2, 297],
+          "faces": [0.6, 1],
+          "note": "Whoever reads the wall of the tower."
+        },
+        {
+          "id": "stone",
+          "at": [165.6, 294.8],
+          "faces": [-0.5, -1],
+          "note": "Whoever looks out over the fields."
+        }
+      ],
+      "seenFrom": 230,
+      "says": ["Somebody used to keep a lookout there."],
+      "marked": "seen"
+    },
+    {
+      "id": "nine-stones",
+      "name": "the Nine Sisters",
+      "kind": "landmark",
+      "at": [-112, 336],
+      "faces": [0.4, -1],
+      "reach": 16,
+      "ground": [
+        {
+          "do": "fill",
+          "height": 3.6,
+          "bank": 20,
+          "at": [-112, 336],
+          "radius": 9,
+          "rough": 2
+        }
+      ],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "standing-stone",
+          "at": [-110.4, 344.0],
+          "faces": [-0.2, -0.98],
+          "variety": 28
+        },
+        {
+          "kind": "standing-stone",
+          "at": [-105.2, 340.6],
+          "faces": [-0.83, -0.56],
+          "variety": 137
+        },
+        {
+          "kind": "standing-stone",
+          "at": [-104.0, 334.1],
+          "faces": [-0.97, 0.23],
+          "variety": 252
+        },
+        {
+          "kind": "standing-stone",
+          "at": [-108.5, 328.6],
+          "faces": [-0.43, 0.9],
+          "variety": 378
+        },
+        {
+          "kind": "standing-stone",
+          "at": [-119.1, 332.0],
+          "faces": [0.87, 0.49],
+          "variety": 588
+        },
+        {
+          "kind": "standing-stone",
+          "at": [-119.9, 338.3],
+          "faces": [0.96, -0.28],
+          "variety": 700
+        },
+        {
+          "kind": "standing-stone",
+          "at": [-116.5, 342.8],
+          "faces": [0.55, -0.83],
+          "variety": 798
+        },
+        {
+          "kind": "fallen-stone",
+          "at": [-115.6, 329],
+          "faces": [0.9, 0.4]
+        },
+        {
+          "kind": "ash-stain",
+          "at": [-112, 336],
+          "faces": [0, -1],
+          "variety": 500
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-124, 342],
+          "turn": 118,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-112, 336],
+          "radius": 24
+        }
+      ],
+      "spots": [
+        {
+          "id": "middle",
+          "at": [-111, 334.4],
+          "faces": [-0.3, 1],
+          "note": "Whoever stands among the stones."
+        }
+      ],
+      "seenFrom": 190,
+      "says": ["Nine stones. I only ever count eight."],
+      "marked": "seen"
+    },
+    {
+      "id": "hermits-garden",
+      "name": "the bee garden",
+      "kind": "farm",
+      "at": [128, 452],
+      "faces": [-0.8, -0.5],
+      "reach": 16,
+      "ground": [],
+      "lanes": [
+        [
+          [128, 449],
+          [112, 440],
+          [90, 437],
+          [62, 440],
+          [34, 441]
+        ]
+      ],
+      "yards": [],
+      "buildings": [
+        {
+          "id": "bee-hut",
+          "use": "shed",
+          "at": [133, 456.6],
+          "faces": [-0.8, -0.6],
+          "size": [6, 5],
+          "floors": 1,
+          "bare": true,
+          "variety": 77
+        }
+      ],
+      "fields": [],
+      "things": [
+        {
+          "kind": "herb-beds",
+          "at": [124, 455],
+          "faces": [0.2, -1]
+        },
+        {
+          "kind": "herb-beds",
+          "at": [121.6, 447.4],
+          "faces": [1, 0.3]
+        },
+        {
+          "kind": "beehives",
+          "at": [136, 446.6],
+          "faces": [-1, 0.2]
+        },
+        {
+          "kind": "bench",
+          "at": [129.4, 451.4],
+          "faces": [-0.8, -0.6]
+        },
+        {
+          "kind": "barrels",
+          "at": [136.6, 452.2],
+          "faces": [-1, -0.4]
+        },
+        {
+          "kind": "woodpile",
+          "at": [129.4, 461.6],
+          "faces": [-0.8, -0.6]
+        },
+        {
+          "kind": "hedge",
+          "at": [116.4, 447.0],
+          "faces": [-0.98, 0.21],
+          "count": 3,
+          "step": [0.87, 4.0]
+        },
+        {
+          "kind": "hedge",
+          "at": [123.8, 440.0],
+          "faces": [-0.0, 1.0],
+          "count": 4,
+          "step": [3.5, 0.0]
+        }
+      ],
+      "plants": [
+        {
+          "species": "fruit",
+          "at": [141, 451],
+          "turn": 77,
+          "size": 1,
+          "variety": 0
+        },
+        {
+          "species": "holly",
+          "at": [120, 461],
+          "turn": 42,
+          "size": 1.1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [128, 452],
+          "radius": 14
+        }
+      ],
+      "spots": [
+        {
+          "id": "bench",
+          "at": [127.8, 450],
+          "faces": [0.8, 0.6],
+          "note": "Whoever finds the bench."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["Somebody is growing things. Out here?"],
+      "marked": "seen"
+    },
+    {
+      "id": "turnip-barrow",
+      "name": "the Lantern Mound",
+      "kind": "grave",
+      "at": [-86, 436],
+      "faces": [0.5, -1],
+      "reach": 15,
+      "ground": [
+        {
+          "do": "fill",
+          "height": 4.4,
+          "bank": 7,
+          "at": [-88.4, 440.4],
+          "radius": 4.8,
+          "rough": 0.5
+        }
+      ],
+      "lanes": [
+        [
+          [-83, 428],
+          [-70, 412],
+          [-44, 392],
+          [-26, 378]
+        ]
+      ],
+      "yards": [
+        {
+          "at": [-82.8, 427.6],
+          "faces": [0.45, -1],
+          "size": [4.4, 3.4]
+        }
+      ],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "barrow-door",
+          "at": [-85.5, 433.4],
+          "faces": [0.45, -1]
+        },
+        {
+          "kind": "turnip-lantern",
+          "at": [-81.6, 428.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "turnip-lantern",
+          "at": [-87.2, 427.8],
+          "faces": [0.5, -1]
+        },
+        {
+          "kind": "turnip-lantern",
+          "at": [-78.6, 432.4],
+          "faces": [0.8, -1]
+        },
+        {
+          "kind": "turnip-lantern",
+          "at": [-91, 430],
+          "faces": [-0.2, -1]
+        },
+        {
+          "kind": "turnip-lantern",
+          "at": [-82.6, 425.4],
+          "faces": [0.3, -1]
+        },
+        {
+          "kind": "turnip-lantern",
+          "at": [-87, 441.6],
+          "faces": [0.2, -1]
+        },
+        {
+          "kind": "log-seat",
+          "at": [-77.6, 426.6],
+          "faces": [-1, 0.6]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-95.6, 436],
+          "turn": 90,
+          "size": 1.1
+        },
+        {
+          "species": "oak",
+          "at": [-90, 448.6],
+          "turn": 77,
+          "size": 1.2
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-85, 434],
+          "radius": 13
+        }
+      ],
+      "spots": [
+        {
+          "id": "door",
+          "at": [-83, 428.8],
+          "faces": [-0.45, 1],
+          "note": "Whoever stands before the mound."
+        }
+      ],
+      "seenFrom": 60,
+      "says": ["Lights. Little ones. On a grave?"],
+      "marked": "seen"
+    },
+    {
+      "id": "burners-clearing",
+      "name": "the charcoal clearing",
+      "kind": "workings",
+      "at": [-52, 494],
+      "faces": [0.8, -0.5],
+      "reach": 14,
+      "ground": [],
+      "lanes": [
+        [
+          [-46, 491],
+          [-24, 474],
+          [4, 452],
+          [24, 440]
+        ]
+      ],
+      "yards": [
+        {
+          "at": [-51, 493],
+          "faces": [0, -1],
+          "size": [10, 9]
+        }
+      ],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "charcoal-stack",
+          "at": [-54, 497],
+          "faces": [0.6, -1]
+        },
+        {
+          "kind": "charcoal-stack",
+          "at": [-60, 488.6],
+          "faces": [1, 0],
+          "variety": 600
+        },
+        {
+          "kind": "lean-to",
+          "at": [-44.6, 501],
+          "faces": [-0.7, -1]
+        },
+        {
+          "kind": "woodpile",
+          "at": [-46, 489.4],
+          "faces": [-1, 0.3]
+        },
+        {
+          "kind": "woodpile",
+          "at": [-49.4, 486.6],
+          "faces": [-0.6, 1]
+        },
+        {
+          "kind": "sawhorse",
+          "at": [-43.4, 493.6],
+          "faces": [-1, 0]
+        },
+        {
+          "kind": "log-seat",
+          "at": [-48.6, 496.6],
+          "faces": [-0.8, 0]
+        }
+      ],
+      "plants": [],
+      "cleared": [
+        {
+          "at": [-52, 494],
+          "radius": 13
+        }
+      ],
+      "spots": [
+        {
+          "id": "stack",
+          "at": [-50.4, 494.6],
+          "faces": [-0.7, 0.7],
+          "note": "Whoever warms their hands at the stack."
+        }
+      ],
+      "seenFrom": 90,
+      "says": ["Smoke, going straight up. Somebody’s working."],
+      "marked": "seen"
+    },
+    {
+      "id": "fallen-giant",
+      "name": "the fallen giant",
+      "kind": "landmark",
+      "at": [98, 668],
+      "faces": [-0.4, -1],
+      "reach": 15,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "fallen-giant",
+          "at": [98, 668],
+          "faces": [-0.3, -1]
+        },
+        {
+          "kind": "den",
+          "at": [94.4, 664],
+          "faces": [-0.3, -1]
+        },
+        {
+          "kind": "prints",
+          "at": [90, 661],
+          "faces": [-0.6, -1],
+          "variety": 40
+        }
+      ],
+      "plants": [
+        {
+          "species": "holly",
+          "at": [108, 663],
+          "turn": 118,
+          "size": 1.1
+        },
+        {
+          "species": "birch",
+          "at": [101, 674.6],
+          "turn": 337,
+          "size": 0.6
+        },
+        {
+          "species": "birch",
+          "at": [92, 673.6],
+          "turn": 119,
+          "size": 0.5
+        },
+        {
+          "species": "birch",
+          "at": [97, 676],
+          "turn": 6,
+          "size": 0.7
+        },
+        {
+          "species": "bramble",
+          "at": [104.6, 661.6],
+          "turn": 248,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [98, 668],
+          "radius": 12
+        }
+      ],
+      "spots": [
+        {
+          "id": "den",
+          "at": [93.6, 661.8],
+          "faces": [0.2, 1],
+          "note": "Whoever looks into the den."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["That one took the whole roof down with it."],
+      "marked": "seen"
+    },
+    {
+      "id": "coin-well",
+      "name": "the penny well",
+      "kind": "landmark",
+      "at": [-128, -262],
+      "faces": [0.6, 1],
+      "reach": 11,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "coin-well",
+          "at": [-128, -262],
+          "faces": [0.5, 1]
+        },
+        {
+          "kind": "fallen-stone",
+          "at": [-133.6, -258],
+          "faces": [0.6, 1]
+        },
+        {
+          "kind": "drystone",
+          "at": [-134.6, -266],
+          "faces": [1, 0.3]
+        },
+        {
+          "kind": "drystone",
+          "at": [-128, -270],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "cold-hearth",
+          "at": [-121.6, -265.4],
+          "faces": [-1, 0.3],
+          "variety": 800
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-122, -269],
+          "turn": 301,
+          "size": 1
+        },
+        {
+          "species": "fruit",
+          "at": [-136.4, -261],
+          "turn": 93,
+          "size": 0.95,
+          "variety": 1
+        },
+        {
+          "species": "stones",
+          "at": [-124, -256],
+          "turn": 134,
+          "size": 0.8
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-128, -262],
+          "radius": 12
+        }
+      ],
+      "spots": [
+        {
+          "id": "well",
+          "at": [-126.8, -259.2],
+          "faces": [-0.4, -1],
+          "note": "Whoever leans over the well."
+        }
+      ],
+      "seenFrom": 60,
+      "says": ["A well, and no house to go with it."],
+      "marked": "seen"
+    },
+    {
+      "id": "quiet-landing",
+      "name": "the quiet landing",
+      "kind": "crossing",
+      "at": [414, -138],
+      "faces": [0, -1],
+      "reach": 20,
+      "ground": [],
+      "lanes": [
+        [
+          [414, -137],
+          [402, -122],
+          [372, -104],
+          [330, -74],
+          [300, -50]
+        ]
+      ],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "rowing-boat",
+          "at": [409, -145.6],
+          "faces": [-0.5, -1]
+        },
+        {
+          "kind": "rowing-boat",
+          "at": [417.6, -146.4],
+          "faces": [0.2, -1],
+          "variety": 500
+        },
+        {
+          "kind": "barrels",
+          "at": [418.6, -136.4],
+          "faces": [-0.6, -1]
+        },
+        {
+          "kind": "stores",
+          "at": [410.4, -134.6],
+          "faces": [0.4, -1]
+        },
+        {
+          "kind": "lamp",
+          "at": [414, -138],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "boot-prints",
+          "at": [413.4, -142.4],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "drowned-posts",
+          "at": [427, -148.4],
+          "faces": [0.3, 1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "willow",
+          "at": [429, -141],
+          "turn": 144,
+          "size": 1.1
+        },
+        {
+          "species": "willow",
+          "at": [400, -142],
+          "turn": 2,
+          "size": 1
+        },
+        {
+          "species": "bush",
+          "at": [405, -133],
+          "turn": 74,
+          "size": 1.2
+        },
+        {
+          "species": "bush",
+          "at": [421.6, -131.4],
+          "turn": 214,
+          "size": 1.2
+        },
+        {
+          "species": "boulder",
+          "at": [402.6, -146],
+          "turn": 273,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [414, -138],
+          "radius": 14
+        }
+      ],
+      "spots": [
+        {
+          "id": "stores",
+          "at": [414.6, -135.6],
+          "faces": [-0.2, 1],
+          "note": "Whoever looks under the canvas."
+        }
+      ],
+      "seenFrom": 45,
+      "says": ["A boat. Nobody keeps a boat here."],
+      "marked": "seen"
+    },
+    {
+      "id": "barred-northwest",
+      "name": "the barred track",
+      "kind": "landmark",
+      "at": [-263.5, 385],
+      "faces": [0.33, -0.94],
+      "reach": 16,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "barred-way",
+          "at": [-263.5, 385],
+          "faces": [0.33, -0.94]
+        },
+        {
+          "kind": "hedge",
+          "at": [-252.1, 390.3],
+          "faces": [0.45, -0.89],
+          "count": 3,
+          "step": [-3.48, -1.75]
+        },
+        {
+          "kind": "hedge",
+          "at": [-268.1, 383.6],
+          "faces": [0.21, -0.98],
+          "count": 3,
+          "step": [-3.81, -0.81]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-254.8, 393.4],
+          "turn": 189,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [-273.5, 386.4],
+          "turn": 312,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [-270.2, 389.0],
+          "turn": 289,
+          "size": 0.95
+        },
+        {
+          "species": "bush",
+          "at": [-259.6, 392.1],
+          "turn": 163,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-263.5, 385],
+          "radius": 8
+        }
+      ],
+      "spots": [
+        {
+          "id": "before",
+          "at": [-262.5, 382.2],
+          "faces": [-0.33, 0.94],
+          "note": "Whoever comes to the bar."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["Barred. The marsh has the rest of it."],
+      "marked": "seen"
+    },
+    {
+      "id": "barred-west",
+      "name": "the barred hill road",
+      "kind": "landmark",
+      "at": [-397, -279.8],
+      "faces": [0.6, 0.8],
+      "reach": 16,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "barred-way",
+          "at": [-397, -279.8],
+          "faces": [0.6, 0.8]
+        },
+        {
+          "kind": "hedge",
+          "at": [-407.8, -273.3],
+          "faces": [0.49, 0.87],
+          "count": 3,
+          "step": [3.39, -1.92]
+        },
+        {
+          "kind": "hedge",
+          "at": [-393.3, -282.9],
+          "faces": [0.7, 0.72],
+          "count": 3,
+          "step": [2.79, -2.72]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-408.8, -277.2],
+          "turn": 64,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [-392.6, -288.9],
+          "turn": 353,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [-396.6, -287.6],
+          "turn": 263,
+          "size": 0.95
+        },
+        {
+          "species": "bush",
+          "at": [-405.0, -280.5],
+          "turn": 316,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-397, -279.8],
+          "radius": 8
+        }
+      ],
+      "spots": [
+        {
+          "id": "before",
+          "at": [-395.2, -277.4],
+          "faces": [-0.6, -0.8],
+          "note": "Whoever comes to the bar."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["Barred. Nobody’s mended the hill road."],
+      "marked": "seen"
+    },
+    {
+      "id": "barred-lodge-road",
+      "name": "the barred west road",
+      "kind": "landmark",
+      "at": [-319, -395.4],
+      "faces": [1.0, -0.0],
+      "reach": 16,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "barred-way",
+          "at": [-319, -395.4],
+          "faces": [1.0, -0.0]
+        },
+        {
+          "kind": "hedge",
+          "at": [-320.2, -382.8],
+          "faces": [0.99, 0.13],
+          "count": 3,
+          "step": [0.5, -3.87]
+        },
+        {
+          "kind": "hedge",
+          "at": [-319.2, -400.2],
+          "faces": [0.99, -0.13],
+          "count": 3,
+          "step": [-0.5, -3.87]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-324.0, -384.4],
+          "turn": 335,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [-323.6, -404.4],
+          "turn": 346,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [-325.0, -400.4],
+          "turn": 27,
+          "size": 0.95
+        },
+        {
+          "species": "bush",
+          "at": [-324.4, -389.4],
+          "turn": 233,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-319, -395.4],
+          "radius": 8
+        }
+      ],
+      "spots": [
+        {
+          "id": "before",
+          "at": [-316.0, -395.4],
+          "faces": [-1.0, 0.0],
+          "note": "Whoever comes to the bar."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["Barred. They’ve sent the carts round by the south."],
+      "marked": "seen"
+    },
+    {
+      "id": "barred-south",
+      "name": "the barred south road",
+      "kind": "landmark",
+      "at": [12.6, -541],
+      "faces": [-0.05, 1.0],
+      "reach": 16,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "barred-way",
+          "at": [12.6, -541],
+          "faces": [-0.05, 1.0]
+        },
+        {
+          "kind": "hedge",
+          "at": [0.1, -542.9],
+          "faces": [-0.18, 0.98],
+          "count": 3,
+          "step": [3.84, 0.69]
+        },
+        {
+          "kind": "hedge",
+          "at": [17.4, -541.0],
+          "faces": [0.08, 1.0],
+          "count": 3,
+          "step": [3.89, -0.31]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [1.9, -546.5],
+          "turn": 348,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [21.8, -545.1],
+          "turn": 286,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [17.9, -546.7],
+          "turn": 200,
+          "size": 0.95
+        },
+        {
+          "species": "bush",
+          "at": [6.9, -546.7],
+          "turn": 203,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [12.6, -541],
+          "radius": 8
+        }
+      ],
+      "spots": [
+        {
+          "id": "before",
+          "at": [12.5, -538.0],
+          "faces": [0.05, -1.0],
+          "note": "Whoever comes to the bar."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["We came up this way. There’s nothing back there."],
+      "marked": "seen"
+    },
+    {
+      "id": "barred-northeast",
+      "name": "the barred wood road",
+      "kind": "landmark",
+      "at": [312.4, 1000],
+      "faces": [-0.6, -0.8],
+      "reach": 16,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "barred-way",
+          "at": [312.4, 1000],
+          "faces": [-0.6, -0.8]
+        },
+        {
+          "kind": "hedge",
+          "at": [323.2, 993.5],
+          "faces": [-0.49, -0.87],
+          "count": 3,
+          "step": [-3.39, 1.92]
+        },
+        {
+          "kind": "hedge",
+          "at": [308.7, 1003.1],
+          "faces": [-0.7, -0.72],
+          "count": 3,
+          "step": [-2.79, 2.72]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [324.2, 997.4],
+          "turn": 204,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [308.0, 1009.1],
+          "turn": 201,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [312.0, 1007.8],
+          "turn": 53,
+          "size": 0.95
+        },
+        {
+          "species": "bush",
+          "at": [320.4, 1000.7],
+          "turn": 246,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [312.4, 1000],
+          "radius": 8
+        }
+      ],
+      "spots": [
+        {
+          "id": "before",
+          "at": [310.6, 997.6],
+          "faces": [0.6, 0.8],
+          "note": "Whoever comes to the bar."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["Barred, and grown over. Nobody’s been through in years."],
+      "marked": "seen"
     }
   ]
 }

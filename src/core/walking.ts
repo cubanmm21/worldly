@@ -2,12 +2,13 @@
  * Walking: moving through the world step by step. Core has the last word on
  * where the player can go; the stage only shows it. See docs/design/open-world.md.
  *
- * Depends on: bands.ts, edge.ts, encounters.ts, fog.ts, land.ts, remarks.ts, sites.ts, time.ts, turn.ts,
+ * Depends on: bands.ts, edge.ts, encounters.ts, fog.ts, haunts.ts, land.ts, remarks.ts, sites.ts, time.ts, turn.ts,
  * world.ts; state.ts (type).
  */
 import { addEncounterAhead, addTownEncounters, dropDistantEncounters, hail } from './encounters';
 import { addBandAhead, dropDistantBands } from './bands';
 import { edgeInTheWay, turnBackAt } from './edge';
+import { chancesAt } from './haunts';
 import { clearFog } from './fog';
 import { landOf } from './land';
 import { noteArrival } from './remarks';
@@ -53,13 +54,15 @@ export function walk(turn: Turn, toX: number, toZ: number): void {
 
   // What is at a site was put there by hand, so nothing turns up by chance.
   if (hail(turn) || state.inTown || land.siteAt(toX, toZ) || land.roofAt(toX, toZ)) return;
+  const chances = chancesAt(state, turn.content, state.position);
+  if (chances.quiet) return;
   state.wandered += length;
   if (state.wandered < ENCOUNTER_DISTANCE) return;
   state.wandered = 0;
   const time = clockAt(state.hour).isNight ? 'night' : 'day';
   if (!dice.chance(ENCOUNTER_CHANCE[time])) return;
   const [dirX, dirZ] = [(toX - x) / length, (toZ - z) / length];
-  if (dice.chance(HOSTILE[time]) && addBandAhead(turn, dirX, dirZ)) return;
+  if (dice.chance(HOSTILE[time]) && addBandAhead(turn, dirX, dirZ, chances.bands)) return;
   addEncounterAhead(turn, dirX, dirZ);
 }
 
