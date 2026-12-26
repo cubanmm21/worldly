@@ -292,9 +292,12 @@ export interface TownPlan {
   readonly x: number;
   readonly z: number;
   readonly radius: number;
+  /** Below 0 for a site, which has none. */
   readonly squareRadius: number;
   /** Whose houses stand here, if that is the same in every world. Else those of the country. */
   readonly cultureId?: string | undefined;
+  /** Whether it was laid out by hand. Then its buildings look as their `variety` says, wherever they are. */
+  readonly isFixed: boolean;
   /** Streets that do not lead on to a road, as lines of points. */
   readonly streets: readonly (readonly { readonly x: number; readonly z: number }[])[];
   readonly buildings: readonly Building[];
@@ -455,6 +458,7 @@ export function planTown(
     z,
     radius,
     squareRadius,
+    isFixed: false,
     streets,
     yards: [],
     buildings,
@@ -505,7 +509,16 @@ function planFixed(
     const dice = new Dice(seedRng(`clutter:${id}:${b.id}`));
     leaveClutter(dice, b, [...nearRoads, ...streets], buildings, fixtures, spots);
   }
-  return finished({ ...rest, ...middle, streets, buildings, spots, fields, fixtures });
+  return finished({
+    ...rest,
+    ...middle,
+    isFixed: true,
+    streets,
+    buildings,
+    spots,
+    fields,
+    fixtures,
+  });
 }
 
 /** Every point of a road that can touch one of these. */
@@ -546,7 +559,7 @@ function filed(boxes: readonly Box[]): (x: number, z: number) => boolean {
 }
 
 /** Completes a plan with the answers to what stands in the way, and what is under a roof. */
-function finished(plan: Omit<TownPlan, 'blocks' | 'covers'>): TownPlan {
+export function finished(plan: Omit<TownPlan, 'blocks' | 'covers'>): TownPlan {
   const solids = [
     ...plan.buildings.flatMap((b): Box[] =>
       b.inside

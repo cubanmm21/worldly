@@ -8,19 +8,34 @@
  * coarse grid; fine detail comes from noise when a spot is asked about, so
  * the land has no resolution limit.
  *
- * The first village has a fixed layout (layout.ts). It is data, so whoever
- * loads the game data hands it over once with `useLayouts`.
+ * The first village has a fixed layout (layout.ts). The template world, where
+ * the game is played (handwork.ts), also has settlements and sites (sites.ts)
+ * made by hand. All of that is data, so whoever loads the game data hands it
+ * over once with `useHandmade`.
  *
  * Depends on: noise.ts, geometry.ts, world.ts, culture.ts, roadPaths.ts,
- * townPlan.ts, layout.ts.
+ * townPlan.ts, layout.ts, region.ts (types), sites.ts, caves.ts, handwork.ts (the seed),
+ * worldgen.ts.
  */
-import { TERRAINS, type Terrain } from './culture';
+import { ceilingOf, isRoofed } from './caves';
+import { TERRAINS, type Culture, type Terrain } from './culture';
 import { distanceSquared, distanceToEdge, isInside, type Point } from './geometry';
-import { frameToward, onMap, placeLayout, wayOut, type Frame, type Layout } from './layout';
+import { TEMPLATE_SEED } from './handwork';
+import { frameToward, offMap, onMap, placeLayout, wayOut, type Frame, type Layout } from './layout';
+import type { Region } from './region';
 import { createNoise, layered, ridged, smoothstep } from './noise';
-import { findRoadPaths, RoadIndex, type RoadHit, type RoadPath } from './roadPaths';
+import {
+  findRoadPaths,
+  layWay,
+  RoadIndex,
+  type RoadHit,
+  type RoadPath,
+  type Way,
+} from './roadPaths';
+import { Sites, type PlacedSite, type Site } from './sites';
 import { planTown, TOWN_RADIUS, type Spot, type TownPlan } from './townPlan';
 import { MAP_HEIGHT, MAP_WIDTH, settlementById, type Settlement, type World } from './world';
+import { generateWorld } from './worldgen';
 
 /** Metres in one unit of the world map. */
 export const METRES = 10;
@@ -75,12 +90,20 @@ const WAY_IN_ROOM = 30;
 const TOWN_MIN_LEVEL = 2.4;
 
 /** Half the width of the levelled strip under each kind of road, and where its banks end. */
-export const ROAD_HALF_WIDTH = { road: 2.6, track: 1.7 } as const;
+export const ROAD_HALF_WIDTH = { road: 2.6, track: 1.7, path: 0.5 } as const;
 /** How high the side of a bridge can be for someone to step up onto it, in metres. */
 const BRIDGE_STEP = 0.9;
 /** How far from its middle a bridge carries someone. */
-const DECK = { road: ROAD_HALF_WIDTH.road + 0.3, track: ROAD_HALF_WIDTH.track + 0.3 } as const;
+const DECK = {
+  road: ROAD_HALF_WIDTH.road + 0.3,
+  track: ROAD_HALF_WIDTH.track + 0.3,
+  path: 1,
+} as const;
 const ROAD_BANK = 13;
+
+/** How high someone's eyes are, in metres, and how many spots on the way are checked for hills. */
+const EYES = 2;
+const SIGHT_STEPS = 24;
 
 /** Water deeper than this cannot be walked through. */
 export const WADING_DEPTH = 0.55;
@@ -96,11 +119,41 @@ export interface Ground {
   terrain: number[];
 }
 
+/** What was made by hand in the template world, besides the first village. */
+export interface Handmade {
+  /** Layouts of settlements, by ID. That of the first village may be among them. */
+  readonly layouts: Readonly<Record<string, Layout>>;
+  readonly sites: Readonly<Record<string, Site>>;
+  /** For the ways in them. */
+  readonly region: Readonly<Record<string, Region>>;
+}
+
+/** The roof over a spot. */
+export interface Roof {
+  readonly site: PlacedSite;
+  /** From 0, as light as outside, to 1, pitch black. */
+  readonly dark: number;
+  /** Their heights above the sea, in metres. */
+  readonly floor: number;
+  readonly ceiling: number;
+}
+
+/** A settlement laid out by hand, and how its map lies in the world. */
+interface Fixed {
+  readonly layout: Layout;
+  readonly frame: Frame;
+  /** Where the main road into the first village comes from. */
+  readonly fromId: string | undefined;
+  hidden?: Frame | undefined;
+}
+
 /** The land of one world. */
 export class Land {
   readonly world: World;
   /** The way every land road takes. */
   readonly roads: readonly RoadPath[];
+  /** Ways drawn by hand, which lead to no settlement. */
+  readonly ways: readonly (Way & { readonly id: string })[];
   /** Settlements in metres, with the level each is built on. */
   readonly towns: readonly {
     settlement: Settlement;
@@ -113,7 +166,13 @@ export class Land {
     reach: number;
     /** How far anything that belongs to it can lie, fields and hidden camps too. */
     extent: number;
+    /** Whether it was laid out by hand. */
+    isFixed: boolean;
   }[];
+  /** The map of the region: it lies on the first village, with the main road in as south. */
+  readonly home: Frame;
+  /** Everything about the places made by hand outside the settlements. */
+  readonly sites: Sites;
 
   readonly #seed: string;
   readonly #hills;
@@ -128,19 +187,14 @@ export class Land {
   readonly #terrain = TERRAINS.map(() => new Float32Array(COLUMNS * ROWS));
   readonly #roadIndex: RoadIndex;
   readonly #plans = new Map<string, TownPlan>();
-  /** The first village, if it has a fixed layout: how it lies in the world. */
-  readonly #home:
-    | {
-        readonly layout: Layout;
-        readonly frame: Frame;
-        /** Where the main road in comes from. */
-        readonly fromId: string;
-        hidden?: Frame | undefined;
-      }
-    | undefined;
+  /** The settlements laid out by hand, by ID. */
+  readonly #fixed = new Map<string, Fixed>();
 
-  /** `layout` is that of the first village; without one it is laid out by chance. */
-  constructor(seed: string, world: World, layout?: Layout) {
+  /**
+   * `layout` is that of the first village; without one it is laid out by
+   * chance. `made` is what else was made by hand, for the template world.
+   */
+  constructor(seed: string, world: World, layout?: Layout, made?: Handmade) {
     this.world = world;
     this.#seed = seed;
     this.#hills = createNoise(`hills:${seed}`);
@@ -148,10 +202,20 @@ export class Land {
     this.#detail = createNoise(`detail:${seed}`);
     this.#river = createNoise(`river:${seed}`);
     this.#shapeLand();
+    const from = roadInFrom(world, world.startId);
+    const inMetres = ({ x, y }: Settlement): Spot => ({ x: x * METRES, z: y * METRES });
+    this.home = frameToward(inMetres(settlementById(world, world.startId)), inMetres(from));
+    if (layout) this.#fixed.set(world.startId, { layout, frame: this.home, fromId: from.id });
+    for (const own of Object.values(made?.layouts ?? {})) {
+      const settlement = world.settlements.find((s) => s.id === own.home);
+      // A layout for a settlement that is not there is left out; a test says so.
+      if (!settlement || settlement.id === world.startId) continue;
+      const frame = { ...this.home, ...inMetres(settlement) };
+      this.#fixed.set(settlement.id, { layout: own, frame, fromId: undefined });
+    }
     this.towns = world.settlements.map((settlement) => {
-      const x = settlement.x * METRES;
-      const z = settlement.y * METRES;
-      const fixed = settlement.id === world.startId ? layout : undefined;
+      const { x, z } = inMetres(settlement);
+      const fixed = this.#fixed.get(settlement.id)?.layout;
       const radius = fixed?.radius ?? TOWN_RADIUS[settlement.kind];
       const raw = fixed ? this.#meanHeight(x, z, fixed.reach) : this.#rawHeight(x, z);
       return {
@@ -161,47 +225,98 @@ export class Land {
         level: Math.max(TOWN_MIN_LEVEL, raw),
         radius,
         reach: fixed?.reach ?? radius,
-        extent: fixed ? fixed.hidden.distance[1] + 40 : radius * TOWN_EXTENT,
+        extent: fixed ? (fixed.hidden?.distance[1] ?? fixed.reach) + 40 : radius * TOWN_EXTENT,
+        isFixed: fixed !== undefined,
       };
     });
-    const start = settlementById(world, world.startId);
-    if (layout) {
-      const from = roadInFrom(world, start.id);
-      const [middle, toward] = [start, from].map((s) => ({ x: s.x * METRES, z: s.y * METRES }));
-      // Safe: a list of two stays a list of two.
-      const frame = frameToward(middle as Spot, toward as Spot);
-      this.#home = { layout, frame, fromId: from.id };
-    }
-    // Roads are laid over the land as it is with only the settlements levelled.
-    this.roads = findRoadPaths(
-      world,
-      (x, z) => this.#townHeight(x, z),
-      this.#home && {
-        settlementId: start.id,
-        wayOut: (toId) => this.#wayOut(toId),
-        covers: (x, z) => this.#covers(x, z),
-      },
+    this.sites = new Sites(
+      Object.values(made?.sites ?? {}),
+      this.home,
+      (x, z) => this.#levelled(x, z)[0],
     );
-    this.#roadIndex = new RoadIndex(this.roads, ROAD_BANK + ROAD_HALF_WIDTH.road, DECK);
-    if (this.#home) this.#home.hidden = this.#hiddenPlace();
+    // Roads are laid over the land as it is with only the settlements and sites on it.
+    this.roads = findRoadPaths(world, (x, z) => this.sites.shaped(x, z, this.#levelled(x, z)[0]), {
+      wayOut: (fromId, toId) => this.#wayOut(fromId, toId),
+      covers: (x, z) => this.#covers(x, z),
+    });
+    const drawn = Object.values(made?.region ?? {}).flatMap((r) => r.ways);
+    this.ways = drawn.map(({ id, kind, line }) => {
+      const spots = line.map((at) => this.onMap(at));
+      const heightAt = (x: number, z: number): number =>
+        this.sites.shaped(x, z, this.#levelled(x, z)[0]);
+      return { id, ...layWay(spots, kind, heightAt) };
+    });
+    this.#roadIndex = new RoadIndex(
+      [...this.roads, ...this.ways],
+      ROAD_BANK + ROAD_HALF_WIDTH.road,
+      DECK,
+    );
+    const start = this.#fixed.get(world.startId);
+    if (start) start.hidden = this.#hiddenPlace(start);
   }
 
   /** The height of the ground, in metres above the sea. Below 0 it is under water. */
   heightAt(x: number, z: number): number {
-    return this.#withRoad(x, z, this.#roadIndex.nearest(x, z));
+    return this.#withCave(x, z, this.#withRoad(x, z, this.#roadIndex.nearest(x, z)));
+  }
+
+  /** Like `heightAt`, but with the roofs of caves on: how the land looks from outside. */
+  coverAt(x: number, z: number): number {
+    const height = this.#withRoad(x, z, this.#roadIndex.nearest(x, z));
+    return this.sites.hollowed(x, z, height, true);
+  }
+
+  /** The roof over a spot, if there is one: how dark it is under it, and how high it is. */
+  roofAt(x: number, z: number): Roof | undefined {
+    const found = this.sites.caveAt(x, z);
+    if (!found || !isRoofed(found.hollow)) return undefined;
+    const { placed, hollow } = found;
+    return {
+      site: placed,
+      dark: hollow.dark,
+      floor: hollow.floor,
+      ceiling: ceilingOf(hollow),
+    };
+  }
+
+  /** The site a spot is in, if any. */
+  siteAt(x: number, z: number): PlacedSite | undefined {
+    return this.sites.at(x, z);
+  }
+
+  /** Where a place on the map of the region lies in the world, in metres. */
+  onMap(at: readonly [east: number, north: number]): Spot {
+    return onMap(this.home, at);
+  }
+
+  /** Where a spot of the world lies on the map of the region: the way back from `onMap`. */
+  offMap(spot: Spot): [east: number, north: number] {
+    return offMap(this.home, spot);
+  }
+
+  /** Whether something `rise` metres tall at one spot can be seen from another, over the hills. */
+  sees(from: Spot, to: Spot, rise: number): boolean {
+    const eye = this.heightAt(from.x, from.z) + EYES;
+    const top = this.coverAt(to.x, to.z) + rise;
+    for (let i = 1; i < SIGHT_STEPS; i++) {
+      const t = i / SIGHT_STEPS;
+      const ground = this.coverAt(from.x + (to.x - from.x) * t, from.z + (to.z - from.z) * t);
+      if (ground > eye + (top - eye) * t) return false;
+    }
+    return true;
   }
 
   /** The height of the earth itself: like `heightAt`, but under bridges instead of on them. */
   bedAt(x: number, z: number): number {
     const hit = this.#roadIndex.nearest(x, z);
-    return this.#withRoad(x, z, hit?.bridge ? undefined : hit);
+    return this.#withCave(x, z, this.#withRoad(x, z, hit?.bridge ? undefined : hit));
   }
 
   /** Everything about the ground at a spot. */
   groundAt(x: number, z: number): Ground {
     const hit = this.#roadIndex.nearest(x, z);
     return {
-      height: this.#withRoad(x, z, hit),
+      height: this.#withCave(x, z, this.#withRoad(x, z, hit)),
       road: hit ? hit.distance - ROAD_HALF_WIDTH[hit.kind] : Infinity,
       terrain: this.#terrain.map((field) => sample(field, x, z)),
     };
@@ -237,7 +352,7 @@ export class Land {
   /** Metres to the nearest part of a settlement: its streets, or a camp far off. */
   metresTo(town: (typeof this.towns)[number], x: number, z: number): number {
     const away = Math.sqrt((town.x - x) ** 2 + (town.z - z) ** 2) - town.reach;
-    const hidden = town.settlement.id === this.world.startId ? this.#home?.hidden : undefined;
+    const hidden = town.isFixed ? this.#fixed.get(town.settlement.id)?.hidden : undefined;
     if (!hidden) return away;
     return Math.min(away, Math.sqrt((hidden.x - x) ** 2 + (hidden.z - z) ** 2) - HIDDEN.size);
   }
@@ -247,19 +362,19 @@ export class Land {
     let plan = this.#plans.get(settlementId);
     if (!plan) {
       const settlement = settlementById(this.world, settlementId);
+      const fixed = this.#fixed.get(settlementId);
       plan = planTown(
         this.#seed,
         settlement,
         this.roads,
         (x, z) => this.heightAt(x, z),
-        this.#home && settlementId === this.world.startId
-          ? placeLayout(
-              this.#home.layout,
-              this.#home.frame,
-              outwardFrom(roadInto(this, settlementId), settlementId),
-              this.#home.hidden,
-            )
-          : undefined,
+        fixed &&
+          placeLayout(
+            fixed.layout,
+            fixed.frame,
+            outwardFrom(roadInto(this, settlementId), settlementId),
+            fixed.hidden,
+          ),
       );
       this.#plans.set(settlementId, plan);
     }
@@ -275,7 +390,7 @@ export class Land {
         if (this.planOf(town.settlement.id).blocks(x, z)) return false;
       }
     }
-    return true;
+    return !this.sites.blocks(x, z);
   }
 
   /** Whether someone can walk a straight line, checking every half metre. */
@@ -299,21 +414,22 @@ export class Land {
     return true;
   }
 
-  /** The way a road leaves the first village toward another settlement. */
-  #wayOut(toId: string): Spot[] {
-    const home = this.#home;
-    if (!home) return [];
+  /** The way a road leaves a settlement laid out by hand toward another. */
+  #wayOut(fromId: string, toId: string): Spot[] {
+    const fixed = this.#fixed.get(fromId);
+    if (!fixed) return [];
     const to = settlementById(this.world, toId);
     const toward = { x: to.x * METRES, z: to.y * METRES };
-    return wayOut(home.layout, home.frame, toward, toId === home.fromId);
+    return wayOut(fixed.layout, fixed.frame, toward, toId === fixed.fromId);
   }
 
-  /** Whether a spot belongs to the fixed layout, so that roads go around it. */
+  /** Whether a spot belongs to something laid out by hand, so that roads go around it. */
   #covers(x: number, z: number): boolean {
-    const home = this.#home;
-    if (!home) return false;
-    const reach = home.layout.reach + LAYOUT_CLEARANCE;
-    return (home.frame.x - x) ** 2 + (home.frame.z - z) ** 2 < reach * reach;
+    for (const { layout, frame } of this.#fixed.values()) {
+      const reach = layout.reach + LAYOUT_CLEARANCE;
+      if ((frame.x - x) ** 2 + (frame.z - z) ** 2 < reach * reach) return true;
+    }
+    return this.sites.covers(x, z);
   }
 
   /**
@@ -321,9 +437,8 @@ export class Land {
    * settlements, that can be walked to straight from the first village's
    * outskirts. In a dip or a wood if there is one.
    */
-  #hiddenPlace(): Frame | undefined {
-    const home = this.#home;
-    if (!home) return undefined;
+  #hiddenPlace(home: Fixed): Frame | undefined {
+    if (!home.layout.hidden) return undefined;
     const { at, distance } = home.layout.hidden;
     if (at) {
       // Where the story has it, if this world has room for it there.
@@ -331,7 +446,7 @@ export class Land {
       const [dx, dz] = [spot.x - home.frame.x, spot.z - home.frame.z];
       const away = Math.sqrt(dx * dx + dz * dz);
       const way = { x: dx / away, z: dz / away };
-      if (this.#hides(spot.x, spot.z, way, away) > -Infinity) {
+      if (this.#hides(spot.x, spot.z, way, away, home.layout.reach) > -Infinity) {
         return frameToward(spot, home.frame);
       }
     }
@@ -355,7 +470,7 @@ export class Land {
         const away = near + ((far - near) * step) / 4;
         const x = home.frame.x + (a / long) * away;
         const z = home.frame.z + (b / long) * away;
-        const score = this.#hides(x, z, { x: a / long, z: b / long }, away);
+        const score = this.#hides(x, z, { x: a / long, z: b / long }, away, home.layout.reach);
         if (score > most) {
           most = score;
           best = frameToward({ x, z }, home.frame);
@@ -367,15 +482,19 @@ export class Land {
   }
 
   /** How well a camp is hidden at a spot `away` metres from the village, in a direction. */
-  #hides(x: number, z: number, way: Spot, away: number): number {
+  #hides(x: number, z: number, way: Spot, away: number, reach: number): number {
     if (x < 200 || z < 200 || x > LAND_WIDTH - 200 || z > LAND_HEIGHT - 200) return -Infinity;
     if (this.#roadIndex.nearest(x, z)) return -Infinity;
     const isNearTown = this.towns.some(
       (t) =>
         t.settlement.id !== this.world.startId &&
-        (t.x - x) ** 2 + (t.z - z) ** 2 < (t.radius * TOWN_EXTENT + HIDDEN.fromTown) ** 2,
+        (t.x - x) ** 2 + (t.z - z) ** 2 <
+          (Math.max(t.reach, t.radius * TOWN_EXTENT) + HIDDEN.fromTown) ** 2,
     );
-    if (isNearTown) return -Infinity;
+    const isNearSite = this.sites.all.some(
+      (s) => (s.x - x) ** 2 + (s.z - z) ** 2 < (s.reach + HIDDEN.fromTown) ** 2,
+    );
+    if (isNearTown || isNearSite) return -Infinity;
     const height = this.heightAt(x, z);
     let [uneven, around] = [0, 0];
     for (const [a, b] of [
@@ -405,7 +524,7 @@ export class Land {
     }
     // Someone who looks for it must be able to get there, and back.
     let last = height;
-    for (let back = 2; away - back > (this.#home?.layout.reach ?? 0); back += 2) {
+    for (let back = 2; away - back > reach; back += 2) {
       const next = this.heightAt(x - way.x * back, z - way.z * back);
       if (next < -WADING_DEPTH || Math.abs(next - last) > MAX_SLOPE * 1.6) return -Infinity;
       last = next;
@@ -452,11 +571,6 @@ export class Land {
     return shallow + (-RIVER_DEPTH - shallow) * bed;
   }
 
-  /** The land with the ground under settlements levelled, but not quite flat. */
-  #townHeight(x: number, z: number): number {
-    return this.#levelled(x, z)[0];
-  }
-
   /** The height of the ground, and how far it is levelled for a settlement, from 0 to 1. */
   #levelled(x: number, z: number): readonly [height: number, levelled: number] {
     const raw = this.#rawHeight(x, z);
@@ -465,7 +579,7 @@ export class Land {
     let grounds = 0;
     for (const town of this.towns ?? []) {
       // Under a fixed layout, everything stands on level ground: its camps too.
-      const isFixed = this.#home !== undefined && town.settlement.id === this.world.startId;
+      const { isFixed } = town;
       const full = isFixed ? town.reach : town.radius * TOWN_LEVELLED[0];
       const reach = isFixed ? town.reach + LAYOUT_BANK : town.radius * TOWN_LEVELLED[1];
       const dx = town.x - x;
@@ -493,7 +607,8 @@ export class Land {
 
   /** The height of the ground, blended into a road beside it. In a settlement it is level already. */
   #withRoad(x: number, z: number, hit: RoadHit | undefined): number {
-    const [height, levelled] = this.#levelled(x, z);
+    const [level, levelled] = this.#levelled(x, z);
+    const height = this.sites.shaped(x, z, level);
     if (!hit) return height;
     // A bridge has edges: beside it is the water, not a bank.
     if (hit.bridge) {
@@ -502,6 +617,10 @@ export class Land {
     }
     const onRoad = smoothstep(ROAD_BANK, ROAD_HALF_WIDTH[hit.kind], hit.distance) * (1 - levelled);
     return height + (hit.height - height) * onRoad;
+  }
+
+  #withCave(x: number, z: number, height: number): number {
+    return this.sites.hollowed(x, z, height, false);
   }
 
   /** Fills the coarse grid: coast distance, and the blended shape of each region. */
@@ -641,12 +760,12 @@ function roadInFrom(world: World, settlementId: string): Settlement {
   return from;
 }
 
-/** The fixed layouts, handed over when the game data is loaded. */
-let layouts: Readonly<Record<string, Layout>> | undefined;
+/** What was made by hand, handed over when the game data is loaded. */
+let handmade: Handmade | undefined;
 
-/** Hands over the fixed layouts, once, before the first land is worked out. */
-export function useLayouts(all: Readonly<Record<string, Layout>>): void {
-  layouts = all;
+/** Hands over what was made by hand, once, before the first land is worked out. */
+export function useHandmade(all: Handmade): void {
+  handmade = all;
 }
 
 /** The layout of the first village of every world. */
@@ -654,6 +773,25 @@ export function firstLayout(all: Readonly<Record<string, Layout>>): Layout {
   const layout = Object.values(all).find((l) => l.home === 'start');
   if (!layout) throw new Error('No layout is for the first village.');
   return layout;
+}
+
+/**
+ * The world of a seed, as the game uses it: the settlements with a layout of
+ * their own bear its name.
+ */
+export function worldFor(
+  seed: string,
+  content: {
+    readonly cultures: Readonly<Record<string, Culture>>;
+    readonly layouts: Readonly<Record<string, Layout>>;
+  },
+): World {
+  const { layouts } = content;
+  const world = generateWorld(seed, Object.values(content.cultures), firstLayout(layouts).name);
+  if (seed !== TEMPLATE_SEED) return world;
+  const names = new Map(Object.values(layouts).map((l) => [l.home, l.name]));
+  const settlements = world.settlements.map((s) => ({ ...s, name: names.get(s.id) ?? s.name }));
+  return { ...world, settlements };
 }
 
 /** The lands already worked out, forgotten when their world is no longer used. */
@@ -664,8 +802,9 @@ export function landOf(game: { readonly seed: string; readonly world: World }): 
   let land = lands.get(game.world);
   if (!land) {
     // Without this check, a forgotten layout would quietly give another village.
-    if (!layouts) throw new Error('Load the game data before working out a land.');
-    land = new Land(game.seed, game.world, firstLayout(layouts));
+    if (!handmade) throw new Error('Load the game data before working out a land.');
+    const made = game.seed === TEMPLATE_SEED ? handmade : undefined;
+    land = new Land(game.seed, game.world, firstLayout(handmade.layouts), made);
     lands.set(game.world, land);
   }
   return land;

@@ -1,0 +1,11 @@
+<!-- Asset ID: fight.kick-dirt. A boot that throws up clods of earth. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 8 L22 4 L28 28 C36 28 44 24 48 30 L20 46 C14 38 9 24 6 8 Z" fill="#C08A3E" stroke-width="3" />
+    <path d="M20 50 L50 32" fill="none" stroke-width="4.4" />
+    <path d="M44 44 L52 42 L54 50 L46 52 Z" fill="#3A2A1E" stroke-width="2" />
+    <path d="M55 27 L61 25 L62 32 L56 33 Z" fill="#3A2A1E" stroke-width="2" />
+    <path d="M34 53 L41 52 L42 59 L35 60 Z" fill="#3A2A1E" stroke-width="2" />
+    <path d="M52 12 L57 11 L58 16 L53 17 Z" fill="#3A2A1E" stroke-width="2" />
+  </g>
+</svg>

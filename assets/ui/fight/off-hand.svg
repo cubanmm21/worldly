@@ -1,0 +1,10 @@
+<!-- Asset ID: fight.off-hand. A dagger held point down. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 28 L38 28 L38 44 L32 60 L26 44 Z" fill="#8FA6B2" stroke-width="3" />
+    <path d="M17 22 H47 V28 H17 Z" fill="#C08A3E" stroke-width="3" />
+    <path d="M32 21 V9" fill="none" stroke-width="8" />
+    <path d="M32 20 V11" fill="none" stroke-width="3" stroke="#C08A3E" />
+    <circle cx="32" cy="7" r="3.5" fill="#C08A3E" stroke-width="2.5" />
+  </g>
+</svg>

@@ -86,10 +86,18 @@ const MOUTHS: readonly { readonly half: number; readonly ends: number }[] = [
   { half: 7, ends: 0 },
 ];
 
+/** The colours inside a mouth. */
+const INSIDE: Readonly<Record<'dark' | 'teeth' | 'tongue', Rgb>> = {
+  dark: [58, 16, 24],
+  teeth: [238, 230, 214],
+  tongue: [150, 62, 66],
+};
+
 /** What the face is doing. The lids and the open mouth are painted like the face itself, so no edge shows. */
 export interface Expression {
   readonly shut?: boolean;
-  readonly open?: boolean;
+  /** How far the mouth is open. */
+  readonly open?: 'little' | 'wide';
 }
 
 /** Where stubble and beards grow, by pixels from the middle and row: 0 outside, up to 1 inside. */
@@ -147,10 +155,7 @@ function eyePainter(
 }
 
 /** Paints the face and the rest of the head. */
-export function facePainter(
-  person: Appearance,
-  { shut = false, open = false }: Expression = {},
-): Painter {
+export function facePainter(person: Appearance, { shut = false, open }: Expression = {}): Painter {
   const { face, form } = person;
   const soft = form === 'curved';
   const aged = face.mark === 'lines';
@@ -194,10 +199,20 @@ export function facePainter(
     const { half, ends } = mouth;
     const j = y - MOUTH - (away >= half - 2 ? ends : 0);
     if (away > half) return null;
-    if (open && away < half - 1) {
-      if (j === 1) return mix([236, 226, 208], [90, 40, 44], away > 2 ? 0.5 : 0.1);
-      if (j <= 0 && j > -4) return away === half - 2 && j < -1 ? null : [70, 20, 28];
-      if (j === -4 && away < half - 2) return mix(lip, [255, 220, 200], 0.12);
+    if (open === 'little' && away < half - 1 && j <= 0 && j > -5) {
+      if (j > -2 - (away < 2 ? 1 : 0)) return away === half - 2 && j < 0 ? null : INSIDE.dark;
+      return away < half - 2 && j > -4 ? mix(lip, [255, 220, 200], j === -3 ? 0.16 : 0.04) : null;
+    }
+    if (open === 'wide' && away < half && j <= 0 && j > -8) {
+      // A rounded opening: teeth above, the tongue below, and the lower lip gone down with the jaw.
+      const deep = away < 2 ? -5 : away < half - 2 ? -4 : away < half - 1 ? -2 : 0;
+      if (j === 0 && away < half - 1) return mix(INSIDE.teeth, INSIDE.dark, away > 2 ? 0.45 : 0.05);
+      if (j < deep) {
+        const under = deep - j;
+        if (away > half - 2 || under > 2) return under === 3 ? fleshTone(flesh, 0.42) : null;
+        return mix(lip, [255, 220, 200], under === 2 ? 0.2 : 0.04);
+      }
+      return away < 3 && j <= deep + 1 ? INSIDE.tongue : INSIDE.dark;
     }
     if (j === 0) return mix(lip, [58, 14, 26], away === half ? 0.4 : 0.66);
     // The upper lip, in the shade, dips in the middle.

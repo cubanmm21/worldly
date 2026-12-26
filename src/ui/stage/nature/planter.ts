@@ -8,12 +8,13 @@
  * and nothing grows by chance where the ground was cleared (`cleared`).
  *
  * Depends on: core/land.ts, core/noise.ts, core/culture.ts, core/townPlan.ts
- * (types), habitats.ts, species.ts, random.ts.
+ * (types), places.ts, habitats.ts, species.ts, random.ts.
  */
 import { TERRAINS } from '../../../core/culture';
 import type { Ground, Land } from '../../../core/land';
 import { createNoise, layered, smoothstep } from '../../../core/noise';
 import type { Box, Field, HandPlant, TownPlan } from '../../../core/townPlan';
+import { placesOf, type Place } from '../places';
 import { hash } from '../random';
 import { HABITATS, HOME_TREES, TREE_LINE, TREE_SLOPE, type Mix } from './habitats';
 import { SPECIES, type ModelSet, type Species, type SpeciesId } from './species';
@@ -44,6 +45,8 @@ const FURTHEST = TREE_CELL * 0.6 + HEDGE_TREE_REACH;
 const TOWN_TREES = 0.13;
 /** Whoever asks with a margin no wider than this is planting grass. */
 const GRASS_MARGIN = 0.5;
+/** Metres around the rooms of a cave where the rock above them stays bare of trees, and of grass. */
+const BARE_ROCK = { trees: 13, grass: 10 } as const;
 /** The side of the squares by which settlements are looked up. */
 const TOWN_CELL = 256;
 /** The side of the squares that share the same two shapes of each species. */
@@ -69,8 +72,6 @@ export interface Planted {
   /** Radius that cannot be walked through, in metres. */
   readonly solid: number;
 }
-
-type Town = Land['towns'][number];
 
 /** Something planted by hand, and whether it belongs to the undergrowth. */
 interface HandPlanted {
@@ -101,7 +102,7 @@ export class Planter {
   readonly #woods = createNoise('nature:woods');
   readonly #kinds = createNoise('nature:kinds');
   readonly #farms = createNoise('nature:farms');
-  readonly #towns = new Map<string, Town[]>();
+  readonly #towns = new Map<string, Place[]>();
   readonly #known = new Map<string, Planted | undefined>();
   /** The fields, yards, and streets of each plan, by small squares. */
   readonly #files = new WeakMap<TownPlan, Filed>();
@@ -112,7 +113,7 @@ export class Planter {
     this.#land = land;
     this.#cultureAt = cultureAt;
     this.#set = set;
-    for (const town of land.towns) {
+    for (const town of placesOf(land)) {
       const reach = town.extent;
       for (let i = Math.floor((town.x - reach) / TOWN_CELL); i * TOWN_CELL <= town.x + reach; i++) {
         for (
@@ -130,8 +131,8 @@ export class Planter {
   /** Where nothing taller than grass may grow, if anywhere. */
   clearing: ((x: number, z: number) => boolean) | undefined;
 
-  /** Settlements whose streets or fields may reach a spot. */
-  townsNear(x: number, z: number): readonly Town[] {
+  /** Settlements and sites whose streets or fields may reach a spot. */
+  townsNear(x: number, z: number): readonly Place[] {
     return this.#towns.get(`${Math.floor(x / TOWN_CELL)}:${Math.floor(z / TOWN_CELL)}`) ?? [];
   }
 
@@ -141,10 +142,12 @@ export class Planter {
    */
   townUse(x: number, z: number, margin: number): 'wild' | 'free' | 'used' {
     let result: 'wild' | 'free' = 'wild';
+    const rock = this.#land.sites.caveAt(x, z)?.hollow.roofed ?? Infinity;
+    if (rock < (margin > GRASS_MARGIN ? BARE_ROCK.trees : BARE_ROCK.grass)) return 'used';
     for (const town of this.townsNear(x, z)) {
       const away = Math.hypot(town.x - x, town.z - z);
       if (away > town.extent) continue;
-      const plan = this.#land.planOf(town.settlement.id);
+      const plan = town.plan();
       // Grass still grows on cleared ground; whatever is taller does not.
       if (margin > GRASS_MARGIN) {
         for (const c of plan.cleared) {
@@ -168,8 +171,9 @@ export class Planter {
         const deep = Math.abs(dx * camp.faceX + dz * camp.faceZ);
         const wide = Math.abs(dx * camp.faceZ - dz * camp.faceX);
         if (deep > camp.depth / 2 + margin || wide > camp.width / 2 + margin) continue;
-        // Grass is left between the tents, but whatever is taller was cleared away.
-        if (margin > GRASS_MARGIN) return 'used';
+        // Grass is left between the tents, but whatever is taller was cleared away. A yard by
+        // itself, as sites have, is bare.
+        if (margin > GRASS_MARGIN || town.radius === 0) return 'used';
         if (plan.blocks(x, z)) return 'used';
         for (const lane of camp.lanes) if (nearLine(x, z, lane, 2)) return 'used';
         result = 'free';
@@ -453,7 +457,7 @@ export class Planter {
   *#handPlants(x: number, z: number, reach: number): Iterable<HandPlanted> {
     for (const town of this.townsNear(x, z)) {
       if (Math.hypot(town.x - x, town.z - z) > town.extent + reach) continue;
-      const plan = this.#land.planOf(town.settlement.id);
+      const plan = town.plan();
       if (plan.plants.length === 0) continue;
       let own = this.#byHand.get(plan);
       if (!own) {

@@ -1,26 +1,22 @@
 /**
- * Keeps the settlements around the player built, with their smoke and their
+ * Keeps the settlements and sites around the player built, with their smoke and their
  * lamplight, and drops those far behind. One is built at a time, a little in
  * each frame. Opens the building the hero walks into, and tells how high its
  * floor is.
  *
- * Depends on: three.js, core/land.ts, look.ts, particles.ts, quality.ts,
- * town/town.ts,
- * town/surface.ts, work.ts.
+ * Depends on: three.js, core/land.ts, look.ts, particles.ts, places.ts,
+ * quality.ts, town/town.ts, town/surface.ts, work.ts.
  */
 import { Group, PointLight, Vector3, type PerspectiveCamera, type Points } from 'three';
 import type { Land } from '../../core/land';
-import { countryOf } from '../../core/world';
 import type { Look } from './look';
 import { buildSmoke } from './particles';
+import { placesOf, type Place } from './places';
 import type { Quality } from './quality';
 import { CROPS_NEAR, OPENED } from './town/surface';
 import { raiseTown, type TownModel } from './town/town';
 import { finishNow, type Work } from './work';
 
-/** Metres from the player at which a settlement is built, and dropped. */
-const BUILD_WITHIN = 700;
-const DROP_BEYOND = 1000;
 /** Lamps that light the ground at once, near the player. Others only glow. */
 const LAMPS = 7;
 /** How far crops are planted for real, as a share of how far grass is drawn. */
@@ -42,6 +38,7 @@ interface Built {
 export class Settlements {
   readonly group = new Group();
   readonly #land: Land;
+  readonly #places: readonly Place[];
   readonly #look: Look;
   readonly #heightAt: (x: number, z: number) => number;
   readonly #built = new Map<string, Built>();
@@ -49,6 +46,8 @@ export class Settlements {
   readonly #stale = new Set<string>();
   readonly #lights: PointLight[] = [];
   #lamps: Vector3[] = [];
+  /** The lamps under the roof of a cave, which burn by day too, and how dark it is there. */
+  readonly #dark = new Map<Vector3, number>();
   /** The settlement being built, if any. */
   #building: { readonly id: string; readonly work: Work } | undefined;
   #shown = true;
@@ -66,6 +65,7 @@ export class Settlements {
 
   constructor(land: Land, look: Look, heightAt: (x: number, z: number) => number) {
     this.#land = land;
+    this.#places = placesOf(land);
     this.#look = look;
     this.#heightAt = heightAt;
     for (let i = 0; i < LAMPS; i++) {
@@ -110,6 +110,14 @@ export class Settlements {
     return undefined;
   }
 
+  /** The nearest lamp whose light reaches a spot, if there is one. */
+  lampNear(x: number, z: number): Vector3 | undefined {
+    const far = (at: Vector3): number => Math.hypot(at.x - x, at.z - z);
+    return this.#lamps
+      .filter((at) => far(at) < LAMP_REACH * 0.7)
+      .reduce<Vector3 | undefined>((a, b) => (a && far(a) <= far(b) ? a : b), undefined);
+  }
+
   /** Builds everything near a spot at once, for the first frame. */
   settle(x: number, z: number): void {
     for (let town = this.#missing(x, z); town; town = this.#missing(x, z)) {
@@ -123,13 +131,12 @@ export class Settlements {
    * missing until `deadline` (as `performance.now()` counts).
    */
   update(camera: PerspectiveCamera, x: number, z: number, deadline: number): void {
-    for (const town of this.#land.towns) {
-      const away = this.#land.metresTo(town, x, z);
-      if (away > DROP_BEYOND) this.#drop(town.settlement.id);
+    for (const place of this.#places) {
+      if (place.metresTo(x, z) > place.beyond) this.#drop(place.id);
     }
     if (!this.#building) {
       const town = this.#missing(x, z);
-      if (town) this.#building = { id: town.settlement.id, work: this.#build(town) };
+      if (town) this.#building = { id: town.id, work: this.#build(town) };
     }
     while (this.#building && performance.now() < deadline) {
       if (this.#building.work.next().done) this.#building = undefined;
@@ -154,34 +161,28 @@ export class Settlements {
   }
 
   /** The nearest settlement that should be there and is not. */
-  #missing(x: number, z: number): Land['towns'][number] | undefined {
-    let nearest: Land['towns'][number] | undefined;
-    let best = BUILD_WITHIN;
-    for (const town of this.#land.towns) {
-      const away = this.#land.metresTo(town, x, z);
-      const { id } = town.settlement;
-      if (away > best || (this.#built.has(id) && !this.#stale.has(id))) continue;
-      [best, nearest] = [away, town];
+  #missing(x: number, z: number): Place | undefined {
+    let nearest: Place | undefined;
+    let best = Infinity;
+    for (const place of this.#places) {
+      const away = place.metresTo(x, z);
+      const { id } = place;
+      if (away > Math.min(best, place.within) || (this.#built.has(id) && !this.#stale.has(id)))
+        continue;
+      [best, nearest] = [away, place];
     }
     return nearest;
   }
 
-  *#build(town: Land['towns'][number]): Work {
-    const { world } = this.#land;
-    const { settlement } = town;
-    const model = yield* raiseTown(
-      this.#land.planOf(settlement.id),
-      countryOf(world, settlement).cultureId,
-      this.#heightAt,
-      this.#look,
-    );
+  *#build({ id, plan, cultureId }: Place): Work {
+    const model = yield* raiseTown(plan(), cultureId, this.#heightAt, this.#look);
     const smoke = buildSmoke(model.smoke, this.#look);
     model.group.visible = smoke.visible = this.#shown;
     model.chalked = this.#chalked;
-    if (this.#stale.has(settlement.id)) this.#drop(settlement.id);
+    if (this.#stale.has(id)) this.#drop(id);
     this.group.add(model.group, smoke);
-    this.#built.set(settlement.id, { model, smoke });
-    this.#lamps = [...this.#built.values()].flatMap((b) => b.model.lamps);
+    this.#built.set(id, { model, smoke });
+    this.#gatherLamps();
   }
 
   #drop(id: string): void {
@@ -193,19 +194,29 @@ export class Settlements {
     built.smoke.removeFromParent();
     built.smoke.geometry.dispose();
     this.#built.delete(id);
+    this.#gatherLamps();
+  }
+
+  /** Notes every lamp there is, and how dark the roof of a cave keeps it by day. */
+  #gatherLamps(): void {
     this.#lamps = [...this.#built.values()].flatMap((b) => b.model.lamps);
+    this.#dark.clear();
+    for (const at of this.#lamps) {
+      const roof = this.#land.roofAt(at.x, at.z);
+      if (roof) this.#dark.set(at, roof.dark);
+    }
   }
 
   /** Puts the few real lights at the lamps nearest the player, fading at the edge of reach. */
   #light(x: number, z: number): void {
     const night = Math.max(this.#look.uNight.value, this.#isInside ? INDOORS : 0);
-    if (night < 0.02) {
+    if (night < 0.02 && this.#dark.size === 0) {
       for (const light of this.#lights) light.intensity = 0;
       return;
     }
     const near = this.#near;
     for (const one of near) Object.assign(one, { at: undefined, away: Infinity });
-    for (const at of this.#lamps) {
+    for (const at of night < 0.02 ? this.#dark.keys() : this.#lamps) {
       const away = Math.hypot(at.x - x, at.z - z);
       let i = this.#most;
       if (away >= (near[i]?.away ?? 0)) continue;
@@ -225,7 +236,8 @@ export class Settlements {
       light.position.copy(lamp.at);
       const fade = edge === Infinity ? 1 : Math.min(1, ((edge - lamp.away) / edge) * 4);
       const flicker = 1 + 0.06 * Math.sin(this.#look.uTime.value * 9 + i * 2.4);
-      light.intensity = LAMP_STRENGTH * night * fade * flicker;
+      light.intensity =
+        LAMP_STRENGTH * Math.max(night, this.#dark.get(lamp.at) ?? 0) * fade * flicker;
     });
   }
 }

@@ -1,0 +1,8 @@
+<!-- Asset ID: fight.yield. A white flag on a staff. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 6 V60" fill="none" stroke-width="4.6" />
+    <path d="M16 9 C28 3 38 17 56 9 L52 23 L56 37 C38 45 28 31 16 37 Z" fill="#E8D5A8" stroke-width="3" />
+    <path d="M27 14 C28 20 28 25 27 30 M41 17 C42 22 42 27 41 32" fill="none" stroke-width="2" />
+  </g>
+</svg>

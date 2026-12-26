@@ -228,6 +228,42 @@ Chosen over two other ways: a camera always lower and farther back, which would 
 from above that the game is built around; and a marker at the edge of the screen, which says
 that there is something, not what. Places of interest (M1-17) are to use the same view.
 
+### Showing a conversation
+
+The owner's direction (2026-12-26): the camera comes down to the two who talk, wherever they
+stand, near enough to see their faces and no nearer, and moves between them. It is in
+`stage/talk/`: `conversation.ts` decides and knows nothing of the stage, `surroundings.ts` says
+what stands around, `voice.ts` moves mouths, and `talkStage.ts` joins them.
+
+- **Where it stands.** It tries places behind the hero's shoulder on both sides, around to the
+  side, higher, and farther off, and takes the best. Walls, trunks, rocks, tents, and carts may
+  not come between it and the face, nor touch it. People in the way, leaves, a low sun in the
+  lens, and a face lit from behind count against a place. By night the nearest lamp is the light.
+- **The words are left out.** The panel tells how much of the window it covers, and both heads
+  stay in what is left, on wide and narrow windows.
+- **When it changes.** It is on whoever speaks. When they have finished it turns to the hero, who
+  chooses, if there is a good place for that; with their back to a house there often is none, and
+  it stays. A view lasts at least 4 seconds. The camera never crosses the line between the two, so
+  that nobody seems to change sides. It glides if the way is free, and cuts if not.
+- **No good place at all** (a pit, a narrow yard): the view from above, as it was before.
+- **The player comes first.** Scrolling or turning gives them the camera for the rest of the
+  conversation. With Cinematic Camera off it holds one good view.
+- **Walls stay whole** from down there. Only leaves and signs right before a face open up.
+- **Either of the two may be anyone**, so that co-op can show a conversation to those who watch.
+
+Chosen over views set by hand for every scene, which is how films work and what The Witcher 3
+adds on top of generated ones: conversations here can occur anywhere in a land that is made from a
+seed. The rules are the usual ones of film: over the shoulder, its reverse, and one side of the
+line. Not chosen: asking the finished models what is in the way, which costs far more than
+asking the plans they were built from. Finding a place takes about 0.5 ms, once for each view.
+
+**Mouths** have three shapes, shut, a little open, and wide, which follow the letters of what is
+said, and rest at commas and stops. Only words in quotation marks are spoken. They are part of the
+head's own model and texture, so they cost no draw call. Whoever listens looks at the other's
+face and nods now and then. Dogs say nothing. Behind a closed helm only gestures show.
+
+Not known to the camera yet: bushes, signs, and things inside buildings, once there are any.
+
 ## Places of interest
 
 The owner's direction (2026-12-26): exploring should feel like The Witcher 3, not like a
@@ -260,8 +296,58 @@ What that asks of the world:
   its layer, so that what the player knew can be recognised, and it is as full of things to
   find as before.
 
-Today only plain wild sites stand in the land (`core/land.ts`), and most have nothing in
-them. The work is roadmap M1-17, planned with the owner first.
+Beside the places made by hand (below), plain wild sites stand in the land (`core/land.ts`), and
+most have nothing in them. The work is roadmap M1-17, planned with the owner first.
+
+## The region
+
+Everything made by hand belongs to the **template world** (`TEMPLATE_SEED` in `handwork.ts`), which
+every new campaign plays in. In any other world, such as that of an old save, sites, ways, the
+edge, and the layouts of other settlements are simply absent. A campaign's own `luck` seeds its
+dice, so that the same land plays differently.
+
+All of it is measured in metres `[east, north]` from the first village's square, where the main
+road in is south. `npm run region` prints that land as numbers: settlements with their IDs, sites,
+roads, and heights (`AT=20,890 STEP=10` for a closer look). `sites.test.ts` says what is wrong with
+the data, whoever changes it.
+
+| Data | Holds |
+|---|---|
+| `layouts.json` | A settlement each: `home` is `start`, or its ID in the template world. `name` replaces the generated one. Its map has its own square in the middle, and the same north |
+| `sites.json` | Sites: shaped ground, lanes, yards, buildings, things, plants, cleared circles, named `spots` for people and points, and a cave |
+| `region.json` | The edge, and ways drawn by hand |
+
+**Shaping the ground.** A site's `ground` is a list of shapes, laid one after another: circles,
+boxes, and bands along a line. Each levels, cuts, fills, or adds, up to a height above the site's
+level, or above the sea for water, since all water lies level with the sea. A band can have a
+height for every point of its line. Outside its outline a shape runs out over its `bank`. Drawn
+ways lie on top, so a road goes over a hill that was raised, and wades through a creek up to half a
+metre deep.
+
+**Caves.** A cave is rooms and passages cut into the ground, with rock heaped over it, too steep to
+climb. The land is a field of heights, so a cave has one storey and nobody walks over its roof.
+`heightAt` is always the floor; `coverAt` is the land with the roof on; `roofAt` says how dark a
+spot is.
+
+- The stage draws the ground open, a quarter as coarse by a cave, and puts the roof on as a shape of
+  its own. Once the hero is under it, it dissolves around them, and rock is cut off two metres
+  above the floor. Its cut face is black. Chosen over a camera inside the cave, which would change
+  how the game is played, and over hiding the whole hill, which would show everything at once.
+- Every material asks one small picture of the nearest cave how dark it is where it stands. Sun
+  and sky are dimmed by it; lamps burn there by day. A faint glimmer is left everywhere.
+
+**The edge.** A ring of points. Core refuses a step across it, and a journey by map to beyond it;
+the hero says one of its lines, at most once in twelve minutes of the game's clock, turns, and
+walks a few steps back. Whoever is outside may come back in. Its flag lifts it for good.
+
+**Found.** `found` in the state holds the hour at which each site was heard of and first seen. A
+site is seen from `seenFrom` metres, if no hill is in between. It is on the map from the start,
+once heard of, or once seen, as its `marked` says. The first sight of one with `view: "film"` is
+shown like that of a settlement; others get a glance.
+
+**Cost.** Sites are found by squares of 32 metres. Where none is near, a height costs what it did
+(1.4 to 1.8 microseconds); on the crest 1.8, in a cave 3.0. The fine ground of the Hollow's cave
+takes 0.7 seconds to build and its roof 0.2, spread over frames as one comes near.
 
 ### Keeping the world large
 

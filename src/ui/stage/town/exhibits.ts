@@ -79,6 +79,7 @@ export function planOf(
     x: 0,
     z: 0,
     radius: 60,
+    isFixed: false,
     squareRadius: 9,
     streets: [],
     yards: [],

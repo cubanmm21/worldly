@@ -1,0 +1,10 @@
+<!-- Asset ID: fight.weak-spot. A cuirass with a mark on its gap. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 10 L24 6 C27 13 37 13 40 6 L50 10 L46 24 L50 56 C38 61 26 61 14 56 L18 24 Z" fill="#8FA6B2" stroke-width="3" />
+    <path d="M32 14 V34" fill="none" stroke-width="2.4" />
+    <circle cx="40" cy="40" r="10" fill="#E8D5A8" stroke-width="3" />
+    <circle cx="40" cy="40" r="4" fill="#9A4A2A" stroke="none" />
+    <path d="M40 24 V31 M40 49 V56 M24 40 H31 M49 40 H58" fill="none" stroke-width="3" />
+  </g>
+</svg>

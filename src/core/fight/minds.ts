@@ -14,7 +14,8 @@
  */
 import { Dice } from '../dice';
 import { seedRng } from '../rng';
-import { abilityOf, ARM_REACH, planCharge, shoveOdds, whirlTargets } from './acting';
+import type { Ability } from './abilities';
+import { abilityOf, planCharge, problemWithStance, shoveOdds, whirlTargets } from './acting';
 import type { FightAction } from './acting';
 import { apart, isDeep, toward, type Spot } from './field';
 import {
@@ -31,6 +32,7 @@ import {
 import { isFree, planMove, reachOf, stepToward, type Reach } from './moving';
 import { strikeOdds } from './odds';
 import { predictPush, pushDamage } from './pushing';
+import { ARM_REACH, hinderOdds, mends, planBurst, problemWithMending } from './tricks';
 import { ESCAPE_DISTANCE, isAtEdge } from './turns';
 
 /** The most places looked at besides those next to an enemy. */
@@ -53,10 +55,14 @@ const WORTH = {
   /** Putting someone into deep water, or on their back. */
   splash: 6,
   prone: 3,
+  /** Keeping someone who fights hand to hand where they are, if they cannot reach anyone. */
+  pinned: 5,
   /** Going near fire, for those who fear it. */
   fire: -7,
   /** Standing where a shove would send them over a ledge or into water. */
   ledge: -4,
+  /** Each point of stamina, which may be needed later. */
+  stamina: 0.25,
   /** Each metre walked, so that nobody wanders for nothing. */
   metre: -0.05,
 } as const;
@@ -64,6 +70,18 @@ const WORTH = {
 const CAUTION = { ranged: 0.6, melee: 0.35 } as const;
 /** How much doubt the least cunning adds, in points. */
 const DOUBT = 8;
+/** How many more blows are struck while a weak spot is known, about. */
+const MARKED_BLOWS = 2;
+/** A trick must be worth this much, or being on guard is better. */
+const WORTH_A_TRICK = 1;
+/** The share of an enemy's blow that goes wrong when they are blinded. */
+const BLIND_SHARE = 0.5;
+/** The share of an enemy's blow that is avoided by walking away from them while they lie. */
+const PRONE_SHARE = 0.7;
+/** The share of a blow that counts against staying where an enemy can come. */
+const STAYING_SHARE = 0.5;
+/** Metres one must still have to get away from someone who lies on the ground. */
+const GETAWAY = 5;
 /** A place must be better by this much before someone moves only to be safer. */
 const WORTH_MOVING = 1.5;
 /** An enemy this near makes an archer think of their knife, and makes fleeing hard, in metres. */
@@ -127,15 +145,24 @@ export function* decide(bout: Bout): Generator<void, FightAction[], void> {
     return away ? [{ type: 'move', to: away }, end] : [end];
   }
   if (me.quick && me.draughts > 0 && me.health < me.maxHealth / 2) return [{ type: 'drink' }];
+  if (me.quick && me.health < me.maxHealth / 2) {
+    const wind = readyFor(bout, me).find((a) => a.does === 'mend' && a.takes === 'quick');
+    if (wind && !problemWithMending(me, wind, me)) {
+      return [{ type: 'ability', abilityId: wind.id }];
+    }
+  }
   if (!me.action) return yield* afterwards(bout, me, enemies);
 
-  if (losesHeart(bout, me, enemies, temper, dice)) {
+  if (!has(me, 'pinned') && losesHeart(bout, me, enemies, temper, dice)) {
     const cornered = enemies.some((e) => apart(e, me) <= CLOSE);
     if (temper.canYield && cornered && me.health <= me.maxHealth * FEAR.yields) {
       return [{ type: 'yield' }];
     }
     return [{ type: 'flee' }];
   }
+
+  const insight = markWorthMaking(bout, me, enemies) ?? blindingWorthDoing(bout, me, enemies);
+  if (insight) return [insight];
 
   const reach = reachOf(bout, me);
   yield;
@@ -153,7 +180,17 @@ export function* decide(bout: Bout): Generator<void, FightAction[], void> {
       }
     }
   }
-  const hands: FightAction[] = grip === me.grip ? [] : [{ type: 'switch', grip }];
+  let hands: FightAction[] = grip === me.grip ? [] : [{ type: 'switch', grip }];
+  // Would it be better still if nobody could strike at them on the way?
+  const slip = readyFor(bout, me).find((a) => a.gives?.condition === 'nimble');
+  if (slip && crowded && hands.length === 0) {
+    const nimble = { ...me, conditions: [...me.conditions, { id: 'nimble' as const, turns: 1 }] };
+    const option = yield* bestOption(bout, nimble, enemies, reach, temper, dice);
+    if (option?.action && option.value > (best?.action ? best.value : -Infinity) + WORTH_A_TRICK) {
+      best = option;
+      hands = [{ type: 'ability', abilityId: slip.id }];
+    }
+  }
   if (best?.action) {
     const { place, action } = best;
     return apart(place, me) < 0.01
@@ -161,6 +198,119 @@ export function* decide(bout: Bout): Generator<void, FightAction[], void> {
       : [...hands, { type: 'move', to: { x: place.x, z: place.z } }, action];
   }
   return yield* comeCloser(bout, me, enemies, reach, best);
+}
+
+/** The abilities someone could pay for now. */
+function readyFor({ content }: Bout, me: Fighter): Ability[] {
+  return me.abilities.flatMap((id) => {
+    const ability = content.abilities[id];
+    return ability && me[ability.takes] && me.stamina >= ability.stamina ? [ability] : [];
+  });
+}
+
+/** Reading the enemy whom it helps most to know, if it is worth it. */
+function markWorthMaking(
+  bout: Bout,
+  me: Fighter,
+  enemies: readonly Fighter[],
+): FightAction | undefined {
+  const reading = readyFor(bout, me).find(
+    (a) => a.does === 'hinder' && a.takes === 'quick' && a.gives?.condition === 'marked',
+  );
+  if (!reading) return undefined;
+  const reach = me.speed + (weaponOf(bout.content, me)?.reach ?? 0);
+  let best: { readonly id: string; readonly value: number } | undefined;
+  for (const enemy of enemies) {
+    const away = apart(me, enemy);
+    if (isLost(bout, enemy) || (!isShooter(bout, me) && away > reach)) continue;
+    if (hinderOdds(bout, me, reading, enemy).problem) continue;
+    // As if both stood where a blow can be struck.
+    const from = isShooter(bout, me) ? me : { x: enemy.x + 1, z: enemy.z };
+    const known: Fighter = { ...enemy, conditions: [{ id: 'marked', turns: 1 }] };
+    const now = strikeOdds(bout, { attacker: me, target: enemy, from }).expected;
+    const then = strikeOdds(bout, { attacker: me, target: known, from }).expected;
+    // Whoever is nearly down needs no study.
+    const blows = Math.min(MARKED_BLOWS, enemy.health / Math.max(1, then));
+    const value = (then - now) * blows - away * 0.1;
+    if (value > (best?.value ?? WORTH_A_TRICK)) best = { id: enemy.id, value };
+  }
+  return best && { type: 'ability', abilityId: reading.id, targetId: best.id };
+}
+
+/** Blinding the enemy beside whom it is most dangerous to stand, if it is worth it. */
+function blindingWorthDoing(
+  bout: Bout,
+  me: Fighter,
+  enemies: readonly Fighter[],
+): FightAction | undefined {
+  const blinding = readyFor(bout, me).find(
+    (a) => a.does === 'hinder' && a.takes === 'quick' && a.gives?.condition === 'blinded',
+  );
+  if (!blinding) return undefined;
+  let best: { readonly id: string; readonly value: number } | undefined;
+  for (const enemy of enemies) {
+    if (isLost(bout, enemy)) continue;
+    const odds = hinderOdds(bout, me, blinding, enemy);
+    if (odds.problem) continue;
+    const value = harmFrom(bout, enemy, me) * BLIND_SHARE * (odds.chance / 100);
+    if (value > (best?.value ?? WORTH_A_TRICK)) best = { id: enemy.id, value };
+  }
+  return best && { type: 'ability', abilityId: blinding.id, targetId: best.id };
+}
+
+/** What an enemy is expected to do to someone in one turn, when nothing keeps them from it. */
+function harmFrom(bout: Bout, enemy: Fighter, target: Fighter): number {
+  const from = isShooter(bout, enemy) ? enemy : { x: target.x + 1, z: target.z };
+  return strikeOdds(bout, { attacker: enemy, target, from }).expected;
+}
+
+/**
+ * What it is worth to leave an enemy with a condition, to someone who has some
+ * metres left to walk afterwards.
+ */
+function worthOf(
+  bout: Bout,
+  me: Fighter,
+  enemy: Fighter,
+  gives: NonNullable<Ability['gives']>,
+  left: number,
+): number {
+  if (has(enemy, gives.condition)) return 0;
+  switch (gives.condition) {
+    case 'prone':
+      // It keeps them from striking back only if there is somewhere to go.
+      return isShooter(bout, enemy) || left < GETAWAY
+        ? WORTH.prone
+        : harmFrom(bout, enemy, me) * PRONE_SHARE;
+    case 'blinded':
+      return harmFrom(bout, enemy, me) * BLIND_SHARE * gives.turns;
+    case 'pinned':
+      // Whoever shoots, or is near enough to strike, loses little by standing still.
+      return isShooter(bout, enemy) || apart(enemy, me) <= CLOSE ? 0 : WORTH.pinned;
+    default:
+      return 0;
+  }
+}
+
+/**
+ * What it costs to stay at a place after acting there, instead of drawing back:
+ * whoever fights hand to hand comes and strikes. Whoever is there already does
+ * so in any case.
+ */
+function stayingAt(bout: Bout, me: Fighter, place: Spot, enemies: readonly Fighter[]): number {
+  let sum = 0;
+  for (const enemy of enemies) {
+    const away = apart(enemy, place);
+    if (isShooter(bout, enemy) || away <= CLOSE || away > metresToStrike(bout, enemy)) continue;
+    sum += harmFrom(bout, enemy, me) * STAYING_SHARE;
+  }
+  return sum;
+}
+
+/** How far off someone can be and still be struck by an enemy on their next turn. */
+function metresToStrike(bout: Bout, enemy: Fighter): number {
+  const metres = has(enemy, 'pinned') ? 0 : enemy.speed * (has(enemy, 'prone') ? 0.5 : 1);
+  return metres + (weaponOf(bout.content, enemy)?.reach ?? 0);
 }
 
 /** The temper of a fighter. */
@@ -268,8 +418,7 @@ function* bestOption(
   let looked = 0;
   for (const place of placesFor(bout, me, enemies, reach)) {
     if (++looked % AT_ONCE === 0) yield;
-    const here = place.cost === 0;
-    const deed = bestDeed(bout, me, place, enemies, here);
+    const deed = bestDeed(bout, me, place, enemies, place.cost);
     let value = deed.value - danger(place) + place.cost * WORTH.metre;
     if (
       temper.fearsFire &&
@@ -304,13 +453,12 @@ function* bestOption(
 function dangerFor(bout: Bout, me: Fighter, enemies: readonly Fighter[]): (place: Spot) => number {
   const threats = enemies.filter(isAble).map((enemy) => {
     const shoots = isShooter(bout, enemy);
-    const reach = weaponOf(bout.content, enemy)?.reach ?? 0;
     // Up close it hardly matters where: as if they already stood here.
     const beside = { x: me.x + 1, z: me.z };
     const blow = shoots
       ? 0
       : strikeOdds(bout, { attacker: enemy, target: me, from: beside, at: me }).expected;
-    return { enemy, shoots, blow, near: enemy.speed + reach };
+    return { enemy, shoots, blow, near: metresToStrike(bout, enemy) };
   });
   return (place) => {
     let sum = 0;
@@ -344,14 +492,15 @@ function couldBeShovedOff(
   });
 }
 
-/** The best thing to do from a place. */
+/** The best thing to do from a place that costs some movement to get to. */
 function bestDeed(
   bout: Bout,
   me: Fighter,
   place: Spot,
   enemies: readonly Fighter[],
-  here: boolean,
+  cost: number,
 ): Deed {
+  const here = cost === 0;
   let best = NOTHING;
   const consider = (action: FightAction, value: number): void => {
     if (value > best.value) best = { action, value };
@@ -369,6 +518,9 @@ function bestDeed(
       (leader && apart(enemy, leader) <= CLOSE ? WORTH.leader : 0)
     );
   };
+  const ready = readyFor(bout, me).filter((a) => a.takes === 'action');
+  const left = me.movement - cost;
+  const blows = ready.filter((a) => a.does === 'strike' && !problemWithStance(bout, me, a, left));
   for (const enemy of enemies) {
     if (isLost(bout, enemy)) continue;
     const odds = strikeOdds(bout, { attacker: me, target: enemy, from: place });
@@ -376,6 +528,21 @@ function bestDeed(
       consider(
         { type: 'attack', targetId: enemy.id },
         worth(enemy, odds.expected, odds.chance, (odds.least + odds.most) / 2),
+      );
+    }
+    for (const ability of blows) {
+      const tried = strikeOdds(bout, { attacker: me, target: enemy, from: place, ability });
+      if (tried.problem) continue;
+      const most = (tried.least + tried.most) / 2;
+      // Whoever goes down of it has no use for the rest.
+      const after =
+        ability.gives && most < enemy.health ? worthOf(bout, me, enemy, ability.gives, left) : 0;
+      consider(
+        { type: 'ability', abilityId: ability.id, targetId: enemy.id },
+        worth(enemy, tried.expected, tried.chance, most) +
+          (after * tried.chance) / 100 -
+          ability.stamina * WORTH.stamina -
+          (ability.still ? stayingAt(bout, me, place, enemies) : 0),
       );
     }
     if (apart(place, enemy) <= ARM_REACH + enemy.radius) {
@@ -408,10 +575,39 @@ function bestDeed(
   if (whirl && me.stamina >= whirl.stamina && !isShooter(bout, me)) {
     let sum = 0;
     for (const target of whirlTargets(bout, me)) {
-      const odds = strikeOdds(bout, { attacker: me, target, share: whirl.damage });
+      const odds = strikeOdds(bout, { attacker: me, target, ability: whirl });
       sum += worth(target, odds.expected, odds.chance, odds.least);
     }
     if (sum > 0) consider({ type: 'ability', abilityId: whirl.id }, sum);
+  }
+  for (const ability of here ? ready : []) {
+    const { gives } = ability;
+    if (ability.does === 'hinder' && ability.radius !== undefined && gives) {
+      for (const enemy of enemies) {
+        if (isLost(bout, enemy)) continue;
+        const to = { x: enemy.x, z: enemy.z };
+        const { problem, caught } = planBurst(bout, me, ability, to);
+        if (problem) continue;
+        let sum = 0;
+        for (const { fighter, odds } of caught) {
+          const isFriend = fighter.side === me.side;
+          // For a friend it is as bad as it is good for an enemy.
+          const value = worthOf(bout, me, fighter, gives, left) * (isFriend ? -1 : 1);
+          sum += (value * odds.chance) / 100;
+        }
+        consider({ type: 'ability', abilityId: ability.id, to }, sum);
+      }
+    }
+    if (ability.does === 'mend') {
+      for (const friend of standing(bout.fight, me.side)) {
+        if (problemWithMending(me, ability, friend)) continue;
+        const gained = Math.min(mends(me, ability), friend.maxHealth - friend.health);
+        // Health is worth more to whoever has little left.
+        const need = 1 - friend.health / friend.maxHealth;
+        const value = gained * need;
+        consider({ type: 'ability', abilityId: ability.id, targetId: friend.id }, value);
+      }
+    }
   }
   return best;
 }
@@ -425,6 +621,7 @@ function* comeCloser(
   safest: Option | undefined,
 ): Generator<void, FightAction[], void> {
   // Safe: there is at least one enemy, or `decide` would have ended the turn.
+  if (has(me, 'pinned')) return rest(me);
   const nearest = [...enemies].sort((a, b) => apart(a, me) - apart(b, me))[0] as Fighter;
   const gap = apart(nearest, me) - (weaponOf(bout.content, me)?.reach ?? 0);
   // Running takes the whole turn, so only from too far away for next turn's walk.
@@ -457,6 +654,8 @@ function* afterwards(
   me: Fighter,
   enemies: readonly Fighter[],
 ): Generator<void, FightAction[], void> {
+  const dirt = blindingWorthDoing(bout, me, enemies);
+  if (dirt) return [dirt];
   if (me.quick && weaponOf(bout.content, me, 'off')) {
     const target = enemies
       .map((enemy) => ({
@@ -480,7 +679,8 @@ function* afterwards(
       }
     }
   }
-  if (!isShooter(bout, me)) return rest(me);
+  // Whoever fights hand to hand stays, unless somebody could be left lying.
+  if (!isShooter(bout, me) && !enemies.some((e) => has(e, 'prone'))) return rest(me);
   const danger = dangerFor(bout, me, enemies);
   const now = danger(me);
   let best: { place: Spot; value: number } | undefined;

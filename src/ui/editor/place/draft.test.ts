@@ -29,7 +29,7 @@ import {
 import { findKept, keep, type Shelf } from './keeping';
 
 const layout = firstLayout(drawnLayouts);
-const land = new DraftLand(layout, Object.values(gameData.cultures));
+const land = new DraftLand(layout, gameData);
 const none = noHandwork(layout.id);
 const taken = layout.buildings.map((b) => b.id);
 

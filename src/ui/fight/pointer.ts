@@ -9,6 +9,7 @@ import {
   currentFighter,
   steadyChance,
   type Bout,
+  type Caught,
   type Odds,
   type Reason,
   type ShoveOdds,
@@ -80,6 +81,17 @@ export function shoveLeads(shove: ShoveOdds, names: Names): string[] {
   return leads;
 }
 
+/** Whom something that falls on a spot would catch, as sentences: the enemies first. */
+export function caughtInWords(caught: readonly Caught[], names: Names): string[] {
+  return [...caught]
+    .sort((a, b) => Number(a.fighter.side === 'party') - Number(b.fighter.side === 'party'))
+    .map(({ fighter, odds }) => {
+      const who = sentence(inlineName(names, fighter.id));
+      const friend = fighter.side === 'party' ? ', on your side' : '';
+      return `${who}${friend}: ${String(odds.chance)}%.`;
+    });
+}
+
 /** The words for what is pointed at, or undefined if there is nothing to say. */
 export function pointedAt(preview: Preview, bout: Bout, names: Names): Pointed | undefined {
   const words = wordsFor(preview, bout, names);
@@ -89,7 +101,7 @@ export function pointedAt(preview: Preview, bout: Bout, names: Names): Pointed |
 }
 
 function wordsFor(preview: Preview, bout: Bout, names: Names): Pointed {
-  const { action, odds, shove, problem, targetId, cost } = preview;
+  const { action, odds, shove, hinder, caught, mends, problem, targetId, cost } = preview;
   const title = targetId === undefined ? undefined : names.get(targetId)?.title;
   const shown = {
     title,
@@ -122,6 +134,17 @@ function wordsFor(preview: Preview, bout: Bout, names: Names): Pointed {
       leads: shoveLeads(shove, names),
     };
   }
+  if (hinder?.chance === 100) return { ...shown, leads: ['Always works.'] };
+  if (hinder) {
+    return {
+      ...shown,
+      chance: { percent: hinder.chance, of: 'to work' },
+      reasons: sorted(hinder.reasons),
+    };
+  }
+  if (caught) return { ...shown, title: undefined, leads: caughtInWords(caught, names) };
+  if (mends !== undefined)
+    return { ...shown, leads: [`Gives back up to ${String(mends)} health.`] };
   switch (action?.type) {
     case 'steady':
       return action.bandage

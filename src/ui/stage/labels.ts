@@ -13,7 +13,7 @@ export interface Label {
   /** Where it is in the world, in metres. */
   readonly at: Vector3;
   readonly text: string;
-  /** Chooses its style: "country", "region", "city", "town", "village", "mark", "speech", "you", "band", "blow". */
+  /** Chooses its style: "country", "region", "city", "town", "village", "site", "mark", "speech", "you", "band", "blow". */
   readonly kind: string;
   /** How visible it is with the camera at a height (see cameraRig.ts), from 0 to 1. */
   readonly shown: (height: number) => number;

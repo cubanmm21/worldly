@@ -110,4 +110,21 @@ describe('Figure', () => {
       figure.dispose();
     }
   });
+
+  it('opens the mouth a little or wide when told to, and only one at a time', () => {
+    const person = randomAppearance(new Dice(seedRng('mouth')), 'aldermark');
+    const figure = new Figure(person, emptyOutfit(), createLook());
+    const out = (name: string): number => figure.group.getObjectByName(name)?.position.z ?? NaN;
+    for (const [mouth, little, wide] of [
+      [0, false, false],
+      [0.5, true, false],
+      [1, false, true],
+    ] as const) {
+      figure.mouth = mouth;
+      figure.update(0.05);
+      expect(out('mouth') > 0.001, `little at ${mouth}`).toBe(little);
+      expect(out('mouthWide') > 0.001, `wide at ${mouth}`).toBe(wide);
+    }
+    figure.dispose();
+  });
 });

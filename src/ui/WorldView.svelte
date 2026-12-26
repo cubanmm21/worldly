@@ -67,6 +67,7 @@
           quality: graphics.quality,
           remarks: () => remarks.choices.often,
           cinematic: () => remarks.choices.cinematic,
+          covered: () => session.covered,
           onCinema: (next) => {
             cinema = next;
             last = next ?? last;
@@ -289,6 +290,12 @@
 
   .labels :global(.village) {
     font-size: 0.88rem;
+  }
+
+  .labels :global(.site) {
+    font-size: 0.78rem;
+    font-style: italic;
+    opacity: 0.9;
   }
 
   .labels :global(.heard) {

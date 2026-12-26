@@ -36,6 +36,7 @@ import type { Actor } from './actor';
 import { aimAt, type Aimed, type Pointed } from './aiming';
 import { raiseFoe, type FoeActor } from './foe';
 import { Marks } from './marks';
+import { Puff } from './puffs';
 import { showEvent } from './shown';
 import { Staging, type Seat, type WordKind } from './staging';
 
@@ -110,6 +111,7 @@ export class FightStage {
   readonly #staging: Staging;
   readonly #rising = new Set<Rising>();
   readonly #flying = new Set<Flying>();
+  readonly #puffs = new Set<Puff>();
   /** Those who run off after a fight, and for how much longer. */
   readonly #leaving = new Map<Seat, number>();
   #bandLabels: Label[] = [];
@@ -153,6 +155,11 @@ export class FightStage {
       },
       fly: (from, at, seconds, weapon) => {
         this.#fly(from, at, seconds, weapon);
+      },
+      puff: (at, radius, kind) => {
+        const puff = new Puff(kind, at, radius, host.heightAt);
+        this.#puffs.add(puff);
+        this.group.add(puff.group);
       },
       watch: (spot) => {
         this.#watch(spot);
@@ -297,6 +304,8 @@ export class FightStage {
   dispose(): void {
     for (const id of [...this.#seats.keys()]) this.#remove(id);
     this.#marks.dispose();
+    for (const puff of this.#puffs) puff.dispose();
+    this.#puffs.clear();
     this.#arrow.shape.dispose();
     this.#arrow.stone.dispose();
     this.#arrow.skin.dispose();
@@ -528,7 +537,7 @@ export class FightStage {
         ? aimAt(bout, this.#aim, this.#pointed, this.#reach)
         : undefined;
     const acting = fight.order[fight.turn];
-    const { preview, way = [], sent } = this.#aimed ?? {};
+    const { preview, way = [], sent, burst } = this.#aimed ?? {};
     this.#marks.show({
       rings: fight.fighters
         .filter((f) => f.state === 'standing' || f.state === 'downed')
@@ -548,6 +557,7 @@ export class FightStage {
       way,
       possible: preview?.problem === undefined,
       sent,
+      burst,
     });
     this.#host.onView({
       bout: (this.#view ??= { ...bout, fight: structuredClone(fight) }),
@@ -630,6 +640,11 @@ export class FightStage {
   }
 
   #soar(seconds: number): void {
+    for (const puff of this.#puffs) {
+      if (puff.update(seconds * this.#staging.speed)) continue;
+      puff.dispose();
+      this.#puffs.delete(puff);
+    }
     for (const flying of this.#flying) {
       flying.age += seconds * this.#staging.speed;
       const { mesh, from, to, lasts, age } = flying;

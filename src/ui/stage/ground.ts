@@ -6,7 +6,7 @@
  * zooming never shows a hole.
  *
  * Depends on: three.js, core/land.ts, look.ts, groundColour.ts,
- * groundTextures.ts.
+ * groundTextures.ts, places.ts.
  */
 import {
   BufferAttribute,
@@ -21,7 +21,8 @@ import type { Land } from '../../core/land';
 import type { Box, Building } from '../../core/townPlan';
 import { groundColour } from './groundColour';
 import { paintGround, TILE_METRES } from './groundTextures';
-import { dress, type Look } from './look';
+import { CAVE_GLSL, dress, type Look } from './look';
+import { placesOf, type Place } from './places';
 import { finishNow, type Work } from './work';
 
 /** The square that covers the whole world and the sea around it, in metres. */
@@ -30,8 +31,15 @@ export const GROUND = { x: -1400, z: -3200, size: 12800 };
 const DEEPEST = 8;
 /** Pieces along each side of a square. */
 const PIECES = 40;
-/** The finest spacing of points, in metres. */
+/** The same by a cave, whose walls are steep and seen from close by. */
+const DEEPEST_BY_ROCK = 10;
+/** Metres around the rooms and passages of a cave where the ground is that fine. */
+const ROCK_REACH = 2;
+/** Such ground is built when the camera is nearer than this, in metres. */
+const ROCK_WITHIN = 80;
+/** The usual finest spacing of points, and that by a cave, in metres. */
 const FINEST = GROUND.size / 2 ** DEEPEST / PIECES;
+export const ROCK_STEP = GROUND.size / 2 ** DEEPEST_BY_ROCK / PIECES;
 /** A square is split when the camera is nearer than this many times its size. */
 const SPLIT = 1.7;
 /** Frames a square may go unused before it is thrown away. */
@@ -50,6 +58,8 @@ interface Square {
   parts?: Group;
   children?: Square[];
   lastUsed: number;
+  /** Whether it is by the rooms of a cave, once asked. */
+  isRocky?: boolean;
   /** Whether it must be built anew. What it shows stays until then. */
   stale?: boolean;
 }
@@ -123,6 +133,28 @@ float drift = lookNoise(vWorld.xz * 0.045) * 0.7 + lookNoise(vWorld.xz * 0.21) *
 }
 `;
 
+/** GLSL that cuts off the rock around an open cave a little above the hero's head. */
+const CUT_OFF = /* glsl */ `
+vCut = 0.0;
+if (uCaveOpen > 0.0) {
+  vec3 spot = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  float above = spot.y - caveAt(spot.xz).x;
+  if (above > 0.0) {
+    float opening = caveOpening(spot.xz, uPlayer.xz);
+    transformed.y -= above * opening;
+    vCut = opening * smoothstep(0.0, 0.25, above);
+  }
+}`;
+/** GLSL that leaves the rock black where it was cut through, whatever shines on it. */
+const CUT_THROUGH =
+  'diffuseColor.rgb *= 1.0 - 0.97 * vCut; underRoof = max(underRoof, vCut); overRoof = overRoof || vCut > 0.5;';
+/** GLSL that takes the roof of a cave away dot by dot. */
+const OPEN_UP = /* glsl */ `
+{
+  float dots = fract(dot(floor(gl_FragCoord.xy / 2.0), vec2(0.5, 0.25))) * 0.9 + 0.05;
+  if (caveOpening(vWorld.xz, uPlayer.xz) > dots) discard;
+}`;
+
 /** GLSL for ripples: tilts the water's surface. */
 const RIPPLES = /* glsl */ `
 {
@@ -166,7 +198,9 @@ const SHEEN = /* glsl */ `
 export class Ground {
   readonly group = new Group();
   readonly #land: Land;
+  readonly #places: readonly Place[];
   readonly #root: Square;
+  readonly #look: Look;
   readonly #groundMaterial: MeshStandardMaterial;
   readonly #waterMaterial: MeshStandardMaterial;
   readonly #index: BufferAttribute;
@@ -180,21 +214,11 @@ export class Ground {
 
   constructor(land: Land, look: Look) {
     this.#land = land;
+    this.#places = placesOf(land);
     this.#root = square(0, GROUND.x, GROUND.z, GROUND.size);
     this.#index = triangles();
-    this.#groundMaterial = dress(
-      new MeshStandardMaterial({ vertexColors: true, roughness: 1 }),
-      look,
-      {
-        neverHides: true,
-        uniforms: { uGround: { value: this.#textures } },
-        vertexHead: 'attribute vec4 aPlace; varying vec4 vPlace; varying vec3 vSlope;',
-        vertex: 'vPlace = aPlace; vSlope = normal;',
-        fragmentHead:
-          'precision highp sampler2DArray; uniform sampler2DArray uGround; varying vec4 vPlace; varying vec3 vSlope;',
-        paint: PAINT,
-      },
-    );
+    this.#look = look;
+    this.#groundMaterial = this.#earth(CUT_OFF, `${PAINT}\n${CUT_THROUGH}`);
     this.#waterMaterial = dress(
       new MeshStandardMaterial({ transparent: true, roughness: 0.22, metalness: 0.05 }),
       look,
@@ -208,6 +232,23 @@ export class Ground {
         glow: SHEEN,
       },
     );
+  }
+
+  /** What the roof of a cave is made of: like the ground, but it opens around the hero. */
+  roofMaterial(): MeshStandardMaterial {
+    return this.#earth('vCut = 0.0;', `${OPEN_UP}\n${PAINT}`);
+  }
+
+  #earth(vertex: string, paint: string): MeshStandardMaterial {
+    const passed = 'varying vec4 vPlace; varying vec3 vSlope; varying float vCut;';
+    return dress(new MeshStandardMaterial({ vertexColors: true, roughness: 1 }), this.#look, {
+      neverHides: true,
+      uniforms: { uGround: { value: this.#textures } },
+      vertexHead: `attribute vec4 aPlace; ${passed} uniform vec3 uPlayer; ${CAVE_GLSL}`,
+      vertex: `vPlace = aPlace; vSlope = normal; ${vertex}`,
+      fragmentHead: `precision highp sampler2DArray; uniform sampler2DArray uGround; ${passed}`,
+      paint,
+    });
   }
 
   /**
@@ -241,7 +282,7 @@ export class Ground {
   /** Builds everything needed for a view at once, for the first frame. */
   settle(camera: Vector3): void {
     this.#building = undefined;
-    for (let round = 0; round <= DEEPEST + 1; round++) {
+    for (let round = 0; round <= DEEPEST_BY_ROCK + 1; round++) {
       const wanted: { square: Square; urgency: number }[] = [];
       this.#choose(this.#root, camera, new Set(), wanted);
       if (wanted.length === 0) break;
@@ -270,14 +311,15 @@ export class Ground {
   surfaceAt(x: number, z: number): number {
     const road = this.#land.roadAt(x, z);
     if (road?.bridge && road.distance < 2.9) return this.#land.heightAt(x, z);
-    const u = (x - GROUND.x) / FINEST;
-    const v = (z - GROUND.z) / FINEST;
+    const spacing = this.#isRocky(x, z) ? ROCK_STEP : FINEST;
+    const u = (x - GROUND.x) / spacing;
+    const v = (z - GROUND.z) / spacing;
     const i = Math.floor(u);
     const j = Math.floor(v);
     const fu = u - i;
     const fv = v - j;
     const at = (a: number, b: number): number =>
-      this.#land.bedAt(GROUND.x + a * FINEST, GROUND.z + b * FINEST);
+      this.#land.bedAt(GROUND.x + a * spacing, GROUND.z + b * spacing);
     // The same two triangles as in `triangles`.
     if (fu + fv <= 1) {
       const corner = at(i, j);
@@ -307,7 +349,7 @@ export class Ground {
       wanted.push({ square: node, urgency: away - node.size });
       return;
     }
-    if (node.level < DEEPEST && away < node.size * SPLIT) {
+    if (this.#isSplit(node, away)) {
       node.children ??= split(node);
       if (node.children.every((c) => c.parts)) {
         for (const child of node.children) this.#choose(child, camera, show, wanted);
@@ -320,6 +362,33 @@ export class Ground {
     }
     if (node.stale) wanted.push({ square: node, urgency: away });
     show.add(node);
+  }
+
+  /** Whether a square is shown as four finer ones, with the camera some metres away. */
+  #isSplit(node: Square, away: number): boolean {
+    if (node.level < DEEPEST) return away < node.size * SPLIT;
+    if (node.level >= DEEPEST_BY_ROCK || away > ROCK_WITHIN) return false;
+    const half = node.size / 2;
+    node.isRocky ??= this.#isRocky(node.x + half, node.z + half, half * Math.SQRT2);
+    return node.isRocky;
+  }
+
+  /** Whether a finest square by a cave covers a spot, or anything within some metres of it does. */
+  #isRocky(x: number, z: number, within = 0): boolean {
+    if (!this.#land.sites.near(x, z)) return false;
+    if (within === 0) {
+      // Whether the square that the spot is in was split as far as it goes.
+      for (let level = DEEPEST; level < DEEPEST_BY_ROCK; level++) {
+        const size = GROUND.size / 2 ** level;
+        const middle = (at: number, from: number): number =>
+          from + (Math.floor((at - from) / size) + 0.5) * size;
+        if (!this.#isRocky(middle(x, GROUND.x), middle(z, GROUND.z), size * Math.SQRT1_2))
+          return false;
+      }
+      return true;
+    }
+    const hollow = this.#land.sites.caveAt(x, z)?.hollow;
+    return hollow !== undefined && Math.min(hollow.roofed, hollow.open) < within + ROCK_REACH;
   }
 
   /** Makes the meshes of a square, a row at a time. */
@@ -348,6 +417,8 @@ export class Ground {
     const depths = new Float32Array(count);
     const colour = new Color();
     const towns = this.#townsNear(node);
+    // Coarse squares are never seen from inside.
+    const isByCave = node.level >= DEEPEST;
     let low = Infinity;
     let high = -Infinity;
 
@@ -373,6 +444,9 @@ export class Ground {
         const road = land.roadAt(x, z);
         const place = { path: road?.bridge ? 9 : Math.min(9, ground.road), paved: 0, soil: 0 };
         for (const town of towns) shapeStreets(town, x, z, place);
+        // The floors of caves are bare earth, up to their walls.
+        const hollow = isByCave ? land.sites.caveAt(x, z)?.hollow : undefined;
+        if (hollow) place.path = Math.min(place.path, hollow.roofed, hollow.open + 0.4);
         // Forest floors are strewn with leaves.
         const woods = ground.terrain[1] ?? 0;
         places.set([place.path, woods, place.paved, place.soil], n * 4);
@@ -439,17 +513,17 @@ export class Ground {
     this.group.add(parts);
   }
 
-  /** The settlements whose streets or fields could cross a square. */
+  /** The settlements and sites whose streets or fields could cross a square. */
   #townsNear(node: Square): TownGround[] {
     // Coarse squares are too rough to show streets.
     if (node.size > STREETS_WITHIN) return [];
     const middle = node.size / 2;
-    const near = this.#land.towns.filter((t) => {
+    const near = this.#places.filter((t) => {
       const reach = t.extent + middle;
       return Math.abs(t.x - node.x - middle) < reach && Math.abs(t.z - node.z - middle) < reach;
     });
     return near.map((t) => {
-      const plan = this.#land.planOf(t.settlement.id);
+      const plan = t.plan();
       // Only what can touch this square, or a city would be gone through for every point.
       const close = (reach: number) => (p: { readonly x: number; readonly z: number }) =>
         Math.abs(p.x - node.x - middle) < middle + reach &&
@@ -457,7 +531,6 @@ export class Ground {
       const closeBox = (reach: number) => (b: Box) => close(sizeOf(b) + reach)(b);
       return {
         ...t,
-        paved: { village: 0, town: 0.75, city: 1 }[t.settlement.kind],
         squareRadius: plan.squareRadius,
         streets: [...plan.streets, ...plan.camps.flatMap((c) => c.lanes)]
           .flat()
