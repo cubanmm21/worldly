@@ -1,0 +1,500 @@
+/**
+ * Minds: what a fighter decides who is not the player. A decision samples
+ * places they can reach and things to do from there, and scores them with the
+ * same functions that show the player their odds. Nobody knows more than their
+ * side has seen: an enemy out of sight is where they were last seen.
+ *
+ * A decision never uses the dice of the fight, so it cannot know what they will
+ * bring; its own small doubts come from a separate, equally repeatable draw.
+ *
+ * All scores are in points of health: what a plan is expected to take from the
+ * enemy, less what it is expected to cost.
+ *
+ * Depends on: dice.ts, rng.ts, and every rule of this folder.
+ */
+import { Dice } from '../dice';
+import { seedRng } from '../rng';
+import { abilityOf, ARM_REACH, planCharge, shoveOdds, whirlTargets } from './acting';
+import type { FightAction } from './acting';
+import { apart, isDeep, toward, type Spot } from './field';
+import {
+  carriesLight,
+  currentFighter,
+  fighterOf,
+  has,
+  isAble,
+  standing,
+  weaponOf,
+  type Bout,
+  type Fighter,
+} from './fight';
+import { isFree, planMove, reachOf, stepToward, type Reach } from './moving';
+import { strikeOdds } from './odds';
+import { predictPush, pushDamage } from './pushing';
+import { ESCAPE_DISTANCE, isAtEdge } from './turns';
+
+/** The most places looked at besides those next to an enemy. */
+const PLACES = 36;
+/** The most places looked at around each enemy in reach. */
+const PLACES_AROUND = 14;
+/** The best places, for which the way there is worked out too. */
+const FINALISTS = 6;
+/** Places looked at between two pauses. */
+const AT_ONCE = 12;
+
+/** What matters, in points of health. */
+const WORTH = {
+  /** Bringing someone down, times the chance of it. */
+  kill: 8,
+  /** Going for someone who is already hurt, times the share of health they lost. */
+  wounded: 3,
+  /** Keeping people away from the leader. */
+  leader: 3,
+  /** Putting someone into deep water, or on their back. */
+  splash: 6,
+  prone: 3,
+  /** Going near fire, for those who fear it. */
+  fire: -7,
+  /** Standing where a shove would send them over a ledge or into water. */
+  ledge: -4,
+  /** Each metre walked, so that nobody wanders for nothing. */
+  metre: -0.05,
+} as const;
+/** The share of the harm a place may bring that counts against it: from afar, and close by. */
+const CAUTION = { ranged: 0.6, melee: 0.35 } as const;
+/** How much doubt the least cunning adds, in points. */
+const DOUBT = 8;
+/** A place must be better by this much before someone moves only to be safer. */
+const WORTH_MOVING = 1.5;
+/** An enemy this near makes an archer think of their knife, and makes fleeing hard, in metres. */
+const CLOSE = 2.5;
+
+/** What decides whether someone stays: how fear is counted, in points of nerve. */
+const FEAR = {
+  /** For all of one's health lost. */
+  wounds: 75,
+  /** For a side with nothing left against one that is whole. */
+  outmatched: 45,
+  /** Below this share of health someone gives up rather than runs. */
+  yields: 0.35,
+  /** The most that chance adds. */
+  chance: 20,
+  /** What a leader who still stands is worth to the others. */
+  leader: 20,
+} as const;
+
+/** How a mind works. Members of the party who are played by a mind never lose heart. */
+interface Temper {
+  readonly nerve: number;
+  readonly cunning: number;
+  readonly fearsFire: boolean;
+  readonly canYield: boolean;
+}
+const STEADFAST: Temper = { nerve: 1000, cunning: 100, fearsFire: false, canYield: false };
+
+/** What to do somewhere, and what it is worth. */
+interface Deed {
+  readonly action: FightAction | undefined;
+  readonly value: number;
+}
+const NOTHING: Deed = { action: undefined, value: 0 };
+
+/** A place, what to do there, and what both are worth. */
+interface Option extends Deed {
+  readonly place: Spot;
+  readonly cost: number;
+}
+
+/**
+ * Decides what the fighter whose turn it is does next: one or more actions, to
+ * be done in order. When one of them turns out not to be allowed, because an
+ * enemy was not where they were last seen or a blow on the way changed things,
+ * or when all are done and the turn is not over, ask again.
+ *
+ * It pauses often, so that a decision can be spread over several frames.
+ */
+export function* decide(bout: Bout): Generator<void, FightAction[], void> {
+  const { fight } = bout;
+  const me = currentFighter(fight);
+  const temper = temperOf(bout, me);
+  const dice = new Dice(seedRng(`mind:${fight.rng.join(':')}`));
+  const enemies = knownEnemies(bout, me);
+  const end: FightAction = { type: 'end' };
+  if (enemies.length === 0) return [end];
+
+  if (has(me, 'fleeing')) {
+    const away = wayOut(bout, me, enemies);
+    return away ? [{ type: 'move', to: away }, end] : [end];
+  }
+  if (me.quick && me.draughts > 0 && me.health < me.maxHealth / 2) return [{ type: 'drink' }];
+  if (!me.action) return yield* afterwards(bout, me, enemies);
+
+  if (losesHeart(bout, me, enemies, temper, dice)) {
+    const cornered = enemies.some((e) => apart(e, me) <= CLOSE);
+    if (temper.canYield && cornered && me.health <= me.maxHealth * FEAR.yields) {
+      return [{ type: 'yield' }];
+    }
+    return [{ type: 'flee' }];
+  }
+
+  const reach = reachOf(bout, me);
+  yield;
+  // What is in hand first; something else only if that gets them nowhere.
+  let best = yield* bestOption(bout, me, enemies, reach, temper, dice);
+  let grip = me.grip;
+  const crowded = enemies.some((e) => apart(e, me) <= CLOSE);
+  if (me.quick && me.grips.length > 1 && (!best?.action || (crowded && isShooter(bout, me)))) {
+    for (let g = 0; g < me.grips.length; g++) {
+      if (g === me.grip) continue;
+      const other: Fighter = { ...me, grip: g };
+      const option = yield* bestOption(bout, other, enemies, reach, temper, dice);
+      if (option?.action && option.value > (best?.action ? best.value : -Infinity)) {
+        [best, grip] = [option, g];
+      }
+    }
+  }
+  const hands: FightAction[] = grip === me.grip ? [] : [{ type: 'switch', grip }];
+  if (best?.action) {
+    const { place, action } = best;
+    return apart(place, me) < 0.01
+      ? [...hands, action]
+      : [...hands, { type: 'move', to: { x: place.x, z: place.z } }, action];
+  }
+  return yield* comeCloser(bout, me, enemies, reach, best);
+}
+
+/** The temper of a fighter. */
+function temperOf({ content }: Bout, me: Fighter): Temper {
+  const foe = me.foeId === null ? undefined : content.foes[me.foeId];
+  return foe ? { ...foe, canYield: foe.kind === 'person' } : STEADFAST;
+}
+
+/** The enemies this side knows of, each where they were last seen. */
+function knownEnemies({ fight }: Bout, me: Fighter): Fighter[] {
+  return fight.known[me.side].flatMap((known) => {
+    const enemy = fight.fighters.find((f) => f.id === known.id);
+    return enemy?.state === 'standing' ? [{ ...enemy, x: known.x, z: known.z }] : [];
+  });
+}
+
+/**
+ * Whether an enemy may have moved since they were last seen. Such a one can be
+ * looked for, but not planned against.
+ */
+function isLost({ fight }: Bout, enemy: Fighter): boolean {
+  return apart(fighterOf(fight, enemy.id), enemy) > 0.01;
+}
+
+/** Whether someone fights from afar with what they hold. */
+function isShooter({ content }: Bout, who: Fighter): boolean {
+  return Boolean(weaponOf(content, who)?.range);
+}
+
+/** Whether someone has had enough. */
+function losesHeart(
+  { fight, content }: Bout,
+  me: Fighter,
+  enemies: readonly Fighter[],
+  temper: Temper,
+  dice: Dice,
+): boolean {
+  const lost = 1 - me.health / me.maxHealth;
+  const mine = standing(fight, me.side);
+  const strength = (list: readonly Fighter[]): number => list.reduce((sum, f) => sum + f.health, 0);
+  const balance = strength(mine) / Math.max(1, strength(enemies));
+  const fear =
+    lost * FEAR.wounds +
+    Math.max(0, 1 - balance) * FEAR.outmatched +
+    dice.int(0, FEAR.chance) -
+    FEAR.chance / 2;
+  const led = mine.some(
+    (f) => f.id !== me.id && f.foeId !== null && (content.foes[f.foeId]?.leader ?? false),
+  );
+  return fear > temper.nerve + (led ? FEAR.leader : 0);
+}
+
+/** The best place in reach to run to: away from everyone, and off the field if possible. */
+function wayOut(bout: Bout, me: Fighter, enemies: readonly Fighter[]): Spot | undefined {
+  const farFrom = (spot: Spot): number => Math.min(...enemies.map((e) => apart(e, spot)));
+  let best: { spot: Spot; score: number } | undefined;
+  for (const spot of reachOf(bout, me).spots) {
+    if (!isFree(bout, me, spot)) continue;
+    const distance = farFrom(spot);
+    const score =
+      Math.min(distance, ESCAPE_DISTANCE + 2) + (isAtEdge(bout, spot) ? ESCAPE_DISTANCE : 0);
+    if (score > (best?.score ?? -Infinity)) best = { spot, score };
+  }
+  return best && apart(best.spot, me) > 0.1 ? { x: best.spot.x, z: best.spot.z } : undefined;
+}
+
+/** Places worth looking at: here, around every enemy, and some spread over the rest. */
+function placesFor(
+  bout: Bout,
+  me: Fighter,
+  enemies: readonly Fighter[],
+  reach: Reach,
+): { x: number; z: number; cost: number }[] {
+  const weapon = weaponOf(bout.content, me);
+  const picked = new Set(reach.spots.slice(0, 1));
+  const fits = (s: Spot): boolean => isFree(bout, me, s) && !isDeep(bout.field, s);
+  if (weapon && !weapon.range) {
+    for (const enemy of enemies) {
+      const around = reach.spots.filter((s) => apart(s, enemy) <= weapon.reach && fits(s));
+      const every = Math.max(1, Math.ceil(around.length / PLACES_AROUND));
+      around.forEach((s, i) => i % every === 0 && picked.add(s));
+    }
+  }
+  // Those who shoot gain the most from a choice of places.
+  const spread = weapon?.range ? PLACES : PLACES / 3;
+  const every = Math.max(1, Math.floor(reach.spots.length / spread));
+  for (let i = every - 1; i < reach.spots.length; i += every) {
+    const spot = reach.spots[i];
+    if (spot && fits(spot)) picked.add(spot);
+  }
+  return [...picked];
+}
+
+/** The best place to go and thing to do, as far as this mind can tell. */
+function* bestOption(
+  bout: Bout,
+  me: Fighter,
+  enemies: readonly Fighter[],
+  reach: Reach,
+  temper: Temper,
+  dice: Dice,
+): Generator<void, Option | undefined, void> {
+  const danger = dangerFor(bout, me, enemies);
+  const options: Option[] = [];
+  let looked = 0;
+  for (const place of placesFor(bout, me, enemies, reach)) {
+    if (++looked % AT_ONCE === 0) yield;
+    const here = place.cost === 0;
+    const deed = bestDeed(bout, me, place, enemies, here);
+    let value = deed.value - danger(place) + place.cost * WORTH.metre;
+    if (
+      temper.fearsFire &&
+      enemies.some((e) => carriesLight(bout.content, e) && apart(e, place) < 3)
+    ) {
+      value += WORTH.fire;
+    }
+    options.push({ ...deed, value, place, cost: place.cost });
+  }
+  // Acting beats hiding: a place where nothing can be done is only a last resort.
+  const acting = options.filter((o) => o.action);
+  const field = (acting.length > 0 ? acting : options).sort((a, b) => b.value - a.value);
+  let best: Option | undefined;
+  for (const option of field.slice(0, FINALISTS)) {
+    let { value } = option;
+    if (option.cost > 0) {
+      const plan = planMove(bout, me, option.place, reach);
+      if (plan.problem) continue;
+      for (const { by, at } of plan.openings) {
+        const enemy = enemies.find((e) => e.id === by);
+        if (enemy) value -= strikeOdds(bout, { attacker: enemy, target: me, at }).expected;
+      }
+    }
+    if (couldBeShovedOff(bout, me, option.place, enemies)) value += WORTH.ledge;
+    value += (dice.int(0, 100) / 100) * DOUBT * (1 - temper.cunning / 100);
+    if (value > (best?.value ?? -Infinity)) best = { ...option, value };
+  }
+  return best;
+}
+
+/** What each enemy is expected to do to someone who stands at a place, by the enemy's own odds. */
+function dangerFor(bout: Bout, me: Fighter, enemies: readonly Fighter[]): (place: Spot) => number {
+  const threats = enemies.filter(isAble).map((enemy) => {
+    const shoots = isShooter(bout, enemy);
+    const reach = weaponOf(bout.content, enemy)?.reach ?? 0;
+    // Up close it hardly matters where: as if they already stood here.
+    const beside = { x: me.x + 1, z: me.z };
+    const blow = shoots
+      ? 0
+      : strikeOdds(bout, { attacker: enemy, target: me, from: beside, at: me }).expected;
+    return { enemy, shoots, blow, near: enemy.speed + reach };
+  });
+  return (place) => {
+    let sum = 0;
+    for (const { enemy, shoots, blow, near } of threats) {
+      if (shoots) {
+        sum +=
+          strikeOdds(bout, { attacker: enemy, target: me, at: place }).expected * CAUTION.ranged;
+      } else if (apart(enemy, place) <= near) sum += blow * CAUTION.melee;
+    }
+    return sum;
+  };
+}
+
+/** Whether an enemy near a place could shove someone there over a ledge or into deep water. */
+function couldBeShovedOff(
+  bout: Bout,
+  me: Fighter,
+  place: Spot,
+  enemies: readonly Fighter[],
+): boolean {
+  return enemies.some((enemy) => {
+    if (apart(enemy, place) > enemy.speed) return false;
+    const { fall, splash } = predictPush(
+      bout,
+      { ...me, x: place.x, z: place.z },
+      toward(enemy, place),
+      2,
+      [enemy.id],
+    );
+    return splash || (fall?.height ?? 0) > 1.5;
+  });
+}
+
+/** The best thing to do from a place. */
+function bestDeed(
+  bout: Bout,
+  me: Fighter,
+  place: Spot,
+  enemies: readonly Fighter[],
+  here: boolean,
+): Deed {
+  let best = NOTHING;
+  const consider = (action: FightAction, value: number): void => {
+    if (value > best.value) best = { action, value };
+  };
+  const leader = standing(bout.fight, me.side).find(
+    (f) => f.id !== me.id && f.foeId !== null && bout.content.foes[f.foeId]?.leader,
+  );
+  /** What it is worth to do an amount of damage to someone, with a chance. */
+  const worth = (enemy: Fighter, expected: number, chance: number, most: number): number => {
+    const share = most > 0 ? Math.min(1, most / Math.max(1, enemy.health)) : 0;
+    return (
+      Math.min(expected, enemy.health) +
+      (share >= 1 ? (WORTH.kill * chance) / 100 : 0) +
+      (1 - enemy.health / enemy.maxHealth) * WORTH.wounded +
+      (leader && apart(enemy, leader) <= CLOSE ? WORTH.leader : 0)
+    );
+  };
+  for (const enemy of enemies) {
+    if (isLost(bout, enemy)) continue;
+    const odds = strikeOdds(bout, { attacker: me, target: enemy, from: place });
+    if (!odds.problem) {
+      consider(
+        { type: 'attack', targetId: enemy.id },
+        worth(enemy, odds.expected, odds.chance, (odds.least + odds.most) / 2),
+      );
+    }
+    if (apart(place, enemy) <= ARM_REACH + enemy.radius) {
+      const shove = shoveOdds(bout, me, enemy, undefined, place);
+      if (shove.result) {
+        const damage = pushDamage(shove.result);
+        const { splash, fall } = shove.result;
+        const extra = (splash ? WORTH.splash : 0) + ((fall?.height ?? 0) >= 2 ? WORTH.prone : 0);
+        // A shove that only makes room is worth nothing to a mind.
+        if (damage + extra > 0) {
+          consider(
+            { type: 'shove', targetId: enemy.id },
+            worth(enemy, ((damage + extra) * shove.chance) / 100, shove.chance, damage),
+          );
+        }
+      }
+    }
+    if (here && abilityOf(bout.content, me, 'charge')) {
+      const charge = planCharge(bout, me, enemy);
+      const ability = abilityOf(bout.content, me, 'charge');
+      if (ability && me.stamina >= ability.stamina && charge.odds && charge.target) {
+        consider(
+          { type: 'ability', abilityId: ability.id, to: { x: enemy.x, z: enemy.z } },
+          worth(charge.target, charge.odds.expected, charge.odds.chance, charge.odds.least) + 1,
+        );
+      }
+    }
+  }
+  const whirl = here ? abilityOf(bout.content, me, 'whirl') : undefined;
+  if (whirl && me.stamina >= whirl.stamina && !isShooter(bout, me)) {
+    let sum = 0;
+    for (const target of whirlTargets(bout, me)) {
+      const odds = strikeOdds(bout, { attacker: me, target, share: whirl.damage });
+      sum += worth(target, odds.expected, odds.chance, odds.least);
+    }
+    if (sum > 0) consider({ type: 'ability', abilityId: whirl.id }, sum);
+  }
+  return best;
+}
+
+/** Nobody can be struck this turn: get nearer, or at least out of harm's way. */
+function* comeCloser(
+  bout: Bout,
+  me: Fighter,
+  enemies: readonly Fighter[],
+  reach: Reach,
+  safest: Option | undefined,
+): Generator<void, FightAction[], void> {
+  // Safe: there is at least one enemy, or `decide` would have ended the turn.
+  const nearest = [...enemies].sort((a, b) => apart(a, me) - apart(b, me))[0] as Fighter;
+  const gap = apart(nearest, me) - (weaponOf(bout.content, me)?.reach ?? 0);
+  // Running takes the whole turn, so only from too far away for next turn's walk.
+  if (!isShooter(bout, me) && gap > me.movement + me.speed / 2) return [{ type: 'run' }];
+  // Where a lost one was last seen there may be nobody: then the middle of it all.
+  const goal = isLost(bout, nearest) && gap < 1 ? bout.fight.centre : nearest;
+  const step = yield* stepToward(bout, me, goal, reach);
+  if (step && planMove(bout, me, step, reach).problem === undefined) {
+    // Whoever comes around a corner may see someone, and still act.
+    return isLost(bout, nearest)
+      ? [{ type: 'move', to: step }]
+      : [{ type: 'move', to: step }, ...rest(me)];
+  }
+  if (safest && safest.cost > 0) {
+    return [{ type: 'move', to: { x: safest.place.x, z: safest.place.z } }, ...rest(me)];
+  }
+  return rest(me);
+}
+
+/** The end of a turn on which nothing more can be done. */
+function rest(me: Fighter): FightAction[] {
+  return me.quick && !has(me, 'guarding')
+    ? [{ type: 'guard' }, { type: 'end' }]
+    : [{ type: 'end' }];
+}
+
+/** The action is spent: strike with the other hand, go on, find cover, and be on guard. */
+function* afterwards(
+  bout: Bout,
+  me: Fighter,
+  enemies: readonly Fighter[],
+): Generator<void, FightAction[], void> {
+  if (me.quick && weaponOf(bout.content, me, 'off')) {
+    const target = enemies
+      .map((enemy) => ({
+        enemy,
+        odds: strikeOdds(bout, { attacker: me, target: enemy, hand: 'off' }),
+      }))
+      .filter(({ odds }) => !odds.problem)
+      .sort((a, b) => b.odds.expected - a.odds.expected)[0];
+    if (target) return [{ type: 'attack', targetId: target.enemy.id, hand: 'off' }];
+  }
+  if (me.movement < 1) return rest(me);
+  const reach = reachOf(bout, me);
+  yield;
+  if (!enemies.some((e) => strikeOdds(bout, { attacker: me, target: e }).problem === undefined)) {
+    // After running, or when the last one in reach is down: on to the next.
+    if (!isShooter(bout, me)) {
+      const nearest = [...enemies].sort((a, b) => apart(a, me) - apart(b, me))[0] as Fighter;
+      const step = yield* stepToward(bout, me, nearest, reach);
+      if (step && planMove(bout, me, step, reach).problem === undefined) {
+        return [{ type: 'move', to: step }, ...rest(me)];
+      }
+    }
+  }
+  if (!isShooter(bout, me)) return rest(me);
+  const danger = dangerFor(bout, me, enemies);
+  const now = danger(me);
+  let best: { place: Spot; value: number } | undefined;
+  let looked = 0;
+  for (const place of placesFor(bout, me, enemies, reach)) {
+    if (++looked % AT_ONCE === 0) yield;
+    const value = now - danger(place) + place.cost * WORTH.metre;
+    if (value > Math.max(WORTH_MOVING, best?.value ?? 0)) best = { place, value };
+  }
+  if (best) {
+    const plan = planMove(bout, me, best.place, reach);
+    if (!plan.problem && plan.openings.length === 0) {
+      return [{ type: 'move', to: { x: best.place.x, z: best.place.z } }, ...rest(me)];
+    }
+  }
+  return rest(me);
+}

@@ -37,6 +37,7 @@ Files:
 | `party.ts` | Who travels together, and who is best at what. |
 | `time.ts`, `passTime.ts` | Reading the clock, and the one place that moves it. |
 | `travel.ts` | Journeys, camping, and looking around. |
+| `fight/` | Fights: the battlefield, turns, odds, shoving, wounds, and what enemies decide. Use only `fight/index.ts`. |
 | `schema.ts` | The project's Zod import, set to its CSP-safe mode. Import `z` from here. |
 | `save.ts` | Save files: `serializeSave` and `parseSave` (validation and upgrades). |
 | `testFixtures.ts`, `robot.testing.ts` | For tests: a small scene, `newTestGame`, and a robot that plays at random. |
