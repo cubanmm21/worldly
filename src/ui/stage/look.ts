@@ -16,6 +16,7 @@ import {
   ShaderChunk,
   Vector2,
   Vector3,
+  Vector4,
   type Material,
 } from 'three';
 import { FOG_COLUMNS, FOG_ROWS, isSeen, SIGHT } from '../../core/fog';
@@ -46,6 +47,15 @@ export interface Look {
   readonly uReveal: { value: number };
   /** The faces of the two who talk. */
   readonly uFaces: { value: readonly [Vector3, Vector3] };
+  /**
+   * The nearest cave, seen from above: how high it is cut open, how dark it is
+   * there, and how high its roof is, for each spot (caveView.ts).
+   */
+  readonly uCave: { value: DataTexture };
+  /** Its corner (x, z), one over the length of its side, and the height its numbers count from. */
+  readonly uCaveBox: { value: Vector4 };
+  /** How far it is open around the hero, from 0 to 1. */
+  readonly uCaveOpen: { value: number };
   /** 1 to use fog of war; 0 shows everything (the gallery). */
   readonly uShroud: { value: number };
 }
@@ -76,6 +86,9 @@ export function createLook(): Look {
     uReveal: { value: 0 },
     uFaces: { value: [new Vector3(), new Vector3()] },
     uShroud: { value: 1 },
+    uCave: { value: new DataTexture(new Uint8Array(4), 1, 1) },
+    uCaveBox: { value: new Vector4() },
+    uCaveOpen: { value: 0 },
   };
 }
 
@@ -91,6 +104,26 @@ export function showExplored(look: Look, explored: readonly number[]): void {
   look.uSeen.value.needsUpdate = true;
 }
 
+/**
+ * GLSL for caves. `caveAt` gives how high the ground is cut (above the sea),
+ * how dark it is, and how high the roof is; `caveOpening` how far the cave is
+ * open at a spot, which is only around the hero.
+ */
+export const CAVE_GLSL = /* glsl */ `
+uniform sampler2D uCave;
+uniform vec4 uCaveBox;
+uniform float uCaveOpen;
+vec3 caveAt(vec2 at) {
+  vec2 uv = (at - uCaveBox.xy) * uCaveBox.z;
+  if (uCaveBox.z <= 0.0 || min(uv.x, uv.y) < 0.0 || max(uv.x, uv.y) > 1.0) return vec3(9999.0, 0.0, 9999.0);
+  vec4 found = texture2D(uCave, uv);
+  return vec3(found.r + uCaveBox.w, found.g, found.b + uCaveBox.w);
+}
+float caveOpening(vec2 at, vec2 hero) {
+  return uCaveOpen * (1.0 - smoothstep(${(20).toFixed(1)}, ${(27).toFixed(1)}, distance(at, hero)));
+}
+`;
+
 /** GLSL shared by every dressed material: values and helper functions. */
 export const LOOK_GLSL = /* glsl */ `
 uniform float uTime;
@@ -104,6 +137,11 @@ uniform vec3 uMist;
 uniform float uShroud;
 uniform float uReveal;
 uniform vec3 uFaces[2];
+${CAVE_GLSL}
+/** How dark the roof of a cave keeps this pixel, from 0 to 1. Set before it is painted. */
+float underRoof = 0.0;
+/** Whether it is rock above a cave, which the lamps below do not reach. */
+bool overRoof = false;
 
 float lookHash(vec2 p) {
   // Far from the world's corner, large numbers would lose their fine digits.
@@ -189,19 +227,38 @@ vec3 applyLook(vec3 colour, vec3 world, vec3 eye) {
  */
 const LAMP_LIMIT = 7;
 
+/** The little light there always is in a cave, so that nobody is lost in the black. */
+const GLIMMER = 'vec3(0.10, 0.12, 0.17)';
+
 /**
  * The lights of a material, skipping lamps that are out. Their number never
  * changes, because every material would have to be compiled again; this way
  * the ones that are out cost next to nothing.
  */
-const LIGHTS = ShaderChunk.lights_fragment_begin.replace(
+const LIGHTS = withLess(ShaderChunk.lights_fragment_begin).replace(
   /(getPointLightInfo\([^;]*;[\s\S]*?)(RE_Direct\([^;]*;)/,
-  `$1if (directLight.visible) {
+  `$1if (directLight.visible && !overRoof) {
     float lampLight = max(directLight.color.r, max(directLight.color.g, directLight.color.b)) / ${LAMP_LIMIT.toFixed(1)};
     directLight.color /= sqrt(1.0 + lampLight * lampLight);
     $2
   }`,
 );
+
+/** Dims the sun and the light of the sky under the roof of a cave. */
+function withLess(chunk: string): string {
+  const dim = '(1.0 - underRoof)';
+  return [
+    ['getDirectionalLightInfo( directionalLight, directLight );', `directLight.color *= ${dim};`],
+    [
+      'getAmbientLightIrradiance( ambientLightColor );',
+      `irradiance = irradiance * ${dim} + ${GLIMMER} * (overRoof ? 0.0 : underRoof);`,
+    ],
+    ['getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal )', ''],
+  ].reduce((code, [find = '', more = '']) => {
+    if (!code.includes(find)) throw new Error(`three.js no longer lights with "${find}".`);
+    return code.replace(find, more === '' ? `${find} * ${dim}` : `${find} ${more}`);
+  }, chunk);
+}
 
 /** How a material differs from the usual look. */
 export interface DressOptions {
@@ -223,6 +280,12 @@ export interface DressOptions {
   /** More uniforms, by name. */
   readonly uniforms?: Record<string, { value: unknown }>;
 }
+
+/** What glows by night also glows in a cave by day, and what the sky lights up does not there. */
+const inCaves = (glow: string): string =>
+  glow
+    .replaceAll('uNight', 'max(uNight, underRoof)')
+    .replaceAll('uHaze', '(uHaze * (1.0 - underRoof))');
 
 /**
  * Adds the shared look to a built-in three.js material and returns it. In
@@ -290,11 +353,20 @@ export function dress<M extends Material>(material: M, look: Look, options: Dres
       )
       .replace(
         '#include <color_fragment>',
-        `#include <color_fragment>\n${neverHides ? '' : 'reveal(vWorld, cameraPosition);'}\n${paint}`,
+        `#include <color_fragment>
+        {
+          vec3 cave = caveAt(vWorld.xz);
+          overRoof = vWorld.y > cave.z + 0.5;
+          underRoof = overRoof ? 0.0 : cave.y;
+        }
+${neverHides ? '' : 'reveal(vWorld, cameraPosition);'}\n${paint}`,
       )
       .replace('#include <lights_fragment_begin>', LIGHTS)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${normals}`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glow}`)
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>\n${inCaves(glow)}`,
+      )
       .replace(
         '#include <opaque_fragment>',
         `#include <opaque_fragment>

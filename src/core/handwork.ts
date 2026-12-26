@@ -1,6 +1,6 @@
 /**
- * Handwork: what was changed by hand in a fixed layout, kept apart from the
- * layout itself (src/content/data/handwork.json). The layout is the first
+ * Handwork: what was changed by hand in a fixed layout or a site, kept apart
+ * from the layout itself (src/content/data/handwork.json). The layout is the first
  * full version, which may be improved at any time; the handwork is a layer on
  * top, applied when the game data is loaded. So neither undoes the other.
  * It is written by the world editor; see docs/design/editor.md.
@@ -59,7 +59,7 @@ const { buildings, fields, things } = layoutSchema.shape;
 /** Schema for what was changed by hand in one layout. */
 export const handworkSchema = z
   .strictObject({
-    id: idSchema.describe('The layout it belongs to.'),
+    id: idSchema.describe('The layout or site it belongs to.'),
     moved: z
       .array(
         z.strictObject({
@@ -107,15 +107,22 @@ export function isSameTarget(a: Target, b: Target): boolean {
   return 'thing' in b && a.thing === b.thing && a.in === b.in && isSame(a.was, b.was);
 }
 
+/** What handwork can be applied to: a layout, or a site, which has no camps. */
+export type Handmade = Pick<
+  Layout,
+  'id' | 'buildings' | 'fields' | 'things' | 'plants' | 'cleared'
+> &
+  Partial<Pick<Layout, 'camps' | 'checkpoint' | 'hidden'>>;
+
 /**
- * A layout with its handwork applied. `lost` holds the targets that the layout
+ * A layout or site with its handwork applied. `lost` holds the targets that the layout
  * no longer has, because it was changed below: whoever changed it decides what
  * becomes of them.
  */
-export function applyHandwork(
-  layout: Layout,
+export function applyHandwork<T extends Handmade>(
+  layout: T,
   work: Handwork,
-): { readonly layout: Layout; readonly lost: readonly Target[] } {
+): { readonly layout: T; readonly lost: readonly Target[] } {
   const found = new Set<Target>();
   const changes = [...work.moved.map((m) => m.target), ...work.removed];
   /** Changes one thing as the handwork says. Nothing if it was removed. */
@@ -139,7 +146,13 @@ export function applyHandwork(
       ),
     );
   const bared = work.removed.flatMap((t) => ('beside' in t ? [t] : []));
-  const next: Layout = {
+  const { camps, checkpoint, hidden } = layout;
+  /** A camp that is always there, with its things as the handwork has them. */
+  const changeCamp = <C extends { camp: { id: string; things: Thing[] } }>(part: C): C => ({
+    ...part,
+    camp: { ...part.camp, things: changeThings(part.camp.things, part.camp.id) },
+  });
+  const next: T = {
     ...layout,
     buildings: [
       ...layout.buildings.flatMap((b) => change({ building: b.id }, b)),
@@ -157,23 +170,13 @@ export function applyHandwork(
       ...work.fields,
     ],
     things: [...changeThings(layout.things), ...work.things],
-    camps: layout.camps.flatMap((c) =>
-      change({ camp: c.id }, { ...c, things: changeThings(c.things, c.id) }),
-    ),
-    checkpoint: {
-      ...layout.checkpoint,
-      camp: {
-        ...layout.checkpoint.camp,
-        things: changeThings(layout.checkpoint.camp.things, layout.checkpoint.camp.id),
-      },
-    },
-    hidden: {
-      ...layout.hidden,
-      camp: {
-        ...layout.hidden.camp,
-        things: changeThings(layout.hidden.camp.things, layout.hidden.camp.id),
-      },
-    },
+    ...(camps && {
+      camps: camps.flatMap((c) =>
+        change({ camp: c.id }, { ...c, things: changeThings(c.things, c.id) }),
+      ),
+    }),
+    ...(checkpoint && { checkpoint: changeCamp(checkpoint) }),
+    ...(hidden && { hidden: changeCamp(hidden) }),
     plants: [...(layout.plants ?? []), ...work.plants],
     cleared: [...(layout.cleared ?? []), ...work.cleared],
   };

@@ -8,7 +8,7 @@
  * after a release, `SAVE_FORMAT_VERSION` goes up (see docs/design/saves.md).
  *
  * Depends on: schema.ts (Zod), ids.ts, rng.ts, character.ts, world.ts,
- * worldgen.ts, encounters.ts, fog.ts, land.ts, remarks.ts, walking.ts,
+ * encounters.ts, fog.ts, land.ts, remarks.ts, sites.ts, walking.ts,
  * scene.ts, text.ts, and turn.ts (to begin the game).
  */
 import {
@@ -25,7 +25,7 @@ import { brokenFightReference } from './fight';
 import { gameFightSchema } from './fights';
 import { clearFog, exploredSchema, unexplored } from './fog';
 import { idSchema, nameSchema } from './ids';
-import { firstLayout, landOf, outwardFrom, roadInto, WAY_IN } from './land';
+import { landOf, outwardFrom, roadInto, WAY_IN, worldFor } from './land';
 import { noRemarks, remarksStateSchema } from './remarks';
 import { usedSchema } from './points';
 import { questLogSchema } from './questLog';
@@ -38,11 +38,11 @@ import { seedRng } from './rng';
 import { saidSchema } from './said';
 import { sceneStateSchema } from './scene';
 import { z } from './schema';
+import { foundSchema } from './sites';
 import { fillText } from './text';
 import { MAX_NOTICES, notice, playTurn } from './turn';
 import { moveTo } from './walking';
 import { worldSchema, type World } from './world';
-import { generateWorld } from './worldgen';
 
 /**
  * Version of the saved-game format. A counter that goes up by one whenever
@@ -86,6 +86,11 @@ export const gameStateSchema = z
       .literal(SAVE_FORMAT_VERSION)
       .describe('Version of the save format. Goes up when the shape of the game state changes.'),
     seed: z.string().max(MAX_SEED_LENGTH).describe('The seed text the world was generated from.'),
+    luck: z
+      .string()
+      .max(MAX_SEED_LENGTH)
+      .optional()
+      .describe('The seed text of the dice. That of the world if left out.'),
     rng: z
       .tuple([uint32, uint32, uint32, uint32])
       .readonly()
@@ -185,6 +190,8 @@ export const gameStateSchema = z
       .default([])
       .describe('What is still to be shown between the black bars, the next first.'),
     ending: z.boolean().default(false).describe('Whether the end of the Prologue is being shown.'),
+    // Saves from before there were sites begin with none found.
+    found: foundSchema.default({}),
     // Saves from before there were remarks begin with none said.
     remarks: remarksStateSchema.default(noRemarks),
     notices: z
@@ -201,6 +208,11 @@ export type GameState = z.infer<typeof gameStateSchema>;
 export interface NewGameOptions {
   /** The world seed. The same seed always gives the same world. */
   readonly seed: string;
+  /**
+   * A seed for the dice alone, so that two games in the same world go
+   * differently. The world's own if left out.
+   */
+  readonly luck?: string;
   /** Who the player will be. */
   readonly character: Omit<CharacterChoices, 'id'>;
 }
@@ -210,20 +222,20 @@ export interface NewGameOptions {
  * the seed is too long, the name is empty or too long, or the character
  * breaks a rule.
  */
-export function createGame({ seed, character }: NewGameOptions, content: GameContent): GameState {
-  if (seed.length > MAX_SEED_LENGTH) {
+export function createGame(
+  { seed, luck, character }: NewGameOptions,
+  content: GameContent,
+): GameState {
+  if (Math.max(seed.length, luck?.length ?? 0) > MAX_SEED_LENGTH) {
     throw new RangeError(`Seeds may be at most ${MAX_SEED_LENGTH} characters long.`);
   }
   const player = createCharacter(content, { ...character, id: PLAYER_ID });
-  const world = generateWorld(
-    seed,
-    Object.values(content.cultures),
-    firstLayout(content.layouts).name,
-  );
+  const world = worldFor(seed, content);
   const state: GameState = {
     saveFormatVersion: SAVE_FORMAT_VERSION,
     seed,
-    rng: seedRng(seed),
+    ...(luck !== undefined && { luck }),
+    rng: seedRng(luck ?? seed),
     hour: 0,
     minute: 0,
     world,
@@ -263,6 +275,7 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     reading: null,
     film: [],
     ending: false,
+    found: {},
     remarks: noRemarks(),
     notices: [],
   };
@@ -280,6 +293,9 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     notice(turn, fillText(errand, turn.state, content));
   });
 }
+
+/** The seed text of a game's dice, for whatever draws from dice of its own. */
+export const luckOf = ({ luck, seed }: Pick<GameState, 'luck' | 'seed'>): string => luck ?? seed;
 
 /** Where the story begins: on the road into the first village, outside its checkpoint. */
 function startingSpot(seed: string, world: World): { x: number; z: number } {

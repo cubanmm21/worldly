@@ -102,6 +102,7 @@ export function buildMotes(look: Look): Points {
       vertexShader: /* glsl */ `
         attribute vec3 aRandom;
         uniform float uTime; uniform float uHeight; uniform float uNight; uniform vec3 uPlayer; uniform vec2 uWind;
+        uniform float uCaveOpen;
         varying float vLight;
         void main() {
           vec3 p = position;
@@ -112,6 +113,8 @@ export function buildMotes(look: Look): Points {
           p.y += uPlayer.y + 0.2;
           float blink = smoothstep(0.35, 1.0, sin(uTime * (1.0 + aRandom.y) + aRandom.z * 50.0));
           vLight = mix(0.16, blink * step(aRandom.x, 0.42), uNight);
+          // Neither is found in a cave.
+          vLight *= 1.0 - uCaveOpen;
           vec4 seen = viewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * seen;
           gl_PointSize = mix(0.035, 0.085, uNight) * projectionMatrix[1][1] * uHeight * 0.69 / -seen.z;

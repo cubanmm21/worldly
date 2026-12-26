@@ -13,6 +13,7 @@ import { backgroundSchema, classSchema, traitSchema } from '../core/character';
 import { bandKindSchema } from '../core/bands';
 import type { GameContent } from '../core/content';
 import { cultureSchema, TERRAINS } from '../core/culture';
+import { regionSchema, type Region } from '../core/region';
 import { remarkSchema, type Remark } from '../core/remarks';
 import { abilitySchema } from '../core/fight/abilities';
 import { foeSchema } from '../core/fight/foes';
@@ -27,10 +28,12 @@ import { pointSchema } from '../core/points';
 import { questSchema } from '../core/quests';
 import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
-import { firstLayout, useLayouts } from '../core/land';
+import { edgeLineId } from '../core/edge';
+import { firstLayout, useHandmade } from '../core/land';
 import { applyHandwork, handworkSchema } from '../core/handwork';
 import { layoutSchema, type Layout } from '../core/layout';
 import { residentSchema } from '../core/residents';
+import { siteLineId, siteSchema, type Site } from '../core/sites';
 import { z } from '../core/schema';
 import { idSchema } from '../core/ids';
 import { unknownPlaceholders } from '../core/text';
@@ -59,9 +62,11 @@ import gear from './data/gear.json';
 import points from './data/points.json';
 import quests from './data/quests.json';
 import races from './data/races.json';
+import region from './data/region.json';
 import remarks from './data/remarks.json';
 import animals from './data/animals.json';
 import residents from './data/residents.json';
+import sites from './data/sites.json';
 import traits from './data/traits.json';
 import weapons from './data/weapons.json';
 import { scenes } from './scenes';
@@ -113,8 +118,10 @@ export const tables = {
   points: { entry: pointSchema, file: points, mayBeEmpty: true },
   quests: { entry: questSchema, file: quests, mayBeEmpty: true },
   races: { entry: raceSchema, file: races },
+  region: { entry: regionSchema, file: region },
   remarks: { entry: remarkSchema, file: remarks },
   residents: { entry: residentSchema, file: residents },
+  sites: { entry: siteSchema, file: sites },
   traits: { entry: traitSchema, file: traits },
   weapons: { entry: weaponSchema, file: weapons },
 } satisfies Record<string, Table>;
@@ -204,6 +211,29 @@ export function brokenLinks(data: GameContent): string[] {
     if (r.dog?.id !== undefined) need(data.animals, r.dog.id, where);
     problems.push(...remarkProblems(r).map((problem) => `${where} ${problem}`));
   }
+  for (const s of Object.values(data.sites)) {
+    if (s.culture !== undefined) need(data.cultures, s.culture, `Site "${s.id}"`);
+    if (Object.hasOwn(data.layouts, s.id)) problems.push(`Site "${s.id}" has the ID of a layout.`);
+    for (const [name, ids] of [
+      ['building', s.buildings.map((b) => b.id)],
+      ['spot', s.spots.map((spot) => spot.id)],
+    ] as const) {
+      const twice = ids.find((id, i) => ids.indexOf(id) !== i);
+      if (twice !== undefined) problems.push(`Site "${s.id}" has two ${name}s "${twice}".`);
+    }
+  }
+  const homes = Object.values(data.layouts).map((l) => l.home);
+  for (const l of Object.values(data.layouts)) {
+    if (homes.filter((h) => h === l.home).length > 1) {
+      problems.push(`Layout "${l.id}" shares the settlement "${l.home}" with another.`);
+    }
+    if (l.home === 'start' && !l.streets.some((s) => s.id === 'south')) {
+      problems.push(`Layout "${l.id}" needs a street to the south.`);
+    }
+    if (l.home !== 'start' && l.hidden) {
+      problems.push(`Layout "${l.id}" has a hidden camp, which only the first village can have.`);
+    }
+  }
   for (const a of Object.values(data.animals)) {
     need(data.scenes, a.sceneId, `Animal "${a.id}"`);
     for (const id of a.people) need(data.residents, id, `Animal "${a.id}"`);
@@ -253,21 +283,39 @@ export const hintLines = Object.values(loadTable('hints', lineSchema, tables.hin
 
 /** The layouts as they were first built, before anything was changed by hand. */
 export const drawnLayouts = loadTable('layouts', layoutSchema, tables.layouts.file);
-/** What was changed by hand, by the ID of the layout it belongs to. */
+/** The sites as they were first built, before anything was changed by hand. */
+export const drawnSites = loadTable('sites', siteSchema, tables.sites.file);
+/** What was changed by hand, by the ID of the layout or site it belongs to. */
 export const handworks = loadTable('handwork', handworkSchema, tables.handwork.file);
 
-/** The layouts with everything that was changed by hand. */
-function finishedLayouts(): Readonly<Record<string, Layout>> {
+/** Layouts or sites with everything that was changed by hand. */
+function finished<T extends Layout | Site>(
+  drawn: Readonly<Record<string, T>>,
+): Readonly<Record<string, T>> {
   return Object.fromEntries(
-    Object.values(drawnLayouts).map((layout) => {
-      const own = handworks[layout.id];
-      return [layout.id, own ? applyHandwork(layout, own).layout : layout];
+    Object.values(drawn).map((one) => {
+      const own = handworks[one.id];
+      return [one.id, own ? applyHandwork(one, own).layout : one];
     }),
   );
 }
 
+/** What the hero says about sites, and at the edges of the region, as remarks like any other. */
+function placeLines(all: readonly Site[], regions: readonly Region[]): Record<string, Remark> {
+  const line = (id: string, text: string, moment: Remark['moment']): [string, Remark] => [
+    id,
+    { id, text, moment, by: ['hero'] },
+  ];
+  return Object.fromEntries([
+    ...all.flatMap((s) => s.says.map((text, i) => line(siteLineId(s.id, i), text, 'site'))),
+    ...regions.flatMap((e) => e.lines.map((text, i) => line(edgeLineId(e.id, i), text, 'edge'))),
+  ]);
+}
+
 /** Loads and checks everything. */
 function loadGameData(): GameContent {
+  const allSites = finished(drawnSites);
+  const regions = loadTable('region', regionSchema, tables.region.file);
   const data: GameContent = {
     abilities: loadTable('abilities', abilitySchema, tables.abilities.file),
     animals: loadTable('animals', animalSchema, tables.animals.file),
@@ -276,7 +324,9 @@ function loadGameData(): GameContent {
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
-    layouts: finishedLayouts(),
+    layouts: finished(drawnLayouts),
+    sites: allSites,
+    region: regions,
     foes: loadTable('foes', foeSchema, tables.foes.file),
     injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
@@ -291,7 +341,10 @@ function loadGameData(): GameContent {
     points: loadTable('points', pointSchema, tables.points.file, true),
     quests: loadTable('quests', questSchema, tables.quests.file, true),
     races: loadTable('races', raceSchema, tables.races.file),
-    remarks: loadTable('remarks', remarkSchema, tables.remarks.file),
+    remarks: {
+      ...loadTable('remarks', remarkSchema, tables.remarks.file),
+      ...placeLines(Object.values(allSites), Object.values(regions)),
+    },
     residents: loadTable('residents', residentSchema, tables.residents.file),
     traits: loadTable('traits', traitSchema, tables.traits.file),
     weapons: loadTable('weapons', weaponSchema, tables.weapons.file),
@@ -303,7 +356,7 @@ function loadGameData(): GameContent {
   }
   // Throws if there is none.
   firstLayout(data.layouts);
-  useLayouts(data.layouts);
+  useHandmade(data);
   return data;
 }
 

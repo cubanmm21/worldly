@@ -5,17 +5,21 @@
  * docs/design/ashfield.md, "How it is described and built".
  *
  * A layout is written as a map with north up: `[east, north]` in metres from
- * the middle of the square. South is the side of the main road in, and the
- * whole of it is turned so that this road leaves toward the town it comes from.
+ * the middle of the square. For the first village, south is the side of the
+ * main road in, and the whole of it is turned so that this road leaves toward
+ * the town it comes from. Other settlements with a layout are in the template
+ * world only (handwork.ts), and their maps have the same north as that of the
+ * first village: one map holds for the whole region, sites (sites.ts) included.
  * This file holds the shape of that data and turns it into places in the
  * world; townPlan.ts makes a plan of them like that of any other settlement.
  *
- * Depends on: schema.ts (Zod), ids.ts, dice.ts, rng.ts, townPlan.ts;
+ * Depends on: schema.ts (Zod), ids.ts, dice.ts, rng.ts, townPlan.ts, outlines.ts;
  * roadPaths.ts (types).
  */
 import { Dice } from './dice';
 import { idSchema, nameSchema } from './ids';
 import { seedRng } from './rng';
+import { MAP_REACH } from './outlines';
 import type { RoadPath } from './roadPaths';
 import { z } from './schema';
 import {
@@ -34,7 +38,7 @@ import {
 /** Metres between the points that streets and lanes are cut into. */
 const STREET_STEP = 3;
 
-const metres = z.number().min(-800).max(800);
+const metres = z.number().min(-MAP_REACH).max(MAP_REACH);
 /** A place on a map: [right, forward], in metres. */
 export const atSchema = z.tuple([metres, metres]);
 /** A way on a map: [right, forward]. */
@@ -54,7 +58,8 @@ const place = {
   faces: facesSchema.describe('The way its front looks, as [right, forward]. Any length.'),
 };
 
-const thingSchema = z
+/** Schema for a small thing, or a row of them. */
+export const thingSchema = z
   .strictObject({
     kind: z.enum(FIXTURE_KINDS).describe('What it is.'),
     ...place,
@@ -67,13 +72,20 @@ const thingSchema = z
   })
   .describe('A small thing, or a row of them.');
 
-const spotSchema = z
+/** Schema for a spot kept for someone. */
+export const spotSchema = z
   .strictObject({
     id: idSchema.describe('Unique in the whole layout.'),
     ...place,
     note: z.string().min(1).max(200).describe('Who or what it is meant for. Never shown.'),
   })
   .describe('A free spot kept for someone who stands there.');
+
+/** Schema for ground trodden bare. */
+export const yardSchema = z.strictObject({
+  ...place,
+  size: sizeSchema.describe('Width and depth.'),
+});
 
 const campSchema = z
   .strictObject({
@@ -82,7 +94,7 @@ const campSchema = z
     size: sizeSchema.describe('Width across its front, and depth, in metres.'),
     lanes: z.array(lineSchema).describe('Trodden ways, as lines of points.'),
     yards: z
-      .array(z.strictObject({ ...place, size: sizeSchema.describe('Width and depth.') }))
+      .array(yardSchema)
       .describe('Ground trodden bare: drill grounds, and the ground before large tents.'),
     things: z.array(thingSchema),
     spots: z.array(spotSchema),
@@ -109,14 +121,38 @@ export const clearedSchema = z
   .strictObject({ at: atSchema, radius: z.number().min(0.5).max(200) })
   .describe('A circle of ground where nothing taller than grass grows by itself.');
 
+/** Schema for a building. */
+export const buildingSchema = z.strictObject({
+  id: idSchema.describe('Unique in the layout.'),
+  use: z.enum(BUILDING_USES),
+  ...place,
+  size: sizeSchema.describe('Width along its front, and depth, in metres.'),
+  floors: z.int().min(1).max(3),
+  variety: varietySchema.optional(),
+  bare: z.boolean().optional().describe('Whether nothing is left lying beside it by chance.'),
+});
+
+/** Schema for a field. */
+export const fieldSchema = z.strictObject({
+  ...place,
+  size: sizeSchema.describe('Width and depth, in metres.'),
+  scorched: z
+    .array(z.tuple([metres, metres, z.number().min(1).max(12)]))
+    .optional()
+    .describe('Burnt patches: [right, forward, radius] from the middle of the field.'),
+  variety: varietySchema.optional(),
+});
+
 /** Schema for one fixed layout. */
 export const layoutSchema = z
   .strictObject({
     id: idSchema.describe('Unique layout ID.'),
     name: nameSchema.describe('Name of the settlement, shown to the player.'),
-    home: z.enum(['start']).describe('Which settlement: "start" is the first village.'),
-    radius: z.number().min(30).max(120).describe('How far its houses reach from the middle.'),
-    reach: z.number().min(30).max(180).describe('How far everything but the hidden camp reaches.'),
+    home: idSchema.describe(
+      'Which settlement: "start" is the first village of every world. Otherwise the ID of one in the template world, such as "place-42"; `npm run region` lists them.',
+    ),
+    radius: z.number().min(30).max(150).describe('How far its houses reach from the middle.'),
+    reach: z.number().min(30).max(220).describe('How far everything but the hidden camp reaches.'),
     squareRadius: z.number().min(5).max(30).describe('Radius of the open square in the middle.'),
     streets: z
       .array(
@@ -126,36 +162,16 @@ export const layoutSchema = z
           onward: lineSchema.describe('Where a road that leaves by it goes on, past the camps.'),
         }),
       )
-      .length(4)
-      .describe('The four ways out. The main road in uses "south"; others the nearest one.'),
+      .min(1)
+      .max(4)
+      .describe(
+        'The ways out. The main road into the first village uses "south"; every other road the one nearest its way.',
+      ),
     buildings: z
-      .array(
-        z.strictObject({
-          id: idSchema.describe('Unique in the layout.'),
-          use: z.enum(BUILDING_USES),
-          ...place,
-          size: sizeSchema.describe('Width along its front, and depth, in metres.'),
-          floors: z.int().min(1).max(3),
-          variety: varietySchema.optional(),
-          bare: z
-            .boolean()
-            .optional()
-            .describe('Whether nothing is left lying beside it by chance.'),
-        }),
-      )
+      .array(buildingSchema)
       .min(1)
       .describe('The first with the use "house" is the home of the friends who share one.'),
-    fields: z.array(
-      z.strictObject({
-        ...place,
-        size: sizeSchema.describe('Width and depth, in metres.'),
-        scorched: z
-          .array(z.tuple([metres, metres, z.number().min(1).max(12)]))
-          .optional()
-          .describe('Burnt patches: [right, forward, radius] from the middle of the field.'),
-        variety: varietySchema.optional(),
-      }),
-    ),
+    fields: z.array(fieldSchema),
     things: z.array(thingSchema),
     spots: z.array(spotSchema),
     camps: z.array(campSchema),
@@ -170,6 +186,7 @@ export const layoutSchema = z
           .describe('How far along the road in it stands, in metres from the middle.'),
         camp: campSchema.omit({ at: true, faces: true }).describe('Its front is the village.'),
       })
+      .optional()
       .describe('Where everyone on the main road in is stopped.'),
     hidden: z
       .strictObject({
@@ -178,7 +195,10 @@ export const layoutSchema = z
           .describe('The nearest and farthest it may lie from the square, in metres.'),
         camp: campSchema.omit({ at: true, faces: true }),
       })
-      .describe('A camp away from every road. Where it lies differs from world to world.'),
+      .optional()
+      .describe(
+        'A camp away from every road. Where it lies differs from world to world. Only for the first village.',
+      ),
   })
   .describe('A settlement that is laid out the same in every world.');
 /** A settlement that is laid out the same in every world. */
@@ -232,7 +252,7 @@ export function onMap(frame: Frame, [east, north]: At): Spot {
 }
 
 /** A way on a map as a unit vector in the world. */
-function facing(frame: Frame, [east, north]: At): { faceX: number; faceZ: number } {
+export function wayOnMap(frame: Frame, [east, north]: At): { faceX: number; faceZ: number } {
   const way = unit(
     -frame.northZ * east + frame.northX * north,
     frame.northX * east + frame.northZ * north,
@@ -241,7 +261,7 @@ function facing(frame: Frame, [east, north]: At): { faceX: number; faceZ: number
 }
 
 /** A line of a map in the world, with points close together. */
-function drawLine(frame: Frame, line: readonly At[]): Spot[] {
+export function drawLine(frame: Frame, line: readonly At[]): Spot[] {
   const corners = line.map((at) => onMap(frame, at));
   return corners.flatMap((a, i) => {
     const b = corners[i + 1];
@@ -278,14 +298,14 @@ export function wayOut(layout: Layout, frame: Frame, toward: Spot, isMain: boole
 }
 
 /** Where the checkpoint of a layout stands: on the road in, with its front to the village. */
-function checkpointFrame({ checkpoint }: Layout, outward: RoadPath['points']): Frame | undefined {
+function checkpointFrame(along: number, outward: RoadPath['points']): Frame | undefined {
   let gone = 0;
   for (const [i, at] of outward.entries()) {
     const before = outward[i - 1];
     if (!before) continue;
     const step = length(at, before);
-    if (gone + step >= checkpoint.along) {
-      const t = (checkpoint.along - gone) / step;
+    if (gone + step >= along) {
+      const t = (along - gone) / step;
       return {
         ...frameToward(before, outward[i + 1] ?? at),
         x: before.x + (at.x - before.x) * t,
@@ -297,39 +317,45 @@ function checkpointFrame({ checkpoint }: Layout, outward: RoadPath['points']): F
   return undefined;
 }
 
-/** Puts everything a layout describes in its place in the world. */
-export function placeLayout(
-  layout: Layout,
-  frame: Frame,
-  /** The points of the main road in, from the square outward. */
-  roadIn: RoadPath['points'],
-  hidden: Frame | undefined,
-): FixedPlan {
-  const box = (on: Frame, b: { at: At; faces: At; size: At }): Box => ({
-    ...onMap(on, b.at),
-    ...facing(on, b.faces),
-    width: b.size[0],
-    depth: b.size[1],
-  });
-  const things = (on: Frame, list: Layout['things']): Fixture[] =>
-    list.flatMap(({ kind, at, faces, count = 1, step = [0, 0], variety }) =>
-      Array.from({ length: count }, (_, i) => {
-        const own: At = [at[0] + step[0] * i, at[1] + step[1] * i];
-        return {
-          kind,
-          ...onMap(on, own),
-          ...facing(on, faces),
-          variety: variety ?? varietyOf(layout.id, nameAt(kind, own)),
-        };
-      }),
-    );
-  const spots = (on: Frame, list: Layout['spots']): NamedSpot[] =>
-    list.map(({ id, at, faces }) => ({ id, ...onMap(on, at), ...facing(on, faces) }));
-  const camp = (
-    on: Frame,
-    c: Omit<Layout['camps'][number], 'at' | 'faces'>,
-    isHidden: boolean,
-  ): Camp => ({
+/** What layouts and sites have in common, as data. */
+export type Parts = Pick<
+  Layout,
+  'id' | 'buildings' | 'fields' | 'things' | 'spots' | 'plants' | 'cleared'
+>;
+
+const placeBox = (on: Frame, b: { at: At; faces: At; size: At }): Box => ({
+  ...onMap(on, b.at),
+  ...wayOnMap(on, b.faces),
+  width: b.size[0],
+  depth: b.size[1],
+});
+
+const placeThings = (id: string, on: Frame, list: Layout['things']): Fixture[] =>
+  list.flatMap(({ kind, at, faces, count = 1, step = [0, 0], variety }) =>
+    Array.from({ length: count }, (_, i) => {
+      const own: At = [at[0] + step[0] * i, at[1] + step[1] * i];
+      return {
+        kind,
+        ...onMap(on, own),
+        ...wayOnMap(on, faces),
+        variety: variety ?? varietyOf(id, nameAt(kind, own)),
+      };
+    }),
+  );
+
+const placeSpots = (on: Frame, list: Layout['spots']): NamedSpot[] =>
+  list.map(({ id, at, faces }) => ({ id, ...onMap(on, at), ...wayOnMap(on, faces) }));
+
+/**
+ * Puts a camp in its place: `on` is its own map, with its front as north.
+ */
+export function placeCamp(
+  id: string,
+  on: Frame,
+  c: Omit<Layout['camps'][number], 'at' | 'faces'>,
+  isHidden = false,
+): Camp {
+  return {
     id: c.id,
     x: on.x,
     z: on.z,
@@ -339,48 +365,78 @@ export function placeLayout(
     depth: c.size[1],
     isHidden,
     lanes: c.lanes.map((line) => drawLine(on, line)),
-    yards: c.yards.map((yard) => box(on, yard)),
-    fixtures: things(on, c.things),
-    spots: spots(on, c.spots),
-  });
+    yards: c.yards.map((yard) => placeBox(on, yard)),
+    fixtures: placeThings(id, on, c.things),
+    spots: placeSpots(on, c.spots),
+  };
+}
 
-  const camps = layout.camps.map((c) => {
-    const { faceX, faceZ } = facing(frame, c.faces);
-    return camp({ ...onMap(frame, c.at), northX: faceX, northZ: faceZ }, c, false);
-  });
-  const checkpoint = checkpointFrame(layout, roadIn);
-  if (checkpoint) camps.push(camp(checkpoint, layout.checkpoint.camp, false));
-  if (hidden) camps.push(camp(hidden, layout.hidden.camp, true));
+/** A yard by itself, as an empty camp. */
+export function placeYard(yard: Layout['camps'][number]['yards'][number], frame: Frame): Camp {
+  const box = placeBox(frame, yard);
+  const nothing = { lanes: [], fixtures: [], spots: [] };
+  return { id: nameAt('yard', yard.at), ...box, isHidden: false, yards: [box], ...nothing };
+}
 
+/** Puts buildings, fields, things, spots, and plants in their places in the world. */
+export function placeParts(
+  { id, ...parts }: Parts,
+  frame: Frame,
+): Pick<FixedPlan, 'buildings' | 'fields' | 'fixtures' | 'spots' | 'plants' | 'cleared'> {
   return {
-    id: layout.id,
+    buildings: parts.buildings.map((b): Building => ({
+      id: b.id,
+      use: b.use,
+      ...placeBox(frame, b),
+      floors: b.floors,
+      variety: b.variety ?? varietyOf(id, b.id),
+    })),
+    fields: parts.fields.map((f): Field => ({
+      ...placeBox(frame, f),
+      variety: f.variety ?? varietyOf(id, nameAt('field', f.at)),
+      scorched: (f.scorched ?? []).map(([x, z, radius]) => ({ x: -x, z, radius })),
+    })),
+    fixtures: placeThings(id, frame, parts.things),
+    spots: placeSpots(frame, parts.spots),
+    plants: (parts.plants ?? []).map(({ species, at, turn, size, variety }) => ({
+      species,
+      ...onMap(frame, at),
+      ...wayOnMap(frame, [0, 1]),
+      turn,
+      size,
+      variety: variety ?? varietyOf(id, nameAt(species, at)),
+    })),
+    cleared: (parts.cleared ?? []).map(({ at, radius }) => ({ ...onMap(frame, at), radius })),
+  };
+}
+
+/** Puts everything a layout describes in its place in the world. */
+export function placeLayout(
+  layout: Layout,
+  frame: Frame,
+  /** The points of the main road in, from the square outward. */
+  roadIn: RoadPath['points'],
+  hidden: Frame | undefined,
+): FixedPlan {
+  const { id } = layout;
+  const camps = layout.camps.map((c) => {
+    const { faceX, faceZ } = wayOnMap(frame, c.faces);
+    return placeCamp(id, { ...onMap(frame, c.at), northX: faceX, northZ: faceZ }, c);
+  });
+  const checkpoint = layout.checkpoint && checkpointFrame(layout.checkpoint.along, roadIn);
+  if (checkpoint && layout.checkpoint) {
+    camps.push(placeCamp(id, checkpoint, layout.checkpoint.camp));
+  }
+  if (hidden && layout.hidden) {
+    camps.push(placeCamp(id, hidden, layout.hidden.camp, true));
+  }
+  return {
+    id,
     radius: layout.radius,
     squareRadius: layout.squareRadius,
     streets: layout.streets.map((s) => drawLine(frame, s.points)),
-    buildings: layout.buildings.map((b): Building => ({
-      id: b.id,
-      use: b.use,
-      ...box(frame, b),
-      floors: b.floors,
-      variety: b.variety ?? varietyOf(layout.id, b.id),
-    })),
     bare: layout.buildings.filter((b) => b.bare).map((b) => b.id),
-    fields: layout.fields.map((f): Field => ({
-      ...box(frame, f),
-      variety: f.variety ?? varietyOf(layout.id, nameAt('field', f.at)),
-      scorched: (f.scorched ?? []).map(([x, z, radius]) => ({ x: -x, z, radius })),
-    })),
-    fixtures: things(frame, layout.things),
-    spots: spots(frame, layout.spots),
     camps,
-    plants: (layout.plants ?? []).map(({ species, at, turn, size, variety }) => ({
-      species,
-      ...onMap(frame, at),
-      ...facing(frame, [0, 1]),
-      turn,
-      size,
-      variety: variety ?? varietyOf(layout.id, nameAt(species, at)),
-    })),
-    cleared: (layout.cleared ?? []).map(({ at, radius }) => ({ ...onMap(frame, at), radius })),
+    ...placeParts(layout, frame),
   };
 }

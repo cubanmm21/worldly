@@ -188,7 +188,10 @@ function brokenPlace(data: GameContent, place: Place): string | undefined {
     const all = Object.keys(data.layouts).join(', ');
     return `is in the settlement "${settlement}", which does not exist. There are: ${all}.`;
   }
-  const camps = [...layout.camps, layout.checkpoint.camp, layout.hidden.camp];
+  const camps = [
+    ...layout.camps,
+    ...[layout.checkpoint, layout.hidden].flatMap((c) => c?.camp ?? []),
+  ];
   const spots = [...layout.spots, ...camps.flatMap((c) => c.spots)].map((s) => s.id);
   if (spot !== undefined && !spots.includes(spot)) {
     return `is at the spot "${spot}", which "${settlement}" does not have. It has: ${spots.join(', ')}.`;

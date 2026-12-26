@@ -15,7 +15,7 @@ export interface Label {
   readonly text: string;
   /** What it is called for screen readers, where the text does not say so. */
   readonly name?: string;
-  /** Chooses its style: "country", "region", "city", "town", "village", "mark", "point", "goal", "speech", "you", "band", "blow". */
+  /** Chooses its style: "country", "region", "city", "town", "village", "site", "mark", "point", "goal", "speech", "you", "band", "blow". */
   readonly kind: string;
   /** How visible it is with the camera at a height (see cameraRig.ts), from 0 to 1. */
   readonly shown: (height: number) => number;

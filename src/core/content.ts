@@ -16,10 +16,12 @@ import type { Counter, Evidence, Paper } from './keepsakes';
 import type { Point } from './points';
 import type { Quest } from './quests';
 import type { Chapter, Cue } from './story';
+import type { Region } from './region';
 import type { Remark } from './remarks';
 import type { FightContent } from './fight/fight';
 import type { Resident } from './residents';
 import type { SceneLibrary } from './scene';
+import type { Site } from './sites';
 import type { PlaceText } from './world';
 
 /** All game data, each kind by ID. */
@@ -44,8 +46,12 @@ export interface GameContent extends CharacterData, FightContent {
   readonly quests: Readonly<Record<string, Quest>>;
   /** Short lines said in a bubble, greetings among them. */
   readonly remarks: Readonly<Record<string, Remark>>;
-  /** Settlements that are laid out the same in every world. */
+  /** Settlements that are laid out by hand. */
   readonly layouts: Readonly<Record<string, Layout>>;
+  /** Places made by hand outside the settlements of the template world. */
+  readonly sites: Readonly<Record<string, Site>>;
+  /** The parts of the template world made by hand: how far the hero can go, and extra ways. */
+  readonly region: Readonly<Record<string, Region>>;
   /** Animals that are in every world. */
   readonly animals: Readonly<Record<string, Animal>>;
   /** People who are in every world. */
