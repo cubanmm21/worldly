@@ -10,7 +10,7 @@
 import type { GameContent } from './content';
 import { distanceToEdge, isInside, type Point } from './geometry';
 import { TEMPLATE_SEED } from './handwork';
-import { landOf } from './land';
+import { landOf, METRES } from './land';
 import type { Region } from './region';
 import { murmur } from './remarks';
 import type { GameState } from './state';
@@ -59,7 +59,7 @@ export function edgeBefore(
   settlementId: string,
 ): Region | undefined {
   const { x, y } = settlementById(state.world, settlementId);
-  return edgeInTheWay(state, content, state.position, { x: x * 10, z: y * 10 });
+  return edgeInTheWay(state, content, state.position, { x: x * METRES, z: y * METRES });
 }
 
 /** Has the hero say why they turn back, unless they just did. */
