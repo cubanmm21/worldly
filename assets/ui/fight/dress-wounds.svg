@@ -1,0 +1,9 @@
+<!-- Asset ID: fight.dress-wounds. A finger wound in a bandage, with a drop of blood. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 40 L40 14 C46 9 58 10 60 18 C61 26 54 28 50 31 L18 58 Z" fill="#E8D5A8" stroke-width="3" />
+    <path d="M17 31 L31 21 L43 37 L30 48 Z" fill="#CDB98C" stroke-width="2.8" />
+    <path d="M22 27.5 L35 44 M27 24 L39 41" fill="none" stroke-width="2.2" />
+    <path d="M16 5 C20 12 22 15 22 18 A6 6 0 0 1 10 18 C10 15 12 12 16 5 Z" fill="#9A4A2A" stroke-width="3" />
+  </g>
+</svg>

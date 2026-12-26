@@ -1,0 +1,10 @@
+<!-- Asset ID: fight.pinning-shot. An arrow through a boot into the ground. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 16 H30 V36 C38 40 46 40 46 52 H12 Z" fill="#C08A3E" stroke-width="3" />
+    <path d="M6 55 H58" fill="none" stroke-width="4" />
+    <path d="M54 6 L24 50" fill="none" stroke-width="4" />
+    <path d="M54 6 L60 9 M54 6 L53 0 M49 13 L56 16 M49 13 L47 6" fill="none" stroke-width="2.6" />
+    <path d="M20 57 L22 43 L31 49 Z" fill="#8FA6B2" stroke-width="2.4" />
+  </g>
+</svg>

@@ -4,23 +4,22 @@
  *
  * Depends on: vitest, testFixtures.ts, places.ts, points.ts, residents.ts.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { GameContent } from './content';
 import { landOf } from './land';
-import { findPlace, isAt, placeSchema, useSites, type Place } from './places';
+import { findPlace, isAt, placeSchema, type Place } from './places';
 import { pointPlaces, pointSchema } from './points';
 import { applyAction } from './reducer';
 import { residentPlace, residentSchema } from './residents';
-import type { GameState } from './state';
+import { TEMPLATE_SEED } from './handwork';
+import { createGame, type GameState } from './state';
 import { hoursUntil } from './time';
-import { newTestGame, testContent } from './testFixtures';
+import { newTestGame, testCharacter, testContent } from './testFixtures';
 
 const game = newTestGame('places');
 const noon: GameState = { ...game, hour: game.hour + hoursUntil(game.hour, 12) };
 const miguel = testContent.residents['miguel']!;
 const at = (rest: object): Place => placeSchema.parse({ settlement: 'ashfield', ...rest });
-
-afterEach(() => useSites(undefined));
 
 describe('a place', () => {
   it('is found by spot, building, use, thing, or measure, on ground one can stand on', () => {
@@ -61,28 +60,21 @@ describe('a place', () => {
     expect(problem({ site: 'a', spot: 'b', aside: 2 })).toContain('"aside"');
   });
 
-  it('in a site is found once sites are handed over', () => {
-    const place = placeSchema.parse({ site: 'quarry', spot: 'pool' });
-    expect(findPlace(game, testContent, place)).toBeUndefined();
-    const { x, z } = game.position;
-    useSites({
-      spots: { quarry: ['pool'] },
-      find: (_land, id) =>
-        id === 'quarry'
-          ? {
-              x,
-              z,
-              northX: 0,
-              northZ: -1,
-              radius: 20,
-              buildings: [],
-              fixtures: [],
-              spots: [{ id: 'pool', x, z, faceX: 1, faceZ: 0 }],
-            }
-          : undefined,
-    });
-    expect(findPlace(game, testContent, place)).toMatchObject({ faceX: 1 });
-    expect(isAt(game, testContent, { site: 'quarry' }, undefined)).toBe(true);
+  it('in a site is found in the template world, and nowhere else', () => {
+    const made = createGame({ seed: TEMPLATE_SEED, character: testCharacter }, testContent);
+    const land = landOf(made);
+    for (const { site, plan } of land.sites.all) {
+      for (const { id, x, z } of plan.spots) {
+        const place = placeSchema.parse({ site: site.id, spot: id });
+        const spot = findPlace(made, testContent, place)!;
+        expect(land.canStand(spot.x, spot.z), `${site.id}/${id}`).toBe(true);
+        expect((spot.x - x) ** 2 + (spot.z - z) ** 2, `${site.id}/${id}`).toBeLessThan(2 ** 2);
+        expect(findPlace(game, testContent, place)).toBeUndefined();
+      }
+      const middle = findPlace(made, testContent, { site: site.id, at: [0, 0] })!;
+      const there = { ...made, position: { ...made.position, x: middle.x, z: middle.z } };
+      expect(isAt(there, testContent, { site: site.id }, undefined)).toBe(true);
+    }
   });
 });
 

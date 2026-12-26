@@ -1,0 +1,9 @@
+<!-- Asset ID: fight.steady. A roll of linen bandage with its end hanging. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="26" cy="30" r="20" fill="#E8D5A8" stroke-width="3" />
+    <circle cx="26" cy="30" r="10" fill="#CDB98C" stroke-width="3" />
+    <circle cx="26" cy="30" r="2.5" fill="#2B2118" stroke-width="1" />
+    <path d="M44 38 C46 48 50 54 60 56 L56 62 C44 60 36 54 32 49 Z" fill="#E8D5A8" stroke-width="3" />
+  </g>
+</svg>

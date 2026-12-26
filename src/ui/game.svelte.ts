@@ -102,9 +102,9 @@ export class GameSession {
     return this.game ? modeOf(this.game) : undefined;
   }
 
-  /** The passage the player is reading, ready to show. */
+  /** The passage the player is reading, ready to show. None while a fight it led to goes on. */
   get passage(): PassageView | undefined {
-    return this.game ? viewPassage(this.game, this.content) : undefined;
+    return this.game && this.mode === 'scene' ? viewPassage(this.game, this.content) : undefined;
   }
 
   /** Reloads the character list from the save store. */

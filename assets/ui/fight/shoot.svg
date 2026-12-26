@@ -1,0 +1,9 @@
+<!-- Asset ID: fight.shoot. A drawn bow with an arrow on the string. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 6 C48 12 48 52 22 58 L20 53 C38 46 38 18 20 11 Z" fill="#C08A3E" stroke-width="3" />
+    <path d="M21 8 L10 32 L21 56" fill="none" stroke-width="2.4" />
+    <path d="M10 32 H54" fill="none" stroke-width="3.6" />
+    <path d="M62 32 L51 26 L51 38 Z" fill="#8FA6B2" stroke-width="2.6" />
+  </g>
+</svg>

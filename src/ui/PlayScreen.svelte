@@ -6,17 +6,22 @@
   To add a panel: add it to `PANELS` and to the {#if} chain below.
 
   Depends on: WorldView (the 3D world), Dialogue, Fallen, News, PlacePanel,
-  JourneyPanel, Journal, QuestStrip, CharacterSheet, Settings, and game.svelte.ts (the session).
+  JourneyPanel, Journal, Film, Paper, Ending, Counters, PartyStrip, QuestStrip, CharacterSheet, Settings, and game.svelte.ts (the session).
 -->
 <script lang="ts">
   import CharacterSheet from './CharacterSheet.svelte';
+  import Counters from './Counters.svelte';
   import Dialogue from './Dialogue.svelte';
   import type { Action } from '../core/actions';
+  import Ending from './Ending.svelte';
   import Fallen from './Fallen.svelte';
+  import Film from './Film.svelte';
   import type { GameSession } from './game.svelte';
   import Journal from './Journal.svelte';
   import JourneyPanel from './JourneyPanel.svelte';
   import News from './News.svelte';
+  import Paper from './Paper.svelte';
+  import PartyStrip from './PartyStrip.svelte';
   import PlacePanel from './PlacePanel.svelte';
   import QuestStrip from './QuestStrip.svelte';
   import Settings from './Settings.svelte';
@@ -35,12 +40,23 @@
   /** The settlement clicked on the map, if any. */
   let placeId = $state<string | undefined>();
 
+  /** Whose character sheet is shown. The hero's if nobody is named. */
+  let memberId = $state<string | undefined>();
+  let view = $state<{ talkTo: (id: string) => void } | undefined>();
+  /** Whether the hero can walk about: no dialogue, fight, film, or paper. */
+  const isOut = $derived(['town', 'wild', 'journey'].includes(session.mode ?? ''));
+
+  // A film, a fight, or the end of the Prologue wants the whole picture.
+  $effect(() => {
+    if (['film', 'called', 'ending'].includes(session.mode ?? '')) panel = undefined;
+  });
+
   function showPlace(id: string): void {
     placeId = id;
   }
 
   function onkeydown(event: KeyboardEvent): void {
-    if (session.mode === 'over') return;
+    if (['over', 'film', 'reading', 'ending'].includes(session.mode ?? '')) return;
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.code === 'Escape') {
       if (placeId !== undefined) placeId = undefined;
@@ -55,7 +71,7 @@
 <svelte:window {onkeydown} onpagehide={() => session.saveNow()} />
 
 {#if session.game}
-  <WorldView {session} onPlace={showPlace} quiet={panel !== undefined}>
+  <WorldView bind:this={view} {session} onPlace={showPlace} quiet={panel !== undefined}>
     <nav class="bar" aria-label="Panels">
       {#each PANELS as { id, name, shown } (id)}
         <button aria-pressed={panel === id} onclick={() => (panel = panel === id ? undefined : id)}>
@@ -75,12 +91,23 @@
       <p class="problem" role="alert">{session.problem}</p>
     {/if}
 
-    {#if placeId !== undefined && !session.game.scene}
+    {#if placeId !== undefined && isOut}
       <PlacePanel {session} {placeId} close={() => (placeId = undefined)} />
     {/if}
 
-    {#if !session.game.fight && !session.game.scene && (panel === undefined || panel === 'menu')}
-      <QuestStrip {session} open={() => (panel = 'journal')} />
+    {#if isOut}
+      <Counters {session} />
+      <PartyStrip
+        {session}
+        open={(id: string) => {
+          memberId = id;
+          panel = 'character';
+        }}
+        talk={(id: string) => view?.talkTo(id)}
+      />
+      {#if panel === undefined || panel === 'menu'}
+        <QuestStrip {session} open={() => (panel = 'journal')} />
+      {/if}
     {/if}
 
     {#if panel === 'journal'}
@@ -92,6 +119,8 @@
         <CharacterSheet
           game={session.game}
           content={session.content}
+          canChange={isOut}
+          bind:memberId
           act={(action: Action) => session.act(action)}
         />
       </section>
@@ -103,7 +132,7 @@
           {#each PANELS as { id, name } (id)}
             <button class="link-button" onclick={() => (panel = id)}>{name}</button>
           {/each}
-          {#if !session.game.scene && !session.game.journey && !session.game.fight}
+          {#if isOut && !session.game.journey}
             <button
               class="link-button"
               onclick={() => {
@@ -141,6 +170,9 @@
 
     <JourneyPanel {session} />
     <Dialogue {session} />
+    <Film {session} />
+    <Paper {session} />
+    <Ending {session} />
     {#if session.mode === 'over'}
       <Fallen {session} />
     {/if}

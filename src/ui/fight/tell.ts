@@ -18,6 +18,7 @@ const FOILED: Readonly<Record<Foil, string>> = {
   guard: 'they were on guard',
   dark: 'lost in the dark',
   far: 'too long a shot',
+  blind: 'half blind, they strike wide',
   dodge: 'they step aside',
 };
 
@@ -29,12 +30,17 @@ const GAINED: Readonly<Record<ConditionId, string>> = {
   guarding: 'is on guard',
   holding: 'holds the line',
   fleeing: 'turns to flee',
+  marked: 'has shown a weak spot',
+  blinded: 'is blinded',
+  pinned: 'is pinned to the spot',
+  nimble: 'is light on their feet',
 };
 
 /** And losing it. The others end by themselves, and are not worth a line. */
 const LOST: Readonly<Partial<Record<ConditionId, string>>> = {
   bleeding: 'has stopped bleeding',
   prone: 'gets up',
+  blinded: 'can see again',
 };
 
 /** What hurts someone when nobody strikes them. */
@@ -141,6 +147,8 @@ function plainly(
     }
     case 'ability':
       return `${name(event.who)} uses ${content.abilities[event.ability]?.name ?? 'something'}.`;
+    case 'resisted':
+      return `It does not work on ${name(event.who)}.`;
     case 'switched': {
       const weapon = content.weapons[event.main ?? '']?.name.toLowerCase();
       return weapon === undefined
@@ -148,6 +156,9 @@ function plainly(
         : `${name(event.who)} takes the ${weapon} in hand.`;
     }
     case 'healed':
+      if (event.ability !== null) {
+        return `${name(event.who)} gains ${String(event.amount)} health.`;
+      }
       return event.by === event.who
         ? `${name(event.who)} drinks a draught and gains ${String(event.amount)} health.`
         : `${name(event.by)} gives ${name(event.who)} a draught, worth ${String(event.amount)} health.`;

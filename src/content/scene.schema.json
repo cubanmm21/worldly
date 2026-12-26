@@ -7245,6 +7245,20 @@
                 {
                   "type": "object",
                   "properties": {
+                    "hearOf": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The party is told of this site, so that the map shows it."
+                    }
+                  },
+                  "required": [
+                    "hearOf"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
                     "place": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -10207,6 +10221,20 @@
                             },
                             "required": [
                               "moveTo"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "hearOf": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The party is told of this site, so that the map shows it."
+                              }
+                            },
+                            "required": [
+                              "hearOf"
                             ],
                             "additionalProperties": false
                           },
@@ -13182,6 +13210,20 @@
                             },
                             "required": [
                               "moveTo"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "hearOf": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The party is told of this site, so that the map shows it."
+                              }
+                            },
+                            "required": [
+                              "hearOf"
                             ],
                             "additionalProperties": false
                           },
@@ -16178,6 +16220,20 @@
                             },
                             "required": [
                               "moveTo"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "hearOf": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The party is told of this site, so that the map shows it."
+                              }
+                            },
+                            "required": [
+                              "hearOf"
                             ],
                             "additionalProperties": false
                           },
@@ -19196,6 +19252,20 @@
                           {
                             "type": "object",
                             "properties": {
+                              "hearOf": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The party is told of this site, so that the map shows it."
+                              }
+                            },
+                            "required": [
+                              "hearOf"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
                               "place": {
                                 "type": "string",
                                 "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -22176,6 +22246,20 @@
                             },
                             "required": [
                               "moveTo"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "hearOf": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The party is told of this site, so that the map shows it."
+                              }
+                            },
+                            "required": [
+                              "hearOf"
                             ],
                             "additionalProperties": false
                           },

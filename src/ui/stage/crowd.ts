@@ -18,6 +18,7 @@ import { doorOf } from '../../core/townPlan';
 import { seekWay, type Step } from '../../core/wayfinding';
 import { countryOf } from '../../core/world';
 import { raiseFigure, type Figure } from './figure/figure';
+import type { Handed } from './followers';
 import { randomRace, type Race } from '../../core/race';
 import type { Look } from './look';
 import type { Quality } from './quality';
@@ -92,6 +93,8 @@ export interface CrowdMoment {
   /** The hour of the day, 0 to 24. */
   readonly hour: number;
   readonly residents: readonly ResidentPlace[];
+  /** Whether a resident is with the party, in a fight, or dead, and so not here. */
+  readonly isElsewhere: (id: string) => boolean;
   /** Whoever is in a dialogue, who stays until it is over. */
   readonly talking?: object | undefined;
   /** How far a spot is from the camera, or infinity if it is out of view. */
@@ -177,7 +180,7 @@ export class Crowd {
   }
 
   /** Sees to it that the residents nearby are there, and those who are gone or far off are not. */
-  #meetResidents({ x, z, residents, seenFrom }: CrowdMoment): void {
+  #meetResidents({ x, z, residents, seenFrom, isElsewhere }: CrowdMoment): void {
     for (const place of residents) {
       const { id } = place.resident;
       if (place.indoors || this.#met.has(id)) continue;
@@ -192,13 +195,38 @@ export class Crowd {
       const isGone = !residents.some((r) => r.resident === person.resident);
       // Whoever leaves the world does so while nobody looks.
       const unseen = person.indoors || seenFrom(person.x, 0, person.z) === Infinity;
-      if (away > LOSE_BEYOND || (isGone && (unseen || away > DRAW_WITHIN))) this.#remove(person);
+      if (isElsewhere(person.id)) this.#remove(person);
+      else if (away > LOSE_BEYOND || (isGone && (unseen || away > DRAW_WITHIN)))
+        this.#remove(person);
     }
+  }
+
+  /** Gives away the figure of a resident who is somewhere else from now on, if they are here. */
+  release(id: string): Handed | undefined {
+    const person = this.#people.find((p) => p.resident?.id === id);
+    if (!person || person.indoors) return undefined;
+    this.#forget(person);
+    const { figure, x, z, facing } = person;
+    return { figure, x, z, facing };
+  }
+
+  /** Takes in a resident who was somewhere else. They walk to where they belong. */
+  adopt(resident: ResidentPlace['resident'], { figure, x, z, facing }: Handed): void {
+    figure.setOutfit({ ...emptyOutfit(), ...resident.outfit });
+    figure.play('stand');
+    this.#met.add(resident.id);
+    const at = { x, z };
+    const rest = { home: at, owl: true, indoors: false, rest: 0, pace: 1.4 };
+    this.#people.push(this.#make(resident.id, figure, { at, face: facing, ...rest }, resident));
   }
 
   #remove(person: Walking): void {
     person.figure.group.removeFromParent();
     person.figure.dispose();
+    this.#forget(person);
+  }
+
+  #forget(person: Walking): void {
     this.#people = this.#people.filter((p) => p !== person);
     this.#met.delete(person.id);
     if (this.#seeking?.person === person) this.#seeking = undefined;

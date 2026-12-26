@@ -67,6 +67,9 @@ export const effectSchema = tagged('an effect', [
     moveTo: placeSchema.describe('Puts the party at this place, without any time passing.'),
   }),
   z.strictObject({
+    hearOf: idSchema.describe('The party is told of this site, so that the map shows it.'),
+  }),
+  z.strictObject({
     place: idSchema.describe('Changes the state of a settlement or site, by its ID.'),
     becomes: z.enum(PLACE_STATES).describe('How it is from now on.'),
   }),

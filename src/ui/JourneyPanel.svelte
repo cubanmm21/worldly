@@ -13,7 +13,7 @@
   let { session }: { session: GameSession } = $props();
 
   const game = $derived(session.game);
-  const journey = $derived(game?.scene ? null : game?.journey);
+  const journey = $derived(session.mode === 'journey' ? game?.journey : null);
 </script>
 
 {#if game && journey}

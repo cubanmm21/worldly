@@ -64,6 +64,15 @@ export interface Marked {
   /** Whether the way can be gone this turn. */
   readonly possible: boolean;
   readonly sent: { readonly from: Spot; readonly to: Spot } | undefined;
+  /** What an ability covers: a filled circle, within a dashed one as far as it goes. */
+  readonly burst?:
+    | {
+        readonly at: Spot;
+        readonly radius: number;
+        readonly from: Spot;
+        readonly metres: number;
+      }
+    | undefined;
 }
 
 /** The cloth that the marks are painted on. */
@@ -126,7 +135,7 @@ export class Marks {
   }
 
   /** Paints everything anew. */
-  show({ rings, reach, way, possible, sent }: Marked): void {
+  show({ rings, reach, way, possible, sent, burst }: Marked): void {
     const g = this.#paint;
     g.clearRect(0, 0, g.canvas.width, g.canvas.height);
     if (reach) {
@@ -137,6 +146,18 @@ export class Marks {
     }
     if (way.length > 1) this.#paintWay(way, possible ? INK.way : INK.bad);
     if (sent) this.#paintArrow(sent.from, sent.to);
+    if (burst) {
+      const [x, y] = this.#at(burst.at);
+      const colour = possible ? INK.way : INK.bad;
+      this.#circle(...this.#at(burst.from), burst.metres * SHARP, INK.way, 1.2, [6, 10]);
+      g.fillStyle = colour;
+      g.globalAlpha = 0.2;
+      g.beginPath();
+      g.arc(x, y, burst.radius * SHARP, 0, Math.PI * 2);
+      g.fill();
+      g.globalAlpha = 1;
+      this.#circle(x, y, burst.radius * SHARP, colour, 2);
+    }
     for (const ring of rings) this.#paintRing(ring);
     this.#texture.needsUpdate = true;
   }

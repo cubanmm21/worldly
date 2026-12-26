@@ -85,6 +85,21 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- Quests, with the task at hand on screen, a journal (J), and a mark that shows the way in the
+  world, at the edge of the picture, and on the map (M1-20).
+- People and things to use anywhere, in settlements and at sites, that change as the story goes on.
+  Conversations remember who said what (M1-20).
+- Companions who walk with the hero, talk, fight, and can die for good; a strip that shows the
+  party; and gear to give and wear (M1-20).
+- Guards of a place, scenes that lead to a fight and go on after it, and allies who fight by
+  themselves (M1-20).
+- Chapters, films between black bars, papers to read, a ledger of evidence, marks that count, and
+  the end of the Prologue (M1-20).
+- The land around Ashfield can be made by hand: settlements with layouts of their own, sites with
+  shaped ground, caves whose roof opens around the hero, drawn roads and paths, and an edge at which
+  the hero turns back. First in it, roughly: the crest north of Ashfield with the north road over
+  it, a creek with a ford, and the Rooks' Hollow with its cave (M1-16).
+- Every new campaign plays in the same land, with luck of its own (M1-16).
 
 - The world editor, for development only (`npm run editor`). **Assets** shows every asset of the game
   in one list, 529 so far, to turn, light, and mark as good or in need of rework, with a note.
@@ -93,6 +108,10 @@ Rules:
 - In a conversation the camera comes down behind the hero's shoulder, or wherever both faces can be
   seen best, and turns to the hero when it is their turn. Mouths move with what is said, and the
   two look at each other, blink, and nod. Scrolling or turning takes the camera back (M1-19).
+- Abilities for the Ranger, the Scholar, and the Wanderer, who now hold their own when fighting
+  alone: careful and pinning shots, weak spots, bandages, flash powder, and frost, dirt in the eyes,
+  and more. Everything one can do in a fight has a small picture. Shooting after a long walk is
+  less sure, for enemies too (M3-08).
 - The camera turns to what people speak of. A settlement that comes into view for the first time
   is shown as in a film, with its name, and is then on the map; anything else out of sight gets a
   glance. Walking goes the way the camera looks. Cinematic Camera in the settings turns it off

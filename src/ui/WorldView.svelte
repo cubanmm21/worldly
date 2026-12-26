@@ -4,7 +4,7 @@
   place is shown, and whatever is given as children
   (dialogue, menus). Starts the stage and stops it when it leaves the screen.
 
-  Depends on: Opening.svelte, Hints.svelte, stage/stage.ts, game.svelte.ts, graphics.svelte.ts,
+  Depends on: Opening.svelte, Hints.svelte, FilmBars.svelte, stage/stage.ts, game.svelte.ts, graphics.svelte.ts,
   remarks.svelte.ts, core/time.ts.
 -->
 <script lang="ts">
@@ -12,6 +12,7 @@
   import { clockAt, partOfDay } from '../core/time';
   import type { GameSession } from './game.svelte';
   import { graphics } from './graphics.svelte';
+  import FilmBars from './FilmBars.svelte';
   import Hints from './Hints.svelte';
   import Opening from './Opening.svelte';
   import { remarks } from './remarks.svelte';
@@ -40,9 +41,8 @@
   let prompt = $state<Prompt | undefined>();
   let sight = $state<Sight>('hero');
   let fight = $state.raw<FightView | undefined>();
-  /** The place shown as in a film. Its words stay in the bars until those have closed. */
+  /** The place shown as in a film. */
   let cinema = $state.raw<Cinema | undefined>();
-  let last = $state.raw<Cinema | undefined>();
   let done = $state<Lesson | undefined>();
   let stage = $state.raw<Stage>();
   /** How often the stage was made. More than once for one screen is a bug, and a costly one. */
@@ -68,10 +68,7 @@
           remarks: () => remarks.choices.often,
           cinematic: () => remarks.choices.cinematic,
           covered: () => session.covered,
-          onCinema: (next) => {
-            cinema = next;
-            last = next ?? last;
-          },
+          onCinema: (next) => (cinema = next),
           act: (action) => {
             session.act(action);
           },
@@ -110,6 +107,13 @@
     stage?.comeHome();
   }
 
+  /** Talks to a companion. */
+  export function talkTo(id: string): void {
+    stage?.talkTo(id);
+  }
+
+  /** Whether the hero can walk about: no dialogue, fight, film, or paper. */
+  const isOut = $derived(['town', 'wild', 'journey'].includes(session.mode ?? ''));
   const clock = $derived(clockAt(session.game?.hour ?? 0));
 </script>
 
@@ -120,14 +124,10 @@
     <span>{partOfDay(clock.hour)}</span>
     Day {clock.dayOfSeason} of {clock.season}, year {clock.year}
   </p>
-  {#if prompt && !fight && !cinema && !session.game?.scene}
+  {#if prompt && !fight && !cinema && isOut}
     <button class="prompt" onclick={() => stage?.use()}><kbd>E</kbd> {prompt.text}</button>
   {/if}
-  <div class="film" class:on={cinema !== undefined}>
-    <div class="bar"></div>
-    <p class="name">{last?.name}</p>
-    <div class="bar"><p aria-live="polite">{cinema ? last?.words : ''}</p></div>
-  </div>
+  <FilmBars on={cinema !== undefined} title={cinema?.name ?? ''} words={cinema?.words ?? ''} />
   {#if sight !== 'hero' && !session.opening}
     <button class="home" onclick={() => stage?.comeHome()}><kbd>M</kbd> Back to you</button>
   {/if}
@@ -140,15 +140,7 @@
       </FightControls>
     {/if}
     {@render children?.()}
-    <Hints
-      {done}
-      quiet={sight !== 'hero' ||
-        !!fight ||
-        !!cinema ||
-        session.mode === 'over' ||
-        !!session.game?.scene ||
-        !!prompt}
-    />
+    <Hints {done} quiet={sight !== 'hero' || !!fight || !!cinema || !isOut || !!prompt} />
   {/if}
 </div>
 
@@ -188,56 +180,6 @@
 
   .labels {
     pointer-events: none;
-  }
-
-  /* A new place, shown as in a film, over the buttons too. Clicks go through to the world. */
-  .film {
-    z-index: 1;
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    pointer-events: none;
-  }
-
-  .film .bar {
-    display: grid;
-    flex: none;
-    place-items: center;
-    height: 0;
-    overflow: hidden;
-    background: #0d0a08;
-    transition: height 0.9s ease-in-out;
-  }
-
-  .film.on .bar {
-    height: 12vh;
-  }
-
-  .film .bar p {
-    margin: 0 1.5rem;
-    font-size: 1.25rem;
-    color: #f4e6bf;
-    text-align: center;
-    text-wrap: balance;
-  }
-
-  .film .name {
-    margin: auto 0 1rem clamp(1rem, 4vw, 4rem);
-    font-size: clamp(1.8rem, 5vw, 3.2rem);
-    font-variant-caps: small-caps;
-    letter-spacing: 0.12em;
-    color: #fbf1d3;
-    text-shadow:
-      0 2px 4px rgb(16 10 6 / 0.85),
-      0 0 22px rgb(16 10 6 / 0.7);
-    opacity: 0;
-    transition: opacity 0.6s;
-  }
-
-  .film.on .name {
-    opacity: 1;
-    transition: opacity 1.2s 1s;
   }
 
   .labels :global(.label) {
@@ -415,13 +357,20 @@
   .labels :global(.goal) {
     width: 1.35rem;
     height: 1.35rem;
+  }
+
+  /* The drop itself, since the label is moved by its own transform. */
+  .labels :global(.goal)::after {
+    position: absolute;
+    inset: 0;
+    content: '';
     background: #d9a441;
     border: 2px solid #3a2a1e;
     border-radius: 50% 50% 0;
     box-shadow:
       0 0 0 2px #f4e6bf,
       0 2px 8px rgb(0 0 0 / 0.6);
-    rotate: 45deg;
+    transform: rotate(45deg);
   }
 
   /* Someone with a quest to give. */

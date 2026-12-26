@@ -1,8 +1,8 @@
 <!--
-  The character sheet: who the player is, their attributes, skills, and
-  progress.
+  The character sheet: who someone of the party is, what they wear, their
+  attributes, skills, and progress, and the pack that all share.
 
-  Depends on: core (state, party, character, content, medicine, text).
+  Depends on: core (state, party, character, gear, content, medicine, text).
 -->
 <script lang="ts">
   import {
@@ -20,17 +20,25 @@
   import type { Action } from '../core/actions';
   import { treatmentChance } from '../core/medicine';
   import { DAY } from '../core/time';
-  import { playerOf } from '../core/party';
+  import { OUTFIT_SLOTS } from '../core/appearance';
+  import { PLAYER_ID } from '../core/character';
+  import { partyMembers, playerOf } from '../core/party';
   import type { GameState } from '../core/state';
   import { fillText } from '../core/text';
 
   let {
     game,
     content,
+    canChange,
+    memberId = $bindable(),
     act,
   }: {
     game: GameState;
     content: GameContent;
+    /** Whether anyone can bind wounds and change clothes now. */
+    canChange: boolean;
+    /** Whose sheet it is. The hero's if nobody is named. */
+    memberId?: string | undefined;
     /** Performs an action. */
     act: (action: Action) => void;
   } = $props();
@@ -41,51 +49,74 @@
     return days === 1 ? 'a day left' : `${days} days left`;
   }
 
-  const player = $derived(playerOf(game));
-  const characterClass = $derived(content.classes[player.classId]);
-  /** Why they went to ask for help. The first village is what `{place}` in the words means. */
+  const members = $derived(partyMembers(game));
+  const member = $derived(members.find((m) => m.id === memberId) ?? playerOf(game));
+  const worn = $derived(
+    OUTFIT_SLOTS.flatMap((slot) => {
+      const gear = content.gear[member.worn[slot] ?? ''];
+      return gear ? [{ slot, gear }] : [];
+    }),
+  );
+  const pack = $derived(
+    Object.entries(game.pack).flatMap(([id, count]) => {
+      const gear = content.gear[id];
+      return gear ? [{ gear, count }] : [];
+    }),
+  );
+  const characterClass = $derived(content.classes[member.classId]);
+  /** Whether this is the hero, the only one sure to be from Ashfield. */
+  const isHero = $derived(member.id === PLAYER_ID);
+  /** Why the hero went to ask for help. It is the first village that `{place}` in the words means. */
   const errand = $derived(
     fillText(
-      content.backgrounds[player.backgroundId]?.errand ?? '',
+      content.backgrounds[member.backgroundId]?.errand ?? '',
       { ...game, placeId: game.world.startId },
       content,
     ),
   );
 </script>
 
-<h1>{player.name}</h1>
+{#if members.length > 1}
+  <div class="members" role="group" aria-label="The party">
+    {#each members as { id, givenName } (id)}
+      <button aria-pressed={id === member.id} onclick={() => (memberId = id)}>{givenName}</button>
+    {/each}
+  </div>
+{/if}
+
+<h1>{member.name}</h1>
 <p class="line quiet">
-  {characterClass?.name} of Ashfield, {content.backgrounds[
-    player.backgroundId
-  ]?.name.toLowerCase()}, of a {content.cultures[player.cultureId]?.name} family
+  {characterClass?.name}{isHero ? ' of Ashfield' : ''}, {content.backgrounds[
+    member.backgroundId
+  ]?.name.toLowerCase()}, of a {content.cultures[member.cultureId]?.name} family
 </p>
 <p>
-  {#each player.traits as id (id)}
+  {#each member.traits as id (id)}
     <span class="trait" title={content.traits[id]?.description}>{content.traits[id]?.name}</span>
   {/each}
 </p>
 
-<p class="quiet">{errand}</p>
+{#if isHero}<p class="quiet">{errand}</p>{/if}
 
 <dl class="vitals">
   <div>
     <dt>Health</dt>
-    <dd>{player.health} of {maxHealth(player)}</dd>
+    <dd>{member.health} of {maxHealth(member)}</dd>
   </div>
   <div>
     <dt>Level</dt>
-    <dd>{player.level}</dd>
+    <dd>{member.level}</dd>
   </div>
   <div>
     <dt>Experience</dt>
-    <dd>{player.xp} of {xpForLevel(player.level)}</dd>
+    <dd>{member.xp} of {xpForLevel(member.level)}</dd>
   </div>
 </dl>
 
-{#if player.injuries.length > 0}
+{#if member.injuries.length > 0}
   <h2>Injuries</h2>
   <ul class="injuries">
-    {#each player.injuries as { id, hoursLeft, treated } (id)}
+    {#each member.injuries as { id, hoursLeft, treated } (id)}
       {@const injury = content.injuries[id]}
       <li>
         <strong>{injury?.name}</strong>
@@ -101,12 +132,44 @@
         {#if !treated}
           <button
             class="link-button"
-            disabled={game.supplies.bandages < 1 || game.fight !== null}
-            onclick={() => act({ type: 'treat', characterId: player.id, injuryId: id })}
+            disabled={game.supplies.bandages < 1 || !canChange}
+            onclick={() => act({ type: 'treat', characterId: member.id, injuryId: id })}
           >
             Bind it ({treatmentChance(game, content, id)}%, one of {game.supplies.bandages} bandages)
           </button>
         {/if}
+      </li>
+    {/each}
+  </ul>
+{/if}
+
+{#if worn.length > 0 || pack.length > 0}
+  <h2>Gear</h2>
+  <ul class="gear" role="list">
+    {#each worn as { slot, gear } (slot)}
+      <li>
+        <strong title={gear.about}>{gear.name}</strong>
+        <button
+          class="link-button"
+          disabled={!canChange}
+          aria-label="Take off {gear.name}"
+          onclick={() => act({ type: 'take-off', slot, by: member.id })}
+        >
+          Take off
+        </button>
+      </li>
+    {/each}
+    {#each pack as { gear, count } (gear.id)}
+      <li class="spare">
+        <span title={gear.about}>{gear.name}{count > 1 ? `, ${count}` : ''}</span>
+        <button
+          class="link-button"
+          disabled={!canChange}
+          aria-label="Wear {gear.name}"
+          onclick={() => act({ type: 'wear', gearId: gear.id, by: member.id })}
+        >
+          Wear
+        </button>
       </li>
     {/each}
   </ul>
@@ -117,7 +180,7 @@
   {#each ATTRIBUTES as attribute (attribute)}
     <div title={ATTRIBUTE_INFO[attribute].about}>
       <dt>{ATTRIBUTE_INFO[attribute].name}</dt>
-      <dd>{player.attributes[attribute]}</dd>
+      <dd>{member.attributes[attribute]}</dd>
     </div>
   {/each}
 </dl>
@@ -134,11 +197,11 @@
   </thead>
   <tbody>
     {#each SKILLS as skill (skill)}
-      {@const { rank, progress } = player.skills[skill]}
+      {@const { rank, progress } = member.skills[skill]}
       <tr title={SKILL_INFO[skill].about}>
         <th scope="row">{SKILL_INFO[skill].name}</th>
         <td>{rank}</td>
-        <td>+{skillBonus(content, player, skill)}</td>
+        <td>+{skillBonus(content, member, skill)}</td>
         <td>{progress} of {progressForRank(rank)}</td>
       </tr>
     {/each}
@@ -165,6 +228,43 @@
     color: var(--parchment);
     background: var(--leather);
     border-radius: 1rem 0.8rem 1.1rem 0.7rem;
+  }
+
+  .members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .members button {
+    padding: 0.15rem 0.8rem;
+    color: var(--ink);
+    background: none;
+    border: 1px solid var(--edge);
+    border-radius: 0.3rem;
+    cursor: pointer;
+  }
+
+  .members button:hover,
+  .members button[aria-pressed='true'] {
+    color: #f8edcd;
+    background: var(--rust);
+  }
+
+  .gear {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gear li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.15rem 0;
+    border-bottom: 1px dotted var(--edge);
   }
 
   .injuries {

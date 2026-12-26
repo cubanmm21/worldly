@@ -58,6 +58,9 @@ export const testScene: Scene = {
 export const testContent: GameContent = {
   ...gameData,
   scenes: { ...gameData.scenes, [testScene.id]: testScene },
+  // The story does not begin by itself, so that tests can begin what they need.
+  chapters: {},
+  cues: {},
 };
 
 /** A valid character for tests: a human merchant from Aldermark. */
@@ -87,9 +90,7 @@ export function newTestGame(seed: string): GameState {
 
 /** Makes the game for `newTestGame`. */
 function makeGame(seed: string): GameState {
-  // The story has not begun, so that tests can begin what they need.
-  const quiet = { ...testContent, chapters: {}, cues: {} };
-  const game = createGame({ seed, character: testCharacter }, quiet);
+  const game = createGame({ seed, character: testCharacter }, testContent);
   const { x, z } = squareOf(game, game.placeId);
   // One step from the square's middle, so the game knows it is in town.
   const arrived = playTurn({ ...game, encounters: [] }, { ...testContent, scenes: {} }, (turn) =>
