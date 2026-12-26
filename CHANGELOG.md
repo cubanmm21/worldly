@@ -50,6 +50,8 @@ Rules:
 - The box for typing a world's seed. Every campaign gets a world of its own, and keeps it (M1-04).
 
 ### Fixed
+- The hero no longer speaks of Ashfield as if they had never seen it, and has more than one thing
+  to say about other settlements and bridges (M1-15).
 - Bridges where two roads run side by side had gaps in them, and one could not step onto a bridge
   from beside it (M1-05).
 - Ashfield was built in the style of a different land in every world. It and its country are now
