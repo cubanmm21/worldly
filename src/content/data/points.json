@@ -592,6 +592,168 @@
         }
       ],
       "sceneId": "after-end"
+    },
+    {
+      "id": "cave-loot",
+      "name": "A heap of loot",
+      "does": "Look through it",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "cave-loot"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "sceneId": "cave-loot"
+    },
+    {
+      "id": "cave-grain",
+      "name": "Stacked grain",
+      "does": "Look at the sacks",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "cave-grain"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "sceneId": "cave-grain"
+    },
+    {
+      "id": "straw-doll",
+      "name": "A straw doll",
+      "does": "Pick it up",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "straw-doll"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "sceneId": "cave-doll"
+    },
+    {
+      "id": "tally-stone",
+      "name": "A scratched stone",
+      "does": "Look at the marks",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "tally-stone"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "sceneId": "cave-tally"
+    },
+    {
+      "id": "still-pool",
+      "name": "A pool",
+      "does": "Look into the water",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "still-pool"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "sceneId": "cave-pool"
+    },
+    {
+      "id": "blank-door",
+      "name": "A door in the rock",
+      "does": "Look at the door",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "blank-door"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "sceneId": "cave-door"
     }
   ]
 }

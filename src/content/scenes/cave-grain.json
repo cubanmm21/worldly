@@ -1,0 +1,33 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "cave-grain",
+  "title": "Enough for a Winter",
+  "start": "sacks",
+  "passages": {
+    "sacks": {
+      "text": "Ashfield's sacks stand at the front. Behind them are others: a mill with two sails, a fish, a mark you do not know. All of them are stacked off the wet floor, on planks, as your own people would have done it.",
+      "choices": [
+        {
+          "id": "count",
+          "text": "Count them",
+          "goto": "count"
+        },
+        {
+          "id": "leave",
+          "text": "Go on",
+          "end": true
+        }
+      ]
+    },
+    "count": {
+      "text": "Forty-one. You know what a household eats. This would bring some sixty small mouths to spring, if nobody was greedy. Two of the sacks have been mended.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Go on",
+          "end": true
+        }
+      ]
+    }
+  }
+}
