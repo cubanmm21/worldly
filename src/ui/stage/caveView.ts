@@ -55,8 +55,11 @@ const THINNEST = 0.5;
 /** Within this many metres of the rooms the roof has an underside. */
 const HOLLOW = 0.9;
 
-/** The rock face that is drawn before the walls stands this far past the edge of a room. */
-const FACE_AT = 0.32;
+/**
+ * The rock face that is drawn before the walls stands this far past the edge of a room: a little
+ * inside it, since the ground's own squares begin to rise there.
+ */
+const FACE_AT = -0.2;
 /** Metres between two samples of it, rows of stone up it, and how far stones stand out. */
 const FACE = { step: 0.5, rows: 5, out: 0.2 } as const;
 
@@ -210,9 +213,7 @@ export class CaveView {
     for (let j = 0; j < count; j++) {
       for (let i = 0; i < count; i++) {
         const found = land.sites.caveAt(left + i * FACE.step, top + j * FACE.step)?.hollow;
-        // Where a cutting meets the rooms there is the way in, and no wall.
-        const away = found ? Math.min(found.roofed, found.open < 0.6 ? found.open : 9) : 9;
-        past[j * count + i] = away - FACE_AT;
+        past[j * count + i] = (found?.roofed ?? 9) - FACE_AT;
       }
       if (j % 8 === 7) yield;
     }
@@ -229,6 +230,9 @@ export class CaveView {
       const [dx, dz] = [b[0] - a[0], b[1] - a[1]];
       const long = Math.hypot(dx, dz);
       if (long < 0.01) return;
+      // Where a cutting meets the rooms there is the way in, and no wall.
+      const middle = land.sites.caveAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)?.hollow;
+      if (!middle || middle.open < 0.5) return;
       // The room lies to the right of the way from a to b.
       const [nx, nz] = [-dz / long, dx / long];
       const first = positions.length / 3;

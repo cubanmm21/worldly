@@ -134,7 +134,7 @@ export function skull(m: Mason, x: number, y: number, z: number, size: number, t
 }
 
 /** The bare ground of the camp, which every patch ends in. */
-const TRODDEN = '#a08560';
+const TRODDEN = '#83705a';
 
 /**
  * A patch lying on the ground: ash, soot, trampled filth. It follows the
@@ -216,8 +216,8 @@ export function nest(site: Site, x: number, z: number, size = 1): void {
       [
         [0.72 * size, 0],
         [0.66 * size, 0.13],
-        [0.36 * size, 0.17],
-        [0.001, 0.09],
+        [0.36 * size, 0.2],
+        [0.001, 0.22],
       ],
       9,
       { skin: 'thatch', tint: '#f0dca4', low: 0.8 },
@@ -227,8 +227,8 @@ export function nest(site: Site, x: number, z: number, size = 1): void {
       [
         [0.52 * size, 0.1],
         [0.44 * size, 0.23],
-        [0.2 * size, 0.27],
-        [0.001, 0.2],
+        [0.2 * size, 0.29],
+        [0.001, 0.3],
       ],
       8,
       { skin: 'felt', tint: site.pick(HIDES), low: 0.8 },
