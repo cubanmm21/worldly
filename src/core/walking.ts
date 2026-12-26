@@ -2,11 +2,12 @@
  * Walking: moving through the world step by step. Core has the last word on
  * where the player can go; the stage only shows it. See docs/design/open-world.md.
  *
- * Depends on: bands.ts, edge.ts, encounters.ts, fog.ts, land.ts, remarks.ts, sites.ts, time.ts, turn.ts,
+ * Depends on: bands.ts, blaze.ts, edge.ts, encounters.ts, fog.ts, land.ts, remarks.ts, sites.ts, time.ts, turn.ts,
  * world.ts; state.ts (type).
  */
 import { addEncounterAhead, addTownEncounters, dropDistantEncounters, hail } from './encounters';
 import { addBandAhead, dropDistantBands } from './bands';
+import { fireInTheWay } from './blaze';
 import { edgeInTheWay, turnBackAt } from './edge';
 import { clearFog } from './fog';
 import { landOf } from './land';
@@ -33,6 +34,7 @@ const SITE_RISE = 5;
 /**
  * Walks in a straight line to a nearby spot. Throws if something is in the way.
  * At the edge of the region the party stays where it is, and the hero says why.
+ * Before a line of fire it stays as well.
  */
 export function walk(turn: Turn, toX: number, toZ: number): void {
   const { state, dice } = turn;
@@ -45,6 +47,8 @@ export function walk(turn: Turn, toX: number, toZ: number): void {
 
   const edge = edgeInTheWay(state, turn.content, state.position, { x: toX, z: toZ });
   if (edge) return turnBackAt(turn, edge);
+  // What burns there says enough.
+  if (fireInTheWay(state, turn.content, state.position, { x: toX, z: toZ })) return;
 
   // Leaving the road or wandering about ends a journey by map.
   state.journey = null;

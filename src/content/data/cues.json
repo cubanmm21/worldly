@@ -799,6 +799,24 @@
       "sceneId": "ash-word-village"
     },
     {
+      "id": "morning-after",
+      "when": [
+        {
+          "chapter": "after"
+        }
+      ],
+      "waits": true,
+      "effects": [
+        {
+          "place": "ashfield",
+          "becomes": "burnt"
+        },
+        {
+          "untilHour": 6
+        }
+      ]
+    },
+    {
       "id": "nothing-more",
       "when": [
         {

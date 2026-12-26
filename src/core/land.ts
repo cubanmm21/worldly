@@ -189,6 +189,9 @@ export class Land {
   readonly #plans = new Map<string, TownPlan>();
   /** The settlements laid out by hand, by ID. */
   readonly #fixed = new Map<string, Fixed>();
+  /** Settlements whose camps are gone, and the state that this was read from. */
+  readonly #struck = new Set<string>();
+  #noted: Readonly<Record<string, string>> | undefined;
 
   /**
    * `layout` is that of the first village; without one it is laid out by
@@ -381,13 +384,29 @@ export class Land {
     return plan;
   }
 
+  /**
+   * Takes the camps of settlements that burn, or have burnt, off the land: the army left
+   * with everything it had. Called by `landOf`, so that a land is always that of the game
+   * asked about.
+   */
+  noteFires(places: Readonly<Record<string, string>>): void {
+    if (places === this.#noted) return;
+    this.#noted = places;
+    this.#struck.clear();
+    for (const [id, { layout }] of this.#fixed) {
+      if ((places[layout.id] ?? 'whole') !== 'whole') this.#struck.add(id);
+    }
+  }
+
   /** Whether someone can stand at a spot: inside the world, not in deep water or a wall. */
   canStand(x: number, z: number): boolean {
     if (x < 0 || z < 0 || x > LAND_WIDTH || z > LAND_HEIGHT) return false;
     if (this.heightAt(x, z) < -WADING_DEPTH) return false;
     for (const town of this.towns) {
       if (Math.abs(town.x - x) < town.extent && Math.abs(town.z - z) < town.extent) {
-        if (this.planOf(town.settlement.id).blocks(x, z)) return false;
+        const plan = this.planOf(town.settlement.id);
+        const isStruck = plan.blocksOnceStruck && this.#struck.has(town.settlement.id);
+        if (isStruck ? plan.blocksOnceStruck(x, z) : plan.blocks(x, z)) return false;
       }
     }
     return !this.sites.blocks(x, z);
@@ -798,7 +817,11 @@ export function worldFor(
 const lands = new WeakMap<World, Land>();
 
 /** The land of a game. Takes a moment the first time for each world. */
-export function landOf(game: { readonly seed: string; readonly world: World }): Land {
+export function landOf(game: {
+  readonly seed: string;
+  readonly world: World;
+  readonly places?: Readonly<Record<string, string>>;
+}): Land {
   let land = lands.get(game.world);
   if (!land) {
     // Without this check, a forgotten layout would quietly give another village.
@@ -807,5 +830,6 @@ export function landOf(game: { readonly seed: string; readonly world: World }): 
     land = new Land(game.seed, game.world, firstLayout(handmade.layouts), made);
     lands.set(game.world, land);
   }
+  if (game.places) land.noteFires(game.places);
   return land;
 }

@@ -314,6 +314,8 @@ export interface TownPlan {
   readonly cleared: readonly (Spot & { readonly radius: number })[];
   /** Whether a wall or a solid thing stands at a spot. */
   blocks(x: number, z: number): boolean;
+  /** The same once its camps are gone. Undefined if it has none. */
+  readonly blocksOnceStruck?: ((x: number, z: number) => boolean) | undefined;
   /** Whether a spot lies under a roof: on the footprint of a building, walls or not. */
   covers(x: number, z: number): boolean;
 }
@@ -559,19 +561,26 @@ function filed(boxes: readonly Box[]): (x: number, z: number) => boolean {
 }
 
 /** Completes a plan with the answers to what stands in the way, and what is under a roof. */
-export function finished(plan: Omit<TownPlan, 'blocks' | 'covers'>): TownPlan {
-  const solids = [
+export function finished(plan: Omit<TownPlan, 'blocks' | 'blocksOnceStruck' | 'covers'>): TownPlan {
+  const solids = (withCamps: boolean): Box[] => [
     ...plan.buildings.flatMap((b): Box[] =>
       b.inside
         ? wallsOf({ ...b, inside: b.inside })
         : [{ ...b, width: b.width + 0.5, depth: b.depth + 0.5 }],
     ),
-    ...[...plan.fixtures, ...plan.camps.flatMap((c) => c.fixtures)].flatMap((f) => {
-      const size = SOLID_SIZES[f.kind];
-      return size ? [{ ...f, width: size[0], depth: size[1] }] : [];
-    }),
+    ...[...plan.fixtures, ...(withCamps ? plan.camps.flatMap((c) => c.fixtures) : [])].flatMap(
+      (f) => {
+        const size = SOLID_SIZES[f.kind];
+        return size ? [{ ...f, width: size[0], depth: size[1] }] : [];
+      },
+    ),
   ];
-  return { ...plan, blocks: filed(solids), covers: filed(plan.buildings) };
+  return {
+    ...plan,
+    blocks: filed(solids(true)),
+    blocksOnceStruck: plan.camps.length > 0 ? filed(solids(false)) : undefined,
+    covers: filed(plan.buildings),
+  };
 }
 
 /** Whether a small thing stands within a building. */

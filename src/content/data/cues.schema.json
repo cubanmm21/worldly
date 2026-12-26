@@ -3098,6 +3098,11 @@
               ]
             }
           },
+          "waits": {
+            "description": "It waits until nobody talks or fights. One with a scene always does.",
+            "type": "boolean",
+            "const": true
+          },
           "sceneId": {
             "description": "The scene that begins. The cue then waits until nobody talks or fights.",
             "type": "string",

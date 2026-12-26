@@ -44,6 +44,10 @@ export const cueSchema = z
     id: idSchema.describe('Unique cue ID, e.g. "smoke-over-ashfield".'),
     when: conditions.describe('It happens as soon as all of these hold, and never again.'),
     effects: effects.describe('What changes.'),
+    waits: z
+      .literal(true)
+      .optional()
+      .describe('It waits until nobody talks or fights. One with a scene always does.'),
     sceneId: idSchema
       .optional()
       .describe('The scene that begins. The cue then waits until nobody talks or fights.'),
@@ -86,7 +90,7 @@ function settleCue(turn: Turn): boolean {
   const cue = Object.values(content.cues).find(
     (c) =>
       !Object.hasOwn(state.cues, c.id) &&
-      (c.sceneId === undefined || isFree(state)) &&
+      ((c.sceneId === undefined && !c.waits) || isFree(state)) &&
       allHold(c.when, state, content),
   );
   if (!cue) return false;
