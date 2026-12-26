@@ -42,6 +42,10 @@ Rules:
 
 ## [Unreleased]
 
+### Added
+- Design docs for characters, the world and travel, and the narrative engine
+  (M1-01).
+
 ## [0.1.0] - 2026-12-05
 
 The first playable release: the end of milestone M0 (Foundation).
