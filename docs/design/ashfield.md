@@ -163,7 +163,7 @@ never time for all of them.
 | Warned the elder, or showed Hest or Calt the chalked numbers | More villagers sleep dressed and near the fields. Hest remembers, and later doubts the official report |
 | Got the sealed barn or the shrine open | The people sheltering there live: the largest single difference |
 | Carried or led people out, house by house | Each is a named survivor, met again later with a home, a trade, and a memory of the hero |
-| Saved the elder's ledgers | **Proof.** Opens ways through the main story that are otherwise shut |
+| Saved the elder's ledgers | **Proof** that the monsters were real and the Crown was told. Opens ways through the main story that are otherwise shut |
 | Faced the figures by the fire | Cannot be won. Brings away something of theirs, and a scar |
 | Saved a tool of the smith's or the alchemist's, or the Company's book | That shop, or the chapter, starts again further along |
 
@@ -184,10 +184,38 @@ never time for all of them.
   standing rule in [people.md](people.md#the-four-friends) until the owner says
   otherwise. Trying changes how much of their homes and shops they bring.
 
+### The lie and the truth
+
+**The owner's word (2026-12-26).**
+
+| | |
+|---|---|
+| **What the world is told** | Rebels attacked and burnt Ashfield, and the hero is one of them |
+| **What happened** | Vane burnt it, because it had failed to send its levies, tributes, and taxes |
+| **Why it had failed** | Real monsters were raiding it. The village asked for help, and the Crown ignored it |
+
+- The lie is a great gift to the Crown. "Remember Ashfield" becomes its reason
+  for whatever it wanted to do anyway: curfews, passes, heavier levies,
+  garrisons, informers, arrests. This is what drives the loss of freedom and
+  order through the main story (M7), and the player sees it grow town by town:
+  posters, checkpoints, sermons, songs, a yearly day of mourning.
+- **Most people believe it**, and for decent reasons: they are frightened and
+  they grieve. They are not fools or villains, and may hate the hero for what
+  they think was done.
+- **The monsters are still there**, unanswered, and other villages are falling
+  behind on what they owe for the same reason. Ashfield can happen again.
+- **The truth can be found before the fire** by those who look: scorched north
+  fields, small splayed prints, a nearly empty barn, the elder's raid tallies,
+  and the administrator's stamped replies, which show that the Crown was told.
+  Nobody draws the conclusion for the player.
+- **Real rebels** hear the name too. Some admire the hero for a thing they did
+  not do; others are angry to be blamed for it. Whether to become what they
+  were called is the player's choice.
+
 ### The fugitive
 
-Vane meant the hero to be found in the ashes. They never were, so he gives them
-the blame instead: a warrant, a bounty, and a likeness on every
+Vane meant the hero to be found in the ashes. They never were, so he names them
+as one of the rebels who burnt it: a warrant, a bounty, and a likeness on every
 notice board.
 
 - **The secret: then he forgets them** (the owner's word). He takes it that a warrant and a price
@@ -214,13 +242,14 @@ main story. He burns Ashfield, frames the hero, and then forgets them. The
 thread below is the assistant's design; the main story itself is written with
 the owner in M7.
 
-- **Why he does it.** The village stopped sending its exports, and he wants an
-  example the whole Realm hears of. He takes this for clarity, not cruelty. The
+- **Why he does it.** The village failed in its levies, tributes, and taxes, and
+  he makes an example of it. He knows of the monsters, since the elder tells him
+  to his face, and it changes nothing. He takes this for clarity, not cruelty. The
   Obsidian Few do the work by his order, in the order of the chalked numbers,
   while the three companies are away on the roads.
 - **Before the fire** he is the warmest person in the village. He asks the
   hero's name, uses it, and asks after their past. The player should like him.
-- **After it** he is praised for bringing order to a village that "separatists"
+- **After it** he is praised for bringing order to a village that "rebels"
   burnt, and he rises. The hero hears of him from a distance: a proclamation, a
   new rank, a statue. As civil order decays, more places are "made clear".
 - **The way to him** goes through the others who were there, each of whom knows
