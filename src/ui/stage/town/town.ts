@@ -33,6 +33,7 @@ import { Site, type Marks, type Rooms } from './site';
 import type { Style } from './style';
 import { styleOf } from './styles';
 import { OPENED, townMaterials } from './surface';
+import { buildOldTower, buildOldWall } from './oldGate';
 import { buildTower, buildWall } from './walls';
 
 /** Small things built between two pauses. */
@@ -150,7 +151,10 @@ export function* raiseTown(
       const end = w - 0.15;
       const ends = [ground(-end, 0) - level, ground(end, 0) - level] as const;
       const site = new Site(mason, marks, b, seed, groundAround(b, level));
-      inFrame(b, level, () => buildWall(site, style, ends, b.variety));
+      inFrame(b, level, () => {
+        if (b.worn === undefined) buildWall(site, style, ends, b.variety);
+        else buildOldWall(site, ends, b.worn);
+      });
       continue;
     }
     const corners = [ground(-w, d), ground(w, d), ground(w, -d), ground(-w, -d)];
@@ -160,7 +164,11 @@ export function* raiseTown(
     const rooms = inside && roomsOf({ ...b, inside });
     if (inside) halls.push({ ...b, inside, floor, number: mason.building });
     const site = new Site(mason, marks, b, seed, groundAround(b, floor), rooms);
-    const build = PLAIN[b.use] ?? style.build;
+    const { worn } = b;
+    const build =
+      b.use === 'tower' && worn !== undefined
+        ? (at: Site): void => buildOldTower(at, worn)
+        : (PLAIN[b.use] ?? style.build);
     inFrame(b, floor, () => mason.as('wall', () => build(site, style)));
   }
   mason.building = 0;

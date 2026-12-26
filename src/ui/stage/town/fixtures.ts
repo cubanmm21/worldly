@@ -6,7 +6,7 @@
  * and greatRoom.ts.
  *
  * Depends on: the building kit (mason, parts, clutter, roofs, site, style),
- * encampment.ts, yards.ts, indoors.ts, greatRoom.ts, neighbours.ts, rooks/, wild/.
+ * encampment.ts, yards.ts, indoors.ts, greatRoom.ts, neighbours.ts, oldGate.ts, rooks/, wild/.
  */
 import type { FixtureKind } from '../../../core/townPlan';
 import { barrel, crate, firewood, GOODS, heap, jar, pot, sack, WOOD } from './clutter';
@@ -14,6 +14,7 @@ import { darker, type Coat, type Mason } from './mason';
 import { ARMY } from './encampment';
 import { GREAT_ROOM } from './greatRoom';
 import { FURNITURE } from './indoors';
+import { OLD_GATE } from './oldGate';
 import { IRON, lantern } from './parts';
 import { NEIGHBOURS } from './neighbours';
 import { layRoof } from './roofs';
@@ -391,6 +392,7 @@ const KINDS: Readonly<Record<FixtureKind, (site: Site, style: Style) => void>> =
   ...YARD,
   ...FURNITURE,
   ...GREAT_ROOM,
+  ...OLD_GATE,
   ...ROOKS,
   ...NEIGHBOURS,
   ...WILD,

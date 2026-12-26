@@ -7294,7 +7294,8 @@
           "at": [-5.6, 58.6],
           "faces": [0, 1],
           "size": [4.4, 4.4],
-          "floors": 2,
+          "floors": 1,
+          "worn": 0.15,
           "variety": 3,
           "bare": true
         },
@@ -7304,7 +7305,8 @@
           "at": [5.6, 58.6],
           "faces": [0, 1],
           "size": [4.4, 4.4],
-          "floors": 2,
+          "floors": 1,
+          "worn": 0.65,
           "variety": 5,
           "bare": true
         },
@@ -7315,6 +7317,7 @@
           "faces": [0, 1],
           "size": [7.3, 1.6],
           "floors": 1,
+          "worn": 0.3,
           "variety": 0,
           "bare": true
         },
@@ -7325,6 +7328,7 @@
           "faces": [0, 1],
           "size": [7.3, 1.6],
           "floors": 1,
+          "worn": 0.7,
           "variety": 3,
           "bare": true
         },
@@ -7335,6 +7339,7 @@
           "faces": [0, 1],
           "size": [7.3, 1.6],
           "floors": 1,
+          "worn": 0.15,
           "variety": 9,
           "bare": true
         },
@@ -7345,6 +7350,7 @@
           "faces": [0, 1],
           "size": [7.3, 1.6],
           "floors": 1,
+          "worn": 0.4,
           "variety": 12,
           "bare": true
         },
@@ -7355,6 +7361,7 @@
           "faces": [0, 1],
           "size": [7.3, 1.6],
           "floors": 1,
+          "worn": 0.8,
           "variety": 15,
           "bare": true
         }
@@ -7452,6 +7459,7 @@
         }
       ],
       "things": [
+        { "kind": "old-gate", "at": [0, 58.6], "faces": [0, 1] },
         {
           "kind": "drystone",
           "at": [25.15, 57.85],

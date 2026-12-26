@@ -351,6 +351,7 @@
                   "bridge-side",
                   "bare-stall",
                   "grain-scales",
+                  "old-gate",
                   "boarded",
                   "pond",
                   "fish-rack",

@@ -191,6 +191,7 @@
                             "bridge-side",
                             "bare-stall",
                             "grain-scales",
+                            "old-gate",
                             "boarded",
                             "pond",
                             "fish-rack",
@@ -510,6 +511,7 @@
                         "bridge-side",
                         "bare-stall",
                         "grain-scales",
+                        "old-gate",
                         "boarded",
                         "pond",
                         "fish-rack",
@@ -719,6 +721,12 @@
                 "bare": {
                   "description": "Whether nothing is left lying beside it by chance.",
                   "type": "boolean"
+                },
+                "worn": {
+                  "description": "For walls and towers: how far they have come down, 0 hardly, 1 almost gone.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
                 },
                 "chalk": {
                   "description": "The number chalked on its door, once somebody has been round with chalk.",
@@ -954,6 +962,7 @@
                               "bridge-side",
                               "bare-stall",
                               "grain-scales",
+                              "old-gate",
                               "boarded",
                               "pond",
                               "fish-rack",
@@ -1408,6 +1417,7 @@
                     "bridge-side",
                     "bare-stall",
                     "grain-scales",
+                    "old-gate",
                     "boarded",
                     "pond",
                     "fish-rack",

@@ -115,6 +115,8 @@ export interface Building {
   readonly floors: number;
   /** A number from 0 to 999 for the stage to vary its looks by. */
   readonly variety: number;
+  /** For walls and towers of poor towns: how far they have come down, 0 hardly, 1 almost gone. */
+  readonly worn?: number;
   /** What a clerk chalks on its door, once he has been round. */
   readonly chalk?: number;
   /** Its rooms, if one can walk into it. */
@@ -238,6 +240,7 @@ export const FIXTURE_KINDS = [
   'bridge-side',
   'bare-stall',
   'grain-scales',
+  'old-gate',
   'boarded',
   'pond',
   'fish-rack',

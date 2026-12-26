@@ -92,6 +92,7 @@ const LOOSE_SIZES: Readonly<Partial<Record<FixtureKind, At>>> = {
   'empty-peg': [0.4, 0.4],
   'new-turf': [3.6, 3.6],
   bucket: [0.5, 0.5],
+  'old-gate': [7, 0.5],
 };
 /** How high things are, in metres, for clicking them. */
 const HEIGHTS: Readonly<Partial<Record<FixtureKind, number>>> = {
@@ -121,6 +122,7 @@ const HEIGHTS: Readonly<Partial<Record<FixtureKind, number>>> = {
   'empty-peg': 0.4,
   'new-turf': 0.2,
   bucket: 0.4,
+  'old-gate': 3.6,
 };
 const USUAL_HEIGHT = 1.3;
 /** The same for buildings: each floor, and the roof. */
