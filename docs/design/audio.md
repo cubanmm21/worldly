@@ -15,11 +15,12 @@ melancholy, D minor, about 93 beats a minute.
 |---|---|---|
 | Menu and character creation | `main-theme` | Placeholder |
 | The open world | `open-country` | Placeholder |
-| Each homeland (six), the inn, night, combat, danger | | To make |
+| A fight, until it has ended | `combat-road` | Placeholder |
+| Each homeland (six), the inn, night, danger, and fights elsewhere | | To make |
 
 ## Placeholders must never be released
 
-**The two tracks above were made on Suno's free plan, for personal use only.
+**The tracks above were made on Suno's free plan, for personal use only.
 They must be gone before anything is released, free or not** (the owner's
 instruction). A later paid plan does not cover them: make each one again, from
 the prompt, after upgrading.
@@ -45,3 +46,11 @@ through open countryside. Soft felt piano and airy wooden flute, gentle harp,
 light warm strings held long. Sparse, spacious, unhurried, slightly melancholy
 but hopeful, small simple motifs with long pauses, even quiet dynamics, no big
 climax, no vocals, no drums, D minor, 72 BPM.
+
+**A fight on the road:** Instrumental fantasy RPG battle theme, turn-based
+combat, driving and adventurous rather than grim. Fast staccato string ostinato,
+taiko and frame drums, felt piano in low octaves, wooden flute and solo violin
+trading a short catchy melody, French horn answers. Live acoustic instruments,
+D minor, 140 BPM, steady tempo. Starts at full energy with no intro, keeps even
+intensity throughout, seamless loop, no fade out, no ending, no slow section.
+It repeats without a pause, so its end is cut to a bar if the join is heard.

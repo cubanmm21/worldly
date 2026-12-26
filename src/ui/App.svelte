@@ -19,8 +19,10 @@
   const session = new GameSession({ store: getSaveStore(), content: gameData });
   void session.refresh();
 
+  /** Whether a fight is on. It has its own music, until it is decided. */
+  const fighting = $derived(!!session.game?.fight && !session.game.fight.fight.ending);
   $effect(() => {
-    music.play(session.screen === 'playing' ? 'world' : 'menu');
+    music.play(session.screen !== 'playing' ? 'menu' : fighting ? 'combat' : 'world');
   });
 </script>
 

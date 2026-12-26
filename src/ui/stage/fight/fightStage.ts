@@ -112,6 +112,8 @@ export class FightStage {
   #bands: readonly Band[] = [];
   /** The latest fight in core, and as far as it has been shown. */
   #bout: Bout | undefined;
+  /** What the controls were last given. Kept while only the pointer moves, so they rest. */
+  #view: Bout | undefined;
   #shown: Fight | undefined;
   #reach: Reach | undefined;
   #aim: Aim = { kind: 'go' };
@@ -210,6 +212,7 @@ export class FightStage {
     this.#staging.play(newsOf(fight));
     // Loaded in the middle, there is nothing to play.
     if (newsOf(fight).length === 0) this.#shown = structuredClone(fight);
+    this.#view = undefined;
     this.#reach = undefined;
     this.#thinking = undefined;
     this.#stale = true;
@@ -374,6 +377,7 @@ export class FightStage {
 
   #begin(game: GameState, fight: Fight): void {
     this.#shown = structuredClone(fight);
+    this.#view = undefined;
     this.#told = [];
     this.#aim = { kind: 'go' };
     this.#decisions = 0;
@@ -404,6 +408,7 @@ export class FightStage {
     const fight = this.#shown;
     this.#bout = undefined;
     this.#shown = undefined;
+    this.#view = undefined;
     this.#aimed = undefined;
     this.#plan = [];
     this.#staging.clear();
@@ -442,6 +447,7 @@ export class FightStage {
   /** An event has been played as far as it changes anything. */
   #onShown(event: FightEvent): void {
     if (this.#shown) showEvent(this.#shown, event);
+    this.#view = undefined;
     this.#told = [...this.#told.slice(1 - TOLD), { id: ++this.#count, event }];
     if (event.type === 'turn') this.#decisions = 0;
     if (event.type === 'escaped') this.#remove(event.who);
@@ -484,6 +490,7 @@ export class FightStage {
   #catchUp(fight: Fight): void {
     if (this.#shown === fight) return;
     this.#shown = fight;
+    this.#view = undefined;
     this.#stale = true;
   }
 
@@ -532,7 +539,7 @@ export class FightStage {
       sent,
     });
     this.#host.onView({
-      bout: { ...bout, fight },
+      bout: (this.#view ??= { ...bout, fight: structuredClone(fight) }),
       yours,
       aim: this.#aim,
       preview,

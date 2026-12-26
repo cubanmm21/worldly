@@ -68,11 +68,7 @@ export function aimAt(bout: Bout, aim: Aim, { spot, targetId, at }: Pointed, rea
   /** An action that is done from here, or not at all. */
   const simply = (action: FightAction, preview: Partial<Preview> = {}): Aimed =>
     done({ ...preview, action, problem: problemWith(bout, action) });
-  const names = (plan: MovePlan): string[] => [
-    ...new Set(
-      plan.openings.map((o) => bout.fight.fighters.find((f) => f.id === o.by)?.name ?? ''),
-    ),
-  ];
+  const names = (plan: MovePlan): string[] => [...new Set(plan.openings.map((o) => o.by))];
 
   /** Does something to someone, after walking up to them if that is what it takes. */
   const reachFor = (

@@ -45,4 +45,4 @@ export { openingsOn, planMove, reachOf, type MovePlan, type Opening, type Reach 
 export { sees, strikeOdds, type Odds, type Reason } from './odds';
 export { predictPush, type PushResult } from './pushing';
 export { beginFight, chanceUnnoticed, type FightStart, type Step } from './turns';
-export { aftermath, riseChance, type Aftermath, type Survivor } from './wounds';
+export { aftermath, DRAUGHT_HEALS, riseChance, type Aftermath, type Survivor } from './wounds';

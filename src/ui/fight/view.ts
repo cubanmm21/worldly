@@ -34,7 +34,10 @@ export interface Preview {
   readonly shove: ShoveOdds | undefined;
   /** The movement it takes, in metres. */
   readonly cost: number | undefined;
-  /** The names of those who would get to strike on the way. */
+  /**
+   * Those who would get to strike on the way: their ids, or their names. Ids are
+   * better, as two bandits have the same name.
+   */
   readonly openings: readonly string[];
 }
 

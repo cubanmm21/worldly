@@ -15,6 +15,7 @@
   import Opening from './Opening.svelte';
   import { remarks } from './remarks.svelte';
   import type { Sight } from './stage/cameraRig';
+  import Aftermath from './fight/Aftermath.svelte';
   import FightControls from './fight/FightControls.svelte';
   import type { FightView } from './fight/view';
   import { Stage, type Lesson, type Prompt } from './stage/stage';
@@ -22,11 +23,14 @@
   let {
     session,
     onPlace,
+    quiet,
     children,
   }: {
     session: GameSession;
     /** Called when the player clicks a settlement on the map. */
     onPlace: (settlementId: string) => void;
+    /** Whether a panel is open, which has the keys. */
+    quiet: boolean;
     children?: Snippet;
   } = $props();
 
@@ -104,7 +108,7 @@
     <span>{partOfDay(clock.hour)}</span>
     Day {clock.dayOfSeason} of {clock.season}, year {clock.year}
   </p>
-  {#if prompt && !session.game?.scene}
+  {#if prompt && !fight && !session.game?.scene}
     <button class="prompt" onclick={() => stage?.use()}><kbd>E</kbd> {prompt.text}</button>
   {/if}
   {#if sight !== 'hero' && !session.opening}
@@ -114,7 +118,9 @@
     <Opening game={session.game} content={session.content} {descend} />
   {:else}
     {#if fight && stage}
-      <FightControls view={fight} controls={stage.fight} content={session.content} />
+      <FightControls view={fight} controls={stage.fight} content={session.content} {quiet}>
+        {#snippet aftermath()}<Aftermath bout={fight!.bout} />{/snippet}
+      </FightControls>
     {/if}
     {@render children?.()}
     <Hints

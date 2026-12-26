@@ -50,7 +50,7 @@
 <svelte:window {onkeydown} onpagehide={() => session.saveNow()} />
 
 {#if session.game}
-  <WorldView {session} onPlace={showPlace}>
+  <WorldView {session} onPlace={showPlace} quiet={panel !== undefined}>
     <nav class="bar" aria-label="Panels">
       {#each PANELS as { id, name, shown } (id)}
         <button aria-pressed={panel === id} onclick={() => (panel = panel === id ? undefined : id)}>
@@ -62,7 +62,9 @@
       </button>
     </nav>
 
-    <News {session} />
+    {#if !session.game.fight}
+      <News {session} />
+    {/if}
 
     {#if session.problem}
       <p class="problem" role="alert">{session.problem}</p>
