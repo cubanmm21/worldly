@@ -8,8 +8,8 @@
 import type { Animal } from './animals';
 import type { BandKind } from './bands';
 import type { CharacterData } from './character';
-import type { Edge } from './edge';
 import type { Layout } from './layout';
+import type { Region } from './region';
 import type { Remark } from './remarks';
 import type { FightContent } from './fight/fight';
 import type { Resident } from './residents';
@@ -30,8 +30,8 @@ export interface GameContent extends CharacterData, FightContent {
   readonly layouts: Readonly<Record<string, Layout>>;
   /** Places made by hand outside the settlements of the template world. */
   readonly sites: Readonly<Record<string, Site>>;
-  /** How far the hero can go in the template world, for now. */
-  readonly region: Readonly<Record<string, Edge>>;
+  /** The parts of the template world made by hand: how far the hero can go, and extra ways. */
+  readonly region: Readonly<Record<string, Region>>;
   /** Animals that are in every world. */
   readonly animals: Readonly<Record<string, Animal>>;
   /** People who are in every world. */

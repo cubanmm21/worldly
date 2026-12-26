@@ -14,6 +14,7 @@ import { bandKindSchema } from '../core/bands';
 import type { GameContent } from '../core/content';
 import type { Condition } from '../core/conditions';
 import { cultureSchema, TERRAINS } from '../core/culture';
+import { regionSchema, type Region } from '../core/region';
 import { remarkSchema, type Remark } from '../core/remarks';
 import { abilitySchema } from '../core/fight/abilities';
 import { foeSchema } from '../core/fight/foes';
@@ -21,7 +22,7 @@ import { armourSchema, FISTS, weaponSchema } from '../core/fight/gear';
 import { injurySchema } from '../core/fight/injuries';
 import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
-import { edgeLineId, edgeSchema, type Edge } from '../core/edge';
+import { edgeLineId } from '../core/edge';
 import { firstLayout, useHandmade } from '../core/land';
 import { applyHandwork, handworkSchema } from '../core/handwork';
 import { layoutSchema, type Layout } from '../core/layout';
@@ -88,7 +89,7 @@ export const tables = {
   injuries: { entry: injurySchema, file: injuries },
   places: { entry: placeTextSchema, file: places },
   races: { entry: raceSchema, file: races },
-  region: { entry: edgeSchema, file: region },
+  region: { entry: regionSchema, file: region },
   remarks: { entry: remarkSchema, file: remarks },
   residents: { entry: residentSchema, file: residents },
   sites: { entry: siteSchema, file: sites },
@@ -299,21 +300,21 @@ function finished<T extends Layout | Site>(
 }
 
 /** What the hero says about sites, and at the edges of the region, as remarks like any other. */
-function placeLines(all: readonly Site[], edges: readonly Edge[]): Record<string, Remark> {
+function placeLines(all: readonly Site[], regions: readonly Region[]): Record<string, Remark> {
   const line = (id: string, text: string, moment: Remark['moment']): [string, Remark] => [
     id,
     { id, text, moment, by: ['hero'] },
   ];
   return Object.fromEntries([
     ...all.flatMap((s) => s.says.map((text, i) => line(siteLineId(s.id, i), text, 'site'))),
-    ...edges.flatMap((e) => e.lines.map((text, i) => line(edgeLineId(e.id, i), text, 'edge'))),
+    ...regions.flatMap((e) => e.lines.map((text, i) => line(edgeLineId(e.id, i), text, 'edge'))),
   ]);
 }
 
 /** Loads and checks everything. */
 function loadGameData(): GameContent {
   const allSites = finished(drawnSites);
-  const edges = loadTable('region', edgeSchema, tables.region.file);
+  const regions = loadTable('region', regionSchema, tables.region.file);
   const data: GameContent = {
     abilities: loadTable('abilities', abilitySchema, tables.abilities.file),
     animals: loadTable('animals', animalSchema, tables.animals.file),
@@ -324,14 +325,14 @@ function loadGameData(): GameContent {
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
     layouts: finished(drawnLayouts),
     sites: allSites,
-    region: edges,
+    region: regions,
     foes: loadTable('foes', foeSchema, tables.foes.file),
     injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
     races: loadTable('races', raceSchema, tables.races.file),
     remarks: {
       ...loadTable('remarks', remarkSchema, tables.remarks.file),
-      ...placeLines(Object.values(allSites), Object.values(edges)),
+      ...placeLines(Object.values(allSites), Object.values(regions)),
     },
     residents: loadTable('residents', residentSchema, tables.residents.file),
     traits: loadTable('traits', traitSchema, tables.traits.file),

@@ -108,7 +108,10 @@ export function isSameTarget(a: Target, b: Target): boolean {
 }
 
 /** What handwork can be applied to: a layout, or a site, which has no camps. */
-export type Handmade = Pick<Layout, 'id' | 'buildings' | 'fields' | 'things' | 'plants' | 'cleared'> &
+export type Handmade = Pick<
+  Layout,
+  'id' | 'buildings' | 'fields' | 'things' | 'plants' | 'cleared'
+> &
   Partial<Pick<Layout, 'camps' | 'checkpoint' | 'hidden'>>;
 
 /**

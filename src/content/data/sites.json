@@ -2,120 +2,177 @@
   "$schema": "./sites.schema.json",
   "sites": [
     {
-      "id": "sample-shrine",
-      "name": "the Sample Shrine",
-      "kind": "shrine",
-      "at": [150, -160],
-      "faces": [-1, 0],
-      "reach": 16,
+      "id": "crest",
+      "name": "the crest",
+      "kind": "landmark",
+      "at": [20, 215],
+      "faces": [0, -1],
+      "reach": 45,
+      "onRoad": true,
       "ground": [
         {
-          "do": "level",
-          "height": 0.6,
-          "bank": 7,
-          "at": [150, -160],
-          "radius": 7
+          "do": "fill",
+          "height": 20.5,
+          "from": "sea",
+          "bank": 58,
+          "rough": 5,
+          "at": [20, 215],
+          "faces": [0, -1],
+          "size": [95, 12]
         }
       ],
-      "lanes": [
-        [
-          [136, -160],
-          [145, -160]
-        ]
-      ],
-      "yards": [
-        {
-          "at": [146, -160],
-          "faces": [-1, 0],
-          "size": [6, 4]
-        }
-      ],
-      "buildings": [
-        {
-          "id": "shrine",
-          "use": "shrine",
-          "at": [152, -160],
-          "faces": [-1, 0],
-          "size": [5, 6],
-          "floors": 1
-        }
-      ],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
       "fields": [],
-      "things": [
+      "things": [],
+      "plants": [],
+      "cleared": [
         {
-          "kind": "lamp",
-          "at": [145, -157.6],
-          "faces": [-1, 0]
+          "at": [20, 205],
+          "radius": 45
         }
       ],
       "spots": [
         {
-          "id": "before-the-door",
-          "at": [145, -160],
-          "faces": [1, 0],
-          "note": "Whoever prays here."
+          "id": "overlook",
+          "at": [20, 210],
+          "faces": [0, -1],
+          "note": "Whoever looks down on the village."
         }
       ],
-      "plants": [
-        {
-          "species": "oak",
-          "at": [156, -152],
-          "turn": 0,
-          "size": 1.1
-        }
-      ],
-      "cleared": [
-        {
-          "at": [150, -160],
-          "radius": 9
-        }
-      ],
-      "seenFrom": 70,
-      "says": ["Someone still lights that lamp."],
-      "marked": "seen"
+      "seenFrom": 45,
+      "says": ["All of Ashfield, from up here."],
+      "marked": "start"
     },
     {
-      "id": "sample-hollow",
-      "name": "the Sample Hollow",
-      "kind": "cave",
-      "at": [-330, -262],
+      "id": "ford",
+      "name": "the ford",
+      "kind": "crossing",
+      "at": [55, 560],
       "faces": [0, -1],
-      "reach": 46,
+      "reach": 16,
+      "onRoad": true,
       "ground": [
         {
           "do": "cut",
-          "height": -5,
-          "bank": 13,
-          "rough": 2,
-          "at": [-330, -262],
-          "radius": 17
-        },
-        {
-          "do": "cut",
-          "height": [-4.8, -3, 0.5],
-          "bank": 5,
-          "rough": 0.6,
+          "from": "sea",
+          "height": [2.2, -0.2, -1, -0.3, -0.3, -1, -1.2, -1.3],
+          "bank": 20,
+          "rough": 1.5,
           "line": [
-            [-330, -276],
-            [-328, -290],
-            [-330, -306]
+            [175, 612],
+            [115, 588],
+            [82, 571],
+            [62, 562],
+            [48, 558],
+            [20, 555],
+            [-50, 566],
+            [-125, 578]
           ],
           "width": 5
         }
       ],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [],
+      "plants": [],
+      "cleared": [],
+      "spots": [
+        {
+          "id": "south-bank",
+          "at": [54, 549],
+          "faces": [0, 1],
+          "note": "Whoever looks at the water."
+        },
+        {
+          "id": "north-bank",
+          "at": [56, 571],
+          "faces": [0, -1],
+          "note": "The same from the other side."
+        }
+      ],
+      "seenFrom": 30,
+      "says": ["Shallow enough here. Mind the stones."],
+      "marked": "seen"
+    },
+    {
+      "id": "rooks-hollow",
+      "name": "the Rooks' Hollow",
+      "kind": "camp",
+      "at": [20, 890],
+      "faces": [0, -1],
+      "reach": 90,
+      "ground": [
+        {
+          "do": "cut",
+          "height": -7,
+          "bank": 8,
+          "rough": 2.5,
+          "at": [20, 890],
+          "radius": 32
+        },
+        {
+          "do": "cut",
+          "height": [-7, -3.6, 0],
+          "bank": 5,
+          "rough": 0.8,
+          "line": [
+            [20, 864],
+            [13, 842],
+            [17, 814]
+          ],
+          "width": 6
+        },
+        {
+          "do": "cut",
+          "height": [-7, -3.8, 0],
+          "bank": 5,
+          "rough": 0.8,
+          "line": [
+            [44, 892],
+            [68, 899],
+            [94, 895]
+          ],
+          "width": 5
+        },
+        {
+          "do": "fill",
+          "height": -5.6,
+          "bank": 0.7,
+          "at": [20, 911],
+          "faces": [0, -1],
+          "size": [12, 7]
+        },
+        {
+          "do": "fill",
+          "height": [-5.6, -7],
+          "bank": 0.5,
+          "line": [
+            [25, 911],
+            [32, 911]
+          ],
+          "width": 2.4
+        }
+      ],
       "lanes": [
         [
-          [-330, -304],
-          [-328, -290],
-          [-330, -274],
-          [-330, -248]
+          [20, 866],
+          [20, 884],
+          [20, 904]
+        ],
+        [
+          [46, 892],
+          [24, 888]
         ]
       ],
       "yards": [
         {
-          "at": [-330, -264],
+          "at": [20, 890],
           "faces": [0, -1],
-          "size": [12, 10]
+          "size": [16, 14]
         }
       ],
       "buildings": [],
@@ -123,130 +180,146 @@
       "things": [
         {
           "kind": "cook-fire",
-          "at": [-329, -265],
+          "at": [20, 890],
           "faces": [0, -1]
         },
         {
-          "kind": "tent",
-          "at": [-339, -261],
+          "kind": "brazier",
+          "at": [15, 909],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "lean-to",
+          "at": [4, 884],
           "faces": [1, 0]
         },
         {
           "kind": "barrels",
-          "at": [-326.6, -243],
+          "at": [22.4, 934],
           "faces": [-1, 0]
         },
         {
           "kind": "brazier",
-          "at": [-328.8, -219],
+          "at": [20, 953],
           "faces": [0, -1]
         },
         {
           "kind": "bedrolls",
-          "at": [-333.2, -217],
+          "at": [14.4, 949],
           "faces": [1, 0]
         },
         {
-          "kind": "lamp",
-          "at": [-305, -216.5],
+          "kind": "brazier",
+          "at": [45.5, 964],
           "faces": [0, -1]
         },
         {
           "kind": "stores",
-          "at": [-302, -212],
+          "at": [51, 964.6],
           "faces": [0, -1]
         }
       ],
       "spots": [
         {
+          "id": "south-way",
+          "at": [20, 864],
+          "faces": [0, -1],
+          "note": "A guard of the way in from the south."
+        },
+        {
+          "id": "east-way",
+          "at": [45, 892],
+          "faces": [1, 0],
+          "note": "A guard of the way in from the east."
+        },
+        {
           "id": "by-the-fire",
-          "at": [-327, -267],
+          "at": [23, 887],
           "faces": [-1, 1],
-          "note": "A guard."
+          "note": "Someone by the fire."
+        },
+        {
+          "id": "on-the-platform",
+          "at": [20, 911],
+          "faces": [0, -1],
+          "note": "Whoever commands."
+        },
+        {
+          "id": "first-room",
+          "at": [18, 949],
+          "faces": [0, -1],
+          "note": "Someone in the first room."
         },
         {
           "id": "far-room",
-          "at": [-304, -215],
+          "at": [50, 960],
           "faces": [-1, 0],
-          "note": "Whoever waits at the end."
+          "note": "Someone at the end of the cave."
         }
       ],
-      "plants": [
-        {
-          "species": "bush",
-          "at": [-344, -279],
-          "turn": 20,
-          "size": 1.2
-        },
-        {
-          "species": "boulder",
-          "at": [-322, -288],
-          "turn": 70,
-          "size": 1.1
-        }
-      ],
+      "plants": [],
       "cleared": [
         {
-          "at": [-330, -262],
-          "radius": 20
+          "at": [20, 890],
+          "radius": 38
         }
       ],
       "cave": {
         "rooms": [
           {
             "id": "first-room",
-            "at": [-330, -219],
-            "radius": 6,
-            "floor": -5.6,
-            "height": 4.6
+            "at": [18, 951],
+            "radius": 7,
+            "floor": -7.6,
+            "height": 4.8
           },
           {
             "id": "far-room",
-            "at": [-304, -215],
+            "at": [50, 962],
             "faces": [0, -1],
-            "size": [13, 10],
-            "floor": -7,
-            "height": 4.2
+            "size": [14, 10],
+            "floor": -9,
+            "height": 4.4
           }
         ],
         "passages": [
           {
             "id": "cutting",
             "line": [
-              [-330, -250],
-              [-330, -237]
+              [20, 917],
+              [20, 929]
             ],
             "width": 4.4,
-            "floor": -5,
+            "floor": -7,
             "open": true
           },
           {
             "id": "mouth",
             "line": [
-              [-330, -237],
-              [-329, -230],
-              [-330, -222]
+              [20, 929],
+              [21, 938],
+              [19, 947]
             ],
             "width": 3.4,
-            "floor": [-5, -5.3, -5.6],
+            "floor": [-7, -7.3, -7.6],
             "height": 3
           },
           {
             "id": "bend",
             "line": [
-              [-326, -219],
-              [-318, -221],
-              [-313, -217],
-              [-308, -215]
+              [22, 951],
+              [31, 952],
+              [37, 957],
+              [46, 962]
             ],
             "width": 3,
-            "floor": [-5.6, -6.2, -6.8, -7],
+            "floor": [-7.6, -8.2, -8.7, -9],
             "height": 2.8
           }
         ]
       },
-      "seenFrom": 45,
-      "says": ["A hollow in the hill. And smoke."],
+      "seenFrom": 60,
+      "says": ["There. Down in the hollow. Fires."],
       "marked": "heard"
     }
   ]

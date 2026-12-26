@@ -88,7 +88,9 @@ export class DraftLand extends Land {
   waysOf(plan: TownPlan): Ways {
     const reach = plan.radius * 4;
     const near = (p: Spot): boolean => Math.hypot(p.x - plan.x, p.z - plan.z) < reach;
-    const roads = this.roads.map((r) => r.points.filter(near)).filter((r) => r.length > 0);
+    const roads = [...this.roads, ...this.ways]
+      .map((r) => r.points.filter(near))
+      .filter((r) => r.length > 0);
     return {
       ways: [...plan.streets, ...plan.camps.flatMap((c) => c.lanes), ...roads],
       spots: [...plan.spots, ...plan.camps.flatMap((c) => c.spots)],

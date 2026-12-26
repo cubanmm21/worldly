@@ -1506,9 +1506,9 @@
       }
     },
     {
-      "id": "hartton",
-      "name": "Hartton",
-      "home": "place-42",
+      "id": "kingstead",
+      "name": "Kingstead",
+      "home": "place-67",
       "radius": 48,
       "reach": 72,
       "squareRadius": 9,
@@ -1681,7 +1681,7 @@
       ],
       "spots": [
         {
-          "id": "hartton-square",
+          "id": "kingstead-square",
           "at": [0, -6],
           "faces": [0, -1],
           "note": "Someone in the square."
@@ -1690,9 +1690,9 @@
       "camps": []
     },
     {
-      "id": "oakton",
-      "name": "Oakton",
-      "home": "place-51",
+      "id": "stowbridge",
+      "name": "Stowbridge",
+      "home": "place-65",
       "radius": 72,
       "reach": 96,
       "squareRadius": 12,
@@ -1945,7 +1945,7 @@
       ],
       "spots": [
         {
-          "id": "oakton-square",
+          "id": "stowbridge-square",
           "at": [0, -6],
           "faces": [0, -1],
           "note": "Someone in the square."

@@ -37,26 +37,37 @@ it('shows the region', () => {
 
   lines.push('Settlements:');
   for (const t of land.towns.filter(near)) {
-    lines.push(`  ${t.settlement.id} ${t.settlement.name} (${t.settlement.kind}) ${at(t)}, level ${t.level.toFixed(1)}`);
+    lines.push(
+      `  ${t.settlement.id} ${t.settlement.name} (${t.settlement.kind}) ${at(t)}, level ${t.level.toFixed(1)}`,
+    );
   }
   lines.push('Sites:');
   for (const { site, level } of land.sites.all) {
     lines.push(`  ${site.id} (${site.kind}) ${site.at.join(', ')}, level ${level.toFixed(1)}`);
   }
+  lines.push(
+    'Ways drawn by hand:',
+    ...land.ways.map((w) => `  ${w.id} (${w.kind}), ${w.points.length} points`),
+  );
   lines.push('Roads, a point every 50 m or so:');
   for (const r of land.roads) {
     const points = r.points.filter((p, i) => i % 10 === 0 && near(p));
-    if (points.length > 0) lines.push(`  ${r.from} to ${r.to} (${r.kind}): ${points.map(at).join(' | ')}`);
+    if (points.length > 0)
+      lines.push(`  ${r.from} to ${r.to} (${r.kind}): ${points.map(at).join(' | ')}`);
   }
   lines.push(`Heights every ${STEP} m; # is a road:`);
   const easts = Array.from({ length: WIDE }, (_, i) => midEast + (i - (WIDE - 1) / 2) * STEP);
-  lines.push(`       ${easts.map((e) => (Math.round(e / STEP) % 2 === 0 ? e.toFixed(0) : '').padStart(5)).join('')}`);
+  lines.push(
+    `       ${easts.map((e) => (Math.round(e / STEP) % 2 === 0 ? e.toFixed(0) : '').padStart(5)).join('')}`,
+  );
   for (let j = 0; j < HIGH; j++) {
     const north = midNorth + ((HIGH - 1) / 2 - j) * STEP;
     const row = easts.map((east) => {
       const { x, z } = land.onMap([east, north]);
       const road = land.roadAt(x, z);
-      return `${land.heightAt(x, z).toFixed(0)}${road && road.distance < Math.max(3, STEP / 3) ? '#' : ''}`.padStart(5);
+      return `${land.heightAt(x, z).toFixed(0)}${road && road.distance < Math.max(3, STEP / 3) ? '#' : ''}`.padStart(
+        5,
+      );
     });
     lines.push(`${north.toFixed(0).padStart(6)} ${row.join('')}`);
   }

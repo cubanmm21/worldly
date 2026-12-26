@@ -84,6 +84,12 @@ const shapeFields = {
     .describe(
       'In metres above the level of the site, or for "add" above the land. Along a line it may be a list, one for each point.',
     ),
+  from: z
+    .enum(['site', 'sea'])
+    .optional()
+    .describe(
+      'What `height` is measured from: the level of the site, or the sea. All water lies level with the sea, so a creek is a cut from the "sea" to below 0; up to 0.5 metres deep it can be waded. "site" if left out.',
+    ),
   bank: z
     .number()
     .min(0.2)
@@ -123,7 +129,9 @@ export const siteSchema = z
       .number()
       .min(3)
       .max(150)
-      .describe('How far it reaches from its middle, in metres. Roads keep off, and nothing turns up by chance.'),
+      .describe(
+        'How far it reaches from its middle, in metres. Roads keep off, and nothing turns up by chance.',
+      ),
     onRoad: z
       .literal(true)
       .optional()
@@ -227,8 +235,7 @@ class Ground implements PlacedSite {
       ...placeParts(site, frame),
     });
     const holds = [...this.#shapes, ...(this.cave ? [this.cave] : [])].map(
-      ({ at, radius }) =>
-        Math.sqrt((at[0] - site.at[0]) ** 2 + (at[1] - site.at[1]) ** 2) + radius,
+      ({ at, radius }) => Math.sqrt((at[0] - site.at[0]) ** 2 + (at[1] - site.at[1]) ** 2) + radius,
     );
     this.extent = Math.max(site.reach, ...holds);
   }
@@ -248,7 +255,7 @@ class Ground implements PlacedSite {
         height += own * weight;
         continue;
       }
-      const next = height + (this.level + own - height) * weight;
+      const next = height + ((shape.from === 'sea' ? own : this.level + own) - height) * weight;
       if (shape.do === 'cut') height = Math.min(height, next);
       else if (shape.do === 'fill') height = Math.max(height, next);
       else height = next;
@@ -269,11 +276,7 @@ export class Sites {
   #bottom = -Infinity;
 
   /** `landAt` gives the height of the land before any site shaped it. */
-  constructor(
-    sites: readonly Site[],
-    frame: Frame,
-    landAt: (x: number, z: number) => number,
-  ) {
+  constructor(sites: readonly Site[], frame: Frame, landAt: (x: number, z: number) => number) {
     this.#frame = frame;
     const all = sites.map((site) => new Ground(site, frame, landAt));
     this.all = all;
@@ -358,8 +361,7 @@ export class Sites {
   /** Whether roads go around a spot. */
   covers(x: number, z: number): boolean {
     return this.all.some(
-      (s) =>
-        !s.site.onRoad && (s.x - x) ** 2 + (s.z - z) ** 2 < (s.reach + CLEARANCE) ** 2,
+      (s) => !s.site.onRoad && (s.x - x) ** 2 + (s.z - z) ** 2 < (s.reach + CLEARANCE) ** 2,
     );
   }
 }

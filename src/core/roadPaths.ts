@@ -3,9 +3,12 @@
  * two settlements. Roads avoid steep ground and water, and join roads that
  * are already there.
  *
- * Depends on: heap.ts, world.ts.
+ * Ways drawn by hand (region.ts) are laid here too, straight along their line.
+ *
+ * Depends on: heap.ts, noise.ts, world.ts.
  */
 import { Heap } from './heap';
+import { smoothstep } from './noise';
 import { settlementById, type World } from './world';
 
 /** Spacing of the grid that ways are searched on, in metres. */
@@ -24,8 +27,17 @@ const POINT_GAP = 5;
 const MIN_HEIGHT = 0.75;
 /** How many points on each side are averaged to keep a road from bumping. */
 const LEVELLING = 7;
+/** The same for a way drawn by hand, which follows the land more closely. */
+const WAY_LEVELLING = 2;
+/** Land from this low on is the bank of a ford, and from this high on is not, in metres. */
+const FORD = [0.6, 2.4] as const;
 /** Metres in a map unit. The same as METRES in land.ts, which depends on this file. */
 const METRES = 10;
+
+/** How worn a way can be. The generator makes roads and tracks; paths are drawn by hand. */
+export const WAY_KINDS = ['road', 'track', 'path'] as const;
+/** How worn a way is. */
+export type WayKind = (typeof WAY_KINDS)[number];
 
 /** A spot on a road. */
 export interface RoadPoint {
@@ -37,12 +49,17 @@ export interface RoadPoint {
   readonly bridge: boolean;
 }
 
-/** The way a road takes. */
-export interface RoadPath {
+/** A way laid over the land. */
+export interface Way {
+  readonly kind: WayKind;
+  readonly points: readonly RoadPoint[];
+}
+
+/** The way a road takes from one settlement to another. */
+export interface RoadPath extends Way {
   readonly from: string;
   readonly to: string;
   readonly kind: 'road' | 'track';
-  readonly points: readonly RoadPoint[];
 }
 
 /** The road nearest to a spot. */
@@ -50,7 +67,7 @@ export interface RoadHit {
   /** Metres to the middle of the road. */
   readonly distance: number;
   readonly height: number;
-  readonly kind: 'road' | 'track';
+  readonly kind: WayKind;
   /** True where the road is a bridge over water. */
   readonly bridge: boolean;
   /** The road's direction here, as a unit vector. */
@@ -90,8 +107,7 @@ export function findRoadPaths(world: World, heightAt: HeightAt, approach?: Appro
     if (road.kind === 'sea') return [];
     const a = settlementById(world, road.from);
     const b = settlementById(world, road.to);
-    const out = (at: string, toId: string): readonly Spot[] =>
-      approach?.wayOut(at, toId) ?? [];
+    const out = (at: string, toId: string): readonly Spot[] => approach?.wayOut(at, toId) ?? [];
     // From each middle to where the search begins: only the middle itself, for most.
     const [first, last] = [
       [{ x: a.x * METRES, z: a.y * METRES }, ...out(a.id, b.id)],
@@ -234,6 +250,23 @@ function evenly(line: readonly Spot[]): Spot[] {
   return result;
 }
 
+/** Lays a way drawn by hand over the land. Where it meets water it goes through it. */
+export function layWay(line: readonly Spot[], kind: WayKind, heightAt: HeightAt): Way {
+  const points = evenly(rounded(line));
+  const land = points.map((p) => heightAt(p.x, p.z));
+  return {
+    kind,
+    points: points.map((p, i) => {
+      const own = land[i] ?? 0;
+      const near = land.slice(Math.max(0, i - WAY_LEVELLING), i + WAY_LEVELLING + 1);
+      const even = near.reduce((sum, h) => sum + h, 0) / near.length;
+      // By the water it follows the bank down to the ford.
+      const dry = smoothstep(...FORD, Math.min(...near));
+      return { ...p, height: own + (even - own) * dry, bridge: false };
+    }),
+  };
+}
+
 /** Gives a line heights: those of the land, evened out along the way. */
 function level(line: readonly Spot[], heightAt: HeightAt): RoadPoint[] {
   const land = line.map((p) => heightAt(p.x, p.z));
@@ -259,7 +292,7 @@ function level(line: readonly Spot[], heightAt: HeightAt): RoadPoint[] {
 interface Piece {
   readonly a: RoadPoint;
   readonly b: RoadPoint;
-  readonly kind: 'road' | 'track';
+  readonly kind: WayKind;
 }
 
 /** Side of a square of the index, in metres. */
@@ -269,17 +302,13 @@ const SQUARE = 32;
 export class RoadIndex {
   readonly #squares = new Map<number, Piece[]>();
   readonly #reach: number;
-  readonly #deck: Readonly<Record<RoadPath['kind'], number>>;
+  readonly #deck: Readonly<Record<WayKind, number>>;
 
   /**
    * `reach` is how far from a road a spot can be and still find it, and `deck` how
    * far from its middle a bridge carries someone, in metres.
    */
-  constructor(
-    roads: readonly RoadPath[],
-    reach: number,
-    deck: Readonly<Record<RoadPath['kind'], number>>,
-  ) {
+  constructor(roads: readonly Way[], reach: number, deck: Readonly<Record<WayKind, number>>) {
     this.#reach = reach;
     this.#deck = deck;
     for (const { points, kind } of roads) {

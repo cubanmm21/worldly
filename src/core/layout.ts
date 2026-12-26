@@ -123,28 +123,25 @@ export const clearedSchema = z
 
 /** Schema for a building. */
 export const buildingSchema = z.strictObject({
-          id: idSchema.describe('Unique in the layout.'),
-          use: z.enum(BUILDING_USES),
-          ...place,
-          size: sizeSchema.describe('Width along its front, and depth, in metres.'),
-          floors: z.int().min(1).max(3),
-          variety: varietySchema.optional(),
-          bare: z
-            .boolean()
-            .optional()
-            .describe('Whether nothing is left lying beside it by chance.'),
-        });
+  id: idSchema.describe('Unique in the layout.'),
+  use: z.enum(BUILDING_USES),
+  ...place,
+  size: sizeSchema.describe('Width along its front, and depth, in metres.'),
+  floors: z.int().min(1).max(3),
+  variety: varietySchema.optional(),
+  bare: z.boolean().optional().describe('Whether nothing is left lying beside it by chance.'),
+});
 
 /** Schema for a field. */
 export const fieldSchema = z.strictObject({
-        ...place,
-        size: sizeSchema.describe('Width and depth, in metres.'),
-        scorched: z
-          .array(z.tuple([metres, metres, z.number().min(1).max(12)]))
-          .optional()
-          .describe('Burnt patches: [right, forward, radius] from the middle of the field.'),
-        variety: varietySchema.optional(),
-      });
+  ...place,
+  size: sizeSchema.describe('Width and depth, in metres.'),
+  scorched: z
+    .array(z.tuple([metres, metres, z.number().min(1).max(12)]))
+    .optional()
+    .describe('Burnt patches: [right, forward, radius] from the middle of the field.'),
+  variety: varietySchema.optional(),
+});
 
 /** Schema for one fixed layout. */
 export const layoutSchema = z
@@ -171,14 +168,10 @@ export const layoutSchema = z
         'The ways out. The main road into the first village uses "south"; every other road the one nearest its way.',
       ),
     buildings: z
-      .array(
-        buildingSchema,
-      )
+      .array(buildingSchema)
       .min(1)
       .describe('The first with the use "house" is the home of the friends who share one.'),
-    fields: z.array(
-      fieldSchema,
-    ),
+    fields: z.array(fieldSchema),
     things: z.array(thingSchema),
     spots: z.array(spotSchema),
     camps: z.array(campSchema),

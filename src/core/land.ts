@@ -14,7 +14,7 @@
  * over once with `useHandmade`.
  *
  * Depends on: noise.ts, geometry.ts, world.ts, culture.ts, roadPaths.ts,
- * townPlan.ts, layout.ts, sites.ts, caves.ts, handwork.ts (the seed),
+ * townPlan.ts, layout.ts, region.ts (types), sites.ts, caves.ts, handwork.ts (the seed),
  * worldgen.ts.
  */
 import { ceilingOf, isRoofed } from './caves';
@@ -22,8 +22,16 @@ import { TERRAINS, type Culture, type Terrain } from './culture';
 import { distanceSquared, distanceToEdge, isInside, type Point } from './geometry';
 import { TEMPLATE_SEED } from './handwork';
 import { frameToward, offMap, onMap, placeLayout, wayOut, type Frame, type Layout } from './layout';
+import type { Region } from './region';
 import { createNoise, layered, ridged, smoothstep } from './noise';
-import { findRoadPaths, RoadIndex, type RoadHit, type RoadPath } from './roadPaths';
+import {
+  findRoadPaths,
+  layWay,
+  RoadIndex,
+  type RoadHit,
+  type RoadPath,
+  type Way,
+} from './roadPaths';
 import { Sites, type PlacedSite, type Site } from './sites';
 import { planTown, TOWN_RADIUS, type Spot, type TownPlan } from './townPlan';
 import { MAP_HEIGHT, MAP_WIDTH, settlementById, type Settlement, type World } from './world';
@@ -82,11 +90,15 @@ const WAY_IN_ROOM = 30;
 const TOWN_MIN_LEVEL = 2.4;
 
 /** Half the width of the levelled strip under each kind of road, and where its banks end. */
-export const ROAD_HALF_WIDTH = { road: 2.6, track: 1.7 } as const;
+export const ROAD_HALF_WIDTH = { road: 2.6, track: 1.7, path: 0.5 } as const;
 /** How high the side of a bridge can be for someone to step up onto it, in metres. */
 const BRIDGE_STEP = 0.9;
 /** How far from its middle a bridge carries someone. */
-const DECK = { road: ROAD_HALF_WIDTH.road + 0.3, track: ROAD_HALF_WIDTH.track + 0.3 } as const;
+const DECK = {
+  road: ROAD_HALF_WIDTH.road + 0.3,
+  track: ROAD_HALF_WIDTH.track + 0.3,
+  path: 1,
+} as const;
 const ROAD_BANK = 13;
 
 /** How high someone's eyes are, in metres, and how many spots on the way are checked for hills. */
@@ -112,6 +124,8 @@ export interface Handmade {
   /** Layouts of settlements, by ID. That of the first village may be among them. */
   readonly layouts: Readonly<Record<string, Layout>>;
   readonly sites: Readonly<Record<string, Site>>;
+  /** For the ways in them. */
+  readonly region: Readonly<Record<string, Region>>;
 }
 
 /** The roof over a spot. */
@@ -138,6 +152,8 @@ export class Land {
   readonly world: World;
   /** The way every land road takes. */
   readonly roads: readonly RoadPath[];
+  /** Ways drawn by hand, which lead to no settlement. */
+  readonly ways: readonly (Way & { readonly id: string })[];
   /** Settlements in metres, with the level each is built on. */
   readonly towns: readonly {
     settlement: Settlement;
@@ -219,15 +235,22 @@ export class Land {
       (x, z) => this.#levelled(x, z)[0],
     );
     // Roads are laid over the land as it is with only the settlements and sites on it.
-    this.roads = findRoadPaths(
-      world,
-      (x, z) => this.sites.shaped(x, z, this.#levelled(x, z)[0]),
-      {
-        wayOut: (fromId, toId) => this.#wayOut(fromId, toId),
-        covers: (x, z) => this.#covers(x, z),
-      },
+    this.roads = findRoadPaths(world, (x, z) => this.sites.shaped(x, z, this.#levelled(x, z)[0]), {
+      wayOut: (fromId, toId) => this.#wayOut(fromId, toId),
+      covers: (x, z) => this.#covers(x, z),
+    });
+    const drawn = Object.values(made?.region ?? {}).flatMap((r) => r.ways);
+    this.ways = drawn.map(({ id, kind, line }) => {
+      const spots = line.map((at) => this.onMap(at));
+      const heightAt = (x: number, z: number): number =>
+        this.sites.shaped(x, z, this.#levelled(x, z)[0]);
+      return { id, ...layWay(spots, kind, heightAt) };
+    });
+    this.#roadIndex = new RoadIndex(
+      [...this.roads, ...this.ways],
+      ROAD_BANK + ROAD_HALF_WIDTH.road,
+      DECK,
     );
-    this.#roadIndex = new RoadIndex(this.roads, ROAD_BANK + ROAD_HALF_WIDTH.road, DECK);
     const start = this.#fixed.get(world.startId);
     if (start) start.hidden = this.#hiddenPlace(start);
   }

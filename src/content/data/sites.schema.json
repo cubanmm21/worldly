@@ -131,6 +131,14 @@
                       ],
                       "description": "In metres above the level of the site, or for \"add\" above the land. Along a line it may be a list, one for each point."
                     },
+                    "from": {
+                      "description": "What `height` is measured from: the level of the site, or the sea. All water lies level with the sea, so a creek is a cut from the \"sea\" to below 0; up to 0.5 metres deep it can be waded. \"site\" if left out.",
+                      "type": "string",
+                      "enum": [
+                        "site",
+                        "sea"
+                      ]
+                    },
                     "bank": {
                       "type": "number",
                       "minimum": 0.2,
@@ -209,6 +217,14 @@
                         }
                       ],
                       "description": "In metres above the level of the site, or for \"add\" above the land. Along a line it may be a list, one for each point."
+                    },
+                    "from": {
+                      "description": "What `height` is measured from: the level of the site, or the sea. All water lies level with the sea, so a creek is a cut from the \"sea\" to below 0; up to 0.5 metres deep it can be waded. \"site\" if left out.",
+                      "type": "string",
+                      "enum": [
+                        "site",
+                        "sea"
+                      ]
                     },
                     "bank": {
                       "type": "number",
@@ -322,6 +338,14 @@
                         }
                       ],
                       "description": "In metres above the level of the site, or for \"add\" above the land. Along a line it may be a list, one for each point."
+                    },
+                    "from": {
+                      "description": "What `height` is measured from: the level of the site, or the sea. All water lies level with the sea, so a creek is a cut from the \"sea\" to below 0; up to 0.5 metres deep it can be waded. \"site\" if left out.",
+                      "type": "string",
+                      "enum": [
+                        "site",
+                        "sea"
+                      ]
                     },
                     "bank": {
                       "type": "number",

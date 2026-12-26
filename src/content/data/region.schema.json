@@ -39,12 +39,12 @@
               "minItems": 2,
               "maxItems": 2
             },
-            "description": "Its corners, in order around the region: [east, north] of the first village, in metres."
+            "description": "The edge: its corners, in order around the region, as [east, north] of the first village."
           },
           "liftedBy": {
             "type": "string",
             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-            "description": "The flag that takes it away for good."
+            "description": "The flag that takes the edge away for good."
           },
           "lines": {
             "minItems": 1,
@@ -54,17 +54,72 @@
               "minLength": 1,
               "maxLength": 90
             },
-            "description": "What the hero may say on turning back: about ten words each."
+            "description": "What the hero may say on turning back at the edge: about ten words each."
+          },
+          "ways": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "Unique ID of the way."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "road",
+                    "track",
+                    "path"
+                  ],
+                  "description": "How worn it is: a \"road\" is widest, a \"path\" only a trodden line."
+                },
+                "line": {
+                  "minItems": 2,
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -2500,
+                        "maximum": 2500
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -2500,
+                        "maximum": 2500
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "description": "Points along it: [east, north] of the first village. Its corners are rounded."
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "line"
+              ],
+              "additionalProperties": false,
+              "description": "A way drawn by hand. It has no bridges: where it meets water, it fords it."
+            }
           }
         },
         "required": [
           "id",
           "ring",
           "liftedBy",
-          "lines"
+          "lines",
+          "ways"
         ],
         "additionalProperties": false,
-        "description": "How far the hero can go until something has happened."
+        "description": "A part of the template world made by hand, and how far the hero can go in it."
       },
       "description": "Every entry. Each ID may appear once."
     }
