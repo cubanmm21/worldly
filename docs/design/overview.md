@@ -174,7 +174,7 @@ into GitHub Releases.
 | 2026-12-26 | The Adventurers' Company chapter gets a house of its own beside the inn, since the inn is the officers' mess. |
 | 2026-12-26 | Graphics settings: four presets and a level for each part of the picture; only sharpness ever changes by itself. See [performance.md](performance.md). |
 | 2026-12-26 | Zooming out rises about 100 feet, passes through clouds, and opens onto a flat parchment map with sea creatures at its edges. The view stops about 2 km past what is explored, and only explored land can be zoomed into; away from the hero it is bare and grey. A new campaign knows the first town and the land around it. Decided by the owner. See [open-world.md](open-world.md#the-way-up-from-the-street-to-the-map). |
-| 2026-12-26 | Ashfield burns in every campaign and cannot be saved. It is the introduction to the main story and leaves the hero a fugitive, blamed because they were never found; the enemy then forgets them. Trying to save it changes a great deal and is rewarded. Decided by the owner. How it plays out was designed by the assistant. See [ashfield.md](ashfield.md#the-night-ashfield-burns). |
+| 2026-12-26 | Ashfield burns in every campaign and cannot be saved. It is the introduction to the main story and leaves the hero a fugitive, blamed because they were never found; the enemy, Captain Vane, then forgets them. Trying to save it changes a great deal and is rewarded. Decided by the owner. How it plays out was designed by the assistant. See [ashfield.md](ashfield.md#the-night-ashfield-burns). |
 
 ## Open questions
 

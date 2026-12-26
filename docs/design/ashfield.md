@@ -186,8 +186,8 @@ never time for all of them.
 
 ### The fugitive
 
-The great enemy meant the hero to be found in the ashes. They never were, so he
-gives them the blame instead: a warrant, a bounty, and a likeness on every
+Vane meant the hero to be found in the ashes. They never were, so he gives them
+the blame instead: a warrant, a bounty, and a likeness on every
 notice board.
 
 - **The secret: then he forgets them** (the owner's word). He takes it that a warrant and a price
@@ -206,6 +206,33 @@ notice board.
 - Ashfield stays on the map as a burnt place that can be visited, and slowly
   grows over. What was tied to the first village (the four friends, the dogs,
   the first shops) must be able to move to another town.
+
+### Vane, the great enemy
+
+**The owner's word (2026-12-26):** Captain Aldric Vane is the great enemy of the
+main story. He burns Ashfield, frames the hero, and then forgets them. The
+thread below is the assistant's design; the main story itself is written with
+the owner in M7.
+
+- **Why he does it.** The village stopped sending its exports, and he wants an
+  example the whole Realm hears of. He takes this for clarity, not cruelty. The
+  Obsidian Few do the work by his order, in the order of the chalked numbers,
+  while the three companies are away on the roads.
+- **Before the fire** he is the warmest person in the village. He asks the
+  hero's name, uses it, and asks after their past. The player should like him.
+- **After it** he is praised for bringing order to a village that "separatists"
+  burnt, and he rises. The hero hears of him from a distance: a proclamation, a
+  new rank, a statue. As civil order decays, more places are "made clear".
+- **The way to him** goes through the others who were there, each of whom knows
+  one part: Hest and her honest, false report; Rhys, who chose not to notice;
+  Mast, who saw the smoke; what became of Calt and his squad; and the elder's
+  ledgers, if they were saved.
+- **When they meet again** he is as warm as ever, and asks the hero's name. He
+  is not pretending. The man who remembers everybody has forgotten the one he
+  ruined. This is the turn the whole story is built toward, so nothing before it
+  may hint that the hunt is not personal.
+- What the hero did that night decides who stands with them there. How it ends,
+  including whether he can be brought to trial, is open.
 
 ### The picture
 
@@ -251,13 +278,9 @@ lines, cook fires, a barrier, wax seals, chalk marks. Horses are new animals.
 
 ## To settle with the owner
 
-1. **Who is the great enemy?** Not said yet. Read here as **Captain Vane**: the
-   guide has him make an example of Ashfield, and he is the officer who prides
-   himself on remembering names, which gives his forgetting the hero its sting.
-   Nothing is built that depends on it until the owner confirms.
-2. **Who is the stranger?** Read here as one of the Obsidian Few, since the
+1. **Who is the stranger?** Read here as one of the Obsidian Few, since the
    picture matches the guide's description of them, and as the person waiting at
    the tavern.
-3. **Is the Realm always the same land?** Today any of the six cultures may be
+2. **Is the Realm always the same land?** Today any of the six cultures may be
    the Realm, which would put Ashfield and the crimson army in, say, Kaihara.
    *Proposed:* the Realm always has the culture nearest the guide's.
