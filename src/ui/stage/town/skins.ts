@@ -8,7 +8,7 @@
  *
  * To add a skin, add an entry to `PAINTERS`.
  *
- * Depends on: three.js, pixels.ts, random.ts, emblems.ts.
+ * Depends on: three.js, pixels.ts, random.ts, emblems.ts, sackMark.ts.
  */
 import {
   DataArrayTexture,
@@ -20,6 +20,7 @@ import {
 import { mix, Painting, rgb, shade, tilingNoise, type Rgb } from '../pixels';
 import { hash } from '../random';
 import { paintBanners, paintPapers, paintSigns } from './emblems';
+import { paintSackMark } from './sackMark';
 
 /** Pixels along each side of a skin. */
 export const SKIN_PIXELS = 64;
@@ -354,6 +355,7 @@ const PAINTERS = {
   signs: paintSigns,
   banners: paintBanners,
   papers: paintPapers,
+  sackMark: paintSackMark,
 } satisfies Record<string, (p: Painting) => void>;
 
 /** The name of a texture. */

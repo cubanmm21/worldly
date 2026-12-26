@@ -1,0 +1,53 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "cave-door",
+  "title": "A Door",
+  "start": "door",
+  "passages": {
+    "door": {
+      "text": "Somebody cut a door into the rock, with posts, a lintel, and a step. There is nothing behind it. It is rock all the way. The step is worn down in the middle.",
+      "choices": [
+        {
+          "id": "knock",
+          "text": "Knock",
+          "goto": "knock"
+        },
+        {
+          "id": "hands",
+          "text": "Look at the marks beside it",
+          "goto": "hands"
+        },
+        {
+          "id": "leave",
+          "text": "Go back",
+          "end": true
+        }
+      ]
+    },
+    "hands": {
+      "text": "Seven hands, pressed on in soot. All of them small, all of them left. The paint is older than the goblins' lamps, older than the lamp black on the ceiling. The feathers on the floor are new. They found it like this, too.",
+      "choices": [
+        {
+          "id": "knock",
+          "text": "Knock",
+          "goto": "knock"
+        },
+        {
+          "id": "leave",
+          "text": "Go back",
+          "end": true
+        }
+      ]
+    },
+    "knock": {
+      "text": "It sounds like rock. You wait a little longer than you need to.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Go back",
+          "end": true
+        }
+      ]
+    }
+  }
+}

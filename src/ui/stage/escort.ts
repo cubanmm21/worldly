@@ -323,9 +323,7 @@ export class Escorting {
     const { x, z } = person.walker;
     const others = [
       { at: hero as Spot, room: ROOM.hero },
-      ...this.#people
-        .filter((p) => p !== person)
-        .map((p) => ({ at: p.walker, room: ROOM.other })),
+      ...this.#people.filter((p) => p !== person).map((p) => ({ at: p.walker, room: ROOM.other })),
     ];
     for (const { at, room } of others) {
       const [dx, dz] = [x - at.x, z - at.z];

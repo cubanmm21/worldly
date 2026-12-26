@@ -1,0 +1,33 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "cave-pool",
+  "title": "Still Water",
+  "start": "pool",
+  "passages": {
+    "pool": {
+      "text": "The water is black and does not move. Your lamp is in it, and your face. A row of cups stands along the edge, washed, upside down.",
+      "choices": [
+        {
+          "id": "drink",
+          "text": "Drink",
+          "goto": "drink"
+        },
+        {
+          "id": "leave",
+          "text": "Leave it as it is",
+          "end": true
+        }
+      ]
+    },
+    "drink": {
+      "text": "It is cold and tastes of stone. It is the best water you have had since home. When you look up, you have the feeling that you should have asked.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Dry your hand",
+          "end": true
+        }
+      ]
+    }
+  }
+}

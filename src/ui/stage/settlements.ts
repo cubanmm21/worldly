@@ -2,16 +2,18 @@
  * Keeps the settlements and sites around the player built, with their smoke and their
  * lamplight, and drops those far behind. One is built at a time, a little in
  * each frame. Opens the building the hero walks into, and tells how high its
- * floor is.
+ * floor is. What the story puts at a site (core/dressing.ts) is built
+ * and dropped in the same way.
  *
  * Depends on: three.js, core/land.ts, look.ts, particles.ts, places.ts,
  * quality.ts, town/town.ts, town/surface.ts, work.ts.
  */
 import { Group, PointLight, Vector3, type PerspectiveCamera, type Points } from 'three';
+import type { Dressing } from '../../core/dressing';
 import type { Land } from '../../core/land';
 import type { Look } from './look';
 import { buildSmoke } from './particles';
-import { placesOf, type Place } from './places';
+import { dressingPlaces, placesOf, type Place } from './places';
 import type { Quality } from './quality';
 import { CROPS_NEAR, OPENED } from './town/surface';
 import { raiseTown, type TownModel } from './town/town';
@@ -63,9 +65,17 @@ export class Settlements {
     () => ({ at: undefined, away: Infinity }),
   );
 
-  constructor(land: Land, look: Look, heightAt: (x: number, z: number) => number) {
+  /** The dressings that the story has put in their places, by the IDs of those. */
+  #dressed: ReadonlySet<string> = new Set();
+
+  constructor(
+    land: Land,
+    look: Look,
+    heightAt: (x: number, z: number) => number,
+    dressings: readonly Dressing[] = [],
+  ) {
     this.#land = land;
-    this.#places = placesOf(land);
+    this.#places = [...placesOf(land), ...dressingPlaces(land, dressings)];
     this.#look = look;
     this.#heightAt = heightAt;
     for (let i = 0; i < LAMPS; i++) {
@@ -81,6 +91,11 @@ export class Settlements {
     this.#shown = shown;
     for (const { model, smoke } of this.#built.values())
       model.group.visible = smoke.visible = shown;
+  }
+
+  /** Tells which dressings are there now, by their IDs. */
+  dress(ids: readonly string[]): void {
+    this.#dressed = new Set(ids);
   }
 
   /** Whether a settlement is still being built. */
@@ -132,7 +147,7 @@ export class Settlements {
    */
   update(camera: PerspectiveCamera, x: number, z: number, deadline: number): void {
     for (const place of this.#places) {
-      if (place.metresTo(x, z) > place.beyond) this.#drop(place.id);
+      if (!this.#isThere(place) || place.metresTo(x, z) > place.beyond) this.#drop(place.id);
     }
     if (!this.#building) {
       const town = this.#missing(x, z);
@@ -160,6 +175,10 @@ export class Settlements {
     if (this.#built.has(id)) this.#stale.add(id);
   }
 
+  #isThere({ dressing }: Place): boolean {
+    return dressing === undefined || this.#dressed.has(dressing);
+  }
+
   /** The nearest settlement that should be there and is not. */
   #missing(x: number, z: number): Place | undefined {
     let nearest: Place | undefined;
@@ -167,6 +186,7 @@ export class Settlements {
     for (const place of this.#places) {
       const away = place.metresTo(x, z);
       const { id } = place;
+      if (!this.#isThere(place)) continue;
       if (away > Math.min(best, place.within) || (this.#built.has(id) && !this.#stale.has(id)))
         continue;
       [best, nearest] = [away, place];

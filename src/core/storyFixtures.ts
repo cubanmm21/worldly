@@ -416,6 +416,7 @@ export const storyContent: GameContent = {
   columns: {},
   escorts: {},
   tableaux: {},
+  dressings: {},
   guards,
   counters,
   papers,
