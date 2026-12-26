@@ -53,7 +53,7 @@
         },
         {
           "id": "me",
-          "text": "\"What do *I* leave behind?\"",
+          "text": "\"What do I leave behind?\"",
           "goto": "me"
         }
       ]
@@ -76,7 +76,7 @@
         },
         {
           "id": "me",
-          "text": "\"What do *I* leave behind?\"",
+          "text": "\"What do I leave behind?\"",
           "goto": "me"
         }
       ]

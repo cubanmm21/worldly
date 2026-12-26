@@ -99,7 +99,7 @@
         },
         {
           "id": "why",
-          "text": "\"There were *children* down there.\"",
+          "text": "\"There were children down there.\"",
           "goto": "nobody"
         },
         {
@@ -150,7 +150,7 @@
       ]
     },
     "broke": {
-      "text": "It is a while before he speaks.\n\n\"There's a few of us. That's all he calls it. *The Few.* You're chosen. You don't know what that's like.\" The light moves on his face. \"I had a list. It only said numbers.\"\n\nHe hears himself. After that there is nobody there to talk to.",
+      "text": "It is a while before he speaks.\n\n\"There's a few of us. That's all he calls it. 'The Few.' You're chosen. You don't know what that's like.\" The light moves on his face. \"I had a list. It only said numbers.\"\n\nHe hears himself. After that there is nobody there to talk to.",
       "effects": [
         {
           "setFlag": "a5-rearwatch-broke"

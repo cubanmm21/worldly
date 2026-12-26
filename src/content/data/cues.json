@@ -95,13 +95,13 @@
         {
           "hours": {
             "from": 4,
-            "until": 19
+            "until": 20
           }
         }
       ],
       "effects": [
         {
-          "untilHour": 19
+          "untilHour": 20
         }
       ]
     },
@@ -547,13 +547,13 @@
         {
           "hours": {
             "from": 4,
-            "until": 19
+            "until": 21
           }
         }
       ],
       "effects": [
         {
-          "untilHour": 19
+          "untilHour": 21
         }
       ]
     },

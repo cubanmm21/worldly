@@ -16,7 +16,7 @@
   ],
   "passages": {
     "children": {
-      "text": "Maud Fennick comes up out of the ground behind the shrine, backwards, brushing off her skirt. She reaches down, and lifts out a child, and then another.\n\n\"There's more turnip than cellar down there,\" she says. \"Don't *stand* about, {name}. Take this one.\"",
+      "text": "Maud Fennick comes up out of the ground behind the shrine, backwards, brushing off her skirt. She reaches down, and lifts out a child, and then another.\n\n\"There's more turnip than cellar down there,\" she says. \"Don't stand about, {name}. Take this one.\"",
       "effects": [
         {
           "count": "a5-survivor-count",
@@ -52,7 +52,7 @@
       ]
     },
     "see": {
-      "text": "\"Boots,\" she says. \"Through the grating. They went by, and stopped, and went by. Nobody shouted. I thought, well, that's all right, then, if nobody's *shouting*.\"",
+      "text": "\"Boots,\" she says. \"Through the grating. They went by, and stopped, and went by. Nobody shouted. I thought, well, that's all right, then, if nobody's shouting.\"",
       "effects": [
         {
           "setFlag": "a5-maud-told"

@@ -22,7 +22,7 @@
           "text": "Shut your eyes",
           "effects": [
             {
-              "untilHour": 4
+              "untilHour": 5
             },
             {
               "health": 25

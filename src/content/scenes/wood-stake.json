@@ -179,7 +179,7 @@
       ]
     },
     "hest": {
-      "text": "\"She could. I'd like that very much.\" He has been over it more than once already. \"There and back is two days, and then fifty pairs of boots over that creek. She'd find a nice clearing with a cold fire in it. And the paper would say *inconclusive*.\"",
+      "text": "\"She could. I'd like that very much.\" He has been over it more than once already. \"There and back is two days, and then fifty pairs of boots over that creek. She'd find a nice clearing with a cold fire in it. And the paper would say 'inconclusive'.\"",
       "choices": [
         {
           "id": "on",
@@ -256,7 +256,7 @@
       ]
     },
     "why": {
-      "text": "\"It's not enough to have a feeling about it. I've had four of those. If we bring back tracks, that old man gets a seventh letter. If we bring back sacks with his village's name on them, and whatever these people write things down on, then somebody has to put it in a report. In *ink*.\"",
+      "text": "\"It's not enough to have a feeling about it. I've had four of those. If we bring back tracks, that old man gets a seventh letter. If we bring back sacks with his village's name on them, and whatever these people write things down on, then somebody has to put it in a report. In ink.\"",
       "choices": [
         {
           "id": "reveal",

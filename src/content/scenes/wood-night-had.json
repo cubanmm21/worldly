@@ -16,7 +16,7 @@
   ],
   "passages": {
     "pig": {
-      "text": "\"Tell them about the pig,\" says Had Roke.\n\n\"There was no pig,\" says Calt.\n\n\"They *promoted* him for the pig.\"",
+      "text": "\"Tell them about the pig,\" says Had Roke.\n\n\"There was no pig,\" says Calt.\n\n\"They promoted him for the pig.\"",
       "choices": [
         {
           "id": "had",
@@ -55,7 +55,7 @@
     },
     "calt": {
       "voice": "calt",
-      "text": "\"It was a dog,\" says Calt. \"It was a stout dog. *And* I had a boat.\"\n\n\"He had a boat!\" says Had to the trees, in despair.",
+      "text": "\"It was a dog,\" says Calt. \"It was a stout dog. And I had a boat.\"\n\n\"He had a boat!\" says Had to the trees, in despair.",
       "effects": [
         {
           "setFlag": "a2-squad-bond"
@@ -83,7 +83,7 @@
       ]
     },
     "again": {
-      "text": "\"It *spoke* to me, that pig,\" says Had. \"In its way.\"",
+      "text": "\"It spoke to me, that pig,\" says Had. \"In its way.\"",
       "choices": [
         {
           "id": "leave",

@@ -16,7 +16,7 @@
   ],
   "passages": {
     "hello": {
-      "text": "Nell is not laughing. She is holding it in with both hands over her mouth, and her eyes are streaming. \"Sorry,\" she gets out. \"*Sorry.* Had said 'porridge.'\"",
+      "text": "Nell is not laughing. She is holding it in with both hands over her mouth, and her eyes are streaming. \"Sorry,\" she gets out. \"Sorry. Had said 'porridge.'\"",
       "choices": [
         {
           "id": "leave",

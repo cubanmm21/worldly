@@ -16,7 +16,7 @@
   ],
   "passages": {
     "hello": {
-      "text": "\"Jory will shout,\" says Nell. \"That's all right. He shouts, and then he makes soup. I shall say, *look what I've got*, and he'll say, *where have you BEEN*, and I'll say...\" She stops there. She tries it from the beginning again, under her breath.",
+      "text": "\"Jory will shout,\" says Nell. \"That's all right. He shouts, and then he makes soup. I shall say, 'look what I've got', and he'll say, 'where have you been', and I'll say...\" She stops there. She tries it from the beginning again, under her breath.",
       "choices": [
         {
           "id": "sit",

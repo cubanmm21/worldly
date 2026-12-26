@@ -16,11 +16,11 @@
   ],
   "passages": {
     "page": {
-      "text": "Idony is copying out the orders, and she is cross with them.\n\n\"*Monster or separatist.* You could come home with either, and it would fit.\" She blows on the ink. \"It's beautifully drafted. I was let go for less.\"",
+      "text": "Idony is copying out the orders, and she is cross with them.\n\n\"'Monster or separatist.' You could come home with either, and it would fit.\" She blows on the ink. \"It's beautifully drafted. I was let go for less.\"",
       "choices": [
         {
           "id": "let",
-          "text": "\"Why *were* you let go?\"",
+          "text": "\"Why were you let go?\"",
           "goto": "let"
         },
         {
@@ -40,7 +40,7 @@
       "choices": [
         {
           "id": "let",
-          "text": "\"Why *were* you let go?\"",
+          "text": "\"Why were you let go?\"",
           "goto": "let"
         },
         {
@@ -56,7 +56,7 @@
       ]
     },
     "let": {
-      "text": "\"I took the minutes of a meeting. It was all there: who said what, and in which order.\" She rules a line. \"They'd wanted to know what had been *decided*. I said that nothing had. I'd written that down, too.\"",
+      "text": "\"I took the minutes of a meeting. It was all there: who said what, and in which order.\" She rules a line. \"They'd wanted to know what had been decided. I said that nothing had. I'd written that down, too.\"",
       "choices": [
         {
           "id": "leave",
@@ -66,7 +66,7 @@
       ]
     },
     "us": {
-      "text": "\"*Arrived. Turnip.*\" She turns the ledger so that you can see. \"I'll put more once somebody does something.\"",
+      "text": "\"'Arrived. Turnip.'\" She turns the ledger so that you can see. \"I'll put more once somebody does something.\"",
       "choices": [
         {
           "id": "leave",

@@ -16,7 +16,7 @@
   ],
   "passages": {
     "hello": {
-      "text": "Nell has caught all three goats, and is holding on to the smallest. It is eating her sleeve.\n\n\"This one's Dunn's,\" she says. \"It's got his notch.\" After a bit she says, \"I asked them. I shouted it at one of them. *What did you want with it?* And he just looked so *frightened*.\"",
+      "text": "Nell has caught all three goats, and is holding on to the smallest. It is eating her sleeve.\n\n\"This one's Dunn's,\" she says. \"It's got his notch.\" After a bit she says, \"I asked them. I shouted it at one of them. 'What did you want with it?' And he just looked so frightened.\"",
       "choices": [
         {
           "id": "sit",

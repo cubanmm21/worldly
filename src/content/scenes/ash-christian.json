@@ -16,7 +16,7 @@
   ],
   "passages": {
     "hello": {
-      "text": "Christian is passing buckets to nobody. The other end of the line has gone to sit down.\n\n\"The forge is all right,\" says Christian. \"That's funny, isn't it? It's the one place that was *built* for it.\" A bucket goes into your hands. \"Hobb's horses are out as well. I took the pins out of the stable door on Tuesday. I meant to put new ones in.\"",
+      "text": "Christian is passing buckets to nobody. The other end of the line has gone to sit down.\n\n\"The forge is all right,\" says Christian. \"That's funny, isn't it? It's the one place that was built for it.\" A bucket goes into your hands. \"Hobb's horses are out as well. I took the pins out of the stable door on Tuesday. I meant to put new ones in.\"",
       "choices": [
         {
           "id": "take",
@@ -51,7 +51,7 @@
       ]
     },
     "again": {
-      "text": "\"Hinges,\" says Christian. \"And nails. We'll need such a lot of *nails*.\"",
+      "text": "\"Hinges,\" says Christian. \"And nails. We'll need such a lot of nails.\"",
       "choices": [
         {
           "id": "go",

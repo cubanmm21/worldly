@@ -24,7 +24,7 @@
   ],
   "passages": {
     "hello": {
-      "text": "\"Blisters come to me *before* they burst,\" says Wen Alder. \"I say it every time. I might as well tell the blisters.\"",
+      "text": "\"Blisters come to me before they burst,\" says Wen Alder. \"I say it every time. I might as well tell the blisters.\"",
       "choices": [
         {
           "id": "leave",

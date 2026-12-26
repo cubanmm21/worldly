@@ -6,7 +6,7 @@
   "start": "joss",
   "passages": {
     "joss": {
-      "text": "Wen has put her cloak over him, all of him, and has tucked it in.\n\nHe had been on your left, and then he was in front of you. Nobody had told him to be. He shouted afterwards, as Had had taught him: *point first, then shout*.",
+      "text": "Wen has put her cloak over him, all of him, and has tucked it in.\n\nHe had been on your left, and then he was in front of you. Nobody had told him to be. He shouted afterwards, as Had had taught him: \"point first, then shout\".",
       "effects": [
         {
           "setFlag": "a3-joss-dead"

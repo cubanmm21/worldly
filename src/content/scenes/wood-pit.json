@@ -98,7 +98,7 @@
               "flag": "a1-ketch-cart-known"
             }
           ],
-          "text": "It is the tailboard of a cart, split down one side. On it, under the dirt, somebody has painted a blue wheel.\n\n*He does not expect anyone to look for it.* You did not go looking. Here it is all the same.\n\n\"That's somebody's cart,\" says Calt. \"That's somebody's whole spring.\""
+          "text": "It is the tailboard of a cart, split down one side. On it, under the dirt, somebody has painted a blue wheel.\n\n\"He does not expect anyone to look for it.\" You did not go looking. Here it is all the same.\n\n\"That's somebody's cart,\" says Calt. \"That's somebody's whole spring.\""
         }
       ],
       "choices": [
@@ -170,7 +170,7 @@
     },
     "name": {
       "voice": "calt",
-      "text": "\"Then when you tell it, say that,\" says Calt. \"Don't say *a cart*. Say *Jory Ketch's father's cart*. They can file a cart.\"",
+      "text": "\"Then when you tell it, say that,\" says Calt. \"Don't say 'a cart'. Say 'Jory Ketch's father's cart'. They can file a cart.\"",
       "choices": [
         {
           "id": "take",

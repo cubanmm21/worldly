@@ -40,7 +40,7 @@
               "flag": "a2-bet-twenty-five"
             }
           ],
-          "text": "Pell already has the stick out. He runs his thumb down the notches, stops, and looks up at you.\n\n\"On the *nose*,\" he says bitterly. He gives you a handful of coppers, counted twice. \"That was my hat.\""
+          "text": "Pell already has the stick out. He runs his thumb down the notches, stops, and looks up at you.\n\n\"On the nose,\" he says bitterly. He gives you a handful of coppers, counted twice. \"That was my hat.\""
         }
       ],
       "choices": [
@@ -84,7 +84,7 @@
       ]
     },
     "plan": {
-      "text": "\"One way in here. One there. Lookouts.\" He sets down three acorns. \"I know how *I'd* do it. I want to hear how you would.\"",
+      "text": "\"One way in here. One there. Lookouts.\" He sets down three acorns. \"I know how I'd do it. I want to hear how you would.\"",
       "choices": [
         {
           "id": "quiet",

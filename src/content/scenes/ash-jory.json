@@ -34,7 +34,7 @@
   ],
   "passages": {
     "jory": {
-      "text": "Jory Ketch is throwing earth on something that has long since finished burning.\n\n\"A hundred and fifty of them,\" he says. \"With *buckets*. I counted those buckets. They hung them up in rows.\" The spade stops. \"Da wouldn't come out of the yard. He said he'd only just sat down. So Nell went in to fetch him.\"",
+      "text": "Jory Ketch is throwing earth on something that has long since finished burning.\n\n\"A hundred and fifty of them,\" he says. \"With buckets. I counted those buckets. They hung them up in rows.\" The spade stops. \"Da wouldn't come out of the yard. He said he'd only just sat down. So Nell went in to fetch him.\"",
       "effects": [
         {
           "count": "a5-survivor-count",
@@ -80,7 +80,7 @@
       ]
     },
     "nell": {
-      "text": "Jory Ketch looks up from his spade, and sees Nell. He opens his mouth to shout.\n\nShe has got as far as *look what I*. Then she looks behind him, at the yard, and back at him, and he shakes his head.\n\nHe drops the spade. They stand there holding each other up, two people of just the same height.",
+      "text": "Jory Ketch looks up from his spade, and sees Nell. He opens his mouth to shout.\n\nShe has got as far as \"look what I\". Then she looks behind him, at the yard, and back at him, and he shakes his head.\n\nHe drops the spade. They stand there holding each other up, two people of just the same height.",
       "effects": [
         {
           "count": "a5-survivor-count",
@@ -194,7 +194,7 @@
       ]
     },
     "true": {
-      "text": "\"I *know* it's true,\" says Jory. \"We *said* it was true.\" He looks down at the spade, as though you had handed it to him. \"Did somebody need telling?\"",
+      "text": "\"I know it's true,\" says Jory. \"We said it was true.\" He looks down at the spade, as though you had handed it to him. \"Did somebody need telling?\"",
       "choices": [
         {
           "id": "spade",

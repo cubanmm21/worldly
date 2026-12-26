@@ -6,7 +6,7 @@
   "start": "board",
   "passages": {
     "board": {
-      "text": "Miguel is still looking at the names.\n\n\"They'll have to put *something* down,\" says Miguel. \"Somewhere there's a person sitting at a table right now, with a clean sheet, thinking how to begin.\" The burnt stick goes round and round. \"And we aren't there.\"",
+      "text": "Miguel is still looking at the names.\n\n\"They'll have to put something down,\" says Miguel. \"Somewhere there's a person sitting at a table right now, with a clean sheet, thinking how to begin.\" The burnt stick goes round and round. \"And we aren't there.\"",
       "effects": [
         {
           "setFlag": "a5-hook-report"

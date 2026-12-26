@@ -116,7 +116,7 @@
     },
     "noted": {
       "voice": "hest",
-      "text": "Hest writes it down as you said it, and puts *{name}* beside it.\n\n\"That's a witness,\" she tells the room. Then she draws the first sheet toward her.",
+      "text": "Hest writes it down as you said it, and puts \"{name}\" beside it.\n\n\"That's a witness,\" she tells the room. Then she draws the first sheet toward her.",
       "choices": [
         {
           "id": "on",
@@ -169,7 +169,7 @@
     },
     "tally": {
       "voice": "hest",
-      "text": "\"Six raids by the sixth moon. Eight by the ninth.\" Hest puts a finger on a line and keeps it there. \"They took the *seed* grain?\"\n\n\"We ate what we had meant to plant,\" says Osric. \"Then we wrote again.\"",
+      "text": "\"Six raids by the sixth moon. Eight by the ninth.\" Hest puts a finger on a line and keeps it there. \"They took the seed grain?\"\n\n\"We ate what we had meant to plant,\" says Osric. \"Then we wrote again.\"",
       "choices": [
         {
           "id": "replies",
@@ -264,7 +264,7 @@
     },
     "horns": {
       "voice": "osric-wend",
-      "text": "Three horns sound outside: north, east, and west.\n\nOsric is tying up the oilskin. He does the knot twice. \"Third moon,\" he says to himself. \"She *asked*.\"",
+      "text": "Three horns sound outside: north, east, and west.\n\nOsric is tying up the oilskin. He does the knot twice. \"Third moon,\" he says to himself. \"She asked.\"",
       "choices": [
         {
           "id": "go",

@@ -75,7 +75,7 @@
     },
     "run": {
       "voice": "wen-alder",
-      "text": "Mara is there first. She has him under the arms and is hauling him back behind the stores, and she puts herself between him and the hides, because that is the side it came from. She gets him all the way. Then she sits down.\n\n\"Mine,\" says Wen. She is already kneeling in the open, where the light is. \"Hold that. *There*. Harder.\"",
+      "text": "Mara is there first. She has him under the arms and is hauling him back behind the stores, and she puts herself between him and the hides, because that is the side it came from. She gets him all the way. Then she sits down.\n\n\"Mine,\" says Wen. She is already kneeling in the open, where the light is. \"Hold that. There. Harder.\"",
       "choices": [
         {
           "id": "hold",
@@ -86,7 +86,7 @@
     },
     "wen": {
       "voice": "hadley-roke",
-      "text": "\"There's three of them,\" says Had. He is not joking. \"East path. They can still see her.\"\n\nHe looks at Calt for longer than he has time for. Then he runs, roaring, straight at them, and they turn round to look at *him*.\n\nIt goes on for a little. Then no more arrows come.",
+      "text": "\"There's three of them,\" says Had. He is not joking. \"East path. They can still see her.\"\n\nHe looks at Calt for longer than he has time for. Then he runs, roaring, straight at them, and they turn round to look at him.\n\nIt goes on for a little. Then no more arrows come.",
       "effects": [
         {
           "setFlag": "a3-mara-dead"
@@ -336,7 +336,7 @@
       ]
     },
     "carry": {
-      "text": "You get an arm under him, and he comes up, and he makes a sound that you will remember. You put him down again.\n\n\"I know,\" says Calt. \"I know the rule. I made it up.\" He gets his breath. \"It says *can*.\"",
+      "text": "You get an arm under him, and he comes up, and he makes a sound that you will remember. You put him down again.\n\n\"I know,\" says Calt. \"I know the rule. I made it up.\" He gets his breath. \"It says can.\"",
       "choices": [
         {
           "id": "hand",

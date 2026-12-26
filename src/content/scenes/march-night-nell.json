@@ -56,7 +56,7 @@
       ]
     },
     "home": {
-      "text": "\"So can you.\" She laughs, too loudly, and somebody in a tent says *shh*. \"See, that's why. I did that all winter. Laughed, and got told to shh. I'd like to do something else for a bit.\"",
+      "text": "\"So can you.\" She laughs, too loudly, and somebody in a tent says \"shh\". \"See, that's why. I did that all winter. Laughed, and got told to shh. I'd like to do something else for a bit.\"",
       "choices": [
         {
           "id": "leave",
@@ -66,7 +66,7 @@
       ]
     },
     "cart": {
-      "text": "\"I don't want the cart, you turnip. It had a wheel that stuck.\" She looks at the trees. \"I want to ask them what they *wanted* with it.\"",
+      "text": "\"I don't want the cart, you turnip. It had a wheel that stuck.\" She looks at the trees. \"I want to ask them what they wanted with it.\"",
       "choices": [
         {
           "id": "leave",

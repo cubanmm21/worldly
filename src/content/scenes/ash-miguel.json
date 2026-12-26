@@ -16,7 +16,7 @@
   ],
   "passages": {
     "list": {
-      "text": "The notice board is lying on its face. Miguel is writing on the back of it with a burnt stick: names, down one side, in big letters. A good many have a line beside them. Then, near the top, comes *{name}*, with a space.\n\nThe stick stops. Miguel looks round, and does not say anything at all, and draws the line. It takes two goes.",
+      "text": "The notice board is lying on its face. Miguel is writing on the back of it with a burnt stick: names, down one side, in big letters. A good many have a line beside them. Then, near the top, comes \"{name}\", with a space.\n\nThe stick stops. Miguel looks round, and does not say anything at all, and draws the line. It takes two goes.",
       "effects": [
         {
           "count": "a5-survivor-count",
@@ -47,7 +47,7 @@
       ]
     },
     "who": {
-      "text": "\"Angelle's got nine of them in the lee of the wall, and she's feeding them. I don't know what. I didn't ask.\" Miguel goes down the board with the stick, one name after another. \"Jake got the whole inn out by the back. The inn hasn't *got* a back. You'll have to ask him.\"",
+      "text": "\"Angelle's got nine of them in the lee of the wall, and she's feeding them. I don't know what. I didn't ask.\" Miguel goes down the board with the stick, one name after another. \"Jake got the whole inn out by the back. The inn hasn't got a back. You'll have to ask him.\"",
       "choices": [
         {
           "id": "help",

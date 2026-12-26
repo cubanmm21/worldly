@@ -16,7 +16,7 @@
   ],
   "passages": {
     "names": {
-      "text": "Idony goes round the fire with her ledger, asking everybody how they spell it.\n\n\"T, I, L, N, E, Y,\" says Joss. \"Is it for the report?\"\n\n\"It's for me,\" says Idony. \"The report will say *a squad*. I like to have it right somewhere.\"",
+      "text": "Idony goes round the fire with her ledger, asking everybody how they spell it.\n\n\"T, I, L, N, E, Y,\" says Joss. \"Is it for the report?\"\n\n\"It's for me,\" says Idony. \"The report will say 'a squad'. I like to have it right somewhere.\"",
       "choices": [
         {
           "id": "mine",
@@ -36,7 +36,7 @@
       ]
     },
     "again": {
-      "text": "\"All of them,\" says Idony. \"And the pig, under *disputed*.\"",
+      "text": "\"All of them,\" says Idony. \"And the pig, under 'disputed'.\"",
       "choices": [
         {
           "id": "mine",
@@ -56,7 +56,7 @@
       ]
     },
     "keck": {
-      "text": "\"He took the pen and wrote it himself.\" She shows you. *Dorran Keck*, in a round, careful hand.",
+      "text": "\"He took the pen and wrote it himself.\" She shows you. \"Dorran Keck\", in a round, careful hand.",
       "effects": [
         {
           "setFlag": "a2-names-in-ledger"

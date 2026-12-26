@@ -36,7 +36,7 @@
       ]
     },
     "week": {
-      "text": "He stares at you. Then he laughs, and claps a hand over it. \"I've been a soldier for *two*,\" he whispers. \"I thought it was only me.\"",
+      "text": "He stares at you. Then he laughs, and claps a hand over it. \"I've been a soldier for two,\" he whispers. \"I thought it was only me.\"",
       "effects": [
         {
           "setFlag": "a2-squad-bond"

@@ -16,7 +16,7 @@
   ],
   "passages": {
     "hello": {
-      "text": "\"They have the hall, so I have the kitchen. It's warmer.\" He has the oilskin on his knee. \"That lieutenant read all of it. Did you see? She turned them *over*.\"",
+      "text": "\"They have the hall, so I have the kitchen. It's warmer.\" He has the oilskin on his knee. \"That lieutenant read all of it. Did you see? She turned them over.\"",
       "choices": [
         {
           "id": "find",

@@ -16,7 +16,7 @@
   ],
   "passages": {
     "hello": {
-      "text": "\"I looked back,\" says Garrick.\n\nYou wait.\n\n\"From the road. That other village. I've said for six years that I never looked back, and I did. And there was smoke, and I thought, *that'll be a hayrick*.\" He takes off his old belt, with the army buckle. \"I *thought* that. I got the words ready, and I thought them.\"",
+      "text": "\"I looked back,\" says Garrick.\n\nYou wait.\n\n\"From the road. That other village. I've said for six years that I never looked back, and I did. And there was smoke, and I thought, 'that'll be a hayrick'.\" He takes off his old belt, with the army buckle. \"I thought that. I got the words ready, and I thought them.\"",
       "choices": [
         {
           "id": "there",
@@ -41,7 +41,7 @@
       ]
     },
     "again": {
-      "text": "\"His name was Aldous,\" says Garrick. \"The man at the well. I *did* know it.\"",
+      "text": "\"His name was Aldous,\" says Garrick. \"The man at the well. I did know it.\"",
       "choices": [
         {
           "id": "stay",
