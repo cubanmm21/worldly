@@ -12,7 +12,8 @@ import { landOf, outwardFrom, roadInto } from './land';
 import { seedRng } from './rng';
 import { parseSave, serializeSave } from './save';
 import type { GameState } from './state';
-import { newTestGame, testContent } from './testFixtures';
+import { newTestGame, testContent, testScene } from './testFixtures';
+import type { GameContent } from './content';
 import { playTurn } from './turn';
 import { moveTo } from './walking';
 
@@ -150,5 +151,89 @@ describe('a fight in a game', () => {
     }
     expect(ends.get('won') ?? 0).toBeGreaterThan(5);
     console.info('How 40 fights of a wanderer alone ended:', Object.fromEntries(ends));
+  }, 60_000);
+});
+
+describe('a battle of the story in a game', () => {
+  const begin = (content: GameContent = testContent, way = 'dawn'): GameState => {
+    const { state } = nearBand(WORLDS[0]!, 'wolf-pack');
+    const { position: at } = state;
+    return applyAction(
+      state,
+      { type: 'battle', battleId: 'rooks-camp', way, at, things: [] },
+      content,
+    );
+  };
+  /** Goes on until something is so. */
+  const until = (
+    state: GameState,
+    isSo: (now: GameState) => boolean,
+    content: GameContent,
+  ): GameState => {
+    let now = state;
+    for (let steps = 0; steps < 4000 && !isSo(now); steps++) {
+      const bout = boutOf(now, content);
+      if (!bout || bout.fight.ending) throw new Error('It ended before that.');
+      const thinking = decide(bout);
+      let next = thinking.next();
+      while (!next.done) next = thinking.next();
+      const action = next.value.find((a) => problemWith(bout, a) === undefined) ?? { type: 'end' };
+      now = applyAction(now, { type: 'fight-on', action }, content);
+    }
+    return now;
+  };
+
+  it('tells the story by flags what happened, and goes on the same after a save', () => {
+    const begun = begin();
+    expect(modeOf(begun)).toBe('fight');
+    const died = until(begun, ({ flags }) => 'a3-pell-died' in flags, testContent);
+    expect(died.flags['a3-camp-taken']).toBeUndefined();
+    const loaded = parseSave(serializeSave(died), testContent);
+    if (!loaded.ok) throw new Error(loaded.error.message);
+    const ended = fightItOut(loaded.state).state;
+    expect(serializeSave(ended)).toBe(serializeSave(fightItOut(died).state));
+    if (ended.fight!.fight.ending!.kind === 'won') {
+      expect(ended.flags['a3-camp-taken']).toBeDefined();
+    }
+    expect(applyAction(ended, { type: 'leave-fight' }, testContent).fight).toBeNull();
+  }, 60_000);
+
+  it('does not begin twice, nor in a way it does not have', () => {
+    expect(() => begin(testContent, 'by-boat')).toThrow();
+    const begun = begin();
+    expect(() =>
+      applyAction(
+        begun,
+        { type: 'battle', battleId: 'rooks-camp', way: 'dawn', at: begun.position, things: [] },
+        testContent,
+      ),
+    ).toThrow();
+  });
+
+  it('waits for a conversation, and goes on after it', () => {
+    const battle = testContent.battles['rooks-camp']!;
+    const content: GameContent = {
+      ...testContent,
+      battles: {
+        'rooks-camp': {
+          ...battle,
+          stages: battle.stages.map((s) =>
+            s.id === 'perimeter'
+              ? { ...s, after: [...(s.after ?? []), { scene: testScene.id }] }
+              : s,
+          ),
+        },
+      },
+    };
+    let now = until(begin(content), ({ scene }) => scene !== null, content);
+    expect(modeOf(now)).toBe('scene');
+    expect(now.fight!.fight.ending).toBeNull();
+    expect(() =>
+      applyAction(now, { type: 'fight-on', action: { type: 'end' } }, content),
+    ).toThrow();
+    now = applyAction(now, { type: 'choose', choiceId: 'leave' }, content);
+    expect(modeOf(now)).toBe('fight');
+    expect(now.fight!.fight.battle!.scene).toBeNull();
+    fightItOut(now);
   }, 60_000);
 });

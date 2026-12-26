@@ -356,8 +356,3 @@ function distanceToLine(from: Spot, to: Spot, spot: Spot): number {
   const t = Math.max(0, Math.min(1, ((spot.x - from.x) * dx + (spot.z - from.z) * dz) / long));
   return apart(spot, { x: from.x + dx * t, z: from.z + dz * t });
 }
-
-/** How many things of a kind of use are in a state. */
-export function countProps(fight: Fight, kinds: PropKinds, state: Prop['state']): number {
-  return fight.ground.props.filter((p) => p.state === state && kinds[p.kind] !== undefined).length;
-}
