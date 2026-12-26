@@ -68,6 +68,27 @@ two ever clash, detail may go beyond what that console could do.
   near. The crowd and the far side of the street stay cheap.
 - Not: wobbling corners, swimming textures, or low resolution for its own sake.
 
+### The bar: the longsword
+
+![Two pairs of longswords. The right one of each is the bar.](reference/longsword.webp)
+
+The sword on the right of each pair is, in the owner's words, "the perfect mix
+of polygons and detail but the PS1 look" (2026-12-26). **All gear is held to
+it**, whether made in Blender or in code. Put new work next to it and compare:
+
+- **Few triangles, plain outline.** About 670 for a whole sword. The outline is
+  simple but shaped: it swells, narrows, and ends in something.
+- **Fine, sharp pixels.** About 450 to the metre along the sword, never
+  smoothed, in five or six tones a material.
+- **The small things are in the relief:** the cord's windings, the rings, the
+  cut lozenge and star, the nicks. They catch the light as it moves.
+- **Dark in every hollow, bright on every worn edge.** That is what makes it
+  read from afar.
+- **One calm place.** The blade is quiet, so that the hilt can be rich.
+
+It is made by `tools/blender/longsword.py`. How such pieces reach the game:
+[the gear plan](../docs/plans/m1-14.md#blender).
+
 ## Painted art (portraits and scenes)
 
 **Ink and watercolour.** Confident ink lines of varying weight, loose

@@ -108,7 +108,8 @@ and stay out of this public repository, so what matters in them is here:
 - They have two levels of sculpture, chosen by `looks.sculpt`. `plain` is the
   first version. `fine` has a sculpted face with eyelids that blink, shaped
   joints, toes and claws, and a coat painted by its place on the body. Noxus
-  is the first fine dog; Nezuko and Toqui follow once the owner likes Noxus.
+  is the first fine dog, approved by the owner on 2026-12-26; Nezuko and Toqui
+  follow.
 - A fine dog is one mesh of at most 6,000 triangles with one 512 by 512
   texture. It takes about 55 ms to make, so it is made in steps
   (`raiseDog`) within the frame's shared allowance for building.
