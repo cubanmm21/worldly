@@ -310,6 +310,36 @@
         "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/leather.py)",
         "prompt": "A buckle and stud shared by every belt, strap, and pouch, and splinted greaves with knee caps, at the level of detail of the knight's plate, baked onto few triangles in sharp pixels."
       }
+    },
+    {
+      "id": "model.norsehelm",
+      "path": "models/norsehelm.json",
+      "description": "A northern helm: an iron bowl under ridged brass bands, a browband with an engraved twist, a knob, and a guard of nasal, brows, and bows around the eyes.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/norsehelm.py)",
+        "prompt": "A riveted northern spectacle helm at the level of detail of the great helm, with ridge bands and engraved brows, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.roundshield",
+      "path": "models/roundshield.json",
+      "description": "A round shield of planks painted in a whirl of two colours, chipped and cut, with an iron boss and clamped rim, laths behind, and a bound grip.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/roundshield.py)",
+        "prompt": "A northern round shield at the level of detail of the heater shield: planks, worn paint, an iron boss and rim, and a real grip behind, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.axe",
+      "path": "models/axe.json",
+      "description": "A bearded axe with a brass knot let into its cheeks, riveted langets, a wedged ash haft, a grip bound in crossed leather, and a brass butt.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/axe.py)",
+        "prompt": "A bearded axe at the level of detail of the longsword: an engraved head, langets, and a wrapped haft, baked onto few triangles in sharp pixels."
+      }
     }
   ]
 }

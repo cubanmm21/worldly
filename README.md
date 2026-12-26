@@ -147,6 +147,9 @@ list appears in the game's credits.
 | `model.katana` | A curved, single-edged sword with a temper line, a brass collar, a pierced round guard, and a grip wrapped in diamonds over ray skin. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/katana.py) |
 | `model.sandals` | Straw sandals tied with rope over split-toed socks. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/sandals.py) |
 | `model.leather` | The hard parts of leather gear: a buckle with its tongue, a turned stud, splinted shin guards, and beaten knee caps. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/leather.py) |
+| `model.norsehelm` | A northern helm: an iron bowl under ridged brass bands, a browband with an engraved twist, a knob, and a guard of nasal, brows, and bows around the eyes. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/norsehelm.py) |
+| `model.roundshield` | A round shield of planks painted in a whirl of two colours, chipped and cut, with an iron boss and clamped rim, laths behind, and a bound grip. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/roundshield.py) |
+| `model.axe` | A bearded axe with a brass knot let into its cheeks, riveted langets, a wedged ash haft, a grip bound in crossed leather, and a brass butt. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/axe.py) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License

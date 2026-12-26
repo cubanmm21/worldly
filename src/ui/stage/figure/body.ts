@@ -3,7 +3,8 @@
  * legs are shaped and hung on the bones. Clothes are the same shapes made a
  * little larger, so they always fit and bend with the body.
  *
- * Depends on: core/appearance.ts, sculpt.ts, skeleton.ts, paint.ts.
+ * Depends on: core/appearance.ts, sculpt.ts, skeleton.ts, paint.ts,
+ * and pixels.ts (types).
  */
 import type { Appearance } from '../../../core/appearance';
 import type { Rgb } from '../pixels';
