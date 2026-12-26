@@ -15,7 +15,7 @@
           "height": 20.5,
           "from": "sea",
           "bank": 58,
-          "rough": 5,
+          "rough": 2,
           "at": [20, 215],
           "faces": [0, -1],
           "size": [95, 12]
@@ -321,6 +321,94 @@
       "seenFrom": 60,
       "says": ["There. Down in the hollow. Fires."],
       "marked": "heard"
+    },
+    {
+      "id": "old-bridge",
+      "name": "the Old Bridge",
+      "kind": "crossing",
+      "at": [0, -308],
+      "faces": [0, 1],
+      "reach": 11,
+      "onRoad": true,
+      "ground": [
+        {
+          "do": "cut",
+          "height": [-1.2, -2.3, -2.7, -2.8, -2.7, -2.5, -2.2, -1.1],
+          "bank": 6.5,
+          "rough": 1.2,
+          "line": [
+            [-120, -286],
+            [-78, -302],
+            [-36, -311],
+            [-12, -308],
+            [12, -307],
+            [38, -303],
+            [74, -312],
+            [112, -324]
+          ],
+          "width": 4
+        },
+        {
+          "do": "fill",
+          "height": [-0.9, 0, 0.35, 0.75, 0.95, 0.75, 0.35, 0, -0.9],
+          "bank": 0.35,
+          "line": [
+            [0, -323],
+            [0, -317.5],
+            [0, -314.5],
+            [0, -311],
+            [0, -308],
+            [0, -305],
+            [0, -301.5],
+            [0, -298.5],
+            [0, -293]
+          ],
+          "width": 4.6
+        }
+      ],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "bridge-side",
+          "at": [2.75, -308],
+          "faces": [1, 0],
+          "variety": 11
+        },
+        {
+          "kind": "bridge-side",
+          "at": [-2.75, -308],
+          "faces": [-1, 0],
+          "variety": 12
+        }
+      ],
+      "spots": [
+        {
+          "id": "bridge-crown",
+          "at": [1.4, -308],
+          "faces": [1, 0],
+          "note": "Whoever leans on the parapet and looks down at the grass."
+        },
+        {
+          "id": "bridge-south",
+          "at": [-1.2, -318.4],
+          "faces": [0, 1],
+          "note": "Whoever comes out of the town."
+        }
+      ],
+      "plants": [],
+      "cleared": [
+        {
+          "at": [0, -308],
+          "radius": 16
+        }
+      ],
+      "seenFrom": 26,
+      "says": ["A bridge, and no river. They paid for both."],
+      "view": "glance",
+      "marked": "start"
     }
   ]
 }
