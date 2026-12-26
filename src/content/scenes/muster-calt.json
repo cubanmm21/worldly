@@ -10,38 +10,101 @@
         {
           "id": "idony",
           "text": "\"Idony Marsh is coming.\"",
-          "when": [{ "partyRoom": true }],
-          "effects": [{ "join": "idony-marsh" }],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "effects": [
+            {
+              "join": "idony-marsh"
+            }
+          ],
           "goto": "ready"
         },
         {
           "id": "nell",
           "text": "\"Nell Ketch is coming.\"",
-          "when": [{ "partyRoom": true }],
-          "effects": [{ "join": "nell-ketch" }],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "effects": [
+            {
+              "join": "nell-ketch"
+            }
+          ],
           "goto": "ready"
         },
         {
           "id": "garrick",
           "text": "\"Garrick Stoll is coming.\"",
-          "when": [{ "partyRoom": true }],
-          "effects": [{ "join": "garrick-stoll" }],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "effects": [
+            {
+              "join": "garrick-stoll"
+            }
+          ],
           "goto": "ready"
         },
         {
           "id": "sela",
           "text": "\"Sela Thorne is coming.\"",
-          "when": [{ "partyRoom": true }],
-          "effects": [{ "join": "sela-thorne" }],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "effects": [
+            {
+              "join": "sela-thorne"
+            }
+          ],
+          "goto": "ready"
+        },
+        {
+          "id": "told",
+          "text": "\"I know what they took, and what they say of the Captain.\"",
+          "once": true,
+          "effects": [
+            {
+              "setFlag": "p-soldier-praise-vane"
+            },
+            {
+              "setFlag": "a1-herbs-taken"
+            },
+            {
+              "setFlag": "a1-ketch-cart-known"
+            },
+            {
+              "startQuest": "blue-wheel"
+            }
+          ],
           "goto": "ready"
         },
         {
           "id": "now",
           "text": "\"I'm ready.\"",
-          "effects": [{ "setFlag": "a1-came-home" }, { "setFlag": "a1-ready" }],
+          "effects": [
+            {
+              "setFlag": "a1-came-home"
+            },
+            {
+              "setFlag": "a1-ready"
+            }
+          ],
           "end": true
         },
-        { "id": "wait", "text": "\"Give me a little longer.\"", "end": true }
+        {
+          "id": "wait",
+          "text": "\"Give me a little longer.\"",
+          "end": true
+        }
       ]
     }
   }

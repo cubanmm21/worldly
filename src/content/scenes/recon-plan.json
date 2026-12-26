@@ -47,13 +47,6 @@
         {
           "id": "plan",
           "text": "\"So how do we do it?\"",
-          "when": [
-            {
-              "not": {
-                "flag": "a2-bet-twenty-five"
-              }
-            }
-          ],
           "goto": "plan"
         },
         {

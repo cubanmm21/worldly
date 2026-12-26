@@ -284,18 +284,9 @@
           }
         },
         {
-          "any": [
-            {
-              "not": {
-                "flag": "a3-counted"
-              }
-            },
-            {
-              "not": {
-                "evidence": "rooks-crossbow"
-              }
-            }
-          ]
+          "not": {
+            "flag": "a3-counted"
+          }
         }
       ],
       "sceneId": "silence-gear"

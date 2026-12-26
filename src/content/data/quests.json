@@ -205,7 +205,12 @@
           "where": {
             "settlement": "ashfield",
             "thing": "well"
-          }
+          },
+          "doneWhen": [
+            {
+              "flag": "a5-prologue-over"
+            }
+          ]
         }
       ],
       "optional": [
@@ -249,7 +254,10 @@
             }
           ]
         }
-      ]
+      ],
+      "endings": {
+        "done": "I walked to Stowbridge to fetch help, and it came. Nobody knows that I was in the wood when it did what it did. I know it."
+      }
     },
     {
       "id": "blue-wheel",
