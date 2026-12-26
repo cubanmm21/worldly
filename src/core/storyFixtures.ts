@@ -411,6 +411,7 @@ export const storyContent: GameContent = {
   gear,
   chapters,
   cues,
+  dressings: {},
   guards,
   counters,
   papers,
