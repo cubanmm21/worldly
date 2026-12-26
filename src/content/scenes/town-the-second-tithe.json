@@ -1,0 +1,269 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "town-the-second-tithe",
+  "title": "The Second Tithe",
+  "event": {
+    "on": "explore",
+    "weight": 10,
+    "once": true,
+    "when": [
+      {
+        "placeKind": ["village"]
+      },
+      {
+        "inRealm": true
+      },
+      {
+        "time": "day"
+      }
+    ]
+  },
+  "start": "green",
+  "passages": {
+    "green": {
+      "text": "The people of {place} are lined up on the green with their hats in their hands. A collector sits at a trestle table with a ledger, two spearmen, and an empty cart. The barn doors stand open to show how little is behind them.\n\nYou came in past the mill. You saw the ruts there, fresh and deep, ending at a great deal of straw that had no reason to be where it was.\n\n\"You,\" the collector says. \"You have no cousins here. This is all they claim to have. Did you see any more on your way in?\"\n\nThe line goes very still.",
+      "choices": [
+        {
+          "id": "nothing",
+          "text": "Say you saw a mill, and a duck",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 13,
+            "success": "believed",
+            "failure": "doubted"
+          }
+        },
+        {
+          "id": "tell",
+          "text": "Tell him about the straw",
+          "goto": "told"
+        },
+        {
+          "id": "writ",
+          "text": "Ask to see his writ",
+          "test": {
+            "skill": "lore",
+            "difficulty": 14,
+            "success": "writ",
+            "failure": "brushed-off"
+          }
+        },
+        {
+          "id": "writ-noble",
+          "text": "Hold out your hand for the writ, as your family used to",
+          "when": [
+            {
+              "background": "noble"
+            }
+          ],
+          "goto": "writ"
+        },
+        {
+          "id": "spearmen",
+          "text": "Ask the spearmen when they were last paid, then ask for the writ",
+          "when": [
+            {
+              "any": [
+                {
+                  "class": "soldier"
+                },
+                {
+                  "class": "knight"
+                },
+                {
+                  "background": "deserter"
+                }
+              ]
+            }
+          ],
+          "goto": "writ"
+        }
+      ]
+    },
+    "believed": {
+      "text": "\"A duck,\" he says, and writes something down. You would like to know what.\n\nHe takes nine sacks and a cheese, and signs for them. The cart goes off lighter than he hoped. Nobody thanks you, because nobody is going to admit there was anything to thank you for. But when you pass the mill a woman comes out and hangs a small, heavy bag on the gate, and goes back in without having seen you.",
+      "effects": [
+        {
+          "xp": 15
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take the bag",
+          "effects": [
+            {
+              "silver": 12
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "leave",
+          "text": "Leave it hanging there",
+          "effects": [
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "doubted": {
+      "text": "\"There are no ducks,\" the collector says wearily. \"They ate the ducks. It's in the book.\"\n\nOne spearman goes to look behind the mill. The other hits you in the stomach with the butt of his spear, without malice, because it is what comes next. They find eighteen sacks. The collector takes fifteen and makes a point of leaving three. The reeve watches you get your breath back and seems to decide that you tried.",
+      "effects": [
+        {
+          "health": -5
+        },
+        {
+          "xp": 10
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Walk it off",
+          "end": true
+        }
+      ]
+    },
+    "told": {
+      "text": "He thanks you and counts ten silver onto the table, where everyone can see it.\n\nIt takes the spearmen an hour to load the cart. The people of {place} stay in their line the whole time, though no one is making them. When you leave, they step back to let you through, a good deal further than you need.\n\nIt was the second tithe this year, you hear someone say. The first had the same seal.",
+      "effects": [
+        {
+          "silver": 10
+        },
+        {
+          "setFlag": "town-the-second-tithe-told"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go, with your ten silver",
+          "end": true
+        }
+      ]
+    },
+    "brushed-off": {
+      "text": "He holds it up for you to admire. It has a great deal of wax and a great many words, and he takes it back before you are halfway down.\n\n\"Satisfied?\" There is a stain on his cuff, and the cuff has been turned to hide an older one. \"I asked about grain.\"",
+      "choices": [
+        {
+          "id": "nothing",
+          "text": "Say you saw a mill, and a duck",
+          "goto": "doubted"
+        },
+        {
+          "id": "tell",
+          "text": "Tell him about the straw",
+          "goto": "told"
+        }
+      ]
+    },
+    "writ": {
+      "text": "The seal is {ruler}'s, and it is genuine. The date is last year's.\n\nYou look up. The collector is already looking at you. \"Keep your voice down,\" he says. \"I've written to the treasury five times. Nobody writes back. These two haven't had a penny in most of a year, and there are eleven more like them at the gatehouse. If I don't pay them, they'll come out here and collect for themselves. Would you prefer that?\"\n\nBehind you, someone in the line has begun to murmur.",
+      "choices": [
+        {
+          "id": "aloud",
+          "text": "Read the date out loud",
+          "goto": "exposed"
+        },
+        {
+          "id": "bargain",
+          "text": "Try to get both sides to settle on a figure",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 13,
+            "success": "bargain",
+            "failure": "exposed"
+          }
+        },
+        {
+          "id": "price",
+          "text": "Remark that your silence is worth something too",
+          "when": [
+            {
+              "any": [
+                {
+                  "trait": "greedy"
+                },
+                {
+                  "trait": "cunning"
+                },
+                {
+                  "trait": "ruthless"
+                }
+              ]
+            }
+          ],
+          "goto": "bribed"
+        },
+        {
+          "id": "return",
+          "text": "Hand it back and say, loudly, that it is all in order",
+          "effects": [
+            {
+              "xp": 15
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "exposed": {
+      "text": "The words \"last year\" go down the line like fire along a thatch. Then it stops being a line.\n\nNo one is killed. The trestle goes over, the ledger goes in the pond, and the spearmen, who are owed most of a year's wages and are not going to die for nothing on top of it, simply leave. The collector follows with one shoe. He shouts something about the gatehouse.\n\nThere is cheering. The reeve does not join in. He is looking up the road, and counting on his fingers.",
+      "effects": [
+        {
+          "xp": 20
+        },
+        {
+          "setFlag": "town-the-second-tithe-exposed"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave while they are still cheering",
+          "end": true
+        }
+      ]
+    },
+    "bargain": {
+      "text": "It takes until your throat is sore. The village will give four sacks a month, openly, to feed thirteen men. The thirteen men will mend the bridge and keep the road, which is what they were for. No one mentions {realm}, except once, by accident, in the past tense.\n\nThe collector writes it all down on the back of the writ. It is the only blank parchment he has. Both sides pay you a little, and distrust you equally.",
+      "effects": [
+        {
+          "silver": 10
+        },
+        {
+          "xp": 35
+        },
+        {
+          "setFlag": "town-the-second-tithe-bargain"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave them to make it work",
+          "end": true
+        }
+      ]
+    },
+    "bribed": {
+      "text": "He pays you fifteen silver under the table, out of a purse that does not have a second fifteen in it. The nine sacks go on the cart. He writes you into the ledger as \"sundry\".\n\n\"I was a schoolmaster,\" he says, blotting the line. You did not ask.",
+      "effects": [
+        {
+          "silver": 15
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Pocket it and go",
+          "end": true
+        }
+      ]
+    }
+  }
+}

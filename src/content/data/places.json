@@ -1,0 +1,113 @@
+{
+  "$schema": "./places.schema.json",
+  "places": [
+    {
+      "id": "village-plains",
+      "kind": "village",
+      "terrain": "plains",
+      "text": "A few dozen roofs in a sea of tilled strips. Geese own the green, and everyone looks up when you pass."
+    },
+    {
+      "id": "village-forest",
+      "kind": "village",
+      "terrain": "forest",
+      "text": "Cottages crowd a clearing that the trees plainly mean to take back. The air smells of cut wood and damp leaf."
+    },
+    {
+      "id": "village-hills",
+      "kind": "village",
+      "terrain": "hills",
+      "text": "Stone walls climb the slope in crooked lines, with sheep on one side and houses on the other."
+    },
+    {
+      "id": "village-mountains",
+      "kind": "village",
+      "terrain": "mountains",
+      "text": "Low, heavy houses cling below the scree, their roofs weighted with rocks. Sound carries a long way here."
+    },
+    {
+      "id": "village-marsh",
+      "kind": "village",
+      "terrain": "marsh",
+      "text": "Huts on stilts stand over black water, joined by planks that dip as you walk. Eel traps dry in the reeds."
+    },
+    {
+      "id": "village-steppe",
+      "kind": "village",
+      "terrain": "steppe",
+      "text": "A ring of felt tents and sod houses stands open to the wind. Dogs come out to meet you well before the people do."
+    },
+    {
+      "id": "town-plains",
+      "kind": "town",
+      "terrain": "plains",
+      "text": "A market town with more carts than it has street for. Grain dust hangs in the light, and somebody is always arguing a price."
+    },
+    {
+      "id": "town-forest",
+      "kind": "town",
+      "terrain": "forest",
+      "text": "A timber town, in every sense: log walls, plank streets, and the whine of the saw pit from dawn to dusk."
+    },
+    {
+      "id": "town-hills",
+      "kind": "town",
+      "terrain": "hills",
+      "text": "Steep streets wind up to a square where three roads meet. Every errand here is either uphill or was."
+    },
+    {
+      "id": "town-mountains",
+      "kind": "town",
+      "terrain": "mountains",
+      "text": "A mining town, grey with dust and loud with hammers. The taverns fill when the shift bell rings."
+    },
+    {
+      "id": "town-marsh",
+      "kind": "town",
+      "terrain": "marsh",
+      "text": "A town of causeways and leaning houses, green to the knee with old floods. Peat smoke gets into everything."
+    },
+    {
+      "id": "town-steppe",
+      "kind": "town",
+      "terrain": "steppe",
+      "text": "A caravan town, half walls and half tethered animals. Traders sleep beside their goods and trust nobody."
+    },
+    {
+      "id": "city-plains",
+      "kind": "city",
+      "terrain": "plains",
+      "text": "Walls, towers, and a press of people at the gate. Behind them the streets go on and on, each named for a trade."
+    },
+    {
+      "id": "city-forest",
+      "kind": "city",
+      "terrain": "forest",
+      "text": "A walled city cut out of the old wood, its great beams carved and blackened by centuries of hearth smoke."
+    },
+    {
+      "id": "city-hills",
+      "kind": "city",
+      "terrain": "hills",
+      "text": "The city rises in rings, each with its own wall and its own opinion of the ring below. A keep sits on top of it all."
+    },
+    {
+      "id": "city-mountains",
+      "kind": "city",
+      "terrain": "mountains",
+      "text": "A city built against the rock, and into it. Water runs in stone channels down every street, bitterly cold."
+    },
+    {
+      "id": "city-marsh",
+      "kind": "city",
+      "terrain": "marsh",
+      "text": "A city of bridges, raised on ten thousand buried logs. Boats knock against doorsteps, and the bells sound over water."
+    },
+    {
+      "id": "city-steppe",
+      "kind": "city",
+      "terrain": "steppe",
+      "text": "The city stands alone on the plain, visible for a day before you reach it. Inside, all the roads of the grass seem to end at once."
+    }
+  ]
+}

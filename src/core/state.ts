@@ -1,24 +1,37 @@
 /**
  * The game state: one plain, serializable object holding everything about a
  * game in progress. Saving a game writes this object; loading reads it back
- * (after validation, in the platform layer).
+ * after checking it (save.ts).
  *
- * Fields are added as systems are built. From the first release on,
- * whenever the shape of the state changes in a way that affects saved games,
- * `SAVE_FORMAT_VERSION` goes up (see docs/design/saves.md).
+ * `gameStateSchema` is the single definition: the `GameState` type comes from
+ * it. Each system defines the schema of its own part. When the shape changes
+ * after a release, `SAVE_FORMAT_VERSION` goes up (see docs/design/saves.md).
  *
- * Depends on: rng.ts (the seeded RNG whose state is stored here) and
- * scene.ts (the scene a new game starts in).
+ * Depends on: schema.ts (Zod), ids.ts, rng.ts, character.ts, world.ts,
+ * worldgen.ts, scene.ts and turn.ts (to begin the first scene).
  */
-import { seedRng, type RngState } from './rng';
-import type { Scene } from './scene';
+import {
+  createCharacter,
+  characterSchema,
+  lookup,
+  PLAYER_ID,
+  type CharacterChoices,
+} from './character';
+import type { GameContent } from './content';
+import { idSchema } from './ids';
+import { seedRng } from './rng';
+import { startScene } from './scene';
+import { z } from './schema';
+import { MAX_NOTICES, playTurn } from './turn';
+import { worldSchema } from './world';
+import { generateWorld } from './worldgen';
 
 /**
  * Version of the saved-game format. A counter that goes up by one whenever
- * the shape of `GameState` changes. It is separate from the game's release
- * version (see CHANGELOG.md, "Versioning").
+ * the shape of `GameState` changes after a release. It is separate from the
+ * game's release version (see CHANGELOG.md, "Versioning").
  */
-export const SAVE_FORMAT_VERSION = 1;
+export const SAVE_FORMAT_VERSION = 2;
 
 /**
  * The longest seed text allowed, in characters. Seeds are meant to be short
@@ -26,59 +39,144 @@ export const SAVE_FORMAT_VERSION = 1;
  */
 export const MAX_SEED_LENGTH = 100;
 
-/** The longest character name allowed, in characters. */
+/** The longest name the player can give their character, in characters. */
 export const MAX_NAME_LENGTH = 40;
 
-/** Everything about one game in progress. Never changed in place. */
-export interface GameState {
-  /**
-   * The save format this state follows. A state in memory is always in the
-   * current format; older saves are upgraded when loaded (save.ts).
-   */
-  readonly saveFormatVersion: typeof SAVE_FORMAT_VERSION;
-  /** The seed text the world was generated from, kept so players can share it. */
-  readonly seed: string;
-  /** The player character's name. */
-  readonly characterName: string;
-  /** The scene the player is in. */
-  readonly sceneId: string;
-  /** The passage of that scene the player is reading. */
-  readonly passageId: string;
-  /** Current state of the seeded RNG. Every random draw replaces it with the next state. */
-  readonly rng: RngState;
-  /** How many turns have passed since the game began. Starts at 0. */
-  readonly turn: number;
-}
+/** The scene every new game begins in. */
+export const STARTING_SCENE_ID = 'crossroads';
+
+/** An unsigned 32-bit integer, the unit of RNG state. */
+const uint32 = z.int().min(0).max(0xffff_ffff);
+const hour = z.int().min(0);
+
+/**
+ * Schema for a game state in the current save format. Unknown fields are
+ * rejected, so a save cannot smuggle in data the game does not expect.
+ */
+export const gameStateSchema = z
+  .strictObject({
+    saveFormatVersion: z
+      .literal(SAVE_FORMAT_VERSION)
+      .describe('Version of the save format. Goes up when the shape of the game state changes.'),
+    seed: z.string().max(MAX_SEED_LENGTH).describe('The seed text the world was generated from.'),
+    rng: z
+      .tuple([uint32, uint32, uint32, uint32])
+      .readonly()
+      .describe('State of the seeded random number generator (sfc32).'),
+    hour: hour.describe('Hours since the game began. See time.ts for the clock.'),
+    world: worldSchema,
+    characters: z.record(idSchema, characterSchema).describe('Everyone the game keeps track of.'),
+    party: z.array(idSchema).min(1).max(8).describe('Who travels together, the player first.'),
+    silver: z.int().min(0).describe('The money the party carries.'),
+    placeId: idSchema.describe('The settlement the party is in, or last left.'),
+    visited: z.array(idSchema).max(2000).describe('Settlements the player has been to.'),
+    journey: z
+      .strictObject({
+        to: idSchema,
+        hoursTotal: z.int().min(1),
+        hoursDone: hour,
+        sea: z.boolean(),
+      })
+      .nullable()
+      .describe('The journey under way, if any. It began at placeId.'),
+    scene: z
+      .strictObject({ sceneId: idSchema, passageId: idSchema })
+      .nullable()
+      .describe('The scene being read, if any.'),
+    sceneHistory: z
+      .record(idSchema, hour)
+      .describe('The hour each scene last began, so scenes do not repeat too soon.'),
+    flags: z
+      .record(idSchema, hour)
+      .describe('What scenes remember: each flag, with the hour it was set.'),
+    notices: z
+      .array(z.string().max(500))
+      .max(MAX_NOTICES)
+      .describe('What the last action changed, in words, shown below the text.'),
+  })
+  .describe('A Worldly save file: the complete state of one game.');
+
+/** Everything about one game in progress. */
+export type GameState = z.infer<typeof gameStateSchema>;
 
 /** What a new game needs. */
 export interface NewGameOptions {
-  /** The world seed. The same seed always gives the same game. */
+  /** The world seed. The same seed always gives the same world. */
   readonly seed: string;
-  /** The character's name. Leading and trailing spaces are removed. */
-  readonly characterName: string;
-  /** The scene the game begins in, at its start passage. */
-  readonly startScene: Scene;
+  /** Who the player will be. */
+  readonly character: Omit<CharacterChoices, 'id'>;
 }
 
 /**
- * Creates a new game. Throws a RangeError if the seed is longer than
- * `MAX_SEED_LENGTH`, or if the name is empty or longer than `MAX_NAME_LENGTH`.
+ * Creates a new game. Throws a RangeError, with a message for the player, if
+ * the seed is too long, the name is empty or too long, or the character
+ * breaks a rule.
  */
-export function createGame({ seed, characterName, startScene }: NewGameOptions): GameState {
+export function createGame({ seed, character }: NewGameOptions, content: GameContent): GameState {
   if (seed.length > MAX_SEED_LENGTH) {
     throw new RangeError(`Seeds may be at most ${MAX_SEED_LENGTH} characters long.`);
   }
-  const name = characterName.trim();
+  const name = character.name.trim();
   if (name.length === 0 || name.length > MAX_NAME_LENGTH) {
     throw new RangeError(`Names must be 1 to ${MAX_NAME_LENGTH} characters long.`);
   }
-  return {
+  const player = createCharacter(content, { ...character, id: PLAYER_ID, name });
+  const world = generateWorld(seed, Object.values(content.cultures));
+  const state: GameState = {
     saveFormatVersion: SAVE_FORMAT_VERSION,
     seed,
-    characterName: name,
-    sceneId: startScene.id,
-    passageId: startScene.start,
     rng: seedRng(seed),
-    turn: 0,
+    hour: 0,
+    world,
+    characters: { [PLAYER_ID]: player },
+    party: [PLAYER_ID],
+    silver: lookup(content.backgrounds, character.backgroundId, 'background').silver,
+    placeId: world.startId,
+    visited: [world.startId],
+    journey: null,
+    scene: null,
+    sceneHistory: {},
+    flags: {},
+    notices: [],
   };
+  return playTurn(state, content, (turn) => startScene(turn, STARTING_SCENE_ID));
+}
+
+/**
+ * The first thing in a loaded state that this version of the game does not
+ * have, such as a scene that was removed, or undefined if all is well. The
+ * schema checks shapes; this checks that IDs lead somewhere.
+ */
+export function brokenReference(state: GameState, content: GameContent): string | undefined {
+  const { world } = state;
+  const places = new Set(world.settlements.map((s) => s.id));
+  const regions = new Set(world.regions.map((r) => r.id));
+  const countries = new Set(world.countries.map((c) => c.id));
+
+  if (state.party[0] !== PLAYER_ID) return 'the player';
+  if (state.party.some((id) => !Object.hasOwn(state.characters, id))) return 'a party member';
+  const ids = [state.placeId, ...state.visited, ...(state.journey ? [state.journey.to] : [])];
+  if (ids.some((id) => !places.has(id))) return 'a settlement';
+  if (world.settlements.some((s) => !regions.has(s.regionId))) return 'a region';
+  if (world.regions.some((r) => !countries.has(r.countryId))) return 'a country';
+  if (!countries.has(world.realmId)) return 'the Realm';
+  if (world.roads.some((r) => !places.has(r.from) || !places.has(r.to))) return 'a road';
+  if (world.countries.some((c) => !Object.hasOwn(content.cultures, c.cultureId))) {
+    return 'a culture';
+  }
+  for (const c of Object.values(state.characters)) {
+    if (!Object.hasOwn(content.classes, c.classId)) return `the class "${c.classId}"`;
+    if (!Object.hasOwn(content.cultures, c.cultureId)) return `the culture "${c.cultureId}"`;
+    if (!Object.hasOwn(content.backgrounds, c.backgroundId)) return 'a background';
+    if (c.traits.some((t) => !Object.hasOwn(content.traits, t))) return 'a trait';
+  }
+  if (state.scene) {
+    const scene = Object.hasOwn(content.scenes, state.scene.sceneId)
+      ? content.scenes[state.scene.sceneId]
+      : undefined;
+    if (!scene || !Object.hasOwn(scene.passages, state.scene.passageId)) {
+      return 'a part of the story';
+    }
+  }
+  return undefined;
 }

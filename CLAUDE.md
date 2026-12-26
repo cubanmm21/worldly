@@ -61,10 +61,34 @@ ahead of time.
     not contain game rules.
   - `src/platform/` holds saving, loading, and (later) Steam, behind one
     interface with browser and desktop implementations.
+- **Keep systems compartmentalized,** so any one can be polished or replaced
+  later without rebuilding the others:
+  - Each system owns its own core file(s), its part of the state schema, its
+    data files, its tests, and its screen component. Other systems use it only
+    through its exported functions.
+  - Numbers a designer would tune are named constants at the top of the
+    system's file, or fields in its data. Never bury them in the logic.
+  - Words, people, items, and events are data in `src/content/`, not code.
+    Adding more of something should need no code change.
+  - Shared moments go through one place: time through `passTime.ts`, scene
+    building blocks through `conditions.ts` and `effects.ts`, actions through
+    `reducer.ts`.
 - **No unnecessary files or dependencies.** Each new file or package needs a
   stated reason in the plan. Prefer small, focused files with one job.
   When a tool is added or removed, update [docs/tools.md](docs/tools.md).
 - **TypeScript strict mode.** No `any` without a comment explaining why.
+
+## Quality bar
+
+A milestone is not done when its tests pass. Before marking it done:
+
+- Play it in the real app, on a wide and a narrow window, and fix what feels
+  wrong, unclear, or unfinished.
+- Run the random-play robot (`src/core/robot.testing.ts`) with the new
+  actions, and check the numbers it produces make sense for a real player.
+- Review the finished code and content critically, as someone who did not
+  write it would.
+- Look at every new image at the size it is shown.
 
 ## Security rules
 

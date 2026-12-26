@@ -186,3 +186,34 @@ export function spreadEvenly(dice: Dice, points: readonly Point[], count: number
   }
   return sites;
 }
+
+/**
+ * The part of a polygon that is closer to `site` than to any of the `others`
+ * (one cell of a Voronoi diagram). Used to draw countries on the map.
+ */
+export function cellAround(
+  site: Point,
+  others: readonly Point[],
+  polygon: readonly Point[],
+): Point[] {
+  let cell = [...polygon];
+  for (const other of others) {
+    // Positive on the site's side of the line halfway between the two.
+    const side = (p: Point): number => distanceSquared(p, other) - distanceSquared(p, site);
+    const kept: Point[] = [];
+    cell.forEach((a, i) => {
+      const b = cell[(i + 1) % cell.length];
+      if (!b) return;
+      const sideA = side(a);
+      const sideB = side(b);
+      if (sideA >= 0) kept.push(a);
+      if (sideA >= 0 !== sideB >= 0) {
+        // The edge crosses the line: cut it where the two distances are equal.
+        const t = sideA / (sideA - sideB);
+        kept.push({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
+      }
+    });
+    cell = kept;
+  }
+  return cell;
+}

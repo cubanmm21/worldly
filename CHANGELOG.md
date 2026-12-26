@@ -43,6 +43,12 @@ Rules:
 ## [Unreleased]
 
 ### Added
+- Screens on a two-page book: character creation, settlements, journeys, a
+  character sheet, and an ink map that zooms from villages to the whole
+  world, with 11 place illustrations (M1-04).
+- Narrative engine, time, and travel: scenes with conditions, effects, and
+  skill tests; journeys by road and sea; and 39 scenes that find the player
+  on the road, in towns, and in camp (M1-03).
 - Characters and world generation, as rules and data the screens will use
   next. Characters have attributes, skills that grow with use, traits, a
   background, and a class; six cultures each have a regional class (Knight,

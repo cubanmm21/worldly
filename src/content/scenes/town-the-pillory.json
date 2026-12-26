@@ -1,0 +1,260 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "town-the-pillory",
+  "title": "Three Throws a Silver",
+  "event": {
+    "on": "explore",
+    "weight": 10,
+    "once": true,
+    "when": [
+      {
+        "placeKind": ["town", "city"]
+      },
+      {
+        "inRealm": true
+      },
+      {
+        "time": "day"
+      }
+    ]
+  },
+  "start": "square",
+  "passages": {
+    "square": {
+      "text": "A clerk is locked in the pillory in the square, with egg in one ear. Beside him a watchman stands behind a basket of old cabbages.\n\n\"Three throws a silver,\" the watchman calls. He sees your face. \"The Watch hasn't been paid since spring. We sold the horses. We sold the bell. It's this or we let people off.\"\n\nTrade is poor. The clerk raises what he can of his head. \"If you're going to stand there,\" he says to you, hoarsely, \"could you stand a little to the left? The sun's in my eyes.\"",
+      "choices": [
+        {
+          "id": "shade",
+          "text": "Move to the left, and ask him what he did",
+          "goto": "clerk"
+        },
+        {
+          "id": "buy-all",
+          "text": "Buy the whole basket for eight silver",
+          "when": [
+            {
+              "silver": 8
+            }
+          ],
+          "effects": [
+            {
+              "silver": -8
+            }
+          ],
+          "goto": "bought"
+        },
+        {
+          "id": "walk-on",
+          "text": "Cross the square and keep going",
+          "end": true
+        }
+      ]
+    },
+    "clerk": {
+      "text": "\"Sums,\" he says. He kept the town's accounts. In spring he worked out how much of the Watch's pay had arrived in {place}, and at which three houses it had stopped. He nailed the page to the door of the guildhall. It was up for almost an hour.\n\n\"The charge is defacing a door.\" He flexes his fingers, which have gone the colour of candles. \"There's a copy. Left boot. I'd be easier if it were in somebody else's.\"\n\nThe watchman is trying to sell a turnip to a child.",
+      "choices": [
+        {
+          "id": "copy",
+          "text": "Tie your bootlace, and take the page from his",
+          "goto": "page"
+        },
+        {
+          "id": "lock",
+          "text": "See to the lock while the watchman is busy",
+          "test": {
+            "skill": "stealth",
+            "difficulty": 15,
+            "success": "freed",
+            "failure": "caught"
+          }
+        },
+        {
+          "id": "lock-knack",
+          "text": "You know this kind of lock. Everybody in your trade does",
+          "when": [
+            {
+              "any": [
+                {
+                  "class": "cutpurse"
+                },
+                {
+                  "background": "orphan"
+                }
+              ]
+            }
+          ],
+          "test": {
+            "skill": "stealth",
+            "difficulty": 10,
+            "success": "freed",
+            "failure": "caught"
+          }
+        },
+        {
+          "id": "tell-watch",
+          "text": "Tell the watchman whose pay it was that the clerk was counting",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 13,
+            "success": "watch-told",
+            "failure": "watch-deaf"
+          }
+        },
+        {
+          "id": "leave",
+          "text": "Give him a drink of water, and go",
+          "effects": [
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "bought": {
+      "text": "The watchman counts the eight silver twice. It is more than he has taken all week. \"All of it? You'll want a run-up.\"\n\nYou sit down on the pillory step with the basket between your feet. No cabbages, no customers. After a moment the watchman sits down too, and takes his helmet off.\n\n\"I don't even know what he did,\" he says. \"It was on the paper, but the paper was about a door.\"",
+      "effects": [
+        {
+          "xp": 15
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask",
+          "text": "Suggest that you both ask him",
+          "goto": "watch-told"
+        },
+        {
+          "id": "go",
+          "text": "Leave him with an empty basket and a full purse",
+          "end": true
+        }
+      ]
+    },
+    "page": {
+      "text": "The page is damp and warm and folded in eight. Three names, three sums, and a column of dates in a very neat hand. At the bottom he has checked his own adding, and initialled it.\n\n\"Someone who can use it,\" the clerk says to the ground. \"I'll be out on market day. They always let you out on market day, for the crowds.\"\n\nYou stand up with your bootlace tied. Nobody has seen anything. It weighs nothing at all, and you are aware of it with every step.",
+      "effects": [
+        {
+          "xp": 20
+        },
+        {
+          "setFlag": "town-the-pillory-accounts"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Carry it out of the square",
+          "end": true
+        }
+      ]
+    },
+    "freed": {
+      "text": "The lock is old and nobody has oiled it, because the oil was sold too. It gives with a click. The clerk stays exactly where he is, hands and head in the holes, until the watchman turns to serve someone. Then he straightens up, by stages, like a folding rule.\n\n\"Thank you,\" he whispers. \"I must go home for my pens.\" You suggest that he should not go home. He sees the sense in this, slowly, and presses ten silver on you, and leaves in the other direction with a very stiff neck.",
+      "effects": [
+        {
+          "silver": 10
+        },
+        {
+          "xp": 25
+        },
+        {
+          "setFlag": "town-the-pillory-freed"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave by a different street",
+          "end": true
+        }
+      ]
+    },
+    "caught": {
+      "text": "\"That'll be a fine,\" says the watchman behind you. He seems pleased. A fine is regular income. He looks you up and down, trying to guess what you have on you.\n\n\"Or there's a second pillory,\" he adds. \"It's the same but lower.\"",
+      "choices": [
+        {
+          "id": "pay",
+          "text": "Pay the ten silver he settles on",
+          "when": [
+            {
+              "silver": 10
+            }
+          ],
+          "effects": [
+            {
+              "silver": -10
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "low",
+          "text": "Spend the afternoon in the lower pillory",
+          "hours": 4,
+          "goto": "lower"
+        }
+      ]
+    },
+    "lower": {
+      "text": "The holes were cut for someone shorter. A cabbage finds you now and then. Toward the end a boy buys three throws, looks at you both for some time, and eats the turnip.\n\n\"It passes quicker with company,\" the clerk says beside you. He tells you about the accounts from the beginning. By the time they let you out, you know the three names and the three sums by heart. You could not forget them if you tried.",
+      "effects": [
+        {
+          "health": -3
+        },
+        {
+          "xp": 15
+        },
+        {
+          "setFlag": "town-the-pillory-accounts"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Straighten your back, a little at a time",
+          "end": true
+        }
+      ]
+    },
+    "watch-told": {
+      "text": "The watchman crouches until he is level with the clerk, grinning, and asks him what was on the paper. The Watch's pay, says the clerk. It did come. He says how much, to the penny. The watchman stops grinning and asks where it is now. The clerk tells him that too: three houses, by name.\n\nThe watchman unlocks the pillory. He takes his helmet, his staff, and the basket of cabbages, and he goes off to find the rest of the Watch. He is walking quite slowly. You notice shutters closing ahead of him, starting with the best houses.",
+      "effects": [
+        {
+          "xp": 30
+        },
+        {
+          "setFlag": "town-the-pillory-watch-told"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave the square before it fills up",
+          "end": true
+        }
+      ]
+    },
+    "watch-deaf": {
+      "text": "He hears you out, chewing his lip. \"Three names,\" he says. \"And which one of those is the one who pays us?\"\n\nAll of them, you say. \"That's what I thought,\" says the watchman. He goes back behind his basket and moves the cabbages about for a while. You think he believed every word. He has two children, he tells you, as though you had asked.",
+      "effects": [
+        {
+          "xp": 10
+        }
+      ],
+      "choices": [
+        {
+          "id": "copy",
+          "text": "Take the page from the clerk's boot instead",
+          "goto": "page"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to think about it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

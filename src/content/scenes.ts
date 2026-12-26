@@ -3,14 +3,13 @@
  * startup. Loading this module throws if any scene has a problem; the same
  * checks run in CI (scenes.test.ts), so a broken scene never reaches players.
  *
- * Depends on: sceneSchema.ts (checks), core/scene.ts (types); Vite
- * (`import.meta.glob` with `?raw`, resolved at build time).
+ * Depends on: sceneChecks.ts, core/scene.ts (types), core/state.ts (the
+ * starting scene); Vite (`import.meta.glob` with `?raw`, resolved at build
+ * time).
  */
 import type { Scene, SceneLibrary } from '../core/scene';
-import { checkScene } from './sceneSchema';
-
-/** The scene every new game begins in. */
-export const STARTING_SCENE_ID = 'crossroads';
+import { STARTING_SCENE_ID } from '../core/state';
+import { checkScene } from './sceneChecks';
 
 /**
  * Checks scene files and builds the scene library. `files` maps file paths
@@ -48,14 +47,9 @@ if (loaded.problems.length > 0) {
   throw new Error(`Scene files have problems:\n- ${loaded.problems.join('\n- ')}`);
 }
 
+if (!Object.hasOwn(loaded.scenes, STARTING_SCENE_ID)) {
+  throw new Error(`The starting scene "${STARTING_SCENE_ID}" is missing.`);
+}
+
 /** Every scene in the game, by scene ID. */
 export const scenes: SceneLibrary = loaded.scenes;
-
-/** The scene new games begin in. */
-export const startingScene: Scene = (() => {
-  const scene = scenes[STARTING_SCENE_ID];
-  if (!scene) {
-    throw new Error(`The starting scene "${STARTING_SCENE_ID}" is missing.`);
-  }
-  return scene;
-})();

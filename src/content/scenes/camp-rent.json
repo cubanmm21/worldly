@@ -1,0 +1,266 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "camp-rent",
+  "title": "Three Walls and a Landlord",
+  "event": {
+    "on": "camp",
+    "weight": 10,
+    "cooldownDays": 30
+  },
+  "start": "rain",
+  "passages": {
+    "rain": {
+      "text": "The rain wakes you by filling your ear. A moment later it is coming sideways, and your fire goes out with a noise like an insulted cat.\n\nThere is a barn a little way off, or three walls of one. Under what roof it has, you can see the glow of a lamp and four people sitting in a row. In front of them, on a milking stool, a small man in a large hat holds up his palm.\n\n\"Two silver,\" he calls. \"Dry side's three.\"",
+      "choices": [
+        {
+          "id": "pay-two",
+          "text": "Pay two silver",
+          "when": [
+            {
+              "silver": 2
+            }
+          ],
+          "effects": [
+            {
+              "silver": -2
+            }
+          ],
+          "goto": "wet-side"
+        },
+        {
+          "id": "whose",
+          "text": "Ask him whose barn it is",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 13,
+            "success": "exposed",
+            "failure": "evicted"
+          }
+        },
+        {
+          "id": "cloth",
+          "text": "Rig your blanket against the outside of the wall, for nothing",
+          "test": {
+            "skill": "survival",
+            "difficulty": 13,
+            "success": "lean-to",
+            "failure": "soaked"
+          }
+        },
+        {
+          "id": "stay-out",
+          "text": "Sit in the rain on principle",
+          "when": [
+            {
+              "trait": "proud"
+            }
+          ],
+          "effects": [
+            {
+              "health": -4
+            },
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "stay-wet",
+          "text": "Go back and sit under your tree",
+          "goto": "soaked"
+        }
+      ]
+    },
+    "wet-side": {
+      "text": "The wet side is wet. You squeeze in between a salt pedlar and a woman with a goose under her cloak. The goose has not been charged.\n\n\"He was here when I came,\" she tells you, quietly.\n\n\"He was here when I came,\" says the pedlar.\n\nThe man at the far end, who came first, looks at his knees. \"He got here just after me,\" he says. \"He asked if I'd mind him sitting down. And then somebody else came in, and he put his hand out.\"",
+      "choices": [
+        {
+          "id": "collect",
+          "text": "Suggest that the five of you ask for a refund",
+          "goto": "exposed"
+        },
+        {
+          "id": "let-him",
+          "text": "Let it go. He did find the lamp",
+          "hours": 2,
+          "effects": [
+            {
+              "health": 3
+            },
+            {
+              "xp": 5
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "exposed": {
+      "text": "He holds out for longer than you would think. He mentions a grandfather. He mentions a deed. Then the goose bites him, and it all goes out of him at once.\n\n\"I had a barn,\" he says. \"I had a barn very like it.\" He takes off the hat, which is where he has been keeping the money, and offers it round. Rain drips on his bald patch.\n\nOutside is a ditch filling with water. The four of them look at the ditch, and at him, and at you.",
+      "choices": [
+        {
+          "id": "let-stay",
+          "text": "Tell him to put his hat back on, money and all, and move up",
+          "hours": 2,
+          "effects": [
+            {
+              "health": 3
+            },
+            {
+              "xp": 15
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "charge-him",
+          "text": "Hold out your palm. \"Two silver,\" you say",
+          "when": [
+            {
+              "any": [
+                {
+                  "trait": "greedy"
+                },
+                {
+                  "trait": "cunning"
+                },
+                {
+                  "trait": "cheerful"
+                }
+              ]
+            }
+          ],
+          "hours": 2,
+          "effects": [
+            {
+              "silver": 4
+            },
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "put-out",
+          "text": "Take your share out of the hat, and point to the ditch",
+          "hours": 2,
+          "effects": [
+            {
+              "silver": 5
+            },
+            {
+              "health": 3
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "evicted": {
+      "text": "\"Mine,\" he says, with such simple dignity that the four people behind him nod. \"And my father's. And we've never turned anyone away yet for want of manners, but there's a first time.\"\n\nThey have paid, you see. If it is not his barn, they are fools. The man at the end moves his feet out to fill the gap where you might have sat.",
+      "choices": [
+        {
+          "id": "apologise",
+          "text": "Apologise, and pay the three",
+          "when": [
+            {
+              "silver": 3
+            }
+          ],
+          "effects": [
+            {
+              "silver": -3
+            }
+          ],
+          "goto": "wet-side"
+        },
+        {
+          "id": "tree",
+          "text": "Go back to your tree",
+          "goto": "soaked"
+        }
+      ]
+    },
+    "lean-to": {
+      "text": "The wall leans out at the top, and the wind is from the other side. With the blanket pegged low and a bit of old hurdle across the end, it is better than what they have indoors.\n\nBefore long there is a cough, and the woman with the goose puts her head round. Then the pedlar. Nobody says anything about money. The small man comes last, hat streaming, and stands just outside the edge of the dry.",
+      "choices": [
+        {
+          "id": "nod",
+          "text": "Make room",
+          "hours": 2,
+          "effects": [
+            {
+              "health": 4
+            },
+            {
+              "xp": 15
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "two-silver",
+          "text": "Tell him that it is two silver, three for the dry side",
+          "hours": 2,
+          "effects": [
+            {
+              "silver": 3
+            },
+            {
+              "health": 4
+            },
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "soaked": {
+      "text": "There is a kind of wet beyond which you cannot get wetter, and you reach it early. You pass the time by listening to them laugh in the barn. Somebody in there has a goose.\n\nWhen it finally stops, the small man comes picking his way across the mud with a cup of something hot. He won't take anything for it.\n\n\"You had only to say you hadn't got it,\" he says. He looks truly upset.",
+      "effects": [
+        {
+          "health": -4
+        },
+        {
+          "hours": 2
+        },
+        {
+          "xp": 5
+        }
+      ],
+      "choices": [
+        {
+          "id": "drink",
+          "text": "Drink it",
+          "effects": [
+            {
+              "health": 2
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "pour",
+          "text": "Pour it out on the ground, looking at him",
+          "when": [
+            {
+              "any": [
+                {
+                  "trait": "proud"
+                },
+                {
+                  "trait": "hot-headed"
+                }
+              ]
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

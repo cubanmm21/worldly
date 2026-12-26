@@ -27,10 +27,14 @@ Files:
 | `worldgen.ts` | `generateWorld`: seed in, world out. |
 | `character.ts` | Characters: creation, skill tests, growth; class, background, and trait schemas. |
 | `content.ts` | `GameContent`: all game data the rules are given. |
-| `state.ts` | `GameState`, `SAVE_FORMAT_VERSION`, and `createGame`. |
-| `scene.ts` | Scene types (passages and choices), `currentPassage`, and `resolveChoice`, which picks where a choice leads. |
-| `actions.ts` | `Action`: every action the player can take, as plain data. |
-| `reducer.ts` | `applyAction(state, action, scenes)`: the only way the game state changes. Scenes are passed in, because core never imports content. |
+| `state.ts` | `GameState` and its schema, `SAVE_FORMAT_VERSION`, `createGame`, and the reference check for loaded games. |
+| `turn.ts` | `playTurn`: runs one action's rules on a private copy of the state. |
+| `actions.ts`, `reducer.ts` | Every player action, and `applyAction`, the only way the state changes. |
+| `scene.ts` | The narrative engine: scenes, choices, tests, and drawing events. |
+| `conditions.ts`, `effects.ts`, `text.ts` | The building blocks of scenes: what must hold, what changes, and `{placeholders}`. |
+| `party.ts` | Who travels together, and who is best at what. |
+| `time.ts`, `passTime.ts` | Reading the clock, and the one place that moves it. |
+| `travel.ts` | Journeys, camping, and looking around. |
 | `schema.ts` | The project's Zod import, set to its CSP-safe mode. Import `z` from here. |
-| `save.ts` | Save files: `serializeSave`, `parseSave` (validation and upgrades), and the save schema. |
-| `testFixtures.ts` | A small test scene and `newTestGame`, shared by tests. |
+| `save.ts` | Save files: `serializeSave` and `parseSave` (validation and upgrades). |
+| `testFixtures.ts`, `robot.testing.ts` | For tests: a small scene, `newTestGame`, and a robot that plays at random. |

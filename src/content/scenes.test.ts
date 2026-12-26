@@ -1,32 +1,37 @@
 /**
- * Tests for scene files: the real scenes load cleanly and can be played, and
- * `checkScene` / `loadScenes` catch broken scenes.
+ * Tests for scene files: the real scenes load cleanly and every choice in
+ * them works, and `checkScene` / `loadScenes` catch broken scenes.
  *
- * Depends on: vitest, scenes.ts, sceneSchema.ts, core (scene, state, reducer).
+ * Depends on: vitest, scenes.ts, sceneChecks.ts, gameData.ts, core
+ * (reducer, scene, testFixtures).
  */
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../core/reducer';
-import { currentPassage } from '../core/scene';
-import { createGame } from '../core/state';
-import { checkScene } from './sceneSchema';
-import { loadScenes, scenes, startingScene, STARTING_SCENE_ID } from './scenes';
+import { MOMENTS, viewPassage } from '../core/scene';
+import { newTestGame } from '../core/testFixtures';
+import { gameData } from './gameData';
+import { checkScene } from './sceneChecks';
+import { loadScenes, scenes } from './scenes';
 
 describe('the real scenes', () => {
-  it('include the starting scene', () => {
-    expect(startingScene.id).toBe(STARTING_SCENE_ID);
-    expect(Object.keys(scenes).length).toBeGreaterThan(0);
+  const game = { ...newTestGame('walk'), silver: 5000 };
+
+  it.each(Object.values(scenes))('$id: every offered choice works', (scene) => {
+    for (const passageId of Object.keys(scene.passages)) {
+      const at = { ...game, scene: { sceneId: scene.id, passageId } };
+      const view = viewPassage(at, gameData);
+      expect(view?.choices.length).toBeGreaterThan(0);
+      for (const choice of view?.choices ?? []) {
+        const next = applyAction(at, { type: 'choose', choiceId: choice.id }, gameData);
+        if (next.scene) expect(viewPassage(next, gameData)).toBeDefined();
+      }
+    }
   });
 
-  it('can be played: every choice from every passage works', () => {
-    const game = createGame({ seed: 'walk', characterName: 'Ada', startScene: startingScene });
-    for (const scene of Object.values(scenes)) {
-      for (const [passageId, passage] of Object.entries(scene.passages)) {
-        const at = { ...game, sceneId: scene.id, passageId };
-        for (const choice of passage.choices) {
-          const next = applyAction(at, { type: 'choose', choiceId: choice.id }, scenes);
-          expect(currentPassage(next, scenes)).toBeDefined();
-        }
-      }
+  it('offer something for every moment', () => {
+    for (const moment of MOMENTS) {
+      const count = Object.values(scenes).filter((s) => s.event?.on === moment).length;
+      expect(count, moment).toBeGreaterThan(0);
     }
   });
 });
@@ -52,7 +57,13 @@ function validScene() {
           },
         ],
       },
-      b: { text: 'B.', choices: [{ id: 'back', text: 'Back', goto: 'a', turns: 3 }] },
+      b: {
+        text: 'B.',
+        choices: [
+          { id: 'back', text: 'Back', goto: 'a', hours: 3 },
+          { id: 'leave', text: 'Leave', end: true },
+        ],
+      },
     },
   };
 }
@@ -61,9 +72,7 @@ describe('checkScene', () => {
   it('accepts a valid scene, with or without a $schema field', () => {
     expect(checkScene(validScene(), 'demo').problems).toEqual([]);
     const withSchema = { $schema: '../scene.schema.json', ...validScene() };
-    const result = checkScene(withSchema, 'demo');
-    expect(result.problems).toEqual([]);
-    expect(result.scene).not.toHaveProperty('$schema');
+    expect(checkScene(withSchema, 'demo').problems).toEqual([]);
   });
 
   it('rejects data that does not match the schema', () => {
@@ -120,7 +129,7 @@ describe('checkScene', () => {
 
   it('reports links to missing passages', () => {
     const scene = validScene();
-    scene.passages.b.choices[0] = { id: 'back', text: 'Back', goto: 'gone', turns: 1 };
+    scene.passages.b.choices[0] = { id: 'back', text: 'Back', goto: 'gone', hours: 1 };
     expect(checkScene(scene, 'demo').problems).toEqual([
       'src/content/scenes/demo.json: choice "back" in passage "b" leads to "gone", which is not a passage.',
     ]);
@@ -128,7 +137,7 @@ describe('checkScene', () => {
 
   it('reports duplicate choice IDs', () => {
     const scene = validScene();
-    scene.passages.b.choices.push({ id: 'back', text: 'Again', goto: 'a', turns: 1 });
+    scene.passages.b.choices.push({ id: 'back', text: 'Again', goto: 'a', hours: 1 });
     expect(checkScene(scene, 'demo').problems).toEqual([
       'src/content/scenes/demo.json: passage "b" has two choices with the ID "back".',
     ]);
@@ -145,6 +154,23 @@ describe('checkScene', () => {
     expect(checkScene(scene, 'demo').problems).toEqual([
       'src/content/scenes/demo.json: passage "lost" cannot be reached from the start.',
     ]);
+  });
+
+  it('reports a passage the player could be stuck at', () => {
+    const scene = validScene();
+    const locked = {
+      ...scene,
+      passages: {
+        ...scene.passages,
+        b: { text: 'B.', choices: [{ id: 'x', text: 'X', when: [{ flag: 'key' }], end: true }] },
+      },
+    };
+    expect(checkScene(locked, 'demo').problems[0]).toMatch(/no conditions/);
+  });
+
+  it('reports unknown placeholders', () => {
+    const scene = { ...validScene(), title: 'In {plaec}' };
+    expect(checkScene(scene, 'demo').problems[0]).toMatch(/\{plaec\}/);
   });
 });
 

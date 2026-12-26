@@ -7,16 +7,20 @@
  * To add a kind of data: write its schema in core, add it to `tables`, and
  * run `npm run generate` to make its JSON Schema.
  *
- * Depends on: core schemas; the JSON files in data/.
+ * Depends on: core schemas; the JSON files in data/; scenes.ts.
  */
 import { backgroundSchema, classSchema, traitSchema } from '../core/character';
 import type { GameContent } from '../core/content';
-import { cultureSchema } from '../core/culture';
+import type { Condition } from '../core/conditions';
+import { cultureSchema, TERRAINS } from '../core/culture';
 import { z } from '../core/schema';
+import { SETTLEMENT_KINDS, placeTextSchema } from '../core/world';
 import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
 import cultures from './data/cultures.json';
+import places from './data/places.json';
 import traits from './data/traits.json';
+import { scenes } from './scenes';
 
 /** One kind of data: the schema of an entry, and the contents of its file. */
 interface Table {
@@ -29,6 +33,7 @@ export const tables = {
   backgrounds: { entry: backgroundSchema, file: backgrounds },
   classes: { entry: classSchema, file: classes },
   cultures: { entry: cultureSchema, file: cultures },
+  places: { entry: placeTextSchema, file: places },
   traits: { entry: traitSchema, file: traits },
 } satisfies Record<string, Table>;
 
@@ -84,7 +89,31 @@ export function brokenLinks(data: GameContent): string[] {
       problems.push(`Trait "${t.id}" and its opposite "${t.opposite}" must name each other.`);
     }
   }
+  for (const kind of SETTLEMENT_KINDS) {
+    for (const terrain of TERRAINS) need(data.places, `${kind}-${terrain}`, 'The place list');
+  }
+  for (const scene of Object.values(data.scenes)) {
+    const where = `Scene "${scene.id}"`;
+    const conditions = [
+      ...(scene.event?.when ?? []),
+      ...Object.values(scene.passages).flatMap((p) => p.choices.flatMap((c) => c.when ?? [])),
+    ].flatMap(simpleOnes);
+    for (const c of conditions) {
+      if ('trait' in c) need(data.traits, c.trait, where);
+      if ('class' in c) need(data.classes, c.class, where);
+      if ('background' in c) need(data.backgrounds, c.background, where);
+      if ('culture' in c) need(data.cultures, c.culture, where);
+      if ('localCulture' in c) need(data.cultures, c.localCulture, where);
+    }
+  }
   return problems;
+}
+
+/** The conditions inside a condition that combines others, or just itself. */
+function simpleOnes(condition: Condition): Condition[] {
+  if ('not' in condition) return [condition.not];
+  if ('any' in condition) return condition.any;
+  return [condition];
 }
 
 /** Loads and checks everything. */
@@ -93,7 +122,9 @@ function loadGameData(): GameContent {
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
+    places: loadTable('places', placeTextSchema, tables.places.file),
     traits: loadTable('traits', traitSchema, tables.traits.file),
+    scenes,
   };
   const problems = brokenLinks(data);
   if (problems.length > 0) {
