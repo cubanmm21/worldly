@@ -81,9 +81,10 @@ yet. Not like this."
 ## Places the story needs: the wood and after
 
 What the chapters from `briefing` to `after` ask of the world. All sites and spots exist in
-`sites.json`, **bare**: open ground and the spots, so that the story can be played. Whoever builds one
+`sites.json`. Whoever builds one
 furnishes it and may move it, but keeps the IDs. Where `[east, north]` is given, it is only a proposal, in metres
-from the square of Ashfield, along the ways that exist. **Every site needs level, open ground 6 m
+from the square of Ashfield, along the ways that exist. (Built on 2026-12-26: `sites.json` now says where
+each is, and [open-world.md](open-world.md), "The wild land", how.) **Every site needs level, open ground 6 m
 around its middle:** the seven of the squad stand in a ring there, by measure.
 
 | Site | Where | Spots | What must be there to be seen |

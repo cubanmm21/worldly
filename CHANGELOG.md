@@ -92,6 +92,11 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- The wild land around Ashfield: the rise on the south road from which home is first seen, the long
+  golden hill to the north, and a North Wood that grows heavier, darker, and mistier toward the
+  Hollow, with every place of the march as the story tells it. Sixteen places to find off the
+  roads, some with a small thing to take, and barred lanes where the land ends for now. Bands met
+  by chance keep to their own parts of it, and out of the story's way (M1-22).
 - The land around Ashfield can be made by hand: settlements with layouts of their own, sites with
   shaped ground, caves whose roof opens around the hero, drawn roads and paths, and an edge at which
   the hero turns back. First in it, roughly: the crest north of Ashfield with the north road over

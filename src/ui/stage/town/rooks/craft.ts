@@ -57,7 +57,7 @@ export function sheet(
   site: Site,
   corners: readonly [P3, P3, P3, P3],
   tints: readonly string[],
-  { sag = 0.12, across = 4, up = 3, skin = 'felt' as Coat['skin'], ragged = 0.16 } = {},
+  { sag = 0.12, across = 4, up = 3, skin = 'felt', ragged = 0.16 } = {},
 ): void {
   const [a, b, c, d] = corners;
   const m = site.mason;
