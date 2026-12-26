@@ -78,6 +78,60 @@ yet. Not like this."
 | **Stowbridge**, a small town on the south road | The lodge. The hero comes from here at the start |
 | **Kingstead**, a village to the east | Its people have made a quiet bargain with the goblins |
 
+## Places the story needs
+
+What the words of `road` and `muster` name, so it must be there to be seen. `[east, north]` in
+metres in the frame of the settlement named. People are put there by `residents.json` and things by
+`points.json`. A builder who moves something moves the numbers there, or gives the spot a name and
+uses that.
+
+**The south road** (frame of Ashfield; Stowbridge is at `[0, -400]`)
+
+| Where | What must be there | Used by |
+|---|---|---|
+| `[0, -325]` | The hero begins here, on the road, looking north. Stowbridge's last roofs behind | the start |
+| `[-9, -281]` | Room at the roadside for a rider. The horse of the dispatch rider, if there can be one | `road-rider` |
+| `[2, -253]` | A stopped army cart, for two soldiers to lean on | `road-soldiers` |
+| `[14, -237]` | **The halt:** two or three wagons, a horse, a few soldiers, a sun standard. The Captain and Lieutenant Hest stand here | `road-vane` |
+| `[20, -194]` | **The rise.** The road climbs to it, clearly higher than the halt and the checkpoint, with nothing between it and Ashfield. From here: chimneys, the square, the tithe barn, the scorched north fields. Now it is less than a metre high | `road-rise` |
+
+**Ashfield**
+
+| Where | What must be there | Used by |
+|---|---|---|
+| `house-5` | The hero's own house: a painted door that opens on nothing yet, with the chalk number **19** beside it at eye height | `muster-own-door` |
+| Every house door | A chalk number at eye height, neat, not in the order of the lane | the clerk, remarks |
+| `requisition-clerk` | A table with a ledger and a flat box with a lid | `muster-pry` |
+| `board` | Two printed notices, large, and the village's own small ones pushed into a corner | `muster-board` |
+| `shrine` | Untouched by the soldiers. The door open a hand's width, a candle inside. The two watchers do not go in | `muster-pellam`, `muster-edda` |
+| `inn`, `smithy`, `stables`, `tithe-barn` | As now. Officers outside the inn, a line of horses at the smithy, a seal on the barn | Bessa, Hobb, Rhys |
+| `[-30, 72]` | **Burnt barley:** black ground with small splayed prints in the ash, going in light from the north and out again deep | `muster-field-prints`, Calt at dusk |
+| `[-12, 100]` | **A boundary stone** at the edge of a scorched field and a lane, half out of its hole, with a lantern and a crowbar beside it (from dusk) | `muster-avice` |
+| `north-camp`, the squad's fire | Seven people around one fire, a little apart, at the outer edge: a drum with a hole, a log, a pot, a surgeon's box, a mended fence nearby | Calt and the six |
+| `pavilion-front` | The Captain's tent with a map table, two chairs, a lamp in the evening | `muster-vane-evening` |
+
+**The land around**
+
+| Where | What must be there | Used by |
+|---|---|---|
+| `[70, 262]`, north of the crest | **The edge of the wood:** bushes thick enough to hide someone, the first trees, a brace of something hanging | `wild-sela` |
+| `[-48, 262]`, where the trees begin | **The goat stake:** a stake, a trodden ring, cut ropes (one with a small blue bell), a log to sit on, prints leading in under the trees | `king-stake` |
+
+**Stowbridge** (`place-65`; positions are in its own frame)
+
+| Where | What must be there | Used by |
+|---|---|---|
+| Beside `inn` | **The lodge** of the Adventurers' Company, in the end a building of its own with the use `chapter`: a sign, a bench at the door, inside a desk with a ledger. Until it stands, Odile and Garrick are outside the inn | `resident-odile`, `stow-garrick` |
+| `well` | A well with an edge to sit on and dust around it | `stow-joan` |
+| `inn` | A yard with a corner out of the wind; a stable for the rider's horse | `stow-rider` |
+
+**Kingstead** (`place-67`)
+
+| Where | What must be there | Used by |
+|---|---|---|
+| `[-14, -24]` | **A goat pen** with a low wall to sit on, too large for the goats in it. Not one burnt thing in the whole village: that is what gives it away | `king-goatherd` |
+| `store` | The reeve's house and yard: a small fence, a bucket. It can be any house | `king-reeve` |
+
 ## Systems the story asks for
 
 The bible's 14.4, and what carries each.
