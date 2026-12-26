@@ -68,6 +68,7 @@ import { Nature } from './nature/nature';
 import { buildMotes } from './particles';
 import { Finish } from './post';
 import type { FightControls, FightView } from '../fight/view';
+import { plainWords } from '../slanted';
 import type { Quality } from './quality';
 import { buildBridges } from './roads';
 import { Settlements } from './settlements';
@@ -761,7 +762,7 @@ export class Stage {
     }
     this.#passage = {
       id: game.scene ? `${game.scene.sceneId}/${game.scene.passageId}` : '',
-      text: viewPassage(game, this.#hooks.content)?.text ?? '',
+      text: plainWords(viewPassage(game, this.#hooks.content)?.text ?? ''),
     };
     if (game.scene) this.#speech.hush();
     else if (before && game.remarks.count !== before.remarks.count) this.#hear(game);
@@ -1051,9 +1052,9 @@ export class Stage {
     const isNew = place !== undefined && !game.visited.includes(place.id);
     const longer = isNew ? ARRIVES : 0;
     this.#speech.say(
-      { who: speaker, text: words.text, longer, ...(about && { about }) },
+      { who: speaker, text: plainWords(words.text), longer, ...(about && { about }) },
       ...(other && words.answer !== undefined
-        ? [{ who: other, text: words.answer, about: speaker }]
+        ? [{ who: other, text: plainWords(words.answer), about: speaker }]
         : []),
     );
     if (!seen) return;
