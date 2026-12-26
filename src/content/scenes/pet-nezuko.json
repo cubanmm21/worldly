@@ -3,6 +3,17 @@
   "id": "pet-nezuko",
   "title": "Nezuko",
   "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "chapter": "ash",
+          "orLater": true
+        }
+      ],
+      "passage": "ash"
+    }
+  ],
   "passages": {
     "hello": {
       "text": "The white dog by the house has been watching you since before you looked up. A black patch over each eye, a blue tag on the collar, and the look of someone deciding whether to write your name down.",
@@ -45,6 +56,16 @@
         {
           "id": "leave",
           "text": "Give thanks for the good work",
+          "end": true
+        }
+      ]
+    },
+    "ash": {
+      "text": "Nezuko is lying with her eyes on the road. Her white is grey now, all of it. She looks at you for long enough to be sure who you are.\n\nThen she goes back to watching. Somebody has to.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave her to it",
           "end": true
         }
       ]

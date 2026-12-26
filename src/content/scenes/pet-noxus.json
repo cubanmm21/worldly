@@ -3,6 +3,17 @@
   "id": "pet-noxus",
   "title": "Noxus",
   "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "chapter": "ash",
+          "orLater": true
+        }
+      ],
+      "passage": "ash"
+    }
+  ],
   "passages": {
     "hello": {
       "text": "Something low, dark, and very fast goes round you twice and stops on your foot.\n\nIt is a small dog with a big chest, a red bow, and a row of tiny bottom teeth that stay out, smiling or not. This appears to be smiling.",
@@ -45,6 +56,16 @@
         {
           "id": "leave",
           "text": "Get your breath back",
+          "end": true
+        }
+      ]
+    },
+    "ash": {
+      "text": "Noxus doesn't get up. He always gets up.\n\nHe puts his chin on your boot, heavily, and leaves it there.",
+      "choices": [
+        {
+          "id": "stay",
+          "text": "Stand still for a while",
           "end": true
         }
       ]
