@@ -155,6 +155,9 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
   changing its numbers. Eight changes of price did nothing; one rule fixed it.
 - After edits by script, a running vite server can go on serving an old file. If a change does not
   show, `curl` the module from the server first, then restart it.
+- **To look at any spot of a site:** `npm run pictures -- out/x "a=show=play&site=rooks-hollow&spot=rim&hour=7"`,
+  with `flags=`, `beaten=`, and `heading=` for its states. `measure=1&crowd=25` prints frame times to the
+  console, but only a browser pane keeps real time: the pictures script runs on a virtual clock.
 - `GROUP`, `CLASS`, `RANK`, and `SEED` narrow `npm run fights`, so its rows can run side by side.
 - **Looking at a place in a hidden browser pane:** set `session.game.position`, fill `explored` (or fog
   covers it), then call `worldly.stage.draw(time)` in a loop, 17 ms further each time, until
