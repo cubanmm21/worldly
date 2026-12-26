@@ -99,6 +99,7 @@
         </p>
         {#if !treated}
           <button
+            class="link-button"
             disabled={game.supplies.bandages < 1 || game.fight !== null}
             onclick={() => act({ type: 'treat', characterId: player.id, injuryId: id })}
           >

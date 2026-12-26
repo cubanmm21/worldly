@@ -117,7 +117,14 @@
       <FightControls view={fight} controls={stage.fight} content={session.content} />
     {/if}
     {@render children?.()}
-    <Hints {done} quiet={sight !== 'hero' || !!fight || !!session.game?.scene || !!prompt} />
+    <Hints
+      {done}
+      quiet={sight !== 'hero' ||
+        !!fight ||
+        session.mode === 'over' ||
+        !!session.game?.scene ||
+        !!prompt}
+    />
   {/if}
 </div>
 

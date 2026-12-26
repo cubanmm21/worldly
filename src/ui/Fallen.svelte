@@ -16,7 +16,11 @@
   const game = $derived(session.game);
   const hero = $derived(game && playerOf(game));
   const clock = $derived(clockAt(game?.fallen?.hour ?? game?.hour ?? 0));
-  const foe = $derived(game?.fallen?.to ?? '');
+  /** Who they fell to, with its article: "an old wolf". */
+  const foe = $derived.by(() => {
+    const name = (game?.fallen?.to ?? '').toLowerCase();
+    return name === '' ? '' : `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
+  });
 </script>
 
 {#if game && hero}
@@ -29,14 +33,16 @@
         {session.content.cultures[hero.cultureId]?.name}
       </p>
       <p>
-        Fell {foe === '' ? '' : `to a ${foe.toLowerCase()}`} near
+        Fell {foe === '' ? '' : `to ${foe}`} near
         {settlementById(game.world, game.placeId).name},<br />
         on day {clock.dayOfSeason} of {clock.season}, year {clock.year}.
       </p>
       <p class="quiet">
         {clock.day === 1 ? 'One day' : `${clock.day} days`} on the road. Level {hero.level}.
       </p>
-      <button onclick={() => void session.returnToTitle()}>Close the book</button>
+      <button class="link-button" onclick={() => void session.returnToTitle()}>
+        Close the book
+      </button>
     </section>
   </div>
 {/if}

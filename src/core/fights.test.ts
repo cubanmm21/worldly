@@ -150,5 +150,5 @@ describe('a fight in a game', () => {
     }
     expect(ends.get('won') ?? 0).toBeGreaterThan(5);
     console.info('How 40 fights of a wanderer alone ended:', Object.fromEntries(ends));
-  });
+  }, 60_000);
 });

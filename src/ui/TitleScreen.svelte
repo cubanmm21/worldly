@@ -80,7 +80,7 @@
                         class="link-button"
                         onclick={() => void session.continueGame(character.saveId)}
                       >
-                        Continue
+                        {character.fallen ? 'Look back' : 'Continue'}
                       </button>
                     {/if}
                     <button class="link-button" onclick={() => (confirming = character.saveId)}>
