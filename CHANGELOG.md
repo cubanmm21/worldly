@@ -50,6 +50,11 @@ Rules:
 - The box for typing a world's seed. Every campaign gets a world of its own, and keeps it (M1-04).
 
 ### Fixed
+- Talks at handmade places are seen past their walls and roofs; the raid map showed only darkness (M1-22).
+- Words after a film no longer stay nearly blank until a key is pressed (M1-22).
+- What lies on the ground is offered before the companion who stands beside it (M1-22).
+- Side tasks no longer stay on screen after it is too late for them (M1-22).
+- The North Wood can be read by night, and the order of turns keeps clear of the menu (M1-22).
 - The hill over a cave no longer stands in the picture while the hero is inside (M1-22).
 - By night, lamps no longer burn the wall behind them white, and the bloom no longer washes over
   what is next to a light. Lamps, fires, and windows keep a small, soft halo.
