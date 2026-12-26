@@ -51,6 +51,9 @@ export function* raiseTown(
   const mason = new Mason();
   const marks: Marks = { lamps: [], smoke: [] };
   const level = heightAt(plan.x, plan.z);
+  // Only a fixed layout keeps spots for people. Its buildings look the same in every world, and
+  // wherever they are moved to; elsewhere the place adds to the variety.
+  const isFixed = plan.spots.length > 0;
 
   /** The height of the ground around a spot, in that spot's own frame, from its height `y`. */
   const groundAround =
@@ -64,7 +67,9 @@ export function* raiseTown(
     yield;
     const ground = groundAround(b, 0);
     const [w, d] = [b.width / 2, b.depth / 2];
-    const seed = Math.floor(hash(Math.round(b.x * 10), Math.round(b.z * 10)) * 100000);
+    const seed = isFixed
+      ? b.variety
+      : Math.floor(hash(Math.round(b.x * 10), Math.round(b.z * 10)) * 100000);
     // Textures shift by whole pixels, so neighbours do not match.
     mason.shiftU = Math.floor(hash(seed, 1) * 64) * 0.05;
     mason.shiftV = 0;
