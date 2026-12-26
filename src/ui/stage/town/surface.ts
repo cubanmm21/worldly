@@ -132,7 +132,7 @@ if (vTint.a > 0.01 && vBurnt.w > 0.5) {
   float glass = smoothstep(0.3, 0.9, texel.a) * step(0.5, vPart.y);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012), smoothstep(0.05, 0.3, vBurnt.x) * glass);
   float licks = lookNoise(vWorld.xz * 1.7 + vec2(vWorld.y * 1.4 - uTime * 3.4, uTime));
-  totalEmissiveRadiance += mix(vec3(1.9, 0.42, 0.05), vec3(3.6, 1.7, 0.4), licks) * glass * vBurnt.y * (0.35 + licks);
+  totalEmissiveRadiance += mix(vec3(1.0, 0.16, 0.012), vec3(2.3, 0.95, 0.16), smoothstep(0.25, 0.8, licks)) * glass * vBurnt.y * (0.2 + licks);
 } else if (vTint.a > 0.01) {
   roughnessFactor = 0.32;
   float flicker = 0.9 + 0.1 * sin(uTime * 9.0 + vWorld.x * 3.0) * sin(uTime * 5.3 + vWorld.z * 2.0);
@@ -164,9 +164,14 @@ if (vTint.a > 0.01 && vBurnt.w > 0.5) {
 if (emberEdge > 0.0 || charred > 0.2) {
   // Wood goes on glowing in its cracks, more where the fire is eating.
   float alive = lookNoise(vWorld.xz * 0.8 + vec2(uTime * 0.35, vWorld.y * 0.9 - uTime * 0.5));
-  float crack = smoothstep(0.62, 0.9, lookNoise(floor(vWorld.xz * 9.0) * 0.41 + floor(vWorld.y * 9.0) * 0.53));
-  float hot = max(emberEdge * 1.5, crack * charred * 0.8) * vBurnt.y * (0.35 + alive);
-  totalEmissiveRadiance += vec3(2.4, 0.5, 0.06) * hot;
+  float crack = smoothstep(0.7, 0.94, lookNoise(faceOf(floor(vWorld * 15.0)) * 0.37));
+  // From afar the single cracks would only flicker, so they become one even glow.
+  float near = 1.0 - smoothstep(0.03, 0.12, length(fwidth(vWorld)));
+  // They gather where it still eats, and wood holds them longer than daub.
+  float wood = abs(vPart.x - ${PARTS.wall}.0) < 0.5 ? 0.35 : 1.0;
+  crack = mix(0.04, crack, near) * wood * smoothstep(0.42, 0.75, lookNoise(faceOf(vWorld) * 0.55 + 31.0));
+  float hot = max(emberEdge * mix(0.5, 1.5, near), crack * charred * 0.7) * vBurnt.y * (0.35 + alive);
+  totalEmissiveRadiance += vec3(1.9, 0.26, 0.02) * hot;
 }`;
 
 /** How the shadows of a burning town are drawn: what has burnt away throws none. */

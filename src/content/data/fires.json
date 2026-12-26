@@ -5,6 +5,7 @@
       "id": "ashfield",
       "spread": 0.45,
       "wind": [-0.85, 0.4],
+      "overlook": { "at": [20, 210], "within": 24 },
       "lasts": 0.5,
       "also": [
         { "building": "hall", "from": 0.2 },

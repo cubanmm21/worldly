@@ -627,30 +627,70 @@
           "at": {
             "settlement": "ashfield",
             "thing": "well"
+          },
+          "view": {
+            "from": {
+              "settlement": "ashfield",
+              "at": [20, 207]
+            },
+            "high": 1.5,
+            "aim": 7,
+            "lens": 21,
+            "drift": 0.2
           }
         },
         {
           "film": "They are not fighting it. They are not running from it.",
           "at": {
             "settlement": "ashfield",
-            "at": [-62, -40],
-            "faces": [-1, -0.4]
+            "at": [-105, -9],
+            "faces": [1, 0.22]
+          },
+          "view": {
+            "from": {
+              "settlement": "ashfield",
+              "at": [-142, -20]
+            },
+            "high": 1.6,
+            "aim": 4.6,
+            "lens": 24,
+            "drift": 0.35
           }
         },
         {
           "film": "One of them stands a little ahead of the others.",
           "at": {
             "settlement": "ashfield",
-            "at": [-62, -40],
-            "faces": [-1, -0.4]
+            "at": [-103, -9],
+            "faces": [1, 0.22]
+          },
+          "view": {
+            "from": {
+              "settlement": "ashfield",
+              "at": [-119, -13]
+            },
+            "high": 1.3,
+            "aim": 2.2,
+            "lens": 21,
+            "drift": -0.15
           }
         },
         {
           "film": "He turns. Nobody hurries.",
           "at": {
             "settlement": "ashfield",
-            "at": [-62, -40],
-            "faces": [-1, -0.4]
+            "at": [-103, -9],
+            "faces": [1, 0.22]
+          },
+          "view": {
+            "from": {
+              "settlement": "ashfield",
+              "at": [-114, -11.5]
+            },
+            "high": 1.5,
+            "aim": 1.6,
+            "lens": 13,
+            "drift": 0
           }
         }
       ]

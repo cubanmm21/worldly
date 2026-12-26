@@ -118,7 +118,7 @@ export function buildFlames(flames: readonly Flame[], look: Look): Mesh<Instance
         heat *= uFireAlive;
         vHeat = heat;
         float wide = aBurn.z * (0.35 + 0.65 * heat);
-        float tall = aBurn.z * (1.5 + seed * 1.1) * heat * leap;
+        float tall = aBurn.z * (1.25 + seed * 1.0) * heat * leap;
         vec3 root = vec3(aAt.x, mix(aAt.y, aAt.w, aBurn.y > 0.0 ? smoothstep(0.42, 0.78, burnt) : 1.0), aAt.z);
         vec3 right = vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]);
         right /= max(length(right), 0.001);
@@ -143,24 +143,31 @@ export function buildFlames(flames: readonly Flame[], look: Look): Mesh<Instance
         vec2 grid = max(floor(vPixels), 5.0);
         if (fwidth(at.y) * grid.y < 0.7) at = (floor(at * grid) + 0.5) / grid;
         float x = at.x * 2.0 - 1.0, y = at.y;
-        float t = uTime * (1.5 + vSeed * 0.7) + vSeed * 37.0;
-        vec2 cloud = vec2(x * 1.7 + vSeed * 91.0, y * vPixels.y / vPixels.x * 2.6 - t * 1.9);
-        float n = lookNoise(cloud) * 0.62 + lookNoise(cloud * 2.3 + 7.0) * 0.38;
-        // The tongue bends more the higher it is, and tears off at the top.
-        x += (lookNoise(vec2(y * 2.2 - t * 1.4, vSeed * 70.0)) - 0.5) * 1.1 * y;
-        float wide = mix(0.88, 0.1, pow(y, 0.75)) * smoothstep(-0.12, 0.14, y);
-        float body = 1.0 - abs(x) / max(wide, 0.02);
-        body = body * 0.8 + (n - 0.5) * 1.5 - y * y * 0.5 + 0.06;
-        if (body < 0.04) discard;
-        float hot = body * (1.18 - y * 0.75);
-        vec3 colour = vec3(0.95, 0.10, 0.012);
-        colour = mix(colour, vec3(2.0, 0.42, 0.035), step(0.16, hot));
-        colour = mix(colour, vec3(2.9, 1.02, 0.11), step(0.36, hot));
-        colour = mix(colour, vec3(3.8, 2.1, 0.48), step(0.62, hot));
-        float cover = smoothstep(0.04, 0.2, body) * smoothstep(0.02, 0.25, vHeat);
+        float t = uTime * (1.3 + vSeed * 0.6) + vSeed * 37.0;
+        float shape = vPixels.y / vPixels.x;
+        // It bends more the higher it is.
+        x += (lookNoise(vec2(y * 1.9 - t * 1.1, vSeed * 70.0)) - 0.5) * 0.9 * y;
+        // Several tongues leap up from one bed, each in its own time.
+        float tongues = lookNoise(vec2(x * 2.7 + vSeed * 91.0, t * 0.62)) * 0.62
+                      + lookNoise(vec2(x * 6.1 - vSeed * 33.0, t * 1.15)) * 0.38;
+        float top = (1.0 - x * x) * (0.12 + 1.08 * tongues * tongues * 1.5);
+        vec2 cloud = vec2(x * 1.9 + vSeed * 17.0, y * shape * 1.9 - t * 2.0);
+        float n = lookNoise(cloud) * 0.6 + lookNoise(cloud * 2.4 + 7.0) * 0.4;
+        float body = (top - y) * 1.15 + (n - 0.55) * (0.35 + 1.1 * y);
+        body *= smoothstep(-0.05, 0.12, y + (n - 0.5) * 0.12) * smoothstep(1.0, 0.8, abs(x));
+        if (body < 0.03) discard;
+        float hot = body * (1.25 - y * 0.6);
+        // Every pixel wavers a little, so that no colour lies flat.
+        hot += (lookNoise(at * grid * 0.5 + vec2(0.0, -t * 5.0)) - 0.5) * 0.22;
+        vec3 colour = vec3(0.50, 0.034, 0.004);
+        colour = mix(colour, vec3(1.0, 0.125, 0.008), step(0.10, hot));
+        colour = mix(colour, vec3(1.45, 0.29, 0.018), step(0.24, hot));
+        colour = mix(colour, vec3(1.9, 0.62, 0.06), step(0.42, hot));
+        colour = mix(colour, vec3(2.5, 1.3, 0.28), step(0.68, hot));
+        float cover = smoothstep(0.03, 0.16, body) * smoothstep(0.02, 0.25, vHeat);
         // Before the camera it would hide everything.
         cover *= smoothstep(2.5, 7.0, distance(vWorld, cameraPosition));
-        gl_FragColor = vec4(colour * cover, cover * 0.82);
+        gl_FragColor = vec4(colour * cover, cover * 0.9);
       }`,
   });
   const mesh = new Mesh(geometry, material);
@@ -217,7 +224,7 @@ export function buildFireSmoke(
         float up = pow(age, 0.86) * high;
         float swell = aAt.w * (0.55 + age * (1.6 + high * 0.02)) * (0.8 + aKind.x * 0.5);
         vec3 p = aAt.xyz + vec3(0.0, up, 0.0);
-        p.xz += uLean * high * 0.72 * pow(age, 1.45);
+        p.xz += uLean * high * 0.5 * pow(age, 1.45);
         vec2 aside = (aKind.xy - 0.5) * 2.0;
         float turn = uTime * 0.12 + aKind.y * 6.28;
         p.xz += aside * aAt.w * (0.35 + age * 0.95) + vec2(sin(turn), cos(turn)) * swell * 0.12;
@@ -227,7 +234,7 @@ export function buildFireSmoke(
         vAt = vec2(position.x, position.y * 2.0 - 1.0);
         vSeed = aKind.x;
         // The fire shines into it from beneath.
-        vLit = exp(-up / (11.0 + aAt.w * 1.5)) * heat;
+        vLit = exp(-up / (9.0 + aAt.w * 1.1)) * heat;
         vCover = smoothstep(0.0, 0.06, age) * smoothstep(1.0, 0.45, age) * aKind.z * heat;
         vWorld = p;
         vec4 seen = viewMatrix * vec4(p, 1.0);
@@ -245,11 +252,12 @@ export function buildFireSmoke(
         float n = lookNoise(curl) * 0.6 + lookNoise(curl * 2.3 + 5.0) * 0.4;
         float body = smoothstep(0.0, 0.55, 1.0 - round - (1.0 - n) * 0.62);
         // Billows: their undersides catch the light, their tops the sky.
-        float under = clamp(0.5 - vAt.y * 0.55 + (n - 0.5) * 1.3, 0.0, 1.0);
+        float under = clamp(0.42 - vAt.y * 0.5 + (n - 0.5) * 2.4, 0.0, 1.0);
+        under *= under;
         vec3 sky = mix(vec3(0.30, 0.285, 0.27), vec3(0.018, 0.016, 0.018), uNight);
         vec3 colour = sky * (0.62 + 0.6 * (1.0 - under));
         float lit = vLit * uFireAlive * uFireBox.w * mix(0.35, 1.0, uNight);
-        colour += mix(vec3(0.55, 0.10, 0.012), vec3(1.5, 0.50, 0.08), under * lit) * under * lit * 1.35;
+        colour += mix(vec3(0.50, 0.075, 0.008), vec3(1.25, 0.36, 0.05), under * lit) * under * lit * 1.5;
         float away = distance(vWorld, cameraPosition);
         colour = mix(colour, uHaze, (1.0 - exp(-away * uHazeDensity * 0.7)) * mix(0.8, 0.4, uNight));
         float cover = body * vCover;

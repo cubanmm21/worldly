@@ -117,6 +117,31 @@ export const effectSchema = tagged('an effect', [
       .describe('Words between the black bars of a film. Several are shown one after the other.'),
     title: z.string().min(1).max(60).optional().describe('Large words over the picture.'),
     at: placeSchema.optional().describe('What the camera turns to meanwhile.'),
+    view: z
+      .strictObject({
+        from: placeSchema.describe('Where the camera stands.'),
+        high: z.number().min(0.3).max(80).describe('How high above the ground there, in metres.'),
+        aim: z
+          .number()
+          .min(-20)
+          .max(80)
+          .default(1.2)
+          .describe('How high above the ground at "at" it looks, in metres.'),
+        lens: z
+          .number()
+          .min(5)
+          .max(60)
+          .default(28)
+          .describe('How much it sees from top to bottom, in degrees. Less brings things nearer.'),
+        drift: z
+          .number()
+          .min(-3)
+          .max(3)
+          .default(0)
+          .describe('How fast it moves to the right meanwhile, in metres a second.'),
+      })
+      .optional()
+      .describe('Where it is seen from. Without it the camera goes slowly around it, from above.'),
   }),
   z.strictObject({
     endPrologue: z

@@ -165,8 +165,8 @@ export function allPlaces(data: GameContent): Named[] {
     ),
     ...allEffects(data).flatMap(({ where, effects }) =>
       effects.flatMap((e) => {
-        const place = 'moveTo' in e ? e.moveTo : 'film' in e ? e.at : undefined;
-        return place ? [{ where, place }] : [];
+        const places = 'moveTo' in e ? [e.moveTo] : 'film' in e ? [e.at, e.view?.from] : [];
+        return places.flatMap((place) => (place ? [{ where, place }] : []));
       }),
     ),
     ...allConditions(data).flatMap(({ where, conditions }) =>

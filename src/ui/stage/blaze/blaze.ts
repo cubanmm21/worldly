@@ -58,15 +58,17 @@ import { FireLight, heatOf, scorchGround, type Source } from './light';
 import { buildRuins } from './ruins';
 
 /** Flames of a small house, and the most that any building has. */
-const FLAMES = 13;
-const MOST_FLAMES = 46;
+const FLAMES = 22;
+const MOST_FLAMES = 80;
 /** How wide the flames of a house are, in metres. */
-const FLAME_SIZE = [1.1, 2.7] as const;
+const FLAME_SIZE = [1.2, 3.1] as const;
 /** Sparks over the whole village, and flakes in the air around the hero. */
 const SPARKS = 900;
 const FLAKES = 420;
 /** Puffs of smoke over one house, and in one great column. */
-const HOUSE_PUFFS = 5;
+const HOUSE_PUFFS = 8;
+/** Smoke that stays low among the houses, lit through and through by what burns there. */
+const BANK = { puffs: 4, wide: 5.2, high: 13, thick: 0.3 } as const;
 const COLUMN_PUFFS = { thin: 46, wide: 150 } as const;
 /** Around the middle of the village, numbers of buildings are those of this one, in metres. */
 const REACH = 262;
@@ -162,6 +164,15 @@ export class BlazeView {
   /** The middle of the fire, if there is one. */
   get middle(): { readonly x: number; readonly z: number } | undefined {
     return this.#blaze && this.#village?.plan;
+  }
+
+  /** What to look at from a spot, if all of the fire is seen from there. */
+  seenFrom(x: number, z: number): { readonly x: number; readonly z: number } | undefined {
+    const [blaze, village] = [this.#blaze, this.#village];
+    const overlook = blaze?.fire.overlook;
+    if (!village || !overlook || blaze.isOut) return undefined;
+    const at = onMap(village.frame, overlook.at);
+    return Math.hypot(at.x - x, at.z - z) < overlook.within ? village.plan : undefined;
   }
 
   /** Takes the share of flames, smoke, and sparks that are drawn. */
@@ -565,6 +576,7 @@ function houseSmoke(
         puffs: Math.round(HOUSE_PUFFS * Math.min(2, large)),
         thick: 0.4,
       },
+      { ...{ x: b.x, z: b.z, from, lasts }, y: heightAt(b.x, b.z) + 1.5, ...BANK },
     ];
   });
 }

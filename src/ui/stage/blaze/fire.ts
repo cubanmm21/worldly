@@ -116,6 +116,11 @@ vec3 scorched(vec3 colour, vec3 world, float much) {
   return mix(colour, mix(coal, ash, lies), edge * 0.94);
 }
 
+/** A colour as firelight shows it: green and blue are all but lost in it. */
+vec3 litByFire(vec3 colour) {
+  return mix(colour, vec3(dot(colour, vec3(0.5, 0.42, 0.08))), 0.62);
+}
+
 /** The light of the fire that falls on a surface looking the way \`normal\` does. */
 vec3 fireLight(vec3 world, vec3 normal) {
   if (uFireBox.w <= 0.0) return vec3(0.0);
@@ -138,7 +143,7 @@ vec3 fireLight(vec3 world, vec3 normal) {
   float faces = dot(normal, normalize(vec3(way.x, 0.42, way.y)));
   float around = 1.0 - clamp(length(way), 0.0, 1.0) * 0.8;
   light *= 0.12 + 0.3 * around + 0.95 * max(faces, 0.0);
-  vec3 near = vec3(1.0, 0.43, 0.13), far = vec3(1.0, 0.27, 0.055);
+  vec3 near = vec3(1.0, 0.36, 0.085), far = vec3(1.0, 0.22, 0.035);
   return mix(far, near, smoothstep(0.1, 1.6, light)) * light * uFireBox.w;
 }
 `;
@@ -171,6 +176,10 @@ export const BURN_GLSL = /* glsl */ `
 flat varying vec4 vBurnt;
 float charred = 0.0;
 float emberEdge = 0.0;
+/** Flat coordinates on walls and roofs, whichever way they face. */
+vec2 faceOf(vec3 at) {
+  return vec2(at.x + at.z, at.y * 1.3 + (at.x - at.z) * 0.55);
+}
 void burnDown(float board) {
   float burnt = vBurnt.x;
   if (abs(vPart.x - ${PARTS.ruin}.0) < 0.5) {
@@ -185,9 +194,9 @@ void burnDown(float board) {
   if (burnt <= 0.0 || vPart.y < 0.5) return;
   float up = vWorld.y - vBurnt.z;
   // Pieces go, not a smooth front: the noise is asked in little steps.
-  vec3 bit = floor(vWorld * 6.0) / 6.0;
-  float broad = lookNoise(bit.xz * 0.55 + bit.y * 0.8);
-  float ragged = broad * 0.62 + lookNoise(bit.xz * 2.1 - bit.y * 1.9 + 9.0) * 0.38;
+  vec2 bit = faceOf(floor(vWorld * 7.0) / 7.0);
+  float broad = lookNoise(bit * 0.6);
+  float ragged = broad * 0.62 + lookNoise(bit * 2.3 + 9.0) * 0.38;
   if (abs(vPart.x - ${PARTS.roof}.0) < 0.5) {
     float gone = smoothstep(0.16, 0.66, burnt) * 1.12 - 0.08;
     if (ragged < gone) discard;
@@ -201,7 +210,7 @@ void burnDown(float board) {
   }
   float late = smoothstep(0.42, 0.96, burnt);
   bool wood = abs(vPart.x - ${PARTS.frame}.0) < 0.5;
-  float tall = lookNoise(bit.xz * 0.31 + 40.0);
+  float tall = lookNoise(vWorld.xz * 0.31 + 40.0);
   if (wood) {
     if (board > 0.5) {
       float gone = smoothstep(0.35, 0.85, burnt) * 1.05 - 0.05;

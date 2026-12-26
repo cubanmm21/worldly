@@ -40,12 +40,12 @@ const SINGED = 6.5;
 /** How high the flames of something stand, from 0 to 1, by how far it has burnt. Matches `HEAT_GLSL`. */
 export function heatOf(burnt: number): number {
   if (burnt <= 0) return 0;
-  return ramp(0, 0.16, burnt) * (1 - 0.8 * ramp(0.62, 1, burnt));
+  return ramp(0, 0.16, burnt) * (1 - 0.5 * ramp(0.62, 1, burnt));
 }
 /** The same in the shaders of flames and smoke. */
 export const HEAT_GLSL = /* glsl */ `
 float heatOf(float burnt) {
-  return smoothstep(0.0, 0.16, burnt) * (1.0 - 0.8 * smoothstep(0.62, 1.0, burnt)) * step(0.0001, burnt);
+  return smoothstep(0.0, 0.16, burnt) * (1.0 - 0.5 * smoothstep(0.62, 1.0, burnt)) * step(0.0001, burnt);
 }`;
 
 function ramp(from: number, to: number, value: number): number {

@@ -79,6 +79,40 @@
             },
             "description": "Buildings that the fire leaves standing."
           },
+          "overlook": {
+            "description": "Where all of it is seen. The camera turns to it there, as long as it burns.",
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": -2500,
+                    "maximum": 2500
+                  },
+                  {
+                    "type": "number",
+                    "minimum": -2500,
+                    "maximum": 2500
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "within": {
+                "type": "number",
+                "minimum": 5,
+                "maximum": 80
+              }
+            },
+            "required": [
+              "at",
+              "within"
+            ],
+            "additionalProperties": false
+          },
           "stages": {
             "minItems": 1,
             "type": "array",

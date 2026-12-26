@@ -170,6 +170,8 @@ export class Sky {
   readonly #base = new AmbientLight('#ffffff', 0.12);
   /** How grey the sky is after a fire, from 0 to 1. */
   #pall = 0;
+  /** How much a fire near by darkens everything that it does not light itself, from 0 to 1. */
+  #smother = 0;
   readonly #dome: Mesh<SphereGeometry, ShaderMaterial>;
 
   constructor(look: Look) {
@@ -215,7 +217,7 @@ export class Sky {
             colour += uSunColour * (pow(glow, 12.0) * 0.22 + smoothstep(0.9993, 0.9997, glow) * 1.4) * mix(1.0, 0.5, uNight);
             // A great fire shines on the underside of the clouds over it.
             float toward = max(dot(normalize(way.xz + 0.0001), uFireWay.xy), 0.0);
-            float under = exp(-max(way.y, 0.0) * uFireWay.w) * pow(toward, 5.0) * uFireWay.z;
+            float under = exp(-max(way.y, 0.0) * uFireWay.w) * pow(toward, 9.0) * uFireWay.z;
             float pulse = 0.9 + 0.1 * sin(uTime * 2.3) * sin(uTime * 1.1);
             colour += vec3(0.62, 0.17, 0.028) * under * pulse * mix(0.25, 1.0, uNight);
             // Stars sit in little cells of the sky and twinkle.
@@ -290,6 +292,19 @@ export class Sky {
       }
     }
 
+    const smother = this.#smother * nightAt(hour);
+    if (smother > 0) {
+      // Eyes that look into a fire see nothing else, and its smoke covers moon and sky.
+      const { night, dims } = EMBERS;
+      this.#sun.intensity *= 1 - dims.sun * smother;
+      this.#fill.intensity *= 1 - dims.fill * smother;
+      this.#fill.color.lerp(SCRATCH.set(night), smother * 0.4);
+      for (const name of ['uZenith', 'uHorizon']) {
+        const colour = uniforms[name]?.value as Color;
+        colour.lerp(SCRATCH.set(night).multiplyScalar(0.07), smother * dims.sky);
+      }
+    }
+
     const look = this.#look;
     look.uHaze.value.copy(uniforms['uHorizon']?.value as Color);
     look.uNight.value = nightAt(hour);
@@ -338,16 +353,21 @@ export class Sky {
   ): void {
     this.#pall = fire.middle ? smooth(0, 1, fire.ash) : 0;
     const way = this.#dome.material.uniforms['uFireWay']?.value as Vector4;
-    if (!fire.middle) return void way.set(0, 0, 0, 1);
+    if (!fire.middle) {
+      this.#smother = 0;
+      way.set(0, 0, 0, 1);
+      return;
+    }
     const [dx, dz] = [fire.middle.x - eye.x, fire.middle.z - eye.z];
     const far = Math.max(1, Math.hypot(dx, dz));
     // From near by it stands high in the sky, from far away it is a low glow.
     const near = 1 / (1 + (far / 420) ** 2);
+    this.#smother = fire.strength * near;
     way.set(
       dx / far,
       dz / far,
       fire.strength * (0.35 + 0.9 * near) * EMBERS.glow,
-      3 + 9 * (1 - near),
+      6 + 7 * (1 - near),
     );
   }
 
@@ -373,7 +393,13 @@ export class Sky {
 }
 
 /** What a great fire leaves in the sky: the strength of its glow, and the grey of its smoke by day. */
-const EMBERS = { glow: 1, pall: '#a9a7a6' } as const;
+const EMBERS = {
+  glow: 0.34,
+  pall: '#a9a7a6',
+  /** What is left of the night around it: the colour, and how much of each light goes. */
+  night: '#6b6474',
+  dims: { sun: 0.8, fill: 0.8, sky: 1 },
+} as const;
 const SCRATCH = new Color();
 const AXES = { right: new Vector3(), up: new Vector3() };
 

@@ -376,7 +376,7 @@ ${neverHides ? '' : 'reveal(vWorld, cameraPosition);'}\n${paint}`,
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
 ${inCaves(glow)}
-        totalEmissiveRadiance += diffuseColor.rgb * (1.0 - underRoof)
+        totalEmissiveRadiance += litByFire(diffuseColor.rgb) * (1.0 - underRoof)
           * fireLight(vWorld, inverseTransformDirection(normal, viewMatrix));`,
       )
       .replace(

@@ -69,6 +69,10 @@ export const fireSchema = z
       .array(z.strictObject({ building: idSchema, from: clock }))
       .describe('Buildings that catch out of turn, or have no number, and when they do.'),
     spared: z.array(idSchema).describe('Buildings that the fire leaves standing.'),
+    overlook: z
+      .strictObject({ at: atSchema, within: z.number().min(5).max(80) })
+      .optional()
+      .describe('Where all of it is seen. The camera turns to it there, as long as it burns.'),
     stages: z.array(stageSchema).min(1).describe('In the order of the story. The last one counts.'),
     barriers: z.array(barrierSchema).max(20),
   })
