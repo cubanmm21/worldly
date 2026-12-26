@@ -201,3 +201,32 @@ Customization is a major part of the game (the owner's word, 2026-12-26): what a
 class, a background, and a player's choices put on a figure must be a pleasure
 to look at. The look is [both worlds](../../assets/STYLE.md#both-worlds-playstation-1-charm-modern-detail).
 The work is roadmap M1-14.
+
+## How dogs move
+
+The owner's word (2026-12-26): limbs use inverse kinematics, and dogs must
+not move "super stiff where the legs just rotate around". The same holds for
+every animal and person. Dogs come first, in M1-15.
+
+What was there already is kept: legs that bend to reach a paw
+(`animal/dogRig.ts`, `bend`). What made them stiff was everything around it:
+paws that moved with the body instead of standing on the ground, one rigid
+trunk, and one curve for every step.
+
+| Part | How it works | From |
+|---|---|---|
+| **Paws** | A paw that is down stays on its spot in the world, at the height of the ground there, until it is lifted. A swinging paw heads for where the body will be when it lands. `animal/dogGait.ts` | Foot planting, as usual in games |
+| **Gaits** | By speed and size. Walk: four beats, hind then front on the same side. Trot: diagonal pairs. Gallop: hind pair, then front pair, with a moment in the air | Studies of walking dogs |
+| **Standing** | A dog that stops or turns on the spot puts its paws right in diagonal pairs, the one farthest out of place first | |
+| **Back** | Chest and hips are bones of their own. Walking bends the back from side to side, front first; galloping folds and stretches it | The same studies: a travelling wave from front to back |
+| **Shoulders** | The shoulder blades slide: up while the leg carries, forward as it reaches | |
+| **Swing** | The wrist folds back and the paw flicks as it leaves; the toes meet the ground first | |
+| **Speed** | Dogs gather speed and slow down, and lean into turns | |
+| **Follow-through** | Ears and tail are springs that lag behind. The head stays steadier than the body | |
+
+Not chosen: recorded animation (none fits three different builds, and it
+slides on slopes), and full physics (costly, and hard to keep pretty).
+
+Checks: tests that a planted paw never moves and that no paw jumps, through
+starting, turning, changing gait, and stopping; then pictures of each gait
+frame by frame, on flat ground and on a slope.
