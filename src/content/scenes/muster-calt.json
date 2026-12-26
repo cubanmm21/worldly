@@ -24,7 +24,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"Calt,\" says the lean man by the fire. \"I count heads and keep them attached. You'll want to stay on the right side of that.\"\n\nHe's looking at how you stand, and not at what you carry.\n\n\"The writ says expeditioner. That can mean a hero, or a thief, or a man who owes money in three towns. What can you do?\"",
+      "text": "\"Calt,\" says the lean man by the fire. \"I count heads and keep them attached. You'll want to stay on the right side of that.\"\n\nHe's looking at how you stand, and not at what you carry.\n\n\"The writ says 'expeditioner'. That can mean a hero, or a thief, or a man who owes money in three towns. What can you do?\"",
       "effects": [
         {
           "setFlag": "a1-met-calt"
