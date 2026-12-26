@@ -52,6 +52,10 @@ class Dummy implements Actor {
   }
 }
 
+function dummySeat(id: string, x: number, z: number): Seat {
+  return { id, actor: new Dummy(), x, z, up: 0, facing: 0, busy: 0, doing: undefined };
+}
+
 function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<Deed> } {
   const dice = new Dice(seedRng(seed));
   const kinds = ['bandit', 'bandit-spearman', 'bandit-archer', 'wolf', 'goblin'];
@@ -79,10 +83,7 @@ function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<
   );
   let shown: Fight = structuredClone(step.fight);
   const seats = new Map<string, Seat>(
-    step.fight.fighters.map(({ id, x, z }) => [
-      id,
-      { id, actor: new Dummy(), x, z, up: 0, facing: 0, busy: 0, doing: undefined },
-    ]),
+    step.fight.fighters.map(({ id, x, z }) => [id, dummySeat(id, x, z)]),
   );
   const staging = new Staging({
     shown: () => shown,
@@ -95,6 +96,11 @@ function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<
     say: () => undefined,
     fly: () => undefined,
     puff: () => undefined,
+    enter: ({ id, x, z }) => {
+      seats.set(id, dummySeat(id, x, z));
+    },
+    speak: () => undefined,
+    herd: () => undefined,
     watch: () => undefined,
   });
   let seconds = 0;

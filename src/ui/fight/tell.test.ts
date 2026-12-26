@@ -202,6 +202,39 @@ const CASES: Readonly<
   died: [[{ type: 'died', who: 'foe-1', at }, 'Bandit 1 is dead.']],
   yielded: [[{ type: 'yielded', who: 'foe-1', at }, 'Bandit 1 yields.']],
   escaped: [[{ type: 'escaped', who: 'foe-3', at }, 'The wolf gets away.']],
+  ground: [[{ type: 'ground', ground: { fires: [], props: [] } }, undefined]],
+  used: [
+    [
+      { type: 'used', who: 'player', prop: 's', does: 'save', at },
+      'Ada drags something out of the fire’s way.',
+    ],
+    [{ type: 'used', who: 'player', prop: 'p', does: 'open', at }, 'Ada throws the pen open.'],
+  ],
+  stampede: [[{ type: 'stampede', ways: [way] }, 'The goats run for it.']],
+  drummed: [[{ type: 'drummed', who: 'foe-1' }, undefined]],
+  entered: [[{ type: 'entered', fighter: heroFighter('fighter', at) }, undefined]],
+  stage: [[{ type: 'stage', stage: 'two', goal: 'Hold the gate' }, 'Hold the gate.']],
+  said: [[{ type: 'said', who: 'friend', text: 'On me.' }, 'Corin: “On me.”']],
+  fated: [
+    [
+      {
+        type: 'fated',
+        who: 'friend',
+        by: 'flame',
+        others: [],
+        from: at,
+        at,
+        shielding: 'player',
+      },
+      'Corin steps in front of Ada.',
+    ],
+    [
+      { type: 'fated', who: 'friend', by: 'bolt', others: [], from: at, at, shielding: null },
+      undefined,
+    ],
+  ],
+  routed: [[{ type: 'routed', to: at }, 'They break, and run.']],
+  breathed: [[{ type: 'breathed', rested: [] }, 'There is a moment to breathe.']],
   ended: [
     [{ type: 'ended', ending: { kind: 'won', robbed: false } }, 'The fight is won.'],
     [{ type: 'ended', ending: { kind: 'lost', robbed: false } }, 'The fight is lost.'],
