@@ -7,13 +7,20 @@
  *   and &beard=goatee and &hair=long give them another beard and other hair.
  * - ?show=fit&wear=robe,samurai: a base garment or a class's layers in each row, on bodies of every build.
  *   &wear=none shows the bodies in their shirts, and &face= turns everyone.
+ * - ?show=deed&class=knight&deed=strike&variant=1&at=0.3: somebody in a fight, doing
+ *   something (fight/actor.ts), stopped after that many seconds. &at=strip shows a film
+ *   strip of ten moments, or as many as &frames= says, with the moment it lands marked by a
+ *   dark tile; &until=1.2 ends it there. Any slot can be changed as above, and &form=curved
+ *   and &build= too. &from=90 and &force=1 say where a blow came from, in degrees, and how
+ *   hard it was. &after=fall does another thing first. &face= turns everyone.
  * - ?show=walk: one figure of each culture, walking or running on the spot.
  *
- * Depends on: figure.ts, core/appearance.ts, core/dice.ts, core/rng.ts.
+ * Depends on: figure.ts, fight/person.ts, core/appearance.ts, core/dice.ts, core/rng.ts.
  */
-import { Group } from 'three';
+import { CircleGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
 import {
   BEARDS,
+  BUILDS,
   emptyOutfit,
   HAIR_STYLES,
   OUTFIT_LAYERS,
@@ -26,7 +33,9 @@ import {
 } from '../../../core/appearance';
 import { Dice } from '../../../core/dice';
 import { seedRng } from '../../../core/rng';
-import type { Look } from '../look';
+import { DEEDS, type Deed } from '../fight/actor';
+import { Person } from '../fight/person';
+import { dress, type Look } from '../look';
 import { Figure } from './figure';
 import { PIECES } from './pieces';
 import { ONCE, POSES, type Pose } from './poses';
@@ -103,9 +112,8 @@ export function showFigures(look: Look): Promise<Shown> {
   return Promise.resolve(show(figures));
 }
 
-/** One figure, chosen by the address. */
-export function showFigure(look: Look): Promise<Shown> {
-  const query = new URLSearchParams(location.search);
+/** Who the address asks for, and what they wear and hold. */
+function chosen(query: URLSearchParams): { person: Appearance; outfit: Outfit } {
   const id = query.get('class') ?? 'knight';
   const culture =
     query.get('culture') ??
@@ -117,7 +125,9 @@ export function showFigure(look: Look): Promise<Shown> {
   const found = folk ? randomAppearance(dice, culture) : someone(id, culture, seed);
   const beard = BEARDS.find((kind) => kind === query.get('beard')) ?? found.beard;
   const style = HAIR_STYLES.find((kind) => kind === query.get('hair')) ?? found.hair.style;
-  const person: Appearance = { ...found, beard, hair: { ...found.hair, style } };
+  const form = (['broad', 'curved'] as const).find((kind) => kind === query.get('form')) ?? found.form;
+  const build = BUILDS.find((kind) => kind === query.get('build')) ?? found.build;
+  const person: Appearance = { ...found, form, build, beard, hair: { ...found.hair, style } };
   const outfit: Outfit = {
     ...(folk ? townsfolkOutfit(dice, culture, person.form) : startingOutfit(id, culture)),
   };
@@ -125,6 +135,13 @@ export function showFigure(look: Look): Promise<Shown> {
     const piece = query.get(slot);
     if (piece !== null) outfit[slot] = piece === 'none' ? null : { piece, colours: [] };
   }
+  return { person, outfit };
+}
+
+/** One figure, chosen by the address. */
+export function showFigure(look: Look): Promise<Shown> {
+  const query = new URLSearchParams(location.search);
+  const { person, outfit } = chosen(query);
   // `at=0.45` freezes a pose that far through (or that many seconds in), for looking closely.
   const at = query.get('at');
   const freeze = (figure: Figure, pose: Pose): void => {
@@ -134,18 +151,69 @@ export function showFigure(look: Look): Promise<Shown> {
     for (let t = 0; t < until; t += 1 / 60) figure.update(1 / 60);
   };
   const every = query.get('pose') === 'all';
+  const inRow = Math.ceil(POSES.length / 3);
   const poses = every ? POSES : [POSES.find((name) => name === query.get('pose')) ?? 'stand'];
   const figures = poses.map((pose, i) => {
     const figure = new Figure(person, outfit, look);
     figure.speed = Number(query.get('speed') ?? 0);
     figure.group.rotation.y = (Number(query.get('face') ?? 0) * Math.PI) / 180;
-    if (every) figure.group.position.set(((i % 8) - 3.5) * 1.6, 0, i < 8 ? -1.3 : 1.3);
+    if (every)
+      figure.group.position.set(
+        ((i % inRow) - (inRow - 1) / 2) * 1.6,
+        0,
+        Math.floor(i / inRow) * 2.2 - 2.2,
+      );
     if (at === null) figure.play(pose, { loop: true });
     else freeze(figure, pose);
     return figure;
   });
   const shown = show(figures);
   return Promise.resolve(at === null ? shown : { group: shown.group, update: () => undefined });
+}
+
+/** Seconds between two pictures while time is wound on to the moment asked for. */
+const FRAME = 1 / 60;
+
+/** Somebody in a fight, stopped at one moment of what they do, or at many side by side. */
+export function showDeed(look: Look): Promise<Shown> {
+  const query = new URLSearchParams(location.search);
+  const { person, outfit } = chosen(query);
+  const deed = (name: string, usual: Deed): Deed =>
+    DEEDS.find((known) => known === query.get(name)) ?? usual;
+  const what = deed('deed', 'strike');
+  const options = {
+    variant: Number(query.get('variant') ?? 0),
+    from: (Number(query.get('from') ?? 0) * Math.PI) / 180,
+    force: Number(query.get('force') ?? 0.6),
+  };
+  const strip = (query.get('at') ?? 'strip') === 'strip';
+  const count = strip ? Number(query.get('frames') ?? 10) : 1;
+  const apart = Number(query.get('apart') ?? 1.35);
+  const group = new Group();
+  const mark = dress(new MeshStandardMaterial({ color: '#4a3a2a', roughness: 1 }), look);
+  for (let i = 0; i < count; i++) {
+    const actor = new Person(new Figure(person, outfit, look), { owned: true });
+    actor.speed = Number(query.get('speed') ?? 0);
+    actor.do('ready');
+    const wind = (seconds: number): void => {
+      for (let t = 0; t < seconds; t += FRAME) actor.update(FRAME);
+    };
+    wind(1);
+    if (query.has('after')) wind(actor.do(deed('after', 'ready'), options).lasts + 0.5);
+    const { lasts, lands } = actor.do(what, options);
+    const until = Number(query.get('until') ?? lasts);
+    const at = strip ? (i / Math.max(1, count - 1)) * until : Number(query.get('at'));
+    wind(at);
+    actor.group.position.x = (i - (count - 1) / 2) * apart;
+    actor.group.rotation.y = (Number(query.get('face') ?? 0) * Math.PI) / 180;
+    if (strip && Math.abs(at - lands) <= until / (count - 1) / 2) {
+      const spot = new Mesh(new CircleGeometry(0.45, 24).rotateX(-Math.PI / 2), mark);
+      spot.position.set(actor.group.position.x, 0.004, 0);
+      group.add(spot);
+    }
+    group.add(actor.group);
+  }
+  return Promise.resolve({ group, update: () => undefined });
 }
 
 /** One figure of each culture walking in front, and running behind. */

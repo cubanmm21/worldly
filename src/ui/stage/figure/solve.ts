@@ -69,6 +69,14 @@ const LIMP = 0.1;
 /** How far the thumb of an empty hand closes with the fingers. */
 const THUMB_REST = 0.6;
 
+/** How far something held reaches from the fist, along its handle both ways, in metres. */
+export interface HeldReach {
+  readonly up: number;
+  readonly down: number;
+}
+/** How far above the ground a weapon stays at least, in metres. */
+const OVER_GROUND = 0.02;
+
 /** Where an arm goes once it is clear of the body. */
 interface Clear {
   readonly wrist: Vector3;
@@ -94,6 +102,9 @@ export class Solver {
   readonly turns: readonly Quaternion[];
   /** How far the body reaches with its clothes on, and how thick arms are, so that arms keep clear of it. */
   room: { readonly reach: Room; readonly arm: number } | null = null;
+
+  /** How far what each hand holds reaches past the thumb and the other way, in metres. */
+  held: Readonly<Record<Side, HeldReach>> = { L: { up: 0, down: 0 }, R: { up: 0, down: 0 } };
 
   /** How each hand closes around what it holds. */
   grasps: Readonly<Record<Side, Grasp>> = { L: graspOf(), R: graspOf() };
@@ -214,7 +225,12 @@ export class Solver {
     const lower = Z.clone();
     this.aim(thigh, basis(X, Y));
     this.aim(`shin${side}`, basis(X, lower));
-    this.aim(`foot${side}`, Q.setFromEuler(E.set(leg.pitch, leg.yaw * s, 0)));
+    const flat = new Quaternion().setFromEuler(E.set(leg.pitch, leg.yaw * s, 0));
+    if (leg.limp > 0) {
+      const hanging = this.turn(`shin${side}`).clone();
+      flat.slerp(hanging.multiply(Q.setFromEuler(E.set(leg.pitch, 0, 0))), leg.limp);
+    }
+    this.aim(`foot${side}`, flat);
   }
 
   /** Bends both arms, clear of the body, and with both hands on a weapon held in two. */
@@ -256,11 +272,31 @@ export class Solver {
 
   /** Where a stance wants a wrist, in the space of the figure. */
   #wanted(stance: Stance, side: Side): Vector3 {
-    const { hand } = stance.arms[side];
+    const { hand, brace, spot } = stance.arms[side];
     this.bend(`upperArm${side}`, Q.identity());
-    return new Vector3(hand.x * sign(side), hand.y, hand.z)
+    const wanted = new Vector3(hand.x * sign(side), hand.y, hand.z)
       .applyQuaternion(this.turn('chest'))
       .add(this.place(`upperArm${side}`));
+    if (brace > 0) wanted.lerp(A.set(spot.x * sign(side), spot.y, spot.z), brace);
+    return wanted;
+  }
+
+  /** The space the ways of an arm are given in: the chest, or the figure when it is braced. */
+  #frame(stance: Stance, side: Side): Quaternion {
+    return this.turn('chest').clone().slerp(C.identity(), stance.arms[side].brace);
+  }
+
+  /** Tips a weapon so far that neither of its ends is in the ground. */
+  #overGround(way: Vector3, height: number, { up, down }: HeldReach): void {
+    if (up <= 0 && down <= 0) return;
+    const least = up > 0 ? (OVER_GROUND - height) / up : -1;
+    const most = down > 0 ? (height - OVER_GROUND) / down : 1;
+    const y = Math.max(-0.98, Math.min(0.98, Math.max(least, Math.min(most, way.y))));
+    if (Math.abs(y - way.y) < 1e-6) return;
+    const flat = Math.hypot(way.x, way.z);
+    const wide = Math.sqrt(1 - y * y);
+    if (flat < 1e-3) way.set(0, y, wide);
+    else way.set((way.x * wide) / flat, y, (way.z * wide) / flat);
   }
 
   /** Finds where a wrist can be, and which way the elbow points, clear of the body. */
@@ -269,12 +305,13 @@ export class Solver {
     const s = sign(side);
     const chest = this.turn('chest');
     const middle = this.place('chest');
-    const inChest = (v: Vector3): Vector3 => new Vector3(v.x * s, v.y, v.z).applyQuaternion(chest);
+    const frame = this.#frame(stance, side);
+    const inChest = (v: Vector3): Vector3 => new Vector3(v.x * s, v.y, v.z).applyQuaternion(frame);
     this.bend(`upperArm${side}`, Q.identity());
     const from = this.place(`upperArm${side}`);
     const wrist = wanted.clone();
     const pole = inChest(arm.elbow).normalize();
-    if (!this.room) return { wrist, pole };
+    if (!this.room || arm.brace > 0.5) return { wrist, pole };
     const { reach, arm: thick } = this.room;
     const back = chest.clone().invert();
     const elbow = new Vector3();
@@ -322,11 +359,11 @@ export class Solver {
   #arm(stance: Stance, side: Side, hold: Hold, clear: Clear, along?: Vector3): void {
     const s = sign(side);
     const arm = stance.arms[side];
-    const chest = this.turn('chest');
+    const frame = this.#frame(stance, side);
     const upper = `upperArm${side}`;
     this.bend(upper, Q.identity());
     const from = this.place(upper);
-    const inChest = (v: Vector3): Vector3 => new Vector3(v.x * s, v.y, v.z).applyQuaternion(chest);
+    const inChest = (v: Vector3): Vector3 => new Vector3(v.x * s, v.y, v.z).applyQuaternion(frame);
     this.#reach(from, clear.wrist, clear.pole, UPPER_ARM, FOREARM);
     const lower = Z.clone();
     this.aim(upper, basis(X, Y));
@@ -335,6 +372,8 @@ export class Solver {
     // The fist lines up with the forearm as far as what it holds allows.
     const forearm = lower.negate();
     const thumb = along?.clone() ?? inChest(arm.thumb).normalize();
+    const armed = hold !== 'empty' && hold !== 'shield' && stance.stowed <= 0.5;
+    if (armed) this.#overGround(thumb, clear.wrist.y, this.held[side]);
     const lean = Math.max(-0.62, Math.min(0.62, thumb.dot(forearm)));
     const flat = thumb.clone().addScaledVector(forearm, -thumb.dot(forearm));
     if (flat.lengthSq() < 1e-4) flat.set(0, 1, 0).addScaledVector(forearm, -forearm.y);
