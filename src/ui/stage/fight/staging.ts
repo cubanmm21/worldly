@@ -552,6 +552,7 @@ export class Staging {
         const who = seat(event.who);
         if (who) {
           yield* this.#ready(who);
+          this.#watch(who);
           yield* wait(this.#do(who, 'cast').lands);
         }
         shown();
