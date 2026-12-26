@@ -1,5 +1,5 @@
 /**
- * Tests for bubbles and whoever speaks in them (speech.ts, and placeBubble, placeGoal in
+ * Tests for bubbles and whoever speaks in them (speech.ts, and placeBubble and placeGoal in
  * labels.ts): where a bubble goes, how long it stays, answers, and heads that
  * turn; and that settings for remarks survive nonsense.
  *
@@ -9,7 +9,7 @@ import { Group, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { choicesFrom } from '../remarks.svelte';
 import type { Figure } from './figure/figure';
-import { placeBubble } from './labels';
+import { placeBubble, placeGoal } from './labels';
 import { headAngle, readingTime, Speech, type Speaker } from './speech';
 
 const PICTURE = { width: 1200, height: 800 };
