@@ -41,6 +41,16 @@ export function* painted(worn: Patch): Work<Patch> {
   return patch(width, height, (at) => kept[at.y * width + at.x] ?? null, worn.finish);
 }
 
+/** The tallest shoulder, in metres, that is painted at full fineness. */
+const FINE_SHOULDER = 0.3;
+
+/**
+ * How finely a dog is painted, as a share of the pixels per metre of a small
+ * dog: 1 up to a shoulder of 30 cm, and less for a bigger dog, so that its
+ * picture stays within the same size.
+ */
+export const fineness = (shoulder: number): number => Math.min(1, FINE_SHOULDER / shoulder);
+
 /** Eases from 0 at `from` to 1 at `to`. */
 export const slide = (from: number, to: number, value: number): number => {
   const t = Math.max(0, Math.min(1, (value - from) / (to - from)));

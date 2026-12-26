@@ -19,6 +19,7 @@ import type { Work } from '../work';
 import type { Coat } from './dogCoat';
 import {
   chain,
+  fineness,
   hill,
   hull,
   leaf,
@@ -30,7 +31,7 @@ import {
 } from './dogForm';
 import { eyeOf, headAt, type DogSize } from './dogRig';
 
-/** Pixels per metre on the head, and how many across an eye. */
+/** Pixels per metre on the head of a small dog (see `fineness`), and how many across an eye. */
 const PIXELS = 380;
 const EYE_PIXELS = 28;
 /** How far an eye looks outward and upward, in radians. */
@@ -61,6 +62,8 @@ export const LID_SWING = EYE_AIM.out + 0.3;
 const TEETH = [0.78, 1, 0.92, 1.06, 0.94, 1.02, 0.8] as const;
 /** The row of teeth: the gap from one tooth to the next, and how far the row sits to one side, in skull radii. */
 const TOOTH = { gap: 0.066, aside: -0.05 } as const;
+/** How wide and deep a lower jaw is when it shuts under the muzzle, against one that is undershot. */
+const SLIM_JAW = { wide: 0.8, deep: 0.5 } as const;
 /** How wide a finely sculpted muzzle is, for its jaws: a rounded block with cheek to each side, about half as wide as the head. */
 const MUZZLE_WIDE = 0.78;
 /** How much lower the tip of the right ear hangs than the left: no dog's ears quite match. */
@@ -68,6 +71,14 @@ const EAR_UNEVEN = 0.1;
 
 /** How much finer and shorter the flecks of the coat are on the head than the streaks on the body. */
 const FLECK = { fine: 1.5, short: 4 } as const;
+
+/**
+ * An eye closed for good: how much flatter the lids and the socket lie than
+ * over an open eye, and, on the half of the eyeball that is made, the line
+ * where the lids meet: its height, how far it sags in the middle, half its
+ * width, and half its thickness.
+ */
+const SHUT = { flat: 0.86, at: -0.04, sag: 0.13, wide: 0.7, thick: 0.045 } as const;
 
 const BLACK: Rgb = [10, 7, 9];
 
@@ -81,6 +92,10 @@ interface Head {
   readonly tip: number;
   /** The height of the line where the lips meet. */
   readonly lip: number;
+  /** Pixels per metre in its pictures. */
+  readonly pixels: number;
+  /** Whether the lower jaw stands ahead of the upper, so that the mouth shows. */
+  readonly under: boolean;
 }
 
 /** Sculpts the head, in steps. */
@@ -92,6 +107,8 @@ export function* sculptFace(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize):
     root: k * 0.92,
     tip: k * 0.78 + d.muzzle,
     lip: -k * 0.26 - d.jaws * 0.52,
+    pixels: PIXELS * fineness(d.shoulder),
+    under: looks.underbite,
   };
   const space = new Matrix4().makeTranslation(0, ...headAt(d));
   // The two large pictures are painted first, in steps; then the shapes are made in place.
@@ -109,7 +126,7 @@ export function* sculptFace(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize):
   for (const side of [1, -1] as const) {
     s.within(space, () => {
       eye(s, looks, coat, d, side);
-      ear(s, looks, coat, k, side);
+      ear(s, looks, coat, head, side);
     });
     yield;
   }
@@ -172,7 +189,10 @@ function skullSkin(coat: Coat, head: Head, d: DogSize): Patch {
     const high = 1 - Math.abs(u - 0.5) * 2;
     const front = slide(root - k * 0.04, root + k * 0.2, z);
     // Under the upper lip is the roof of the mouth.
-    if (front > 0.3 && high < 0.2) return tone(mouth, 0.3, at, 0);
+    // A mouth that shuts shows none of it at the front: the lips meet there.
+    if (front > 0.3 && high < 0.2 && (head.under || z < tip - k * 0.4)) {
+      return tone(mouth, 0.3, at, 0);
+    }
     const side = Math.abs(x);
     const eyes = hill(far(p, eyeAt), 0, k * 0.46);
     const lipLine = front * (1 - slide(lip + k * 0.03, lip + k * 0.1, y));
@@ -188,6 +208,7 @@ function skullSkin(coat: Coat, head: Head, d: DogSize): Patch {
         // On a head the fur is short: flecks, finer and much shorter than on the body.
         // Measured down the forehead as well as along the head, so that they stay short on the brow.
         grain: [u * shape.girth * FLECK.fine, (z - y * 0.9) * FLECK.short],
+        head: [side / k, y / k, z / k],
         // Tawny over the eyes and on the cheeks; dark around the eyes and down the middle.
         warm:
           hill(far(p, brow), 0, k * 0.32) * 0.5 +
@@ -206,7 +227,7 @@ function skullSkin(coat: Coat, head: Head, d: DogSize): Patch {
       at,
     );
   };
-  return patch(shape.girth * PIXELS, shape.long * PIXELS, fur);
+  return patch(shape.girth * head.pixels, shape.long * head.pixels, fur);
 }
 
 /** Sculpts the skull in its picture. */
@@ -285,22 +306,25 @@ function nose(s: Sculpt, { k, jaw, tip }: Head): void {
 function jawReach(looks: DogLooks, { k, tip, lip }: Head): readonly [number, number] {
   // An undershot jaw reaches as far as the upper lip, so that its teeth stand in front of it.
   // Its top is inside the upper jaw, so that the lips overlap and no gap shows.
-  return [looks.underbite ? tip - k * 0.01 : tip - k * 0.16, lip + k * 0.07];
+  return [looks.underbite ? tip - k * 0.01 : tip - k * 0.3, lip + k * 0.07];
 }
 
 /** The lower jaw, from under the cheeks to the chin. */
 function jawForm(looks: DogLooks, head: Head): Form {
   const { k, jaw: wide, lip } = head;
   const [reach, top] = jawReach(looks, head);
+  // A jaw that shuts under the muzzle is slighter than one that stands out ahead of it.
+  const slim = looks.underbite ? 1 : SLIM_JAW.wide;
+  const thin = looks.underbite ? 1 : SLIM_JAW.deep;
   return hull(
     [
       // Narrower than the muzzle and tucked under it, to a soft round chin.
       ring(k * 0.3, 0, lip - k * 0.08, lip - k * 0.08),
-      ring(k * 0.45, wide * 0.7, top, lip - k * 0.1, 2.3),
-      ring(k * 0.9, wide * 0.76, top, lip - k * 0.13, 2.3),
-      ring(reach - k * 0.3, wide * 0.76, top, lip - k * 0.14, 2.3),
-      ring(reach - k * 0.13, wide * 0.7, top, lip - k * 0.14, 2.2),
-      ring(reach - k * 0.035, wide * 0.5, top - k * 0.03, lip - k * 0.1),
+      ring(k * 0.45, wide * 0.7 * slim, top, lip - k * 0.1 * thin, 2.3),
+      ring(k * 0.9, wide * 0.76 * slim, top, lip - k * 0.13 * thin, 2.3),
+      ring(reach - k * 0.3, wide * 0.76 * slim, top, lip - k * 0.14 * thin, 2.3),
+      ring(reach - k * 0.13, wide * 0.7 * slim, top, lip - k * 0.14 * thin, 2.2),
+      ring(reach - k * 0.035, wide * 0.5 * slim, top - k * 0.03, lip - k * 0.1 * thin),
       ring(reach, 0, lip - k * 0.04, lip - k * 0.04),
     ],
     2,
@@ -313,7 +337,7 @@ function jawSkin(looks: DogLooks, coat: Coat, head: Head): Patch {
   const [reach] = jawReach(looks, head);
   const shape = jawForm(looks, head);
   const gum = ramp('#4a2a30');
-  return patch(shape.girth * PIXELS, shape.long * PIXELS, (at) => {
+  return patch(shape.girth * head.pixels, shape.long * head.pixels, (at) => {
     const { p, u } = shape.spot(at);
     const high = 1 - Math.abs(u - 0.5) * 2;
     if (high > 0.86 && p[2] < reach - k * 0.3) return tone(gum, 0.2, at, 0.1);
@@ -323,6 +347,7 @@ function jawSkin(looks: DogLooks, coat: Coat, head: Head): Patch {
         high,
         along: p[2] / reach,
         grain: [u * shape.girth, p[2]],
+        head: [Math.abs(p[0]) / k, p[1] / k, p[2] / k],
         grey: slide(reach - k * 0.5, reach - k * 0.1, p[2]) * (1 - slide(0.3, 0.5, high)) * 0.5,
         light: -0.08 + slide(0.6, 0.8, high) * -0.12,
       },
@@ -380,6 +405,8 @@ function eye(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, side: 1 | -1): 
     .makeTranslation(...middle)
     .multiply(new Matrix4().makeRotationY(side * EYE_AIM.out))
     .multiply(new Matrix4().makeRotationX(-EYE_AIM.up));
+  // A closed eye lies flatter in the face.
+  if (shut) space.multiply(new Matrix4().makeScale(1, 1, SHUT.flat));
   /** The fur around the eye: `up` is 1 above it and -1 below. */
   const around = (up: number, shade: number, at: Parameters<Painter>[0]): Rgb =>
     coat(
@@ -388,13 +415,43 @@ function eye(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, side: 1 | -1): 
         high: 0.62,
         along: 0.6,
         grain: [at.x * 0.0026 + side, at.y * 0.0026],
+        head: [Math.abs(middle[0]) / d.skull, middle[1] / d.skull, middle[2] / d.skull],
         warm: 0.12 + up * 0.14,
         light: shade,
       },
       at,
     );
   s.within(space, () => {
-    if (!shut) {
+    if (shut) {
+      // An eye closed for good: the lids lie smooth over it, a little sunken, and meet in
+      // one soft line, as in sleep.
+      const seam = ramp('#3a2a26');
+      s.surface(
+        7,
+        7,
+        (u, v) => {
+          const [ax, ay] = [(u - 0.5) * 2 * EYE_CAP, (v - 0.5) * 2 * EYE_CAP];
+          return [
+            r * Math.sin(ax) * Math.cos(ay),
+            r * Math.sin(ay),
+            r * Math.cos(ax) * Math.cos(ay),
+          ];
+        },
+        {
+          hang: 'head',
+          patch: patch(EYE_PIXELS, EYE_PIXELS, (at) => {
+            const [x, y] = [(at.u - 0.5) * 2, (at.v - 0.5) * 2];
+            const line = SHUT.at - SHUT.sag * (1 - (x / SHUT.wide) ** 2);
+            if (Math.abs(x) < SHUT.wide && Math.abs(y - line) < SHUT.thick) {
+              return tone(seam, 0.3, at, 0);
+            }
+            // The upper lid is full and catches the light; under the line lies its shade.
+            const shade = y > line ? 0.04 - (y - line) * 0.1 : -0.1 + (line - y) * 0.16;
+            return around(y > line ? 1 : -1, shade, at);
+          }),
+        },
+      );
+    } else {
       s.surface(
         7,
         7,
@@ -455,6 +512,8 @@ function eye(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, side: 1 | -1): 
         hang: 'head',
         patch: patch(36, 9, (at) => {
           const up = Math.sin(at.u * Math.PI * 2);
+          // A closed eye has no rim: fur runs over it.
+          if (shut) return around(up, at.y < 2 ? -0.08 : -0.04 + at.v * 0.04, at);
           // A dark rim, heavier along the upper lid, as lashes are.
           if (at.y === 0 || (at.y === 1 && up > 0.2)) return BLACK;
           if (at.y === 1) return tone(ramp('#2a1c1a'), 0.3, at, 0);
@@ -463,8 +522,9 @@ function eye(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, side: 1 | -1): 
       },
     );
   });
+  if (shut) return;
   // The upper lid is part of a ball just over the eyeball, tucked up under the brow until it blinks.
-  const lid = (): void => {
+  s.within(space, () => {
     s.surface(
       6,
       3,
@@ -479,21 +539,41 @@ function eye(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, side: 1 | -1): 
         ];
       },
       {
-        hang: shut ? 'head' : side > 0 ? 'lidL' : 'lidR',
+        hang: side > 0 ? 'lidL' : 'lidR',
         patch: patch(14, 12, (at) =>
           at.y === 0 ? BLACK : around(1, at.y < 3 ? -0.14 : -0.04, at),
         ),
       },
     );
-  };
-  s.within(shut ? space.clone().multiply(new Matrix4().makeRotationX(LID_SWEEP)) : space, lid);
+  });
 }
 
-/** The paths ears grow along, for a left ear, as shares of the skull, and the way their width lies. */
+/** How an ear comes to its tip: from where along it narrows, how sharply, and by how much. */
+interface Taper {
+  readonly from: number;
+  readonly power: number;
+  readonly by: number;
+}
+
+/**
+ * The ears, for a left ear, as shares of the skull: the path one grows along,
+ * the way its width lies, how far its edges cup, how it comes to its tip, the
+ * colour of its bare inside, and whether the right ear turns its width the
+ * other way (an ear that folds out to the side does).
+ */
 const EARS: Readonly<
   Record<
     DogLooks['ears'],
-    { readonly path: readonly Point[]; readonly side: Point; readonly cup: number }
+    {
+      readonly path: readonly Point[];
+      readonly side: Point;
+      readonly cup: number;
+      readonly tip: Taper;
+      readonly inside: string;
+      readonly turned: boolean;
+      /** How big it is, for the skull. */
+      readonly size: number;
+    }
   >
 > = {
   // Rose ears: up a little, then folded out to the side, with the tip drooping.
@@ -507,58 +587,77 @@ const EARS: Readonly<
     ],
     side: [0.64, -0.48, -0.61],
     cup: 0.3,
+    tip: { from: 0.72, power: 2, by: 0.72 },
+    inside: '#9c6c62',
+    turned: true,
+    size: 1,
   },
-  // Up, then folded forward and down beside the head.
+  // Button ears: up from the corners of the skull, then folded over forward and out, so
+  // that the flap hangs beside the brow.
   folded: {
     path: [
-      [0.6, 0.5, -0.14],
-      [0.74, 0.92, -0.12],
-      [0.86, 1.06, 0.06],
-      [0.93, 0.8, 0.34],
-      [0.92, 0.42, 0.44],
+      [0.58, 0.52, -0.1],
+      [0.8, 0.96, -0.1],
+      [1.0, 1.08, 0.02],
+      [1.14, 0.88, 0.2],
+      [1.16, 0.5, 0.32],
     ],
-    side: [1, 0, 0],
-    cup: 0.2,
+    side: [0.6, -0.4, -0.7],
+    cup: 0.24,
+    tip: { from: 0.66, power: 2, by: 0.62 },
+    inside: '#a87a70',
+    turned: true,
+    size: 1.22,
   },
-  // Tall and pricked, open to the front.
+  // Tall and pricked, leaning out, open to the front, and pointed.
   upright: {
     path: [
-      [0.5, 0.56, -0.1],
-      [0.6, 1.0, -0.12],
-      [0.68, 1.42, -0.12],
-      [0.72, 1.86, -0.1],
+      [0.5, 0.5, -0.12],
+      [0.68, 1.0, -0.14],
+      [0.86, 1.46, -0.14],
+      [1.0, 1.88, -0.1],
     ],
     side: [1, 0, 0],
-    cup: 0.5,
+    cup: 0.42,
+    tip: { from: 0.3, power: 1.5, by: 0.86 },
+    inside: '#c8a08c',
+    turned: false,
+    size: 1,
   },
 };
 
 /** One ear: a leaf of some thickness, furred outside and bare inside, that curls at its edges. */
-function ear(s: Sculpt, looks: DogLooks, coat: Coat, k: number, side: 1 | -1): void {
+function ear(s: Sculpt, looks: DogLooks, coat: Coat, head: Head, side: 1 | -1): void {
+  const { k } = head;
   const kind = EARS[looks.ears];
   // The right ear is the left one mirrored; the inside is the face toward +Z of the leaf.
-  const flip = looks.ears === 'sideways' ? side : 1;
+  const flip = kind.turned ? side : 1;
+  const root = kind.path[0] ?? [0, 0, 0];
+  const grown = (from: number, to: number): number => from + (to - from) * kind.size;
   const shape: LeafShape = {
-    path: kind.path.map(([x, y, z], i): Point => {
+    path: kind.path.map((at, i): Point => {
+      // A bigger ear grows further from the same root.
+      const [x, y, z] = kind.size === 1 ? at : at.map((c, n) => grown(root[n] ?? c, c));
       const hung = side < 0 ? (EAR_UNEVEN * i) / (kind.path.length - 1) : 0;
-      return [side * x * k, (y - hung) * k, z * k];
+      return [side * (x ?? 0) * k, ((y ?? 0) - hung) * k, (z ?? 0) * k];
     }),
     side: [kind.side[0], kind.side[1] * flip, kind.side[2] * flip],
     wide: (v) =>
       k *
+      kind.size *
       (0.34 + 0.12 * Math.sin(Math.min(1, v * 1.1 + 0.1) * Math.PI)) *
-      // A rounded tip.
-      (1 - slide(0.72, 1, v) ** 2 * 0.72),
+      // A rounded tip, or a pointed one.
+      (1 - slide(kind.tip.from, 1, v) ** kind.tip.power * kind.tip.by),
     thick: k * 0.07,
     cup: kind.cup,
   };
-  const inside = ramp('#9c6c62');
+  const inside = ramp(kind.inside);
   const [rows, long] = [9, k * 1.5];
   const bone = side > 0 ? 'earL' : 'earR';
   s.surface(10, rows, leaf(shape, rows), {
     closed: true,
     hang: (_, __, v) => chain(['head', bone], slide(0.04, 0.3, v)),
-    patch: patch(k * 1.1 * PIXELS, long * PIXELS, (at) => {
+    patch: patch(k * 1.1 * head.pixels, long * head.pixels, (at) => {
       const edge = Math.abs(at.u - 0.5) * 4;
       // Bare skin in the middle of the inner face, deepest toward the root.
       if (edge < 0.72 - at.v * 0.4 && at.v < 0.8) {

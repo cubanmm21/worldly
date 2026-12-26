@@ -35,6 +35,12 @@ export interface Place {
   readonly grey?: number;
   /** A patch of the palest colour, whatever the coat: 1 in its middle. */
   readonly spot?: number;
+  /**
+   * On the head, where the place is, in skull radii from the middle of the
+   * skull: how far to either side, how far up, and how far forward. Markings of
+   * a face (a blaze, a mask, a cap) are laid out with it.
+   */
+  readonly head?: readonly [number, number, number];
 }
 
 /** Paints the coat at a place. */
@@ -115,61 +121,137 @@ function brindle(looks: DogLooks): Coat {
   };
 }
 
+/** A colour of a patched coat: its three, and `faded`, the palest greyed toward the darkest. */
+type Shade = 'main' | 'second' | 'pale' | 'faded';
+/** How far `faded` is from the palest colour toward the darkest. */
+const FADED = 0.34;
+/** How much of the play of tufts shows in a coat of whole patches: its markings are the detail. */
+const PATCH_TUFT = 0.12;
+
 /** A coat in whole patches of its colours: `pick` says which colour is where. */
-function patches(
-  looks: DogLooks,
-  pick: (place: Place, at: Dab) => 'main' | 'second' | 'pale',
-): Coat {
-  const shades: Readonly<Record<'main' | 'second' | 'pale', Ramp>> = {
+function patches(looks: DogLooks, pick: (place: Place, at: Dab) => Shade): Coat {
+  const shades: Readonly<Record<Shade, Ramp>> = {
     main: ramp(looks.main),
     second: ramp(looks.second),
     pale: ramp(looks.pale),
+    faded: ramp(hex(mix(rgb(looks.pale), rgb(looks.second), FADED))),
   };
   return (place, at) => {
-    const value = 0.5 + tuft(place.grain, at) + (place.high - 0.5) * 0.22 + (place.light ?? 0);
+    const value =
+      0.5 + tuft(place.grain, at) * PATCH_TUFT + (place.high - 0.5) * 0.2 + (place.light ?? 0);
     const colour = (place.spot ?? 0) > 0.5 ? 'pale' : pick(place, at);
-    return tone(shades[colour], value, at, 0.24);
+    // No dithering: a coat of whole colours is shaded in clean steps.
+    return tone(shades[colour], value, at, 0);
   };
 }
 
-/** A ragged edge for patches, from -0.5 to 0.5. */
+/** A ragged edge for patches, as fur makes: from -0.5 to 0.5. */
 const ragged = ([across, alongs]: readonly [number, number]): number =>
-  noise(across / 0.02, alongs / 0.02, 5) - 0.5;
+  (noise(across / 0.02, alongs / 0.02, 5) - 0.5) * 0.7 +
+  (noise(across / 0.006, alongs / 0.009, 6) - 0.5) * 0.3;
 
-/** Every coat. Brindle is tuned against a real dog; the other two follow the plain coats' rules. */
+/** Small specks scattered through a coat: how strongly one shows at a place, 0 to 1. */
+const specks = ([across, alongs]: readonly [number, number], size: number): number =>
+  noise(across / size, alongs / size, 9) * 0.7 +
+  noise(across / size / 2.3, alongs / size / 2.3, 17) * 0.3;
+
+/** A blaze, patches, and specks (the patched coat), as shares of the skull and of the body. */
+const PATCHED = {
+  /** Half the width of the blaze at the back of the skull, and how much wider it is at the brow. */
+  blaze: [0.16, 0.2],
+  /** How far down the cheeks the patches over the eyes come, and how far forward and back. */
+  low: -0.4,
+  fore: 0.97,
+  aft: -0.82,
+  /** How much of the tail is dark, from its root. */
+  tail: 0.36,
+  /** The size of a speck in metres, and how rare specks are on the body, the legs, and the muzzle (1 is none). */
+  speck: 0.011,
+  rare: { body: 0.88, leg: 0.84, muzzle: 0.72 },
+} as const;
+
+/** A dark back, a greying face, and a pale chest and feet (the saddle coat). */
+const SADDLE = {
+  /** How high on the body the dark back begins, and how high on the neck. */
+  back: 0.6,
+  nape: 0.72,
+  /** How high on the skull the dark cap begins at the brow, and at the nape. */
+  cap: [0.74, 0.2],
+  /** How much lower the cap comes down the sides of the skull, behind the eyes. */
+  sides: 0.3,
+  /** Below this on the head, the pale of the throat. */
+  throat: -0.56,
+  /** How far down a leg the pale foot begins. */
+  sock: 0.84,
+} as const;
+
+/** Every coat. Each is laid out from the place on the dog, with edges as ragged as fur. */
 const COATS: Readonly<Record<DogLooks['coat'], (looks: DogLooks) => Coat>> = {
   brindle,
-  // Pale, with dark ears, dark patches over the eyes, a dark root to the tail, and a few specks.
+  // Pale, with dark ears, dark patches over the eyes with a wide blaze between, a dark root
+  // to the tail, and a few small specks.
   patched: (looks) =>
-    patches(looks, (place, at) => {
-      const { part, high, along } = place;
+    patches(looks, (place) => {
+      const { part, high, along, head } = place;
+      const edge = ragged(place.grain);
+      const dots = specks(place.grain, PATCHED.speck);
       if (part === 'ear') return 'second';
-      if (part === 'head') {
-        const edge = ragged(place.grain) * 0.08;
-        const beside = high > 0.36 + edge && high < 0.79 + edge;
-        return beside && along > 0.14 && along < 0.74 + edge ? 'second' : 'main';
+      if (part === 'muzzle' || part === 'jaw') {
+        // Speckled most where the muzzle leaves the face.
+        const rare = PATCHED.rare.muzzle + slide(0.78, 0.95, along) * 0.2;
+        return dots > rare + 0.08 ? 'second' : dots > rare ? 'faded' : 'pale';
       }
-      if (part === 'muzzle' || part === 'jaw') return speck(at, 12) > 0.8 ? 'second' : 'pale';
-      if (part === 'tail') return along < 0.3 ? 'second' : 'main';
-      if (part === 'body' && along < 0.12 && high > 0.7) return 'second';
-      return noise(place.grain[0] / 0.012, place.grain[1] / 0.012, 9) > 0.86 ? 'second' : 'main';
+      if (head) {
+        const [x, y, z] = head;
+        const blaze = PATCHED.blaze[0] + PATCHED.blaze[1] * slide(-0.3, 0.75, z);
+        const dark =
+          x > blaze + edge * 0.14 &&
+          y > PATCHED.low + edge * 0.2 &&
+          z < PATCHED.fore + edge * 0.1 &&
+          z > PATCHED.aft + edge * 0.2;
+        if (dark) return 'second';
+        return dots > 0.9 ? 'faded' : 'main';
+      }
+      if (part === 'tail') return along < PATCHED.tail + edge * 0.12 ? 'second' : 'main';
+      if (part === 'paw') return 'main';
+      const rare = part === 'leg' ? PATCHED.rare.leg - along * 0.06 : PATCHED.rare.body;
+      // Specks are fewer along the back, and a few of them are dark.
+      const shown = dots - (part === 'body' ? slide(0.6, 0.9, high) * 0.05 : 0);
+      return shown > rare + 0.1 ? 'second' : shown > rare ? 'faded' : 'main';
     }),
-  // Dark along the back, warm below, with a pale chest, pale feet, and a greying face.
+  // Dark along the back and over the skull, warm below, with a pale chest and throat, pale
+  // feet, and a face going grey from the nose.
   saddle: (looks) =>
-    patches(looks, (place, at) => {
-      const { part, high, along } = place;
+    patches(looks, (place) => {
+      const { part, high, along, head } = place;
+      const edge = ragged(place.grain);
       if (part === 'paw') return 'pale';
-      if (part === 'leg') return along > 0.8 ? 'pale' : 'main';
-      if (part === 'ear') return 'second';
+      if (part === 'leg') return along > SADDLE.sock + edge * 0.1 ? 'pale' : 'main';
+      if (part === 'ear') return along < 0.12 + edge * 0.1 ? 'main' : 'second';
       if (part === 'jaw') return 'pale';
-      if (part === 'muzzle') return high < 0.45 || speck(at, 6) > 0.1 ? 'pale' : 'main';
-      if (part === 'head') {
-        if (high < 0.3) return 'pale';
-        return high > 0.8 && along < 0.6 ? 'second' : 'main';
+      if (part === 'muzzle') {
+        // Grey from the nose and the lips back; the bridge keeps its colour longest.
+        const grey = slide(0.84, 0.97, along) + (1 - slide(0.3, 0.7, high)) + edge * 0.5;
+        return grey > 0.9 ? 'pale' : grey > 0.42 ? 'faded' : 'main';
       }
-      if (part === 'tail') return high > 0.45 ? 'second' : 'pale';
-      if (high < 0.34 && (part === 'neck' || along > 0.7)) return 'pale';
-      return high > 0.56 + ragged(place.grain) * 0.2 ? 'second' : 'main';
+      if (head) {
+        const [x, y, z] = head;
+        if (y < SADDLE.throat + edge * 0.16) return 'pale';
+        const cap = SADDLE.cap[1] + (SADDLE.cap[0] - SADDLE.cap[1]) * slide(-0.5, 0.45, z);
+        // The cap comes lower down the sides of the skull, behind the eyes.
+        const sides = slide(0.55, 0.95, x) * (1 - slide(0.3, 0.6, z)) * SADDLE.sides;
+        if (y > cap - sides + edge * 0.2) return 'second';
+        // Grey around the mouth.
+        return z > 0.5 && y < -0.3 + edge * 0.2 ? 'faded' : 'main';
+      }
+      if (part === 'tail') return high > 0.4 + edge * 0.3 ? 'second' : 'main';
+      if (part === 'neck') {
+        if (high < 0.4 + edge * 0.2) return 'pale';
+        return high > SADDLE.nape + edge * 0.2 ? 'second' : 'main';
+      }
+      if (high < 0.36 + edge * 0.14 && along > 0.72 + edge * 0.1) return 'pale';
+      if (high < 0.14) return 'pale';
+      return high > SADDLE.back + edge * 0.24 ? 'second' : 'main';
     }),
 };
 

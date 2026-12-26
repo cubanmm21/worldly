@@ -21,6 +21,7 @@ import { fineCoat, type Coat, type Place } from './dogCoat';
 import { sculptFace } from './dogFace';
 import {
   chain,
+  fineness,
   hill,
   hull,
   limb,
@@ -41,7 +42,7 @@ import {
   type DogSize,
 } from './dogRig';
 
-/** Pixels per metre on the body and legs. */
+/** Pixels per metre on the body and legs of a small dog (see `fineness`). */
 const PIXELS = 250;
 /** How high the wrist is, as a share of the height of the shoulder: the same as in dog.ts. */
 const WRIST = 0.08;
@@ -53,8 +54,11 @@ const COLLAR = { at: 0.6, wide: 0.055 } as const;
 const BOW_AT = 0.6;
 
 /** A patch the size of a form's surface. */
-const skin = (form: Form, painter: Painter, pixels = PIXELS): Patch =>
+const skin = (form: Form, painter: Painter, pixels: number): Patch =>
   patch(form.girth * pixels, form.long * pixels, painter);
+
+/** Pixels per metre on the body of this dog. */
+const pixelsOf = (d: DogSize): number => PIXELS * fineness(d.shoulder);
 
 /** Sculpts a whole dog finely, part by part. */
 export function* sculptFine(s: Sculpt, looks: DogLooks, d: DogSize): Work {
@@ -120,7 +124,7 @@ function* trunk(s: Sculpt, coat: Coat, d: DogSize): Work {
     closed: true,
     rise: body.rise,
     hang: ([, , z]) => trunkAt(d, z),
-    patch: yield* painted(skin(body, fur)),
+    patch: yield* painted(skin(body, fur, pixelsOf(d))),
   });
   yield;
 }
@@ -180,7 +184,7 @@ function* neck(s: Sculpt, coat: Coat, d: DogSize): Work {
     closed: true,
     rise: shape.rise,
     hang: (_, __, v) => chain(['head', 'neck', 'chest'], slide(0.12, 0.4, v) + slide(0.5, 0.9, v)),
-    patch: yield* painted(skin(shape, fur)),
+    patch: yield* painted(skin(shape, fur, pixelsOf(d))),
   });
   yield;
 }
@@ -294,8 +298,8 @@ function* legs(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize, front: boolea
     };
     return coat(place, at);
   };
-  const worn = yield* painted(skin(shape, fur));
-  const horn = patch(3, 4, plain(looks.coat === 'saddle' ? '#d8ccb8' : '#231c1c', 0.5), {
+  const worn = yield* painted(skin(shape, fur, pixelsOf(d)));
+  const horn = patch(3, 4, plain(looks.coat === 'brindle' ? '#231c1c' : '#d8ccb8', 0.5), {
     metal: 0.3,
   });
   const toeSkin = patch(8, 8, (at) =>
@@ -389,7 +393,7 @@ function tail(s: Sculpt, looks: DogLooks, coat: Coat, d: DogSize): void {
           slide(0.6, 1.2, place - i),
         );
       },
-      patch: patch(round * PIXELS, d.tail * 1.2 * PIXELS, (at) =>
+      patch: patch(round * pixelsOf(d), d.tail * 1.2 * pixelsOf(d), (at) =>
         coat(
           {
             part: 'tail',
@@ -417,7 +421,7 @@ function collar(s: Sculpt, worn: NonNullable<DogLooks['collar']>, d: DogSize): v
   s.surface(16, 3, (u, v) => (v < 0.2 || v > 0.8 ? under : over).point(u, v < 0.5 ? low : high), {
     closed: true,
     hang: 'neck',
-    patch: patch(over.girth * PIXELS, 6, (at) => {
+    patch: patch(over.girth * pixelsOf(d), 6, (at) => {
       // A brass stud now and then, and a lighter edge.
       if (at.y === 3 && at.x % 16 === 8) return tone(brass, 0.8, at, 0);
       return tone(band, 0.36 + at.v * 0.22 + (at.y === 5 ? 0.12 : 0), at, 0.2);
