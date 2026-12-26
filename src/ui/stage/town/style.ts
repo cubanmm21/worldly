@@ -9,7 +9,17 @@ import type { Coat } from './mason';
 import type { Site } from './site';
 
 /** What grows in fields. */
-export type Crop = 'wheat' | 'cabbage' | 'rice' | 'tea' | 'vines' | 'barley' | 'melon' | 'beans';
+export type Crop =
+  | 'wheat'
+  | 'cabbage'
+  | 'rice'
+  | 'tea'
+  | 'vines'
+  | 'barley'
+  | 'melon'
+  | 'beans'
+  | 'stubble'
+  | 'fallow';
 
 /** How a culture walls its cities. */
 export interface WallStyle {

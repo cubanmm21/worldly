@@ -229,6 +229,7 @@ class Ground implements PlacedSite {
       z,
       radius: site.reach,
       squareRadius: NO_SQUARE,
+      yards: [],
       streets: site.lanes.map((lane) => drawLine(frame, lane)),
       isFixed: true,
       camps: site.yards.map((yard) => placeYard(yard, frame)),

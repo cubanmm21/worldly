@@ -541,15 +541,16 @@ export class Ground {
       const close = (reach: number) => (p: { readonly x: number; readonly z: number }) =>
         Math.abs(p.x - node.x - middle) < middle + reach &&
         Math.abs(p.z - node.z - middle) < middle + reach;
+      const closeBox = (reach: number) => (b: Box) => close(sizeOf(b) + reach)(b);
       return {
         ...t,
         squareRadius: plan.squareRadius,
         streets: [...plan.streets, ...plan.camps.flatMap((c) => c.lanes)]
           .flat()
           .filter(close(STREET_REACH)),
-        yards: plan.camps.flatMap((c) => c.yards).filter(close(YARD_REACH)),
+        yards: [...plan.yards, ...plan.camps.flatMap((c) => c.yards)].filter(closeBox(EDGE)),
         doors: plan.buildings
-          .filter((b) => b.use !== 'wall' && b.use !== 'tower')
+          .filter((b) => !DOORLESS.has(b.use))
           .map((b) => ({
             x: b.x + b.faceX * (b.depth / 2 + 1),
             z: b.z + b.faceZ * (b.depth / 2 + 1),
@@ -557,7 +558,8 @@ export class Ground {
             faceZ: b.faceZ,
           }))
           .filter(close(DOOR_REACH)),
-        fields: plan.fields.filter(close(FIELD_REACH)),
+        // Grass goes on growing where animals graze.
+        fields: plan.fields.filter((f) => f.crop !== 'pasture').filter(closeBox(1)),
       };
     });
   }
@@ -615,8 +617,13 @@ interface TownGround {
 /** How far streets, doorsteps, and fields change the ground around them, in metres. */
 const STREET_REACH = 12;
 const DOOR_REACH = 8;
-const FIELD_REACH = 22;
-const YARD_REACH = 24;
+/** How far past its edge the bare ground of a yard still thins the grass. */
+const EDGE = 9;
+/** Buildings nobody goes in and out of. */
+const DOORLESS: ReadonlySet<Building['use']> = new Set(['wall', 'tower', 'silo', 'watchtower']);
+
+/** How far the corners of a box are from its middle. */
+const sizeOf = (b: Box): number => (b.width + b.depth) / 2;
 
 /** Adds the square, streets, yards, and fields of a settlement at a spot. */
 function shapeStreets(
@@ -654,7 +661,6 @@ function shapeStreets(
   for (const field of town.fields) {
     const dx = x - field.x;
     const dz = z - field.z;
-    if (Math.abs(dx) > FIELD_REACH || Math.abs(dz) > FIELD_REACH) continue;
     const ahead = field.depth / 2 - Math.abs(dx * field.faceX + dz * field.faceZ);
     const aside = field.width / 2 - Math.abs(dx * field.faceZ - dz * field.faceX);
     place.soil = Math.max(place.soil, Math.min(1, Math.max(0, Math.min(ahead, aside) + 0.5)));

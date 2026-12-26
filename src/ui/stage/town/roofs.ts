@@ -57,6 +57,14 @@ const RIB = 0.4;
 
 /** Lays a roof. Returns the height of the ridge, for things that stand on it. */
 export function layRoof(m: Mason, roof: Roof): number {
+  let top = 0;
+  m.as('roof', () => {
+    top = lay(m, roof);
+  });
+  return top;
+}
+
+function lay(m: Mason, roof: Roof): number {
   const { width, depth, rise, over, curve = 0, lift = 0, sag = 0, thick, rows, step = 0 } = roof;
   const { shag = 0, seed = 0, coat } = roof;
   const gable = roof.kind === 'gable';
@@ -191,14 +199,16 @@ export function layRoof(m: Mason, roof: Roof): number {
       m.shiftV = oldV + p[1];
       for (const end of [0, Math.PI]) {
         m.at(0, 0, 0, end, () =>
-          m.quad(
-            [width / 2, p[1], p[2]],
-            [width / 2, p[1], -p[2]],
-            [width / 2, q[1], -q[2]],
-            [width / 2, q[1], q[2]],
-            roof.gable as Coat,
-            undefined,
-            [-p[2], p[2], q[2], -q[2]],
+          m.as('wall', () =>
+            m.quad(
+              [width / 2, p[1], p[2]],
+              [width / 2, p[1], -p[2]],
+              [width / 2, q[1], -q[2]],
+              [width / 2, q[1], q[2]],
+              roof.gable as Coat,
+              undefined,
+              [-p[2], p[2], q[2], -q[2]],
+            ),
           ),
         );
       }

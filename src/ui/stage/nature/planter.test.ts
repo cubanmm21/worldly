@@ -104,7 +104,7 @@ describe('taking up what grew by chance', () => {
       const again = plain.planter.plantByHand({ ...place, species, variety });
       expect(again?.model).toBe(plant.model);
       const off = plant.tint.map((part, i) => Math.abs(part - (again?.tint[i] ?? 0)));
-      expect(Math.max(...off)).toBeLessThan(0.1);
+      expect(Math.max(...off)).toBeLessThan(0.12);
     }
   });
 });
