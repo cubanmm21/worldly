@@ -336,7 +336,7 @@ const WOOD = '#85592f';
 
 /** The look of a culture's people; an unknown culture looks like Aldermark. */
 function folkOf(cultureId: string): Folk {
-  return FOLK[cultureId] ?? ALDERMARK;
+  return (Object.hasOwn(FOLK, cultureId) ? FOLK[cultureId] : undefined) ?? ALDERMARK;
 }
 
 /** What someone of a homeland and race can look like. */
@@ -701,6 +701,9 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   }),
 };
 
+/** The same by name. Names come from save files, and a Map only knows the ones put into it. */
+const OUTFIT_OF_CLASS = new Map(Object.entries(CLASS_OUTFITS));
+
 /** What a new character of a class and culture wears. */
 export function startingOutfit(
   classId: string,
@@ -711,7 +714,7 @@ export function startingOutfit(
   // Safe: every culture lists at least one pair of dyes.
   const [usual, usualTrim] = folk.dyes[0] as readonly [string, string];
   const [main, second] = [cloth?.main ?? usual, cloth?.second ?? usualTrim];
-  const outfit = CLASS_OUTFITS[classId]?.(main, second) ?? {
+  const outfit = OUTFIT_OF_CLASS.get(classId)?.(main, second) ?? {
     body: wear('tunic', main, second, LEATHER),
     legs: wear(folk.legs, '#5a5048'),
     feet: wear(folk.feet, LEATHER),

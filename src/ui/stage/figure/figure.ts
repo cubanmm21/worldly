@@ -134,7 +134,8 @@ const MODELS = new WeakMap<Look, Map<string, Model>>();
 function pieceIn(outfit: Outfit, slot: OutfitSlot): { piece: Piece; colours: string[] } | null {
   const worn = outfit[slot];
   if (!worn) return null;
-  const piece = PIECES[slot][worn.piece];
+  // Names come from save files: only the pieces themselves count, not what every object has.
+  const piece = Object.hasOwn(PIECES[slot], worn.piece) ? PIECES[slot][worn.piece] : undefined;
   if (!piece) return null;
   return { piece, colours: piece.colours.map((usual, i) => worn.colours[i] ?? usual) };
 }

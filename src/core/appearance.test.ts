@@ -41,6 +41,13 @@ describe('outfits', () => {
     }
   });
 
+  it('treat names that every object has as unknown ones', () => {
+    // Names come from save files, so they can be anything.
+    for (const name of ['constructor', 'toString', '__proto__']) {
+      expect(startingOutfit(name, name)).toEqual(startingOutfit('nobody', 'unknown'));
+    }
+  });
+
   it('dresses each class in its own way', () => {
     expect(startingOutfit('ranger', 'aldermark').offHand?.piece).toBe('bow');
     expect(startingOutfit('scholar', 'aldermark').body?.piece).toBe('longCoat');
