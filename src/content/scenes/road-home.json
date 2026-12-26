@@ -17,11 +17,6 @@
   "passages": {
     "hail": {
       "text": "\"Stop a moment, would you? I can't walk and write at once, and I've got to you.\"\n\nIt's the copyist who signed the lodge's book in Stowbridge this morning, one line under yours. Idony Marsh licks her pencil and reads.\n\n\"'{name}, of Ashfield. On trial with the Adventurers' Company. Lent to the Crown's soldiers, with a writ, to help them look for monsters.' Is any of that wrong?\"",
-      "effects": [
-        {
-          "startQuest": "the-silent-village"
-        }
-      ],
       "choices": [
         {
           "id": "earn",

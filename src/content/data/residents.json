@@ -748,7 +748,7 @@
           "colours": ["#c9a04a", "#8e2430"]
         },
         "armour": {
-          "piece": "cuirass",
+          "piece": "plate",
           "colours": ["#4a4d55", "#c9a04a"]
         }
       },
@@ -850,7 +850,7 @@
           "colours": ["#6b4a30", "#c9a04a"]
         },
         "armour": {
-          "piece": "cuirass",
+          "piece": "plate",
           "colours": ["#6a6f78", "#6b4a30"]
         }
       },
@@ -1092,7 +1092,7 @@
           "colours": ["#6b4a30", "#c9a04a"]
         },
         "armour": {
-          "piece": "cuirass",
+          "piece": "plate",
           "colours": ["#aab0ba", "#c9a04a"]
         },
         "neck": {

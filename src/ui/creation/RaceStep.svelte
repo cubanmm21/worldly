@@ -43,7 +43,9 @@
   </div>
   <p>{race.description}</p>
   <p class="dim">
-    {race.cultureId ? `They came from ${draft.culture.name}, and nowhere else.` : 'Found in every land.'}
+    {race.cultureId
+      ? `They came from ${draft.culture.name}, and nowhere else.`
+      : 'Found in every land.'}
     From {Math.round(race.looks.height[0] * USUAL)} to {Math.round(race.looks.height[1] * USUAL)} cm tall.
   </p>
   <h2>Born with</h2>

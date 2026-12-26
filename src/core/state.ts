@@ -39,6 +39,7 @@ import { saidSchema } from './said';
 import { sceneStateSchema } from './scene';
 import { z } from './schema';
 import { foundSchema } from './sites';
+import { settleStory } from './story';
 import { fillText } from './text';
 import { MAX_NOTICES, notice, playTurn } from './turn';
 import { moveTo } from './walking';
@@ -284,6 +285,7 @@ export function createGame(
     moveTo(turn, state.position.x, state.position.z);
     const { errand } = lookup(content.backgrounds, character.backgroundId, 'background');
     notice(turn, fillText(errand, turn.state, content));
+    settleStory(turn);
   });
 }
 
@@ -295,14 +297,18 @@ function startingSpot(seed: string, world: World): { x: number; z: number } {
   return roadIn(seed, world, WAY_HOME);
 }
 
-/** The spot on the road into the first village that is some metres from its middle. */
+/**
+ * The spot on the road into the first village that is some metres from its
+ * middle, or the last one before the road comes to another settlement.
+ */
 function roadIn(seed: string, world: World, out: number): { x: number; z: number } {
   const land = landOf({ seed, world });
   const home = land.towns.find((t) => t.settlement.id === world.startId);
   if (!home) throw new Error('The first village is missing.');
   const points = outwardFrom(roadInto(land, world.startId), world.startId);
-  const spot =
-    points.find((p) => (p.x - home.x) ** 2 + (p.z - home.z) ** 2 >= out ** 2) ?? points.at(-1);
+  const next = points.findIndex(({ x, z }) => (land.townAt(x, z) ?? home) !== home);
+  const way = next > 0 ? points.slice(0, next) : points;
+  const spot = way.find((p) => (p.x - home.x) ** 2 + (p.z - home.z) ** 2 >= out ** 2) ?? way.at(-1);
   return spot ? { x: spot.x, z: spot.z } : { x: home.x, z: home.z };
 }
 

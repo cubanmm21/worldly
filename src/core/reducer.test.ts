@@ -14,7 +14,7 @@ import { landOf } from './land';
 import { applyAction, modeOf } from './reducer';
 import { playRandomly } from './robot.testing';
 import { MAX_NAME_PART } from './character';
-import { createGame, MAX_SEED_LENGTH, OPENING_SCENE_ID } from './state';
+import { createGame, MAX_SEED_LENGTH } from './state';
 import { newSceneGame, newTestGame, testCharacter, testContent } from './testFixtures';
 import { exitsFrom } from './world';
 

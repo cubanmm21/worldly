@@ -380,19 +380,24 @@ const scenes = read(sceneSchema, [
   },
 ]);
 
-/** The real game data with the sample story added. */
+/** The chapters of the real story, which others name, held back so that only the sample's begin. */
+const realChapters = Object.fromEntries(
+  Object.values(gameData.chapters).map((c) => [c.id, { ...c, when: [{ day: 100_000 }] }]),
+);
+
+/** The real game data with the sample story added. Only the sample's chapters and cues happen. */
 export const storyContent: GameContent = {
   ...gameData,
   residents: { ...gameData.residents, ...residents },
   points: { ...gameData.points, ...points },
   quests: { ...gameData.quests, ...quests },
   scenes: { ...gameData.scenes, ...scenes },
-  companions,
-  gear,
-  chapters,
+  companions: { ...gameData.companions, ...companions },
+  gear: { ...gameData.gear, ...gear },
+  chapters: { ...chapters, ...realChapters },
   cues,
-  guards,
-  counters,
-  papers,
-  evidence,
+  guards: { ...gameData.guards, ...guards },
+  counters: { ...gameData.counters, ...counters },
+  papers: { ...gameData.papers, ...papers },
+  evidence: { ...gameData.evidence, ...evidence },
 };

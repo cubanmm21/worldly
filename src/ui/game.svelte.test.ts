@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { TEMPLATE_SEED } from '../core/handwork';
 import { parseSave } from '../core/save';
-import { OPENING_SCENE_ID } from '../core/state';
+import { findPlace, type Place } from '../core/places';
 import { testCharacter, testContent } from '../core/testFixtures';
 import type { SaveStore } from '../platform/saveStore';
 import { GameSession } from './game.svelte';
@@ -38,13 +38,14 @@ function sessionFor(store: SaveStore): GameSession {
   return new GameSession({ store, content: testContent });
 }
 
-/** Puts the hero of a new game in front of the courier, who starts talking. */
-function meetCourier(session: GameSession): void {
+/** Walks the hero of a new game to Idony Marsh on the road, who begins to talk. */
+function meetIdony(session: GameSession): void {
   const { game } = session;
-  const courier = game?.encounters[0];
-  if (!game || !courier) throw new Error('No courier.');
-  session.game = { ...game, position: { x: courier.x, z: courier.z } };
-  session.act({ type: 'meet', encounterId: courier.id });
+  const near = testContent.cues['idony-hails']?.when.find((c) => 'near' in c);
+  const spot = game && near && 'near' in near && findPlace(game, testContent, near.near as Place);
+  if (!spot) throw new Error('No Idony.');
+  session.game = { ...game, position: { x: spot.x, z: spot.z } };
+  session.act({ type: 'walk', x: spot.x, z: spot.z });
 }
 
 /** Shorthand for a choose action. */
@@ -57,7 +58,7 @@ describe('GameSession', () => {
     expect(await session.startNewGame(testCharacter, 'fixed-seed')).toBe(true);
     expect(session.screen).toBe('playing');
     expect(session.mode).toBe('wild');
-    expect(session.game?.encounters.map((e) => e.sceneId)).toEqual([OPENING_SCENE_ID]);
+    expect(session.game?.chapter).toBe('road');
     expect(store.saves.size).toBe(1);
 
     await session.returnToTitle();
@@ -86,12 +87,12 @@ describe('GameSession', () => {
     const store = memoryStore();
     const session = sessionFor(store);
     await session.startNewGame(testCharacter, 'seed');
-    meetCourier(session);
-    session.act(choose('how'));
+    meetIdony(session);
+    session.act(choose('earn'));
     await session.whenSaved();
     const [saveId] = [...store.saves.keys()];
     const saved = parseSave(store.saves.get(saveId ?? '') ?? '', testContent);
-    expect(saved.ok && saved.state.scene?.passageId).toBe('who');
+    expect(saved.ok && saved.state.scene?.passageId).toBe('earn');
 
     const later = sessionFor(store);
     await later.continueGame(saveId ?? '');
@@ -103,13 +104,13 @@ describe('GameSession', () => {
     const store = memoryStore();
     const session = sessionFor(store);
     await session.startNewGame(testCharacter, 'seed');
-    meetCourier(session);
-    session.act(choose('how'));
-    session.act(choose('letter'));
-    session.act(choose('refuse'));
+    meetIdony(session);
+    session.act(choose('earn'));
+    session.act(choose('on'));
+    session.act(choose('alone'));
     await session.whenSaved();
     const saved = parseSave([...store.saves.values()][0] ?? '', testContent);
-    expect(saved.ok && saved.state.scene?.passageId).toBe('refuse');
+    expect(saved.ok && saved.state.scene?.passageId).toBe('alone');
   });
 
   it('lists damaged saves with a readable problem, and can delete them', async () => {
@@ -135,7 +136,7 @@ describe('GameSession', () => {
     const store = memoryStore();
     const session = sessionFor(store);
     await session.startNewGame(testCharacter, 'seed');
-    meetCourier(session);
+    meetIdony(session);
     await session.returnToTitle();
     const [saveId, text] = [...store.saves.entries()][0] ?? ['', ''];
     store.saves.set(saveId, text.replace('"passageId":"hail"', '"passageId":"gone"'));
@@ -149,8 +150,8 @@ describe('GameSession', () => {
     expect(await session.startNewGame(testCharacter, 'seed')).toBe(false);
     expect(session.problem).toMatch(/could not be saved.*Disk full/);
     expect(session.screen).toBe('playing');
-    meetCourier(session);
-    session.act(choose('how'));
-    expect(session.game?.scene?.passageId).toBe('who');
+    meetIdony(session);
+    session.act(choose('earn'));
+    expect(session.game?.scene?.passageId).toBe('earn');
   });
 });

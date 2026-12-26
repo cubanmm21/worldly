@@ -3,7 +3,12 @@
   "chapters": [
     {
       "id": "road",
-      "title": "Road"
+      "title": "Road",
+      "effects": [
+        {
+          "startQuest": "the-silent-village"
+        }
+      ]
     },
     {
       "id": "muster",

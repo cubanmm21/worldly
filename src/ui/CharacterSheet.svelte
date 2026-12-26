@@ -55,8 +55,9 @@
 
 <h1>{player.name}</h1>
 <p class="line quiet">
-  {characterClass?.name} of Ashfield, {content.backgrounds[player.backgroundId]?.name.toLowerCase()},
-  of a {content.cultures[player.cultureId]?.name} family
+  {characterClass?.name} of Ashfield, {content.backgrounds[
+    player.backgroundId
+  ]?.name.toLowerCase()}, of a {content.cultures[player.cultureId]?.name} family
 </p>
 <p>
   {#each player.traits as id (id)}

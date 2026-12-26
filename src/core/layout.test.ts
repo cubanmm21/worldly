@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { drawnLayouts } from '../content/gameData';
-import { firstLayout, Land, landOf, roadInto, WAY_IN } from './land';
+import { firstLayout, Land, landOf, outwardFrom, roadInto, WAY_IN } from './land';
 import { frameToward, onMap, placeLayout, type Frame } from './layout';
 import { testCharacter, testContent } from './testFixtures';
 import {
@@ -205,7 +205,9 @@ describe('Ashfield in the world', () => {
       const game = createGame({ seed, character: testCharacter }, testContent);
       const land = landOf(game);
       const plan = land.planOf(game.world.startId);
-      const start = game.position;
+      // Where the soldiers' checkpoint is just out of sight.
+      const outward = outwardFrom(roadInto(land, game.world.startId), game.world.startId);
+      const start = outward.find((p) => apart(p, plan) > WAY_IN) ?? expect.fail('no way in');
       expect(land.canStand(start.x, start.z)).toBe(true);
       const roads = land.roads
         .filter((r) => [r.from, r.to].includes(game.world.startId))
