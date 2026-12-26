@@ -1,0 +1,135 @@
+/**
+ * Tests for tableaux (tableaux.ts) with the real story: who is where at a
+ * moment, that the dead lie where they fell until they are laid to rest, that
+ * the eight are only in their film, and who is left in the ash.
+ *
+ * Depends on: vitest, gameData.ts, animals.ts, posts.ts, residents.ts,
+ * tableaux.ts, staging.testing.ts.
+ */
+import { describe, expect, it } from 'vitest';
+import { gameData } from '../content/gameData';
+import { animalPlaces } from './animals';
+import { findPlace } from './places';
+import { postPlaces } from './posts';
+import { residentPlaces } from './residents';
+import { atMoment } from './staging.testing';
+import type { GameState } from './state';
+import { castPlaces, cloakPlaces, DEAD_DOINGS, tableauProblems, tableauSchema } from './tableaux';
+
+const apart = (a: { x: number; z: number }, b: { x: number; z: number }): number =>
+  Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
+const residentAt = (game: GameState, id: string) =>
+  residentPlaces(game, gameData).find((r) => r.resident.id === id);
+const looks = (game: GameState): string[] =>
+  castPlaces(game, gameData).flatMap((p) => p.cast.look ?? []);
+
+describe('tableaux', () => {
+  it('have the officers at the table while the elder speaks, and the squad at its fire before', () => {
+    const muster = atMoment({ chapter: 'muster' });
+    const seat = findPlace(muster, gameData, { settlement: 'ashfield', spot: 'squad-seat-6' });
+    expect(residentAt(muster, 'hadley-roke')).toMatchObject({ x: seat?.x, doing: 'play' });
+    const briefing = atMoment({ chapter: 'briefing', stage: 'hear-the-records' });
+    const head = findPlace(briefing, gameData, { settlement: 'ashfield', spot: 'hall-table-head' });
+    expect(head && residentAt(briefing, 'vane')).toMatchObject({ x: head?.x, z: head?.z });
+    const others = ['hest', 'rhys', 'mast', 'osric-wend'].map((id) => residentAt(briefing, id));
+    for (const one of others) expect(one && head && apart(one, head)).toBeLessThan(5);
+  });
+
+  it('puts everybody close to the spot that the data names', () => {
+    const game = atMoment({});
+    for (const { id, people } of Object.values(gameData.tableaux)) {
+      const spots = people.map((p) => findPlace(game, gameData, p.place));
+      for (const [i, spot] of spots.entries()) {
+        const { at } = people[i]?.place ?? {};
+        const { settlement, site } = people[i]?.place ?? {};
+        if (!at || !spot) continue;
+        const middle = findPlace(game, gameData, { settlement, site, at: [0, 0] });
+        const away = middle && Math.abs(apart(spot, middle) - Math.sqrt(at[0] ** 2 + at[1] ** 2));
+        // The middle itself may have been moved aside by a fire or a well.
+        expect(away, `${id} ${i}`).toBeLessThan(3);
+      }
+      // Nobody sits in anybody else's lap.
+      const close = spots.some((a, i) =>
+        spots.some((b, j) => j > i && a && b && apart(a, b) < 0.4),
+      );
+      expect(close, id).toBe(false);
+    }
+  });
+
+  it('leaves the dead where they fell, then by the oak, and nobody once they are laid to rest', () => {
+    const chapter = 'hollow';
+    expect(looks(atMoment({ chapter, stage: 'the-lookouts' }))).toEqual([]);
+    expect(looks(atMoment({ chapter, flags: ['a3-pell-dead'] }))).toEqual(['pell-harker']);
+    const names = ['pell', 'joss', 'dorran', 'mara', 'wen', 'had', 'calt'];
+    const flags = names.map((n) => `a3-${n}-dead`);
+    const fallen = atMoment({ chapter: 'silence', flags });
+    expect(new Set(looks(fallen)).size).toBe(7);
+    expect(castPlaces(fallen, gameData).every((p) => DEAD_DOINGS.includes(p.doing))).toBe(true);
+    // Joss lies under a cloak from the first.
+    const joss = castPlaces(fallen, gameData).find((p) => p.cast.look === 'joss-tilney');
+    expect(cloakPlaces(fallen, gameData)[0]).toMatchObject({ x: joss?.x, z: joss?.z });
+    // None of them can still be spoken to.
+    const said = residentPlaces(fallen, gameData).map((r) => r.resident.id);
+    for (const id of ['calt', 'mara-venn', 'pell-harker']) expect(said).not.toContain(id);
+
+    const row = castPlaces(
+      atMoment({ chapter: 'silence', flags: [...flags, 'a3-tags-taken'] }),
+      gameData,
+    );
+    expect(row).toHaveLength(7);
+    const spot = findPlace(fallen, gameData, { site: 'rooks-hollow', spot: 'the-seven' });
+    for (const one of row) expect(spot && apart(one, spot)).toBeLessThan(5);
+    const rest = [...flags, 'a3-tags-taken', 'a3-squad-buried', 'a4-squad-laid-to-rest'];
+    expect(looks(atMoment({ chapter: 'silence', flags: rest }))).toEqual([]);
+  });
+
+  it('shows the eight only in the pictures that name them, as the same people', () => {
+    const hill = atMoment({ chapter: 'hill' });
+    expect(castPlaces(hill, gameData)).toEqual([]);
+    const shown = (shows: string) =>
+      castPlaces({ ...hill, film: [{ words: 'Look.', shows }] }, gameData);
+    const [stand, turn, leave] = ['eight-stand', 'eight-turn', 'eight-leave'].map(shown);
+    const ids = (list: typeof stand) => list?.map((p) => p.id);
+    expect(stand).toHaveLength(8);
+    expect(ids(turn)).toEqual(ids(stand));
+    expect(ids(leave)).toEqual(ids(stand));
+    const turned = turn?.filter(
+      (p, i) => p.faceX * (stand?.[i]?.faceX ?? 0) + p.faceZ * (stand?.[i]?.faceZ ?? 0) < 0,
+    );
+    expect(turned).toHaveLength(1);
+  });
+
+  it('empties the village as it burns, and leaves the few who are left', () => {
+    const burning = { ...atMoment({ chapter: 'hill' }), places: { ashfield: 'burning' as const } };
+    expect(postPlaces(burning, gameData)).toEqual([]);
+    expect(residentPlaces(burning, gameData)).toEqual([]);
+    const ash = { ...burning, chapter: 'ash' };
+    const people = castPlaces(ash, gameData);
+    expect(people.filter((p) => p.cast.child).length).toBeGreaterThan(9);
+    expect(people.length).toBeGreaterThan(15);
+    expect(cloakPlaces(ash, gameData).map((c) => c.cloak.over)).toEqual(['row']);
+    expect(residentAt(ash, 'odile')).toBeUndefined();
+    expect(residentAt(ash, 'christian')).toMatchObject({ doing: 'carry' });
+    const dog = (game: GameState, id: string) =>
+      animalPlaces(game, gameData).find((a) => a.animal.id === id);
+    expect(dog(ash, 'nezuko')?.keeps).toBe('lie');
+    expect(dog(ash, 'toqui')?.keeps).toBe('sit');
+    const saved = { ...ash, flags: { ...ash.flags, 'a5-elder-alive': 1 } };
+    const [osric, toqui] = [residentAt(saved, 'osric-wend'), dog(saved, 'toqui')];
+    expect(osric).toMatchObject({ doing: 'sleep' });
+    expect(osric && toqui && apart(osric, toqui)).toBeLessThan(1.6);
+  });
+
+  it('refuses people nobody knows, and the dead who could speak', () => {
+    const place = { site: 'crest', spot: 'overlook' };
+    const one = (person: object) =>
+      tableauSchema.safeParse({ id: 'a', note: 'A.', people: [{ place, ...person }] }).success;
+    expect(one({ look: 'calt', doing: 'laid' })).toBe(true);
+    expect(one({ resident: 'calt', doing: 'laid' })).toBe(false);
+    expect(one({ look: 'calt', folk: 'x' })).toBe(false);
+    expect(one({ look: 'calt', child: true })).toBe(false);
+    expect(one({})).toBe(false);
+    const wrong = tableauSchema.parse({ id: 'a', note: 'A.', people: [{ place, look: 'nobody' }] });
+    expect(tableauProblems({ ...gameData, tableaux: { a: wrong } })).toHaveLength(1);
+  });
+});

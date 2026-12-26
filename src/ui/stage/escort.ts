@@ -19,7 +19,7 @@ import { raiseFigure, type Figure } from './figure/figure';
 import type { Handed } from './followers';
 import type { Look } from './look';
 import type { Quality } from './quality';
-import { Walker } from './walker';
+import { RUN, WALK, Walker } from './walker';
 import type { Work } from './work';
 
 /** They set out when they are this far from their place, and stop this near, in metres. */
@@ -29,9 +29,6 @@ const STOPS = 0.3;
 const EAGER = 0.75;
 /** Their least and greatest speed on the way, in metres a second. */
 const SPEEDS = { least: 0.7, most: 7.4 } as const;
-/** What a walker does at full push, walking and running, in metres a second. */
-const WALK = 3.1;
-const RUN = 6.6;
 /** From this speed they run. */
 const RUNNING = 4.2;
 /** The hero must fall this far back before those ahead come to look, in metres. */

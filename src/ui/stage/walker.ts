@@ -10,9 +10,10 @@ import type { Land } from '../../core/land';
 import { MAX_STEP } from '../../core/walking';
 import { findWay, type Step } from '../../core/wayfinding';
 
-/** Speeds in metres per second. */
-const WALK = 3.1;
-const RUN = 6.6;
+/** Speeds at full push, in metres per second. */
+export const WALK = 3.1;
+/** The speed of a run, in metres per second. */
+export const RUN = 6.6;
 /** Wading and climbing slow a walker down. */
 const WADE = 0.6;
 /** How quickly speed changes, per second. */
