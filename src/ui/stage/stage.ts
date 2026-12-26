@@ -704,7 +704,8 @@ export class Stage {
     this.#labels.update(
       sight === 'map' ? this.#chart.camera : camera,
       height,
-      sight === 'away' ? 0 : 1 - cloud,
+      // No marks over a film.
+      sight === 'away' || this.#picture ? 0 : 1 - cloud,
       wide,
       high,
     );

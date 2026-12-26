@@ -814,12 +814,12 @@
           "view": {
             "from": {
               "settlement": "ashfield",
-              "at": [25, 223]
+              "at": [23, 208]
             },
-            "high": 2.9,
-            "aim": 5,
-            "lens": 21,
-            "drift": 0.2
+            "high": 1,
+            "aim": 4.5,
+            "lens": 22,
+            "drift": 0.15
           }
         },
         {

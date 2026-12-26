@@ -128,7 +128,9 @@ if (charred <= 0.0 && vPart.y < 0.5) {
   bool cloth = abs(vLayer - ${skinLayer('cloth').toFixed(1)}) < 0.5 || abs(vLayer - ${skinLayer('banners').toFixed(1)}) < 0.5;
   if (cloth && lookNoise(floor(faceOf(vWorld) * 7.0) * 0.11 + 3.0) < much * 1.9) discard;
   if (vPart.x < ${PARTS.ruin}.0 - 0.5) diffuseColor.rgb = scorched(diffuseColor.rgb, vWorld, much * 0.9);
-}`;
+}
+// Whoever looks into a fire at night sees what is right before their eyes as black.
+if (uFireAlive > 0.0) diffuseColor.rgb *= mix(1.0, 0.16, uFireAlive * uNight * (1.0 - smoothstep(5.0, 14.0, distance(vWorld, cameraPosition))) * step(vPart.y, 0.5) * smoothstep(120.0, 170.0, distance(vWorld.xz, uFireMiddle.xy)));`;
 
 /** Relief from the skin's alpha, then light from glass and fire. */
 const GLOW = /* glsl */ `
