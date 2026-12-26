@@ -81,33 +81,35 @@ yet. Not like this."
 ## Places the story needs
 
 What the words of `road` and `muster` name, so it must be there to be seen. `[east, north]` in
-metres in the frame of the settlement named. People are put there by `residents.json` and things by
-`points.json`. A builder who moves something moves the numbers there, or gives the spot a name and
-uses that.
+metres in the frame of the settlement named; a name is a spot of `layouts.json`. A builder who moves
+something moves the numbers in `residents.json`, `points.json`, and `cues.json`, or gives the spot a
+name and uses that.
 
 **The south road** (frame of Ashfield; Stowbridge is at `[0, -400]`)
 
 | Where | What must be there | Used by |
 |---|---|---|
 | `[0, -325]` | The hero begins here, on the road, looking north. Stowbridge's last roofs behind | the start |
-| `[-9, -281]` | Room at the roadside for a rider. The horse of the dispatch rider, if there can be one | `road-rider` |
-| `[2, -253]` | A stopped army cart, for two soldiers to lean on | `road-soldiers` |
-| `[14, -237]` | **The halt:** two or three wagons, a horse, a few soldiers, a sun standard. The Captain and Lieutenant Hest stand here | `road-vane` |
-| `[20, -194]` | **The rise.** The road climbs to it, clearly higher than the halt and the checkpoint, with nothing between it and Ashfield. From here: chimneys, the square, the tithe barn, the scorched north fields. Now it is less than a metre high | `road-rise` |
+| `[-9, -281]` | Room at the roadside for a rider. **Missing:** the horse | `road-rider` |
+| `[1, -262]` | Two soldiers who rest beside the last cart of the halted column | `road-soldiers` |
+| `[2, -246]` | **The halt:** the column (`road-column`) stands on the road from 244 m back, and the Captain and Lieutenant Hest beside its head. It breaks up once the hero has seen home | `road-vane` |
+| `[0, -222]` | **The rise**, the top of the road, 40 m before the checkpoint. It is only 2 m above the road behind it and less than half a metre above Ashfield: **still to be raised**, so that chimneys, the square, the tithe barn, and the scorched north fields are seen from it | `road-rise` |
 
 **Ashfield**
 
 | Where | What must be there | Used by |
 |---|---|---|
-| `house-5` | The hero's own house: a painted door that opens on nothing yet, with the chalk number **19** beside it at eye height | `muster-own-door` |
+| `hero-door` | The hero's own house (`hero-house`): a painted door with the chalk number **19** beside it at eye height | `muster-own-door` |
 | Every house door | A chalk number at eye height, neat, not in the order of the lane | the clerk, remarks |
 | `requisition-clerk` | A table with a ledger and a flat box with a lid | `muster-pry` |
 | `board` | Two printed notices, large, and the village's own small ones pushed into a corner | `muster-board` |
 | `shrine` | Untouched by the soldiers. The door open a hand's width, a candle inside. The two watchers do not go in | `muster-pellam`, `muster-edda` |
 | `inn`, `smithy`, `stables`, `tithe-barn` | As now. Officers outside the inn, a line of horses at the smithy, a seal on the barn | Bessa, Hobb, Rhys |
-| `[-30, 72]` | **Burnt barley:** black ground with small splayed prints in the ash, going in light from the north and out again deep | `muster-field-prints`, Calt at dusk |
-| `[-12, 100]` | **A boundary stone** at the edge of a scorched field and a lane, half out of its hole, with a lantern and a crowbar beside it (from dusk) | `muster-avice` |
-| `north-camp`, the squad's fire | Seven people around one fire, a little apart, at the outer edge: a drum with a hole, a log, a pot, a surgeon's box, a mended fence nearby | Calt and the six |
+| `[-22, 137]` | **Burnt ground** in the scorched field: small splayed prints in the ash, going in light from the north and out again deep | `muster-field-prints`, Calt at dusk (`[-21, 133]`) |
+| `[-13, 153]` | **A boundary stone** at the edge of that field and a lane, half out of its hole, with a lantern and a crowbar beside it (from dusk) | `muster-avice` |
+| `squad-seat-1` to `-10` | Seven people around one fire, a little apart, at the outer edge: a drum with a hole, a log, a pot, a surgeon's box, a mended fence nearby | Calt and the six |
+| `hall-table-corner` | Inside the hall, the elder's corner: a crate to sit on (his own chair with a cushion after `a1-vane-favour-chair`), an oilskin case by the wall, and notches in the edge of the table | `muster-elder` |
+| `ketch-farm`, `maud-house` | The homes of Jory and Nell, and of Maud and Tib | theirs |
 | `pavilion-front` | The Captain's tent with a map table, two chairs, a lamp in the evening | `muster-vane-evening` |
 
 **The land around**
@@ -204,7 +206,7 @@ number in its `title`'s note, so that nothing is lost.
 From the moment the hero tells Calt that they are ready (flag `a1-ready`) the main quest is one chain:
 **chapters** (`briefing`, `march`, `wood`, `recon`, `hollow`, `silence`, `walk`, `hill`, `ash`, `after`),
 **stages** of `the-silent-village`, and **cues**, which start a scene when the hero comes to a place.
-`src/content/prologue.test.ts` walks it to the end in seven ways. Whoever changes a name finds out there.
+`src/content/prologue.test.ts` walks the whole Prologue, from the first step to the last word, in seven ways. Whoever changes a name finds out there.
 
 - **The clock.** Day 1 briefing and march, 2 trees and ford, 3 pit and stake, 4 the fight at dawn, 5 the
   way back, 6 the hill at dusk. Every bed sets the hour; cues move it on to dusk, never back.
