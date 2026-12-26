@@ -90,7 +90,7 @@ const NUMBERS = 6;
 export function cropOf(field: Field, style: Style): Crop | undefined {
   if (field.crop === 'pasture') return undefined;
   // Safe: every style lists at least one crop.
-  return field.crop ?? (style.crops[field.variety % style.crops.length]);
+  return field.crop ?? style.crops[field.variety % style.crops.length];
 }
 
 /** Fields from this size on, in square metres, are laid by this file. */
