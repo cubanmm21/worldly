@@ -55,6 +55,9 @@ two ever clash, detail may go beyond what that console could do.
 
 - **If it sticks out more than about a centimetre, model it. If less, give it
   relief. Only colour is merely painted.**
+- **Faking it is welcome** (the owner's word). Small things such as buckles,
+  pins, belt holes, and stitches may be tricks of light instead of polygons, as
+  long as they hold up at the nearest view and keep the same sharp pixels.
 - **Layers are visible as layers:** an edge, a thickness, and a shadow between
   each and the one beneath.
 - **Every piece has something to find up close:** a maker's stamp, a repair, a
