@@ -22,7 +22,7 @@ import type { GameContent } from './content';
 import { encountersSchema } from './encounters';
 import { clearFog, exploredSchema, unexplored } from './fog';
 import { idSchema } from './ids';
-import { landOf } from './land';
+import { firstLayout, landOf, outwardFrom, roadInto, WAY_IN } from './land';
 import { seedRng } from './rng';
 import { startScene } from './scene';
 import { z } from './schema';
@@ -136,7 +136,11 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     throw new RangeError(`Seeds may be at most ${MAX_SEED_LENGTH} characters long.`);
   }
   const player = createCharacter(content, { ...character, id: PLAYER_ID });
-  const world = generateWorld(seed, Object.values(content.cultures));
+  const world = generateWorld(
+    seed,
+    Object.values(content.cultures),
+    firstLayout(content.layouts).name,
+  );
   const state: GameState = {
     saveFormatVersion: SAVE_FORMAT_VERSION,
     seed,
@@ -171,15 +175,13 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
   });
 }
 
-/** Where the story begins: on the road, within sight of the first village. */
+/** Where the story begins: on the road into the first village, outside its checkpoint. */
 function startingSpot(seed: string, world: World): { x: number; z: number } {
   const land = landOf({ seed, world });
   const home = land.towns.find((t) => t.settlement.id === world.startId);
-  const road = land.roads.find((r) => r.from === world.startId || r.to === world.startId);
-  if (!home || !road) throw new Error('The first village is missing its road.');
-  const points = road.from === world.startId ? road.points : [...road.points].reverse();
-  const spot = points.find(
-    (p) => (p.x - home.x) ** 2 + (p.z - home.z) ** 2 > (home.radius + 25) ** 2,
+  if (!home) throw new Error('The first village is missing.');
+  const spot = outwardFrom(roadInto(land, world.startId), world.startId).find(
+    (p) => (p.x - home.x) ** 2 + (p.z - home.z) ** 2 >= WAY_IN ** 2,
   );
   return spot ? { x: spot.x, z: spot.z } : { x: home.x, z: home.z };
 }

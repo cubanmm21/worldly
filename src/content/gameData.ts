@@ -16,6 +16,8 @@ import { cultureSchema, TERRAINS } from '../core/culture';
 import { greetingSchema } from '../core/greeting';
 import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
+import { firstLayout, useLayouts } from '../core/land';
+import { layoutSchema } from '../core/layout';
 import { residentSchema } from '../core/residents';
 import { z } from '../core/schema';
 import { SETTLEMENT_KINDS, placeTextSchema } from '../core/world';
@@ -23,6 +25,7 @@ import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
 import cultures from './data/cultures.json';
 import greetings from './data/greetings.json';
+import layouts from './data/layouts.json';
 import places from './data/places.json';
 import races from './data/races.json';
 import animals from './data/animals.json';
@@ -43,6 +46,7 @@ export const tables = {
   classes: { entry: classSchema, file: classes },
   cultures: { entry: cultureSchema, file: cultures },
   greetings: { entry: greetingSchema, file: greetings },
+  layouts: { entry: layoutSchema, file: layouts },
   places: { entry: placeTextSchema, file: places },
   races: { entry: raceSchema, file: races },
   residents: { entry: residentSchema, file: residents },
@@ -161,6 +165,7 @@ function loadGameData(): GameContent {
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
     greetings: loadTable('greetings', greetingSchema, tables.greetings.file),
+    layouts: loadTable('layouts', layoutSchema, tables.layouts.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
     races: loadTable('races', raceSchema, tables.races.file),
     residents: loadTable('residents', residentSchema, tables.residents.file),
@@ -171,6 +176,9 @@ function loadGameData(): GameContent {
   if (problems.length > 0) {
     throw new Error(`Game data has broken links:\n- ${problems.join('\n- ')}`);
   }
+  // Throws if there is none.
+  firstLayout(data.layouts);
+  useLayouts(data.layouts);
   return data;
 }
 

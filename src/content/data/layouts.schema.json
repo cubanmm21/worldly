@@ -1,0 +1,1565 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "layouts": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique layout ID."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Name of the settlement, shown to the player."
+          },
+          "home": {
+            "type": "string",
+            "enum": [
+              "start"
+            ],
+            "description": "Which settlement: \"start\" is the first village."
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 120,
+            "description": "How far its houses reach from the middle."
+          },
+          "reach": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 180,
+            "description": "How far everything but the hidden camp reaches."
+          },
+          "squareRadius": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 30,
+            "description": "Radius of the open square in the middle."
+          },
+          "streets": {
+            "minItems": 4,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "south",
+                    "north",
+                    "east",
+                    "west"
+                  ]
+                },
+                "points": {
+                  "minItems": 2,
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -200,
+                        "maximum": 200
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -200,
+                        "maximum": 200
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "description": "From the middle outward."
+                },
+                "onward": {
+                  "minItems": 2,
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -200,
+                        "maximum": 200
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -200,
+                        "maximum": 200
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "description": "Where a road that leaves by it goes on, past the camps."
+                }
+              },
+              "required": [
+                "id",
+                "points",
+                "onward"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The four ways out. The main road in uses \"south\"; others the nearest one."
+          },
+          "buildings": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "Unique in the layout."
+                },
+                "use": {
+                  "type": "string",
+                  "enum": [
+                    "house",
+                    "inn",
+                    "smith",
+                    "healer",
+                    "shrine",
+                    "hall",
+                    "store",
+                    "alchemist",
+                    "chapter",
+                    "barn",
+                    "stable",
+                    "wall",
+                    "tower"
+                  ]
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "size": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 80
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 80
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Width along its front, and depth, in metres."
+                },
+                "floors": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                }
+              },
+              "required": [
+                "id",
+                "use",
+                "at",
+                "faces",
+                "size",
+                "floors"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The first with the use \"house\" is the home of the friends who share one."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "size": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 80
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 80
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Width and depth, in metres."
+                },
+                "scorched": {
+                  "description": "Burnt patches: [right, forward, radius] from the middle of the field.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -200,
+                        "maximum": 200
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -200,
+                        "maximum": 200
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 12
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "faces",
+                "size"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "things": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "well",
+                    "stall",
+                    "lamp",
+                    "barrels",
+                    "cart",
+                    "woodpile",
+                    "board",
+                    "trough",
+                    "fence",
+                    "tent",
+                    "bell-tent",
+                    "pavilion",
+                    "fly",
+                    "standard",
+                    "horse-line",
+                    "cook-fire",
+                    "brazier",
+                    "stores",
+                    "rack",
+                    "pell",
+                    "table",
+                    "map-table",
+                    "barrier",
+                    "stakes",
+                    "seal",
+                    "drystone",
+                    "lean-to",
+                    "bedrolls"
+                  ],
+                  "description": "What it is."
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "count": {
+                  "description": "How many stand in a row. One if left out.",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 20
+                },
+                "step": {
+                  "description": "From one in the row to the next. Needed with `count`.",
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "kind",
+                "at",
+                "faces"
+              ],
+              "additionalProperties": false,
+              "description": "A small thing, or a row of them."
+            }
+          },
+          "spots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "Unique in the whole layout."
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "description": "Who or what it is meant for. Never shown."
+                }
+              },
+              "required": [
+                "id",
+                "at",
+                "faces",
+                "note"
+              ],
+              "additionalProperties": false,
+              "description": "A free spot kept for someone who stands there."
+            }
+          },
+          "camps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "Unique in the layout."
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -200,
+                      "maximum": 200
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "size": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 80
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 80
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Width across its front, and depth, in metres."
+                },
+                "lanes": {
+                  "type": "array",
+                  "items": {
+                    "minItems": 2,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -200,
+                          "maximum": 200
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -200,
+                          "maximum": 200
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "description": "Trodden ways, as lines of points."
+                },
+                "yards": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "at": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                      },
+                      "faces": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "description": "The way its front looks, as [right, forward]. Any length."
+                      },
+                      "size": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 80
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 80
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "description": "Width and depth."
+                      }
+                    },
+                    "required": [
+                      "at",
+                      "faces",
+                      "size"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Ground trodden bare: drill grounds, and the ground before large tents."
+                },
+                "things": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "well",
+                          "stall",
+                          "lamp",
+                          "barrels",
+                          "cart",
+                          "woodpile",
+                          "board",
+                          "trough",
+                          "fence",
+                          "tent",
+                          "bell-tent",
+                          "pavilion",
+                          "fly",
+                          "standard",
+                          "horse-line",
+                          "cook-fire",
+                          "brazier",
+                          "stores",
+                          "rack",
+                          "pell",
+                          "table",
+                          "map-table",
+                          "barrier",
+                          "stakes",
+                          "seal",
+                          "drystone",
+                          "lean-to",
+                          "bedrolls"
+                        ],
+                        "description": "What it is."
+                      },
+                      "at": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                      },
+                      "faces": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "description": "The way its front looks, as [right, forward]. Any length."
+                      },
+                      "count": {
+                        "description": "How many stand in a row. One if left out.",
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 20
+                      },
+                      "step": {
+                        "description": "From one in the row to the next. Needed with `count`.",
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "at",
+                      "faces"
+                    ],
+                    "additionalProperties": false,
+                    "description": "A small thing, or a row of them."
+                  }
+                },
+                "spots": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                        "description": "Unique in the whole layout."
+                      },
+                      "at": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                      },
+                      "faces": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "description": "The way its front looks, as [right, forward]. Any length."
+                      },
+                      "note": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "description": "Who or what it is meant for. Never shown."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "at",
+                      "faces",
+                      "note"
+                    ],
+                    "additionalProperties": false,
+                    "description": "A free spot kept for someone who stands there."
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "at",
+                "faces",
+                "size",
+                "lanes",
+                "yards",
+                "things",
+                "spots"
+              ],
+              "additionalProperties": false,
+              "description": "A camp. Everything in it is measured from its own middle, with its front as north."
+            }
+          },
+          "checkpoint": {
+            "type": "object",
+            "properties": {
+              "along": {
+                "type": "number",
+                "minimum": 20,
+                "maximum": 400,
+                "description": "How far along the road in it stands, in metres from the middle."
+              },
+              "camp": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                    "description": "Unique in the layout."
+                  },
+                  "size": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 80
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 80
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "description": "Width across its front, and depth, in metres."
+                  },
+                  "lanes": {
+                    "type": "array",
+                    "items": {
+                      "minItems": 2,
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    },
+                    "description": "Trodden ways, as lines of points."
+                  },
+                  "yards": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                        },
+                        "faces": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "The way its front looks, as [right, forward]. Any length."
+                        },
+                        "size": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 80
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 80
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Width and depth."
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "faces",
+                        "size"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Ground trodden bare: drill grounds, and the ground before large tents."
+                  },
+                  "things": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "well",
+                            "stall",
+                            "lamp",
+                            "barrels",
+                            "cart",
+                            "woodpile",
+                            "board",
+                            "trough",
+                            "fence",
+                            "tent",
+                            "bell-tent",
+                            "pavilion",
+                            "fly",
+                            "standard",
+                            "horse-line",
+                            "cook-fire",
+                            "brazier",
+                            "stores",
+                            "rack",
+                            "pell",
+                            "table",
+                            "map-table",
+                            "barrier",
+                            "stakes",
+                            "seal",
+                            "drystone",
+                            "lean-to",
+                            "bedrolls"
+                          ],
+                          "description": "What it is."
+                        },
+                        "at": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                        },
+                        "faces": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "The way its front looks, as [right, forward]. Any length."
+                        },
+                        "count": {
+                          "description": "How many stand in a row. One if left out.",
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 20
+                        },
+                        "step": {
+                          "description": "From one in the row to the next. Needed with `count`.",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "at",
+                        "faces"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A small thing, or a row of them."
+                    }
+                  },
+                  "spots": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                          "description": "Unique in the whole layout."
+                        },
+                        "at": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                        },
+                        "faces": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "The way its front looks, as [right, forward]. Any length."
+                        },
+                        "note": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "description": "Who or what it is meant for. Never shown."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "at",
+                        "faces",
+                        "note"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A free spot kept for someone who stands there."
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "size",
+                  "lanes",
+                  "yards",
+                  "things",
+                  "spots"
+                ],
+                "additionalProperties": false,
+                "description": "Its front is the village."
+              }
+            },
+            "required": [
+              "along",
+              "camp"
+            ],
+            "additionalProperties": false,
+            "description": "Where everyone on the main road in is stopped."
+          },
+          "hidden": {
+            "type": "object",
+            "properties": {
+              "distance": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": 200,
+                    "maximum": 1500
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 200,
+                    "maximum": 1500
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "The nearest and farthest it may lie from the square, in metres."
+              },
+              "camp": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                    "description": "Unique in the layout."
+                  },
+                  "size": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 80
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 80
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "description": "Width across its front, and depth, in metres."
+                  },
+                  "lanes": {
+                    "type": "array",
+                    "items": {
+                      "minItems": 2,
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -200,
+                            "maximum": 200
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    },
+                    "description": "Trodden ways, as lines of points."
+                  },
+                  "yards": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                        },
+                        "faces": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "The way its front looks, as [right, forward]. Any length."
+                        },
+                        "size": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 80
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 80
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Width and depth."
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "faces",
+                        "size"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Ground trodden bare: drill grounds, and the ground before large tents."
+                  },
+                  "things": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "well",
+                            "stall",
+                            "lamp",
+                            "barrels",
+                            "cart",
+                            "woodpile",
+                            "board",
+                            "trough",
+                            "fence",
+                            "tent",
+                            "bell-tent",
+                            "pavilion",
+                            "fly",
+                            "standard",
+                            "horse-line",
+                            "cook-fire",
+                            "brazier",
+                            "stores",
+                            "rack",
+                            "pell",
+                            "table",
+                            "map-table",
+                            "barrier",
+                            "stakes",
+                            "seal",
+                            "drystone",
+                            "lean-to",
+                            "bedrolls"
+                          ],
+                          "description": "What it is."
+                        },
+                        "at": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                        },
+                        "faces": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "The way its front looks, as [right, forward]. Any length."
+                        },
+                        "count": {
+                          "description": "How many stand in a row. One if left out.",
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 20
+                        },
+                        "step": {
+                          "description": "From one in the row to the next. Needed with `count`.",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "at",
+                        "faces"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A small thing, or a row of them."
+                    }
+                  },
+                  "spots": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                          "description": "Unique in the whole layout."
+                        },
+                        "at": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                        },
+                        "faces": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -200,
+                              "maximum": 200
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "The way its front looks, as [right, forward]. Any length."
+                        },
+                        "note": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "description": "Who or what it is meant for. Never shown."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "at",
+                        "faces",
+                        "note"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A free spot kept for someone who stands there."
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "size",
+                  "lanes",
+                  "yards",
+                  "things",
+                  "spots"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "distance",
+              "camp"
+            ],
+            "additionalProperties": false,
+            "description": "A camp away from every road. Where it lies differs from world to world."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "home",
+          "radius",
+          "reach",
+          "squareRadius",
+          "streets",
+          "buildings",
+          "fields",
+          "things",
+          "spots",
+          "camps",
+          "checkpoint",
+          "hidden"
+        ],
+        "additionalProperties": false,
+        "description": "A settlement that is laid out the same in every world."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "layouts"
+  ],
+  "additionalProperties": false
+}

@@ -65,6 +65,11 @@ const PORT_DISTANCE = 42;
 const HARBOUR_DISTANCE = 12;
 /** The least distance between settlements, so that there is open land between them. */
 const SETTLEMENT_GAP = 24;
+/**
+ * What suits the first village, which has wide camps around it: this far from
+ * the sea and from its neighbours, in map units, and no mountains or marsh.
+ */
+const HOME = { fromSea: 26, fromOthers: 36, rough: ['mountains', 'marsh'] } as const;
 
 /** Hours per map unit on foot along a road; tracks are slower, ships faster. */
 const ROAD_PACE = 0.075;
@@ -95,12 +100,15 @@ interface Builder {
   readonly sizes: Map<string, number>;
 }
 
-/** Generates the world for a seed. There must be at least six cultures. */
-export function generateWorld(seed: string, cultures: readonly Culture[]): World {
+/**
+ * Generates the world for a seed. There must be at least six cultures.
+ * `homeName` is the name of the first village, the same in every world.
+ */
+export function generateWorld(seed: string, cultures: readonly Culture[], homeName: string): World {
   const dice = new Dice(seedRng(`world:${seed}`));
   const b: Builder = {
     dice,
-    takenNames: new Set(),
+    takenNames: new Set([homeName]),
     continents: [],
     countries: [],
     regions: [],
@@ -127,6 +135,8 @@ export function generateWorld(seed: string, cultures: readonly Culture[]): World
     .filter((c) => c.continentId === b.continents[0]?.id)
     .reduce((best, c) => ((b.sizes.get(c.id) ?? 0) > (b.sizes.get(best.id) ?? 0) ? c : best));
 
+  const start = startingPlace(b, realm, roads);
+  start.name = homeName;
   return {
     continents: b.continents,
     countries: b.countries,
@@ -134,7 +144,7 @@ export function generateWorld(seed: string, cultures: readonly Culture[]): World
     settlements: b.settlements,
     roads,
     realmId: realm.id,
-    startId: startingPlace(b, realm, roads).id,
+    startId: start.id,
   };
 }
 
@@ -313,7 +323,7 @@ function seaRoutes(b: Builder): Road[] {
   });
 }
 
-/** The story begins by a village of the Realm that lies close to a town. */
+/** The story begins by a village of the Realm that lies close to a town, with room around it. */
 function startingPlace(b: Builder, realm: Country, roads: readonly Road[]): Settlement {
   const inRealm = b.settlements.filter((s) => countryIdOf(b, s) === realm.id);
   const towns = new Set(inRealm.filter((s) => s.kind !== 'village').map((s) => s.id));
@@ -321,7 +331,14 @@ function startingPlace(b: Builder, realm: Country, roads: readonly Road[]): Sett
   const besideTown = villages.filter((v) =>
     roads.some((r) => (r.from === v.id && towns.has(r.to)) || (r.to === v.id && towns.has(r.from))),
   );
-  return b.dice.pick(besideTown.length > 0 ? besideTown : villages);
+  const options = besideTown.length > 0 ? besideTown : villages;
+  const coast = b.continents[0]?.coast ?? [];
+  const suits = (v: Settlement): number =>
+    Number(distanceToEdge(v, coast) >= HOME.fromSea) +
+    Number(b.settlements.every((s) => s === v || distance(s, v) >= HOME.fromOthers)) +
+    Number(!HOME.rough.some((terrain) => terrain === regionFor(b, v).terrain));
+  const most = Math.max(...options.map(suits));
+  return b.dice.pick(options.filter((v) => suits(v) === most));
 }
 
 /** The region of a settlement. */
