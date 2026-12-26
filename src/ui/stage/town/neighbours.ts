@@ -111,8 +111,19 @@ const bridgeSide: Maker = (site) => {
     const [mid, slope] = [(a + b) / 2, (deck(b) - deck(a)) / (b - a)];
     m.placed(mid, (deck(a) + deck(b)) / 2, 0, [1, slope, 0], [0, 1, 0], () => {
       m.box(0, -0.4, 0, b - a + 0.02, 1.12, 0.5, RUBBLE, 'noBottom');
-      // A kerb, over the edge of the earth that the road lies on.
-      m.box(0, -0.5, -0.86, b - a + 0.02, 0.54, 1.3, { ...OLD_STONE, tint: '#a89c86' }, 'noBottom');
+      // A kerb, and paving to the middle, over the earth that the road lies on.
+      const kerb: Coat = { ...OLD_STONE, tint: '#b5a88f' };
+      m.box(0, -0.5, -0.5, b - a + 0.02, 0.6, 0.56, kerb, 'noBottom');
+      m.box(
+        0,
+        -0.5,
+        -1.76,
+        b - a + 0.02,
+        0.54,
+        2.02,
+        { skin: 'rubble', tint: '#b9a27e' },
+        'noBottom',
+      );
       if (i !== 5) m.box(0, 0.72, 0, b - a - 0.03, 0.17, 0.66, OLD_STONE);
     });
   }
@@ -123,10 +134,10 @@ const bridgeSide: Maker = (site) => {
   }
   m.detail(() => {
     // Nettles where the water was.
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 9; i++) {
       const [x, z] = [(rand() - 0.5) * 11, 0.8 + rand() * 1.3];
       const green = site.pick(['#6d8f50', '#7f9a4a', '#5f8038']);
-      bush(m, x, site.ground(x, z) + 0.1, z, 0.3 + rand() * 0.25, green, i);
+      bush(m, x, site.ground(x, z) + 0.1, z, 0.16 + rand() * 0.14, green, i);
     }
   });
 };
