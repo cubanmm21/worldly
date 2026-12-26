@@ -24,6 +24,7 @@ import { animalSchema } from '../core/animals';
 import { firstLayout, useLayouts } from '../core/land';
 import { applyHandwork, handworkSchema } from '../core/handwork';
 import { layoutSchema, type Layout } from '../core/layout';
+import { lookSchema } from '../core/looks';
 import { residentSchema } from '../core/residents';
 import { z } from '../core/schema';
 import { idSchema } from '../core/ids';
@@ -41,6 +42,7 @@ import handwork from './data/handwork.json';
 import layouts from './data/layouts.json';
 import foes from './data/foes.json';
 import injuries from './data/injuries.json';
+import looks from './data/looks.json';
 import places from './data/places.json';
 import races from './data/races.json';
 import remarks from './data/remarks.json';
@@ -80,6 +82,7 @@ export const tables = {
   opening: { entry: lineSchema, file: opening },
   handwork: { entry: handworkSchema, file: handwork },
   layouts: { entry: layoutSchema, file: layouts },
+  looks: { entry: lookSchema, file: looks },
   foes: { entry: foeSchema, file: foes },
   injuries: { entry: injurySchema, file: injuries },
   places: { entry: placeTextSchema, file: places },
@@ -276,6 +279,7 @@ function loadGameData(): GameContent {
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
     layouts: finishedLayouts(),
+    looks: loadTable('looks', lookSchema, tables.looks.file),
     foes: loadTable('foes', foeSchema, tables.foes.file),
     injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),

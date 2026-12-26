@@ -9,6 +9,7 @@ import type { Animal } from './animals';
 import type { BandKind } from './bands';
 import type { CharacterData } from './character';
 import type { Layout } from './layout';
+import type { PersonLook } from './looks';
 import type { Remark } from './remarks';
 import type { FightContent } from './fight/fight';
 import type { Resident } from './residents';
@@ -26,6 +27,8 @@ export interface GameContent extends CharacterData, FightContent {
   readonly remarks: Readonly<Record<string, Remark>>;
   /** Settlements that are laid out the same in every world. */
   readonly layouts: Readonly<Record<string, Layout>>;
+  /** How named people and soldiers look. */
+  readonly looks: Readonly<Record<string, PersonLook>>;
   /** Animals that are in every world. */
   readonly animals: Readonly<Record<string, Animal>>;
   /** People who are in every world. */

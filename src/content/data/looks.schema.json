@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "looks": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique look ID."
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Who this is, for whoever edits the file."
+          },
+          "appearance": {
+            "type": "object",
+            "properties": {
+              "build": {
+                "type": "string",
+                "enum": [
+                  "slight",
+                  "average",
+                  "sturdy",
+                  "heavy"
+                ],
+                "description": "How heavy the body is"
+              },
+              "form": {
+                "type": "string",
+                "enum": [
+                  "broad",
+                  "curved"
+                ],
+                "description": "Broad shoulders, or narrower ones and wider hips"
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 76,
+                "maximum": 116,
+                "description": "Height as a percentage of the usual 1.75 m"
+              },
+              "ears": {
+                "default": "round",
+                "description": "Shape of the ears",
+                "type": "string",
+                "enum": [
+                  "round",
+                  "pointed",
+                  "long"
+                ]
+              },
+              "skin": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$",
+                "description": "Colour of the skin"
+              },
+              "hair": {
+                "type": "object",
+                "properties": {
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "bald",
+                      "cropped",
+                      "short",
+                      "shaggy",
+                      "bob",
+                      "long",
+                      "ponytail",
+                      "braid",
+                      "twinBraids",
+                      "topknot",
+                      "bun",
+                      "shavedSides"
+                    ],
+                    "description": "How the hair is worn"
+                  },
+                  "colour": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "Colour of hair, brows, and beard"
+                  },
+                  "grey": {
+                    "description": "Going grey at the \"temples\", or \"salted\" with grey all over. Not if left out.",
+                    "type": "string",
+                    "enum": [
+                      "temples",
+                      "salted"
+                    ]
+                  }
+                },
+                "required": [
+                  "style",
+                  "colour"
+                ],
+                "additionalProperties": false
+              },
+              "beard": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "stubble",
+                  "moustache",
+                  "goatee",
+                  "short",
+                  "full",
+                  "braided"
+                ],
+                "description": "How the beard is worn"
+              },
+              "face": {
+                "type": "object",
+                "properties": {
+                  "eyes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3,
+                    "description": "Shape of the eyes"
+                  },
+                  "brows": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3,
+                    "description": "Shape of the brows"
+                  },
+                  "nose": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3,
+                    "description": "Shape of the nose"
+                  },
+                  "mouth": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3,
+                    "description": "Shape of the mouth"
+                  },
+                  "eyeColour": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "Colour of the eyes"
+                  },
+                  "mark": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "freckles",
+                      "scar",
+                      "lines",
+                      "paint"
+                    ],
+                    "description": "A mark on the face"
+                  },
+                  "scars": {
+                    "description": "Old scars beside the mark: a cross on the left \"cheek\", a cut along the \"jaw\".",
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "cheek",
+                        "jaw"
+                      ]
+                    }
+                  },
+                  "worn": {
+                    "description": "Deep lines and tired eyes, on top of the lines of age.",
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "eyes",
+                  "brows",
+                  "nose",
+                  "mouth",
+                  "eyeColour",
+                  "mark"
+                ],
+                "additionalProperties": false,
+                "description": "Which variation of each part the face has"
+              },
+              "cloth": {
+                "type": "object",
+                "properties": {
+                  "main": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "Main colour of the clothes"
+                  },
+                  "second": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "Colour of trim and linings"
+                  }
+                },
+                "required": [
+                  "main",
+                  "second"
+                ],
+                "additionalProperties": false,
+                "description": "The colours this person likes to wear"
+              }
+            },
+            "required": [
+              "build",
+              "form",
+              "height",
+              "ears",
+              "skin",
+              "hair",
+              "beard",
+              "face",
+              "cloth"
+            ],
+            "additionalProperties": false
+          },
+          "outfit": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "head",
+                "body",
+                "padding",
+                "armour",
+                "straps",
+                "over",
+                "legs",
+                "feet",
+                "hands",
+                "back",
+                "mainHand",
+                "offHand",
+                "belt1",
+                "belt2",
+                "belt3",
+                "neck",
+                "ring1",
+                "ring2"
+              ]
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "piece": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Which piece it is, by id"
+                },
+                "colours": {
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "A colour as #rrggbb"
+                  },
+                  "description": "Its colours, most important first"
+                }
+              },
+              "required": [
+                "piece",
+                "colours"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What they wear and hold. Slots left out are empty."
+          },
+          "manner": {
+            "description": "How they stand about. At ease if left out.",
+            "type": "string",
+            "enum": [
+              "ease",
+              "attention",
+              "hilt",
+              "behind",
+              "folded"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "note",
+          "appearance",
+          "outfit"
+        ],
+        "additionalProperties": false,
+        "description": "How one person, or one kind of soldier, looks."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "looks"
+  ],
+  "additionalProperties": false
+}

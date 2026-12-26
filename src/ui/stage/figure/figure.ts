@@ -8,7 +8,7 @@
  * relief and shine. People who look and dress
  * exactly alike share them.
  *
- * Depends on: three.js, core/appearance.ts, look.ts, and this folder.
+ * Depends on: three.js, core/appearance.ts, core/looks.ts, look.ts, and this folder.
  */
 import {
   Box3,
@@ -32,6 +32,7 @@ import {
   type OutfitLayer,
   type OutfitSlot,
 } from '../../../core/appearance';
+import type { Manner } from '../../../core/looks';
 import { dress, type Look } from '../look';
 import { hash } from '../random';
 import { finishNow, type Work } from '../work';
@@ -381,12 +382,15 @@ export class Figure {
   /** The height of the ground of the world, for a limp body. Null for level ground. */
   heightAt: ((x: number, z: number) => number) | null = null;
 
+  /** How they stand about while they do nothing else. */
+  manner: Manner = 'ease';
+
   readonly #person: Appearance;
   readonly #look: Look;
   readonly #rig: Rig;
   readonly #skeleton: Skeleton;
   readonly #solver: Solver;
-  readonly #self: number;
+  #self: number;
   #key = '';
   #outfit: Outfit | undefined;
   #coarse = false;
@@ -448,6 +452,21 @@ export class Figure {
     this.setOutfit(outfit);
     this.#write(this.#now);
     this.update(0);
+  }
+
+  /** Sets a moment of its own, 0 to 1, so that people who look exactly alike do not move alike. */
+  vary(self: number): void {
+    this.#self = self % 1;
+    this.#stride = this.#self;
+  }
+
+  /** How far through a pair of steps it is, 0 to 1. Set it to walk in step with others. */
+  get stride(): number {
+    return this.#stride;
+  }
+
+  set stride(stride: number) {
+    this.#stride = stride % 1;
   }
 
   /** How many triangles the figure has. */
@@ -528,8 +547,6 @@ export class Figure {
         glove,
       ),
     };
-    const back = outfit.back?.piece ?? '';
-    const cloaked = back === 'cloak' || back === 'furCloak' || back === 'capelet';
     const { bulk, flare, hips } = layersOf(outfit);
     const body = measure(this.#person);
     const chest = torsoAt(body, 1.13);
@@ -554,7 +571,7 @@ export class Figure {
         new Vector3().setFromMatrixPosition(this.#rig.bind[this.#rig.index[name] ?? 0] as Matrix4),
       {
         bulk,
-        cloak: back === 'furCloak' ? 0.075 : cloaked ? 0.03 : null,
+        cloak: pieceIn(outfit, 'back')?.piece.cloak ?? null,
         flare,
         chest: { x: chest.x, front: chest.z, back: chest.back ?? chest.z },
         worn: model.bones,
@@ -737,6 +754,7 @@ export class Figure {
       act: this.#act,
       shoulder: measure(this.#person).shoulder,
       self: this.#self,
+      manner: this.manner,
     });
     // Everyone blinks every few seconds, now and then twice.
     const beat = this.#time / 3.4 + this.#self * 5;

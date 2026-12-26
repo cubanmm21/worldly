@@ -97,6 +97,14 @@
                     "type": "string",
                     "pattern": "^#[0-9a-f]{6}$",
                     "description": "Colour of hair, brows, and beard"
+                  },
+                  "grey": {
+                    "description": "Going grey at the \"temples\", or \"salted\" with grey all over. Not if left out.",
+                    "type": "string",
+                    "enum": [
+                      "temples",
+                      "salted"
+                    ]
                   }
                 },
                 "required": [
@@ -160,6 +168,23 @@
                       "paint"
                     ],
                     "description": "A mark on the face"
+                  },
+                  "scars": {
+                    "description": "Old scars beside the mark: a cross on the left \"cheek\", a cut along the \"jaw\".",
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "cheek",
+                        "jaw"
+                      ]
+                    }
+                  },
+                  "worn": {
+                    "description": "Deep lines and tired eyes, on top of the lines of age.",
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [

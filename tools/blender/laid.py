@@ -6,7 +6,7 @@ and small things on it. `make` lays a list of plates out in a picture, bakes the
 fine shapes onto the simple ones, paints them, and writes the model.
 
 The same way of working as plate.py, as something other sets can use.
-Depends on: kit.py. Used by samurai.py, inside Blender.
+Depends on: kit.py. Used by samurai.py and halfplate.py, inside Blender.
 """
 import numpy as np
 import kit
@@ -20,8 +20,9 @@ class Plate:
     curve(x, y): how the whole plate swells. fine(x, y, d): small relief. zone(x, y, d): the material of each pixel.
     d holds how far a point is from each edge. shade(x, y, d): how much darker something above it makes it.
     cols, rows: how many strips of the simple shape lie between its rims, or a list of places from 0 to 1.
-    far: the same for the shape seen from afar, rims left out."""
-    def __init__(self, name, across, up, rims, curve, cols, rows, fine=None, zone=None, shade=None, far=(3, 3)):
+    far: the same for the shape seen from afar, rims left out. dense: how much finer than the rest it is painted."""
+    def __init__(self, name, across, up, rims, curve, cols, rows, fine=None, zone=None, shade=None, far=(3, 3), dense=1):
+        self.dense = dense
         self.name, self.across, self.up, self.rims, self.curve = name, across, up, rims, curve
         self.cols, self.rows, self.fine, self.zone, self.shade, self.far = cols, rows, fine, zone, shade, far
         self.net = None
@@ -82,7 +83,7 @@ def make(path, materials, base, plates, hides=(), fine=420, reach=0.02, lift=0.0
     rng = np.random.default_rng(seed)
     rects, W, x, y, row = {}, 512, GAP, GAP, 0
     for p in sorted(plates, key=lambda p: -p.high):
-        w, h = max(8, round(p.wide * fine)), max(8, round(p.high * fine))
+        w, h = (max(8, round(long * fine * p.dense)) for long in (p.wide, p.high))
         if x + w + GAP > W: x, y, row = GAP, y + row + GAP, 0
         rects[p.name] = (x, y, x + w, y + h); x += w + GAP; row = max(row, h)
     size = (W, y + row + GAP)
