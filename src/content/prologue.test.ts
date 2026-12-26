@@ -1,94 +1,29 @@
 /**
  * Plays the main quest from the moment the hero tells Calt that they are ready to the closing words, with
  * the real rules and data: alone and with companions, down into the village, into the dark, and both.
- * Fights are not fought here, only won. The sites are stand-ins at the places that
- * docs/design/story.md proposes, with the spots it lists, until the world has all of them.
+ * Fights are not fought here, only won.
  *
- * Depends on: vitest, gameData.ts, storyChecks (through gameData.ts), testFixtures.ts, reducer.ts, places.ts,
+ * Depends on: vitest, gameData.ts, testFixtures.ts, reducer.ts, places.ts,
  * points.ts, residents.ts, scene.ts, save.ts.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Action } from '../core/actions';
-import { onMap } from '../core/layout';
-import { findPlace, groundsOf, placeState, useSites, type Place } from '../core/places';
+import { TEMPLATE_SEED } from '../core/handwork';
+import { findPlace, placeState, type Place } from '../core/places';
 import { pointPlaces } from '../core/points';
 import { applyAction, modeOf } from '../core/reducer';
 import { residentPlaces, sceneWith } from '../core/residents';
 import { parseSave, serializeSave } from '../core/save';
 import { viewPassage } from '../core/scene';
-import type { GameState } from '../core/state';
-import { newTestGame } from '../core/testFixtures';
-import { brokenLinks, gameData } from './gameData';
+import { createGame, type GameState } from '../core/state';
+import { testCharacter } from '../core/testFixtures';
+import { gameData } from './gameData';
 
-type At = readonly [east: number, north: number];
-
-/** Each site: where its middle is from the square of Ashfield, and its spots from its middle, in metres. */
-const SITES: Readonly<Record<string, { at: At; spots: Readonly<Record<string, At>> }>> = {
-  'north-road': {
-    at: [-6, 165],
-    spots: { milestone: [0, 0], 'below-the-crest': [26, 90], halfway: [8, 160] },
-  },
-  crest: { at: [20, 215], spots: { overlook: [0, -5] } },
-  'first-camp': {
-    at: [-20, 372],
-    spots: { cairn: [4, 5], lantern: [-3, 3], blanket: [5, -3], blaze: [-4, 6] },
-  },
-  'stripped-trees': { at: [30, 445], spots: { 'the-pear': [2, 2] } },
-  ford: { at: [55, 560], spots: { 'south-bank': [-1, -11], 'north-bank': [1, 11] } },
-  'second-camp': { at: [42, 628], spots: { blanket: [4, -4] } },
-  'buried-fire': { at: [-30, 690], spots: { embers: [0, 1], holly: [6, 4] } },
-  'the-stake': { at: [10, 775], spots: {} },
-  'last-camp': { at: [60, 845], spots: { 'by-calt': [1, 1], blanket: [-4, -3] } },
-  'rooks-hollow': {
-    at: [20, 890],
-    spots: {
-      'south-way': [0, -26],
-      'east-way': [25, 2],
-      'by-the-fire': [3, -3],
-      'on-the-platform': [0, 21],
-      rim: [18, -34],
-      'beside-the-rim': [20, -33],
-      'under-the-oak': [-9, -22],
-      'by-the-oak': [-6, -20],
-      'the-seven': [-5, -23],
-      'map-wall': [4, 24],
-      sacks: [-8, 0],
-      wheel: [9, 2],
-      banner: [-3, 23],
-      weapons: [-9, 6],
-      fallen: [2, 2],
-      'calts-pack': [8, 14],
-      'by-calt': [7, 16],
-    },
-  },
-  'dark-fields': { at: [-200, -40], spots: {} },
-};
-
-const begun = newTestGame('prologue');
-
-beforeAll(() => {
-  const ashfield = groundsOf(begun, gameData, { settlement: 'ashfield' })!;
-  const { northX, northZ } = ashfield;
-  useSites({
-    spots: Object.fromEntries(Object.entries(SITES).map(([id, s]) => [id, Object.keys(s.spots)])),
-    find: (_land, id) => {
-      const site = SITES[id];
-      if (!site) return undefined;
-      const { x, z } = onMap(ashfield, site.at);
-      const frame = { x, z, faceX: 0, faceZ: 1, northX, northZ };
-      const spots = Object.entries(site.spots).map(([spot, at]) => ({
-        id: spot,
-        ...onMap(frame, at),
-        faceX: 0,
-        faceZ: 1,
-      }));
-      return { ...frame, radius: 45, buildings: [], fixtures: [], spots };
-    },
-  });
-});
-afterAll(() => {
-  useSites(undefined);
-});
+/** The template world, the only one with the sites. */
+const begun = createGame(
+  { seed: TEMPLATE_SEED, luck: 'prologue', character: testCharacter },
+  gameData,
+);
 
 /** What a reader wants: whom to bring, choices to take whenever they are offered, and where to go at the end. */
 interface Reader {
@@ -208,8 +143,8 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
     ],
     'the-last-hill': [
       { site: 'first-camp' },
-      { site: 'north-road', spot: 'halfway' },
-      { site: 'north-road', spot: 'below-the-crest' },
+      { site: 'first-camp', at: [22, -47] },
+      { site: 'crest', spot: 'from-the-north' },
       { site: 'crest', spot: 'overlook' },
     ],
     'the-hill': [
@@ -221,8 +156,8 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
   };
 
   prefers = [...companions.map((c) => `muster-calt/ready/${c.split('-')[0]}`), ...prefers];
-  act({ type: 'pass-time', minutes: 1 });
   now = { ...now, chapter: 'muster' };
+  go({ settlement: 'ashfield', spot: 'north-squad-leader' });
   act({ type: 'talk', residentId: 'calt' });
   for (let step = 0; step < MOST_STEPS; step++) {
     const mode = modeOf(now);
@@ -263,10 +198,6 @@ const BOND = [
 ];
 
 describe('the second half of the Prologue', () => {
-  it('names only spots that story.md lists for their builders', () => {
-    expect(brokenLinks(gameData)).toEqual([]);
-  });
-
   it('can be walked to its end alone, down into the village', () => {
     const { end, scenes, pace } = read({ companions: [], prefers: BOND, down: 'village' });
     expect(end.chapter).toBe('after');

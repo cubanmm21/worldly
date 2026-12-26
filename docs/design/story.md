@@ -80,22 +80,23 @@ yet. Not like this."
 
 ## Places the story needs: the wood and after
 
-What the chapters from `briefing` to `after` ask of the world. The spots are named in the data by
-these IDs, so a site must have them. Where `[east, north]` is given, it is only a proposal, in metres
+What the chapters from `briefing` to `after` ask of the world. All sites and spots exist in
+`sites.json`, **bare**: open ground and the spots, so that the story can be played. Whoever builds one
+furnishes it and may move it, but keeps the IDs. Where `[east, north]` is given, it is only a proposal, in metres
 from the square of Ashfield, along the ways that exist. **Every site needs level, open ground 6 m
 around its middle:** the seven of the squad stand in a ring there, by measure.
 
 | Site | Where | Spots | What must be there to be seen |
 |---|---|---|---|
-| `north-road` | `[-6, 165]` | `milestone`, where Calt walks ahead; `below-the-crest` `[20, 255]`; `halfway` `[2, 325]` | A road wide enough for a company; a ditch beside it |
-| `crest` (exists) | | `overlook` | The whole village in one look: hero's roof, well, barn, hall, north fields. At the end the fire, and the far edge |
+| `north-road` | `[-6, 165]` | `milestone`, where Calt walks ahead | A road wide enough for a company; a ditch beside it |
+| `crest` (exists) | | `overlook`; new: `from-the-north`, the foot of the hill coming home | The whole village in one look: hero's roof, well, barn, hall, north fields. At the end the fire, and the far edge |
 | `first-camp` | `[-20, 372]`, the wood's southern edge | `cairn`, `lantern` (Hest), `blanket`, `blaze` | A waist-high **cairn** of loose stones, one of them flat and reddish. Trees ten paces past the camp. March: tents, a cook fire, a rope around it. **On the way back all of it gone:** raked ashes, turf put back, trodden grass, one brown road of boots going south, a beech with the bark cut away and chalk on the white |
 | `stripped-trees` | `[30, 445]` | `the-pear` | Crab apple, wild plum, and a pear, all without one fruit; the thin top branches bent down and tied with grass; a scrap of sacking high up |
 | `ford` (exists) | | `south-bank`, `north-bank` | Knee-deep over gravel, a gravel bar to the far side; both banks trodden to mud, with many small prints, cloven ones, and two long scrapes as of wheels; ferns beyond. On the way back boots, all going north |
 | `second-camp` | `[42, 628]` | `blanket` | A fire no bigger than a hat, in a hole, with room for eleven around it |
 | `buried-fire` | `[-30, 690]` | `embers`, `holly` | A round clearing that nobody can see into. Turned earth, embers and goat bones under it, and a cart's **tailboard, split, with a blue wheel painted on it, one spoke green**. A holly, under which it is found again |
 | `the-stake` | `[10, 775]` | none | The biggest tree of the wood. At its foot a stake with crow feathers and small bones, that turn a little; more of them in a curve, behind a holly and beyond. No birds, no flies |
-| `last-camp` | `[60, 845]`, below the rim | `by-calt`, `blanket` | No fire. A flat stone. A drum from the Hollow, faint |
+| `last-camp` | `[75, 790]`, where the ground begins to drop | `by-calt`, `blanket` | No fire. A flat stone. A drum from the Hollow, faint |
 | `rooks-hollow` (exists) | | `south-way`, `east-way`, `by-the-fire`, `on-the-platform`, and new: `rim`, `beside-the-rim`, `under-the-oak`, `by-the-oak`, `the-seven`, `map-wall`, `sacks`, `wheel`, `banner`, `weapons`, `fallen`, `calts-pack`, `by-calt` | See below |
 | `dark-fields` | `[-200, -40]`, west of the village | none | A hedge, a gate that is shut, a wheel rut, open grass. No light |
 

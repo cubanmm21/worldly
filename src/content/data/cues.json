@@ -455,8 +455,8 @@
         },
         {
           "near": {
-            "site": "north-road",
-            "spot": "halfway"
+            "site": "first-camp",
+            "at": [22, -47]
           },
           "within": 16
         }
@@ -499,8 +499,8 @@
         },
         {
           "near": {
-            "site": "north-road",
-            "spot": "below-the-crest"
+            "site": "crest",
+            "spot": "from-the-north"
           },
           "within": 16
         }

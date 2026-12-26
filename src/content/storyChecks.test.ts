@@ -36,7 +36,11 @@ describe('the checks of the story', () => {
     ],
     [
       'a stage that never comes',
-      { quests: { a: { ...quest, stages: quest.stages.map((s) => ({ ...s, doneWhen: undefined })) } } },
+      {
+        quests: {
+          a: { ...quest, stages: quest.stages.map((s) => ({ ...s, doneWhen: undefined })) },
+        },
+      },
       'can never reach "return". Give the stage before it "doneWhen"',
     ],
     [
