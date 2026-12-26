@@ -60,6 +60,19 @@ There is none in the game yet. Three layers, each for its own question:
 - A friend with a good name is a reason to let *them* do the talking. That is how every player matters.
 - It is as useful alone: companions have names of their own, too.
 
+**Bounties, and clearing a name** (the owner, 2026-12-26: "agency is going to be huge especially
+given that you can do things in the world and have a bounty and story line to clear"):
+
+- What someone does can put a price on **that character**, or on **the Company** if it was done in
+  its name. A bounty belongs to whoever set it, and holds where their word counts.
+- It has consequences in play: guards, hunters on the road, doors that close, and people who
+  will only deal with someone else of the party.
+- Each can be **cleared by a story**, never only by a fee: find the witness, make it good, catch who
+  really did it, win a pardon, or live with it.
+- Friends can help with that story, take the blame, or make it worse.
+- The warrant after the Prologue is the first and greatest of them, by the same rules. It is part
+  of [the fugitive](ashfield.md#the-fugitive), and only the main story ends it.
+
 ## How it works
 
 **One memory, many speakers.** What the world remembers (flags, scenes had, choices used up)
