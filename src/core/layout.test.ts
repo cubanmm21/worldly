@@ -7,6 +7,7 @@
  * real game data (testFixtures.ts).
  */
 import { describe, expect, it } from 'vitest';
+import { drawnLayouts } from '../content/gameData';
 import { firstLayout, Land, landOf, roadInto, WAY_IN } from './land';
 import { frameToward, onMap, placeLayout, type Frame } from './layout';
 import { testCharacter, testContent } from './testFixtures';
@@ -25,7 +26,9 @@ import { createGame } from './state';
 import { findWay } from './wayfinding';
 import { generateWorld } from './worldgen';
 
-const layout = firstLayout(testContent.layouts);
+// The layout as drawn. What the owner changes by hand may overlap and stand in a way: the editor
+// says so, and it is their decision.
+const layout = firstLayout(drawnLayouts);
 const cultures = Object.values(testContent.cultures);
 const SEEDS = Array.from({ length: 20 }, (_, i) => `ashfield-${i}`);
 

@@ -9,8 +9,9 @@ found, all handcrafted. No Company can be founded, and **the hero is not yet acc
 Adventurers' Company**. Walking out of the area is stopped by an invisible wall, with words like
 "I should turn back before I miss my chance". **A full review with the owner follows.**
 
-**The owner is writing the full story.** Until it is here (`docs/design/story.md`), no main story
-scene is written. What follows holds whatever it says.
+**The story is the owner's** [story bible](../design/story-bible.md), and
+[story.md](../design/story.md) says how it becomes the game: chapters, places, companions, and
+what was joined. The bible wins over everything else, this plan included.
 
 Everything found in the design docs still applies: [Ashfield](../design/ashfield.md),
 [open world](../design/open-world.md#places-of-interest), [narrative](../design/narrative.md),
@@ -23,6 +24,37 @@ Every new campaign is played in the **template world** (`TEMPLATE_SEED`), so tha
 hand is in it exactly where it was put. Chance (dice, people's looks, what turns up) still differs
 in each campaign. Later, regions beyond may be generated again; that is one constant. Old saves
 keep their worlds.
+
+## The land
+
+`worldly-template-1101976`, found among some 40,000 worlds for the owner's story. Places are
+`[east, north]` in metres from Ashfield's square; the main road in comes from the south.
+
+- **Ashfield** (`place-69`, level 5 m): open farmland in every direction, nearly flat.
+- **The North Wood** begins about 375 m north and goes on past 1,200 m, from the marsh in the west to
+  the sea in the east. No road leads into it: the **north road** is drawn by hand.
+- **Marsh** north-west, from about 300 m out: the land's own border there.
+- **Sea** in the east, from about 650 m.
+- **The town with the lodge** (`place-65`, 0, -400, "Ashham" by the generator): on the main road in.
+  Renamed **Stowbridge**, since two names in Ash- confuse. Handmade.
+- **Kingstead** (`place-67`, village, 416, 188): a track east. Handmade.
+- **Beyond the edge:** Thornbury (-730, -340), Elley (-432, 624), Hartbridge (42, -844), Bramham
+  (98, 1214), Langley (376, 1168).
+- **The edge**, about: (-430, -300), (-200, -560), (230, -560), (520, -330), (600, 0), (600, 330),
+  (400, 480), (330, 1040), (-60, 1080), (-250, 960), (-260, 420), (-430, 200).
+
+Along the way north, to be adjusted on the ground:
+
+| Place | About | Ground |
+|---|---|---|
+| The crest | (20, 215) | A long, open rise, 14 to 18 m above the village, raised by hand, with the road going over it |
+| First camp, and the cairn | (-20, 375) | Level, at the edge of the wood |
+| Sign 1, the stripped trees | (30, 440) | |
+| Sign 2, the ford | (55, 560) | A creek dug across the way, running to the marsh |
+| Sign 3, the buried fire | (-30, 690) | A small clearing |
+| Sign 4, the stake | (25, 790) | |
+| The Rooks' Hollow | (20, 890) | A bowl about 80 m across and 6 to 8 m deep; ways in south and east; the cave runs north from behind the platform |
+| The Few's cold camp | (-330, -60) | An old sheepfold among hedges |
 
 ## Groundwork 1: the region (core)
 
@@ -78,9 +110,23 @@ keep their worlds.
 
 ## Then, side by side
 
-Ashfield rebuilt as the big farming town; two neighbour towns; the wild land and its sites; the
-cave; the military (uniforms, soldiers, officers, camps, rounds); story, people, and companions;
-the night of the fire. Each has its own files, so that helpers do not meet in one.
+Each package has its own files, so that helpers do not meet in one. Contracts (schemas, the names
+of places, spots, and flags) are written first, by the main session, in `story.md` and in the data
+as empty entries.
+
+| | Package | Holds |
+|---|---|---|
+| A | **Ashfield** | The big farming town: homes, fields, stores, square, trades, elder's hall with a room to stand in, tithe barn, shrine, checkpoint, chalk marks; the camps measured anew; its states `burning` and `burnt` are H's |
+| B | **Neighbours** | A village to the south and a town with the lodge: layouts, their people, one side quest each |
+| C | **The wild land** | North road, crest, first camp and cairn, the North Wood with its four signs, 10 to 14 places of interest, side quests in them, the edge |
+| D | **The Rooks' Hollow** | The camp and the cave: ground, shelters, platforms, loot, pen, light, drums; the goblins' ranks (warrior, archer, pyro, commando, Skreel, Nib) with their looks and what they do |
+| E | **Combat for the story** | Allies who fight by themselves; stages in one place without leaving the fight; fires that spread and things that burn; a band that breaks and runs; deaths at set points |
+| F | **The military** | The officers' half-plate, gorget, pauldrons, tassets, one-shouldered cloak and brooch, scale, cord, baton, helmet under the arm; the faces of Vane, Hest, Rhys, Mast, Calt, and the six; the Few; soldiers in the camps with their rounds and drill; the marching column |
+| G | **The story** | All scenes, quests, documents, companions, villagers, and remarks, act by act; the journal's ledger; the pace clock |
+| H | **The fire** | The crest shot, burning and burnt Ashfield, smoke seen from afar, the figures, the ash, the ending |
+
+The order: E and F need nothing that is not there already. A, B, C, and D wait for the region
+(Groundwork 1). G waits for the systems (Groundwork 2) and for names, not for places. H waits for A.
 
 ## Proof
 

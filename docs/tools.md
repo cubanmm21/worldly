@@ -396,3 +396,10 @@ stricter "pedantic" checks on) and fails on any warning.
 - Vite's guide: <https://vite.dev/guide/>
 - Tauri's documentation: <https://tauri.app/start/>
 - The Rust book: <https://doc.rust-lang.org/book/>
+
+## The world editor
+
+`npm run editor` opens `editor.html` on the development server: every asset of the game in one room,
+the template world to finish by hand in the other. It saves only the files listed in
+`src/ui/editor/files.ts`, through `scripts/editorSaves.mjs`. No build contains it. See
+[editor](design/editor.md).

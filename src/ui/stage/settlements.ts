@@ -36,6 +36,8 @@ export class Settlements {
   readonly #look: Look;
   readonly #heightAt: (x: number, z: number) => number;
   readonly #built = new Map<string, Built>();
+  /** Settlements to be built anew. The old ones stand until then. */
+  readonly #stale = new Set<string>();
   readonly #lights: PointLight[] = [];
   #lamps: Vector3[] = [];
   /** The settlement being built, if any. */
@@ -78,6 +80,14 @@ export class Settlements {
     this.#most = Math.min(LAMPS, lamps);
   }
 
+  /** The nearest lamp whose light reaches a spot, if there is one. */
+  lampNear(x: number, z: number): Vector3 | undefined {
+    const far = (at: Vector3): number => Math.hypot(at.x - x, at.z - z);
+    return this.#lamps
+      .filter((at) => far(at) < LAMP_REACH * 0.7)
+      .reduce<Vector3 | undefined>((a, b) => (a && far(a) <= far(b) ? a : b), undefined);
+  }
+
   /** Builds everything near a spot at once, for the first frame. */
   settle(x: number, z: number): void {
     for (let town = this.#missing(x, z); town; town = this.#missing(x, z)) {
@@ -110,13 +120,20 @@ export class Settlements {
     for (const id of [...this.#built.keys()]) this.#drop(id);
   }
 
+  /** Builds a settlement anew, after its plan was changed. The old one stands until the new one is done. */
+  renew(id: string): void {
+    if (this.#building?.id === id) this.#building = undefined;
+    if (this.#built.has(id)) this.#stale.add(id);
+  }
+
   /** The nearest settlement that should be there and is not. */
   #missing(x: number, z: number): Land['towns'][number] | undefined {
     let nearest: Land['towns'][number] | undefined;
     let best = BUILD_WITHIN;
     for (const town of this.#land.towns) {
       const away = this.#land.metresTo(town, x, z);
-      if (away > best || this.#built.has(town.settlement.id)) continue;
+      const { id } = town.settlement;
+      if (away > best || (this.#built.has(id) && !this.#stale.has(id))) continue;
       [best, nearest] = [away, town];
     }
     return nearest;
@@ -133,12 +150,14 @@ export class Settlements {
     );
     const smoke = buildSmoke(model.smoke, this.#look);
     model.group.visible = smoke.visible = this.#shown;
+    if (this.#stale.has(settlement.id)) this.#drop(settlement.id);
     this.group.add(model.group, smoke);
     this.#built.set(settlement.id, { model, smoke });
     this.#lamps = [...this.#built.values()].flatMap((b) => b.model.lamps);
   }
 
   #drop(id: string): void {
+    this.#stale.delete(id);
     if (this.#building?.id === id) this.#building = undefined;
     const built = this.#built.get(id);
     if (!built) return;

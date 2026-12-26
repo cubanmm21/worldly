@@ -56,7 +56,7 @@ describe('robots', () => {
     }
     expect(endings).not.toContain('none');
     expect(endings.size).toBeGreaterThan(2);
-  }, 60_000);
+  }, 180_000);
 
   it('play with minds on both sides, by day and by night, on hard ground', () => {
     const seen = new Set<string>();

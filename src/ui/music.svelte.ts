@@ -10,7 +10,7 @@
 import { loadMusicVolume, saveMusicVolume } from '../platform/preferences';
 
 /** Every track, by where it plays, with the name of its file. */
-const TRACKS = { menu: 'main-theme', world: 'open-country', combat: 'combat-road' } as const;
+export const TRACKS = { menu: 'main-theme', world: 'open-country', combat: 'combat-road' } as const;
 /** A moment that has its own music. */
 export type Track = keyof typeof TRACKS;
 
@@ -36,6 +36,11 @@ const files = import.meta.glob<string>('/placeholders/music/*.mp3', {
   import: 'default',
 });
 
+/** Where the file of a track is, or nothing if it is not on this computer. */
+export function trackUrl(track: Track): string | undefined {
+  return files[`/placeholders/music/${TRACKS[track]}.mp3`];
+}
+
 /** Plays the music. */
 class Music {
   /** From 0 to 1, as the player set it. */
@@ -54,7 +59,7 @@ class Music {
     clearTimeout(this.#again);
     if (this.#playing) fade(this.#playing, () => 0, FADE[track]);
     this.#playing = undefined;
-    const url = files[`/placeholders/music/${TRACKS[track]}.mp3`];
+    const url = trackUrl(track);
     if (url === undefined) return;
     const audio = new Audio(url);
     audio.volume = 0;

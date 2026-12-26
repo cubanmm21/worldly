@@ -164,7 +164,9 @@ stretches. Which ones depends on the class, the gear, the weather, and the hour.
 - **Eyes, brows, lips, age, and stubble are painted** over it (`facePaint.ts`).
 - Hands have four fingers and a thumb. Skin hidden by clothes, hair, or hats is
   left out of the model.
-- `gallery.html?show=figure&folk=1&beard=goatee` tries a beard on somebody.
+- Two open mouths wait inside the head, as shut eyelids do; `figure.mouth` shows them.
+- `gallery.html?show=figure&folk=1&beard=goatee` tries a beard on somebody, and
+  `&mouth=0,0.5,1` shows every mouth side by side.
 - Known to be weak: very dark skin loses its features in shade; the cap of the
   upper arm shows at the shoulder; bare toes; tunic corners show through some
   cloaks when sitting.

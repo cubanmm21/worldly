@@ -75,6 +75,12 @@ export class Forest implements Layer {
   readonly #tiles = new Map<string, Tile>();
   readonly #trees = new Map<string, Quarter>();
   readonly #scrub = new Map<string, Quarter>();
+  /** What must be made anew. The old stays until then. */
+  readonly #stale = {
+    tiles: new Set<string>(),
+    trees: new Set<string>(),
+    scrub: new Set<string>(),
+  };
   readonly #card = new BufferGeometry();
   #x = 0;
   #z = 0;
@@ -117,7 +123,20 @@ export class Forest implements Layer {
     this.#drop(this.#scrub, scrub > 0 ? scrub : -Infinity);
   }
 
+  /** Has everything within some metres of a spot made anew, after a plan was changed. */
+  renew(x: number, z: number, reach: number): void {
+    const { tiles, trees, scrub } = this.#stale;
+    const mark = (stale: Set<string>, side: number): void => {
+      for (const { i, j } of squaresAround(x, z, reach, side)) stale.add(`${i}:${j}`);
+    };
+    mark(tiles, TILE);
+    mark(trees, QUARTER);
+    mark(scrub, QUARTER);
+  }
+
   next(): Work | undefined {
+    const anew = this.#nextStale();
+    if (anew) return anew;
     const { full, far, scrub } = this.#reaches;
     const [x, z] = [this.#x, this.#z];
     // What is near and missing comes first: real trees, undergrowth, then far trees.
@@ -149,16 +168,46 @@ export class Forest implements Layer {
     this.#card.dispose();
   }
 
+  /** The next thing that must be made anew, if any. */
+  #nextStale(): Work | undefined {
+    const { tiles, trees, scrub } = this.#stale;
+    // Tiles come first, because the quarters take their trees from them.
+    for (const key of tiles) {
+      const tile = this.#tiles.get(key);
+      if (tile) return this.#makeTile(tile.i, tile.j);
+      tiles.delete(key);
+    }
+    for (const key of trees) {
+      const old = this.#trees.get(key);
+      const tile = old && this.#tiles.get(`${old.i >> 1}:${old.j >> 1}`);
+      if (tile) {
+        const own = tile.trees[(old.i & 1) + (old.j & 1) * 2] ?? [];
+        return this.#makeQuarter(this.#trees, old.i, old.j, own);
+      }
+      trees.delete(key);
+    }
+    for (const key of scrub) {
+      const old = this.#scrub.get(key);
+      if (old) return this.#makeScrub(old.i, old.j);
+      scrub.delete(key);
+    }
+    return undefined;
+  }
+
   #drop(quarters: Map<string, Quarter>, range: number): void {
     for (const [key, quarter] of quarters) {
       const away = awayFrom(this.#x, this.#z, quarter.i, quarter.j, QUARTER);
       // Beyond the range everything in it has faded, so it need not be drawn.
       quarter.group.visible = away < range + SLACK;
       if (away < range + SPARE * 2) continue;
-      this.group.remove(quarter.group);
-      for (const mesh of quarter.group.children) (mesh as InstancedMesh).dispose();
+      this.#free(quarter);
       quarters.delete(key);
     }
+  }
+
+  #free({ group }: Quarter): void {
+    this.group.remove(group);
+    for (const mesh of group.children) (mesh as InstancedMesh).dispose();
   }
 
   /** Plants a tile and shows it as impostors. */
@@ -173,10 +222,21 @@ export class Forest implements Layer {
         if (++done % STEP === 0) yield;
       }
     }
+    for (const tree of this.#planter.handPlantsIn(i * TILE, j * TILE, TILE, 'tree')) {
+      const [a, b] = [tree.x - i * TILE, tree.z - j * TILE];
+      trees[(a * 2 < TILE ? 0 : 1) + (b * 2 < TILE ? 0 : 2)]?.push(tree);
+    }
     const all = trees.flat();
     const far = all.length > 0 ? this.#farMesh(i, j, all) : undefined;
     if (far) this.group.add(far);
-    this.#tiles.set(`${i}:${j}`, { i, j, trees, far });
+    const key = `${i}:${j}`;
+    const old = this.#tiles.get(key)?.far;
+    if (old) {
+      this.group.remove(old);
+      old.geometry.dispose();
+    }
+    this.#stale.tiles.delete(key);
+    this.#tiles.set(key, { i, j, trees, far });
   }
 
   *#makeScrub(i: number, j: number): Work {
@@ -190,6 +250,7 @@ export class Forest implements Layer {
         if (++done % STEP === 0) yield;
       }
     }
+    found.push(...this.#planter.handPlantsIn(i * QUARTER, j * QUARTER, QUARTER, 'scrub'));
     yield* this.#makeQuarter(this.#scrub, i, j, found);
   }
 
@@ -238,7 +299,11 @@ export class Forest implements Layer {
     const range = into === this.#trees ? this.#reaches.full : this.#reaches.scrub;
     group.visible = awayFrom(this.#x, this.#z, i, j, QUARTER) < range + SLACK;
     this.group.add(group);
-    into.set(`${i}:${j}`, { i, j, group });
+    const key = `${i}:${j}`;
+    const old = into.get(key);
+    if (old) this.#free(old);
+    (into === this.#trees ? this.#stale.trees : this.#stale.scrub).delete(key);
+    into.set(key, { i, j, group });
   }
 
   #farMesh(i: number, j: number, trees: readonly Planted[]): Mesh {

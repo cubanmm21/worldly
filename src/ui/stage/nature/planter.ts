@@ -4,15 +4,19 @@
  * square's numbers and the land alone. So any spot can be asked about at any
  * time, loaded or not, and the answer is always the same.
  *
- * Depends on: core/land.ts, core/noise.ts, core/culture.ts, habitats.ts,
- * species.ts, random.ts.
+ * What was put in its place by hand (`TownPlan.plants`) comes on top of that,
+ * and nothing grows by chance where the ground was cleared (`cleared`).
+ *
+ * Depends on: core/land.ts, core/noise.ts, core/culture.ts, core/townPlan.ts
+ * (types), habitats.ts, species.ts, random.ts.
  */
 import { TERRAINS } from '../../../core/culture';
 import type { Ground, Land } from '../../../core/land';
 import { createNoise, layered, smoothstep } from '../../../core/noise';
+import type { HandPlant, TownPlan } from '../../../core/townPlan';
 import { hash } from '../random';
 import { HABITATS, HOME_TREES, TREE_LINE, TREE_SLOPE, type Mix } from './habitats';
-import { SPECIES, type ModelSet, type SpeciesId } from './species';
+import { SPECIES, type ModelSet, type Species, type SpeciesId } from './species';
 
 /** The side of a square that may hold a tree or a big rock, in metres. */
 export const TREE_CELL = 6;
@@ -46,6 +50,11 @@ const TOWN_CELL = 256;
 const SHAPE_REGION = 96;
 /** How many answers `trunkNear` remembers. */
 const REMEMBERED = 4000;
+/** The highest variety there is, and how near two colours are when nobody can tell them apart. */
+const VARIETIES = 999;
+const SAME_TINT = 0.02;
+/** What is put down by hand among the undergrowth. All other species count as trees. */
+const UNDERGROWTH: ReadonlySet<string> = new Set<SpeciesId>(['bush', 'bramble', 'stones', 'log']);
 
 /** One thing planted in the land. */
 export interface Planted {
@@ -63,6 +72,12 @@ export interface Planted {
 
 type Town = Land['towns'][number];
 
+/** Something planted by hand, and whether it belongs to the undergrowth. */
+interface HandPlanted {
+  readonly planted: Planted;
+  readonly isScrub: boolean;
+}
+
 /** Decides what grows where. */
 export class Planter {
   readonly #land: Land;
@@ -73,6 +88,8 @@ export class Planter {
   readonly #farms = createNoise('nature:farms');
   readonly #towns = new Map<string, Town[]>();
   readonly #known = new Map<string, Planted | undefined>();
+  /** What was planted by hand in each plan that has any. */
+  readonly #byHand = new WeakMap<TownPlan, readonly HandPlanted[]>();
 
   constructor(land: Land, cultureAt: (x: number, z: number) => string, set: ModelSet) {
     this.#land = land;
@@ -111,6 +128,12 @@ export class Planter {
       const away = Math.hypot(town.x - x, town.z - z);
       if (away > town.extent) continue;
       const plan = this.#land.planOf(town.settlement.id);
+      // Grass still grows on cleared ground; whatever is taller does not.
+      if (margin > GRASS_MARGIN) {
+        for (const c of plan.cleared) {
+          if ((c.x - x) ** 2 + (c.z - z) ** 2 < c.radius ** 2) return 'used';
+        }
+      }
       for (const f of plan.fields) {
         const dx = x - f.x;
         const dz = z - f.z;
@@ -266,6 +289,9 @@ export class Planter {
         if (tree && Math.hypot(tree.x - x, tree.z - z) < tree.solid + margin) return true;
       }
     }
+    for (const { planted: p } of this.#handPlants(x, z, 0)) {
+      if (p.solid > 0 && Math.hypot(p.x - x, p.z - z) < p.solid + margin) return true;
+    }
     return false;
   }
 
@@ -279,7 +305,100 @@ export class Planter {
         if (tree && tree.solid > 0 && Math.hypot(tree.x - x, tree.z - z) <= reach) found.push(tree);
       }
     }
+    for (const { planted: p } of this.#handPlants(x, z, reach)) {
+      if (p.solid > 0 && Math.hypot(p.x - x, p.z - z) <= reach) found.push(p);
+    }
     return found;
+  }
+
+  /** What was planted by hand in a square of land: trees and big rocks, or the undergrowth. */
+  handPlantsIn(x: number, z: number, side: number, layer: 'tree' | 'scrub'): Planted[] {
+    const half = side / 2;
+    const found: Planted[] = [];
+    for (const { planted: p, isScrub } of this.#handPlants(x + half, z + half, side)) {
+      if (isScrub !== (layer === 'scrub')) continue;
+      if (p.x >= x && p.x < x + side && p.z >= z && p.z < z + side) found.push(p);
+    }
+    return found;
+  }
+
+  /** Everything that grew by chance within some metres of a spot. For the world editor. */
+  grownNear(x: number, z: number, reach: number): Planted[] {
+    const found: Planted[] = [];
+    for (const [cell, wide, grow] of [
+      [TREE_CELL, reach + FURTHEST, (i: number, j: number) => this.tree(i, j)],
+      [SCRUB_CELL, reach + SCRUB_CELL * 2, (i: number, j: number) => this.scrub(i, j)],
+    ] as const) {
+      for (let i = Math.floor((x - wide) / cell); i <= (x + wide) / cell; i++) {
+        for (let j = Math.floor((z - wide) / cell); j <= (z + wide) / cell; j++) {
+          const plant = grow(i, j);
+          if (plant && Math.hypot(plant.x - x, plant.z - z) <= reach) found.push(plant);
+        }
+      }
+    }
+    return found;
+  }
+
+  /**
+   * The species of something planted, and the variety that gives a plant put
+   * by hand the same shape and nearly the same colour. For the world editor.
+   */
+  kindOf({ model, tint }: Planted): { readonly species: SpeciesId; readonly variety: number } {
+    const all = Object.entries(this.#set.of) as [SpeciesId, { first: number; count: number }][];
+    const own = all.find(([, { first, count }]) => model >= first && model < first + count);
+    if (!own) throw new Error(`No species has the model ${model}.`);
+    const [species, { first, count }] = own;
+    let [variety, least] = [model - first, Infinity];
+    for (let one = variety; one <= VARIETIES && least > SAME_TINT; one += count) {
+      const other = tintOf(species, one, first);
+      const off = tint.reduce((sum, part, i) => sum + Math.abs(part - (other[i] ?? 0)), 0);
+      if (off < least) [variety, least] = [one, off];
+    }
+    return { species, variety };
+  }
+
+  /** Forgets what stood where, after a plan was changed. For the world editor. */
+  forget(): void {
+    this.#known.clear();
+  }
+
+  /** What a plant of a plan is like where it stands. Nothing if there is no such species. */
+  plantByHand(plant: HandPlant): Planted | undefined {
+    if (!Object.hasOwn(SPECIES, plant.species)) return undefined;
+    // Safe: the line above asked whether there is one.
+    const species = plant.species as SpeciesId;
+    const { size, solid } = SPECIES[species];
+    const { first, count } = this.#set.of[species];
+    const { x, z, variety } = plant;
+    const grown = ((size[0] + size[1]) / 2) * plant.size;
+    return {
+      x,
+      y: this.#land.heightAt(x, z) - 0.05,
+      z,
+      model: first + (variety % count),
+      size: grown,
+      turn: Math.atan2(plant.faceX, plant.faceZ) - (plant.turn * Math.PI) / 180,
+      tint: tintOf(species, variety, first),
+      solid: solid * grown,
+    };
+  }
+
+  /** What was planted by hand in the settlements that reach a spot. Mostly none, at next to no cost. */
+  *#handPlants(x: number, z: number, reach: number): Iterable<HandPlanted> {
+    for (const town of this.townsNear(x, z)) {
+      if (Math.hypot(town.x - x, town.z - z) > town.extent + reach) continue;
+      const plan = this.#land.planOf(town.settlement.id);
+      if (plan.plants.length === 0) continue;
+      let own = this.#byHand.get(plan);
+      if (!own) {
+        own = plan.plants.flatMap((plant) => {
+          const planted = this.plantByHand(plant);
+          return planted ? [{ planted, isScrub: UNDERGROWTH.has(plant.species) }] : [];
+        });
+        this.#byHand.set(plan, own);
+      }
+      yield* own;
+    }
   }
 
   /** Whether a planted thing is a big rock or a cliff, which is not a tree. */
@@ -312,8 +431,7 @@ export class Planter {
     const { size, tones, solid } = SPECIES[species];
     const { first, count } = this.#set.of[species];
     const grown = (size[0] + (size[1] - size[0]) * hash(i, j, salt)) * scale;
-    let left = hash(i, j, salt + 1) * tones.reduce((sum, t) => sum + t[3], 0);
-    const tone = tones.find((t) => (left -= t[3]) <= 0) ?? tones[0];
+    const tone = toneOf(tones, hash(i, j, salt + 1));
     // Near each other only two shapes of a species grow, so fewer drawings are needed.
     const usual = Math.floor(
       hash(Math.floor(x / SHAPE_REGION), Math.floor(z / SHAPE_REGION), first) * count,
@@ -395,6 +513,20 @@ function pickTerrain(weights: readonly number[], roll: number): keyof typeof HAB
   let left = roll;
   const found = TERRAINS.find((_, t) => (left -= weights[t] ?? 0) <= 0);
   return found ?? 'plains';
+}
+
+/** Picks one of a species' colours by a number from 0 to 1. */
+function toneOf(tones: Species['tones'], roll: number): Species['tones'][number] {
+  let left = roll * tones.reduce((sum, t) => sum + t[3], 0);
+  // Safe: every species has at least one colour.
+  return tones.find((t) => (left -= t[3]) <= 0) ?? (tones[0] as Species['tones'][number]);
+}
+
+/** The colour of a plant put by hand. `first` is the first model of its species. */
+function tintOf(species: SpeciesId, variety: number, first: number): Planted['tint'] {
+  const [r, g, b] = toneOf(SPECIES[species].tones, hash(variety, first, 31));
+  const light = 0.88 + hash(variety, first, 32) * 0.24;
+  return [r * light, g * light, b * light];
 }
 
 /** Picks from a mix by a number from 0 to 1. */
