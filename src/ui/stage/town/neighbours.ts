@@ -170,7 +170,8 @@ const boarded: Maker = (site) => {
     const tint = darker('#b89c78', 0.85 + rand() * 0.25);
     m.beam([-0.95, y - tilt, 0.05], [0.95, y + tilt, 0.05], 0.05, { skin: 'planks', tint }, 0.24);
     m.detail(() => {
-      for (const way of [-1, 1]) m.box(way * 0.8, y + way * tilt * 0.84, 0.09, 0.05, 0.05, 0.02, IRON);
+      for (const way of [-1, 1])
+        m.box(way * 0.8, y + way * tilt * 0.84, 0.09, 0.05, 0.05, 0.02, IRON);
     });
   }
 };
@@ -193,7 +194,11 @@ const pond: Maker = (site) => {
   for (let i = 0; i < count; i++) {
     const [x, , z] = rim(i, 1.03);
     m.at(x, low - 0.35, z, -(i / count) * Math.PI * 2, () =>
-      m.box(0, 0, 0, 0.5, 0.52 + rand() * 0.05, 0.86, { skin: 'ashlar', tint: '#e6dfcc', low: 0.8 }),
+      m.box(0, 0, 0, 0.5, 0.52 + rand() * 0.05, 0.86, {
+        skin: 'ashlar',
+        tint: '#e6dfcc',
+        low: 0.8,
+      }),
     );
   }
   m.detail(() => {
@@ -331,7 +336,12 @@ const goat: Maker = (site) => {
     m.box(0, hy * size - 0.02, hz * size, 0.13, 0.16, 0.28, coat);
     m.detail(() => {
       for (const way of [-1, 1]) {
-        m.beam([way * 0.05, hy * size + 0.12, hz * size - 0.08], [way * 0.1, hy * size + 0.3, hz * size - 0.24], 0.035, dark);
+        m.beam(
+          [way * 0.05, hy * size + 0.12, hz * size - 0.08],
+          [way * 0.1, hy * size + 0.3, hz * size - 0.24],
+          0.035,
+          dark,
+        );
         m.box(way * 0.12, hy * size + 0.06, hz * size - 0.08, 0.12, 0.04, 0.06, coat);
       }
       m.box(0, hy * size - 0.12, hz * size + 0.08, 0.04, 0.12, 0.04, dark);

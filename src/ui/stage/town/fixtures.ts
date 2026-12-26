@@ -5,7 +5,7 @@
  * encampment.ts, those of yards and fields in yards.ts, furniture in indoors.ts.
  *
  * Depends on: the building kit (mason, parts, clutter, roofs, site, style),
- * encampment.ts, yards.ts, indoors.ts.
+ * encampment.ts, yards.ts, indoors.ts, neighbours.ts.
  */
 import type { FixtureKind } from '../../../core/townPlan';
 import { barrel, crate, firewood, GOODS, heap, jar, pot, sack, WOOD } from './clutter';
@@ -13,6 +13,7 @@ import { darker, type Coat, type Mason } from './mason';
 import { ARMY } from './encampment';
 import { FURNITURE } from './indoors';
 import { IRON, lantern } from './parts';
+import { NEIGHBOURS } from './neighbours';
 import { layRoof } from './roofs';
 import type { Site } from './site';
 import type { Style } from './style';
@@ -376,6 +377,7 @@ const KINDS: Readonly<Record<FixtureKind, (site: Site, style: Style) => void>> =
   ...ARMY,
   ...YARD,
   ...FURNITURE,
+  ...NEIGHBOURS,
   well,
   stall,
   lamp,

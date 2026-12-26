@@ -799,7 +799,18 @@
                               "seal",
                               "drystone",
                               "lean-to",
-                              "bedrolls"
+                              "bedrolls",
+                              "bridge-side",
+                              "bare-stall",
+                              "grain-scales",
+                              "boarded",
+                              "pond",
+                              "fish-rack",
+                              "boat",
+                              "goat",
+                              "empty-peg",
+                              "new-turf",
+                              "bucket"
                             ],
                             "description": "What it is."
                           },
@@ -1154,7 +1165,18 @@
                     "seal",
                     "drystone",
                     "lean-to",
-                    "bedrolls"
+                    "bedrolls",
+                    "bridge-side",
+                    "bare-stall",
+                    "grain-scales",
+                    "boarded",
+                    "pond",
+                    "fish-rack",
+                    "boat",
+                    "goat",
+                    "empty-peg",
+                    "new-turf",
+                    "bucket"
                   ],
                   "description": "What it is."
                 },

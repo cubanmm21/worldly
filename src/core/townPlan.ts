@@ -182,6 +182,18 @@ export const FIXTURE_KINDS = [
   'drystone',
   'lean-to',
   'bedrolls',
+  // Of Stowbridge and Kingstead.
+  'bridge-side',
+  'bare-stall',
+  'grain-scales',
+  'boarded',
+  'pond',
+  'fish-rack',
+  'boat',
+  'goat',
+  'empty-peg',
+  'new-turf',
+  'bucket',
 ] as const;
 /** The kinds of small things standing about. */
 export type FixtureKind = (typeof FIXTURE_KINDS)[number];
@@ -621,6 +633,13 @@ export const SOLID_SIZES: Readonly<Partial<Record<FixtureKind, readonly [number,
   stakes: [3, 0.9],
   drystone: [3.4, 0.8],
   'lean-to': [2.8, 2.1],
+  'bridge-side': [13.4, 0.8],
+  'bare-stall': [3.2, 2],
+  'grain-scales': [3.4, 1.6],
+  pond: [8, 5.8],
+  'fish-rack': [3.6, 1.4],
+  boat: [4, 1.7],
+  goat: [0.5, 1.1],
 };
 
 /** A rectangle on the ground, turned to face a direction. */
