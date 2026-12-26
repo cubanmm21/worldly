@@ -1,0 +1,145 @@
+{
+  "$schema": "./injuries.schema.json",
+  "injuries": [
+    {
+      "id": "deep-cut",
+      "name": "Deep cut",
+      "description": "It pulls open whenever you forget about it.",
+      "causes": ["cut", "bite"],
+      "weight": 6,
+      "severe": false,
+      "days": 12,
+      "skills": {
+        "athletics": -1,
+        "melee": -1
+      }
+    },
+    {
+      "id": "gashed-face",
+      "name": "Gashed face",
+      "description": "It will close. It will not be the same face.",
+      "causes": ["cut", "bite"],
+      "weight": 2,
+      "severe": true,
+      "days": 20,
+      "skills": {
+        "persuasion": -2
+      }
+    },
+    {
+      "id": "pierced-shoulder",
+      "name": "Pierced shoulder",
+      "description": "The arm goes up only so far, and then you know it.",
+      "causes": ["stab"],
+      "weight": 6,
+      "severe": false,
+      "days": 16,
+      "skills": {
+        "archery": -2,
+        "melee": -1
+      }
+    },
+    {
+      "id": "pierced-side",
+      "name": "Pierced side",
+      "description": "Every deep breath is a decision.",
+      "causes": ["stab"],
+      "weight": 3,
+      "severe": true,
+      "days": 24,
+      "skills": {
+        "athletics": -2,
+        "melee": -1
+      }
+    },
+    {
+      "id": "cracked-ribs",
+      "name": "Cracked ribs",
+      "description": "Do not laugh. Do not cough. Do not lift.",
+      "causes": ["crush", "collision", "fall"],
+      "weight": 6,
+      "severe": false,
+      "days": 20,
+      "skills": {
+        "athletics": -2
+      }
+    },
+    {
+      "id": "broken-hand",
+      "name": "Broken hand",
+      "description": "The fingers have opinions of their own for now.",
+      "causes": ["crush", "collision"],
+      "weight": 3,
+      "severe": true,
+      "days": 30,
+      "skills": {
+        "melee": -2,
+        "archery": -2
+      }
+    },
+    {
+      "id": "ringing-head",
+      "name": "Ringing head",
+      "description": "Sounds arrive late, and light is too loud.",
+      "causes": ["crush", "collision", "fall"],
+      "weight": 4,
+      "severe": false,
+      "days": 8,
+      "skills": {
+        "lore": -2,
+        "survival": -1
+      }
+    },
+    {
+      "id": "wrenched-leg",
+      "name": "Wrenched leg",
+      "description": "It carries you, and complains with every step.",
+      "causes": ["fall", "bite"],
+      "weight": 5,
+      "severe": false,
+      "days": 14,
+      "skills": {
+        "athletics": -2,
+        "stealth": -1
+      }
+    },
+    {
+      "id": "torn-forearm",
+      "name": "Torn forearm",
+      "description": "Four neat holes, and a great deal between them.",
+      "causes": ["bite"],
+      "weight": 5,
+      "severe": true,
+      "days": 18,
+      "skills": {
+        "melee": -1,
+        "archery": -1
+      }
+    },
+    {
+      "id": "blood-loss",
+      "name": "Blood loss",
+      "description": "Pale, cold, and tired by noon.",
+      "causes": ["bleeding", "cut", "stab"],
+      "weight": 4,
+      "severe": false,
+      "days": 8,
+      "skills": {
+        "athletics": -1,
+        "survival": -1
+      }
+    },
+    {
+      "id": "water-in-the-lungs",
+      "name": "Water in the lungs",
+      "description": "You are out of the water. Some of it came with you.",
+      "causes": ["water"],
+      "weight": 6,
+      "severe": false,
+      "days": 10,
+      "skills": {
+        "athletics": -2
+      }
+    }
+  ]
+}

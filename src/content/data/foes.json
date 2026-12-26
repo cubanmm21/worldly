@@ -1,0 +1,386 @@
+{
+  "$schema": "./foes.schema.json",
+  "foes": [
+    {
+      "id": "bandit",
+      "name": "Bandit",
+      "description": "Someone with an axe, a hungry look, and nothing to go home to.",
+      "kind": "person",
+      "attributes": {
+        "might": 4,
+        "grace": 3,
+        "grit": 3,
+        "wits": 3,
+        "will": 3,
+        "charm": 2
+      },
+      "skills": {
+        "melee": 1,
+        "athletics": 1
+      },
+      "health": 22,
+      "speed": 9,
+      "height": 1.75,
+      "radius": 0.35,
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#6b5a48", "#4a4038", "#453024"]
+        },
+        "padding": {
+          "piece": "jerkin",
+          "colours": ["#5a4634", "#453024"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#4a4038"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "mainHand": {
+          "piece": "axe",
+          "colours": ["#858c94", "#85592f", "#858c94"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6e4526", "#d0a044"]
+        }
+      },
+      "natural": null,
+      "hide": 0,
+      "nerve": 45,
+      "cunning": 60,
+      "leader": false,
+      "fearsFire": false,
+      "robs": true,
+      "xp": 30
+    },
+    {
+      "id": "bandit-spearman",
+      "name": "Bandit spearman",
+      "description": "Keeps you at the far end of the spear, and has learned why that matters.",
+      "kind": "person",
+      "attributes": {
+        "might": 4,
+        "grace": 3,
+        "grit": 4,
+        "wits": 3,
+        "will": 3,
+        "charm": 2
+      },
+      "skills": {
+        "melee": 2,
+        "athletics": 1
+      },
+      "health": 24,
+      "speed": 9,
+      "height": 1.75,
+      "radius": 0.35,
+      "outfit": {
+        "head": {
+          "piece": "kettleHelm",
+          "colours": ["#858c94", "#e2d4b2"]
+        },
+        "body": {
+          "piece": "tunic",
+          "colours": ["#5a5248", "#6b3a2c", "#453024"]
+        },
+        "padding": {
+          "piece": "gambeson",
+          "colours": ["#7a6a50", "#453024"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#4a4038"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "mainHand": {
+          "piece": "spear",
+          "colours": ["#85592f", "#858c94"]
+        },
+        "belt1": {
+          "piece": "knife",
+          "colours": ["#453024", "#858c94"]
+        }
+      },
+      "natural": null,
+      "hide": 0,
+      "nerve": 50,
+      "cunning": 65,
+      "leader": false,
+      "fearsFire": false,
+      "robs": true,
+      "xp": 35
+    },
+    {
+      "id": "bandit-archer",
+      "name": "Bandit archer",
+      "description": "Thin, patient, and never where the fighting is.",
+      "kind": "person",
+      "attributes": {
+        "might": 3,
+        "grace": 4,
+        "grit": 2,
+        "wits": 4,
+        "will": 3,
+        "charm": 2
+      },
+      "skills": {
+        "archery": 2,
+        "stealth": 2
+      },
+      "health": 17,
+      "speed": 9,
+      "height": 1.75,
+      "radius": 0.35,
+      "outfit": {
+        "head": {
+          "piece": "hood",
+          "colours": ["#4a4a3a", "#5a4634"]
+        },
+        "body": {
+          "piece": "tunic",
+          "colours": ["#5a5a44", "#4a4038", "#453024"]
+        },
+        "straps": {
+          "piece": "baldric",
+          "colours": ["#453024", "#858c94"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#4a4034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "back": {
+          "piece": "quiver",
+          "colours": ["#6e4526", "#6b3a2c"]
+        },
+        "offHand": {
+          "piece": "bow",
+          "colours": ["#85592f", "#d8c8a0"]
+        },
+        "belt1": {
+          "piece": "knife",
+          "colours": ["#453024", "#858c94"]
+        }
+      },
+      "natural": null,
+      "hide": 0,
+      "nerve": 35,
+      "cunning": 70,
+      "leader": false,
+      "fearsFire": false,
+      "robs": true,
+      "xp": 35
+    },
+    {
+      "id": "bandit-captain",
+      "name": "Bandit captain",
+      "description": "Wears the best of what they have taken. The others look here before they do anything.",
+      "kind": "person",
+      "attributes": {
+        "might": 5,
+        "grace": 4,
+        "grit": 5,
+        "wits": 4,
+        "will": 5,
+        "charm": 4
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 2,
+        "persuasion": 2
+      },
+      "health": 36,
+      "speed": 9,
+      "height": 1.75,
+      "radius": 0.35,
+      "outfit": {
+        "head": {
+          "piece": "norseHelm",
+          "colours": ["#5a5652", "#858c94"]
+        },
+        "body": {
+          "piece": "tunic",
+          "colours": ["#6b2f2a", "#3c3028", "#453024"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#6a6660", "#858c94"]
+        },
+        "straps": {
+          "piece": "baldric",
+          "colours": ["#453024", "#d0a044"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#3c3028", "#453024"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "hands": {
+          "piece": "bracers",
+          "colours": ["#453024", "#858c94"]
+        },
+        "mainHand": {
+          "piece": "armingSword",
+          "colours": ["#aab2ba", "#d0a044", "#453024"]
+        },
+        "offHand": {
+          "piece": "buckler",
+          "colours": ["#858c94", "#d0a044"]
+        },
+        "neck": {
+          "piece": "torc",
+          "colours": ["#d0a044"]
+        }
+      },
+      "natural": null,
+      "hide": 0,
+      "nerve": 70,
+      "cunning": 85,
+      "leader": true,
+      "fearsFire": false,
+      "robs": true,
+      "xp": 80
+    },
+    {
+      "id": "wolf",
+      "name": "Wolf",
+      "description": "Grey, narrow, and in no hurry. It is looking past you, at the others.",
+      "kind": "beast",
+      "attributes": {
+        "might": 4,
+        "grace": 5,
+        "grit": 3,
+        "wits": 3,
+        "will": 3,
+        "charm": 1
+      },
+      "skills": {
+        "melee": 1,
+        "athletics": 2,
+        "stealth": 3
+      },
+      "health": 15,
+      "speed": 13,
+      "height": 0.8,
+      "radius": 0.4,
+      "outfit": {},
+      "natural": "jaws",
+      "hide": 0,
+      "nerve": 40,
+      "cunning": 60,
+      "leader": false,
+      "fearsFire": true,
+      "robs": false,
+      "xp": 20
+    },
+    {
+      "id": "old-wolf",
+      "name": "Old wolf",
+      "description": "Scarred about the muzzle, and a head taller than the rest.",
+      "kind": "beast",
+      "attributes": {
+        "might": 5,
+        "grace": 5,
+        "grit": 5,
+        "wits": 4,
+        "will": 5,
+        "charm": 1
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 3,
+        "stealth": 3
+      },
+      "health": 28,
+      "speed": 13,
+      "height": 1.0,
+      "radius": 0.45,
+      "outfit": {},
+      "natural": "jaws",
+      "hide": 1,
+      "nerve": 60,
+      "cunning": 80,
+      "leader": true,
+      "fearsFire": true,
+      "robs": false,
+      "xp": 50
+    },
+    {
+      "id": "scrattling",
+      "name": "Scrattling",
+      "description": "Waist-high and all elbows, on broad, splayed feet. Alone, it runs. It is seldom alone.",
+      "kind": "creature",
+      "attributes": {
+        "might": 2,
+        "grace": 5,
+        "grit": 2,
+        "wits": 3,
+        "will": 1,
+        "charm": 1
+      },
+      "skills": {
+        "melee": 2,
+        "athletics": 2,
+        "stealth": 3
+      },
+      "health": 12,
+      "speed": 10,
+      "height": 0.95,
+      "radius": 0.28,
+      "outfit": {},
+      "natural": "claws",
+      "hide": 0,
+      "nerve": 20,
+      "cunning": 45,
+      "leader": false,
+      "fearsFire": true,
+      "robs": false,
+      "xp": 12
+    },
+    {
+      "id": "scrattling-slinger",
+      "name": "Scrattling stone-thrower",
+      "description": "It has filled its cheeks with pebbles, and spits them into its palm one at a time.",
+      "kind": "creature",
+      "attributes": {
+        "might": 2,
+        "grace": 5,
+        "grit": 2,
+        "wits": 3,
+        "will": 1,
+        "charm": 1
+      },
+      "skills": {
+        "archery": 2,
+        "athletics": 2,
+        "stealth": 3
+      },
+      "health": 10,
+      "speed": 10,
+      "height": 0.95,
+      "radius": 0.28,
+      "outfit": {},
+      "natural": "stones",
+      "hide": 0,
+      "nerve": 15,
+      "cunning": 55,
+      "leader": false,
+      "fearsFire": true,
+      "robs": false,
+      "xp": 12
+    }
+  ]
+}

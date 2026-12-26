@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "armour": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]{0,63}$",
+            "description": "The id of the piece that shows it, e.g. \"gambeson\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Name shown to the player."
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "head",
+              "body",
+              "padding",
+              "armour",
+              "straps",
+              "over",
+              "legs",
+              "feet",
+              "hands",
+              "back",
+              "mainHand",
+              "offHand",
+              "belt1",
+              "belt2",
+              "belt3",
+              "neck",
+              "ring1",
+              "ring2"
+            ],
+            "description": "Where it is worn. Shields are held in the off hand."
+          },
+          "armour": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6,
+            "multipleOf": 0.5,
+            "description": "Taken off every hit. The halves of all pieces are added up, then rounded down."
+          },
+          "defence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "description": "Added to defence while it is held: each point makes hitting 3% harder."
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 40,
+            "description": "Weight in kilograms. Slows, and drags in water."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slot",
+          "armour",
+          "defence",
+          "weight"
+        ],
+        "additionalProperties": false,
+        "description": "Something that keeps a body whole."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "armour"
+  ],
+  "additionalProperties": false
+}

@@ -9,12 +9,13 @@ import type { Animal } from './animals';
 import type { CharacterData } from './character';
 import type { Layout } from './layout';
 import type { Remark } from './remarks';
+import type { FightContent } from './fight/fight';
 import type { Resident } from './residents';
 import type { SceneLibrary } from './scene';
 import type { PlaceText } from './world';
 
 /** All game data, each kind by ID. */
-export interface GameContent extends CharacterData {
+export interface GameContent extends CharacterData, FightContent {
   /** By size and land, e.g. "village-marsh". */
   readonly places: Readonly<Record<string, PlaceText>>;
   readonly scenes: SceneLibrary;
