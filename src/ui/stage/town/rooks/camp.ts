@@ -44,7 +44,13 @@ function frame(site: Site, coat: Coat, isWhole: boolean): void {
   for (const s of [-1, 1]) {
     const tall = isWhole || s > 0 ? front : front * 0.6;
     const x = s * wide;
-    pole(site, [x, foot(site, x, deep, 0.3), deep], [x * 0.96, tall + 0.2, deep - 0.06], 0.11, coat);
+    pole(
+      site,
+      [x, foot(site, x, deep, 0.3), deep],
+      [x * 0.96, tall + 0.2, deep - 0.06],
+      0.11,
+      coat,
+    );
     pole(site, [x, foot(site, x, -deep, 0.3), -deep], [x, back + 0.18, -deep], 0.1, coat);
     if (!isWhole) continue;
     pole(site, [x * 0.98, front, deep + 0.18], [x, back, -deep - 0.25], 0.08, coat);
@@ -89,12 +95,7 @@ const cover =
     const lip = site.between(0.32, 0.5);
     sheet(
       site,
-      [
-        [-w, front + 0.14 - lip, deep + 0.22],
-        [w, front + 0.12 - lip, deep + 0.22],
-        top[0],
-        top[1],
-      ],
+      [[-w, front + 0.14 - lip, deep + 0.22], [w, front + 0.12 - lip, deep + 0.22], top[0], top[1]],
       tints,
       { skin, across: 6, up: 1, sag: 0, ragged: 0.14 },
     );
@@ -120,7 +121,8 @@ const cover =
     }
     if (site.chance(0.6)) {
       skull(site.mason, 0.1, front + 0.18, deep + 0.2, 1.1);
-      for (const s of [-1, 1]) feather(site.mason, [s * 0.2, front + 0.2, deep + 0.15], 0.45, s * 0.12, 0);
+      for (const s of [-1, 1])
+        feather(site.mason, [s * 0.2, front + 0.2, deep + 0.15], 0.45, s * 0.12, 0);
     }
   };
 
@@ -222,7 +224,10 @@ const firePit: Maker = (site) => {
 const fireHigh: Maker = (site) => {
   for (const turn of [0.4, 1.5, 2.6]) {
     const [x, z] = [Math.sin(turn) * 0.75, Math.cos(turn) * 0.75];
-    site.mason.beam([x, 0.12, z], [-x * 0.6, 0.42, -z * 0.6], 0.16, { skin: 'bark', tint: '#5d5048' });
+    site.mason.beam([x, 0.12, z], [-x * 0.6, 0.42, -z * 0.6], 0.16, {
+      skin: 'bark',
+      tint: '#5d5048',
+    });
   }
   site.mason.at(0.35, 0, 0, 0, () => flames(site, 0.14, 1.15, 6));
   site.lamp(0, 1.2, 0);
@@ -279,7 +284,13 @@ const washing: Maker = (site) => {
           [x - 0.02, y0],
           [x + wide - 0.12, y1],
         ] as const) {
-          m.quad([at, y - 0.62, 0.09], [at + 0.15, y - 0.62, 0.09], [at + 0.14, y, 0.02], [at, y, 0.02], cloth);
+          m.quad(
+            [at, y - 0.62, 0.09],
+            [at + 0.15, y - 0.62, 0.09],
+            [at + 0.14, y, 0.02],
+            [at, y, 0.02],
+            cloth,
+          );
         }
       }
       x += wide + site.between(0.12, 0.4);
@@ -329,7 +340,10 @@ function goat(site: Site, pose: 0 | 1 | 2, tint: string): void {
     m.beam([0, nod, 0.18], [0, nod - 0.15, 0.17], 0.035, dark);
     for (const s of [-1, 1]) {
       m.beam([s * 0.05, 0.05, 0.02], [s * 0.17, 0.02, -0.02], 0.045, coat, 0.07);
-      m.beam([s * 0.035, 0.08, 0], [s * 0.06, 0.24, -0.1], 0.035, { skin: 'plain', tint: '#6b5f50' });
+      m.beam([s * 0.035, 0.08, 0], [s * 0.06, 0.24, -0.1], 0.035, {
+        skin: 'plain',
+        tint: '#6b5f50',
+      });
       m.box(s * 0.058, 0.01, 0.07, 0.012, 0.03, 0.03, { skin: 'plain', tint: '#1d1916' });
     }
   });
@@ -393,7 +407,8 @@ const treeFloor: Maker = (site) => {
   }
   for (const s of [-1, 1]) {
     pole(site, [-half - 0.2, high - 0.08, s * 0.7], [half + 0.2, high - 0.08, s * 0.7], 0.13);
-    for (const x of [-1, 1]) pole(site, [x * 0.3, high - 1.35, s * 0.3], [x * 1.25, high - 0.1, s * 0.75], 0.1);
+    for (const x of [-1, 1])
+      pole(site, [x * 0.3, high - 1.35, s * 0.3], [x * 1.25, high - 0.1, s * 0.75], 0.1);
   }
   // A rail on three sides, with a hide on it against arrows and wind.
   const post = (x: number, z: number): void => pole(site, [x, high, z], [x, high + 0.85, z], 0.07);
@@ -448,7 +463,12 @@ const crowStake: Maker = (site) => {
     [0.13, 0.32],
   ] as const) {
     m.beam([lean + x * 0.4, tall - 0.15, 0.04], [lean + x, tall - 0.2 - long, 0.05], 0.016, CORD);
-    m.beam([lean + x - 0.06, tall - 0.22 - long, 0.05], [lean + x + 0.07, tall - 0.25 - long, 0.05], 0.035, BONE);
+    m.beam(
+      [lean + x - 0.06, tall - 0.22 - long, 0.05],
+      [lean + x + 0.07, tall - 0.25 - long, 0.05],
+      0.035,
+      BONE,
+    );
   }
   if (site.chance(0.4)) skull(m, lean, tall - 0.02, 0.02, 0.6);
 };
@@ -458,7 +478,13 @@ const scraps: Maker = (site) => {
   for (let i = 0; i < 6; i++) {
     const turn = i * 2.3 + site.between(0, 0.8);
     const out = site.between(0.25, 1.2);
-    bone(site, Math.sin(turn) * out, Math.cos(turn) * out, site.between(0.16, 0.36), site.between(0, 6));
+    bone(
+      site,
+      Math.sin(turn) * out,
+      Math.cos(turn) * out,
+      site.between(0.16, 0.36),
+      site.between(0, 6),
+    );
   }
   const [x, z] = [site.between(-0.6, 0.6), site.between(-0.6, 0.6)];
   site.mason.at(x, foot(site, x, z, 0.02), z, 1, () =>
@@ -488,7 +514,12 @@ const midden: Maker = (site) => {
     const out = 0.35 + (i % 3) * 0.36;
     const y = 0.6 - out * 0.42;
     const [x, z] = [Math.sin(turn) * out, Math.cos(turn) * out * 0.8];
-    m.beam([x, y - 0.08, z], [x * 1.25, y + site.between(0.02, 0.2), z * 1.3], 0.05, i % 3 ? BONE : BOARD);
+    m.beam(
+      [x, y - 0.08, z],
+      [x * 1.25, y + site.between(0.02, 0.2), z * 1.3],
+      0.05,
+      i % 3 ? BONE : BOARD,
+    );
   }
   skull(m, 0.45, 0.42, 0.42, 1, 0.5);
   sheet(

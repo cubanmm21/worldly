@@ -4,7 +4,7 @@
  * +z, with the ground at y = 0. An army's things are in encampment.ts.
  *
  * Depends on: the building kit (mason, parts, clutter, roofs, site, style),
- * encampment.ts.
+ * encampment.ts, rooks/.
  */
 import type { FixtureKind } from '../../../core/townPlan';
 import { barrel, crate, firewood, GOODS, heap, jar, pot, sack, WOOD } from './clutter';
@@ -12,6 +12,7 @@ import { darker, type Coat, type Mason } from './mason';
 import { ARMY } from './encampment';
 import { IRON, lantern } from './parts';
 import { layRoof } from './roofs';
+import { ROOKS } from './rooks';
 import type { Site } from './site';
 import type { Style } from './style';
 
@@ -371,6 +372,7 @@ function fence(site: Site, style: Style): void {
 
 const KINDS: Readonly<Record<FixtureKind, (site: Site, style: Style) => void>> = {
   ...ARMY,
+  ...ROOKS,
   well,
   stall,
   lamp,
