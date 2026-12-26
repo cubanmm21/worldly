@@ -218,47 +218,14 @@ const sabre: Piece = {
   },
 };
 
-/** A long, gently curved sword with a round guard and a wrapped hilt. */
+/** A long, gently curved sword with a pierced guard and a grip wrapped over ray skin. */
 const katana: Piece = {
-  colours: ['#c4ccd4', '#d0a044', '#33405e'],
+  colours: ['#c4ccd4', '#d0a044', '#33405e', '#e8dcc0'],
   hold: 'long',
+  handle: 0.0145,
   make: (shop, colours) => {
     const [steel, brass, wrap] = [pick(colours, 0), pick(colours, 1), pick(colours, 2)];
-    const { sculpt: s, side } = shop;
-    const hang = `grip${side}`;
-    inHand(shop, () => {
-      const cord = ramp(wrap);
-      const ray = ramp('#e8dcc0');
-      handle(s, hang, -0.17, 0.05, 0.0135, (at) =>
-        (at.x + at.y) % 4 === 0 ? tone(ray, 0.7, at, 0) : tone(cord, 0.5, at, 0.3),
-      );
-      s.ball([0, -0.172, 0], [0.015, 0.01, 0.017], {
-        hang,
-        patch: knob(brass),
-        around: 6,
-        rows: 3,
-      });
-      s.ball([0, 0.055, 0], [0.034, 0.007, 0.038], {
-        hang,
-        patch: patch(12, 4, metal(brass, { base: 0.5 }), STEEL),
-        around: 10,
-        rows: 3,
-      });
-      blade(
-        s,
-        hang,
-        [
-          [0, 0.06, 0],
-          [0, 0.33, 0.012],
-          [0, 0.6, 0.004],
-          [0, 0.84, -0.032],
-        ],
-        (v) => (v < 0.93 ? 0.021 - v * 0.003 : 0.018 * (1 - (v - 0.93) / 0.075)),
-        0.008,
-        bladePaint(steel, { wave: true }),
-        10,
-      );
-    });
+    fromModel(shop, 'model.katana', [steel, brass, wrap, colours[3] ?? '#e8dcc0', steel]);
   },
 };
 

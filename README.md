@@ -146,6 +146,10 @@ list appears in the game's credits.
 | `model.armingsword` | A one-handed sword with a fullered, tapering blade, a brass guard, a grip wound in leather cord, and a wheel pommel. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py) |
 | `model.mace` | A mace with seven pierced steel flanges, a wooden haft held by riveted straps, a leather grip, and brass fittings. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/mace.py) |
 | `model.kettlehelm` | A wide-brimmed kettle helm with a comb, a riveted band, and a rolled edge. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kettlehelm.py) |
+| `model.samurai` | A samurai's armour laid flat: cuirass of laced plates with a crest, skirt panels, shoulder guards, straps, and a tied sash. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/samurai.py) |
+| `model.kabuto` | A samurai's helmet: a ridged and riveted bowl, a brim, a laced neck guard with turned-back wings, and gilt horns with a crest. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kabuto.py) |
+| `model.katana` | A curved, single-edged sword with a temper line, a brass collar, a pierced round guard, and a grip wrapped in diamonds over ray skin. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/katana.py) |
+| `model.sandals` | Straw sandals tied with rope over split-toed socks. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/sandals.py) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License

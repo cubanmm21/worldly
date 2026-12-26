@@ -300,6 +300,46 @@
         "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kettlehelm.py)",
         "prompt": "A soldier's kettle helm, beaten by hand, at the level of detail of the great helm, baked onto few triangles in sharp pixels."
       }
+    },
+    {
+      "id": "model.samurai",
+      "path": "models/samurai.json",
+      "description": "A samurai's armour laid flat: cuirass of laced plates with a crest, skirt panels, shoulder guards, straps, and a tied sash.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/samurai.py)",
+        "prompt": "A slim suit of late medieval Japanese armour at the level of detail of the plate suit: lacquered plates with bevelled heads, rows of braided silk cords in real relief, gilt edges and mounts, crossed stitches, and a knotted sash, baked onto few triangles in sharp pixels, and fitting any body."
+      }
+    },
+    {
+      "id": "model.kabuto",
+      "path": "models/kabuto.json",
+      "description": "A samurai's helmet: a ridged and riveted bowl, a brim, a laced neck guard with turned-back wings, and gilt horns with a crest.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kabuto.py)",
+        "prompt": "A ridged Japanese helmet at the level of detail of the great helm: plates with raised seams and small rivets, gilt strips down the front, a laced neck guard, turned-back wings, and a horned crest, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.katana",
+      "path": "models/katana.json",
+      "description": "A curved, single-edged sword with a temper line, a brass collar, a pierced round guard, and a grip wrapped in diamonds over ray skin.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/katana.py)",
+        "prompt": "A katana at the level of detail of the longsword: a ridged blade with a waving temper line, a pierced guard, a collar, and a diamond-wrapped grip over ray skin, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.sandals",
+      "path": "models/sandals.json",
+      "description": "Straw sandals tied with rope over split-toed socks.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/sandals.py)",
+        "prompt": "Woven straw sandals with twisted ropes over stitched, split-toed white socks, at the level of detail of the plate suit, baked onto few triangles in sharp pixels."
+      }
     }
   ]
 }
