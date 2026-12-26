@@ -194,6 +194,8 @@ export class Grass implements Layer {
   readonly #colourAt: GroundColour;
   readonly #material: Material;
   readonly #patches = new Map<string, Patch>();
+  /** Patches that must be made anew. The old ones stay until then. */
+  readonly #stale = new Set<string>();
   readonly #drifts = createNoise('nature:drifts');
   readonly #tuft = crossedCards();
   #x = 0;
@@ -221,7 +223,17 @@ export class Grass implements Layer {
     }
   }
 
+  /** Has the grass within some metres of a spot made anew, after a plan was changed. */
+  renew(x: number, z: number, reach: number): void {
+    for (const { i, j } of squaresAround(x, z, reach, PATCH)) this.#stale.add(`${i}:${j}`);
+  }
+
   next(): Work | undefined {
+    for (const key of this.#stale) {
+      const old = this.#patches.get(key);
+      if (old) return this.#make(old.i, old.j);
+      this.#stale.delete(key);
+    }
     if (this.reach <= 0) return undefined;
     for (const { i, j } of squaresAround(this.#x, this.#z, this.reach + SPARE, PATCH)) {
       if (!this.#patches.has(`${i}:${j}`)) return this.#make(i, j);
@@ -430,7 +442,14 @@ export class Grass implements Layer {
     }
     const patch = { i, j, mesh, lots };
     this.#thin(patch);
-    this.#patches.set(`${i}:${j}`, patch);
+    const key = `${i}:${j}`;
+    const old = this.#patches.get(key)?.mesh;
+    if (old) {
+      this.group.remove(old);
+      old.geometry.dispose();
+    }
+    this.#stale.delete(key);
+    this.#patches.set(key, patch);
   }
 }
 

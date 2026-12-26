@@ -8,8 +8,9 @@
  * grass.ts (drawing it), impostors.ts, materials.ts, trail.ts (trodden
  * grass), pebbles.ts (loose stones). Also quality.ts and work.ts.
  */
-import { Group, type Color } from 'three';
+import { Color, Group, InstancedMesh, Matrix4 } from 'three';
 import type { Land } from '../../../core/land';
+import type { HandPlant } from '../../../core/townPlan';
 import type { Thing } from '../../../core/fights';
 import type { Look } from '../look';
 import type { Quality } from '../quality';
@@ -19,8 +20,9 @@ import { GRASS_COLUMNS, GRASS_ROWS, paintSmallPlants } from './grassSprites';
 import { bakeImpostors, type ImpostorSet } from './impostors';
 import { grassSkin, impostorSkin, modelSkin, type Ranges, type Skin } from './materials';
 import { Pebbles, type Kicker } from './pebbles';
-import { Planter } from './planter';
-import { makeModels, type ModelSet } from './species';
+import { Planter, type Planted } from './planter';
+import type { Model } from './model';
+import { makeModels, SPECIES, type ModelSet, type SpeciesId } from './species';
 import { Trail } from './trail';
 import type { Layer, Work } from '../work';
 
@@ -33,9 +35,40 @@ const SCRUB_FADE = [110, 300] as const;
 const GRASS_FADE = [100, 240] as const;
 /** How far the focus moves before the land around it is looked at again, in metres. */
 const STRIDE = 5;
+/** Ranges for what is seen from any distance. */
+const NEVER_FADES: Ranges = {
+  uFull: { value: 1e6 },
+  uFar: { value: 1e6 },
+  uScrub: { value: 1e6 },
+  uGrass: { value: 1e6 },
+};
 
 /** The models and pictures, which are the same for every world. */
 let kit: { readonly set: ModelSet; readonly impostors: ImpostorSet } | undefined;
+
+/** Something that grew by chance, as the world editor needs to know it. */
+export interface Grown {
+  readonly species: SpeciesId;
+  /** The variety that looks like it, for a plant put by hand. */
+  readonly variety: number;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  /** 1 is the usual size of its kind. */
+  readonly size: number;
+  /** In radians. */
+  readonly turn: number;
+  /** In metres. */
+  readonly height: number;
+  readonly reach: number;
+}
+
+/** One plant by itself, to carry about in the world editor. */
+export interface PlantModel {
+  readonly mesh: InstancedMesh;
+  readonly height: number;
+  readonly reach: number;
+}
 
 /** Every plant and rock around the player. */
 export class Nature {
@@ -52,7 +85,10 @@ export class Nature {
   readonly #forest: Forest;
   readonly #grass: Grass;
   readonly #layers: readonly Layer[];
-  readonly #skins: readonly Skin[];
+  readonly #skins: Skin[];
+  /** Makes the skin of what is carried about, which never fades. Only the world editor needs it. */
+  readonly #makeCarried: () => Skin;
+  #carried: Skin | undefined;
   readonly #owned: { dispose(): void }[] = [];
   readonly #trail = new Trail();
   readonly #makePebbles: (most: number) => Pebbles;
@@ -92,6 +128,7 @@ export class Nature {
     const far = impostorSkin(look, this.#ranges, impostors);
     const grass = grassSkin(look, this.#ranges, this.#trail, plants, GRASS_COLUMNS, GRASS_ROWS);
     this.#skins = [tree, scrub, far];
+    this.#makeCarried = () => modelSkin(look, NEVER_FADES, sheet, false);
     this.#owned.push(sheet, plants, grass, this.#trail);
 
     this.#planter = new Planter(land, cultureAt, set);
@@ -164,6 +201,59 @@ export class Nature {
       z: t.z,
       radius: t.solid,
     }));
+  }
+
+  /**
+   * Has the land within some metres of a spot planted anew, after a plan was
+   * changed. What stands there stays until then. For the world editor.
+   */
+  renew(x: number, z: number, reach: number): void {
+    this.#planter.forget();
+    // Half-finished work may hold what is no longer true. It is begun again.
+    this.#work = undefined;
+    this.#forest.renew(x, z, reach);
+    this.#grass.renew(x, z, reach);
+    this.#settled = false;
+  }
+
+  /** Everything that grew by chance near a spot. For the world editor. */
+  grownNear(x: number, z: number, reach: number): Grown[] {
+    return this.#planter.grownNear(x, z, reach).map((p) => {
+      const { height, reach: wide } = this.#modelOf(p);
+      const { x, y, z, size, turn } = p;
+      const { species, variety } = this.#planter.kindOf(p);
+      const [least, most] = SPECIES[species].size;
+      const measures = {
+        size: (size * 2) / (least + most),
+        height: height * size,
+        reach: wide * size,
+      };
+      return { species, variety, x, y, z, turn, ...measures };
+    });
+  }
+
+  /**
+   * A model of one plant, not turned and with its foot at the origin, to carry about in the
+   * world editor. Remove it from the scene and call `dispose` when done.
+   */
+  modelOf(plant: HandPlant): PlantModel | undefined {
+    const planted = this.#planter.plantByHand(plant);
+    if (!planted) return undefined;
+    const { geometry, height, reach } = this.#modelOf(planted);
+    if (!this.#carried) this.#skins.push((this.#carried = this.#makeCarried()));
+    const mesh = new InstancedMesh(geometry, this.#carried.material, 1);
+    mesh.customDepthMaterial = this.#carried.shadow;
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.setMatrixAt(0, new Matrix4().makeScale(planted.size, planted.size, planted.size));
+    mesh.setColorAt(0, new Color(...planted.tint));
+    mesh.frustumCulled = false;
+    return { mesh, height: height * planted.size, reach: reach * planted.size };
+  }
+
+  #modelOf({ model }: Planted): Model {
+    const made = kit?.set.models[model];
+    if (!made) throw new Error(`There is no model ${model}.`);
+    return made;
   }
 
   /** Keeps trees and bushes out of places, for pictures. Set it before anything there is built. */
