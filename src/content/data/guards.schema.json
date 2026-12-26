@@ -5586,6 +5586,14 @@
             "type": "string",
             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
+          "friendly": {
+            "description": "Nobody means to kill: whoever goes down is only out of it, on both sides, nobody is injured, and nothing is taken. In a \"bout\" the hero fights alone, and in a \"brawl\" the whole party does.",
+            "type": "string",
+            "enum": [
+              "bout",
+              "brawl"
+            ]
+          },
           "flag": {
             "description": "Set once they are beaten.",
             "type": "string",

@@ -220,6 +220,7 @@ export interface Aftermath {
 /**
  * What is left when a fight has ended. Downed ones live with an injury if the
  * fight was not lost, or was lost to robbers; otherwise they are dead for good.
+ * Those whom nobody meant to kill (`kept`) only get up again.
  */
 export function aftermath({ fight, content }: Pick<Bout, 'fight' | 'content'>): Aftermath {
   const { ending } = fight;
@@ -227,12 +228,13 @@ export function aftermath({ fight, content }: Pick<Bout, 'fight' | 'content'>): 
   const dice = new Dice(fight.rng);
   const spared = ending.kind !== 'lost' || ending.robbed;
   const party = fight.fighters.filter(isPlayed).map((f): Survivor => {
-    if (f.state === 'dead' || (f.state === 'downed' && !spared)) {
+    if (f.state === 'dead' || (f.state === 'downed' && !spared && !f.kept)) {
       return { id: f.id, alive: false, health: 0, injuryId: null };
     }
     if (f.state !== 'downed') {
       return { id: f.id, alive: true, health: Math.max(1, f.health), injuryId: null };
     }
+    if (f.kept) return { id: f.id, alive: true, health: 1, injuryId: null };
     const injury = drawInjury(dice, content.injuries, f.lastHurt ?? 'cut');
     return { id: f.id, alive: true, health: 1, injuryId: injury.id };
   });

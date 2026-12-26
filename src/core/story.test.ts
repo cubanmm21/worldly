@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Action } from './actions';
 import { applyEffects } from './applyEffects';
+import { maxHealth } from './character';
 import type { Effect } from './effects';
 import { decide, problemWith } from './fight';
 import { boutOf } from './fights';
@@ -107,6 +108,65 @@ describe('a fight that a scene leads to', () => {
     expect(fled.scene?.passageId).toBe('lost');
     const next = begin(called({ ...fled, scene: null }));
     expect(next.fight!.fight.fighters.filter((f) => f.side === 'foes')).toHaveLength(1);
+  });
+});
+
+describe('a fight among friends', () => {
+  const [thieves] = Object.values(content.guards);
+  const among = (friendly: 'bout' | 'brawl') => ({
+    ...content,
+    guards: { 'cart-thieves': { ...thieves!, friendly } },
+  });
+  /** The fight as it begins, with the hero beaten to the ground or the other side. */
+  function beaten(data: typeof content, side: 'party' | 'foes'): GameState {
+    const now = applyAction(
+      { ...called(), silver: 40 },
+      { type: 'fight', bandId: 'guard-cart-thieves', by: 'them', things: [] },
+      data,
+    );
+    const fight = structuredClone(now.fight!.fight);
+    for (const f of fight.fighters) {
+      if (f.side === side) Object.assign(f, { state: 'downed', health: 0, rose: true });
+    }
+    fight.turn = fight.order.indexOf(fight.fighters.find((f) => f.side !== side)!.id);
+    const ending = { ...now, fight: { ...now.fight!, fight } };
+    const over = applyAction(ending, { type: 'fight-on', action: { type: 'end' } }, data);
+    return applyAction(over, { type: 'leave-fight' }, data);
+  }
+
+  it('kills nobody, takes nothing, and can be tried again', () => {
+    const data = among('brawl');
+    const lost = beaten(data, 'party');
+    expect(lost.fallen).toBeNull();
+    expect(lost.silver).toBe(40);
+    const hero = lost.characters['player']!;
+    expect(hero.health).toBeGreaterThanOrEqual(maxHealth(hero) / 2);
+    expect(hero.injuries).toEqual([]);
+    expect(lost.scene?.passageId).toBe('lost');
+    expect(playTurn(lost, data, (t) => applyEffects(t, [{ fight: 'cart-thieves' }])).call).toBe(
+      'guard-cart-thieves',
+    );
+
+    const won = beaten(data, 'foes');
+    expect(won.scene?.passageId).toBe('won');
+    expect(won.guards['cart-thieves']).toMatchObject({ dead: [], beaten: won.hour });
+  });
+
+  it('is for the hero alone if it is a bout', () => {
+    const join = run(noon, { join: 'bram' });
+    for (const [friendly, count] of [
+      ['bout', 1],
+      ['brawl', 2],
+    ] as const) {
+      const now = applyAction(
+        called(join),
+        { type: 'fight', bandId: 'guard-cart-thieves', by: 'them', things: [] },
+        among(friendly),
+      );
+      const own = now.fight!.fight.fighters.filter((f) => now.party.includes(f.id));
+      expect(own).toHaveLength(count);
+      expect(own.every((f) => f.kept)).toBe(true);
+    }
   });
 });
 

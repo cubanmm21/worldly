@@ -46,6 +46,9 @@ const APART = 1.6;
 /** Tries to find a spot for one of them, and after how many any ground will do. */
 const TRIES = { all: 80, open: 50 } as const;
 
+/** Fights in which nobody means to kill: against the hero alone, or the whole party. */
+export const FRIENDLY = ['bout', 'brawl'] as const;
+
 /** Schema for the guards of one place. */
 export const guardSchema = z
   .strictObject({
@@ -109,6 +112,12 @@ export const guardSchema = z
       .optional()
       .describe(
         'What they say then, instead of attacking. After it they leave the party alone, unless the scene has them attack.',
+      ),
+    friendly: z
+      .enum(FRIENDLY)
+      .optional()
+      .describe(
+        'Nobody means to kill: whoever goes down is only out of it, on both sides, nobody is injured, and nothing is taken. In a "bout" the hero fights alone, and in a "brawl" the whole party does.',
       ),
     flag: idSchema.optional().describe('Set once they are beaten.'),
     effects: z.array(effectSchema).min(1).optional().describe('What happens once they are beaten.'),

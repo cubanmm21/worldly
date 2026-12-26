@@ -8,7 +8,7 @@
   import type { Fight } from '../../core/fight';
 
   /** Every way a fight can end, as the player sees it. */
-  type Outcome = NonNullable<Fight['ending']>['kind'] | 'robbed';
+  type Outcome = NonNullable<Fight['ending']>['kind'] | 'robbed' | 'beaten';
 
   /** What each is called, and what it means. The rules behind it are in core/fight/wounds.ts. */
   const OUTCOMES: Readonly<Record<Outcome, { title: string; means: string }>> = {
@@ -23,6 +23,10 @@
     robbed: {
       title: 'Left lying in the road',
       means: 'They wanted what you carry, not your lives. Whoever still breathes will wake, hurt.',
+    },
+    beaten: {
+      title: 'You are helped up',
+      means: 'Nobody meant to kill anybody. You are winded, and sit down for a while.',
     },
     fled: {
       title: 'You got away',
@@ -45,18 +49,25 @@
   let {
     ending,
     hurt,
+    friendly = false,
     aftermath,
     leave,
   }: {
     ending: NonNullable<Fight['ending']>;
     /** Whether someone of the party lies downed and lives. */
     hurt: boolean;
+    /** Whether it was a fight in which nobody means to kill. */
+    friendly?: boolean;
     /** What the fight leaves behind: injuries, experience, spoils. */
     aftermath?: Snippet | undefined;
     leave: () => void;
   } = $props();
 
-  const outcome = $derived(OUTCOMES[ending.robbed ? 'robbed' : ending.kind]);
+  const outcome = $derived(
+    OUTCOMES[
+      ending.robbed ? 'robbed' : friendly && ending.kind === 'lost' ? 'beaten' : ending.kind
+    ],
+  );
 
   /** The panel itself takes the focus, not the button, so that a key still held does not leave. */
   function focus(element: HTMLElement): void {
@@ -68,8 +79,8 @@
   <h1 id="fight-ended">{outcome.title}</h1>
   <p>
     {outcome.means}
-    {#if hurt && ending.kind !== 'lost'}Whoever went down and still breathes will live, with an
-      injury.{/if}
+    {#if hurt && !friendly && ending.kind !== 'lost'}Whoever went down and still breathes will live,
+      with an injury.{/if}
   </p>
   {@render aftermath?.()}
   <button onclick={leave}>Leave the field <kbd>Enter</kbd></button>

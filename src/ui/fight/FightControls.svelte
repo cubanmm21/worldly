@@ -293,6 +293,7 @@
       <FightEnd
         ending={fight.ending}
         hurt={fight.fighters.some((f) => isPlayed(f) && f.state === 'downed')}
+        friendly={fight.fighters.every((f) => !isPlayed(f) || f.kept)}
         {aftermath}
         leave={() => controls.leave()}
       />

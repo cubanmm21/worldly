@@ -315,6 +315,7 @@ export function checkEnding(fray: Fray): boolean {
   else return false;
   const robbed =
     kind === 'lost' &&
+    !party.every((f) => f.kept) &&
     enemies.some((f) => f.foeId !== null && (content.foes[f.foeId]?.robs ?? false));
   const flag = kind === 'won' && fight.battle && content.battles[fight.battle.id]?.won;
   if (flag) fight.battle?.flags.push(flag);

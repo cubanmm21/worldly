@@ -12,7 +12,7 @@
  * state.ts and content.ts (types).
  */
 import { distanceTo, STARTING_DISTANCE } from './bands';
-import { PLAYER_ID } from './character';
+import { maxHealth, PLAYER_ID } from './character';
 import { mourn } from './companions';
 import type { GameContent } from './content';
 import { awardXp } from './applyEffects';
@@ -58,6 +58,8 @@ import { notice, type Turn } from './turn';
 /** The share of the silver that robbers leave, and that those who yield keep. */
 const LEFT_BY_ROBBERS = 0.2;
 const KEPT_BY_YIELDING = 0.5;
+/** The least share of health with which people get up after a fight among friends. */
+const WINDED = 0.5;
 /** Hours until a robbed hero wakes. */
 const HOURS_OUT_COLD = 6;
 /** How far around a spot is searched for one to stand on, in metres. */
@@ -169,10 +171,16 @@ function placeIn(state: GameState, sent: Places[string] | undefined): { x: numbe
   return isNear && landOf(state).canStand(sent.x, sent.z) ? sent : { x, z };
 }
 
+const isHero = ({ id }: { readonly id: string }): boolean => id === PLAYER_ID;
+
 /** The party as fighters, each where `at` says. They share what all have between them. */
-function partyAt({ state, content }: Turn, at: (id: string, i: number) => Spot): Fighter[] {
+function partyAt(
+  { state, content }: Turn,
+  at: (id: string, i: number) => Spot,
+  members = partyMembers(state),
+): Fighter[] {
   const { bandages, draughts } = state.supplies;
-  return partyMembers(state).map((member, i, { length }) =>
+  return members.map((member, i, { length }) =>
     characterFighter(
       content,
       member,
@@ -182,7 +190,7 @@ function partyAt({ state, content }: Turn, at: (id: string, i: number) => Spot):
         draughts: shareOf(draughts, i, length),
       },
       at(member.id, i),
-      member.id === PLAYER_ID,
+      isHero(member),
     ),
   );
 }
@@ -304,9 +312,13 @@ export function startFight(
 
   const { x, z } = state.position;
   const guard = guardOf(content, band);
-  const party = partyAt(turn, (id) => placeIn(state, places[id]));
-  const own = [...party, ...(guard ? alliesAgainst(turn, guard) : [])];
-  const foes = band.foes.map((f) => named(content, foeFighter(content, f.foeId, f.id, f)));
+  const members = partyMembers(state).filter((m) => guard?.friendly !== 'bout' || isHero(m));
+  const party = partyAt(turn, (id) => placeIn(state, places[id]), members);
+  // Among friends nobody dies, however hard they are hit.
+  const kept = guard?.friendly !== undefined;
+  const meant = (f: Fighter): Fighter => (kept ? { ...f, kept } : f);
+  const own = [...party, ...(guard ? alliesAgainst(turn, guard) : [])].map(meant);
+  const foes = band.foes.map((f) => meant(named(content, foeFighter(content, f.foeId, f.id, f))));
   const centre = { x: (x + band.x) / 2, z: (z + band.z) / 2 };
   const field = fieldOf(state, centre, things);
   const dark = clockAt(state.hour).isNight;
@@ -361,7 +373,8 @@ export function leaveFight(turn: Turn): void {
   dice.state = after.rng;
   state.fight = null;
 
-  const hero = fight.fighters.find((f) => f.id === PLAYER_ID);
+  const guard = guardOf(content, { id: bandId });
+  const hero = fight.fighters.find(isHero);
   if (hero) {
     state.position = standNear(state, hero);
   }
@@ -371,7 +384,8 @@ export function leaveFight(turn: Turn): void {
   for (const { id, alive, health, injuryId } of after.party) {
     const member = state.characters[id];
     if (!member) continue;
-    member.health = health;
+    const least = guard?.friendly ? Math.ceil(maxHealth(member) * WINDED) : 0;
+    member.health = Math.max(health, least);
     if (injuryId !== null) {
       injure(content, member, injuryId);
       const name = content.injuries[injuryId]?.name ?? 'an injury';
@@ -399,7 +413,6 @@ export function leaveFight(turn: Turn): void {
     letComeAgain(state, content, fight.battle.id);
     state.position = standNear(state, retreatFrom(content, fight.battle) ?? state.position);
   }
-  const guard = guardOf(content, { id: bandId });
   if (guard) {
     afterGuards(turn, guard, fight.fighters, kind === 'won');
   }
@@ -413,7 +426,7 @@ export function leaveFight(turn: Turn): void {
   } else if (after.robbed) {
     lose(LEFT_BY_ROBBERS, (silver) => `You wake hours later. ${silver} silver is gone.`);
     passTime(turn, HOURS_OUT_COLD);
-  } else if (kind === 'yielded') {
+  } else if (kind === 'yielded' && !guard?.friendly) {
     lose(KEPT_BY_YIELDING, (silver) => `They let you go, and keep ${silver} silver.`);
   }
   goOnAfterFight(turn, kind === 'won');
