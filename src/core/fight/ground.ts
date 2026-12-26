@@ -277,7 +277,12 @@ export function use(fray: Fray, who: Fighter, propId: string): readonly (readonl
   change(fray, {
     ...ground,
     props: ground.props.map((p) =>
-      p.id === propId ? { ...p, ...moved, state: does === 'save' ? 'safe' : 'open', left: 0 } : p,
+      p.id !== propId
+        ? p
+        : does === 'open'
+          ? { ...p, state: 'open', left: 0 }
+          : // What is pulled out of a heap of the place is no longer part of it.
+            { ...p, ...moved, state: 'safe', left: 0, theirs: undefined },
     ),
   });
   return does === 'open' ? herd(fray, who, prop) : [];

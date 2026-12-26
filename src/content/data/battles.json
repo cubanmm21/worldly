@@ -122,7 +122,11 @@
         {
           "id": "lean-to-west",
           "kind": "lean-to",
-          "at": "shelters-west",
+          "at": {
+            "from": "shelters-west",
+            "x": -3.1,
+            "z": -0.4
+          },
           "turned": 90,
           "stands": "shelter-frame"
         },
@@ -131,8 +135,8 @@
           "kind": "lean-to",
           "at": {
             "from": "shelters-west",
-            "x": 2,
-            "z": -5
+            "x": -0.1,
+            "z": -9.2
           },
           "turned": 40,
           "stands": "shelter-frame"
@@ -140,7 +144,11 @@
         {
           "id": "lean-to-east",
           "kind": "lean-to",
-          "at": "shelters-east",
+          "at": {
+            "from": "shelters-east",
+            "x": 2,
+            "z": -5.6
+          },
           "turned": -90,
           "stands": "shelter-frame"
         },
@@ -149,8 +157,8 @@
           "kind": "lean-to",
           "at": {
             "from": "shelters-east",
-            "x": 5,
-            "z": -10
+            "x": 7,
+            "z": -13.2
           },
           "turned": -50,
           "stands": "shelter-frame"
@@ -160,56 +168,61 @@
           "kind": "marked-sacks",
           "at": {
             "from": "sacks",
-            "x": 0.6,
-            "z": 1.6
-          }
+            "x": -2,
+            "z": -0.1
+          },
+          "stands": "marked-sacks"
         },
         {
           "id": "sacks-2",
           "kind": "marked-sacks",
           "at": {
-            "from": "sacks",
-            "x": 1.2,
-            "z": -2.6
+            "from": "shelters-east",
+            "x": -1.8,
+            "z": -7.6
           },
-          "turned": 70
+          "turned": 70,
+          "stands": "marked-sacks"
         },
         {
           "id": "sacks-3",
           "kind": "marked-sacks",
           "at": {
-            "from": "shelters-east",
-            "x": -3,
-            "z": -6
+            "from": "shelters-west",
+            "x": 5,
+            "z": -10.6
           },
-          "turned": -30
+          "turned": -30,
+          "stands": "marked-sacks"
         },
         {
           "id": "supplies",
           "kind": "supplies",
           "at": {
             "from": "sacks",
-            "x": -1.4,
-            "z": -2.8
-          }
+            "x": -3,
+            "z": 5.7
+          },
+          "stands": "spoils"
         },
         {
           "id": "stores",
           "kind": "supplies",
           "at": {
             "from": "shelters-east",
-            "x": -4.6,
-            "z": -4.4
+            "x": 4.6,
+            "z": -1
           },
-          "turned": 40
+          "turned": 40,
+          "stands": "spoils"
         },
         {
           "id": "cart",
           "kind": "broken-cart",
           "at": {
             "from": "fire-pit",
-            "x": 8.5,
-            "z": -7.4
+            "x": 9.4,
+            "z": -8.6
           },
           "turned": 25,
           "stands": "blue-wheel"
@@ -229,8 +242,8 @@
           "kind": "rock",
           "at": {
             "from": "lookout-west",
-            "x": -2,
-            "z": 1.6
+            "x": -2.7,
+            "z": 1.9
           },
           "turned": 10,
           "stands": "tree-floor"
@@ -647,7 +660,7 @@
             },
             {
               "kind": "goblin-warrior",
-              "count": 3,
+              "count": 2,
               "at": {
                 "from": "east-entry",
                 "x": -6,
@@ -965,7 +978,7 @@
               ],
               "do": [
                 {
-                  "ignite": ["lean-to-east", "stores"]
+                  "ignite": ["lean-to-east", "stores", "sacks-2"]
                 }
               ]
             },
