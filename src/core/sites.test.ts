@@ -128,7 +128,17 @@ describe.each(sites.map((s) => [s.site.id, s] as const))('the site %s', (_, plac
       ...sites
         .filter((s) => s !== placed)
         .map(({ x, z, reach, site }) => ({ x, z, reach, name: site.id })),
-      ...land.towns.map(({ x, z, reach, settlement }) => ({ x, z, reach, name: settlement.name })),
+      // Of a settlement, what stands in it counts. The crest overlooks Ashfield, so its foot
+      // may lie on the village's outer, empty ground.
+      ...land.towns.flatMap(({ settlement }) => {
+        const { buildings, camps, spots } = land.planOf(settlement.id);
+        const about = [
+          ...buildings.map((b) => ({ x: b.x, z: b.z, reach: (b.width + b.depth) / 2 })),
+          ...camps.map((c) => ({ x: c.x, z: c.z, reach: (c.width + c.depth) / 2 })),
+          ...spots.map(({ x, z }) => ({ x, z, reach: 1 })),
+        ];
+        return about.map((b) => ({ ...b, name: settlement.name }));
+      }),
     ];
     const touching = others.filter((o) => apart(o, placed) < reach + o.reach);
     expect(touching.map((o) => o.name)).toEqual([]);

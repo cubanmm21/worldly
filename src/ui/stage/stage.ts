@@ -301,8 +301,11 @@ export class Stage {
     this.#ground = new Ground(this.#land, this.#look);
     this.#caves = new CaveView(this.#land, this.#look, this.#ground);
     this.#finish = new Finish(renderer, this.#scene, this.#rig.camera);
-    const surface = (x: number, z: number): number => this.#ground.surfaceAt(x, z);
-    this.#settlements = new Settlements(this.#land, this.#look, surface);
+    // Settlements stand on the ground; everyone else on it, or on the floor of a room.
+    this.#settlements = new Settlements(this.#land, this.#look, (x, z) =>
+      this.#ground.surfaceAt(x, z),
+    );
+    const surface = (x: number, z: number): number => this.#surfaceAt(x, z);
     this.#nature = new Nature(
       this.#land,
       this.#look,
@@ -513,7 +516,8 @@ export class Stage {
     }
     this.#placeHero();
 
-    const surface = (x: number, z: number): number => this.#caves.seenAt(x, z);
+    const surface = (x: number, z: number): number =>
+      this.#settlements.floorAt(x, z) ?? this.#caves.seenAt(x, z);
     this.#converse(seconds, game);
     if (this.#filmed) this.#rig.turn(seconds * FILM_TURNS);
     const watched = fighting ? this.#fights.watched : (this.#filmed ?? this.#heroAt);
@@ -540,7 +544,7 @@ export class Stage {
     const share = near ? GROUND_SHARE : 1;
     if (sight !== 'map') this.#ground.update(camera.position, start + allowed * share);
     this.#caves.update(seconds, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
-    this.#settlements.update(seconds, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
+    this.#settlements.update(camera, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
     if (near) this.#nature.update(focus.x, focus.z, distance, start + allowed * NATURE_SHARE);
 
     // The clock can jump by hours; the sun then sweeps across instead.
@@ -625,6 +629,11 @@ export class Stage {
     }
   }
 
+  /** How high one stands at a spot: on the ground, or on the floor of a room. */
+  #surfaceAt(x: number, z: number): number {
+    return this.#settlements.floorAt(x, z) ?? this.#ground.surfaceAt(x, z);
+  }
+
   /** How far a spot is from the camera, or infinity if it is out of view. */
   readonly #seenFrom = (x: number, y: number, z: number): number => {
     if (this.#sight !== 'hero') return Infinity;
@@ -654,6 +663,7 @@ export class Stage {
       this.#chart.note(game);
       this.#rig.open = this.#chart.open;
     } else if (game.visited.length !== before.visited.length) this.#chart.note(game);
+    if (game.flags !== before?.flags) this.#settlements.notice(game.flags);
     this.#noticeFight(game, before);
     const { x, z } = game.position;
     // Core moved the party farther than a walk would: a journey, for example, or a scene that
@@ -687,7 +697,7 @@ export class Stage {
       !sameEncounters(game, before)
     ) {
       this.#encounterLabels = game.encounters.map((e) => ({
-        at: new Vector3(e.x, this.#ground.surfaceAt(e.x, e.z) + 2.35, e.z),
+        at: new Vector3(e.x, this.#surfaceAt(e.x, e.z) + 2.35, e.z),
         text: '!',
         kind: 'mark',
         rank: 0,
@@ -1011,7 +1021,7 @@ export class Stage {
       return;
     }
     const { x, z, facing } = this.#walker;
-    const y = Math.max(this.#ground.surfaceAt(x, z), -0.6);
+    const y = Math.max(this.#surfaceAt(x, z), -0.6);
     this.#heroAt.set(x, y, z);
     this.#hero.group.position.copy(this.#heroAt);
     this.#hero.group.rotation.y = facing;
@@ -1240,7 +1250,7 @@ export class Stage {
     if (!this.#talking) return;
     const { figure, walker } = this.#talking;
     walker.update(seconds, { right: 0, up: 0, running: false }, 0);
-    figure.group.position.set(walker.x, this.#ground.surfaceAt(walker.x, walker.z), walker.z);
+    figure.group.position.set(walker.x, this.#surfaceAt(walker.x, walker.z), walker.z);
     figure.speed = walker.speed;
     if (walker.isGoing) {
       figure.group.rotation.y = walker.facing;
@@ -1335,7 +1345,7 @@ export class Stage {
         { ...emptyOutfit(), ...townsfolkOutfit(dice, culture, appearance.form) },
         this.#look,
       );
-      figure.group.position.set(x, this.#ground.surfaceAt(x, z), z);
+      figure.group.position.set(x, this.#surfaceAt(x, z), z);
       figure.group.rotation.y = Math.atan2(this.#walker.x - x, this.#walker.z - z);
       this.#waiting.set(id, figure);
       this.#near.add(figure.group);

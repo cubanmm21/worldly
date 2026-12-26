@@ -2,12 +2,22 @@
  * The two materials every town is made of: one for solid shapes and one for
  * thin things seen from both sides. They read the skins, add light and shade
  * to each texture pixel, make windows glow at night, and move cloth and crops
- * in the wind.
+ * in the wind. They also leave things out: the roof and the near walls of the
+ * building the hero is in (`OPENED`), and crops where their other shape stands
+ * in for them (`CROPS_NEAR`).
  *
- * Depends on: three.js, look.ts, skins.ts, mason.ts (the attributes it writes).
+ * Every corner carries its part (`PARTS`) and the number of its building in
+ * `aSkin.z` and `aSkin.w`, so one building can be changed without touching the
+ * model. Whatever burns a house down one day belongs here too.
+ *
+ * Depends on: three.js, look.ts, skins.ts, mason.ts (the attributes it
+ * writes), indoors.ts (where walls are cut), core/interior.ts.
  */
-import { DoubleSide, FrontSide, MeshStandardMaterial } from 'three';
+import { DoubleSide, FrontSide, MeshStandardMaterial, Vector2, Vector4 } from 'three';
+import { WALL } from '../../../core/interior';
 import { dress, type Look } from '../look';
+import { CUT, LOW_CUT, PARTITION_CUT } from './indoors';
+import { PARTS } from './mason';
 import { SKIN_PIXELS, skinLayer, skinTexture } from './skins';
 
 const VERTEX_HEAD = /* glsl */ `
@@ -16,14 +26,20 @@ attribute vec4 aTint;
 attribute vec4 aSkin;
 varying vec2 vSkinUv;
 varying vec4 vTint;
-flat varying float vLayer;`;
+flat varying float vLayer;
+flat varying vec2 vPart;`;
 
 const VERTEX = /* glsl */ `
 vSkinUv = aSkinUv;
 vTint = aTint;
 vLayer = aSkin.x;
+vPart = aSkin.zw;
 if (aSkin.y > 0.0) {
-  vec3 stands = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  vec4 root = vec4(transformed, 1.0);
+  #ifdef USE_INSTANCING
+    root = instanceMatrix * root;
+  #endif
+  vec3 stands = (modelMatrix * root).xyz;
   float gust = sin(uTime * 1.4 + stands.x * 0.35 + stands.z * 0.21) * 0.6
              + sin(uTime * 3.1 + stands.x * 0.9 - stands.z * 0.7 + stands.y) * 0.4;
   transformed.xz += uWind * (gust * 0.6 + 0.3) * aSkin.y / 255.0;
@@ -33,10 +49,50 @@ const FRAGMENT_HEAD = /* glsl */ `
 uniform highp sampler2DArray uSkins;
 varying vec2 vSkinUv;
 varying vec4 vTint;
-flat varying float vLayer;`;
+flat varying float vLayer;
+flat varying vec2 vPart;
+uniform vec4 uOpenAt;
+uniform vec4 uOpenSize;
+uniform vec2 uOpenWay;
+uniform float uCropsNear;
+
+/** Leaves out the roof of the building the hero is in, and the walls in front of the camera. */
+void lookInside(vec3 eye) {
+  if (uOpenAt.w < 0.5 || abs(vPart.y - uOpenAt.w) > 0.5) return;
+  vec2 from = vWorld.xz - uOpenAt.xz;
+  if (dot(from, from) > 1600.0) return;
+  if (abs(vPart.x - ${PARTS.roof}.0) < 0.5) discard;
+  float up = vWorld.y - uOpenAt.y;
+  if (up > ${CUT.toFixed(2)}) discard;
+  if (abs(vPart.x - ${PARTS.partition}.0) < 0.5) {
+    if (up > ${PARTITION_CUT.toFixed(2)}) discard;
+    return;
+  }
+  // Right and forward, as on the building's map.
+  vec2 right = vec2(-uOpenWay.y, uOpenWay.x);
+  vec2 at = vec2(dot(from, right), dot(from, uOpenWay));
+  vec2 look = eye.xz - uOpenAt.xz;
+  vec2 seen = vec2(dot(look, right), dot(look, uOpenWay));
+  vec2 within = uOpenSize.xy - ${(WALL + 0.12).toFixed(2)};
+  // Only walls the camera is well outside of are cut: the others show the room.
+  bool cut = (at.x > within.x && seen.x > uOpenSize.x * 0.35) || (at.x < -within.x && seen.x < -uOpenSize.x * 0.35)
+          || (at.y > within.y && seen.y > uOpenSize.y * 0.35) || (at.y < -within.y && seen.y < -uOpenSize.y * 0.35);
+  if (cut && up > ${LOW_CUT.toFixed(2)}) discard;
+}
+
+/** Lets crops up close and crops from afar take turns, pixel by pixel. */
+void changeCrops() {
+  if (vPart.x < ${PARTS.farCrop}.0 - 0.5) return;
+  float far = smoothstep(uCropsNear * 0.72, uCropsNear, length(vViewPosition));
+  float dots = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
+  bool isFar = vPart.x < ${PARTS.farCrop}.0 + 0.5;
+  if (isFar ? dots >= far : dots < far) discard;
+}`;
 
 /** Colour: the skin, times its tint, a little uneven from place to place. */
 const PAINT = /* glsl */ `
+lookInside(cameraPosition);
+changeCrops();
 vec3 skinAt = vec3(vSkinUv, floor(vLayer + 0.5));
 vec4 texel = texture(uSkins, skinAt);
 float weather = lookNoise(vWorld.xz * 0.45 + vWorld.y * 0.6) * 0.6
@@ -72,9 +128,26 @@ if (vTint.a > 0.01) {
   vec3 along = (px * uy.y - py * ux.y) * way;
   vec3 up = (py * ux.x - px * uy.x) * way;
   normal = normalize(normal + (normalize(along + 1e-9) * fall.x + normalize(up + 1e-9) * fall.y) * 0.8);
+  // Rooms have a roof that casts its shadow, but light finds its way in all the same.
+  if (uOpenAt.w > 0.5 && (abs(vPart.x - ${PARTS.room}.0) < 0.5 || abs(vPart.x - ${PARTS.partition}.0) < 0.5)) {
+    totalEmissiveRadiance += diffuseColor.rgb * mix(vec3(0.46, 0.42, 0.36), vec3(0.2, 0.14, 0.08), uNight);
+  }
   // A sliver of a face can have no direction at all, which would leave a black dot.
   if (!(dot(normal, normal) > 0.5)) normal = vec3(0.0, 0.0, 1.0);
+  // Blades catch the light as the whole field does, not each by itself.
+  if (vPart.x > ${PARTS.farCrop}.0 - 0.5) normal = normalize(mix(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.75));
 }`;
+
+/** The building that is cut open, if any: where its middle and floor are, and its number (0 is none). */
+export const OPENED = {
+  uOpenAt: { value: new Vector4() },
+  /** Half its width and half its depth. */
+  uOpenSize: { value: new Vector4() },
+  /** The way its front faces. */
+  uOpenWay: { value: new Vector2(0, 1) },
+};
+/** How far from the camera crops are planted for real, in metres. 0 shows only their far shape. */
+export const CROPS_NEAR = { value: 0 };
 
 /** The materials of all towns under one look: for closed shapes, and for what is seen from both sides. */
 export interface TownMaterials {
@@ -109,7 +182,7 @@ function townMaterial(look: Look, thin: boolean): MeshStandardMaterial {
       fragmentHead: FRAGMENT_HEAD,
       paint: PAINT,
       glow: GLOW,
-      uniforms: { uSkins: { value: skinTexture() } },
+      uniforms: { uSkins: { value: skinTexture() }, ...OPENED, uCropsNear: CROPS_NEAR },
     },
   );
 }

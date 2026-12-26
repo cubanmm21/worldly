@@ -21,7 +21,7 @@ const SPARE = 2;
 /** How far a street lamp shines, in metres. */
 const LAMP_LIGHT = 6;
 /** How far a building or a fixture may reach from its middle, in metres. */
-const LARGEST = { building: 12, fixture: 2.5 } as const;
+const LARGEST = { building: 18, fixture: 2.5 } as const;
 
 /** The things that stand in settlements: what they are called, and how tall they are. */
 const FIXTURES: Readonly<Partial<Record<FixtureKind, Standing>>> = {
@@ -32,6 +32,16 @@ const FIXTURES: Readonly<Partial<Record<FixtureKind, Standing>>> = {
   board: { kind: 'board', name: 'a notice board', top: 1.9, solid: true },
   trough: { kind: 'trough', name: 'a trough', top: 0.7, solid: true },
   barrels: { kind: 'barrels', name: 'barrels', top: 1, solid: true },
+  hedge: { kind: 'hedge', name: 'a hedge', top: 1.2, solid: true },
+  haystack: { kind: 'haystack', name: 'a haystack', top: 2.4, solid: true },
+  coop: { kind: 'coop', name: 'a hen coop', top: 1.2, solid: true },
+  sty: { kind: 'sty', name: 'a sty', top: 0.9, solid: true },
+  beehives: { kind: 'beehives', name: 'beehives', top: 1, solid: true },
+  bench: { kind: 'bench', name: 'a bench', top: 0.5, solid: true },
+  signpost: { kind: 'signpost', name: 'a signpost', top: 2.2, solid: true },
+  hides: { kind: 'hides', name: 'a frame of hides', top: 1.9, solid: true },
+  sawhorse: { kind: 'sawhorse', name: 'a sawhorse', top: 0.9, solid: true },
+  vats: { kind: 'vats', name: 'vats', top: 1.1, solid: true },
 };
 /** Anything with four walls. */
 const HOUSE: Standing = { kind: 'house', name: 'a house', top: Infinity, solid: true };
