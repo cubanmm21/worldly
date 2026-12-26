@@ -648,10 +648,6 @@
           "colours": ["#453024"]
         },
         "padding": {
-          "piece": "gambeson",
-          "colours": ["#6a6a66", "#453024"]
-        },
-        "armour": {
           "piece": "mail",
           "colours": ["#858c94"]
         },
@@ -885,10 +881,6 @@
           "colours": ["#858c94", "#e2d4b2"]
         },
         "padding": {
-          "piece": "gambeson",
-          "colours": ["#6a6a66", "#453024"]
-        },
-        "armour": {
           "piece": "mail",
           "colours": ["#858c94"]
         },

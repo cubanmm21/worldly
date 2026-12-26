@@ -638,7 +638,8 @@ export class Stage {
       const { sceneId } = game.scene;
       this.#partner ??= this.#crowd.people.find((p) => p.resident?.sceneId === sceneId);
     }
-    const them = game.scene ? this.#partner : undefined;
+    // In a battle, what has just happened is shown first.
+    const them = game.scene && !this.#fights.isPlaying ? this.#partner : undefined;
     this.#rig.converse(them);
     if (!them) {
       this.#talk.end(this.#speech);
@@ -677,6 +678,11 @@ export class Stage {
     }
     const { x: east, y: up, z: south } = this.#sky.direction;
     return { x: east, y: up, z: south, glare: 1 - night * 0.8 };
+  }
+
+  /** Whether a fight waits for the player to decide. */
+  get isYourTurn(): boolean {
+    return this.#fights.isYours;
   }
 
   /** Begins a battle of the story around a spot, such as the middle of a camp. */

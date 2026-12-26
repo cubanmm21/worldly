@@ -122,7 +122,8 @@ function useOf(bout: Bout): ActionItem | undefined {
   const [nearest] = fight.ground.props
     .filter((p) => content.props[p.kind]?.use && (p.state === 'whole' || p.state === 'burning'))
     .sort((a, b) => metresBetween(who, a) - metresBetween(who, b));
-  const kind = nearest && content.props[nearest.kind];
+  if (!nearest) return undefined;
+  const kind = content.props[nearest.kind];
   if (!kind?.use) return undefined;
   const isBurning = nearest.state === 'burning' ? ', which is burning' : '';
   const far = Math.round(metresBetween(who, nearest));

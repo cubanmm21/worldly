@@ -14,7 +14,10 @@
  * choose=about,leave have been made, wait=5 seconds after each other; film=0 turns
  * Cinematic Camera off), mark=1 (someone waiting beside the hero), press=Escape (a key, to open a
  * panel), click=Settings (a button of that panel), and race, trait, and hair
- * for the hero.
+ * for the hero. battle=rooks-camp begins a battle on open ground, with way=dawn (or
+ * another of its ways), class=fighter, level=2, and three companions; minds play the
+ * party for fight=20 seconds, or until=fated (the first event of that kind, and second=1
+ * after it), nth=2 the second one. free=1 then lets go: it is played with the mouse from there.
  *
  * Depends on: Svelte, App.svelte (for its page-wide styles), PlayScreen.svelte,
  * game.svelte.ts, remarks.svelte.ts, core (land, state, walking), content.
@@ -28,6 +31,10 @@ import { landOf } from '../core/land';
 import { seedRng } from '../core/rng';
 import { createGame, type GameState } from '../core/state';
 import { animalPlaces } from '../core/animals';
+import { gainXp, PLAYER_ID, xpForLevel } from '../core/character';
+import { decide, problemWith, type FightAction } from '../core/fight';
+import { boutOf, newsOf } from '../core/fights';
+import { EARLY_CLASSES, newHero } from '../core/fight/robots.testing';
 import { applyAction } from '../core/reducer';
 import { residentPlaces } from '../core/residents';
 import { GameSession } from './game.svelte';
@@ -139,6 +146,41 @@ export async function showPlay(): Promise<Exhibit> {
     session.game = { ...game, remarks: { ...game.remarks, waited: LONG_QUIET } };
     for (let i = 0; i < live * 60; i++) draw();
   }
+  const battle = query.get('battle');
+  if (battle !== null) {
+    const { position } = session.game;
+    stage.startBattle(battle, query.get('way') ?? 'dawn', position);
+    const until = query.get('until');
+    const most = number('fight', until === null ? 0 : 600);
+    let left = number('nth', 1);
+    let seen = session.game.fight?.fight;
+    let plan: FightAction[] = [];
+    for (let i = 0; i < most * 60 && left > 0; i++) {
+      draw();
+      if (i % 30 === 0) await new Promise((done) => setTimeout(done, 0));
+      const { game } = session;
+      if (game.fight && game.fight.fight !== seen) {
+        seen = game.fight.fight;
+        if (newsOf(seen).some((e) => e.type === until)) left -= 1;
+      }
+      const bout = boutOf(game, gameData);
+      if (!bout || bout.fight.ending) break;
+      if (!stage.isYourTurn) continue;
+      const next = plan.shift();
+      if (next && problemWith(bout, next) === undefined) stage.fight.act(next);
+      else {
+        const deciding = decide(bout);
+        let step = deciding.next();
+        while (!step.done) step = deciding.next();
+        plan = [...step.value];
+      }
+    }
+    if (until !== null) await play(number('second', 1));
+    if (query.get('free') === '1') {
+      Object.assign(stage, { draw: drawStage });
+      return { group: new Group() };
+    }
+  }
   const key = query.get('press');
   if (key !== null) window.dispatchEvent(new KeyboardEvent('keydown', { code: key }));
   await new Promise((done) => setTimeout(done, 0));
@@ -168,7 +210,7 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
         familyName: 'Marsh',
         raceId,
         cultureId: race?.cultureId ?? 'aldermark',
-        classId: 'wanderer',
+        classId: query.get('class') ?? 'wanderer',
         backgroundId: 'merchant',
         appearance: {
           ...randomAppearance(new Dice(seedRng('Ada')), 'aldermark', race?.looks),
@@ -188,6 +230,7 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     gameData,
   );
   const talk = query.get('talk');
+  if (query.has('battle')) return onOpenGround(made, query, hour);
   if (talk === 'road') return { ...made, hour: (hour - 17 + 24) % 24, notices: [] };
   const land = landOf(made);
   if (talk !== null) {
@@ -220,6 +263,61 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     ...arrived,
     notices: [],
     encounters: query.get('mark') === '1' ? [mark] : [],
+  };
+}
+
+/** How wide the ground of a battle is, how far it is looked for, and in what steps, in metres. */
+const FIELD = 28;
+const LOOKED_FOR = { from: 130, to: 520, step: 26 } as const;
+
+/** A party of four on the most level ground around the first village. */
+function onOpenGround(made: GameState, query: URLSearchParams, hour: number): GameState {
+  const land = landOf(made);
+  const plan = land.planOf(made.world.startId);
+  let best = { x: plan.x, z: plan.z };
+  let least = Infinity;
+  const { from, to, step } = LOOKED_FOR;
+  for (let dx = -to; dx <= to; dx += step) {
+    for (let dz = -to; dz <= to; dz += step) {
+      if (Math.hypot(dx, dz) < from) continue;
+      const [x, z] = [plan.x + dx, plan.z + dz];
+      const middle = land.heightAt(x, z);
+      let rough = 0;
+      for (let i = 0; i < 16; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        const far = i < 8 ? FIELD : FIELD / 2;
+        const [px, pz] = [x + Math.sin(angle) * far, z + Math.cos(angle) * far];
+        rough += Math.abs(land.heightAt(px, pz) - middle) + (land.canStand(px, pz) ? 0 : 99);
+      }
+      if (rough >= least) continue;
+      least = rough;
+      best = { x, z };
+    }
+  }
+  const hero = made.characters[PLAYER_ID];
+  if (!hero) throw new Error('There is no hero.');
+  const others = EARLY_CLASSES.filter((c) => c !== hero.classId).map((classId, i) => ({
+    ...newHero(classId),
+    id: `friend-${classId}`,
+    name: ['Corin Vale', 'Hild Thorne', 'Wat Fenner'][i] ?? 'Someone',
+  }));
+  const everyone = structuredClone([hero, ...others]);
+  for (const one of everyone) {
+    for (let l = 1; l < Number(query.get('level') ?? 1); l++) {
+      gainXp(gameData, one, xpForLevel(l));
+    }
+  }
+  return {
+    ...made,
+    scene: null,
+    encounters: [],
+    notices: [],
+    bands: [],
+    inTown: false,
+    hour: (hour - 17 + 24) % 24,
+    position: best,
+    characters: Object.fromEntries(everyone.map((c) => [c.id, c])),
+    party: everyone.map((c) => c.id),
   };
 }
 
