@@ -13,21 +13,30 @@ import { backgroundSchema, classSchema, traitSchema } from '../core/character';
 import type { GameContent } from '../core/content';
 import type { Condition } from '../core/conditions';
 import { cultureSchema, TERRAINS } from '../core/culture';
+import { abilitySchema } from '../core/fight/abilities';
+import { foeSchema } from '../core/fight/foes';
+import { armourSchema, FISTS, weaponSchema } from '../core/fight/gear';
+import { injurySchema } from '../core/fight/injuries';
 import { greetingSchema } from '../core/greeting';
 import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
 import { residentSchema } from '../core/residents';
 import { z } from '../core/schema';
 import { SETTLEMENT_KINDS, placeTextSchema } from '../core/world';
+import abilities from './data/abilities.json';
+import armour from './data/armour.json';
 import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
 import cultures from './data/cultures.json';
+import foes from './data/foes.json';
 import greetings from './data/greetings.json';
+import injuries from './data/injuries.json';
 import places from './data/places.json';
 import races from './data/races.json';
 import animals from './data/animals.json';
 import residents from './data/residents.json';
 import traits from './data/traits.json';
+import weapons from './data/weapons.json';
 import { scenes } from './scenes';
 
 /** One kind of data: the schema of an entry, and the contents of its file. */
@@ -38,15 +47,20 @@ interface Table {
 
 /** Every data file, by name. The file data/<name>.json holds a list called <name>. */
 export const tables = {
+  abilities: { entry: abilitySchema, file: abilities },
   animals: { entry: animalSchema, file: animals },
+  armour: { entry: armourSchema, file: armour },
   backgrounds: { entry: backgroundSchema, file: backgrounds },
   classes: { entry: classSchema, file: classes },
   cultures: { entry: cultureSchema, file: cultures },
+  foes: { entry: foeSchema, file: foes },
   greetings: { entry: greetingSchema, file: greetings },
+  injuries: { entry: injurySchema, file: injuries },
   places: { entry: placeTextSchema, file: places },
   races: { entry: raceSchema, file: races },
   residents: { entry: residentSchema, file: residents },
   traits: { entry: traitSchema, file: traits },
+  weapons: { entry: weaponSchema, file: weapons },
 } satisfies Record<string, Table>;
 
 /** The schema of a whole data file: its entries under the file's own name. */
@@ -125,6 +139,14 @@ export function brokenLinks(data: GameContent): string[] {
     need(data.scenes, a.sceneId, `Animal "${a.id}"`);
     for (const id of a.people) need(data.residents, id, `Animal "${a.id}"`);
   }
+  for (const a of Object.values(data.abilities)) need(data.classes, a.classId, `Ability "${a.id}"`);
+  need(data.weapons, FISTS, 'Whoever has no weapon');
+  for (const f of Object.values(data.foes)) {
+    const where = `Foe "${f.id}"`;
+    if (f.natural !== null) need(data.weapons, f.natural, where);
+    if (f.outfit.mainHand) need(data.weapons, f.outfit.mainHand.piece, where);
+    if (f.outfit.offHand) need({ ...data.weapons, ...data.armour }, f.outfit.offHand.piece, where);
+  }
   for (const kind of SETTLEMENT_KINDS) {
     for (const terrain of TERRAINS) need(data.places, `${kind}-${terrain}`, 'The place list');
   }
@@ -156,15 +178,20 @@ function simpleOnes(condition: Condition): Condition[] {
 /** Loads and checks everything. */
 function loadGameData(): GameContent {
   const data: GameContent = {
+    abilities: loadTable('abilities', abilitySchema, tables.abilities.file),
     animals: loadTable('animals', animalSchema, tables.animals.file),
+    armour: loadTable('armour', armourSchema, tables.armour.file),
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
+    foes: loadTable('foes', foeSchema, tables.foes.file),
     greetings: loadTable('greetings', greetingSchema, tables.greetings.file),
+    injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
     races: loadTable('races', raceSchema, tables.races.file),
     residents: loadTable('residents', residentSchema, tables.residents.file),
     traits: loadTable('traits', traitSchema, tables.traits.file),
+    weapons: loadTable('weapons', weaponSchema, tables.weapons.file),
     scenes,
   };
   const problems = brokenLinks(data);

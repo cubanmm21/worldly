@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "injuries": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique injury ID, e.g. \"cracked-ribs\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Name shown to the player."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "One or two sentences for the player."
+          },
+          "causes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "cut",
+                "stab",
+                "crush",
+                "bite",
+                "bleeding",
+                "fall",
+                "collision",
+                "water"
+              ]
+            },
+            "description": "What can leave it."
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "How likely it is among those that fit."
+          },
+          "severe": {
+            "type": "boolean",
+            "description": "Whether it can leave a scar."
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120,
+            "description": "Days to heal without treatment."
+          },
+          "skills": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "melee",
+                "archery",
+                "athletics",
+                "stealth",
+                "survival",
+                "medicine",
+                "persuasion",
+                "lore"
+              ]
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -4,
+              "maximum": -1
+            },
+            "description": "What it takes from skills until it heals."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "causes",
+          "weight",
+          "severe",
+          "days",
+          "skills"
+        ],
+        "additionalProperties": false,
+        "description": "What going down in a fight leaves behind."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "injuries"
+  ],
+  "additionalProperties": false
+}
