@@ -1,0 +1,183 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "town-a-debt-repaid",
+  "title": "Paid in Full",
+  "event": {
+    "on": "explore",
+    "weight": 10,
+    "once": true
+  },
+  "start": "handshake",
+  "passages": {
+    "handshake": {
+      "text": "Someone seizes your hand in the middle of the lane and shakes it until your shoulder hurts. He is a broad man in a tanner's apron, and he smells like one.\n\n\"Eleven years,\" he says. \"You said I never would.\" He presses a knotted cloth into your palm, folds your fingers over it, nods several times, and walks away like a man who has just put down an anvil.\n\nThe cloth holds about twenty silver. You have never seen him before in your life.",
+      "choices": [
+        {
+          "id": "call-back",
+          "text": "Go after him and tell him he has the wrong person",
+          "goto": "told"
+        },
+        {
+          "id": "keep",
+          "text": "Put the cloth away and keep walking",
+          "goto": "kept"
+        },
+        {
+          "id": "ask-around",
+          "text": "Find out who in {place} looks like you",
+          "hours": 1,
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 12,
+            "success": "chandler",
+            "failure": "asked-badly"
+          }
+        }
+      ]
+    },
+    "told": {
+      "text": "He studies you for some time. \"Same ears,\" he says at last, as if you had stolen them.\n\nThe money is for the chandler, who lent it to him in a bad winter. He had meant to pay in the shop. He got as far as the shop door four times this week. Then he saw you in the open, with people about, and it seemed easier.\n\nHe looks at the cloth and does not take it. \"You could carry it in,\" he says. \"You've got the face for it. I've told my wife it's done.\"",
+      "choices": [
+        {
+          "id": "carry",
+          "text": "Carry it to the chandler for him",
+          "goto": "chandler"
+        },
+        {
+          "id": "go-along",
+          "text": "Walk him to the shop door, and through it",
+          "when": [
+            {
+              "any": [
+                {
+                  "trait": "kind"
+                },
+                {
+                  "trait": "brave"
+                },
+                {
+                  "trait": "patient"
+                }
+              ]
+            }
+          ],
+          "goto": "together"
+        },
+        {
+          "id": "give-back",
+          "text": "Put it back in his hand and wish him luck",
+          "effects": [
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "asked-badly": {
+      "text": "Three people greet you warmly and ask after your back. A fourth throws a turnip. Every answer you give makes things worse, and by the end of the hour half of {place} believes the chandler has gone simple.\n\nA small girl finally takes pity on you and points at a door with a bunch of tallow candles hung over it. \"You live there,\" she says, slowly and clearly.",
+      "choices": [
+        {
+          "id": "go-in",
+          "text": "Go in and meet yourself",
+          "goto": "chandler"
+        },
+        {
+          "id": "enough",
+          "text": "Decide that this is worth twenty silver, and leave",
+          "effects": [
+            {
+              "silver": 20
+            },
+            {
+              "setFlag": "town-a-debt-repaid-kept"
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "chandler": {
+      "text": "The shop is hot and smells of mutton fat. The chandler has your jaw, your way of standing, and some fifteen more years of both. You look at each other with mild dislike.\n\n\"I forgave him that money the second year,\" the chandler says, when you have explained. \"He wouldn't hear it. Every feast day he comes by with a scrap of good leather and an excuse, and he stays till the candles are down.\" The cloth sits on the counter between you. \"I suppose he'll not need to now.\"",
+      "choices": [
+        {
+          "id": "leave-it",
+          "text": "Leave the money. It was owed, and it is paid",
+          "goto": "paid"
+        },
+        {
+          "id": "short",
+          "text": "Suggest that the chandler count it again, and find it short",
+          "goto": "short"
+        }
+      ]
+    },
+    "paid": {
+      "text": "The chandler counts it twice, enters it in a book, and rules a line under a page that has been open for eleven years. The pen takes a while to be put away.\n\n\"Well,\" says the chandler. \"That's that.\" Then, because you are still standing there with that face: \"Take a candle, if you want one.\"",
+      "effects": [
+        {
+          "xp": 15
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave the chandler to the quiet",
+          "end": true
+        }
+      ]
+    },
+    "short": {
+      "text": "The chandler looks at the cloth, then at you. Two coins come out of it and go into a jar.\n\nYou find the tanner at his gate and tell him he is two silver short. He goes a deep, healthy red. He says the chandler never could count. He says he will be round there on the next feast day to settle it, and that he will bring the good leather, so there can be no argument. He is still talking when you turn the corner. He sounds ten years younger.",
+      "effects": [
+        {
+          "xp": 30
+        },
+        {
+          "setFlag": "town-a-debt-repaid-short"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave them to their quarrel",
+          "end": true
+        }
+      ]
+    },
+    "together": {
+      "text": "He stops at the door for the fifth time. You reach past him and open it.\n\nIt goes badly at first. Both of them talk about the weather, which is ordinary. Then the chandler says the money was forgiven years ago, and the tanner says he knows, and that this was the trouble. After that there is a stool, and a jug, and neither of them notices you again except to argue about whose ears you have.",
+      "effects": [
+        {
+          "xp": 25
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Finish your cup and slip out",
+          "end": true
+        }
+      ]
+    },
+    "kept": {
+      "text": "Nobody stops you. For the rest of the time you spend in {place}, though, strangers nod to you, and a man at a stall asks how the candles are selling. Somewhere here is a person with your face who is still waiting to be paid.\n\nIt is good silver. You count it once more, out of sight.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Pull your hood up and walk on",
+          "end": true
+        }
+      ],
+      "effects": [
+        {
+          "silver": 20
+        },
+        {
+          "setFlag": "town-a-debt-repaid-kept"
+        }
+      ]
+    }
+  }
+}

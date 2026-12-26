@@ -1,0 +1,271 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "town-the-last-saddle",
+  "title": "The Autumn Ride",
+  "event": {
+    "on": "explore",
+    "weight": 14,
+    "once": true,
+    "when": [
+      {
+        "localCulture": "oruun"
+      },
+      {
+        "time": "day"
+      },
+      {
+        "season": ["autumn"]
+      }
+    ]
+  },
+  "start": "camp",
+  "passages": {
+    "camp": {
+      "text": "On the edge of {place} a family is packing up its whole life, which takes about an hour. Felt is rolled, poles are lashed, children are thrown onto ponies. They ride today for the winter grass, six days off.\n\nAn old woman sits apart on a saddle that is still on the ground. She crooks a finger at you.\n\n\"My legs died at midsummer,\" she says cheerfully. \"Nobody knows. If they knew, they would stay here with me, because no one is left behind. Then the snow comes, and the herd dies. So. You have hands. Tie me on, under the coat, and be quiet about it.\"",
+      "choices": [
+        {
+          "id": "tie",
+          "text": "Tie her into the saddle",
+          "test": {
+            "skill": "survival",
+            "difficulty": 12,
+            "success": "tied",
+            "failure": "slipped"
+          }
+        },
+        {
+          "id": "look",
+          "text": "Ask to look at her legs first",
+          "test": {
+            "skill": "medicine",
+            "difficulty": 13,
+            "success": "legs",
+            "failure": "legs-unsure"
+          }
+        },
+        {
+          "id": "oruuni",
+          "text": "Ask her whose place it is to decide this",
+          "when": [
+            {
+              "culture": "oruun"
+            }
+          ],
+          "goto": "told"
+        },
+        {
+          "id": "tell",
+          "text": "Go and tell her son",
+          "goto": "told"
+        },
+        {
+          "id": "decline",
+          "text": "Tell her that you cannot do this",
+          "end": true
+        }
+      ]
+    },
+    "legs": {
+      "text": "There is no feeling below the hip. High on one side of her spine is a lump the size of an egg, and hard as one. It has been growing for a year or more. It will not stop.\n\nOn the road the straps will cut her, and she will not feel it, and by the fourth day the cuts will be bad. You tell her so.\n\n\"Six days,\" she says. \"I only need six. I was born over there. You are being very slow with those straps.\" Her horse, an old white mare, has come over by itself, and is standing ready.",
+      "choices": [
+        {
+          "id": "pad",
+          "text": "Pad the straps with fleece, and tie her on properly",
+          "effects": [
+            {
+              "practise": {
+                "skill": "medicine",
+                "amount": 2
+              }
+            }
+          ],
+          "goto": "tied"
+        },
+        {
+          "id": "tell",
+          "text": "Tell her that her son has to know",
+          "goto": "told"
+        }
+      ]
+    },
+    "legs-unsure": {
+      "text": "You press, and prod, and ask whether she can feel that. She says no each time, and then once says yes, to be kind.\n\nIt may be her back. It may be a sickness of the blood. You could not say whether it will mend, or whether a week in the saddle will do any harm. \"You have gentle hands,\" she tells you. \"It's a pity about the rest.\" She holds up the strap.",
+      "choices": [
+        {
+          "id": "tie",
+          "text": "Tie her into the saddle",
+          "test": {
+            "skill": "survival",
+            "difficulty": 12,
+            "success": "tied",
+            "failure": "slipped"
+          }
+        },
+        {
+          "id": "tell",
+          "text": "Go and tell her son",
+          "goto": "told"
+        },
+        {
+          "id": "decline",
+          "text": "Give the strap back to her, and go",
+          "end": true
+        }
+      ]
+    },
+    "tied": {
+      "text": "You do it with your body between her and the camp. A strap at each thigh, one round the waist, the long coat over all of it. She takes the reins and the mare lifts her head, and there on its back is a rider, straight as a spear, with forty years gone from her face.\n\nHer son counts his people twice and is satisfied. \"Look at her,\" a grandchild says, \"she sits like a girl.\"\n\nAs she passes she drops something in your palm, a silver buckle, worn thin. \"I won't need to get down,\" she says.",
+      "effects": [
+        {
+          "xp": 20
+        },
+        {
+          "setFlag": "town-the-last-saddle-tied"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ride-along",
+          "text": "Walk beside the mare as far as the first rise",
+          "hours": 1,
+          "effects": [
+            {
+              "silver": 15
+            },
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "go",
+          "text": "Watch until the dust settles",
+          "effects": [
+            {
+              "silver": 15
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "give-back",
+          "text": "Tuck the buckle into a grandchild's saddlebag",
+          "when": [
+            {
+              "any": [
+                {
+                  "trait": "kind"
+                },
+                {
+                  "trait": "generous"
+                },
+                {
+                  "trait": "honest"
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "xp": 15
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "slipped": {
+      "text": "You tie it the way you would tie a load. A horse is not a cart. At the mare's second step the knot walks, and the old woman tips slowly out to one side and hangs there, coat trailing, saying a number of things about your mother.\n\nYou catch her. So does her son, from the other side. He looks at the strap in your hand, and then at her legs, and the way they have fallen.\n\nThe packing stops, all across the camp, as if someone had closed a door on the noise.",
+      "choices": [
+        {
+          "id": "speak",
+          "text": "Let him ask his mother",
+          "goto": "told"
+        }
+      ]
+    },
+    "told": {
+      "text": "She tells it herself, in the end, in about four words. Her son nods. He turns and lifts one hand, and without a question or a sigh the whole family starts to unload. Down come the poles. A boy leads the ponies back out to the grazed-over grass.\n\n\"You see?\" says the old woman, to you. \"Now they are all going to be good to me until the snow comes.\" She looks a great deal older than she did.\n\nThe son is watching the sky in the north, and doing sums.",
+      "choices": [
+        {
+          "id": "litter",
+          "text": "Suggest a litter slung between two steady horses",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 12,
+            "success": "litter",
+            "failure": "stay"
+          }
+        },
+        {
+          "id": "strap",
+          "text": "Tell them that she had already found the answer. Hold up the straps",
+          "goto": "rides-known"
+        },
+        {
+          "id": "go",
+          "text": "You have done enough here. Go",
+          "end": true
+        }
+      ]
+    },
+    "litter": {
+      "text": "It takes two tent poles, a felt, and a good deal of advice. She calls it a cradle, a coffin, and a soup dish. Then her son says that she could see the whole herd from it, and shout at everyone. She stops talking for a moment.\n\nThey are under way before the sun has moved far. You can hear her long after you can see her, telling someone that they are riding like a sack.\n\nThey leave you a felt cap, a cheese like a rock, and ten silver, which they won't discuss.",
+      "effects": [
+        {
+          "silver": 10
+        },
+        {
+          "xp": 30
+        },
+        {
+          "setFlag": "town-the-last-saddle-litter"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Try the cheese, and regret it",
+          "end": true
+        }
+      ]
+    },
+    "stay": {
+      "text": "The son hears you out. He walks round the two horses he has that are steady enough, and shows you, without any heat, the sore on the shoulder of one and the split hoof of the other. In spring it would have been a good plan.\n\n\"We'll stay,\" he says. \"It may snow late.\" He goes to help with the poles. The old woman has shut her eyes. A small child has climbed into her lap, and she has let it.",
+      "effects": [
+        {
+          "xp": 10
+        },
+        {
+          "setFlag": "town-the-last-saddle-stayed"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave them to put up the tents",
+          "end": true
+        }
+      ]
+    },
+    "rides-known": {
+      "text": "Nobody says a word. Then the son takes the straps from you and kneels in the grass, and ties them himself, slowly, testing each knot as though he were a boy again and she were teaching him.\n\nThe rest of them load the ponies for the second time today. When she rides out, the others fall in on either side of her, close, knee to knee, the way they ride with small children and with khans.\n\n\"Well,\" she says to the air. \"Now I can't even fall off in peace.\" She is sitting very straight.",
+      "effects": [
+        {
+          "xp": 35
+        },
+        {
+          "setFlag": "town-the-last-saddle-tied"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Stand there until they are over the rise",
+          "end": true
+        }
+      ]
+    }
+  }
+}

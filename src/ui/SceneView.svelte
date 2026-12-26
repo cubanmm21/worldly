@@ -1,113 +1,119 @@
 <!--
-  The story page: the scene title, the passage text, and its choices as a
-  numbered list. Choosing goes through the session, which asks core what
-  happens and autosaves. After a choice, focus moves to the new text so
-  keyboard and screen reader users start reading from the top.
+  A scene on the story page: title, text, what changed, and the choices.
+  Choices show what opened them (such as "Lore 3"), the odds of a skill test,
+  and the hours they take.
 
-  Depends on: game.svelte.ts (the session) and content/assets.ts (the
-  divider ornament).
+  Depends on: core/scene.ts and core/actions.ts (types), content/assets.ts
+  (the divider), Notices.
 -->
 <script lang="ts">
-  import { tick } from 'svelte';
   import { assetUrl } from '../content/assets';
-  import type { GameSession } from './game.svelte';
+  import type { Action } from '../core/actions';
+  import type { PassageView } from '../core/scene';
+  import Notices from './Notices.svelte';
 
-  /** The game session. */
-  let { session }: { session: GameSession } = $props();
+  let {
+    passage,
+    notices,
+    act,
+  }: {
+    passage: PassageView;
+    notices: readonly string[];
+    act: (action: Action) => Promise<void>;
+  } = $props();
 
-  /** The passage text, focused after each choice. */
-  let text = $state<HTMLElement | undefined>(undefined);
-
-  /** Paragraphs of the current passage (separated by blank lines in the scene file). */
-  const paragraphs = $derived(session.passage?.text.split(/\n\s*\n/) ?? []);
-
-  /** Makes a choice, then moves focus to the new passage. */
-  async function choose(choiceId: string): Promise<void> {
-    session.choose(choiceId);
-    await tick();
-    text?.focus();
-  }
+  /** Paragraphs are separated by blank lines in the scene file. */
+  const paragraphs = $derived(passage.text.split(/\n\s*\n/));
 </script>
 
-<header>
-  <p class="where">
-    <span>{session.game?.characterName}</span>
-    <span>Turn {session.game?.turn}</span>
-  </p>
-  <h1>{session.scene?.title}</h1>
-</header>
-
-{#if session.problem}
-  <p class="problem" role="alert">{session.problem}</p>
-{/if}
-
-<div class="text" tabindex="-1" bind:this={text}>
+<h1>{passage.title}</h1>
+<div class="prose">
   {#each paragraphs as paragraph, i (i)}
     <p>{paragraph}</p>
   {/each}
 </div>
-
+<Notices {notices} />
 <img class="divider" src={assetUrl('ui.divider')} alt="" />
 
-{#if session.passage}
-  <ol class="choices">
-    {#each session.passage.choices as choice (choice.id)}
-      <li>
-        <button class="link-button" onclick={() => void choose(choice.id)}>{choice.text}</button>
-      </li>
-    {/each}
-  </ol>
-{/if}
-
-<footer>
-  <button class="link-button" onclick={() => void session.returnToTitle()}>
-    Close the book (saved)
-  </button>
-</footer>
+<ol role="list">
+  {#each passage.choices as choice (choice.id)}
+    <li>
+      {#each choice.labels as label (label)}<span class="label">{label}</span>{/each}
+      <button class="link-button" onclick={() => void act({ type: 'choose', choiceId: choice.id })}>
+        {choice.text}
+      </button>
+      {#if choice.test}
+        <small>
+          {choice.test.skill}, {choice.test.chance}% for {choice.test.who}
+        </small>
+      {/if}
+      {#if choice.hours > 0}
+        <small>{choice.hours} {choice.hours === 1 ? 'hour' : 'hours'}</small>
+      {/if}
+    </li>
+  {/each}
+</ol>
 
 <style>
-  .where {
+  .prose p {
+    margin: 0 0 0.9em;
+  }
+
+  /* An opening initial, as in an old book. */
+  .prose p:first-child::first-letter {
+    float: left;
+    padding: 0.08em 0.1em 0 0;
+    font-size: 3.1em;
+    line-height: 0.8;
+    color: var(--rust);
+  }
+
+  /*
+   * Numbers are drawn with a counter instead of list markers, which would sit
+   * beside the last line of a choice that wraps instead of the first.
+   */
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: choice;
+  }
+
+  li {
     display: flex;
-    justify-content: space-between;
-    margin: 0;
+    flex-wrap: wrap;
+    align-items: first baseline;
+    position: relative;
+    margin-bottom: 0.5rem;
+    padding-left: 1.6rem;
+    counter-increment: choice;
+  }
+
+  li::before {
+    content: counter(choice) '.';
+    position: absolute;
+    left: 0;
+    width: 1.2rem;
+    text-align: right;
+    color: var(--rust);
+  }
+
+  li button {
+    text-align: left;
+  }
+
+  small {
+    margin-left: 0.35rem;
     font-style: italic;
+    white-space: nowrap;
   }
 
-  h1 {
-    margin: 0.25rem 0 1rem;
-    font-size: 1.75rem;
-    font-weight: normal;
-  }
-
-  .text {
-    max-width: 65ch;
-    font-size: 1.125rem;
-  }
-
-  .text:focus {
-    outline: none;
-  }
-
-  .divider {
-    display: block;
-    width: 10rem;
-    margin: 1.5rem auto;
-  }
-
-  .choices {
-    margin: 0;
-    padding-left: 1.5rem;
-    font-size: 1.125rem;
-  }
-
-  .choices li {
-    margin-bottom: 0.4rem;
-  }
-
-  footer {
-    margin-top: 2rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid #cdb98c;
-    font-size: 0.9rem;
+  .label {
+    margin-right: 0.35rem;
+    padding: 0 0.45rem;
+    font-size: 0.85rem;
+    color: var(--parchment);
+    background: var(--leather);
+    border-radius: 0.2rem;
   }
 </style>

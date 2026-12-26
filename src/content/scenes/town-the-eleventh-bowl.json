@@ -1,0 +1,213 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "town-the-eleventh-bowl",
+  "title": "The Eleventh Bowl",
+  "event": {
+    "on": "explore",
+    "weight": 14,
+    "once": true,
+    "when": [
+      {
+        "localCulture": "kaihara"
+      },
+      {
+        "placeKind": ["town", "city"]
+      }
+    ]
+  },
+  "start": "yard",
+  "passages": {
+    "yard": {
+      "text": "The path to the potter's workshop is paved with broken bowls, set edge up, ten colours of them. The potter is waiting at the end of it, very old, looking slightly to one side of you.\n\n\"A stranger. Good. You owe me nothing.\" Eleven years ago a patron ordered a tea bowl, to be sent when the potter had made a good one. The patron died that winter. The promise did not. Every autumn there has been a bowl, and every autumn a hammer.\n\nThis one is the grey of wet slate. \"My eyes are going,\" says the potter. \"Tell me if there is a flaw.\"",
+      "choices": [
+        {
+          "id": "look",
+          "text": "Take the bowl to the light and look properly",
+          "test": {
+            "skill": "lore",
+            "difficulty": 14,
+            "success": "flaw",
+            "failure": "no-flaw"
+          }
+        },
+        {
+          "id": "drink",
+          "text": "Ask for tea, and find out what the bowl is like to use",
+          "when": [
+            {
+              "culture": "kaihara"
+            }
+          ],
+          "goto": "flaw"
+        },
+        {
+          "id": "apprentice",
+          "text": "Glance at the apprentice, who has not looked up once",
+          "goto": "apprentice"
+        },
+        {
+          "id": "perfect",
+          "text": "Say that it is perfect",
+          "goto": "perfect"
+        }
+      ]
+    },
+    "flaw": {
+      "text": "It is the finest thing you have ever held. It sits in the palms like something that has decided to stay there. Then you find the line. It is thinner than a hair, under the glaze, close to the foot. It will hold for a year or two. One morning it will leak.\n\nThe patron's daughter is at the inn, the potter says. She has come every autumn. Eleven journeys. She always says that there is no hurry.\n\nThe hammer is on the bench, on a folded cloth.",
+      "choices": [
+        {
+          "id": "tell",
+          "text": "Tell the potter where the line is",
+          "goto": "broken"
+        },
+        {
+          "id": "tell-send",
+          "text": "Tell the potter, and say to send it anyway",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 14,
+            "success": "delivered",
+            "failure": "broken"
+          }
+        },
+        {
+          "id": "quiet",
+          "text": "Say that you find no flaw",
+          "goto": "perfect"
+        }
+      ]
+    },
+    "no-flaw": {
+      "text": "You turn it in the light for some time. It is grey, then green, then for a moment nearly gold. If there is something wrong with it, it is wrong in a language you do not speak.\n\n\"You hesitate,\" says the potter.\n\nYou were only looking, you say. It is easy to go on looking at it.",
+      "choices": [
+        {
+          "id": "perfect",
+          "text": "Say that you find no flaw",
+          "goto": "perfect"
+        },
+        {
+          "id": "ask",
+          "text": "Ask what the patron would have said",
+          "goto": "delivered"
+        }
+      ]
+    },
+    "apprentice": {
+      "text": "The apprentice is about thirty, with clay to the elbow, and has been wedging the same lump since you came in. When the potter goes to fetch water, the words come out in a rush.\n\n\"I threw it. The hands went before the eyes did. For three years, every bowl. I set mine on the wheel and I say, look what you've made, master.\" The clay goes over, and over. \"There's a crack by the foot. I saw it when it came out of the kiln. If you say so, it's another year. I don't think there is another year.\"",
+      "effects": [
+        {
+          "setFlag": "town-the-eleventh-bowl-secret"
+        }
+      ],
+      "choices": [
+        {
+          "id": "perfect",
+          "text": "Tell the potter that there is no flaw",
+          "goto": "perfect"
+        },
+        {
+          "id": "confess",
+          "text": "Tell the apprentice to say it, now, while you are here",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 12,
+            "success": "confessed",
+            "failure": "unsaid"
+          }
+        },
+        {
+          "id": "crack",
+          "text": "Tell the potter about the crack, and nothing else",
+          "goto": "broken"
+        }
+      ]
+    },
+    "perfect": {
+      "text": "The potter takes the bowl back and runs a thumb slowly around the foot. The thumb stops. It stays where it is for as long as it takes a leaf to come down in the yard.\n\n\"No flaw,\" the potter agrees.\n\nIt is wrapped in silk, and then in straw, and the apprentice is sent running to the inn. You are given ten silver and a cup of tea. The potter sits facing the path of broken bowls, hands open and empty, looking like someone who has been let off a horse after a very long ride.",
+      "effects": [
+        {
+          "silver": 10
+        },
+        {
+          "xp": 15
+        },
+        {
+          "setFlag": "town-the-eleventh-bowl-sent"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Drink your tea, and leave quietly",
+          "end": true
+        }
+      ]
+    },
+    "broken": {
+      "text": "\"Ah,\" says the potter, and thanks you, and means it.\n\nThe hammer makes less noise than you expected. The potter kneels and sets the pieces into the end of the path, one at a time, by touch, and pats the earth down. The path is a hand's breadth longer. \"Next autumn,\" the potter says. The apprentice goes to the inn to tell the daughter that there is no bowl, and she sends back what she always sends: that there is no hurry.",
+      "effects": [
+        {
+          "xp": 20
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave by the path, stepping carefully",
+          "end": true
+        }
+      ]
+    },
+    "delivered": {
+      "text": "The potter is silent for a while, and then says that nobody asked the patron anything, ever. The patron was not an easy person to ask.\n\nSo the three of you take the bowl to the inn, and the potter tells the daughter exactly what is wrong with it. She turns it over once. \"My father would have taken the first one,\" she says. \"He said so every year. I thought that you knew. I thought you liked the visit.\"\n\nThe potter considers eleven years. Then, alarmingly, the potter begins to laugh.",
+      "effects": [
+        {
+          "xp": 30
+        },
+        {
+          "setFlag": "town-the-eleventh-bowl-sent"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave them to their tea",
+          "end": true
+        }
+      ]
+    },
+    "confessed": {
+      "text": "It is said to the floor, in very few words. The potter goes on pouring water until the cup is full, and stops exactly at the brim.\n\n\"I know,\" says the potter. \"I have known my own thumbs for sixty years. Those are not my thumbs.\" A pause. \"They are better than mine were at your age. I was waiting for you to be proud enough to say so.\"\n\nThe bowl goes to the inn with the apprentice's mark scratched into the foot, beside the crack. Nobody offers you anything. They have forgotten you are here.",
+      "effects": [
+        {
+          "xp": 35
+        },
+        {
+          "setFlag": "town-the-eleventh-bowl-sent"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Let yourself out",
+          "end": true
+        }
+      ]
+    },
+    "unsaid": {
+      "text": "The apprentice opens their mouth as the potter comes back with the water. Then closes it, and picks up the clay.\n\n\"You were talking,\" the potter says.\n\n\"About the glaze,\" says the apprentice.\n\nThe potter waits a little longer than the answer needs. Then the blind, polite face turns back to you. \"And the bowl?\"",
+      "choices": [
+        {
+          "id": "perfect",
+          "text": "Say that there is no flaw",
+          "goto": "perfect"
+        },
+        {
+          "id": "crack",
+          "text": "Say that there is a crack by the foot",
+          "goto": "broken"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,311 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "camp-kept-place",
+  "title": "A Place Kept",
+  "event": {
+    "on": "camp",
+    "weight": 7,
+    "once": true
+  },
+  "start": "table",
+  "passages": {
+    "table": {
+      "text": "In the dream there is a long table, and you are late. Everyone you ever left behind is sitting at it. They are eating, passing dishes, talking low. Nobody is angry. There is one empty place, and somebody has turned the cup upside down to keep the dust out.\n\nYou know you are asleep. You can feel the root under your hip. It makes no difference. The one beside the empty place looks up and moves over to make room.",
+      "choices": [
+        {
+          "id": "deserter",
+          "text": "It is the man who stood on your left in the line",
+          "when": [
+            {
+              "background": "deserter"
+            }
+          ],
+          "goto": "line"
+        },
+        {
+          "id": "apprentice",
+          "text": "It is your master, still in the leather apron",
+          "when": [
+            {
+              "background": "apprentice"
+            }
+          ],
+          "goto": "master"
+        },
+        {
+          "id": "farmhand",
+          "text": "It is the farmer, with the wages book",
+          "when": [
+            {
+              "background": "farmhand"
+            }
+          ],
+          "goto": "wages"
+        },
+        {
+          "id": "noble",
+          "text": "It is the steward who sold the plate",
+          "when": [
+            {
+              "background": "noble"
+            }
+          ],
+          "goto": "steward"
+        },
+        {
+          "id": "sit",
+          "text": "Sit down, and turn over the cup",
+          "goto": "cup"
+        },
+        {
+          "id": "back-away",
+          "text": "Stay by the door, where you can see everyone",
+          "goto": "cup"
+        }
+      ]
+    },
+    "line": {
+      "text": "\"You dropped this,\" he says. He has your spear. He has kept it oiled, and it lies across his knees among the plates.\n\nHe tells you how it went after you left. The line closed up, he says, as a line does. He tells you who moved into the gap. He says it without any weight, reaching past you for the salt.\n\n\"I'd have come with you,\" he says. \"If you'd said.\"",
+      "choices": [
+        {
+          "id": "say-now",
+          "text": "Say it now. Ask him to come",
+          "effects": [
+            {
+              "health": 4
+            },
+            {
+              "xp": 12
+            }
+          ],
+          "goto": "woke"
+        },
+        {
+          "id": "take-spear",
+          "text": "Take the spear from him",
+          "effects": [
+            {
+              "practise": {
+                "skill": "melee",
+                "amount": 3
+              }
+            },
+            {
+              "xp": 8
+            }
+          ],
+          "goto": "woke"
+        }
+      ]
+    },
+    "master": {
+      "text": "\"The window was never locked,\" your master says. \"Did you think I didn't know? I oiled the hinge.\"\n\nOn the plate in front of you is the last piece you worked on. You left it half done, and it is still half done. The tools beside it are the ones you took. Nobody mentions that.\n\n\"You always stopped at the hard part,\" says your master, kindly enough, and hands you the file.",
+      "choices": [
+        {
+          "id": "finish",
+          "text": "Finish it",
+          "effects": [
+            {
+              "practise": {
+                "skill": "lore",
+                "amount": 3
+              }
+            },
+            {
+              "xp": 8
+            }
+          ],
+          "goto": "woke"
+        },
+        {
+          "id": "window",
+          "text": "Go and see whether the window is open",
+          "effects": [
+            {
+              "health": 4
+            },
+            {
+              "xp": 12
+            }
+          ],
+          "goto": "woke"
+        }
+      ]
+    },
+    "wages": {
+      "text": "He turns the book so that you can read it, though in life he never did. Every day is there. The day you cut your hand. The day it rained and you were docked for it. At the foot of the page he has added it all up, and the sum is a field.\n\n\"It's only barley,\" he says. He looks thinner than you remember, and his cuffs are frayed. It strikes you that the harvest failed for him too.",
+      "choices": [
+        {
+          "id": "sign",
+          "text": "Put your mark in the book",
+          "effects": [
+            {
+              "health": 4
+            },
+            {
+              "xp": 12
+            }
+          ],
+          "goto": "woke"
+        },
+        {
+          "id": "field",
+          "text": "Go out and see to the barley",
+          "effects": [
+            {
+              "practise": {
+                "skill": "survival",
+                "amount": 3
+              }
+            },
+            {
+              "xp": 8
+            }
+          ],
+          "goto": "woke"
+        }
+      ]
+    },
+    "steward": {
+      "text": "He has set your place with all of it: the salt ship, the twelve spoons, the cup with the family's beast on the handle. He sold every piece himself, and wept, and took a tenth.\n\n\"The name was the difficulty,\" he says. \"I had an offer for it. I thought I ought to ask.\"\n\nHe slides a paper across the cloth. Down the table, your grandmother is watching to see what you will do.",
+      "choices": [
+        {
+          "id": "sell-name",
+          "text": "Sign it",
+          "effects": [
+            {
+              "health": 4
+            },
+            {
+              "xp": 12
+            }
+          ],
+          "goto": "woke"
+        },
+        {
+          "id": "refuse-name",
+          "text": "Tell him the name is staying in the family",
+          "effects": [
+            {
+              "practise": {
+                "skill": "persuasion",
+                "amount": 3
+              }
+            },
+            {
+              "xp": 8
+            }
+          ],
+          "goto": "woke"
+        }
+      ]
+    },
+    "cup": {
+      "text": "The dish that comes round is one you had forgotten: the thing that was made when somebody was ill, or when the money had come in. You had not thought of it in years. You could not have told anyone what was in it.\n\nThe talk goes on around you. They are speaking of people you never met. Someone was married. Someone has a bad knee. It has all gone on without you, quite comfortably, and still they have dusted your chair.",
+      "choices": [
+        {
+          "id": "ask-forgive",
+          "text": "Tell them you meant to send word",
+          "effects": [
+            {
+              "xp": 10
+            }
+          ],
+          "goto": "woke"
+        },
+        {
+          "id": "eat",
+          "text": "Say nothing, and eat all of it",
+          "effects": [
+            {
+              "health": 5
+            },
+            {
+              "xp": 5
+            }
+          ],
+          "goto": "woke"
+        },
+        {
+          "id": "pocket",
+          "text": "Put a spoon up your sleeve, from habit",
+          "when": [
+            {
+              "background": "orphan"
+            }
+          ],
+          "effects": [
+            {
+              "practise": {
+                "skill": "stealth",
+                "amount": 3
+              }
+            },
+            {
+              "xp": 8
+            }
+          ],
+          "goto": "woke"
+        },
+        {
+          "id": "say-prayer",
+          "text": "Say the words over the food, all of them, to the end",
+          "when": [
+            {
+              "any": [
+                {
+                  "background": "novice"
+                },
+                {
+                  "background": "pilgrim"
+                },
+                {
+                  "trait": "devout"
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "health": 5
+            },
+            {
+              "xp": 10
+            }
+          ],
+          "goto": "woke"
+        },
+        {
+          "id": "listen-sea",
+          "text": "Ask which of them are drowned",
+          "when": [
+            {
+              "background": "sailor"
+            }
+          ],
+          "effects": [
+            {
+              "xp": 15
+            }
+          ],
+          "goto": "woke"
+        }
+      ]
+    },
+    "woke": {
+      "text": "You wake with your jaw aching. The fire is down to its last red, and there is dew on your blanket and in your hair.\n\nThe other thing takes a moment to notice. Your cup, which you left by your pack, is on the flat stone near the fire. It is upside down.\n\nYou may have done that yourself. It is a sensible thing to do with a cup.",
+      "choices": [
+        {
+          "id": "use-cup",
+          "text": "Turn it over, and drink some water",
+          "end": true
+        },
+        {
+          "id": "pack-up",
+          "text": "Pack it as it is",
+          "end": true
+        }
+      ]
+    }
+  }
+}

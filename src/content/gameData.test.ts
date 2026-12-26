@@ -40,7 +40,10 @@ describe('checks', () => {
   it('finds links to things that do not exist', () => {
     const knight = gameData.classes['knight'];
     if (!knight) throw new Error('No knight.');
-    const broken = { ...gameData, classes: { knight: { ...knight, cultureId: 'atlantis' } } };
+    const broken = {
+      ...gameData,
+      classes: { ...gameData.classes, knight: { ...knight, cultureId: 'atlantis' } },
+    };
     expect(brokenLinks(broken)).toEqual(['Class "knight" names "atlantis", which does not exist.']);
   });
 });

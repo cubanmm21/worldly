@@ -148,6 +148,7 @@ into GitHub Releases.
 | 2026-12-25 | Characters mix attributes, skills that grow with use, traits, and classes. Common classes exist everywhere; each culture has its own regional class, such as the samurai of Kaihara. Decided with the owner. See [characters](characters.md). |
 | 2026-12-25 | Combat lethality: at zero health a character is downed and can be saved for a few turns; left too long, or if the party loses, they die for good. Surviving leaves injuries, which are treated through a medical system. Decided with the owner; details in M3. |
 | 2026-12-25 | World: about 90 settlements in six countries on two continents, generated up front and stored in the save. The clock counts hours. Every game begins in the Realm, the country that will fall into rebellion. See [world](world.md). |
+| 2026-12-25 | One gigantic, seamless map: scrolling out from a settlement's streets and wilds turns it into the world map, with no switch between screens. Exploration matters both locally and across the world. Decided by the owner. See [world](world.md#exploration-one-seamless-map). |
 
 ## Open questions
 

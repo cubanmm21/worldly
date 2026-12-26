@@ -22,24 +22,20 @@ the reason and can only be deleted. Deleting asks for confirmation first.
 ## Save file format
 
 A save file is the game's entire `GameState` object written as JSON (see
-`src/core/state.ts` and `src/core/save.ts`):
+`src/core/state.ts` and `src/core/save.ts`).
 
-```json
-{"saveFormatVersion":1,"seed":"ashen-crown","characterName":"Ada","sceneId":"crossroads","passageId":"shrine","rng":[2935555292,1770851508,655604796,1117165013],"turn":0}
-```
+The authoritative definition, with a description of every field, is the Zod
+schema `gameStateSchema` in `src/core/state.ts`. Each system owns its own part
+of it. In outline:
 
-| Field | Meaning |
+| Part | Holds |
 |---|---|
-| `saveFormatVersion` | Version of the save format. A counter, separate from the game's release version (see [CHANGELOG.md](../../CHANGELOG.md#versioning)). |
-| `seed` | The seed text the world was generated from, at most 100 characters. |
-| `characterName` | The character's name, 1 to 40 characters. |
-| `sceneId`, `passageId` | Where the character is in the story: a scene (`src/content/scenes/`) and a passage in it. A save at a passage the game no longer has is refused. |
-| `rng` | The state of the seeded random number generator, so a loaded game continues the exact same random sequence. |
-| `turn` | How many turns have passed. |
-
-Fields are added as the game grows. The authoritative definition, with a
-description of every field, is the Zod schema `gameStateSchema` in
-`src/core/save.ts`.
+| `saveFormatVersion`, `seed`, `rng`, `hour` | The format, the world seed, the random number generator's state, and the clock |
+| `world` | The generated geography, so game updates never change a world already being played |
+| `characters`, `party`, `silver` | People, who travels together, and money |
+| `placeId`, `visited`, `journey` | Where the party is and has been |
+| `scene`, `sceneHistory`, `flags` | The scene being read, and what the story remembers |
+| `notices` | What the last action changed |
 
 ## Versions and upgrades
 
@@ -50,8 +46,8 @@ previous version into the new one. Loading an old save runs each upgrade in
 turn (1 → 2 → 3 …), and then checks the result. A save from a **newer**
 version of the game is refused with a message to update, never guessed at.
 
-Before the first release no saves exist in players' hands, so the format
-stays at version 1 while the game state grows.
+Version 1 was only used by the unpublished `0.1.0` draft and held no character
+or world, so it is refused rather than upgraded.
 
 ## Loading: saves are untrusted
 
@@ -62,6 +58,7 @@ Players may edit or share save files, and files can be damaged, so
 2. The text is valid JSON describing an object.
 3. The format version is known: upgraded if older, refused if newer.
 4. Every field matches the schema; unknown fields are refused.
+5. Everything it names (places, scenes, classes, traits) exists.
 
 A failed load returns a readable message for the player.
 

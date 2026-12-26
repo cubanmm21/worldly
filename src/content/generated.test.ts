@@ -12,16 +12,16 @@
  * result.
  *
  * Depends on: vitest, core/schema.ts, assetManifest.ts, assets.ts,
- * disclosure.ts, gameData.ts, sceneSchema.ts, README.md.
+ * disclosure.ts, gameData.ts, core/scene.ts, README.md.
  */
 import { describe, expect, it } from 'vitest';
 import readme from '../../README.md?raw';
+import { sceneSchema } from '../core/scene';
 import { z } from '../core/schema';
 import { manifestSchema } from './assetManifest';
 import { manifest } from './assets';
 import { renderDisclosure, replaceDisclosure } from './disclosure';
 import { fileSchema, tables } from './gameData';
-import { sceneSchema } from './sceneSchema';
 
 /** A JSON Schema as file text: two-space indent and a final newline. */
 function schemaFile(schema: z.ZodType): string {

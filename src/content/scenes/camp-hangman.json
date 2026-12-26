@@ -1,0 +1,229 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "camp-hangman",
+  "title": "The Man With the Long Box",
+  "event": {
+    "on": "camp",
+    "weight": 9,
+    "when": [
+      {
+        "placeKind": ["town", "city"]
+      }
+    ],
+    "once": true
+  },
+  "start": "fire",
+  "passages": {
+    "fire": {
+      "text": "You wake to find that someone has built up your fire. He sits on the far side of it with a long flat box across his knees, a stout man of sixty with very clean hands.\n\n\"I called out,\" he says. \"You were well under. I'd have gone by, but the inn at {place} wouldn't have me, and it's a cold night to be particular.\"\n\nHe moves the box a little further from the flames, as you might move a child.",
+      "choices": [
+        {
+          "id": "ask-box",
+          "text": "Ask what is in the box",
+          "goto": "box"
+        },
+        {
+          "id": "share",
+          "text": "Hand him some bread before you ask anything",
+          "effects": [
+            {
+              "xp": 5
+            }
+          ],
+          "goto": "box"
+        },
+        {
+          "id": "send-off",
+          "text": "Tell him to find his own fire",
+          "end": true
+        }
+      ]
+    },
+    "box": {
+      "text": "\"Rope,\" he says. \"I do the hangings for the four towns. People like to see it done, and they don't like to see me eat.\"\n\nThere is one at {place}, the day after tomorrow. A girl of nineteen, for burning a granary. \"The night it burned she was at my own table, with my niece. She had two helpings.\" He looks at his hands. \"I told the magistrate. He said they'd had the trouble of a trial already.\"\n\nIf he refuses, he says, they will give a drunk ten silver to do it, and it will take a quarter of an hour.",
+      "choices": [
+        {
+          "id": "what-want",
+          "text": "Ask what he wants from you",
+          "goto": "stone"
+        },
+        {
+          "id": "other-way",
+          "text": "Ask who really burned it",
+          "goto": "who"
+        },
+        {
+          "id": "do-it-well",
+          "text": "Tell him that if it must be done, she had better have him",
+          "effects": [
+            {
+              "xp": 8
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "who": {
+      "text": "\"The granary keeper,\" he says at once. \"It was empty. He'd sold it. A fire's cheaper than an audit.\" He says it as if everyone in {place} knows, and perhaps they do.\n\n\"There's a circuit judge at the coast who hates that magistrate like poison. Four days there and back. But I can't write a letter that anyone would open. Look who it's from.\"",
+      "choices": [
+        {
+          "id": "write",
+          "text": "Write it for him, in a style a judge will open",
+          "when": [
+            {
+              "any": [
+                {
+                  "background": "noble"
+                },
+                {
+                  "background": "novice"
+                },
+                {
+                  "skill": {
+                    "id": "lore",
+                    "min": 3
+                  }
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "xp": 20
+            }
+          ],
+          "goto": "four-days"
+        },
+        {
+          "id": "draft",
+          "text": "Help him put it plainly on the back of a ballad sheet",
+          "test": {
+            "skill": "lore",
+            "difficulty": 13,
+            "success": "four-days",
+            "failure": "stone"
+          }
+        },
+        {
+          "id": "no-letters",
+          "text": "Admit you don't know any judges either",
+          "goto": "stone"
+        }
+      ]
+    },
+    "four-days": {
+      "text": "He reads it twice, moving his lips, and folds it small.\n\n\"Four days,\" he says. \"And she has two.\" He opens the box, takes out the rope, and looks at it for a while. It is beautiful rope, oiled and even. Then he feeds one end into your fire and sits patiently paying it in, hand over hand.\n\n\"Takes me three days to make a new one,\" he says. \"I'm very particular. They know that about me.\"",
+      "choices": [
+        {
+          "id": "watch",
+          "text": "Sit with him until the last of it has gone",
+          "hours": 1,
+          "effects": [
+            {
+              "silver": 5
+            },
+            {
+              "xp": 15
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "stone": {
+      "text": "He has been working up to it. He picks a stone out of the ring round the fire, about the size of a loaf, and holds it out to you. Then he lays his right hand flat on the lid of the box.\n\n\"They'd have to send to the coast for another man,\" he says. \"A week, at the least. A lot can turn up in a week. I'd do it myself, only I've tried, and I find I pull it.\"\n\nIt is a careful, well kept hand. The fire shines on the nails.",
+      "choices": [
+        {
+          "id": "strike",
+          "text": "Do it, quickly",
+          "effects": [
+            {
+              "setFlag": "camp-hangman-broke-hand"
+            },
+            {
+              "xp": 15
+            }
+          ],
+          "goto": "hand"
+        },
+        {
+          "id": "clean-break",
+          "text": "Show him which two fingers will mend, and do it properly",
+          "when": [
+            {
+              "class": "physic"
+            }
+          ],
+          "effects": [
+            {
+              "setFlag": "camp-hangman-broke-hand"
+            },
+            {
+              "xp": 20
+            }
+          ],
+          "goto": "hand"
+        },
+        {
+          "id": "refuse",
+          "text": "Put the stone back in the ring",
+          "end": true
+        },
+        {
+          "id": "simply-refuse",
+          "text": "Tell him that a man who wants not to do a thing can simply not do it",
+          "when": [
+            {
+              "any": [
+                {
+                  "trait": "proud"
+                },
+                {
+                  "trait": "hot-headed"
+                },
+                {
+                  "background": "deserter"
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "hand": {
+      "text": "It makes a small sound. He says \"Ah,\" quite softly, and sits with his forehead against the box until his breath comes back.\n\nYou bind it to a tent peg. He is very polite about the knots.\n\n\"A horse trod on it,\" he says, trying it out. \"A horse trod on it.\" When he goes he takes the road back towards {place}, to show them. He leaves eight silver on the warm stone, counted out in a neat row. It must have been hard to do left-handed.",
+      "effects": [
+        {
+          "silver": 8
+        }
+      ],
+      "choices": [
+        {
+          "id": "take-pay",
+          "text": "Pick up the coins",
+          "end": true
+        },
+        {
+          "id": "leave-pay",
+          "text": "Run after him with them",
+          "effects": [
+            {
+              "silver": -8
+            },
+            {
+              "xp": 8
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

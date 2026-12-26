@@ -1,0 +1,276 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "town-the-fallen-ox",
+  "title": "The Ox in the Lane",
+  "event": {
+    "on": "explore",
+    "weight": 10,
+    "cooldownDays": 30
+  },
+  "start": "lane",
+  "passages": {
+    "lane": {
+      "text": "An ox has gone down between the shafts of a tile cart, and the whole lane has stopped behind it. Its breath comes in grunts. The carter, who is perhaps sixteen, is pulling at the yoke straps with shaking fingers.\n\nA butcher has come out of his shop with his sleeves already rolled. \"Thirty silver,\" he says pleasantly. The ox groans. \"Twenty-eight.\"\n\n\"Does anybody here know beasts?\" the carter asks the crowd. The crowd takes an interest in its shoes.",
+      "choices": [
+        {
+          "id": "examine",
+          "text": "Kneel down and look the ox over",
+          "test": {
+            "skill": "medicine",
+            "difficulty": 13,
+            "success": "bloat",
+            "failure": "unsure"
+          }
+        },
+        {
+          "id": "seen-it",
+          "text": "You have seen this before. Feel its left flank",
+          "when": [
+            {
+              "any": [
+                {
+                  "background": "farmhand"
+                },
+                {
+                  "culture": "oruun"
+                },
+                {
+                  "skill": {
+                    "id": "medicine",
+                    "min": 4
+                  }
+                }
+              ]
+            }
+          ],
+          "goto": "bloat"
+        },
+        {
+          "id": "sell",
+          "text": "Tell the carter to take the twenty-eight",
+          "goto": "sold"
+        },
+        {
+          "id": "climb",
+          "text": "Climb over the cart and go on with your day",
+          "end": true
+        }
+      ]
+    },
+    "bloat": {
+      "text": "The left side is swollen tight as a drum, and sounds like one when you tap it. Wet clover, the carter admits. It got into a field this morning and it looked so happy.\n\nThe gas is crushing its lungs. There are two cures. You can get it standing and walking, which means lifting most of an ox. Or you can put a knife in the hollow behind the ribs and let the wind out, which works very well when the knife goes in the right place.\n\n\"Twenty-four,\" says the butcher.",
+      "choices": [
+        {
+          "id": "knife",
+          "text": "Borrow a knife from the butcher",
+          "test": {
+            "skill": "medicine",
+            "difficulty": 15,
+            "success": "up",
+            "failure": "dead"
+          }
+        },
+        {
+          "id": "lift",
+          "text": "Get your shoulder under it and heave",
+          "test": {
+            "skill": "athletics",
+            "difficulty": 13,
+            "success": "up",
+            "failure": "foot"
+          }
+        },
+        {
+          "id": "sell",
+          "text": "Advise the carter to sell while the price holds",
+          "goto": "sold"
+        }
+      ]
+    },
+    "unsure": {
+      "text": "You feel along its neck, look at its gums, and listen to its belly, which is making a noise like a distant argument. It could be the heart. It could be something it ate. You have now knelt here long enough that everyone thinks you know.\n\n\"Well?\" says the carter.\n\n\"Twenty-two,\" says the butcher.",
+      "choices": [
+        {
+          "id": "sell",
+          "text": "Tell the carter to sell",
+          "goto": "sold"
+        },
+        {
+          "id": "wait",
+          "text": "Tell the carter to wait and give it air",
+          "random": [
+            {
+              "passage": "up",
+              "weight": 1
+            },
+            {
+              "passage": "dead",
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    },
+    "up": {
+      "text": "There is a long, foul rush of air that empties the front row of the crowd. The ox lurches, finds its knees, finds its feet, and stands there swaying with an expression of great surprise.\n\nThe butcher rolls his sleeves down. The carter has both arms round the animal's neck and is telling it that it is a stupid, greedy, wicked creature. You are offered eight silver, which is most of what the load will earn.",
+      "effects": [
+        {
+          "xp": 20
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take the eight silver",
+          "effects": [
+            {
+              "silver": 8
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "refuse",
+          "text": "Tell the carter to spend it on dry hay",
+          "effects": [
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "foot": {
+      "text": "It comes up all at once, as if it had only been waiting to be asked, and puts one hoof down squarely on your foot. Then it leans there while it gathers its thoughts.\n\nBy the time anyone can shift it, the swelling in its side has gone down and yours has begun. The carter thanks you, apologises, thanks you again, and gives you four silver and a stick to lean on.",
+      "effects": [
+        {
+          "health": -5
+        },
+        {
+          "silver": 4
+        },
+        {
+          "xp": 15
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Limp on",
+          "end": true
+        }
+      ]
+    },
+    "dead": {
+      "text": "The grunting slows, and there is a long gap, and then everybody understands that it is not a gap.\n\n\"Twelve,\" says the butcher, more gently than before. \"For the hide and what I can use.\" The carter nods without looking at him. The tiles are due across {region} by tomorrow. There are four hundred of them.",
+      "choices": [
+        {
+          "id": "give",
+          "text": "Give the carter ten silver toward another beast",
+          "when": [
+            {
+              "silver": 10
+            }
+          ],
+          "effects": [
+            {
+              "silver": -10
+            },
+            {
+              "xp": 20
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "help",
+          "text": "Help drag the cart out of the lane",
+          "hours": 2,
+          "effects": [
+            {
+              "practise": {
+                "skill": "athletics",
+                "amount": 2
+              }
+            },
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "go",
+          "text": "Say you are sorry, and go",
+          "end": true
+        }
+      ]
+    },
+    "sold": {
+      "text": "The money changes hands. The butcher's boy brings a rope, slips it over the horns, and gives a tug for form's sake.\n\nThe ox belches enormously, gets up, and follows him into the yard.\n\nNobody says anything. The carter looks at the coins, then at the cart, then at you. The butcher has the grace to shut the gate quietly.",
+      "choices": [
+        {
+          "id": "buy-back",
+          "text": "Knock on the gate and argue for the ox back",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 14,
+            "success": "bought-back",
+            "failure": "shut-gate"
+          }
+        },
+        {
+          "id": "go",
+          "text": "Find somewhere else to be",
+          "end": true
+        }
+      ]
+    },
+    "bought-back": {
+      "text": "You tell the butcher that everyone in the lane saw him buy a live ox at a dead one's price, and that everyone in the lane eats meat. He thinks about it with his arms folded.\n\nHe gives the ox back for what he paid, and two silver over for his trouble, which you suggest he call his shame. The carter hitches up, still crying a little, and hands you three silver out of the load money.",
+      "effects": [
+        {
+          "silver": 3
+        },
+        {
+          "xp": 25
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "See the cart off down the lane",
+          "end": true
+        }
+      ]
+    },
+    "shut-gate": {
+      "text": "\"A bargain's a bargain,\" the butcher says through a gap in the gate. \"If it had died on me, would you be here asking me to pay more?\"\n\nIt is a fair point, and he closes the gate on it. When you turn round, the carter has got between the shafts and is trying the weight. The cart moves about a foot.",
+      "choices": [
+        {
+          "id": "push",
+          "text": "Put your back to the cart and push",
+          "hours": 2,
+          "effects": [
+            {
+              "xp": 15
+            },
+            {
+              "practise": {
+                "skill": "athletics",
+                "amount": 2
+              }
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "go",
+          "text": "Leave the carter to it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

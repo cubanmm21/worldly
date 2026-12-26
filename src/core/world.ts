@@ -93,6 +93,18 @@ export type SettlementKind = Settlement['kind'];
 /** A link between two settlements. */
 export type Road = World['roads'][number];
 
+/** Schema for the words that describe one kind of settlement. */
+export const placeTextSchema = z
+  .strictObject({
+    id: idSchema.describe('The size and the land, joined by "-", e.g. "village-marsh".'),
+    kind: z.enum(SETTLEMENT_KINDS),
+    terrain: terrainSchema,
+    text: z.string().min(1).max(500).describe('What the player sees, in the present tense.'),
+  })
+  .describe('How a settlement of one size, in one kind of land, looks.');
+/** How a settlement of one size, in one kind of land, looks. */
+export type PlaceText = z.infer<typeof placeTextSchema>;
+
 /** Finds an item by ID. Throws if it is missing, which means damaged data. */
 function byId<T extends { id: string }>(items: readonly T[], id: string, what: string): T {
   const found = items.find((item) => item.id === id);

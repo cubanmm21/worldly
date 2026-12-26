@@ -2,19 +2,24 @@
  * The UI's game session: which screen is showing, the list of characters,
  * and the game being played. Screens read it and call its methods.
  *
- * It holds no game rules. A choice goes to core's reducer, which decides what
- * happens; this file only stores the result and autosaves it. Saves are
+ * It holds no game rules. An action goes to core's reducer, which decides
+ * what happens; this file only stores the result and autosaves it. Saves are
  * written one at a time, in order, so a slow write can never overwrite a
  * newer one.
  *
- * Depends on: core (state, reducer, scene, save), content/scenes.ts (the
- * scene library is passed in), platform/saveStore.ts (the store is passed
- * in), seed.ts, and Svelte 5 runes ($state).
+ * Depends on: core (state, reducer, scene, save), content/gameData.ts (passed
+ * in), platform/saveStore.ts (the store is passed in), seed.ts, and Svelte 5
+ * runes ($state).
  */
-import { applyAction } from '../core/reducer';
-import { currentPassage, type Passage, type Scene, type SceneLibrary } from '../core/scene';
+import type { Action } from '../core/actions';
+import type { GameContent } from '../core/content';
+import { playerOf } from '../core/party';
+import { applyAction, modeOf, type Mode } from '../core/reducer';
+import { viewPassage, type PassageView } from '../core/scene';
 import { parseSave, serializeSave } from '../core/save';
-import { createGame, type GameState } from '../core/state';
+import { createGame, type GameState, type NewGameOptions } from '../core/state';
+import { clockAt } from '../core/time';
+import { settlementById } from '../core/world';
 import type { SaveStore } from '../platform/saveStore';
 import { cryptoRandom, newSaveId, randomSeed, type RandomInts } from './seed';
 
@@ -27,9 +32,10 @@ export type CharacterEntry =
       readonly saveId: string;
       readonly ok: true;
       readonly name: string;
-      /** Where the character is, e.g. the scene title. */
+      /** The settlement the character is in or near. */
       readonly place: string;
-      readonly turn: number;
+      /** The day of their story, counting from 1. */
+      readonly day: number;
     }
   | {
       readonly saveId: string;
@@ -41,9 +47,7 @@ export type CharacterEntry =
 /** What a session needs from the outside world. */
 export interface SessionOptions {
   readonly store: SaveStore;
-  readonly scenes: SceneLibrary;
-  /** The scene every new game begins in. */
-  readonly startScene: Scene;
+  readonly content: GameContent;
   /** Random source for seeds and save IDs. Defaults to the Web Crypto API. */
   readonly random?: RandomInts;
 }
@@ -61,9 +65,10 @@ export class GameSession {
   /** A message to show the player when something went wrong, if any. */
   problem = $state<string | undefined>(undefined);
 
+  /** All game data, for screens that look things up. */
+  readonly content: GameContent;
+
   readonly #store: SaveStore;
-  readonly #scenes: SceneLibrary;
-  readonly #startScene: Scene;
   readonly #random: RandomInts;
   /** The save ID of the game being played. */
   #saveId: string | undefined;
@@ -72,19 +77,18 @@ export class GameSession {
 
   constructor(options: SessionOptions) {
     this.#store = options.store;
-    this.#scenes = options.scenes;
-    this.#startScene = options.startScene;
+    this.content = options.content;
     this.#random = options.random ?? cryptoRandom;
   }
 
-  /** The scene the current game is in. */
-  get scene(): Scene | undefined {
-    return this.game ? this.#scenes[this.game.sceneId] : undefined;
+  /** What the player is doing in the current game. */
+  get mode(): Mode | undefined {
+    return this.game ? modeOf(this.game) : undefined;
   }
 
-  /** The passage the current game is at. */
-  get passage(): Passage | undefined {
-    return this.game ? currentPassage(this.game, this.#scenes) : undefined;
+  /** The passage the player is reading, ready to show. */
+  get passage(): PassageView | undefined {
+    return this.game ? viewPassage(this.game, this.content) : undefined;
   }
 
   /** Reloads the character list from the save store. */
@@ -110,20 +114,17 @@ export class GameSession {
    * Starts a new game and saves it. A blank seed picks a random one. Returns
    * false, with `problem` set, if the game could not be started.
    */
-  async startNewGame(characterName: string, seed: string): Promise<boolean> {
+  async startNewGame(character: NewGameOptions['character'], seed: string): Promise<boolean> {
     this.problem = undefined;
     let game: GameState;
     try {
-      game = createGame({
-        seed: seed.trim() === '' ? randomSeed(this.#random) : seed.trim(),
-        characterName,
-        startScene: this.#startScene,
-      });
+      const worldSeed = seed.trim() === '' ? randomSeed(this.#random) : seed.trim();
+      game = createGame({ seed: worldSeed, character }, this.content);
     } catch (error) {
       this.problem = describeError(error);
       return false;
     }
-    this.#saveId = newSaveId(game.characterName, this.#random);
+    this.#saveId = newSaveId(playerOf(game).name, this.#random);
     this.game = game;
     this.screen = 'playing';
     this.#queueSave();
@@ -144,11 +145,12 @@ export class GameSession {
     this.screen = 'playing';
   }
 
-  /** Makes a choice in the current passage, then autosaves. */
-  choose(choiceId: string): void {
+  /** Performs an action, then autosaves. */
+  act(action: Action): void {
     if (!this.game) return;
+    this.problem = undefined;
     try {
-      this.game = applyAction(this.game, { type: 'choose', choiceId }, this.#scenes);
+      this.game = applyAction(this.game, action, this.content);
     } catch (error) {
       this.problem = describeError(error);
       return;
@@ -209,15 +211,9 @@ export class GameSession {
     if (text === null) {
       return { ok: false, problem: 'This save no longer exists.' };
     }
-    const parsed = parseSave(text);
+    const parsed = parseSave(text, this.content);
     if (!parsed.ok) {
       return { ok: false, problem: parsed.error.message };
-    }
-    if (!currentPassage(parsed.state, this.#scenes)) {
-      return {
-        ok: false,
-        problem: 'This save is at a part of the story that does not exist in this version.',
-      };
     }
     return { ok: true, game: parsed.state };
   }
@@ -228,9 +224,14 @@ export class GameSession {
     if (!loaded.ok) {
       return { saveId, ok: false, problem: loaded.problem };
     }
-    const { characterName, sceneId, turn } = loaded.game;
-    const place = this.#scenes[sceneId]?.title ?? sceneId;
-    return { saveId, ok: true, name: characterName, place, turn };
+    const { game } = loaded;
+    return {
+      saveId,
+      ok: true,
+      name: playerOf(game).name,
+      place: settlementById(game.world, game.placeId).name,
+      day: clockAt(game.hour).day,
+    };
   }
 }
 

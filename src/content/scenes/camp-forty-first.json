@@ -1,0 +1,168 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "camp-forty-first",
+  "title": "The Forty-First",
+  "event": {
+    "on": "camp",
+    "weight": 9,
+    "when": [
+      {
+        "terrain": ["plains", "hills", "steppe"]
+      }
+    ],
+    "once": true
+  },
+  "start": "counting",
+  "passages": {
+    "counting": {
+      "text": "Somebody is counting. It is what woke you: a voice out in the dark grass, thin and level, going up by ones. It reaches forty-one. There is a pause, and it starts again from one.\n\nYou lie and listen to three rounds of it. The voice never hurries. Every time it gets to forty, it waits a little before it says the last number.",
+      "choices": [
+        {
+          "id": "go-see",
+          "text": "Go and see who it is",
+          "goto": "girl"
+        },
+        {
+          "id": "creep",
+          "text": "Go and see, without being seen",
+          "test": {
+            "skill": "stealth",
+            "difficulty": 12,
+            "success": "girl",
+            "failure": "trip"
+          }
+        },
+        {
+          "id": "blanket",
+          "text": "Pull the blanket over your head",
+          "effects": [
+            {
+              "xp": 5
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "trip": {
+      "text": "You find a rabbit hole with your foot and arrive on your face in the middle of the flock. Sheep go off in all directions like spilled peas.\n\n\"Oh, don't,\" says the voice, in despair.\n\nIt takes the two of you a long while to bring them in again. At the end of it your ankle hurts, and she knows you are clumsy, and that seems to have made her less afraid of you.",
+      "effects": [
+        {
+          "health": -3
+        },
+        {
+          "hours": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask",
+          "text": "Ask her why she keeps counting",
+          "goto": "girl"
+        }
+      ]
+    },
+    "girl": {
+      "text": "She is about twelve, wrapped in a man's coat, with a crook taller than she is. The flock lies round her, grey on grey.\n\n\"There's forty,\" she says. \"Forty was what Da left. I sold none and I bought none and it's not lambing. And since he was buried there's forty-one.\"\n\nShe has looked at the ear notches. They are all her father's cut. \"I don't mind it,\" she says. \"Only I'd like to know which.\"",
+      "choices": [
+        {
+          "id": "count",
+          "text": "Count them yourself",
+          "test": {
+            "skill": "survival",
+            "difficulty": 13,
+            "success": "found",
+            "failure": "lost-count"
+          }
+        },
+        {
+          "id": "sell",
+          "text": "Suggest she sell one, and see how many are left",
+          "goto": "sell"
+        },
+        {
+          "id": "leave-it",
+          "text": "Tell her that one more sheep is a lucky sort of trouble",
+          "goto": "lost-count"
+        }
+      ]
+    },
+    "found": {
+      "text": "You do it properly, moving them past the crook one at a time with a pebble for each. Forty-one pebbles.\n\nBut handling them you learn something. One old ewe near the edge is standing where the wind would come at the rest, and when the girl shifts, the ewe shifts too. It is dry to the touch, though there is dew on all the others. Its notch is very old and has healed smooth.\n\nIt looks at you in the way of sheep, which is to say hardly at all.",
+      "choices": [
+        {
+          "id": "point-out",
+          "text": "Show the girl which one it is",
+          "effects": [
+            {
+              "xp": 20
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "keep-quiet",
+          "text": "Tell her it is forty-one, and a sound flock",
+          "effects": [
+            {
+              "xp": 20
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "lost-count": {
+      "text": "You try it yourself, all the same. You make it forty. You make it forty-one. You make it forty-three, but one of those was a rock.\n\n\"It's hard when they breathe,\" she says, with some sympathy. She gives you a piece of hard cheese out of the big coat's pocket, and the two of you sit with your backs against the warm side of the flock.\n\nAfter a while she starts counting again, under her breath. You are asleep before thirty.",
+      "effects": [
+        {
+          "health": 5
+        },
+        {
+          "xp": 10
+        }
+      ],
+      "choices": [
+        {
+          "id": "wake",
+          "text": "Wake alone, in flattened grass, well rested",
+          "hours": 2,
+          "end": true
+        }
+      ]
+    },
+    "sell": {
+      "text": "She thinks it through with her chin on the crook.\n\n\"If I sold one and there were forty, I'd know I'd sold it,\" she says. \"And if I sold one and there were still forty-one, I'd know that.\" She looks round at the grey backs. \"I don't think I'd like either.\"\n\nThen, because she is a farmer's daughter: \"Would you give me nine silver for one, though?\"",
+      "choices": [
+        {
+          "id": "buy",
+          "text": "Pay her nine silver, and tell her to keep it here for you",
+          "when": [
+            {
+              "silver": 9
+            }
+          ],
+          "effects": [
+            {
+              "silver": -9
+            },
+            {
+              "xp": 20
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "no-sheep",
+          "text": "Say that you have nowhere to put a sheep",
+          "effects": [
+            {
+              "xp": 8
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

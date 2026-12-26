@@ -1,0 +1,228 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "camp-buried-bundle",
+  "title": "Somebody Else's Bundle",
+  "event": {
+    "on": "camp",
+    "weight": 10,
+    "cooldownDays": 30
+  },
+  "start": "hole",
+  "passages": {
+    "hole": {
+      "text": "You go behind the thorn bushes to dig a hole, for reasons of your own, and find that somebody has dug there first. The soil is loose. A hand's breadth down is a bundle in waxed cloth.\n\nThere are two pairs of shoes, one small and one very small. There is a kitchen knife, fifteen silver in a sock, and a loaf. You press the loaf with your thumb. It is still soft.\n\nSo whoever it is means to come soon.",
+      "choices": [
+        {
+          "id": "take-money",
+          "text": "Take the money and move your camp",
+          "effects": [
+            {
+              "silver": 15
+            }
+          ],
+          "goto": "moved"
+        },
+        {
+          "id": "put-back",
+          "text": "Put it all back and sit where you can see the bushes",
+          "goto": "woman"
+        },
+        {
+          "id": "add",
+          "text": "Put five silver of your own in the sock, cover it all up, and move your camp",
+          "when": [
+            {
+              "silver": 5
+            }
+          ],
+          "effects": [
+            {
+              "silver": -5
+            },
+            {
+              "xp": 15
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "leave",
+          "text": "Cover it up and go back to your blanket",
+          "end": true
+        }
+      ]
+    },
+    "moved": {
+      "text": "You settle again a good way off, out of the wind. You have nearly gone under when you hear someone in the thorns, digging with their hands. It stops.\n\nFor a time there is no sound at all. Then you hear a child ask something, and a woman's voice, quite steady, say, \"Shoes first.\"\n\nThey go by on the road without a light, walking quickly. She has the bundle on her back.",
+      "choices": [
+        {
+          "id": "listen",
+          "text": "Lie still until you can't hear them",
+          "end": true
+        },
+        {
+          "id": "give-back",
+          "text": "Go after them and give the money back",
+          "when": [
+            {
+              "silver": 15
+            }
+          ],
+          "effects": [
+            {
+              "silver": -15
+            },
+            {
+              "xp": 15
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "woman": {
+      "text": "She comes barefoot, with a boy of four or so on her hip. She sees you when it is too late to have not been seen. One of her eyes is swollen shut.\n\nShe doesn't scream. She looks at the bushes, and works out that you know, and that nothing is missing.\n\n\"He'll be up by now,\" she says. \"He'll try this road.\" Then, as though it were a thing people ask at fires: \"You haven't seen us?\"",
+      "choices": [
+        {
+          "id": "hide",
+          "text": "Put them under your blankets and lie down in front",
+          "goto": "husband"
+        },
+        {
+          "id": "false-trail",
+          "text": "Tell her to sit tight while you lay a trail of small footprints the other way",
+          "when": [
+            {
+              "any": [
+                {
+                  "class": "hunter"
+                },
+                {
+                  "background": "poacher"
+                },
+                {
+                  "skill": {
+                    "id": "survival",
+                    "min": 3
+                  }
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "practise": {
+                "skill": "survival",
+                "amount": 3
+              }
+            }
+          ],
+          "goto": "clear"
+        },
+        {
+          "id": "not-seen",
+          "text": "Say that you haven't seen a soul, and turn your back",
+          "effects": [
+            {
+              "xp": 8
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "husband": {
+      "text": "He has a lantern and a good coat, and he is crying. That is harder than you had expected.\n\n\"My wife isn't well,\" he says. \"She takes fancies. She has my son.\" He holds the lantern up over your camp, over the pack, the pot, and the heap of blankets. \"If you've any feeling.\"\n\nThe heap of blankets is not breathing at all.",
+      "choices": [
+        {
+          "id": "lie",
+          "text": "Tell him a carter took them up, going to {place}",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 13,
+            "success": "clear",
+            "failure": "fight"
+          }
+        },
+        {
+          "id": "stand",
+          "text": "Stand up, slowly, to your full height",
+          "when": [
+            {
+              "any": [
+                {
+                  "attribute": {
+                    "id": "might",
+                    "min": 6
+                  }
+                },
+                {
+                  "class": "soldier"
+                },
+                {
+                  "class": "knight"
+                },
+                {
+                  "class": "huskarl"
+                }
+              ]
+            }
+          ],
+          "goto": "clear"
+        },
+        {
+          "id": "crowd-him",
+          "text": "Take him by the good coat and walk him back to the road",
+          "test": {
+            "skill": "athletics",
+            "difficulty": 12,
+            "success": "clear",
+            "failure": "fight"
+          }
+        }
+      ]
+    },
+    "fight": {
+      "text": "It goes badly. He is stronger than he looks, and he has had practice at this. You get the lantern glass across the cheek and his knee in your ribs.\n\nBut he stays to do it. When he has finished he turns round and the blankets are flat. There is only the thorn hedge, and the dark, and a great deal of country.\n\nHe stands there saying her name in a reasonable voice. After a while he goes off down the wrong road.",
+      "effects": [
+        {
+          "health": -7
+        }
+      ],
+      "choices": [
+        {
+          "id": "mend",
+          "text": "Wash your face, and find she has left you the loaf",
+          "effects": [
+            {
+              "health": 2
+            },
+            {
+              "xp": 15
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "clear": {
+      "text": "It works. His lantern goes away down the wrong road, stopping now and then, getting smaller. You keep watching long after there is anything to watch.\n\nWhen you turn round, she is lacing the very small shoes on the very small feet, with double knots.\n\n\"I had two years of planning this,\" she says. \"I never planned for anybody helping.\" She breaks the loaf and gives you the bigger piece, and will not hear about it.",
+      "effects": [
+        {
+          "health": 3
+        },
+        {
+          "xp": 20
+        }
+      ],
+      "choices": [
+        {
+          "id": "see-off",
+          "text": "Walk with them as far as the next milestone",
+          "hours": 1,
+          "end": true
+        }
+      ]
+    }
+  }
+}

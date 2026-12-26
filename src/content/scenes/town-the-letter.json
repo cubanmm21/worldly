@@ -1,0 +1,224 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "town-the-letter",
+  "title": "A Letter, Eleven Weeks Old",
+  "event": {
+    "on": "explore",
+    "weight": 10,
+    "once": true,
+    "when": [
+      {
+        "placeKind": ["town", "city"]
+      },
+      {
+        "inRealm": true
+      }
+    ]
+  },
+  "start": "bench",
+  "passages": {
+    "bench": {
+      "text": "The woman who sits down across from you has a baker's burns up both arms, and a letter folded to the size of a coin.\n\n\"It's from my boy,\" she says. \"He's with the garrison at the north forts. Eleven weeks it took. The clerk wants four silver to read it, and he reads it to the whole street.\" She unfolds it with great care and smooths it flat. \"You look as though you know your letters.\"\n\nThe ale room is not large. Two men on the next bench have stopped talking.",
+      "choices": [
+        {
+          "id": "look",
+          "text": "Take the letter and read it to yourself first",
+          "goto": "letter"
+        },
+        {
+          "id": "decline",
+          "text": "Tell her you would rather not",
+          "end": true
+        }
+      ]
+    },
+    "letter": {
+      "text": "Mother, it says. There has been no pay since last winter and no bread since the thaw. Twenty went home. The captain hanged two that he caught, and then he went home himself. I am leaving tonight, by the hills. Do not look for me and do not say I wrote. I kept the socks.\n\nLeaving a post is a hanging matter in {realm}, and so is sheltering anyone who has. Her eyes are going back and forth between your face and the page.\n\n\"Is he eating?\" she says.",
+      "choices": [
+        {
+          "id": "aloud",
+          "text": "Read it aloud, word for word",
+          "goto": "aloud"
+        },
+        {
+          "id": "outside",
+          "text": "Fold it up and ask her to step outside",
+          "goto": "outside"
+        },
+        {
+          "id": "invent",
+          "text": "Read her a different letter, out of your head",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 13,
+            "success": "invented",
+            "failure": "stumbled"
+          }
+        },
+        {
+          "id": "study",
+          "text": "Look more closely at the paper before you speak",
+          "test": {
+            "skill": "lore",
+            "difficulty": 13,
+            "success": "under-the-fold",
+            "failure": "torn"
+          }
+        }
+      ]
+    },
+    "aloud": {
+      "text": "You read it as it is written. She listens with her head tilted, as if to a song she half knows. When you reach the captain, one of the men on the next bench gets up and goes out, leaving most of his ale.\n\nShe watches the door swing. \"That's Wat from the gatehouse,\" she says. \"Oh, you should have looked round first.\" There is no blame in it. She is already on her feet, folding the letter, working out how long it takes to walk to the gatehouse.",
+      "effects": [
+        {
+          "xp": 10
+        }
+      ],
+      "choices": [
+        {
+          "id": "burn",
+          "text": "Tell her to put it in the oven, now",
+          "goto": "burned"
+        },
+        {
+          "id": "go",
+          "text": "You read what was there. Leave it at that",
+          "effects": [
+            {
+              "setFlag": "town-the-letter-reported"
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "outside": {
+      "text": "In the yard, beside the empty barrels, you tell her. She asks you to say the part about the socks again.\n\n\"Then he was alive when he wrote it,\" she says. \"And he had the sense to go by the hills.\" She thinks about this for a time. A cart goes past. \"Everybody's boy is up there. They stand at my counter and ask if I've heard. What do I tell them?\"",
+      "effects": [
+        {
+          "xp": 15
+        }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": "Say that they should know what you know, all of them",
+          "effects": [
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "nothing",
+          "text": "Tell her to say it was about socks",
+          "goto": "burned"
+        },
+        {
+          "id": "road",
+          "text": "You left a post once. Check the last crease, where you would have hidden something",
+          "when": [
+            {
+              "background": "deserter"
+            }
+          ],
+          "goto": "under-the-fold"
+        }
+      ]
+    },
+    "invented": {
+      "text": "You give her a dull, decent letter. The bread is poor but there is plenty. The captain is strict. The hills are pretty in the mornings. The two men on the next bench lose interest at about the bread.\n\nHer face eases with every line. She gives you five silver, more than the clerk would have had, and refolds the letter along its old creases. \"I'll have it read again at midwinter,\" she says happily. \"The clerk's cheaper then.\"",
+      "choices": [
+        {
+          "id": "tell-now",
+          "text": "Lower your voice and tell her the truth after all",
+          "goto": "outside"
+        },
+        {
+          "id": "lose-it",
+          "text": "Offer to keep it safe for her, and burn it later",
+          "end": true
+        },
+        {
+          "id": "go",
+          "text": "Finish your drink, and go",
+          "effects": [
+            {
+              "setFlag": "town-the-letter-lied"
+            }
+          ],
+          "end": true
+        }
+      ],
+      "effects": [
+        {
+          "silver": 5
+        }
+      ]
+    },
+    "stumbled": {
+      "text": "You do well with the bread and the weather. Then you have him send his love to his father.\n\n\"His father's dead,\" she says. She takes the letter out of your hands, without any anger, and looks at the marks on it as though they might take pity on her. \"Is it that bad?\"\n\nThe two men on the next bench are enjoying this very much.",
+      "choices": [
+        {
+          "id": "outside",
+          "text": "Take her outside and tell her",
+          "goto": "outside"
+        },
+        {
+          "id": "aloud",
+          "text": "Read it to her as it is written",
+          "goto": "aloud"
+        }
+      ]
+    },
+    "under-the-fold": {
+      "text": "He wrote small, and he was careful. Under the last crease, where a clerk in a hurry would never look, there is one more line. It gives a village, a cousin's name, and the words \"after the harvest, if it is quiet\".\n\nYou say it to her in an undertone. She repeats the name of the village once, without sound. Then she takes the letter to the hearth, puts it in, and watches until there is nothing left of it that anyone could be paid to read.\n\n\"He was always a clever boy,\" she says. \"I told him that about folds.\"",
+      "effects": [
+        {
+          "xp": 30
+        },
+        {
+          "setFlag": "town-the-letter-son-lives"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Wish her a quiet harvest",
+          "end": true
+        }
+      ]
+    },
+    "torn": {
+      "text": "You tilt it to the light, and eleven weeks of sweat and rain have done their work. It parts along the middle crease with a soft sound, and a corner drifts down into the ale.\n\nThere was writing on that corner. It is now mostly a brown cloud. The woman fishes it out and lays it on the table to dry. \"What did it say?\" she asks. \"What did the rest say?\"",
+      "choices": [
+        {
+          "id": "outside",
+          "text": "Ask her to step outside, and tell her what you read",
+          "goto": "outside"
+        },
+        {
+          "id": "aloud",
+          "text": "Read her what remains, aloud",
+          "goto": "aloud"
+        }
+      ]
+    },
+    "burned": {
+      "text": "It goes into the bread oven, and you both watch the edges curl. She seems lighter afterward, or at least busier.\n\n\"Socks,\" she says, trying it out. \"He wrote to thank me for the socks.\" A customer is already waiting at the counter, a thin man with a son at the north forts. She wipes her hands and goes to tell him about the socks.",
+      "effects": [
+        {
+          "xp": 15
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave by the back",
+          "end": true
+        }
+      ]
+    }
+  }
+}

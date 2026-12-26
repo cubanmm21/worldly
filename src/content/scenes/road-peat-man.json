@@ -1,0 +1,196 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "road-peat-man",
+  "title": "What the Peat Kept",
+  "event": {
+    "on": "road",
+    "weight": 25,
+    "once": true,
+    "when": [
+      {
+        "terrain": ["marsh"]
+      },
+      {
+        "time": "day"
+      }
+    ]
+  },
+  "start": "trench",
+  "passages": {
+    "trench": {
+      "text": "Three peat cutters are standing around their trench with their spades upside down, arguing in low voices. They make room for you without being asked.\n\nA man is lying in the wall of the cutting, brown as a saddle. There is stubble on his chin. There is a cord around his neck, pulled tight, and on one perfect hand a silver ring.\n\n\"It's my grandfather,\" the youngest cutter says. \"He went out for eels forty years ago.\" The other two are looking at the ring.",
+      "choices": [
+        {
+          "id": "look",
+          "text": "Climb down and look at him closely",
+          "test": {
+            "skill": "lore",
+            "difficulty": 13,
+            "success": "old",
+            "failure": "cold"
+          }
+        },
+        {
+          "id": "agree",
+          "text": "Tell her that she should take him home",
+          "hours": 2,
+          "goto": "home"
+        },
+        {
+          "id": "ring",
+          "text": "Say the dead do not need silver",
+          "goto": "ring"
+        },
+        {
+          "id": "go",
+          "text": "Leave the bog its business",
+          "end": true
+        }
+      ]
+    },
+    "old": {
+      "text": "You count the spade cuts above him. Ten feet of peat, and peat grows about as fast as a grudge fades. His cap is stitched from small skins. The cord is braided in seven strands, a way that no one braids now.\n\nHe was lying here before there was a {country}. He was probably here before there was a road.\n\nThe young cutter is brushing the dirt from his eyebrows with her thumb. Her grandmother still sets a place for him, she tells you.",
+      "effects": [
+        {
+          "xp": 10
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell",
+          "text": "Tell her how old he is",
+          "goto": "told"
+        },
+        {
+          "id": "silent",
+          "text": "Keep it to yourself, and help her carry him home",
+          "hours": 2,
+          "goto": "home"
+        },
+        {
+          "id": "ring",
+          "text": "Mention what a ring that old would fetch",
+          "goto": "ring"
+        }
+      ]
+    },
+    "cold": {
+      "text": "You can make nothing of him, except that he shaved the day before. You put out a finger and touch the cord.\n\nFor the length of one breath your own collar is too tight. The sound goes out of the bog: the wind, the voices, the water. Then you are standing in a ditch with your hand at your throat, and the cutters are asking if you are all right.\n\nThe dog they brought with them has gone to sit on the road.",
+      "effects": [
+        {
+          "health": -3
+        }
+      ],
+      "choices": [
+        {
+          "id": "cover",
+          "text": "Tell them to cover him up again, quickly",
+          "goto": "told"
+        },
+        {
+          "id": "carry",
+          "text": "Say nothing about it, and help the young one carry him home",
+          "hours": 2,
+          "goto": "home"
+        },
+        {
+          "id": "prayer",
+          "text": "Say the old words over him first. All of them",
+          "when": [
+            {
+              "trait": "devout"
+            }
+          ],
+          "effects": [
+            {
+              "xp": 10
+            }
+          ],
+          "goto": "told"
+        }
+      ]
+    },
+    "home": {
+      "text": "You bring him in on a hurdle. The grandmother is very old and has to be helped up. She sends the others for water, and looks into the brown face for a long time.\n\n\"That's not him,\" she says to you quietly. \"Mine had a broken nose.\" She straightens the cap. \"Somebody's, though.\"\n\nWhen the girl comes back with the bucket, the old woman tells her to heat it, and to fetch the good sheet. There is a bowl already on the table.",
+      "effects": [
+        {
+          "xp": 30
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "text": "Stay and help dig",
+          "hours": 3,
+          "effects": [
+            {
+              "health": 4
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "go",
+          "text": "Go quietly",
+          "end": true
+        }
+      ]
+    },
+    "told": {
+      "text": "The young cutter sits back on her heels.\n\n\"Then he's still out there,\" she says. She means the other one. She looks across the bog, which is flat and brown and goes on for miles.\n\nThey cut a new trench well away from the road and put him in it as they found him, on his side, with the ring on. One of the men breaks his bread and drops half of it in. He looks embarrassed. The dog comes back.",
+      "effects": [
+        {
+          "hours": 1
+        },
+        {
+          "xp": 20
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on, keeping to the middle of the road",
+          "end": true
+        }
+      ]
+    },
+    "ring": {
+      "text": "The two older cutters are glad that someone else has said it. The young one gets up and walks off a little way with her back to you all.\n\nThe ring will not come. One of them works at it with goose fat, then with his teeth, and then it slides off so easily that he sits down in the water. It leaves a pale band on the finger. In his palm it stays cold, and will not take the warmth of his hand. He passes it to the other man, who passes it back.\n\n\"Ten silver,\" he says to you. \"Now, though.\"",
+      "choices": [
+        {
+          "id": "buy",
+          "text": "Buy it",
+          "when": [
+            {
+              "silver": 10
+            }
+          ],
+          "effects": [
+            {
+              "silver": -10
+            },
+            {
+              "setFlag": "road-peat-man-ring"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "share",
+          "text": "Tell him to sell it in {place}, and take eight silver for the idea",
+          "effects": [
+            {
+              "silver": 8
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "back",
+          "text": "Put it back on the finger",
+          "goto": "told"
+        }
+      ]
+    }
+  }
+}

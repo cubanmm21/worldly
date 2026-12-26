@@ -7,8 +7,13 @@
  */
 import type { CharacterData } from './character';
 import type { Culture } from './culture';
+import type { SceneLibrary } from './scene';
+import type { PlaceText } from './world';
 
 /** All game data, each kind by ID. */
 export interface GameContent extends CharacterData {
   readonly cultures: Readonly<Record<string, Culture>>;
+  /** By size and land, e.g. "village-marsh". */
+  readonly places: Readonly<Record<string, PlaceText>>;
+  readonly scenes: SceneLibrary;
 }

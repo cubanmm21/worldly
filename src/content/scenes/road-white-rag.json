@@ -1,0 +1,315 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "road-white-rag",
+  "title": "The White Rag",
+  "event": {
+    "on": "road",
+    "weight": 10,
+    "cooldownDays": 30,
+    "when": [
+      {
+        "not": {
+          "flag": "quarantine-ship"
+        }
+      }
+    ]
+  },
+  "start": "line",
+  "passages": {
+    "line": {
+      "text": "A cord is tied across the road at knee height, with white rags knotted along it. Past it are ten or eleven roofs, and no sound of animals.\n\nA man is sitting on a stool on the far side, well back. When he sees you he gets up and walks backwards to make more room.\n\n\"Nobody's come in nine days,\" he calls. \"There's a purse in that bowl. It's been in vinegar. There's a farm an hour back that'll have barley and lard. Twenty silver's worth, and five for you.\"",
+      "choices": [
+        {
+          "id": "purse",
+          "text": "Fish out the purse and go to the farm",
+          "hours": 1,
+          "effects": [
+            {
+              "silver": 25
+            }
+          ],
+          "goto": "farm"
+        },
+        {
+          "id": "ask",
+          "text": "Ask what the sickness looks like",
+          "goto": "signs"
+        },
+        {
+          "id": "around",
+          "text": "Go the long way around",
+          "hours": 3,
+          "end": true
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "quarantine-village"
+        }
+      ]
+    },
+    "signs": {
+      "text": "He tells you from where he stands. It starts as a tingling, like ants beneath the skin. Then cramps. Two of them saw things that were not there. His brother's toes went black. Nobody has a cough, and nobody has a fever.\n\n\"The babies haven't got it,\" he says. \"The ones still on milk. We thought that was a mercy.\"\n\nHe says that they've been nineteen, twenty-six before.",
+      "choices": [
+        {
+          "id": "enter",
+          "text": "Step over the cord",
+          "when": [
+            {
+              "skill": {
+                "id": "medicine",
+                "min": 1
+              }
+            }
+          ],
+          "goto": "houses"
+        },
+        {
+          "id": "enter-kind",
+          "text": "You know nothing of medicine. Step over the cord anyway",
+          "when": [
+            {
+              "trait": "kind"
+            },
+            {
+              "not": {
+                "skill": {
+                  "id": "medicine",
+                  "min": 1
+                }
+              }
+            }
+          ],
+          "goto": "houses"
+        },
+        {
+          "id": "purse",
+          "text": "Take the purse and go to the farm",
+          "hours": 1,
+          "effects": [
+            {
+              "silver": 25
+            }
+          ],
+          "goto": "farm"
+        },
+        {
+          "id": "around",
+          "text": "Wish him well and go the long way around",
+          "hours": 3,
+          "end": true
+        }
+      ]
+    },
+    "farm": {
+      "text": "The farmer has barley and lard. She also has a nose, and the coins smell of vinegar.\n\n\"That's for them,\" she says. She backs up until the yard gate is between you. She is not a bad woman, she says. She has three children and one well. If she did sell, she would want it to be worth the risk, and she says a figure, and it is wicked.",
+      "choices": [
+        {
+          "id": "persuade",
+          "text": "Ask what she would want them to do if the rag were on her gate",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 13,
+            "success": "delivered",
+            "failure": "short"
+          }
+        },
+        {
+          "id": "haggle",
+          "text": "Haggle. You have paid worse people less",
+          "when": [
+            {
+              "background": "peddler"
+            }
+          ],
+          "goto": "delivered"
+        },
+        {
+          "id": "add",
+          "text": "Pay the difference: ten silver of your own",
+          "when": [
+            {
+              "silver": 35
+            }
+          ],
+          "effects": [
+            {
+              "silver": -10
+            }
+          ],
+          "goto": "delivered"
+        },
+        {
+          "id": "pay",
+          "text": "Pay her price and take what it buys",
+          "goto": "short"
+        },
+        {
+          "id": "keep",
+          "text": "Keep the purse, and find another road",
+          "hours": 3,
+          "end": true
+        }
+      ]
+    },
+    "delivered": {
+      "text": "You leave two full sacks and a crock at the cord and step away. The man comes forward when you are far enough off. He lifts each sack a little way and sets it down again, to feel the weight.\n\n\"That's more than I thought,\" he says. He goes back toward the houses with one on each shoulder, calling out names. From some of the doors people answer.",
+      "effects": [
+        {
+          "silver": -20
+        },
+        {
+          "hours": 1
+        },
+        {
+          "xp": 25
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Take the long way around",
+          "hours": 3,
+          "end": true
+        }
+      ]
+    },
+    "short": {
+      "text": "One sack, not full, and a crock with a thumb-width of lard in the bottom. You leave it by the cord and step away.\n\nThe man looks at it, and at you. You can see him deciding not to ask. \"It'll go further than you'd think,\" he says. \"There's fewer of us than when I put the bowl out.\"",
+      "effects": [
+        {
+          "silver": -20
+        },
+        {
+          "hours": 1
+        },
+        {
+          "xp": 10
+        }
+      ],
+      "choices": [
+        {
+          "id": "explain",
+          "text": "Tell him what the farmer charged, and leave your five silver in the bowl",
+          "when": [
+            {
+              "silver": 5
+            }
+          ],
+          "hours": 3,
+          "effects": [
+            {
+              "silver": -5
+            },
+            {
+              "xp": 5
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "go",
+          "text": "Take the long way around",
+          "hours": 3,
+          "end": true
+        }
+      ]
+    },
+    "houses": {
+      "text": "He stares at you, then gives you his stool, which seems to be all he can think of.\n\nYou go from house to house. It is as he said: cramps, black fingers, a woman who asks you politely to move the birds off her bed. The hearths are swept and the well is sweet. On every table is the same dark bread, because the miller has been giving it away since this began. He is a good man, they all say. He eats with them.",
+      "effects": [
+        {
+          "hours": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "think",
+          "text": "Work out what the babies have not had",
+          "test": {
+            "skill": "medicine",
+            "difficulty": 14,
+            "success": "bread",
+            "failure": "nursed"
+          }
+        },
+        {
+          "id": "farm-eye",
+          "text": "Ask to see the rye. You have seen black grain before",
+          "when": [
+            {
+              "any": [
+                {
+                  "background": "farmhand"
+                },
+                {
+                  "background": "novice"
+                }
+              ]
+            }
+          ],
+          "goto": "bread"
+        },
+        {
+          "id": "nurse",
+          "text": "Roll up your sleeves and carry water",
+          "goto": "nursed"
+        }
+      ]
+    },
+    "bread": {
+      "text": "In the miller's bin, one grain in thirty is long, black, and curved like a rat's claw. You put a handful on the table in front of him. You do not have to say much.\n\nThey burn the flour that night. The miller does it himself and will not be helped. The man from the stool goes down to the road and unties the cord, and then stands there winding it round his hand.\n\nThey get twenty silver together for you. It is most of what there is.",
+      "effects": [
+        {
+          "hours": 3
+        },
+        {
+          "xp": 35
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take it",
+          "effects": [
+            {
+              "silver": 20
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "barley",
+          "text": "Tell them to buy barley with it",
+          "effects": [
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "nursed": {
+      "text": "You carry water, hold basins, and turn people who cannot turn themselves. You eat what they eat. Toward the end your fingers start to tingle, and you go and sit in the road for a while, away from everyone, until it passes.\n\nNobody is cured. Several are cleaner. The woman with the birds dies some time in the small hours, and is courteous about it.\n\nThe man on the stool walks you to the far cord and lifts it for you.",
+      "effects": [
+        {
+          "hours": 8
+        },
+        {
+          "health": -6
+        },
+        {
+          "xp": 20
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Duck under and go on",
+          "end": true
+        }
+      ]
+    }
+  }
+}

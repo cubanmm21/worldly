@@ -1,0 +1,194 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "arrive-two-tolls",
+  "title": "Two Tolls at One Gate",
+  "event": {
+    "on": "arrive",
+    "weight": 10,
+    "when": [
+      {
+        "inRealm": true
+      },
+      {
+        "placeKind": ["town", "city"]
+      },
+      {
+        "time": "day"
+      }
+    ],
+    "once": true
+  },
+  "start": "gate",
+  "passages": {
+    "gate": {
+      "text": "Two tables stand in the gate of {place}, one on each side of the arch. At the left sits a collector in {ruler}'s colours, with a strongbox. At the right sits a woman with the town seal on a string and an identical strongbox.\n\n\"Three silver,\" says the collector.\n\n\"Three silver,\" says the woman. \"To the town. It keeps the walls up.\"\n\n\"The walls belong to {ruler}.\"\n\n\"Then {ruler} might send a mason.\"\n\nBehind you a carter groans. He has plainly heard this before.",
+      "choices": [
+        {
+          "id": "pay-collector",
+          "text": "Pay {ruler}'s collector",
+          "when": [
+            {
+              "silver": 3
+            }
+          ],
+          "effects": [
+            {
+              "silver": -3
+            }
+          ],
+          "goto": "collector"
+        },
+        {
+          "id": "pay-town",
+          "text": "Pay the woman with the town seal",
+          "when": [
+            {
+              "silver": 3
+            }
+          ],
+          "effects": [
+            {
+              "silver": -3
+            }
+          ],
+          "goto": "town"
+        },
+        {
+          "id": "one-gate",
+          "text": "Argue that one gate is worth one toll, and they may settle whose",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 14,
+            "success": "settled",
+            "failure": "stuck"
+          }
+        },
+        {
+          "id": "wait",
+          "text": "Sit on the verge until they tire of it",
+          "hours": 3,
+          "end": true
+        }
+      ]
+    },
+    "collector": {
+      "text": "He writes you a receipt in a good clear hand and dates it. The woman watches the ink dry.\n\n\"Keep that,\" she says. \"Next month you can show it to whoever is sitting there.\"\n\nInside the arch somebody has painted {ruler}'s arms, and somebody else has thrown a bucket of whitewash at them. Two men with staves are leaning there. They take a good look at your face. The collector pretends to count his box. He is quite young, and there is a dried splash of egg on his collar.",
+      "choices": [
+        {
+          "id": "go-in",
+          "text": "Go in, and put the receipt somewhere safe",
+          "end": true
+        },
+        {
+          "id": "warn",
+          "text": "Tell him quietly to be gone before dark",
+          "when": [
+            {
+              "any": [
+                {
+                  "trait": "kind"
+                },
+                {
+                  "trait": "brooding"
+                },
+                {
+                  "background": "deserter"
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "xp": 10
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "town": {
+      "text": "She drops your coins in the box and ties a twist of blue thread round your wrist, so the next table will know you.\n\n\"There's a next table?\"\n\n\"There will be.\"\n\nThe collector writes something in his book. He asks for your name, politely, and then for the spelling. \"It's for the record,\" he says. \"Someone will want to know, when this is put right.\" He sounds less sure of the last part than of the rest.",
+      "choices": [
+        {
+          "id": "give-name",
+          "text": "Give him your name, spelled properly",
+          "effects": [
+            {
+              "xp": 8
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "false-name",
+          "text": "Give him somebody else's name",
+          "when": [
+            {
+              "trait": "cunning"
+            }
+          ],
+          "effects": [
+            {
+              "xp": 8
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "no-name",
+          "text": "Tell him the thread is all the record he gets",
+          "end": true
+        }
+      ]
+    },
+    "settled": {
+      "text": "You ask which of them would stop a cart with no brakes. You ask who unlocks the gate each morning. It turns out to be a man called Pell, who has been paid by neither since spring.\n\nPell is fetched. The queue takes his side with enthusiasm. By the end the two boxes are pushed together, Pell is sitting on them, and everyone goes through free while the matter is looked into.\n\nHe finds a few coins for you as you pass. \"Arrears,\" he says.",
+      "effects": [
+        {
+          "silver": 4
+        },
+        {
+          "xp": 15
+        }
+      ],
+      "choices": [
+        {
+          "id": "through",
+          "text": "Go in with the rest of the queue",
+          "end": true
+        }
+      ]
+    },
+    "stuck": {
+      "text": "It is the one thing they agree on. The collector says you are evading {ruler}'s toll, the woman says you are evading the town's, and for a moment they are nearly friends.\n\nThree silver each, then. Or you can go round by the tanners' ditch, where the wall has come down and nobody has yet put a table.",
+      "choices": [
+        {
+          "id": "pay-both",
+          "text": "Pay both of them and be done",
+          "when": [
+            {
+              "silver": 6
+            }
+          ],
+          "effects": [
+            {
+              "silver": -6
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "ditch",
+          "text": "Go in by the tanners' ditch, holding your breath",
+          "hours": 1,
+          "effects": [
+            {
+              "health": -3
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}
