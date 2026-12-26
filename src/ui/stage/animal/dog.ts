@@ -23,13 +23,16 @@ import {
 } from 'three';
 import { figureMaterial } from '../figure/figure';
 import type { Rig } from '../figure/skeleton';
+import { Solver } from '../figure/solve';
 import type { Look } from '../look';
+import { groundUnder, Ragdoll, type LastBlow } from '../ragdoll';
 import { hash } from '../random';
 import type { Work } from '../work';
 import { LID_SWING, lidSweep } from './dogFace';
 import { sculptDog, sculptDogSlowly } from './dogModel';
 import { Footing, type Foot, type Footfall } from './dogGait';
 import { createDogStance, easeStance, writePose, type DogAct, type DogPose } from './dogPoses';
+import { dogLimp } from './dogLimp';
 import {
   bend,
   bendsAt,
@@ -189,6 +192,9 @@ export class Dog {
   readonly #tailSide = new Loose();
   /** The height of its chest a frame ago, and how fast that was changing. */
   #bob = { high: 0, speed: 0, set: false };
+  /** The body as it falls when it is limp, made the first time it is. */
+  #limp: { readonly doll: Ragdoll; readonly solver: Solver } | null = null;
+  #settled = false;
   /** When the next blink begins, in its own time, and how many there have been. */
   #blinkAt = 1;
   #blinks = 0;
@@ -249,6 +255,22 @@ export class Dog {
     this.#mesh.geometry = coarse && this.#far ? this.#far : this.#near;
   }
 
+  /** Lets it go limp from the pose it is in, until `rise`. `settled` if it has lain there for a while. */
+  goLimp(blow: LastBlow, settled = false): void {
+    this.#limp ??= {
+      doll: new Ragdoll(this.#rig, dogLimp(this.size)),
+      solver: new Solver(this.#rig),
+    };
+    this.#limp.solver.refresh();
+    this.#limp.doll.start(this.#limp.solver, blow);
+    this.#settled = settled;
+  }
+
+  /** Ends being limp. */
+  rise(): void {
+    this.#limp?.doll.stop();
+  }
+
   /** What it is doing. */
   get pose(): DogPose {
     return this.#pose;
@@ -290,6 +312,20 @@ export class Dog {
     });
     this.#follow(seconds);
     this.#bones(ground === undefined);
+    this.#fall(seconds, ground);
+  }
+
+  /** Moves a limp body on. */
+  #fall(seconds: number, ground?: Ground): void {
+    const limp = this.#limp;
+    if (!limp?.doll.limp) return;
+    const under = groundUnder(this.group, ground?.heightAt ?? null);
+    if (this.#settled) limp.doll.settle(under);
+    this.#settled = false;
+    limp.doll.update(seconds, under);
+    // The pose moved the bones first: this knows of it before it moves them again.
+    limp.solver.refresh();
+    limp.doll.apply(limp.solver);
   }
 
   /** Frees what it uses. Take its group out of the scene as well. */

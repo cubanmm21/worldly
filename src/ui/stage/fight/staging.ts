@@ -43,6 +43,8 @@ export interface Seat {
   busy: number;
   /** What they were last told to do. */
   doing: Deed | undefined;
+  /** How they were last hit, which is how they fall if they die of it. */
+  blow?: DeedOptions;
 }
 
 /** How words over a head look. */
@@ -143,7 +145,8 @@ export class Staging {
     const fighter = fighters.find((f) => f.id === seat.id);
     if (seat.busy === 0 && actor.speed === 0 && fighter) {
       const rest = restOf(fighter);
-      if (seat.doing !== rest) this.#do(seat, rest);
+      // Whoever is dead without having been seen to die has lain there since before.
+      if (seat.doing !== rest) this.#do(seat, rest, { already: true });
     }
     const { group } = actor;
     const turn = seat.facing - group.rotation.y;
@@ -351,7 +354,9 @@ export class Staging {
       case 'died': {
         const who = seat(event.who);
         if (who) {
-          this.#do(who, event.type === 'died' ? 'dead' : 'downed');
+          this.#do(who, event.type === 'died' ? 'dead' : 'downed', who.blow);
+          // The dead do not turn to anyone.
+          who.facing = who.actor.group.rotation.y;
           who.actor.speed = 0;
         }
         shown();
@@ -435,6 +440,7 @@ export class Staging {
       if (event.type === 'struck') {
         const health = this.#host.shown()?.fighters.find((f) => f.id === event.target)?.maxHealth;
         const force = Math.min(1, (event.damage / (health ?? 30)) * 3 + (event.critical ? 0.4 : 0));
+        target.blow = { ...options, force };
         if (!LYING.has(target.doing)) {
           this.#do(target, event.critical ? 'stagger' : 'hurt', { ...options, force });
         }

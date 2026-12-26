@@ -22,12 +22,14 @@ import {
 } from 'three';
 import type { Foe } from '../../../core/fight/foes';
 import { figureMaterial } from '../figure/figure';
+import { PERSON_LIMP } from '../figure/personLimp';
 import { cadence } from '../figure/poses';
 import { SIDES, sign, type Rig } from '../figure/skeleton';
 import { Solver } from '../figure/solve';
 import { blendStances, createStance } from '../figure/stance';
 import type { Look } from '../look';
 import { hash } from '../random';
+import { groundUnder, Ragdoll } from '../ragdoll';
 import type { Work } from '../work';
 import type { Deed, DeedOptions, Timing } from './actor';
 import type { FoeActor } from './beast';
@@ -99,7 +101,7 @@ export class Scrattling implements FoeActor {
   readonly #slinger: boolean;
 
   #doing: ScrattlingDeed = scrattlingDeed('ready');
-  #options: Required<DeedOptions> = { variant: 0, from: 0, force: 0.5 };
+  #options: Required<Omit<DeedOptions, 'already'>> = { variant: 0, from: 0, force: 0.5 };
   #age = 0;
   #time = 0;
   #stride = 0;
@@ -112,6 +114,8 @@ export class Scrattling implements FoeActor {
   readonly #extra = createExtra();
   /** How far ears and rags lag, and how fast that changes. */
   #loose = { at: 0, speed: 0, high: 0 };
+  /** The body as it falls when it is dead, made when it is needed. */
+  #doll: Ragdoll | null = null;
   readonly #cord = new Vector3(0, -1, 0);
 
   constructor(
@@ -164,6 +168,8 @@ export class Scrattling implements FoeActor {
       from: options.from ?? 0,
       force: options.force ?? 0.5,
     };
+    if (deed === 'dead') this.#goLimp(options.already === true);
+    else this.#doll?.stop();
     this.#begin(scrattlingDeed(deed));
     return this.#doing.timing;
   }
@@ -182,11 +188,43 @@ export class Scrattling implements FoeActor {
       this.#extra[key] = this.#extraFrom[key] + (this.#extraTo[key] - this.#extraFrom[key]) * t;
     }
     const { aside, lift, leap, turn } = this.#extra;
-    this.#body.position.set(aside, lift, leap).multiplyScalar(this.#scale);
-    this.#body.rotation.y = turn;
+    if (this.#limp) {
+      this.#body.position.set(0, 0, 0);
+      this.#body.rotation.set(0, 0, 0);
+    } else {
+      this.#body.position.set(aside, lift, leap).multiplyScalar(this.#scale);
+      this.#body.rotation.y = turn;
+    }
     this.#solver.solve(this.#now, { L: 'empty', R: this.#slinger ? 'blade' : 'empty' });
+    if (this.#doll?.limp) {
+      this.#doll.update(seconds, this.#ground(), this.#scale);
+      this.#doll.apply(this.#solver);
+    }
     this.#follow(seconds);
-    this.#level();
+    if (!this.#limp) this.#level();
+  }
+
+  /** Whether nothing holds its body up. */
+  get #limp(): boolean {
+    return this.#doll?.limp === true;
+  }
+
+  /** Lets go of the body, wherever it is. */
+  #goLimp(already: boolean): void {
+    this.#doll ??= new Ragdoll(this.#made.rig, PERSON_LIMP);
+    const { position, quaternion } = this.#body;
+    const at = position.clone().divideScalar(this.#scale);
+    const { from, force } = this.#options;
+    this.#doll.start(
+      this.#solver,
+      { from, force, self: this.#self },
+      new Matrix4().compose(at, quaternion, new Vector3(1, 1, 1)),
+    );
+    if (already) this.#doll.settle(this.#ground(), this.#scale);
+  }
+
+  #ground(): (x: number, z: number) => number {
+    return groundUnder(this.group, this.heightAt, this.#scale);
   }
 
   dispose(): void {
@@ -250,11 +288,13 @@ export class Scrattling implements FoeActor {
     }
     // The flaps hang straight down whatever the hips do, a little behind when it runs.
     P.copy(solver.turn('hips')).invert();
+    A.set(0, 1, 0).applyQuaternion(solver.turn('hips'));
+    const tilt = this.#limp ? Math.atan2(A.z, A.y) : this.#now.tilt.x;
     for (const [bone, sway] of [
       ['skirtA0', 0.12],
       ['skirtA4', 0.3],
     ] as const) {
-      const bowed = Math.max(-0.5, Math.min(1.2, this.#now.tilt.x));
+      const bowed = Math.max(-0.5, Math.min(1.2, tilt));
       solver.bend(bone, Q.setFromEuler(E.set(-bowed * 0.8 + loose.at * sway * 2 + sway, 0, 0)));
     }
     if (this.#slinger) this.#swing(seconds);

@@ -24,7 +24,7 @@ export interface FoeActor extends Actor {
 
 /** Makes a wolf bit by bit. `self` is a number from 0 to 1 of its own. */
 export function* raiseBeast(looks: BeastLooks, look: Look, self: number): Work<Beast> {
-  return new Beast(yield* raiseDog(looks, look, self));
+  return new Beast(yield* raiseDog(looks, look, self), self);
 }
 
 /** A wolf that fights. */
@@ -34,10 +34,12 @@ export class Beast implements FoeActor {
   heightAt: ((x: number, z: number) => number) | null = null;
   readonly #dog: Dog;
   #doing: WolfDeed = wolfDeed('ready');
-  #options: Required<DeedOptions> = { variant: 0, from: 0, force: 0.5 };
+  readonly #self: number;
+  #options: Required<Omit<DeedOptions, 'already'>> = { variant: 0, from: 0, force: 0.5 };
   #age = 0;
 
-  constructor(dog: Dog) {
+  constructor(dog: Dog, self: number) {
+    this.#self = self;
     this.#dog = dog;
     this.group = dog.group;
     dog.joy = 0;
@@ -71,6 +73,10 @@ export class Beast implements FoeActor {
       from: options.from ?? 0,
       force: options.force ?? 0.5,
     };
+    if (deed === 'dead') {
+      const { from, force } = this.#options;
+      this.#dog.goLimp({ from, force, self: this.#self }, options.already);
+    } else this.#dog.rise();
     this.#begin(wolfDeed(deed, options));
     return this.#doing.timing;
   }

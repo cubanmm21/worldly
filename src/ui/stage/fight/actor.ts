@@ -76,4 +76,6 @@ export interface DeedOptions {
   readonly from?: number;
   /** How hard, 0 to 1: a scratch barely shows, a critical hit throws someone back. */
   readonly force?: number;
+  /** For the dead: they have lain there for a while, and are not to be seen falling. */
+  readonly already?: boolean;
 }

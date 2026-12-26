@@ -141,6 +141,13 @@ export class Solver {
     turn.copy(above).multiply(bone.quaternion);
   }
 
+  /** Looks again at where all bones are, after somebody else moved them. */
+  refresh(): void {
+    this.#rig.list.forEach((_, i) => {
+      this.#follow(i);
+    });
+  }
+
   /** Turns a bone, given its turn relative to its parent. */
   bend(name: BoneName, turn: Quaternion): void {
     const i = this.at(name);
