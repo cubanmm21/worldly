@@ -7,6 +7,7 @@
  */
 import type { Animal } from './animals';
 import type { BandKind } from './bands';
+import type { Fire } from './blaze';
 import type { CharacterData } from './character';
 import type { Column } from './column';
 import type { Layout } from './layout';
@@ -43,6 +44,8 @@ export interface GameContent extends CharacterData, FightContent {
   readonly cues: Readonly<Record<string, Cue>>;
   readonly dressings: Readonly<Record<string, Dressing>>;
   readonly companions: Readonly<Record<string, Companion>>;
+  /** How settlements burn, by the ID of their layout. */
+  readonly fires: Readonly<Record<string, Fire>>;
   readonly gear: Readonly<Record<string, Gear>>;
   readonly guards: Readonly<Record<string, Guard>>;
   readonly counters: Readonly<Record<string, Counter>>;

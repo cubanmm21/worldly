@@ -441,6 +441,8 @@ export const storyContent: GameContent = {
   chapters,
   cues,
   battles: {},
+  // The great fire follows cues that the sample does not have.
+  fires: {},
   // The sample has no soldiers on the march: its cues do not lead them.
   columns: {},
   dressings: {},

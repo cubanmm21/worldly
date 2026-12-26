@@ -53,6 +53,7 @@ import { CameraRig, MAP_HEIGHT, USUAL_DISTANCE, type Sight } from './cameraRig';
 import { CaveView } from './caveView';
 import { Chart, SIGN_PIXELS } from './chart/chart';
 import { Clouds } from './clouds';
+import { BlazeView } from './blaze/blaze';
 import { EdgeGuard } from './edge';
 import { Followers, type Handed } from './followers';
 import { Gauge } from './gauge';
@@ -218,6 +219,7 @@ export class Stage {
   readonly #ground: Ground;
   readonly #caves: CaveView;
   readonly #settlements: Settlements;
+  readonly #blaze: BlazeView;
   readonly #nature: Nature;
   readonly #finish: Finish;
   readonly #chart: Chart;
@@ -262,6 +264,10 @@ export class Stage {
   readonly #heroAt = new Vector3();
   /** The spot that a film shows instead of the hero, if it is on and has one. */
   #filmed: Vector3 | undefined;
+  /** Whether the camera is held on a fire that is seen from a hill, and if the player has had enough of it. */
+  #watches: 'not' | 'now' | 'no more' = 'not';
+  /** The picture of the film that is on. */
+  #picture: GameState['film'][number] | undefined;
   readonly #cleanUp = new AbortController();
   readonly #steady = new Steady();
   #quality: Quality;
@@ -329,6 +335,9 @@ export class Stage {
     );
     this.#settlements.dress(dressingsNow(game, hooks.content));
     const surface = (x: number, z: number): number => this.#surfaceAt(x, z);
+    this.#blaze = new BlazeView(this.#look, hooks.content, this.#settlements, (x, z) =>
+      this.#ground.surfaceAt(x, z),
+    );
     this.#nature = new Nature(
       this.#land,
       this.#look,
@@ -393,6 +402,7 @@ export class Stage {
       this.#caves.group,
       buildBridges(this.#land, this.#look),
       buildMotes(this.#look),
+      this.#blaze.group,
       this.#nature.group,
       this.#crowd.group,
       this.#followers.group,
@@ -468,6 +478,7 @@ export class Stage {
     this.#quality = quality;
     this.#sky.configure(quality);
     this.#settlements.configure(quality);
+    this.#blaze.configure(quality);
     this.#nature.configure(quality);
     this.#crowd.configure(quality);
     this.#garrison.configure(quality);
@@ -485,6 +496,7 @@ export class Stage {
       this.#ground,
       this.#caves,
       this.#settlements,
+      this.#blaze,
       this.#nature,
       this.#crowd,
       this.#garrison,
@@ -510,6 +522,7 @@ export class Stage {
     this.#labels.dispose();
     this.#caves.dispose();
     this.#ground.dispose();
+    this.#blaze.dispose();
     this.#settlements.dispose();
     this.#nature.dispose();
     this.#crowd.dispose();
@@ -551,7 +564,10 @@ export class Stage {
 
     if (game !== this.#seen) this.#notice(game);
     // The camera looks for as long as the words last, unless the player takes it back sooner.
-    if (this.#rig.looking && !this.#speech.label) this.#rig.look(undefined);
+    this.#watchFire();
+    if (this.#rig.looking && !this.#speech.label && this.#watches !== 'now') {
+      this.#rig.look(undefined);
+    }
     if (this.#cinema && !this.#rig.looking) this.#show(undefined);
     // Dialogue holds the world still; everything else lets it run.
     const fighting = this.#fights.isOn;
@@ -598,7 +614,11 @@ export class Stage {
     if (sight !== 'map') this.#ground.update(camera.position, start + allowed * share);
     this.#caves.update(seconds, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
     this.#settlements.update(camera, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
-    if (near) this.#nature.update(focus.x, focus.z, distance, start + allowed * NATURE_SHARE);
+    this.#blaze.update(seconds, start + allowed * TOWN_SHARE);
+    // A film may look at something far away, but the grass before the lens belongs to the picture.
+    const by = this.#rig.isFilming ? camera.position : focus;
+    const away = this.#rig.isFilming ? USUAL_DISTANCE : distance;
+    if (near) this.#nature.update(by.x, by.z, away, start + allowed * NATURE_SHARE);
 
     // The clock can jump by hours; the sun then sweeps across instead.
     const target =
@@ -606,6 +626,7 @@ export class Stage {
     const gap = ((((target - this.#hour) % 24) + 36) % 24) - 12;
     this.#hour =
       (this.#hour + (Math.abs(gap) < 0.05 ? gap : gap * (1 - Math.exp(-seconds * 2.2))) + 24) % 24;
+    this.#sky.burn(this.#blaze, camera.position);
     this.#sky.update(
       sight === 'away' ? AWAY_HOUR : this.#hour,
       focus,
@@ -675,7 +696,10 @@ export class Stage {
       // What the camera turned to stands high on the picture, and must be sharp there.
       const still = near ? Math.max(this.#rig.shown, this.#rig.close) : 0;
       this.#finish.tilt = (1 - flat * 0.93) * (1 - 0.9 * still);
-      this.#finish.render(look.uNight.value);
+      const heat = near && !this.#filmed ? this.#blaze.heatAt(this.#heroAt.x, this.#heroAt.z) : 0;
+      this.#finish.heat += (Math.min(1, heat) - this.#finish.heat) * (1 - Math.exp(-seconds * 4));
+      if (this.#finish.heat < 0.004) this.#finish.heat = 0;
+      this.#finish.render(look.uNight.value, look.uTime.value);
     }
     const dusk = near ? look.uNight.value : 0;
     this.#dusk += (dusk - this.#dusk) * (1 - Math.exp(-seconds * 3));
@@ -683,7 +707,8 @@ export class Stage {
     this.#labels.update(
       sight === 'map' ? this.#chart.camera : camera,
       height,
-      sight === 'away' ? 0 : 1 - cloud,
+      // No marks over a film.
+      sight === 'away' || this.#picture ? 0 : 1 - cloud,
       wide,
       high,
     );
@@ -730,6 +755,8 @@ export class Stage {
       this.#rig.open = this.#chart.open;
     } else if (game.visited.length !== before.visited.length) this.#chart.note(game);
     if (game.flags !== before?.flags) this.#settlements.notice(game.flags);
+    // The morning after comes behind closed clouds.
+    if (this.#blaze.notice(game)) this.#rig.cutTo(this.#heroAt);
     this.#noticeFight(game, before);
     const { x, z } = game.position;
     // Core moved the party farther than a walk would: a journey, for example, or a scene that
@@ -853,21 +880,48 @@ export class Stage {
     uFaces.value[1].set(them.x, ground + (them.figure ? 1.5 : (them.tall ?? 0.5)), them.z);
   }
 
+  /** Looks at a village on fire from where all of it is seen, until the player takes the camera or walks on. */
+  #watchFire(): void {
+    const seen = this.#blaze.seenFrom(this.#heroAt.x, this.#heroAt.z);
+    if (!seen || this.#filmed || this.#cinema) {
+      this.#watches = 'not';
+      return;
+    }
+    if (this.#watches === 'not' && this.#rig.sight === 'hero' && this.#rig.cloud === 0) {
+      this.#watches = 'now';
+      this.#rig.look(seen, 'grand');
+    } else if (this.#watches === 'now' && !this.#rig.looking) this.#watches = 'no more';
+  }
+
   /** Takes the camera to what a film shows, and back to the hero after it. */
   #film(game: GameState, before: GameState | undefined): void {
     const [picture] = modeOf(game) === 'film' ? game.film : [];
     if (!picture) {
       if (this.#filmed) this.#rig.cutTo(this.#heroAt);
-      this.#filmed = undefined;
+      this.#filmed = this.#picture = undefined;
       return;
     }
     if (!before || modeOf(before) !== 'film') this.#rig.comeHome();
     // One without a spot goes on with what is seen already.
-    const { x, z } = picture;
+    const { x, z, view } = picture;
     if (x === undefined || z === undefined) return;
-    if (this.#filmed?.x === x && this.#filmed.z === z) return;
-    this.#filmed = new Vector3(x, Math.max(0, this.#ground.surfaceAt(x, z)), z);
-    this.#rig.cutTo(this.#filmed);
+    // The state is copied with every action, so the picture is told by what it says.
+    if (this.#filmed && picture.words === this.#picture?.words) return;
+    const [wasOn, isSame] = [this.#filmed, this.#filmed?.x === x && this.#filmed.z === z];
+    this.#picture = picture;
+    if (isSame && !view) return;
+    const on = (px: number, pz: number, up: number): Vector3 =>
+      new Vector3(px, Math.max(0, this.#ground.surfaceAt(px, pz)) + up, pz);
+    this.#filmed = on(x, z, 0);
+    const shot = view && {
+      from: on(view.x, view.z, view.high),
+      aim: on(x, z, view.aim),
+      lens: view.lens,
+      drift: view.drift,
+    };
+    // Clouds hide the way there. From then on one picture simply follows the other.
+    if (wasOn && shot) this.#rig.film(shot);
+    else this.#rig.cutTo(this.#filmed, shot);
   }
 
   /** Has a resident who called out from some way off come to the hero to talk. */

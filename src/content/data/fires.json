@@ -1,0 +1,121 @@
+{
+  "$schema": "./fires.schema.json",
+  "fires": [
+    {
+      "id": "ashfield",
+      "spread": 0.45,
+      "wind": [-0.85, 0.4],
+      "overlook": { "at": [20, 210], "within": 24 },
+      "lasts": 0.5,
+      "also": [
+        { "building": "hall", "from": 0.2 },
+        { "building": "silo-1", "from": 0.06 },
+        { "building": "silo-2", "from": 0.08 },
+        { "building": "silo-3", "from": 0.1 },
+        { "building": "watchtower", "from": 0.42 },
+        { "building": "ketch-shed", "from": 0.36 }
+      ],
+      "spared": ["shrine", "smithy", "cellar-hall", "cellar-ketch", "cellar-south", "cellar-west"],
+      "razed": ["hall"],
+      "stages": [
+        {
+          "flag": "a4-slept",
+          "from": 0.01,
+          "to": 0.05,
+          "hours": 6,
+          "smokes": [{ "at": [54, 18], "size": 1 }]
+        },
+        {
+          "flag": "a4-morning",
+          "from": 0.05,
+          "to": 0.12,
+          "hours": 6,
+          "smokes": [
+            { "at": [54, 18], "size": 1.3 },
+            { "at": [88, 18], "size": 1.1 },
+            { "at": [26, 0], "size": 1 },
+            { "at": [-14, -70], "size": 0.9 }
+          ]
+        },
+        {
+          "flag": "a4-midday",
+          "from": 0.2,
+          "to": 0.45,
+          "hours": 8,
+          "smokes": [{ "at": [8, -8], "size": 5 }]
+        },
+        {
+          "cue": "the-hill",
+          "from": 0.6,
+          "to": 0.74,
+          "hours": 6,
+          "smokes": [{ "at": [0, -10], "size": 5 }]
+        },
+        {
+          "flag": "a5-hill-choice-chase",
+          "from": 0.72,
+          "to": 0.86,
+          "hours": 3,
+          "smokes": [{ "at": [0, -10], "size": 5 }]
+        },
+        {
+          "flag": "a5-hill-choice-village",
+          "from": 0.68,
+          "to": 0.84,
+          "hours": 3,
+          "smokes": [{ "at": [0, -10], "size": 5 }]
+        }
+      ],
+      "barriers": [
+        {
+          "line": [
+            [40.4, -26],
+            [50.6, -26]
+          ],
+          "from": 0.4,
+          "until": 0.95
+        },
+        {
+          "line": [
+            [-64, -26],
+            [-53, -26]
+          ],
+          "from": 0.45,
+          "until": 0.95
+        },
+        {
+          "line": [
+            [60, 21],
+            [71, 21]
+          ],
+          "from": 0.2,
+          "until": 0.95
+        },
+        {
+          "line": [
+            [-71, 18],
+            [-60, 18]
+          ],
+          "from": 0.5,
+          "until": 0.95
+        },
+        {
+          "line": [
+            [31, -56],
+            [31, -46]
+          ],
+          "from": 0.4,
+          "until": 0.95
+        },
+        {
+          "line": [
+            [-66, -73],
+            [-60, -81]
+          ],
+          "from": 0.4,
+          "until": 0.95
+        }
+      ]
+    }
+  ]
+}

@@ -144,12 +144,6 @@
             }
           ]
         }
-      ],
-      "effects": [
-        {
-          "place": "ashfield",
-          "becomes": "burnt"
-        }
       ]
     }
   ]

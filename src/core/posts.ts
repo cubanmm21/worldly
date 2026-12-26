@@ -15,7 +15,7 @@ import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
 import { idSchema } from './ids';
 import { landOf, type Land } from './land';
-import { findPlace, settlementOf } from './places';
+import { findPlace, placeState, settlementOf } from './places';
 import { z } from './schema';
 import type { GameState } from './state';
 import { shiftOf } from './time';
@@ -160,6 +160,9 @@ export function postPlaces(state: GameState, content: GameContent): PostPlace[] 
     if (!stay) return [];
     const evening = stay.evening ?? stay.day;
     const duty = part === 'day' ? stay.day : part === 'evening' ? evening : (stay.night ?? evening);
+    // Nobody keeps watch over a village that burns, or over what is left of it.
+    const settlement = duty.settlement ?? duty.patrol?.[0]?.settlement;
+    if (settlement !== undefined && placeState(state, settlement) !== 'whole') return [];
     const round = duty.patrol?.flatMap((place) => spotOf(state, content, place) ?? []);
     const spots = round ?? placesOf(state, content, duty, post.looks.length);
     return post.looks.flatMap((lookId, i): PostPlace[] => {

@@ -92,6 +92,10 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+
+- The great fire of Ashfield (M1-22): smoke over the trees on the way home, the burning village
+  from behind the grass of the crest, lanes one can walk while it burns, and the ash of the morning
+  after, all by the story's state and the same after loading. Films can say where they are seen from.
 - The second half of the Prologue's story, as data: ten chapters from the briefing in the elder's hall to
   the well in the ash, with 103 scenes, the squad of seven, what the companions say on every night, the
   evidence and the papers of the Hollow, and bare sites from the north road to the dark fields. A test

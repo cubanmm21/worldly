@@ -187,6 +187,17 @@ export const gameStateSchema = z
           title: z.string().max(200).optional(),
           x: z.number().optional(),
           z: z.number().optional(),
+          view: z
+            .strictObject({
+              x: z.number(),
+              z: z.number(),
+              high: z.number().min(0).max(80),
+              aim: z.number().min(-20).max(80),
+              lens: z.number().min(5).max(60),
+              drift: z.number().min(-3).max(3),
+            })
+            .optional()
+            .describe('Where the camera stands meanwhile, if the story says so.'),
         }),
       )
       .max(16)

@@ -14,6 +14,7 @@ import { bandKindSchema } from '../core/bands';
 import type { GameContent } from '../core/content';
 import { columnSchema } from '../core/column';
 import { cultureSchema, TERRAINS } from '../core/culture';
+import { fireSchema } from '../core/blaze';
 import { regionSchema, type Region } from '../core/region';
 import { remarkSchema, type Remark } from '../core/remarks';
 import { abilitySchema } from '../core/fight/abilities';
@@ -66,6 +67,7 @@ import counters from './data/counters.json';
 import cues from './data/cues.json';
 import dressings from './data/dressings.json';
 import evidence from './data/evidence.json';
+import fires from './data/fires.json';
 import guards from './data/guards.json';
 import papers from './data/papers.json';
 import companions from './data/companions.json';
@@ -128,6 +130,7 @@ export const tables = {
   cues: { entry: cueSchema, file: cues, mayBeEmpty: true },
   dressings: { entry: dressingSchema, file: dressings, mayBeEmpty: true },
   evidence: { entry: evidenceSchema, file: evidence, mayBeEmpty: true },
+  fires: { entry: fireSchema, file: fires, mayBeEmpty: true },
   guards: { entry: guardSchema, file: guards, mayBeEmpty: true },
   papers: { entry: paperSchema, file: papers, mayBeEmpty: true },
   companions: { entry: companionSchema, file: companions, mayBeEmpty: true },
@@ -251,6 +254,16 @@ export function brokenLinks(data: GameContent): string[] {
     if (l.home !== 'start' && l.hidden) {
       problems.push(`Layout "${l.id}" has a hidden camp, which only the first village can have.`);
     }
+  }
+  for (const f of Object.values(data.fires)) {
+    const where = `Fire "${f.id}"`;
+    need(data.layouts, f.id, where);
+    const buildings = Object.fromEntries(
+      (data.layouts[f.id]?.buildings ?? []).map((b) => [b.id, b]),
+    );
+    for (const id of [...f.spared, ...f.razed, ...f.also.map((a) => a.building)])
+      need(buildings, id, where);
+    for (const { cue } of f.stages) if (cue !== undefined) need(data.cues, cue, where);
   }
   for (const p of Object.values(data.posts)) {
     const where = `Post "${p.id}"`;
@@ -416,6 +429,7 @@ function loadGameData(): GameContent {
     cues: loadTable('cues', cueSchema, tables.cues.file, true),
     dressings: loadTable('dressings', dressingSchema, tables.dressings.file, true),
     evidence: loadTable('evidence', evidenceSchema, tables.evidence.file, true),
+    fires: loadTable('fires', fireSchema, tables.fires.file, true),
     guards: loadTable('guards', guardSchema, tables.guards.file, true),
     papers: loadTable('papers', paperSchema, tables.papers.file, true),
     companions: loadTable('companions', companionSchema, tables.companions.file, true),

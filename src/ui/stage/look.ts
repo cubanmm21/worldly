@@ -1,12 +1,13 @@
 /**
  * The look: what every surface in the 3D world has in common. `dress` adds it
  * to a three.js material: haze in the distance, fog of war, muted colours
- * where the player is not looking, and wind for things that sway.
+ * where the player is not looking, wind for things that sway, and the light of a
+ * great fire (blaze/fire.ts).
  *
  * All dressed materials share one set of values (`Look`), so the sky, the
  * fog, and the wind change everywhere at once.
  *
- * Depends on: three.js, core/fog.ts and core/land.ts (sizes).
+ * Depends on: three.js, core/fog.ts and core/land.ts (sizes), blaze/fire.ts.
  */
 import {
   Color,
@@ -21,6 +22,7 @@ import {
 } from 'three';
 import { FOG_COLUMNS, FOG_ROWS, isSeen, SIGHT } from '../../core/fog';
 import { LAND_HEIGHT, LAND_WIDTH } from '../../core/land';
+import { FIRE, FIRE_GLSL } from './blaze/fire';
 
 /** Values shared by every dressed material. Change `.value`; it applies at once. */
 export interface Look {
@@ -162,6 +164,7 @@ float lookNoise(vec2 p) {
              mix(lookHash(i + vec2(0.0, 1.0)), lookHash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
+${FIRE_GLSL}
 /** Opens a dotted gap around the line from the camera to the player. */
 void reveal(vec3 world, vec3 eye) {
   if (uReveal < 0.5) return;
@@ -222,6 +225,8 @@ vec3 applyLook(vec3 colour, vec3 world, vec3 eye) {
     seen = smoothstep(0.32, 0.72, seen + (lookNoise(world.xz * 0.12) - 0.5) * 0.16);
     // Out of sight, the world is as it is remembered: muted and dim.
     float gone = smoothstep(${(SIGHT * 0.95).toFixed(1)}, ${(SIGHT * 1.5).toFixed(1)}, distance(world.xz, uPlayer.xz));
+    // A great fire is seen as it is, from however far.
+    gone *= 1.0 - 0.92 * clamp(uFireBox.w, 0.0, 1.0);
     float grey = dot(colour, vec3(0.3, 0.55, 0.15));
     colour = mix(colour, mix(vec3(grey), colour, 0.52) * 0.86 + uMist * 0.05, gone * 0.85);
     float cloud = lookNoise(world.xz * 0.02 + uTime * 0.03) * 0.6 + lookNoise(world.xz * 0.006) * 0.4;
@@ -278,6 +283,8 @@ export interface DressOptions {
   readonly sway?: number;
   /** GLSL that changes `diffuseColor` before lighting. */
   readonly paint?: string;
+  /** GLSL that leaves out parts of a shadow, for depth materials, which have no `paint`. */
+  readonly cut?: string;
   /** GLSL that changes `totalEmissiveRadiance`, such as light from windows. */
   readonly glow?: string;
   /** GLSL that changes `normal`, for ripples and the like. */
@@ -312,10 +319,11 @@ export function dress<M extends Material>(material: M, look: Look, options: Dres
     fragmentHead = '',
     vertex = '',
     normals = '',
+    cut = '',
     neverHides = false,
   } = options;
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, look, options.uniforms);
+    Object.assign(shader.uniforms, look, FIRE, options.uniforms);
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -373,11 +381,15 @@ export function dress<M extends Material>(material: M, look: Look, options: Dres
         }
 ${neverHides ? '' : 'reveal(vWorld, cameraPosition);'}\n${paint}`,
       )
+      .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>\n${cut}`)
       .replace('#include <lights_fragment_begin>', LIGHTS)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${normals}`)
       .replace(
         '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>\n${inCaves(glow)}`,
+        `#include <emissivemap_fragment>
+${inCaves(glow)}
+        totalEmissiveRadiance += litByFire(diffuseColor.rgb) * (1.0 - underRoof)
+          * fireLight(vWorld, inverseTransformDirection(normal, viewMatrix));`,
       )
       .replace(
         '#include <opaque_fragment>',
@@ -387,6 +399,6 @@ ${neverHides ? '' : 'reveal(vWorld, cameraPosition);'}\n${paint}`,
   };
   // Materials with the same code share one compiled program.
   material.customProgramCacheKey = () =>
-    [sway, neverHides, paint, normals, glow, vertexHead, fragmentHead, vertex].join('|');
+    [sway, neverHides, cut, paint, normals, glow, vertexHead, fragmentHead, vertex].join('|');
   return material;
 }
