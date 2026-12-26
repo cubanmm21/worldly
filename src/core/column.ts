@@ -100,6 +100,8 @@ export interface Formation {
   readonly length: number;
 }
 
+/** Metres between two who push a cart. */
+const PUSHERS_APART = 0.84;
 /** Half the length of a cart with whoever moves it, in metres. */
 const CART_ROOM = { ahead: 2.5, behind: 2.1 } as const;
 
@@ -124,8 +126,9 @@ export function formationOf({ id, ranks }: Column): Formation {
           lookId,
           back: back - along,
           side: cart
-            ? n > 1
-              ? (n - 2) * 1.2 - 0.6
+            ? // Two who push do so side by side.
+              looks.length > 2 && n > 0
+              ? (n - looks.length / 2) * PUSHERS_APART
               : 0
             : ((looks.length - 1) / 2 - n) * FILES_APART,
           role,

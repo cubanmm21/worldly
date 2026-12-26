@@ -292,10 +292,8 @@
           },
           "evening": {
             "settlement": "ashfield",
-            "spot": "north-cook",
-            "doing": "sit",
-            "apart": 1.5,
-            "around": "cook-fire"
+            "spot": "north-officer",
+            "off": [2, 0]
           },
           "night": {
             "settlement": "ashfield",
@@ -594,10 +592,10 @@
           },
           "evening": {
             "settlement": "ashfield",
-            "spot": "west-cook",
-            "doing": "sit",
-            "apart": 1.5,
-            "around": "cook-fire"
+            "spot": "west-picket-north",
+            "doing": "talk",
+            "apart": 1.3,
+            "off": [0, -1.5]
           },
           "night": {
             "settlement": "ashfield",

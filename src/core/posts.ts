@@ -235,7 +235,9 @@ function placesOf(
       )[0];
     spots = people.map((i) =>
       thing
-        ? onRing(land, thing, spot, i, doing === 'tend' ? RING.tend : RING.sit, apart)
+        ? doing === 'tend'
+          ? onRing(land, thing, spot, i, RING.tend, apart)
+          : onRing(land, thing, spot, i + 1, RING.sit, apart)
         : inRow(land, spot, (i - (count - 1) / 2) * apart),
     );
   }
@@ -296,7 +298,7 @@ function inRow(land: Land, spot: Spot, beside: number): Spot {
   return spot;
 }
 
-/** A place on a ring around something, facing it. The first is on the side of `spot`, the others go around by turns. */
+/** A place on a ring around something, facing it. The side of `spot` is for whoever tends it; those who sit go around from there by turns. */
 function onRing(
   land: Land,
   thing: Spot,
