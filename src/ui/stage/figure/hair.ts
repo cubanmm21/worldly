@@ -43,6 +43,29 @@ const swing: Hang = ([, y, z]) => {
   ];
 };
 
+/** Which bones move the locks and braids at the sides: the head on top, two swinging bones below. */
+const swingSide =
+  (side: number): Hang =>
+  ([, y]) => {
+    const at = side > 0 ? 'L' : 'R';
+    const free = Math.max(0, Math.min(1, (1.5 - y) / 0.09));
+    const low = Math.max(0, Math.min(1, (1.35 - y) / 0.1));
+    return [
+      ['head', 1 - free],
+      [`lockA${at}`, free * (1 - low)],
+      [`lockB${at}`, free * low],
+    ];
+  };
+
+/** Which bones move a beard: the head at the chin, a swinging bone below. */
+const swingBeard: Hang = ([, y]) => {
+  const free = Math.max(0, Math.min(1, (1.395 - y) / 0.07));
+  return [
+    ['head', 1 - free],
+    ['beard', free],
+  ];
+};
+
 /** A cap over the skull. `line` gives the height of the hairline at an angle. */
 function cap(
   s: Sculpt,
@@ -321,6 +344,7 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
       out: 0.024,
       wide: 0.036,
       salt: 21,
+      hang: swingSide(1),
     });
     mop(s, tuft, {
       count: 4,
@@ -331,6 +355,7 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
       out: 0.024,
       wide: 0.036,
       salt: 22,
+      hang: swingSide(-1),
     });
     mop(s, tuft, {
       count: 9,
@@ -436,13 +461,7 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
         [side * 0.116, 1.09, 0.125],
       ],
       0.029,
-      ([, y]) => {
-        const chest = Math.max(0, Math.min(1, (1.46 - y) / 0.12));
-        return [
-          ['head', 1 - chest],
-          ['chest', chest],
-        ];
-      },
+      swingSide(side),
     );
   }
 }
@@ -513,7 +532,7 @@ export function beard(s: Sculpt, person: Appearance): void {
       ],
       0.034,
       0.018,
-      'head',
+      kind === 'short' ? 'head' : swingBeard,
       4,
     );
   }
@@ -530,7 +549,7 @@ export function beard(s: Sculpt, person: Appearance): void {
           [side * 0.03, 1.22, chin[2] + 0.002],
         ],
         0.021,
-        'head',
+        swingBeard,
       );
     }
   }

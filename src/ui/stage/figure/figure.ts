@@ -20,6 +20,7 @@ import {
   type Bone,
   type BufferGeometry,
   type DataTexture,
+  type Matrix4,
 } from 'three';
 import {
   OUTFIT_LAYERS,
@@ -38,6 +39,7 @@ import {
   hands,
   leggings,
   measure,
+  torsoAt,
   sleeves,
   torso,
   PRESSED,
@@ -54,9 +56,10 @@ import { Sculpt } from './sculpt';
 import { createRig, type BoneName, type Rig, type Side } from './skeleton';
 import { Solver } from './solve';
 import { blendStances, createStance, unwind } from './stance';
-import { Sway } from './sway';
+import { Sway, type Loose } from './sway';
 
 export type { Pose } from './poses';
+export type { Loose } from './sway';
 
 /** Places on the body where other things can be attached. */
 export type SocketName =
@@ -112,6 +115,8 @@ interface Model {
   /** Fewer points, for far away. Made when first needed. */
   coarse?: BufferGeometry;
   readonly texture: DataTexture;
+  /** Every bone that moves any of it. */
+  readonly bones: ReadonlySet<BoneName>;
   readonly material: MeshStandardMaterial;
   users: number;
 }
@@ -239,7 +244,13 @@ function* makeModel(person: Appearance, outfit: Outfit, look: Look): Work<Model>
   const sculpt = yield* sculptPerson(createRig(measure(person).shoulder), person, outfit);
   yield;
   const { geometry, texture } = yield* sculpt.finishSlowly();
-  const model = { geometry, texture, material: figureMaterial(texture, look), users: 0 };
+  const model = {
+    geometry,
+    texture,
+    bones: sculpt.bones,
+    material: figureMaterial(texture, look),
+    users: 0,
+  };
   shelf.set(key, model);
   return model;
 }
@@ -264,6 +275,8 @@ export class Figure {
    * with it, so feet do not slide; cloth trails by it.
    */
   speed = 0;
+  /** How much of the loose things move: less for people further away. */
+  loose: Loose = 'all';
 
   readonly #person: Appearance;
   readonly #look: Look;
@@ -275,7 +288,7 @@ export class Figure {
   #outfit: Outfit | undefined;
   #coarse = false;
   #mesh: SkinnedMesh | null = null;
-  #sway: Sway;
+  #sway!: Sway;
   #holds: Readonly<Record<Side, Hold>> = { L: 'empty', R: 'empty' };
 
   #pose: Pose = 'stand';
@@ -307,7 +320,6 @@ export class Figure {
       this.#rig.bind.map((matrix) => matrix.clone().invert()),
     );
     this.#solver = new Solver(this.#rig);
-    this.#sway = new Sway(0, false);
     const bone = (name: SocketName): Bone =>
       this.#rig.list[this.#rig.index[SOCKET_BONES[name]] ?? 0] as Bone;
     this.sockets = {
@@ -376,10 +388,18 @@ export class Figure {
     const back = outfit.back?.piece ?? '';
     const cloaked = back === 'cloak' || back === 'furCloak' || back === 'capelet';
     const { bulk, flare } = layersOf(outfit);
+    const chest = torsoAt(measure(this.#person), 1.13);
     this.#sway = new Sway(
-      bulk + (back === 'furCloak' ? 0.075 : cloaked ? 0.03 : 0),
-      cloaked,
-      flare,
+      this.#solver,
+      (name) =>
+        new Vector3().setFromMatrixPosition(this.#rig.bind[this.#rig.index[name] ?? 0] as Matrix4),
+      {
+        bulk,
+        cloak: back === 'furCloak' ? 0.075 : cloaked ? 0.03 : null,
+        flare,
+        chest: { x: chest.x, front: chest.z, back: chest.back ?? chest.z },
+        worn: model.bones,
+      },
     );
   }
 
@@ -426,12 +446,16 @@ export class Figure {
     this.#facing = facing;
     // The short way round, so passing north does not whip the cloak.
     const short = Math.atan2(Math.sin(turned), Math.cos(turned));
-    this.#sway.update(this.#solver, {
-      seconds: Math.min(seconds, 0.1),
+    const { x, y } = this.#look.uWind.value;
+    const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
+    const air = {
+      seconds,
       time: this.#time + this.#self * 10,
       speed: moving,
       turning: seconds > 0 ? Math.max(-6, Math.min(6, short / seconds)) : 0,
-    });
+      wind: { x: x * cos - y * sin, z: x * sin + y * cos },
+    };
+    this.#sway.update(air, this.loose);
   }
 
   /** Frees what the figure uses. Take its group out of the scene as well. */

@@ -19,7 +19,7 @@ const PARTS = {
   lamps: ['lamps'],
   grass: ['grass', 'grassRange'],
   trees: ['treeRange', 'farTreeRange'],
-  people: ['folk', 'figureRange'],
+  people: ['folk', 'figureRange', 'looseRange'],
 } as const satisfies Record<string, readonly (keyof Quality)[]>;
 /** A part of the picture that has a level. */
 export type Part = keyof typeof PARTS;

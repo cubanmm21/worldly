@@ -30,6 +30,8 @@ const VANISH = 130;
 /** People farther than this from the player are not animated, and farther still not drawn. */
 const ANIMATE_WITHIN = 75;
 const DRAW_WITHIN = 170;
+/** Cloaks move at least this near the camera, on any setting, or legs would show through. */
+const CLOAKS_WITHIN = 14;
 /** People in less detail move only every so many frames. */
 const COARSE_EVERY = 3;
 /** Once drawn in less detail, someone must come this share nearer to change back, so nobody flickers. */
@@ -417,6 +419,9 @@ export class Crowd {
     if (away > ANIMATE_WITHIN || seen === Infinity) return;
     const range = this.#quality.figureRange;
     figure.coarse = seen > (figure.coarse ? range * RETURN : range);
+    const { looseRange } = this.#quality;
+    figure.loose =
+      seen < looseRange ? 'all' : seen < looseRange * 1.6 + CLOAKS_WITHIN ? 'cloak' : 'none';
     // They take turns, so that no frame has them all.
     if (figure.coarse && (this.#frame + person.turn) % COARSE_EVERY !== 0) return;
     figure.update(person.stale);

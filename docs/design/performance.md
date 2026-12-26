@@ -116,7 +116,7 @@ distance, texture atlases, shared shaders, streaming of nature.
 | Full trees / far trees | 70 / 500 m | 100 / 700 m | 135 / 900 m | 180 / 1,200 m |
 | Townsfolk | 50% | 75% | 100% | 100% |
 | Character detail | low | medium | high | high |
-| Cloth and hair | hero only | near | full | full |
+| Hair, gear / cloaks move | hero / 14 m | 18 / 43 m | 34 / 68 m | 50 / 94 m |
 | Grass trails / stones | off / 0 | on / 32 | on / 64 | on / 128 |
 | Glow / focus blur | on / off | on / half size | full | full |
 
@@ -135,48 +135,34 @@ limits, a strong pull back to the pose, and few colliders. The top 30 to 40%
 of hair never moves; only ends and locks behind the ear do. This follows the
 VRM spring bone standard, extending `figure/sway.ts`.
 
-**Step.** Fixed at 1/60 s: gather time (at most 0.1 s), run at most 4 steps,
-drop the rest, and draw between the last two. For each joint from root to tip,
-with head `o`, tail `x`, last tail `p`, length `L`, and rest direction `a`:
+**Step** (`figure/springs.ts`). A frame is split into steps of at most 1/60 s,
+at most 4 of them. For each joint from root to tip: pull it towards its pose,
+add gravity, wind, and the body's own movement, slow it down, hold it at its
+length and within its limit, then push it out of colliders. Being pushed out
+takes away the speed into the thing and adds none.
 
-1. `v = (x - p) * e^(-c*h)`, no longer than `L / 2`
-2. `y = x + v + (gravity * G + wind + inertia) * h^2`, with `G = -7.5`
-3. `y += (o + a*L - y) * (1 - e^(-k*h))`, the pull to the pose
-4. `d = normalize(y - o)`, or `a` if there is none; held within the limit of `a`
-5. `y = o + d*L`; push out of capsules, moving the past by the same amount so
-   that contact adds no speed; repeat at most twice
+The numbers for each kind of thing are `FEELS` in `figure/sway.ts`. They were
+tuned by eye on every pose. A cloak's flutter must stay well below its own
+swing, or the two build up and it drops flat in the middle of a run.
 
-Inertia is -0.35 times the figure's acceleration, at most 12 m/s². Cloak
-columns stay within 70 to 130% of their usual distance from each other.
+| Hangs | Bones | Stays clear of |
+|---|---|---|
+| Cloak | 3 columns of 3 | arms, back, heels, the spread of skirts |
+| Hair at the back | 3 | back or cloak |
+| Side locks, twin braids | 2 each side | chest |
+| Long beard, necklace | 1 each | chest |
+| Belt things, pack, quiver | 1 each | held clear by the legs' pose |
 
-| Preset | drag c | pull k | gravity | limit per joint | radius |
-|---|---|---|---|---|---|
-| Lock behind the ear | 8 | 14 | 0.3 | 12° | 1 cm |
-| Long hair, ends | 5 | 5 | 0.7 | 20/28/35° | 2 cm |
-| Fringe, short hair | | | | fixed | |
-| Cloak | 3 | 0.8 | 1 | 25/40/50° | 3 cm |
-| Strap ends, tassels | 5 | 3 | 1 | 35° | 1 cm |
-| Pouch, charm | 6 | 4 | 1 | 25° | 2 cm |
-| Sheathed sword, quiver | 10 | 18 | 0.5 | 8° | 3 cm |
-| Hanging armour plates | 9 | 12 | 0.8 | 12°, outward only | 1 cm |
+Bones that nothing worn uses are not worked out. Skirts follow the legs.
 
-**Colliders:** a head sphere, and capsules for chest, upper arms, and thighs,
-from `measure()`; at most 4 for a chain. Skirts keep following the legs.
+**Start again at rest** on the first frame, a change of outfit, a gap of over
+0.25 s, or any number that is not finite. Moving the whole figure cannot
+disturb anything, because all of it is worked out in the figure's own space.
 
-**Start again at rest** on the first frame, a change of outfit, a jump of over
-2 m, a gap of over 0.25 s, or any number that is not finite.
-
-| Tier | Who | Pose | Cloth |
-|---|---|---|---|
-| 0 | Hero, partner in dialogue | every frame | full |
-| 1 | nearest 8 under 20 m | every frame | one collision pass |
-| 2 | 20 to 45 m | 20 a second | cloak only |
-| 3 | 45 to 75 m | 10 a second | none |
-| 4 | farther, or out of view | none | none |
-
-**Tests:** the same motion at 30, 60, and 144 frames a second ends within
-1 cm; nothing leaves its limit or enters a collider by more than 5 mm; a
-teleport moves nothing; lengths stay exact.
+**By distance** (`looseRange`, part of the People setting): everything moves
+within it; a little farther only cloaks do; beyond that nothing. The hero and
+whoever is in a dialogue always have everything. It costs about 0.1 ms a
+person, pose included.
 
 ## Grass and stones
 

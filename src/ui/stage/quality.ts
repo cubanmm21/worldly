@@ -30,6 +30,8 @@ export interface Quality {
   readonly folk: number;
   /** How far people are drawn in full detail, in metres from the camera. */
   readonly figureRange: number;
+  /** How far hair, gear, and cloaks of other people move by themselves, in metres from the camera. */
+  readonly looseRange: number;
   /** The most frames drawn in a second. */
   readonly mostFrames: number;
   /** Whether bright things glow. */
@@ -58,6 +60,7 @@ export const PRESETS: Readonly<Record<PresetName, Quality>> = {
     farTreeRange: 500,
     folk: 0.5,
     figureRange: 12,
+    looseRange: 0,
     mostFrames: 240,
     glow: true,
     focusBlur: false,
@@ -75,6 +78,7 @@ export const PRESETS: Readonly<Record<PresetName, Quality>> = {
     farTreeRange: 700,
     folk: 0.75,
     figureRange: 20,
+    looseRange: 18,
     mostFrames: 240,
     glow: true,
     focusBlur: true,
@@ -92,6 +96,7 @@ export const PRESETS: Readonly<Record<PresetName, Quality>> = {
     farTreeRange: 900,
     folk: 1,
     figureRange: 34,
+    looseRange: 34,
     mostFrames: 240,
     glow: true,
     focusBlur: true,
@@ -109,6 +114,7 @@ export const PRESETS: Readonly<Record<PresetName, Quality>> = {
     farTreeRange: 1200,
     folk: 1,
     figureRange: 60,
+    looseRange: 50,
     mostFrames: 240,
     glow: true,
     focusBlur: true,

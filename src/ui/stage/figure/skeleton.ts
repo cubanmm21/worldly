@@ -79,12 +79,16 @@ function boneSpecs(shoulder: number): BoneSpec[] {
     { name: 'hair1', parent: 'head', at: [0, 0.1, -0.13] },
     { name: 'hair2', parent: 'hair1', at: [0, -0.14, 0] },
     { name: 'hair3', parent: 'hair2', at: [0, -0.14, 0] },
+    { name: 'beard', parent: 'head', at: [0, 0.005, 0.125] },
     { name: 'back', parent: 'chest', at: [0, 0.07, -0.13] },
     { name: 'necklace', parent: 'chest', at: [0, 0.2, 0.08] },
   ];
   for (const side of SIDES) {
     const s = sign(side);
     bones.push(
+      // Locks and braids that fall in front of the shoulders.
+      { name: `lockA${side}`, parent: 'head', at: [s * 0.142, 0.075, 0.02] },
+      { name: `lockB${side}`, parent: `lockA${side}`, at: [-s * 0.008, -0.16, 0.06] },
       {
         name: `upperArm${side}`,
         parent: 'chest',

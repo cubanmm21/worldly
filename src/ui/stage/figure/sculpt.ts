@@ -107,6 +107,12 @@ export class Sculpt {
     return this.#index.length / 3;
   }
 
+  /** The names of all bones that move any point. */
+  get bones(): ReadonlySet<BoneName> {
+    const used = new Set(this.#bones.filter((_, i) => (this.#weights[i] ?? 0) > 0));
+    return new Set([...used].map((i) => this.#rig.list[i]?.name ?? ''));
+  }
+
   /** Sculpts inside another space, such as an arm's. Spaces can be nested. */
   within(space: Matrix4, work: () => void): void {
     const outer = this.#space;

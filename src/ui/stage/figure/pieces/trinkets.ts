@@ -7,7 +7,7 @@
 import { torsoAt } from '../body';
 import { fur, leather, metal, plain, ramp, tone, wood } from '../paint';
 import { moved, pick, turned, type Piece, type Workshop } from '../piece';
-import { patch, type Point } from '../sculpt';
+import { patch, type Hang, type Point } from '../sculpt';
 import { handSpace } from '../skeleton';
 
 const SHINY = { metal: 1 };
@@ -256,6 +256,15 @@ function necklaceLine({ body, bulk }: Workshop, drop: number, steps: number): Po
   });
 }
 
+/** Which bones move a necklace: the chest at the neck, a swinging bone at its lowest. */
+const hangNecklace: Hang = ([, y]) => {
+  const free = Math.max(0, Math.min(1, (1.3 - y) / 0.06));
+  return [
+    ['chest', 1 - free],
+    ['necklace', free],
+  ];
+};
+
 /** A pendant with a stone, on a chain. */
 const amulet: Piece = {
   colours: ['#d0a044', '#3a7a8a'],
@@ -264,7 +273,7 @@ const amulet: Piece = {
     const s = shop.sculpt;
     const line = necklaceLine(shop, 0.125, 10);
     s.tube(line, () => [0.0055, 0.0055], {
-      hang: 'chest',
+      hang: hangNecklace,
       patch: patch(3, 40, (at) => tone(ramp(gold), at.y % 2 === 0 ? 0.88 : 0.32, at, 0), SHINY),
       rows: 14,
       around: 4,
@@ -273,13 +282,13 @@ const amulet: Piece = {
     const [, y, z] = line[5] as Point;
     const stone = ramp(gem);
     s.ball([0, y - 0.022, z + 0.006], [0.027, 0.03, 0.01], {
-      hang: 'chest',
+      hang: hangNecklace,
       patch: patch(8, 8, metal(gold, { base: 0.68 }), SHINY),
       around: 8,
       rows: 5,
     });
     s.ball([0, y - 0.022, z + 0.012], [0.016, 0.019, 0.01], {
-      hang: 'chest',
+      hang: hangNecklace,
       patch: patch(
         6,
         6,
@@ -335,7 +344,7 @@ const beads: Piece = {
     necklaceLine(shop, 0.095, 12).forEach((spot, i) => {
       const size = i === 6 ? 0.017 : 0.0115;
       s.ball(spot, [size, size, size], {
-        hang: 'chest',
+        hang: hangNecklace,
         patch: paints[i % 3 === 0 ? 1 : 0] as (typeof paints)[0],
         around: 5,
         rows: 4,

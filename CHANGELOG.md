@@ -50,6 +50,8 @@ Rules:
 - The edge of the world no longer shows beside the map (M1-09).
 
 ### Added
+- Hair, braids, long beards, cloaks, necklaces, packs, and things on the belt
+  move by themselves, stay clear of the body, and settle (M1-09).
 - Settings, from the main menu and while playing: four graphics presets, a
   level for each part of the picture, a frame limit, music, and full screen.
   The first start picks a preset that suits the machine, and F3 shows how fast
