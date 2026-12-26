@@ -77,6 +77,8 @@ const BODY = 0.25;
 const REACH = 3.4;
 /** How long a line said in passing stays, in seconds. */
 const SPEECH_SECONDS = 5;
+/** Metres of camera distance within which things in front of the hero open up. */
+const REVEAL_WITHIN = 140;
 /** Milliseconds of each frame for building the world, and the shares of it by which each part stops. */
 const BUILDING = 4;
 /** The same while clouds hide the view, and while the map lies over it. */
@@ -365,6 +367,8 @@ export class Stage {
     const near = sight === 'hero';
     if (sight !== this.#sight) this.#lookAt(sight);
     look.uPlayer.value.copy(this.#heroAt);
+    // Walls and roofs open up in front of the hero, for as long as the hero can be made out.
+    look.uReveal.value = near && distance < REVEAL_WITHIN ? 1 : 0;
     look.uHazeDensity.value = 0.0011 / Math.max(1, distance / 120);
     this.#frame += 1;
     camera.updateMatrixWorld();
