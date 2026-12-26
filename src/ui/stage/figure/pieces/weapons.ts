@@ -150,7 +150,7 @@ const armingSword: Piece = {
   colours: ['#c4ccd4', '#d0a044', '#5a3a24'],
   hold: 'blade',
   make: (shop, colours) => {
-    sword(shop, colours, { long: 0.66, wide: 0.034, guard: 0.095, grip: 0.06 });
+    fromModel(shop, 'model.armingsword', colours);
   },
 };
 
@@ -462,43 +462,11 @@ const spear: Piece = {
 
 /** A flanged mace. */
 const mace: Piece = {
-  colours: ['#aab2ba', '#85592f', '#d0a044'],
+  // Its head, haft, fittings, and the leather around the grip.
+  colours: ['#aab2ba', '#85592f', '#d0a044', '#5a3a24'],
   hold: 'blade',
   make: (shop, colours) => {
-    const [steel, haft, brass] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#d0a044'];
-    const { sculpt: s, side } = shop;
-    const hang = `grip${side}`;
-    inHand(shop, () => {
-      handle(s, hang, -0.1, 0.42, 0.014, (at) =>
-        at.v < 0.34 ? wrapped('#5a3a24')(at) : wood(haft)(at),
-      );
-      s.ball([0, -0.11, 0], [0.018, 0.014, 0.018], {
-        hang,
-        patch: knob(brass),
-        around: 6,
-        rows: 3,
-      });
-      s.ball([0, 0.45, 0], [0.036, 0.062, 0.036], {
-        hang,
-        patch: patch(12, 8, metal(steel), STEEL),
-        around: 8,
-        rows: 5,
-      });
-      const flange = patch(5, 9, (at) => tone(ramp(steel), at.x === 4 ? 0.98 : 0.5, at, 0), STEEL);
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * Math.PI * 2;
-        s.surface(
-          2,
-          4,
-          (u, v) => {
-            const out = 0.024 + u * 0.048 * Math.sin(v * Math.PI * 0.86 + 0.24);
-            return [Math.sin(a) * out, 0.385 + v * 0.13, Math.cos(a) * out];
-          },
-          { hang, patch: flange },
-        );
-      }
-      s.ball([0, 0.52, 0], [0.013, 0.024, 0.013], { hang, patch: knob(brass), around: 6, rows: 4 });
-    });
+    fromModel(shop, 'model.mace', colours);
   },
 };
 

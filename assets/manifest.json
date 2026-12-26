@@ -227,7 +227,7 @@
       "description": "The quality bar for gear, for whoever makes more of it; not shown in the game. In each pair, the first longsword on the left and the one the owner approved on the right.",
       "source": "ai",
       "ai": {
-        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py)",
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py)",
         "prompt": "The game's longsword again, with the same sizes: a fullered blade with ground edges, a brass guard with turned rings and a cut lozenge, a grip wound in leather cord with raised bands, and a wheel pommel with a star, baked onto about 670 triangles in sharp pixels."
       }
     },
@@ -237,7 +237,7 @@
       "description": "A longsword with a fullered blade, a brass guard with turned rings, a grip wound in leather cord, and a wheel pommel.",
       "source": "ai",
       "ai": {
-        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py)",
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py)",
         "prompt": "The game's longsword again, with the same sizes: a fullered blade with ground edges, a brass guard with turned rings and a cut lozenge, a grip wound in leather cord with raised bands, and a wheel pommel with a star, baked onto about 670 triangles in sharp pixels."
       }
     },
@@ -269,6 +269,36 @@
       "ai": {
         "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/heater.py)",
         "prompt": "A heater shield at the level of detail of the plate suit: arms in raised gesso over a lozenge pattern, cuts down to the wood, a studded iron rim, boards and a quilted pad behind, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.armingsword",
+      "path": "models/armingsword.json",
+      "description": "A one-handed sword with a fullered, tapering blade, a brass guard, a grip wound in leather cord, and a wheel pommel.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py)",
+        "prompt": "The longsword's smaller sister for one hand, at the same level of detail and in the same style."
+      }
+    },
+    {
+      "id": "model.mace",
+      "path": "models/mace.json",
+      "description": "A mace with seven pierced steel flanges, a wooden haft held by riveted straps, a leather grip, and brass fittings.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/mace.py)",
+        "prompt": "A flanged mace at the level of detail of the longsword, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.kettlehelm",
+      "path": "models/kettlehelm.json",
+      "description": "A wide-brimmed kettle helm with a comb, a riveted band, and a rolled edge.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kettlehelm.py)",
+        "prompt": "A soldier's kettle helm, beaten by hand, at the level of detail of the great helm, baked onto few triangles in sharp pixels."
       }
     }
   ]

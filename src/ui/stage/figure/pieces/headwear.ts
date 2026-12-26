@@ -306,27 +306,8 @@ const kettleHelm: Piece = {
       rim: plain(linen, 0.6),
       rimSize: 0.009,
     });
-    const rivets: Painter = (at) => {
-      const base = metal(steel, { base: 0.56 })(at);
-      if (at.v > 0.52 && at.v < 0.6) return tone(ramp(steel), at.x % 5 === 2 ? 0.98 : 0.22, at, 0);
-      return Math.abs(at.u - 0.5) < 0.012 || Math.abs(at.u - 0.5) > 0.488
-        ? tone(ramp(steel), 0.9, at, 0)
-        : base;
-    };
-    s.loft(
-      [
-        { y: 1.632, x: 0.14, z: 0.14, back: 0.15 },
-        { y: 1.592, x: 0.215, z: 0.222, back: 0.228 },
-        { y: 1.6, x: 0.222, z: 0.23, back: 0.236 },
-        { y: 1.645, x: 0.172, z: 0.176, back: 0.186 },
-        { y: 1.66, x: 0.162, z: 0.163, back: 0.175 },
-        { y: 1.72, x: 0.15, z: 0.15, back: 0.163 },
-        { y: 1.775, x: 0.105, z: 0.108, back: 0.118 },
-        { y: 1.805, x: 0.045, z: 0.056, back: 0.06 },
-        { y: 1.814, x: 0, z: 0 },
-      ],
-      { around: 22, hang: 'head', patch: patch(60, 26, rivets, { metal: 1 }) },
-    );
+    const put = partsOf(s, 'model.kettlehelm', [steel]);
+    for (const name of partNames('model.kettlehelm')) put(name, 'head');
   },
 };
 
