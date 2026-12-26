@@ -612,7 +612,6 @@
       "stays": [
         {
           "day": {
-            "settlement": "stowbridge",
             "patrol": [
               {
                 "settlement": "stowbridge",
@@ -686,7 +685,6 @@
       "stays": [
         {
           "day": {
-            "settlement": "stowbridge",
             "patrol": [
               {
                 "settlement": "stowbridge",
@@ -760,7 +758,6 @@
       "stays": [
         {
           "day": {
-            "settlement": "stowbridge",
             "patrol": [
               {
                 "settlement": "stowbridge",
@@ -954,7 +951,6 @@
       "stays": [
         {
           "day": {
-            "settlement": "kingstead",
             "patrol": [
               {
                 "settlement": "kingstead",
@@ -1088,7 +1084,6 @@
       "stays": [
         {
           "day": {
-            "settlement": "kingstead",
             "patrol": [
               {
                 "settlement": "kingstead",
@@ -1223,7 +1218,6 @@
       "stays": [
         {
           "day": {
-            "settlement": "kingstead",
             "patrol": [
               {
                 "settlement": "kingstead",
@@ -1357,7 +1351,6 @@
       "stays": [
         {
           "day": {
-            "settlement": "kingstead",
             "patrol": [
               {
                 "settlement": "kingstead",
