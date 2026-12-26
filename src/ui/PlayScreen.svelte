@@ -46,6 +46,11 @@
   /** Whether the hero can walk about: no dialogue, fight, film, or paper. */
   const isOut = $derived(['town', 'wild', 'journey'].includes(session.mode ?? ''));
 
+  // A film, a fight, or the end of the Prologue wants the whole picture.
+  $effect(() => {
+    if (['film', 'called', 'ending'].includes(session.mode ?? '')) panel = undefined;
+  });
+
   function showPlace(id: string): void {
     placeId = id;
   }
