@@ -338,7 +338,7 @@ export class Goblin implements FoeActor {
       if (A.lengthSq() < 1e-4) A.set(0, 0, 1);
       A.normalize();
       // Its flat side up: across the way it points is the ground.
-      B.set(A.z, 0, -A.x);
+      B.set(-A.z, 0, A.x);
       M.makeBasis(DOWN, A, B);
       solver.aim(`grip${side}`, Q.setFromRotationMatrix(M));
     }
