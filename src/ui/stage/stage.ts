@@ -128,6 +128,8 @@ const BODY = 0.25;
 const LOW = 0.35;
 /** How near someone must be to talk to, in metres. */
 const REACH = 3.4;
+/** By how much a thing may be farther than a person and still be offered first: people walk along, in metres. */
+const THING_LEAD = 1.8;
 /** How far down the camera must have come to people who talk for walls to stay whole. */
 const LOW_FROM = 0.75;
 /** Metres of camera distance within which things in front of the hero open up. */
@@ -162,6 +164,8 @@ interface Target {
   readonly use: () => void;
   /** Not offered with a prompt, only by clicking: companions are always near. */
   readonly isQuiet?: true;
+  /** A thing that waits to be used, not a person. */
+  readonly isThing?: true;
 }
 
 /** Something near the player that can be used, for the prompt on screen. */
@@ -1401,7 +1405,8 @@ export class Stage {
       this.#sight !== 'hero' || modeOf(this.#hooks.game()) === 'scene' || this.#fights.isOn;
     for (const target of away ? [] : this.#targets().filter((t) => !t.isQuiet)) {
       const far = Math.hypot(target.x - this.#walker.x, target.z - this.#walker.z);
-      if (far < best) [best, nearest] = [far, target];
+      const counts = target.isThing ? far - THING_LEAD : far;
+      if (far < REACH && counts < best) [best, nearest] = [counts, target];
     }
     if (nearest?.id === this.#offered?.id) return;
     this.#offered = nearest;
@@ -1416,6 +1421,7 @@ export class Stage {
         x,
         z,
         text: does,
+        isThing: true as const,
         use: () => {
           this.#partner = { x, z };
           this.#hooks.act({ type: 'use', pointId: id });

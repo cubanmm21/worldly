@@ -23,8 +23,9 @@
   const passage = $derived(session.passage);
   const paragraphs = $derived((passage?.text.split(/\n\s*\n/) ?? []).map(piecesOf));
   const length = $derived(paragraphs.reduce((sum, p) => sum + lettersIn(p), 0));
+  /** Which passage is to be told. None while a film still hides the scene that waits behind it. */
   const passageKey = $derived(
-    `${session.game?.scene?.sceneId ?? ''}/${session.game?.scene?.passageId ?? ''}`,
+    passage && `${session.game?.scene?.sceneId ?? ''}/${session.game?.scene?.passageId ?? ''}`,
   );
   let shown = $state(0);
   const done = $derived(shown >= length);
@@ -40,7 +41,7 @@
 
   // Tell each passage from its beginning.
   $effect(() => {
-    if (passageKey === '/') return;
+    if (!passageKey) return;
     shown = matchMedia('(prefers-reduced-motion: reduce)').matches ? Infinity : 0;
     let last = performance.now();
     let frame = requestAnimationFrame(function tell(now) {

@@ -120,7 +120,8 @@
           "task": "Follow Mara into the wood",
           "journal": "Day two. Mara goes first. We have today, and as much of tomorrow as we care to walk back again.",
           "where": {
-            "site": "stripped-trees"
+            "site": "stripped-trees",
+            "spot": "the-pear"
           }
         },
         {
@@ -137,7 +138,8 @@
           "task": "Find somewhere for the night",
           "journal": "A dozen of them go over the ford and back, laden one way and light the other. Calt says that it isn’t a raiding party. It is a rotation.",
           "where": {
-            "site": "second-camp"
+            "site": "second-camp",
+            "spot": "blanket"
           }
         },
         {
@@ -145,7 +147,8 @@
           "task": "Go on north",
           "journal": "Day three. Dusk today, at the cairn. We are still walking the other way.",
           "where": {
-            "site": "buried-fire"
+            "site": "buried-fire",
+            "spot": "embers"
           }
         },
         {
@@ -153,7 +156,8 @@
           "task": "Go on, quietly",
           "journal": "A buried fire, less than a day old, and the tailboard of the Ketches’ cart.",
           "where": {
-            "site": "the-stake"
+            "site": "the-stake",
+            "spot": "first-stake"
           }
         },
         {
