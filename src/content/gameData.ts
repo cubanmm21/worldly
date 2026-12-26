@@ -16,9 +16,11 @@ import type { Condition } from '../core/conditions';
 import { cultureSchema, TERRAINS } from '../core/culture';
 import { remarkSchema, type Remark } from '../core/remarks';
 import { abilitySchema } from '../core/fight/abilities';
+import { battleProblems, battleSchema, namedIn } from '../core/fight/battleData';
 import { foeSchema } from '../core/fight/foes';
 import { armourSchema, FISTS, weaponSchema } from '../core/fight/gear';
 import { injurySchema } from '../core/fight/injuries';
+import { propSchema } from '../core/fight/props';
 import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
 import { firstLayout, useLayouts } from '../core/land';
@@ -31,6 +33,7 @@ import { unknownPlaceholders } from '../core/text';
 import { SETTLEMENT_KINDS, placeTextSchema } from '../core/world';
 import abilities from './data/abilities.json';
 import armour from './data/armour.json';
+import battles from './data/battles.json';
 import bands from './data/bands.json';
 import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
@@ -42,6 +45,7 @@ import layouts from './data/layouts.json';
 import foes from './data/foes.json';
 import injuries from './data/injuries.json';
 import places from './data/places.json';
+import props from './data/props.json';
 import races from './data/races.json';
 import remarks from './data/remarks.json';
 import animals from './data/animals.json';
@@ -72,6 +76,7 @@ export const tables = {
   abilities: { entry: abilitySchema, file: abilities },
   animals: { entry: animalSchema, file: animals },
   armour: { entry: armourSchema, file: armour },
+  battles: { entry: battleSchema, file: battles },
   bands: { entry: bandKindSchema, file: bands },
   backgrounds: { entry: backgroundSchema, file: backgrounds },
   classes: { entry: classSchema, file: classes },
@@ -83,6 +88,7 @@ export const tables = {
   foes: { entry: foeSchema, file: foes },
   injuries: { entry: injurySchema, file: injuries },
   places: { entry: placeTextSchema, file: places },
+  props: { entry: propSchema, file: props },
   races: { entry: raceSchema, file: races },
   remarks: { entry: remarkSchema, file: remarks },
   residents: { entry: residentSchema, file: residents },
@@ -197,9 +203,19 @@ export function brokenLinks(data: GameContent): string[] {
   need(data.weapons, FISTS, 'Whoever has no weapon');
   for (const f of Object.values(data.foes)) {
     const where = `Foe "${f.id}"`;
+    for (const id of f.abilities ?? []) need(data.abilities, id, where);
     if (f.natural !== null) need(data.weapons, f.natural, where);
     if (f.outfit.mainHand) need(data.weapons, f.outfit.mainHand.piece, where);
     if (f.outfit.offHand) need({ ...data.weapons, ...data.armour }, f.outfit.offHand.piece, where);
+  }
+  for (const b of Object.values(data.battles)) {
+    const where = `Battle "${b.id}"`;
+    const named = namedIn(b);
+    for (const id of named.foes) need(data.foes, id, where);
+    for (const id of named.residents) need(data.residents, id, where);
+    for (const id of named.scenes) need(data.scenes, id, where);
+    for (const p of b.props) need(data.props, p.kind, where);
+    problems.push(...battleProblems(b).map((problem) => `${where} ${problem}`));
   }
   for (const kind of SETTLEMENT_KINDS) {
     for (const terrain of TERRAINS) need(data.places, `${kind}-${terrain}`, 'The place list');
@@ -271,6 +287,7 @@ function loadGameData(): GameContent {
     abilities: loadTable('abilities', abilitySchema, tables.abilities.file),
     animals: loadTable('animals', animalSchema, tables.animals.file),
     armour: loadTable('armour', armourSchema, tables.armour.file),
+    battles: loadTable('battles', battleSchema, tables.battles.file),
     bands: loadTable('bands', bandKindSchema, tables.bands.file),
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
@@ -279,6 +296,7 @@ function loadGameData(): GameContent {
     foes: loadTable('foes', foeSchema, tables.foes.file),
     injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
+    props: loadTable('props', propSchema, tables.props.file),
     races: loadTable('races', raceSchema, tables.races.file),
     remarks: loadTable('remarks', remarkSchema, tables.remarks.file),
     residents: loadTable('residents', residentSchema, tables.residents.file),

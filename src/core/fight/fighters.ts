@@ -35,6 +35,8 @@ export interface Kit {
 
 /** The parts that every new fighter starts with. */
 const FRESH = {
+  ally: false,
+  kept: false,
   faceX: 0,
   faceZ: 1,
   grip: 0,
@@ -136,9 +138,9 @@ export function foeFighter(
     grips: foe.natural === null ? gripsOf(outfit, content) : [{ main: foe.natural, off: null }],
     stamina,
     maxStamina: stamina,
-    abilities: [],
-    bandages: 0,
-    draughts: 0,
+    abilities: [...(foe.abilities ?? [])],
+    bandages: foe.carries?.bandages ?? 0,
+    draughts: foe.carries?.draughts ?? 0,
     conditions: [],
   };
 }

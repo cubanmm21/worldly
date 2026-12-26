@@ -2,7 +2,7 @@
  * Moving in a fight: where someone can go with the metres they have left, what
  * a way costs, and who gets to strike at them along it.
  *
- * Depends on: heap.ts, wayfinding.ts; field.ts, fight.ts of this folder.
+ * Depends on: heap.ts, wayfinding.ts; field.ts, fight.ts, ground.ts of this folder.
  */
 import { Heap } from '../heap';
 import { seekWay, straightened } from '../wayfinding';
@@ -17,6 +17,7 @@ import {
   type Bout,
   type Fighter,
 } from './fight';
+import { leadsThroughFire } from './ground';
 
 /** How finely a way is searched for places where someone may strike, in metres. */
 const WATCH = 0.25;
@@ -179,6 +180,8 @@ export interface MovePlan {
   readonly cost: number;
   /** Who gets to strike along it. */
   readonly openings: readonly Opening[];
+  /** Whether it leads through fire. */
+  readonly burns?: boolean;
 }
 
 /**
@@ -230,7 +233,8 @@ export function planMove(bout: Bout, mover: Fighter, to: Spot, reach?: Reach): M
   if (cost > mover.movement + SLACK) {
     return { problem: 'Too far for this turn.', way, cost, openings };
   }
-  return { problem: undefined, way, cost, openings };
+  const burns = leadsThroughFire(bout.fight.ground, bout.content.props, mover, way);
+  return { problem: undefined, way, cost, openings, ...(burns ? { burns } : {}) };
 }
 
 /**

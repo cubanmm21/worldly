@@ -108,7 +108,8 @@
               "cut",
               "stab",
               "crush",
-              "bite"
+              "bite",
+              "burn"
             ],
             "description": "What it does to a body."
           },
@@ -123,6 +124,10 @@
             "minimum": 0,
             "maximum": 100,
             "description": "The chance that a hit knocks someone down, in percent."
+          },
+          "ignites": {
+            "description": "Whether it sets fire to the ground where it lands, hit or miss.",
+            "type": "boolean"
           },
           "light": {
             "type": "boolean",

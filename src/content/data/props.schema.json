@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "props": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique ID, e.g. \"lean-to\". The stage draws it by this."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "What it is called in a sentence, e.g. \"a lean-to\"."
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 3,
+            "description": "How far it reaches from its middle, in metres."
+          },
+          "top": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "Its top above the ground, in metres. It gives cover."
+          },
+          "solid": {
+            "type": "boolean",
+            "description": "Whether nobody can walk through it. Burnt things never are."
+          },
+          "burns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12,
+            "description": "Rounds it burns once it has caught fire. 0 for what cannot burn."
+          },
+          "use": {
+            "description": "What can be done with it, as the action of a turn.",
+            "type": "object",
+            "properties": {
+              "does": {
+                "type": "string",
+                "enum": [
+                  "save",
+                  "open"
+                ],
+                "description": "\"save\" drags it out of reach of any fire. \"open\" lets out what is inside, which runs through the fight."
+              },
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30,
+                "description": "What the player does, e.g. \"Drag to safety\"."
+              }
+            },
+            "required": [
+              "does",
+              "word"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "radius",
+          "top",
+          "solid",
+          "burns"
+        ],
+        "additionalProperties": false,
+        "description": "A kind of thing on a battlefield that a fight can change."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "props"
+  ],
+  "additionalProperties": false
+}

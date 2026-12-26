@@ -27,10 +27,13 @@ import {
   brokenFightReference,
   currentFighter,
   fightSchema,
+  isPlayed,
+  type Bout,
   type Fight,
   type Fighter,
 } from './fight';
 import { characterFighter, foeFighter } from './fighters';
+import { over } from './ground';
 import { decide } from './minds';
 import { reachOf } from './moving';
 import { sketch } from './sketch.testing';
@@ -148,7 +151,8 @@ export function meeting(
 }
 
 /** Something the rules allow now, picked at random. */
-function anyAction(fight: Fight, field: Battlefield, dice: Dice): FightAction {
+function anyAction(fight: Fight, land: Battlefield, dice: Dice): FightAction {
+  const field = over(land, fight, testContent.props);
   const bout = { fight, field, content: testContent };
   const who = currentFighter(fight);
   const others = fight.fighters.filter((f) => f.id !== who.id);
@@ -162,6 +166,8 @@ function anyAction(fight: Fight, field: Battlefield, dice: Dice): FightAction {
     { type: 'jump', to: { x: who.x + dice.int(-4, 4), z: who.z + dice.int(-4, 4) } },
     { type: 'run' },
     { type: 'guard' },
+    { type: 'drum' },
+    ...fight.ground.props.map((p): FightAction => ({ type: 'use', propId: p.id })),
     { type: 'drink' },
     { type: 'switch', grip: dice.int(0, 2) },
     ...others.flatMap((f): FightAction[] => [
@@ -185,6 +191,11 @@ function anyAction(fight: Fight, field: Battlefield, dice: Dice): FightAction {
   return dice.shuffle(tries).find((a) => problemWith(bout, a) === undefined) ?? { type: 'end' };
 }
 
+/** A fight with its ground as it is now. */
+function boutWith(fight: Fight, land: Battlefield): Bout {
+  return { fight, field: over(land, fight, testContent.props), content: testContent };
+}
+
 /** What a robot fight came to. */
 export interface Played {
   readonly fight: Fight;
@@ -193,13 +204,15 @@ export interface Played {
 }
 
 /** Checks everything that must always hold. Throws if something does not. */
-function check(fight: Fight, field: Battlefield): Fight {
+function check(fight: Fight, land: Battlefield): Fight {
+  const field = over(land, fight, testContent.props);
   const saved = fightSchema.parse(JSON.parse(JSON.stringify(fight)));
   const missing = brokenFightReference(saved, testContent);
   if (missing) throw new Error(`Unknown: ${missing}`);
   for (const f of fight.fighters) {
     if (!field.holds(f.x, f.z)) throw new Error(`${f.id} is off the field.`);
-    if (field.standsAt(f.x, f.z)?.solid) throw new Error(`${f.id} is inside something.`);
+    const isUp = f.state === 'standing';
+    if (isUp && field.standsAt(f.x, f.z)?.solid) throw new Error(`${f.id} is inside something.`);
     if (
       (f.state === 'standing') !== f.health > 0 &&
       f.state !== 'yielded' &&
@@ -221,11 +234,13 @@ function check(fight: Fight, field: Battlefield): Fight {
   return saved;
 }
 
-/** Plays a fight to its end. With `reload`, every step goes on from a saved and loaded state. */
+/**
+ * Plays a fight to its end. "clumsy" has those whom a player plays do anything they may, and
+ * minds decide for the rest. With `reload`, every step goes on from a saved and loaded state. */
 export function playFight(
   begun: { fight: Fight; events: readonly FightEvent[] },
   field: Battlefield,
-  how: 'minds' | 'random',
+  how: 'minds' | 'random' | 'clumsy',
   { reload = false, checks = true } = {},
 ): Played {
   const dice = new Dice(seedRng(`robot:${begun.fight.rng.join()}`));
@@ -236,9 +251,10 @@ export function playFight(
   for (let i = 0; !fight.ending; i++) {
     if (i > TOO_MANY) throw new Error('The fight does not end.');
     let action = plan.shift();
-    if (how === 'random') action = anyAction(fight, field, dice);
-    else if (!action || problemWith({ fight, field, content: testContent }, action)) {
-      const deciding = decide({ fight, field, content: testContent });
+    const isRandom = how === 'random' || (how === 'clumsy' && isPlayed(currentFighter(fight)));
+    if (isRandom) action = anyAction(fight, field, dice);
+    else if (!action || problemWith(boutWith(fight, field), action)) {
+      const deciding = decide(boutWith(fight, field));
       let step = deciding.next();
       while (!step.done) step = deciding.next();
       plan = step.value;
