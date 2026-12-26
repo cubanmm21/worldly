@@ -1,4 +1,603 @@
 {
   "$schema": "./points.schema.json",
-  "points": []
+  "points": [
+    {
+      "id": "old-cairn",
+      "name": "The cairn",
+      "does": "Look at the cairn",
+      "place": {
+        "site": "first-camp",
+        "spot": "cairn"
+      },
+      "when": [
+        {
+          "chapter": "march"
+        }
+      ],
+      "sceneId": "march-cairn"
+    },
+    {
+      "id": "first-blanket",
+      "name": "Your blanket",
+      "does": "Lie down",
+      "place": {
+        "site": "first-camp",
+        "spot": "blanket"
+      },
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "sleep-at-the-edge"
+        }
+      ],
+      "sceneId": "march-bed"
+    },
+    {
+      "id": "stripped-tree",
+      "name": "The stripped trees",
+      "does": "Look at the branches",
+      "place": {
+        "site": "stripped-trees",
+        "spot": "the-pear"
+      },
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "first-sign"
+        }
+      ],
+      "sceneId": "wood-trees"
+    },
+    {
+      "id": "ford-bank",
+      "name": "The south bank",
+      "does": "Look at the bank",
+      "place": {
+        "site": "ford",
+        "spot": "south-bank"
+      },
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "second-sign"
+        }
+      ],
+      "sceneId": "wood-ford"
+    },
+    {
+      "id": "second-blanket",
+      "name": "Your blanket",
+      "does": "Lie down",
+      "place": {
+        "site": "second-camp",
+        "spot": "blanket"
+      },
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-small-fire"
+        },
+        {
+          "flag": "a2-second-night"
+        }
+      ],
+      "sceneId": "wood-bed"
+    },
+    {
+      "id": "round-clearing",
+      "name": "The clearing",
+      "does": "Look round the clearing",
+      "place": {
+        "site": "buried-fire",
+        "spot": "embers"
+      },
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "third-sign"
+        }
+      ],
+      "sceneId": "wood-pit"
+    },
+    {
+      "id": "the-rim",
+      "name": "The rim of the Hollow",
+      "does": "Lie down and look",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "rim"
+      },
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-rim"
+        }
+      ],
+      "sceneId": "recon-look"
+    },
+    {
+      "id": "last-blanket",
+      "name": "Your blanket",
+      "does": "Lie down",
+      "place": {
+        "site": "last-camp",
+        "spot": "blanket"
+      },
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "before-dawn"
+        }
+      ],
+      "sceneId": "recon-bed"
+    },
+    {
+      "id": "map-on-the-wall",
+      "name": "A skin on the wall",
+      "does": "Look at the skin",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "map-wall"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        },
+        {
+          "not": {
+            "evidence": "raid-map"
+          }
+        }
+      ],
+      "sceneId": "silence-map"
+    },
+    {
+      "id": "grain-sacks",
+      "name": "Grain sacks",
+      "does": "Look at the sacks",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "sacks"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        },
+        {
+          "not": {
+            "evidence": "ashfield-sack"
+          }
+        }
+      ],
+      "sceneId": "silence-sacks"
+    },
+    {
+      "id": "cart-wheel",
+      "name": "A cart wheel",
+      "does": "Look at the wheel",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "wheel"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        },
+        {
+          "not": {
+            "evidence": "ketch-spoke"
+          }
+        }
+      ],
+      "sceneId": "silence-wheel"
+    },
+    {
+      "id": "feather-banner",
+      "name": "A banner of feathers",
+      "does": "Look at the banner",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "banner"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        },
+        {
+          "not": {
+            "evidence": "rooks-banner"
+          }
+        }
+      ],
+      "sceneId": "silence-banner"
+    },
+    {
+      "id": "heap-of-weapons",
+      "name": "A heap of weapons",
+      "does": "Look at the weapons",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "weapons"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        },
+        {
+          "any": [
+            {
+              "not": {
+                "flag": "a3-counted"
+              }
+            },
+            {
+              "not": {
+                "evidence": "rooks-crossbow"
+              }
+            }
+          ]
+        }
+      ],
+      "sceneId": "silence-gear"
+    },
+    {
+      "id": "fallen-rooks",
+      "name": "The dead by the fire",
+      "does": "Look at them",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "fallen"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        },
+        {
+          "not": {
+            "flag": "a3-ears-taken"
+          }
+        }
+      ],
+      "sceneId": "silence-ears"
+    },
+    {
+      "id": "calts-pack",
+      "name": "Calt’s pack",
+      "does": "Open the pack",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "calts-pack"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        },
+        {
+          "not": {
+            "evidence": "calts-journal"
+          }
+        }
+      ],
+      "sceneId": "silence-journal"
+    },
+    {
+      "id": "calts-wrist",
+      "name": "Sergeant Calt",
+      "does": "Kneel by him",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "by-calt"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        },
+        {
+          "not": {
+            "flag": "a3-token-taken"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-squad-laid-to-rest"
+          }
+        }
+      ],
+      "sceneId": "silence-token"
+    },
+    {
+      "id": "the-tags",
+      "name": "The seven",
+      "does": "Take their tags",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "the-seven"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        },
+        {
+          "not": {
+            "flag": "a3-tags-taken"
+          }
+        }
+      ],
+      "sceneId": "silence-tags"
+    },
+    {
+      "id": "the-seven",
+      "name": "The seven",
+      "does": "Stand by them",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "by-the-oak"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        },
+        {
+          "not": {
+            "flag": "a4-squad-laid-to-rest"
+          }
+        }
+      ],
+      "sceneId": "silence-dead"
+    },
+    {
+      "id": "oak-blanket",
+      "name": "Under the oak",
+      "does": "Lie down",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "under-the-oak"
+      },
+      "when": [
+        {
+          "chapter": "silence"
+        }
+      ],
+      "sceneId": "silence-bed"
+    },
+    {
+      "id": "hidden-board",
+      "name": "The tailboard",
+      "does": "Look under the holly",
+      "place": {
+        "site": "buried-fire",
+        "spot": "holly"
+      },
+      "when": [
+        {
+          "chapter": "walk"
+        },
+        {
+          "not": {
+            "evidence": "ketch-tailboard"
+          }
+        }
+      ],
+      "sceneId": "walk-board"
+    },
+    {
+      "id": "the-blaze",
+      "name": "A mark on a tree",
+      "does": "Read it",
+      "place": {
+        "site": "first-camp",
+        "spot": "blaze"
+      },
+      "when": [
+        {
+          "chapter": "walk"
+        },
+        {
+          "not": {
+            "flag": "a4-cairn-blaze-read"
+          }
+        }
+      ],
+      "sceneId": "walk-blaze"
+    },
+    {
+      "id": "cold-blanket",
+      "name": "Where the camp was",
+      "does": "Lie down",
+      "place": {
+        "site": "first-camp",
+        "spot": "blanket"
+      },
+      "when": [
+        {
+          "chapter": "walk"
+        },
+        {
+          "flag": "a4-cairn-blaze-read"
+        },
+        {
+          "not": {
+            "flag": "a4-slept"
+          }
+        }
+      ],
+      "sceneId": "walk-bed"
+    },
+    {
+      "id": "own-doorpost",
+      "name": "Your door",
+      "does": "Look at the post",
+      "place": {
+        "settlement": "ashfield",
+        "building": "house-1"
+      },
+      "when": [
+        {
+          "chapter": "ash",
+          "orLater": true
+        }
+      ],
+      "sceneId": "ash-door"
+    },
+    {
+      "id": "cellar-hatch",
+      "name": "A cellar hatch",
+      "does": "Go to the dog",
+      "place": {
+        "settlement": "ashfield",
+        "building": "hall",
+        "aside": -4
+      },
+      "when": [
+        {
+          "chapter": "ash"
+        },
+        {
+          "flag": "a5-hill-choice-village"
+        },
+        {
+          "not": {
+            "flag": "a5-elder-alive"
+          }
+        }
+      ],
+      "sceneId": "ash-hatch"
+    },
+    {
+      "id": "beside-the-well",
+      "name": "The well",
+      "does": "Stand by the well",
+      "place": {
+        "settlement": "ashfield",
+        "thing": "well"
+      },
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-well"
+        }
+      ],
+      "sceneId": "after-end"
+    }
+  ]
 }

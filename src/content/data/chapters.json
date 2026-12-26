@@ -1,4 +1,151 @@
 {
   "$schema": "./chapters.schema.json",
-  "chapters": []
+  "chapters": [
+    {
+      "id": "road",
+      "title": "The Road Home"
+    },
+    {
+      "id": "muster",
+      "title": "Three Camps",
+      "when": [
+        {
+          "flag": "a1-came-home"
+        }
+      ]
+    },
+    {
+      "id": "briefing",
+      "title": "The Records",
+      "when": [
+        {
+          "flag": "a1-ready"
+        }
+      ],
+      "effects": [
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "hear-the-records"
+        }
+      ]
+    },
+    {
+      "id": "march",
+      "title": "The Road North",
+      "when": [
+        {
+          "flag": "a1-briefing-done"
+        }
+      ]
+    },
+    {
+      "id": "wood",
+      "title": "The North Wood",
+      "when": [
+        {
+          "flag": "a2-day-two"
+        }
+      ]
+    },
+    {
+      "id": "recon",
+      "title": "Before the Hollow",
+      "when": [
+        {
+          "flag": "a2-decided"
+        }
+      ]
+    },
+    {
+      "id": "hollow",
+      "title": "The Rooks’ Hollow",
+      "when": [
+        {
+          "flag": "a3-dawn"
+        }
+      ]
+    },
+    {
+      "id": "silence",
+      "title": "The Quiet",
+      "when": [
+        {
+          "flag": "a3-calt-dead"
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "title": "The Way Home",
+      "when": [
+        {
+          "flag": "a3-rested"
+        }
+      ]
+    },
+    {
+      "id": "hill",
+      "title": "The Last Hill",
+      "when": [
+        {
+          "flag": "a4-slept"
+        },
+        {
+          "near": {
+            "site": "crest",
+            "spot": "overlook"
+          },
+          "within": 22
+        }
+      ],
+      "effects": [
+        {
+          "place": "ashfield",
+          "becomes": "burning"
+        },
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "the-hill"
+        }
+      ]
+    },
+    {
+      "id": "ash",
+      "title": "The Ash",
+      "when": [
+        {
+          "any": [
+            {
+              "flag": "a5-hill-choice-village"
+            },
+            {
+              "flag": "a5-hill-choice-chase"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "title": "What Is Left",
+      "when": [
+        {
+          "any": [
+            {
+              "flag": "a5-elder-alive"
+            },
+            {
+              "flag": "a5-chase-over"
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "place": "ashfield",
+          "becomes": "burnt"
+        }
+      ]
+    }
+  ]
 }

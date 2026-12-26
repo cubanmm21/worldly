@@ -2033,6 +2033,418 @@
       "moment": "chat",
       "from": 17,
       "until": 22
+    },
+    {
+      "id": "march-idony-quiet",
+      "text": "Fifty people, and not one of them has a pencil.",
+      "by": ["companion"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "march"
+        }
+      ],
+      "who": {
+        "companion": "idony-marsh"
+      }
+    },
+    {
+      "id": "march-nell-quiet",
+      "text": "I was never this far north without being shouted at.",
+      "by": ["companion"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "march"
+        }
+      ],
+      "who": {
+        "companion": "nell-ketch"
+      }
+    },
+    {
+      "id": "march-garrick-quiet",
+      "text": "Left, right. It never leaves you, that.",
+      "by": ["companion"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "march"
+        }
+      ],
+      "who": {
+        "companion": "garrick-stoll"
+      }
+    },
+    {
+      "id": "march-sela-quiet",
+      "text": "They walk like a landslide.",
+      "by": ["companion"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "march"
+        }
+      ],
+      "who": {
+        "companion": "sela-thorne"
+      }
+    },
+    {
+      "id": "march-hero-quiet",
+      "text": "Home gets small quickly.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "march"
+        }
+      ]
+    },
+    {
+      "id": "wood-idony-quiet",
+      "text": "How do you spell a noise that isn't there?",
+      "by": ["companion"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "wood"
+        }
+      ],
+      "who": {
+        "companion": "idony-marsh"
+      }
+    },
+    {
+      "id": "wood-nell-quiet",
+      "text": "Don't look now, but there's a tree.",
+      "by": ["companion"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "wood"
+        }
+      ],
+      "who": {
+        "companion": "nell-ketch"
+      }
+    },
+    {
+      "id": "wood-garrick-quiet",
+      "text": "Keep your spacing. Sorry. Habit.",
+      "by": ["companion"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "wood"
+        }
+      ],
+      "who": {
+        "companion": "garrick-stoll"
+      }
+    },
+    {
+      "id": "wood-sela-quiet",
+      "text": "No squirrels. Not since the plum.",
+      "by": ["companion"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "wood"
+        }
+      ],
+      "who": {
+        "companion": "sela-thorne"
+      }
+    },
+    {
+      "id": "wood-hero-quiet",
+      "text": "I know this wood. I thought I did.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "wood"
+        }
+      ]
+    },
+    {
+      "id": "wood-idony-nightfall",
+      "text": "I'll write smaller. It uses less candle.",
+      "by": ["companion"],
+      "moment": "nightfall",
+      "when": [
+        {
+          "chapter": "wood"
+        }
+      ],
+      "who": {
+        "companion": "idony-marsh"
+      }
+    },
+    {
+      "id": "wood-nell-nightfall",
+      "text": "It's only the dark. We've got that at home.",
+      "by": ["companion"],
+      "moment": "nightfall",
+      "when": [
+        {
+          "chapter": "wood"
+        }
+      ],
+      "who": {
+        "companion": "nell-ketch"
+      }
+    },
+    {
+      "id": "wood-garrick-nightfall",
+      "text": "Boots by your head. Trust me.",
+      "by": ["companion"],
+      "moment": "nightfall",
+      "when": [
+        {
+          "chapter": "wood"
+        }
+      ],
+      "who": {
+        "companion": "garrick-stoll"
+      }
+    },
+    {
+      "id": "wood-sela-nightfall",
+      "text": "Still no owl.",
+      "by": ["companion"],
+      "moment": "nightfall",
+      "when": [
+        {
+          "chapter": "wood"
+        }
+      ],
+      "who": {
+        "companion": "sela-thorne"
+      }
+    },
+    {
+      "id": "wood-idony-hurt",
+      "text": "You're bleeding on the ledger.",
+      "by": ["companion"],
+      "moment": "hurt",
+      "when": [
+        {
+          "chapter": "wood",
+          "orLater": true
+        },
+        {
+          "not": {
+            "chapter": "silence",
+            "orLater": true
+          }
+        }
+      ],
+      "who": {
+        "companion": "idony-marsh"
+      }
+    },
+    {
+      "id": "wood-nell-hurt",
+      "text": "Sit down. No, properly. Down.",
+      "by": ["companion"],
+      "moment": "hurt",
+      "when": [
+        {
+          "chapter": "wood",
+          "orLater": true
+        },
+        {
+          "not": {
+            "chapter": "silence",
+            "orLater": true
+          }
+        }
+      ],
+      "who": {
+        "companion": "nell-ketch"
+      }
+    },
+    {
+      "id": "wood-garrick-hurt",
+      "text": "Get behind me a minute.",
+      "by": ["companion"],
+      "moment": "hurt",
+      "when": [
+        {
+          "chapter": "wood",
+          "orLater": true
+        },
+        {
+          "not": {
+            "chapter": "silence",
+            "orLater": true
+          }
+        }
+      ],
+      "who": {
+        "companion": "garrick-stoll"
+      }
+    },
+    {
+      "id": "wood-sela-hurt",
+      "text": "That wants washing.",
+      "by": ["companion"],
+      "moment": "hurt",
+      "when": [
+        {
+          "chapter": "wood",
+          "orLater": true
+        },
+        {
+          "not": {
+            "chapter": "silence",
+            "orLater": true
+          }
+        }
+      ],
+      "who": {
+        "companion": "sela-thorne"
+      }
+    },
+    {
+      "id": "walk-idony-quiet",
+      "text": "I keep listening for Pell.",
+      "by": ["companion"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "walk"
+        },
+        {
+          "flag": "a4-left-hollow"
+        }
+      ],
+      "who": {
+        "companion": "idony-marsh"
+      }
+    },
+    {
+      "id": "walk-nell-quiet",
+      "text": "He'd have said how far it was.",
+      "by": ["companion"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "walk"
+        },
+        {
+          "flag": "a4-left-hollow"
+        }
+      ],
+      "who": {
+        "companion": "nell-ketch"
+      }
+    },
+    {
+      "id": "walk-garrick-quiet",
+      "text": "Nobody's counted us this morning.",
+      "by": ["companion"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "walk"
+        },
+        {
+          "flag": "a4-left-hollow"
+        }
+      ],
+      "who": {
+        "companion": "garrick-stoll"
+      }
+    },
+    {
+      "id": "walk-sela-quiet",
+      "text": "The birds are back.",
+      "by": ["companion"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "walk"
+        },
+        {
+          "flag": "a4-left-hollow"
+        }
+      ],
+      "who": {
+        "companion": "sela-thorne"
+      }
+    },
+    {
+      "id": "walk-hero-quiet",
+      "text": "It was louder, going the other way.",
+      "by": ["hero"],
+      "moment": "quiet",
+      "when": [
+        {
+          "chapter": "walk"
+        },
+        {
+          "flag": "a4-left-hollow"
+        }
+      ]
+    },
+    {
+      "id": "walk-idony-morning",
+      "text": "I dreamt I'd lost the page.",
+      "by": ["companion"],
+      "moment": "morning",
+      "when": [
+        {
+          "chapter": "walk"
+        }
+      ],
+      "who": {
+        "companion": "idony-marsh"
+      }
+    },
+    {
+      "id": "walk-nell-morning",
+      "text": "One more day, and there's soup.",
+      "by": ["companion"],
+      "moment": "morning",
+      "when": [
+        {
+          "chapter": "walk"
+        }
+      ],
+      "who": {
+        "companion": "nell-ketch"
+      }
+    },
+    {
+      "id": "walk-garrick-morning",
+      "text": "Up. It's no better lying down.",
+      "by": ["companion"],
+      "moment": "morning",
+      "when": [
+        {
+          "chapter": "walk"
+        }
+      ],
+      "who": {
+        "companion": "garrick-stoll"
+      }
+    },
+    {
+      "id": "walk-sela-morning",
+      "text": "Dry wind. From the south.",
+      "by": ["companion"],
+      "moment": "morning",
+      "when": [
+        {
+          "chapter": "walk"
+        }
+      ],
+      "who": {
+        "companion": "sela-thorne"
+      }
     }
   ]
 }
