@@ -22,6 +22,7 @@
     "test": "vitest run",
     "cost": "vitest run --config scripts/cost.config.ts scripts/figures.cost.ts",
     "fights": "vitest run --config scripts/cost.config.ts scripts/fights.cost.ts",
+    "battles": "vitest run --config scripts/cost.config.ts scripts/battles.cost.ts",
     "clipping": "vitest run --config scripts/cost.config.ts scripts/clipping.cost.ts",
     "pictures": "node scripts/pictures.mjs",
     "region": "vitest run --config scripts/cost.config.ts scripts/region.cost.ts",

@@ -3,68 +3,178 @@
   "id": "resident-miguel",
   "title": "Miguel",
   "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "resident-miguel"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
   "passages": {
     "hello": {
-      "text": "Miguel is pinning a notice to the board, straightens it, and turns around already grinning.\n\n\"New boots, no map, looking at everything. You are going to be an adventurer. Or you are lost. Either way, I can help.\"",
+      "text": "\"There's the face! Two days, and not one letter.\" Miguel has a mouthful of pins, a notice in each hand, and time for you anyway.\n\n\"Well? Did the lodge take you? No, don't say it. You've got the walk. That is the walk of a person with a writ.\"",
       "choices": [
         {
-          "id": "start",
-          "text": "Ask how a person begins",
-          "goto": "start"
+          "id": "trial",
+          "text": "\"On trial. It isn't the same thing.\"",
+          "goto": "trial"
+        },
+        {
+          "id": "proud",
+          "text": "\"Did it show from the far end of the road?\"",
+          "goto": "proud"
+        },
+        {
+          "id": "sad",
+          "text": "\"I meant to come home with better news.\"",
+          "goto": "sad"
+        },
+        {
+          "id": "leave",
+          "text": "\"Later. I only just got in.\"",
+          "end": true
+        }
+      ]
+    },
+    "trial": {
+      "text": "\"It never is! Everybody I ever sent there was on trial. One of them is a very famous person now, and she still owes me a hat.\" Miguel pins up the first notice, and straightens it. \"Go somewhere. Come back. Ask questions. The ones who last aren't the strongest. They're the ones who come home.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"I've done the coming home.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "proud": {
+      "text": "\"From the far end! From the moon. Angelle said, 'Somebody's coming up that road like they own a sword.' I said, 'Give it a week.'\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Try to walk like somebody with less writ",
+          "goto": "hub"
+        }
+      ]
+    },
+    "sad": {
+      "text": "Miguel takes the pins out, all of them, in order to say it properly.\n\n\"You went for help, on your own two feet, and look, a hundred and fifty of it. I don't like how they fold their blankets. But it came. Don't you dare apologise to me in front of my board.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"All right.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"Ask me something,\" says Miguel. \"I've a notice up about a goose, and I've been explaining it all day.\"",
+      "choices": [
+        {
+          "id": "calling",
+          "text": "\"How does somebody get past being a Wanderer?\"",
+          "when": [
+            {
+              "class": "wanderer"
+            }
+          ],
+          "goto": "calling"
         },
         {
           "id": "purse",
-          "text": "Admit that you have almost nothing",
-          "goto": "purse",
+          "text": "Admit that the lodge doesn't pay in advance",
           "when": [
             {
               "not": {
                 "flag": "miguel-purse"
               }
             }
-          ]
+          ],
+          "goto": "purse"
+        },
+        {
+          "id": "board",
+          "text": "\"They've pushed your notices into the corner.\"",
+          "once": true,
+          "goto": "board"
         },
         {
           "id": "angelle",
-          "text": "Ask about Angelle",
+          "text": "\"How's Angelle?\"",
+          "once": true,
           "goto": "angelle"
         },
         {
+          "id": "free",
+          "text": "\"I think I'll stay a Wanderer.\"",
+          "when": [
+            {
+              "class": "wanderer"
+            },
+            {
+              "quest": "a-pass-and-a-calling",
+              "stage": "calling"
+            }
+          ],
+          "goto": "free"
+        },
+        {
           "id": "leave",
-          "text": "Say goodbye",
+          "text": "Leave Miguel to the goose",
           "end": true
         }
       ]
     },
-    "start": {
-      "text": "\"Same as everyone. Badly.\" Miguel says it with great affection. \"Go somewhere close. Come back. Go somewhere less close. Look a long way off before you set out, and if something on the horizon makes you curious, that is the way to go.\n\n\"The ones who last are not the strongest. They are the ones who come home and ask questions.\"\n\nHe points with his whole arm. \"But first, the inn. The Adventurers' Company keeps its chapter there. Ask for Odile, tell her you are nobody yet, and she will find you a teacher.\"",
+    "calling": {
+      "text": "\"You find a person who's good at it, and you ask. That's all. People love to be asked.\n\n\"Christian, if you want to stand in front. Jake, if you want to know what the thing is, and don't mind your eyebrows. And there's a corporal in the north camp who looked at my shoes and told me what I'd had for breakfast. I'd ask her.\"",
+      "effects": [
+        {
+          "startQuest": "a-pass-and-a-calling"
+        }
+      ],
+      "choices": [
+        {
+          "id": "free",
+          "text": "\"And if I'd rather go as I am?\"",
+          "when": [
+            {
+              "quest": "a-pass-and-a-calling",
+              "stage": "calling"
+            }
+          ],
+          "goto": "free"
+        },
+        {
+          "id": "more",
+          "text": "\"I'll think about it.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "free": {
+      "text": "\"Then go as you are! Some of the best I ever knew never took a calling. They'd just say, 'Oh, I was passing.'\" Miguel waves a notice at the camps. \"It won't spoil. Any of those three will still teach you, if you change your mind.\"",
+      "effects": [
+        {
+          "setFlag": "a1-calling-declined"
+        }
+      ],
       "choices": [
         {
           "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
+          "text": "\"Good to know.\"",
+          "goto": "hub"
         },
         {
           "id": "leave",
-          "text": "Say goodbye",
+          "text": "\"I was only passing.\"",
           "end": true
         }
       ]
     },
     "purse": {
-      "text": "Miguel does not make you ask twice. A small purse lands in your hand, already counted, as if it had been waiting for somebody.\n\n\"Everyone who starts from here starts with that. It is not a loan. When you have more than you need, find somebody with new boots and no map.\"",
-      "choices": [
-        {
-          "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
-        },
-        {
-          "id": "leave",
-          "text": "Say goodbye",
-          "end": true
-        }
-      ],
+      "text": "Miguel doesn't make you ask twice. A small purse lands in your hand, already counted, as if it had been waiting for two days.\n\n\"Everyone who starts from here starts with that. It is not a loan. When you have more than you need, find somebody with new boots and no map.\"",
       "effects": [
         {
           "setFlag": "miguel-purse"
@@ -72,20 +182,32 @@
         {
           "silver": 12
         }
-      ]
-    },
-    "angelle": {
-      "text": "The grin turns into something quieter. \"My wife. I tell people how to leave. She makes sure they come back.\n\n\"Go and see her before you go anywhere. That is not advice, that is how it works here.\"",
+      ],
       "choices": [
         {
           "id": "more",
-          "text": "Ask something else",
-          "goto": "hello"
-        },
+          "text": "\"Thank you, Miguel.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "board": {
+      "text": "\"I know! I gave them the good side. I said, 'This is a village board, it's for geese and weddings.' He said, 'For the duration.' I said, 'What's a duration?'\" Miguel shrugs, hugely. \"They were polite about it. It's hard to be angry with polite. I'm working on it.\"",
+      "choices": [
         {
-          "id": "leave",
-          "text": "Say goodbye",
-          "end": true
+          "id": "more",
+          "text": "\"I'll help you with that.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "angelle": {
+      "text": "The grin turns into something quieter. \"Feeding people. She's fed three sentries, and she disapproves of all of them. I tell people how to leave. She makes sure they come back.\n\n\"Go and see her before you go anywhere. That isn't advice. That's how it works here. You know this. You're four suppers behind.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "\"I'm going, I'm going.\"",
+          "goto": "hub"
         }
       ]
     }

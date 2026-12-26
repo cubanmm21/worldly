@@ -315,7 +315,8 @@ the data, whoever changes it.
 |---|---|
 | `layouts.json` | A settlement each: `home` is `start`, or its ID in the template world. `name` replaces the generated one. Its map has its own square in the middle, and the same north |
 | `sites.json` | Sites: shaped ground, lanes, yards, buildings, things, plants, cleared circles, named `spots` for people and points, and a cave |
-| `region.json` | The edge, and ways drawn by hand |
+| `region.json` | The edge, ways drawn by hand, stretches of growth, and haunts |
+| `dressings.json` | Things that stand at a site only while the story says so |
 
 **Shaping the ground.** A site's `ground` is a list of shapes, laid one after another: circles,
 boxes, and bands along a line. Each levels, cuts, fills, or adds, up to a height above the site's
@@ -336,6 +337,16 @@ spot is.
 - Every material asks one small picture of the nearest cave how dark it is where it stands. Sun
   and sky are dimmed by it; lamps burn there by day. A faint glimmer is left everywhere.
 
+- The ground's squares are too coarse to stand upright, and made teeth of the walls. So the rooms
+  also get a rock face of their own (`caveView.ts`), which follows their edge at half a metre.
+
+**Dressings.** A site itself never changes, since the land is built once and everybody walks on it.
+What the story changes (fires that burn high or low, a roof that has come down, graves) is a
+dressing: a site, conditions, and things. The stage raises those whose conditions hold and removes
+the others. Nothing in a dressing may block the way, and the schema refuses it: the poles of a
+shelter belong to the site, and the hides on them to a dressing. Chosen over conditions on the
+things of a site, which would have made the land depend on the state of the story.
+
 **The edge.** A ring of points. Core refuses a step across it, and a journey by map to beyond it;
 the hero says one of its lines, at most once in twelve minutes of the game's clock, turns, and
 walks a few steps back. Whoever is outside may come back in. Its flag lifts it for good.
@@ -348,6 +359,78 @@ shown like that of a settlement; others get a glance.
 **Cost.** Sites are found by squares of 32 metres. Where none is near, a height costs what it did
 (1.4 to 1.8 microseconds); on the crest 1.8, in a cave 3.0. The fine ground of the Hollow's cave
 takes 0.7 seconds to build and its roof 0.2, spread over frames as one comes near.
+
+### Stowbridge and Kingstead
+
+The two neighbours of Ashfield are laid out by hand from the same wood and stone, and each shows in
+its plan what its people do not say. The words are in [the story](story.md).
+
+- **Stowbridge** lived from Ashfield's grain and now sees little of it. Its square has as many bare
+  stalls as full ones, the great scales are level and empty, the granary's door is nailed up, and three houses are shut.
+  The town wall is whole at the north gate and falls to a line of field stones on both sides. Fields
+  lie fallow or in stubble. North of the gate the **Old Bridge** (a site, on the road) stands over a
+  bed with no river in it. All water lies level with the sea, so a real one was not to be had there;
+  a pond is what is left of it.
+- **Kingstead** is small, even, and far too neat: houses at equal distances with equal gardens, ricks
+  in a row, and nowhere anything burnt. What is wrong has to be looked for: turf laid new and square
+  where a fourth rick stood, forty pegs in the goat pen and thirty-one goats, and boards over the
+  windows toward the hills, and only those.
+- **The lodge** in Stowbridge can be walked into, like the elder's hall. Any dwelling of Aldermark
+  can now be given an `inside`.
+- What only these two have is drawn in `src/ui/stage/town/neighbours.ts`.
+- `neighbours.test.ts` asks of both what `layout.test.ts` asks of Ashfield (the questions are in
+  `plans.testing.ts`), and walks the roads between the three. The number of goats is a test too.
+
+### The wild land
+
+Everything between Ashfield, its neighbours, and the Rooks' Hollow (2026-12-26). It is data; the
+code only knows the four means below.
+
+**Stretches** (`core/stretches.ts`) say what grows where: pasture along the south road, dry golden
+grass on the crest, and a wood that changes from a light one to a dark one in four steps as one
+goes north. Each is an outline with a soft edge, laid one over another, so a place between two has
+a share of both. Each growth has its own trees and spacing (`nature/habitats.ts`), grass
+(`nature/grass.ts`), and ground (`groundColour.ts`).
+
+- *Chosen* over painting the land into a picture, which cannot be read in a change or tested, and
+  over new kinds of terrain in core, which would touch the map, bands, and towns of every world.
+- **Gloom**, from 0 to 1, is a number of each stretch. The stage eases toward that of the spot the
+  hero stands on: less sun and sky, haze between the trunks. It fades as the camera rises, and
+  hardly counts by night, when the path must still be seen.
+- Paths and sites keep trunks away, so the way on is always the lightest strip of ground.
+
+**Dressings** change a site with the story: tents by the old cairn during the march, raked ashes
+and one road of boots after it.
+
+**Haunts** (`core/haunts.ts`): while the edge holds, a band met by chance is one of the place it is
+met in: wolves in the wood, one or two bandits by the south road, goblins on the north fields by
+night. Nowhere else, never at a site, and while the `quiet` conditions hold (the chapters in which
+the story itself walks there) nothing and nobody turns up at all.
+
+**Barred lanes** stand where a road crosses the edge, with hedge on both sides. Elsewhere marsh,
+water, or thick wood lies before it.
+
+Places to find, besides those of the story. Each is seen from a way or a hill, has one short
+thing to look at, and explains nothing more:
+
+| Site | Where | What is there |
+|---|---|---|
+| `south-halt` | `[3, -272]` | A wayside shrine, and the halt of the column until the march |
+| `south-rise` | `[0, -231]` | The first sight of Ashfield |
+| `empty-farm` | `[296, -66]` | A family that went south. Silver under a stone |
+| `tithe-stone` | `[303, 152]` | A milestone where the tithe carts were counted |
+| `burnt-break` | `[-152, 214]` | A windbreak, burnt black |
+| `drowned-lane` | `[-212, 472]` | A lane under water, planks to an island. Bandages and silver |
+| `old-watch` | `[172, 300]` | A broken tower on a hill, seen from the crest |
+| `nine-stones` | `[-112, 336]` | Nine stones that count as eight |
+| `hermits-garden` | `[128, 452]` | Herbs, bees, a warm kettle. A bandage and a draught |
+| `turnip-barrow` | `[-86, 436]` | A burial mound with turnip lanterns, lit by night |
+| `burners-clearing` | `[-52, 494]` | A charcoal stack, smoking, with nobody by it |
+| `fallen-giant` | `[98, 668]` | A great tree that fell, and a den under it. Silver |
+| `coin-well` | `[-128, -262]` | A well one drops a coin into |
+| `quiet-landing` | `[414, -138]` | Two boats and goods without a stamp. Silver |
+| `wood-edge` | `[71, 268]` | Thorns to hide in, and a hunter's brace |
+| `goat-stake` | `[-48, 262]` | A stake with cut ropes, and prints that lead under the trees |
 
 ### Keeping the world large
 

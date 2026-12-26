@@ -55,9 +55,18 @@ function castIn(content: GameContent): { guardId: string; memberId: string; as: 
   ]);
 }
 
+/** Everyone in the battles of the story who is a resident. Who dies there is told by flags. */
+function peopleOf(content: GameContent): { battleId: string; memberId: string; as: string }[] {
+  return Object.values(content.battles).flatMap(({ id, people }) =>
+    Object.entries(people).flatMap(([memberId, { resident }]) =>
+      resident === undefined ? [] : [{ battleId: id, memberId, as: resident }],
+    ),
+  );
+}
+
 /** The resident that someone in a fight is, if any. */
 export function residentBehind(content: GameContent, memberId: string): string | undefined {
-  return castIn(content).find((c) => c.memberId === memberId)?.as;
+  return [...castIn(content), ...peopleOf(content)].find((c) => c.memberId === memberId)?.as;
 }
 
 /** Whether a resident died: in the party, against it, or at its side. */
@@ -74,10 +83,19 @@ export function isDead(state: GameState, content: GameContent, residentId: strin
 /** Whether a resident is not where they live: in the party, among enemies, in a fight, or dead. */
 export function isElsewhere(state: GameState, content: GameContent, residentId: string): boolean {
   if (state.party.includes(residentId) || isDead(state, content, residentId)) return true;
+  const fight = state.fight?.fight;
+  const isIn = (memberId: string): boolean =>
+    fight?.fighters.some((f) => f.id === memberId) === true;
+  if (
+    fight?.battle &&
+    peopleOf(content).some(
+      (p) => p.as === residentId && p.battleId === fight.battle?.id && isIn(p.memberId),
+    )
+  )
+    return true;
   return castIn(content).some(
     ({ memberId, as }) =>
       as === residentId &&
-      (state.bands.some((b) => b.foes.some((f) => f.id === memberId)) ||
-        state.fight?.fight.fighters.some((f) => f.id === memberId) === true),
+      (state.bands.some((b) => b.foes.some((f) => f.id === memberId)) || isIn(memberId)),
   );
 }

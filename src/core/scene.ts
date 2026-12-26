@@ -148,7 +148,7 @@ const DEFAULT_COOLDOWN_DAYS = 10;
 export const sceneSchema = z
   .strictObject({
     $schema: z.string().optional().describe("Path to this file's JSON Schema, for editors."),
-    id: idSchema.describe('Unique scene ID. Must match the file name, e.g. "courier".'),
+    id: idSchema.describe('Unique scene ID. Must match the file name, e.g. "road-vane".'),
     title: z
       .string()
       .min(1)

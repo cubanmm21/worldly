@@ -254,8 +254,10 @@ fast. Settings are in `vite.config.ts`.
 
 ### Pictures and costs
 
-**In Worldly.** Four scripts of our own, with no packages of their own.
-`npm run pictures` (`scripts/pictures.mjs`) opens the gallery in Microsoft Edge
+**In Worldly.** Five scripts of our own, with no packages of their own.
+`npm run battles` (`scripts/battles.cost.ts`) prints how often the battles of the story are won, stage by
+stage (`LEVEL`, `CLASS`, `WAY`, and `HOW=ordinary` for a player who does something odd every third time).
+`npm run pictures` (`scripts/pictures.mjs`, `--patience=400` for a whole battle) opens the gallery in Microsoft Edge
 without a window and lays pictures of figures side by side; `npm run cost`
 (`scripts/figures.cost.ts`) times how long figures take to build, beside the last
 run; and `npm run clipping` (`scripts/clipping.cost.ts`) prints where arms and

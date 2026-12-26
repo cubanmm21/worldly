@@ -8,8 +8,8 @@
  * east of it), or a named spot such as north-cook, say=<remark ID>, by=player or folk-0 and so on, to=<who
  * answers>, second=1.5 (how long into the remark), size=small|medium|large,
  * live=3 (instead of say: seconds played after a long quiet, for whatever core
- * has somebody say), talk=<a resident or animal of the village, or "road" for
- * whoever waits at the start of the game> (a conversation, with the hero round=0
+ * has somebody say), talk=<a resident or animal of the village, or of
+ * another settlement> (a conversation, with the hero round=0
  * degrees around from in front of them, second=2 seconds into it, after the choices
  * choose=about,leave have been made, wait=5 seconds after each other; film=0 turns
  * Cinematic Camera off), road=130 (instead of at: metres out on the main road in), before=7 (metres in front of
@@ -17,25 +17,40 @@
  * place=ashfield:burning (what has become of a place), cue=the-hill (what has happened),
  * play=5 (seconds that go by), then=c (flags set after first=4 seconds of that), mark=1 (someone waiting beside the hero), press=Escape (a key, to open a
  * panel), click=Settings (a button of that panel), and race, trait, and hair
- * for the hero.
+ * for the hero. battle=rooks-camp begins a battle on open ground, with way=dawn (or
+ * another of its ways), class=fighter, level=2, and three companions; minds play the
+ * party for fight=20 seconds, or until=fated (the first event of that kind, and second=1
+ * after it; or until=scene), nth=2 the second one. site=rooks-hollow has it fought there instead. free=1 then lets go: it is played with the mouse from there.
+ *
+ * site=rooks-hollow with spot=rim puts the hero there instead (or stand=20,890 on the map of the
+ * region), with heading=0 degrees that the camera is turned from looking north, flags=a,b set, and
+ * beaten=a,b guards beaten. measure=1 prints the time that frames take there, crowd=25 with so
+ * many goblins around the middle of the site.
  *
  * Depends on: Svelte, App.svelte (for its page-wide styles), PlayScreen.svelte,
- * game.svelte.ts, remarks.svelte.ts, core (column, land, state, walking), content.
+ * game.svelte.ts, remarks.svelte.ts, core (column, fight, fights, land, reducer, scene, state), content.
  */
 import { mount, unmount } from 'svelte';
 import { Group } from 'three';
 import { gameData } from '../content/gameData';
 import { HAIR_STYLES, randomAppearance } from '../core/appearance';
+import type { Band } from '../core/bands';
 import { Dice } from '../core/dice';
 import { marchOf } from '../core/column';
 import { landOf } from '../core/land';
+import { onMap } from '../core/layout';
 import { TEMPLATE_SEED } from '../core/handwork';
 import { seedRng } from '../core/rng';
 import { createGame, type GameState } from '../core/state';
 import { animalPlaces } from '../core/animals';
+import { gainXp, PLAYER_ID, xpForLevel } from '../core/character';
+import { decide, problemWith, type FightAction } from '../core/fight';
+import { boutOf } from '../core/fights';
+import { findPlace, PLACE_STATES } from '../core/places';
+import { EARLY_CLASSES, newHero } from '../core/fight/robots.testing';
 import { applyAction } from '../core/reducer';
-import { PLACE_STATES } from '../core/places';
 import { residentPlaces } from '../core/residents';
+import { viewPassage } from '../core/scene';
 import { GameSession } from './game.svelte';
 import { remarks, WORD_SIZES } from './remarks.svelte';
 import type { Exhibit } from './stage/gallery';
@@ -43,6 +58,8 @@ import type { Stage } from './stage/stage';
 
 /** Milliseconds between frames, and the most frames drawn while the village is built. */
 const FRAME = 1000 / 60;
+/** How many frames a battle is moved on by at a time while it is played up to a moment. */
+const HASTE = 5;
 const MOST_FRAMES = 700;
 /** Minutes of quiet after which anybody would speak. */
 const LONG_QUIET = 5000;
@@ -69,7 +86,7 @@ export async function showPlay(): Promise<Exhibit> {
     },
   });
   const talk = query.get('talk');
-  const hour = Number(query.getAll('hour').at(-1) ?? 15);
+  const hour = Number(query.get('hour') ?? 15);
   session.game = begin(seed, query, hour, number('off', 0));
 
   // The page-wide styles hang on the root component's own element.
@@ -103,10 +120,26 @@ export async function showPlay(): Promise<Exhibit> {
   };
   stage.rig.goTo(number('distance', 27), true);
   if (query.has('turn')) stage.rig.face((number('turn', 0) * Math.PI) / 180);
+  if (query.has('site')) {
+    const { northX, northZ } = landOf(session.game).home;
+    stage.rig.face(Math.atan2(-northX, -northZ) + (number('heading', 0) * Math.PI) / 180);
+  }
   let calm = 0;
   for (let i = 0; i < MOST_FRAMES && calm < 40; i++) {
     draw();
     calm = stage.busy ? 0 : calm + 1;
+  }
+  if (query.get('measure') === '1') {
+    // Draws are waited for, or the browser would only note them down.
+    const gl = document.querySelector('canvas')?.getContext('webgl2');
+    const times = Array.from({ length: 200 }, () => {
+      const start = performance.now();
+      draw();
+      gl?.finish();
+      return performance.now() - start;
+    }).sort((a, b) => a - b);
+    const { draws, triangles } = stage.gauge.read();
+    console.warn(`frame ${times[100]?.toFixed(1)} ms, ${draws} draws, ${triangles} triangles`);
   }
   const id = query.get('say');
   if (id !== null) {
@@ -124,15 +157,7 @@ export async function showPlay(): Promise<Exhibit> {
   }
   if (talk !== null) {
     if (query.get('film') === '0') remarks.choices = { ...remarks.choices, cinematic: false };
-    if (talk !== 'road') stage.use();
-    // Whoever waits at the start calls out once the hero has walked near.
-    for (let i = 0; talk === 'road' && i < 40 && !session.game.scene; i++) {
-      const { position, encounters } = session.game;
-      const { x, z } = encounters[0] ?? position;
-      const far = Math.hypot(x - position.x, z - position.z) || 1;
-      const [dx, dz] = [((x - position.x) / far) * 2, ((z - position.z) / far) * 2];
-      session.act({ type: 'walk', x: position.x + dx, z: position.z + dz });
-    }
+    stage.use();
     for (const choiceId of query.get('choose')?.split(',') ?? []) {
       await play(number('wait', 5));
       session.act({ type: 'choose', choiceId });
@@ -145,6 +170,56 @@ export async function showPlay(): Promise<Exhibit> {
     const { game } = session;
     session.game = { ...game, remarks: { ...game.remarks, waited: LONG_QUIET } };
     for (let i = 0; i < live * 60; i++) draw();
+  }
+  const battle = query.get('battle');
+  if (battle !== null) {
+    const { position } = session.game;
+    // At a site the story has called for it, and the stage begins it by itself.
+    if (!query.has('site')) {
+      stage.startBattle({ battleId: battle, way: query.get('way') ?? 'dawn', at: position });
+    }
+    const until = query.get('until');
+    const most = number('fight', until === null ? 0 : 600);
+    let left = number('nth', 1);
+    let seen = 0;
+    let plan: FightAction[] = [];
+    // On the way there nobody watches, so a few longer steps will do.
+    for (let i = 0; i < (most * 60) / HASTE && left > 0; i++) {
+      now += FRAME * (HASTE - 1);
+      draw();
+      if (i % 10 === 0) await new Promise((done) => setTimeout(done, 0));
+      // Core runs ahead of what is shown, so it is the shown events that count.
+      for (const { id, event } of stage.fightTold) {
+        if (id <= seen) continue;
+        seen = id;
+        if (event.type === until) left -= 1;
+      }
+      const { game } = session;
+      const bout = boutOf(game, gameData);
+      if (!bout || bout.fight.ending) break;
+      if (game.scene) {
+        // Whoever speaks in a pause is listened to, and answered with the last choice.
+        if (stage.isFightPlaying) continue;
+        if (until === 'scene' && (left -= 1) <= 0) break;
+        const choiceId = viewPassage(game, gameData)?.choices.at(-1)?.id ?? '';
+        session.act({ type: 'choose', choiceId });
+        continue;
+      }
+      if (!stage.isYourTurn) continue;
+      const next = plan.shift();
+      if (next && problemWith(bout, next) === undefined) stage.fight.act(next);
+      else {
+        const deciding = decide(bout);
+        let step = deciding.next();
+        while (!step.done) step = deciding.next();
+        plan = [...step.value];
+      }
+    }
+    if (until !== null) await play(number('second', 1));
+    if (query.get('free') === '1') {
+      Object.assign(stage, { draw: drawStage });
+      return { group: new Group() };
+    }
   }
   const passing = number('play', 0);
   if (passing > 0) {
@@ -209,7 +284,7 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     gameData,
   );
   const talk = query.get('talk');
-  if (talk === 'road') return { ...made, hour: (hour - 17 + 24) % 24, notices: [] };
+  if (query.has('battle')) return onOpenGround(made, query, hour);
   const land = landOf(made);
   if (talk !== null) {
     const early = { ...made, scene: null, encounters: [], hour: (hour - 17 + 24) % 24 };
@@ -222,6 +297,33 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     const round = Math.atan2(them.faceX, them.faceZ) + (Number(query.get('round')) * Math.PI) / 180;
     const position = { x: them.x + Math.sin(round) * 1.7, z: them.z + Math.cos(round) * 1.7 };
     return { ...early, position, placeId: made.world.startId, inTown: true, notices: [] };
+  }
+  if (query.has('site')) {
+    const site = land.sites.all.find((s) => s.site.id === query.get('site'));
+    const stand = (query.get('stand') ?? '').split(',').map(Number);
+    const spot =
+      stand.length === 2
+        ? onMap(land.home, [stand[0] ?? 0, stand[1] ?? 0])
+        : site?.plan.spots.find((s) => s.id === query.get('spot'));
+    if (!spot) throw new Error('There is no such spot at that site.');
+    const list = (name: string): string[] => query.get(name)?.split(',') ?? [];
+    return {
+      ...made,
+      scene: null,
+      encounters: [],
+      notices: [],
+      hour: (hour - 17 + 24) % 24,
+      position: { x: spot.x, z: spot.z },
+      placeId: made.placeId,
+      inTown: false,
+      // No fog over any of it.
+      explored: made.explored.map(() => 0xffffffff),
+      bands: site ? crowd(Number(query.get('crowd') ?? 0), site.plan) : [],
+      flags: { ...made.flags, ...Object.fromEntries(list('flags').map((f) => [f, 0])) },
+      guards: Object.fromEntries(
+        list('beaten').map((g) => [g, { dead: [], beaten: 0, spoke: false, away: false }]),
+      ),
+    };
   }
   const road = query.get('road');
   const { x, z } =
@@ -260,6 +362,94 @@ function happened(game: GameState, query: URLSearchParams): Pick<GameState, 'pla
     places: { ...game.places, ...(state && { [place]: state }) },
     cues: { ...game.cues, ...(cue !== null && { [cue]: 0 }) },
   };
+}
+
+/** How wide the ground of a battle is, how far it is looked for, and in what steps, in metres. */
+const FIELD = 28;
+const LOOKED_FOR = { from: 130, to: 520, step: 26 } as const;
+
+/** A party of four on the most level ground around the first village. */
+function onOpenGround(made: GameState, query: URLSearchParams, hour: number): GameState {
+  const land = landOf(made);
+  const plan = land.planOf(made.world.startId);
+  let best = { x: plan.x, z: plan.z };
+  let least = Infinity;
+  const { from, to, step } = LOOKED_FOR;
+  for (let dx = -to; dx <= to; dx += step) {
+    for (let dz = -to; dz <= to; dz += step) {
+      if (Math.hypot(dx, dz) < from) continue;
+      const [x, z] = [plan.x + dx, plan.z + dz];
+      // Clear of every settlement, whose walls would be in the way.
+      if (land.towns.some((town) => land.metresTo(town, x, z) < FIELD * 2)) continue;
+      const middle = land.heightAt(x, z);
+      let rough = 0;
+      for (let i = 0; i < 16; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        const far = i < 8 ? FIELD : FIELD / 2;
+        const [px, pz] = [x + Math.sin(angle) * far, z + Math.cos(angle) * far];
+        rough += Math.abs(land.heightAt(px, pz) - middle) + (land.canStand(px, pz) ? 0 : 99);
+      }
+      if (rough >= least) continue;
+      least = rough;
+      best = { x, z };
+    }
+  }
+  const site = query.get('site');
+  const way = query.get('way') ?? 'dawn';
+  if (site !== null) best = findPlace(made, gameData, { site, spot: 'south-way' }) ?? best;
+  const born = made.characters[PLAYER_ID];
+  if (!born) throw new Error('There is no hero.');
+  // Everyone begins as a Wanderer, and finds another class later.
+  const classId = EARLY_CLASSES.find((c) => c === query.get('class')) ?? 'wanderer';
+  const { id, name, appearance, cultureId } = born;
+  const hero = { ...newHero(classId), id, name, appearance, cultureId };
+  const others = EARLY_CLASSES.filter((c) => c !== hero.classId).map((classId, i) => ({
+    ...newHero(classId),
+    id: `friend-${classId}`,
+    name: ['Corin Vale', 'Hild Thorne', 'Wat Fenner'][i] ?? 'Someone',
+  }));
+  const everyone = structuredClone([hero, ...others]);
+  for (const one of everyone) {
+    for (let l = 1; l < Number(query.get('level') ?? 1); l++) {
+      gainXp(gameData, one, xpForLevel(l));
+    }
+  }
+  const there = {
+    ...made,
+    scene: null,
+    encounters: [],
+    notices: [],
+    bands: [],
+    inTown: false,
+    hour: (hour - 17 + 24) % 24,
+    position: best,
+    characters: Object.fromEntries(everyone.map((c) => [c.id, c])),
+    party: everyone.map((c) => c.id),
+  };
+  // One step, so that the land around has been seen.
+  const seen = applyAction(there, { type: 'walk', x: best.x, z: best.z + 0.5 }, gameData);
+  const battle = query.get('battle') ?? '';
+  return site === null ? seen : { ...seen, battle: { id: battle, way, site } };
+}
+
+/** Goblins in rings around a spot, to see what a full camp costs. */
+function crowd(size: number, middle: { readonly x: number; readonly z: number }): Band[] {
+  const foes = Array.from({ length: size }, (_, i) => {
+    const [turn, far] = [i * 2.4, 4 + Math.sqrt(i) * 2.2];
+    const [x, z] = [middle.x + Math.sin(turn) * far, middle.z + Math.cos(turn) * far];
+    return { id: `crowd-${i}`, foeId: i % 4 === 0 ? 'goblin-slinger' : 'goblin', x, z };
+  });
+  const bands: Band[] = [];
+  for (let i = 0; i < size; i += 12) {
+    bands.push({
+      id: `crowd-of-${i}`,
+      kindId: 'crowd',
+      x: middle.x,
+      z: middle.z,
+      foes: foes.slice(i, i + 12),
+    });
+  }
+  return bands;
 }
 
 /** Where a building or thing of the first village is. */

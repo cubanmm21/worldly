@@ -1,0 +1,209 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "stow-rider",
+  "title": "The Rider at the Inn",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "quest": "a-letter-for-joan",
+          "is": "done"
+        }
+      ],
+      "passage": "after"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "The rider with the red boots has found a corner out of the wind, and shut both eyes.\n\n\"Whatever it is, I'm not here,\" says the rider. \"I'm off again at first light. I'm resting off.\"",
+      "choices": [
+        {
+          "id": "letter",
+          "text": "\"Will you take a letter east?\"",
+          "when": [
+            {
+              "quest": "a-letter-for-joan",
+              "stage": "answer"
+            }
+          ],
+          "goto": "letter"
+        },
+        {
+          "id": "east",
+          "text": "\"Is it bad, in the east?\"",
+          "goto": "east"
+        },
+        {
+          "id": "go",
+          "text": "\"Rest well.\"",
+          "end": true
+        }
+      ]
+    },
+    "east": {
+      "text": "\"It's been bad. Now it's funny.\" One eye opens. \"I met a baker who'd been thanked by both armies. He's thinking of moving to the sea.\"",
+      "choices": [
+        {
+          "id": "letter",
+          "text": "\"Will you take a letter there?\"",
+          "when": [
+            {
+              "quest": "a-letter-for-joan",
+              "stage": "answer"
+            }
+          ],
+          "goto": "letter"
+        },
+        {
+          "id": "go",
+          "text": "\"Rest well.\"",
+          "end": true
+        }
+      ]
+    },
+    "letter": {
+      "text": "\"I carry the Crown's. I don't carry people's.\" But a hand has come out for it, from habit, and turned it over to see the name.",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "joan-told-kindly"
+            }
+          ],
+          "text": "\"I carry the Crown's. I don't carry people's.\" But a hand has come out for it, from habit, and turned it over to see the name.\n\n\"Wat Tull,\" the rider reads. \"Fourth Foot.\" There's a pause. \"There's nobody there to give this to. You do know that?\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "text": "Pay for the trouble",
+          "when": [
+            {
+              "silver": 3
+            }
+          ],
+          "effects": [
+            {
+              "silver": -3
+            }
+          ],
+          "goto": "taken"
+        },
+        {
+          "id": "who",
+          "text": "\"It's to whoever sat with her son.\"",
+          "when": [
+            {
+              "flag": "joan-told-truth"
+            }
+          ],
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 11,
+            "success": "taken",
+            "failure": "refused"
+          }
+        },
+        {
+          "id": "know",
+          "text": "\"I know. Carry it anyway.\"",
+          "when": [
+            {
+              "flag": "joan-told-kindly"
+            }
+          ],
+          "goto": "anyway"
+        },
+        {
+          "id": "go",
+          "text": "Take it back for now",
+          "end": true
+        }
+      ]
+    },
+    "taken": {
+      "text": "The letter goes inside the shirt, and not into the case.\n\n\"There's a woman at the infirmary,\" says the rider, eyes shut again. \"Big hands. Sings. It'll have been her.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "joan-told-kindly"
+            }
+          ],
+          "text": "The letter goes inside the shirt, and not into the case.\n\n\"I'll find a warm stove for it,\" says the rider. \"I've done it before.\""
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "joan-letter-sent"
+        },
+        {
+          "endQuest": "a-letter-for-joan",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Thank you.\"",
+          "end": true
+        }
+      ]
+    },
+    "refused": {
+      "text": "\"Everybody's got somebody who sat with somebody.\" It's not said unkindly. \"I've one horse. If I start, I'll never be able to stop.\"",
+      "choices": [
+        {
+          "id": "pay",
+          "text": "Pay for the trouble",
+          "when": [
+            {
+              "silver": 3
+            }
+          ],
+          "effects": [
+            {
+              "silver": -3
+            }
+          ],
+          "goto": "taken"
+        },
+        {
+          "id": "start",
+          "text": "\"Then start with this one.\"",
+          "goto": "taken"
+        }
+      ]
+    },
+    "anyway": {
+      "text": "\"What did you tell her?\" says the rider.\n\nYou don't answer, and after a time it's put away inside the shirt.\n\n\"No. Well,\" says the rider. \"I tell mine at home it's quiet.\"",
+      "effects": [
+        {
+          "setFlag": "joan-letter-sent"
+        },
+        {
+          "endQuest": "a-letter-for-joan",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave it there",
+          "end": true
+        }
+      ]
+    },
+    "after": {
+      "text": "\"I've got it,\" says the rider, patting the shirt. \"I'm asleep.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Let the rider sleep",
+          "end": true
+        }
+      ]
+    }
+  }
+}

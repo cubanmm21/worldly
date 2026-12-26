@@ -1,0 +1,93 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-mast",
+  "title": "Lieutenant Mast at His Picket",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-mast"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Keep the picket tight tonight,\" the old lieutenant is telling his sentry. \"The ground here feels watched.\"\n\nHe sees you, and shifts the helmet under his arm to nod. \"Owyn Mast. You're the one who's from here.\"",
+      "choices": [
+        {
+          "id": "watched",
+          "text": "\"Watched by whom?\"",
+          "goto": "watched"
+        },
+        {
+          "id": "ground",
+          "text": "\"It's good ground, as a rule.\"",
+          "goto": "ground"
+        },
+        {
+          "id": "go",
+          "text": "Wish him a good evening",
+          "end": true
+        }
+      ]
+    },
+    "watched": {
+      "text": "Mast looks out over the dark hedges for some time. \n\"I'm fifty-six,\" he says at last, \"and it's cold. That's all that is.\"",
+      "choices": [
+        {
+          "id": "press",
+          "text": "\"You were counting something.\"",
+          "goto": "press"
+        },
+        {
+          "id": "ground",
+          "text": "\"It's good ground, as a rule.\"",
+          "goto": "ground"
+        },
+        {
+          "id": "go",
+          "text": "\"Good night, Lieutenant.\"",
+          "end": true
+        }
+      ]
+    },
+    "press": {
+      "text": "\"I was counting years,\" says Mast. \"I've two left, and then a bench, and a pear tree against a wall.\" \"Good night to you.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Good night.\"",
+          "end": true
+        }
+      ]
+    },
+    "ground": {
+      "text": "\"It's good ground,\" says Mast. He scuffs the turf with a heel, and is for a moment like any man looking at a field. \"My people had some like it. Hold onto it.\"",
+      "choices": [
+        {
+          "id": "watched",
+          "text": "\"What did you mean by watched?\"",
+          "goto": "watched"
+        },
+        {
+          "id": "go",
+          "text": "\"Good night, Lieutenant.\"",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "Mast nods to you, walks ten paces, turns, and walks them again. He looks longest at the village.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave him to his round",
+          "end": true
+        }
+      ]
+    }
+  }
+}

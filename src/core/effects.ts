@@ -79,6 +79,13 @@ export const effectSchema = tagged('an effect', [
     ),
   }),
   z.strictObject({
+    battle: idSchema.describe(
+      'This battle of battles.json begins now. If it is not won, it can be called for again, and goes on where it had got to.',
+    ),
+    way: idSchema.describe('The way it begins.'),
+    site: idSchema.describe('Where it is fought: around the middle of this site.'),
+  }),
+  z.strictObject({
     count: idSchema.describe('Moves this counter.'),
     by: z.int().min(-20).max(20).describe('By how much, up or down. It stays within its limits.'),
   }),

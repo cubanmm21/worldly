@@ -1,0 +1,118 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "king-stake",
+  "title": "The Stake",
+  "start": "see",
+  "passages": {
+    "see": {
+      "text": "A stake, a trodden ring, nine cut ropes. The ends are cut clean, and there's no blood here at all. One rope still has a small blue bell on it.\n\nThere are splayed prints everywhere, and droppings, and a log where somebody has sat for a good while, and waited.",
+      "effects": [
+        {
+          "setFlag": "kingstead-tracked"
+        },
+        {
+          "setFlag": "a1-saw-goat-stake"
+        }
+      ],
+      "choices": [
+        {
+          "id": "prints",
+          "text": "Follow the prints a little way",
+          "test": {
+            "skill": "survival",
+            "difficulty": 13,
+            "success": "herd",
+            "failure": "lost"
+          }
+        },
+        {
+          "id": "bell",
+          "text": "Take the bell",
+          "once": true,
+          "goto": "bell"
+        },
+        {
+          "id": "go",
+          "text": "Leave it as it is",
+          "goto": "left"
+        }
+      ]
+    },
+    "bell": {
+      "text": "It makes its small noise in your pocket. You wrap it in a sock.",
+      "effects": [
+        {
+          "setFlag": "a1-has-blue-bell"
+        }
+      ],
+      "choices": [
+        {
+          "id": "prints",
+          "text": "Follow the prints a little way",
+          "test": {
+            "skill": "survival",
+            "difficulty": 13,
+            "success": "herd",
+            "failure": "lost"
+          }
+        },
+        {
+          "id": "go",
+          "text": "Go back",
+          "goto": "left"
+        }
+      ]
+    },
+    "herd": {
+      "text": "They go in under the trees, all in a line, the goats' feet and the small feet side by side. Nothing was dragged. Nobody ran.\n\nThey didn't eat them here. They led them off, one to a goat, like people who own a farm.",
+      "effects": [
+        {
+          "setFlag": "a1-goats-led-alive"
+        },
+        {
+          "endQuest": "the-goats-of-kingstead",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Remember that",
+          "end": true
+        }
+      ]
+    },
+    "lost": {
+      "text": "You follow them as far as the first bank of leaves, and then there are nine ways to go, and all of them are deer.\n\nYou've seen the ropes, at least. Ropes don't belong to wolves.",
+      "effects": [
+        {
+          "endQuest": "the-goats-of-kingstead",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go back",
+          "end": true
+        }
+      ]
+    },
+    "left": {
+      "text": "Nine goats, every moon, and one frightened man with his hands over his ears. It's a long way to walk with that.",
+      "effects": [
+        {
+          "endQuest": "the-goats-of-kingstead",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go back",
+          "end": true
+        }
+      ]
+    }
+  }
+}

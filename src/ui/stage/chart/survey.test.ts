@@ -15,7 +15,7 @@ function fakeLand(): { land: Land; asked: Set<string> } {
   const land = {
     groundAt: (x: number, z: number) => {
       asked.add(`${String(Math.floor(x / FOG_CELL))},${String(Math.floor(z / FOG_CELL))}`);
-      return { height: 4, road: 100, terrain: [0, 1, 0, 0, 0, 0] };
+      return { height: 4, road: 100, terrain: [0, 1, 0, 0, 0, 0], wild: [] };
     },
     townAt: () => undefined,
   };

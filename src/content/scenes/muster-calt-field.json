@@ -1,0 +1,152 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-calt-field",
+  "title": "A Soldier in the Field",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-calt-field"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "There's a soldier on one knee at the edge of the burnt ground. It's Calt. He has some of it in his palm, and he's rubbing it with his thumb, like a farmer.\n\n\"What was in here?\" he asks.",
+      "choices": [
+        {
+          "id": "barley",
+          "text": "\"Barley. It was nearly in.\"",
+          "goto": "barley"
+        },
+        {
+          "id": "show",
+          "text": "Kneel down, and show him where it's still good",
+          "when": [
+            {
+              "any": [
+                {
+                  "background": "farmer"
+                },
+                {
+                  "skill": {
+                    "id": "survival",
+                    "min": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "goto": "show"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to look",
+          "end": true
+        }
+      ]
+    },
+    "barley": {
+      "text": "\"Nearly in,\" says Calt. He tips the ash out of his hand, slowly. \"They could've burnt it green, if all they wanted was to hurt you. They waited till it was worth carrying.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Nobody else has asked about that.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "show": {
+      "text": "You dig down two fingers, and there it is, black and cool and as sweet as ever. It would take seed tomorrow.\n\n\"It's not dead,\" says Calt.\n\n\"It's never dead. It's only tired.\"\n\nHe looks at it for a good while. \"I'll remember that one,\" he says.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Rub your hands clean",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hub": {
+      "text": "Calt has his back to the camp, and his eyes on the trees.\n\n\"I come up here to get away from the singing,\" he says.",
+      "choices": [
+        {
+          "id": "prints",
+          "text": "\"There are tracks here. Small. Splayed.\"",
+          "when": [
+            {
+              "flag": "a1-read-field-prints"
+            },
+            {
+              "not": {
+                "said": "muster-calt/hub/prints"
+              }
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "prints"
+        },
+        {
+          "id": "why",
+          "text": "\"What are you doing up here, Sergeant?\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-calt-asked-why"
+              }
+            }
+          ],
+          "goto": "why"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to the quiet",
+          "end": true
+        }
+      ]
+    },
+    "prints": {
+      "text": "\"Which way?\"\n\n\"In from the north, light. Out again deep in the heel.\"\n\n\"Carrying,\" says Calt, and lets out a breath. \"I saw it too. I wanted somebody else to say it first.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"They've been saying it for a year.\"",
+          "goto": "year"
+        }
+      ]
+    },
+    "year": {
+      "text": "\"I know,\" he says. \"I'm not surprised they were telling the truth. I'm angry that they had to keep on doing it.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Look at the trees with him",
+          "goto": "hub"
+        }
+      ]
+    },
+    "why": {
+      "text": "\"I asked for this posting.\" He glances back at the officers' tents. A voice carries, over a bare field.\n\n\"Ask me why when we're out of earshot of all that. On the road. By then I'll know whether I'm a fool.\"",
+      "effects": [
+        {
+          "setFlag": "a1-calt-asked-why"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I'll ask.\"",
+          "goto": "hub"
+        }
+      ]
+    }
+  }
+}

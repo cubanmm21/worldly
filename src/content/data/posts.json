@@ -266,10 +266,9 @@
           },
           "evening": {
             "settlement": "ashfield",
-            "spot": "north-squad-2",
-            "doing": "sit",
-            "apart": 1.5,
-            "around": "cook-fire"
+            "spot": "north-drill-2",
+            "doing": "talk",
+            "apart": 1.5
           },
           "night": {
             "settlement": "ashfield",
@@ -793,23 +792,6 @@
           "day": {
             "settlement": "ashfield",
             "spot": "checkpoint-sentry-east"
-          }
-        }
-      ]
-    },
-    {
-      "id": "checkpoint-sergeant",
-      "looks": ["drill-sergeant"],
-      "stays": [
-        {
-          "day": {
-            "settlement": "ashfield",
-            "spot": "checkpoint-sergeant"
-          },
-          "night": {
-            "settlement": "ashfield",
-            "spot": "checkpoint-sergeant",
-            "indoors": true
           }
         }
       ]

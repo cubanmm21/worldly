@@ -1,0 +1,83 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "road-rise",
+  "title": "The Rise",
+  "start": "see",
+  "passages": {
+    "see": {
+      "text": "There it is.\n\nFrom up here you could always cover Ashfield with one hand. You did it as a child, to see whether it would go away, and it never did. Chimneys, the square, the big barn. Beyond the last roofs, the north fields have black patches in them, like a coat the moths have been at.\n\nYou've been gone two days. You never have been before.",
+      "effects": [
+        {
+          "setFlag": "p-saw-home"
+        }
+      ],
+      "choices": [
+        {
+          "id": "roof",
+          "text": "Find your own roof first",
+          "effects": [
+            {
+              "setFlag": "p-rise-home"
+            }
+          ],
+          "goto": "roof"
+        },
+        {
+          "id": "count",
+          "text": "Count the black patches",
+          "effects": [
+            {
+              "setFlag": "p-rise-counted"
+            }
+          ],
+          "goto": "count"
+        },
+        {
+          "id": "hand",
+          "text": "Cover it with one hand",
+          "effects": [
+            {
+              "setFlag": "p-rise-hand"
+            }
+          ],
+          "goto": "hand"
+        },
+        {
+          "id": "down",
+          "text": "Go down",
+          "end": true
+        }
+      ]
+    },
+    "roof": {
+      "text": "Still there. Nobody has burned it, and nobody has mended it.\n\nIt looks smaller than it did when you left, and you could find the way to its door with your eyes shut. You have, some nights.",
+      "choices": [
+        {
+          "id": "down",
+          "text": "Go home",
+          "end": true
+        }
+      ]
+    },
+    "count": {
+      "text": "You count them twice.\n\nThere's one more than there was when you left.",
+      "choices": [
+        {
+          "id": "down",
+          "text": "Go down",
+          "end": true
+        }
+      ]
+    },
+    "hand": {
+      "text": "It still fits. You take your hand away, and it's still there.\n\nBehind you, the wagons have begun to move.",
+      "choices": [
+        {
+          "id": "down",
+          "text": "Go down",
+          "end": true
+        }
+      ]
+    }
+  }
+}

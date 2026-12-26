@@ -3,14 +3,19 @@
   "chapters": [
     {
       "id": "road",
-      "title": "The Road Home"
+      "title": "Road",
+      "effects": [
+        {
+          "startQuest": "the-silent-village"
+        }
+      ]
     },
     {
       "id": "muster",
-      "title": "Three Camps",
+      "title": "Muster",
       "when": [
         {
-          "flag": "a1-came-home"
+          "flag": "p-saw-home"
         }
       ]
     },

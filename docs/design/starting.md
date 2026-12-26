@@ -72,21 +72,14 @@ clicks.
 
 ### Lineage, not homeland
 
-Decided by the owner (2026-12-26), **not built yet** (roadmap M1-18). Every hero has lived in
-Ashfield all their life. What is now called Homeland becomes **Lineage**: where the family came
-from. It still gives the name, the looks, the race, and whose masters teach gladly. It no
-longer says where the hero is from, so that nobody expects to begin there, and the map can
-begin with only Ashfield and the land around it.
+Decided by the owner (2026-12-26), built with the Prologue (M1-18, M1-22). Every hero has lived in
+Ashfield all their life. What was called Homeland is **Lineage**: where the family came from. It
+gives the name, the looks, the race, and whose masters teach gladly. It does not say where the hero
+is from, so nobody expects to begin there.
 
-What has to change with it:
-
-- **The step in creation** is about a family that settled in Ashfield, not a land one lives in.
-- **Every background** must be a life led in Ashfield. Farmer, artisan, acolyte, hunter, novice,
-  scribe, miner, and guard need new words. Sailor, soldier, noble, merchant, urchin, and
-  performer speak of ports, wars, cities, and roads, and need another reason or another life.
-- **The opening:** the hero comes to Ashfield by the road, and a courier has to find them. Someone who
-  lives there needs another first evening. To be written with the owner.
-- **Reasons to be on the road, hints, and remarks** that treat the town as new to the hero.
+Every background is a life led in Ashfield, and each has its own reason (`errand`) for having walked
+to the lodge in Stowbridge to ask for help. It is told as the game begins, and stands on the
+character sheet.
 
 ## The opening
 
@@ -97,18 +90,16 @@ What has to change with it:
    the first village, and settles behind the hero.
 3. The player has control. Small prompts teach walking, running, the camera,
    and talking, each shown only until it has been done once.
-4. The first encounter waits at the crossroads, in the hero's path. The
-   conversation gives them a **personal reason to be at the tavern tonight**
-   (the owner's request: the opening must pull the player there).
-5. The village lights are in sight and night is falling. The tavern is marked,
-   and someone there is waiting.
+4. Idony Marsh, who is on trial with the lodge as the hero is, falls into step beside them and
+   says in passing who they both are and where the road goes.
+5. The column has halted ahead; beyond it, from the rise, lies home.
 
 ### What the owner found when playing it (2026-12-26)
 
 The game still opens with the old text scene, `crossroads.json`: the hero wakes at a
 shrine that is not there, on an empty road, with nothing to say who they are, why they
 are there, or that a town is near. It was taken out the same day, and
-the courier's conversation is in its place; the rest of the opening above follows.
+the road from Stowbridge is in its place ([story.md](story.md)).
 Three rules follow, for every scene and not only the first:
 
 - **What the words describe stands there to be seen.** A scene in the world brings its
@@ -125,26 +116,14 @@ talked to stays where they are (`converse` in `cameraRig.ts`, `hails` in `encoun
 
 ### The hook
 
-A tired courier with a lame horse stops the hero **by name**. They have been
-looking for them for three days, with a sealed letter that must reach the
-tavern before the morning bell. The courier cannot go in: someone in the
-village must not see them. The hero can ask who, haggle, refuse, or break the
-seal, and each is remembered.
+The hero comes home. Ashfield has been raided for ten months; they went to Stowbridge to ask the
+Adventurers' Company for help, were taken on trial, and now walk back behind a royal battle group.
+On the way: a dispatch rider going the other way, soldiers at a cart, the Captain at the halt, and
+the first sight of the village at golden hour. Everyone but Idony can be passed by. Chapter `road`
+begins the main quest at once, so there is always a next step to see.
 
-- The hero's **past** decides what the letter means to them: the sender knows
-  something from it (a debt, a name, a grave).
-- The tavern is also where the **Adventurers' Company** keeps its chapter, so the
-  same evening leads the Wanderer to their first calling.
-- At the tavern the person waiting is not who the letter said, but a hooded
-  stranger. What they ask takes the hero out of the village on **the night it
-  burns**, which ends the introduction of every campaign
-  ([ashfield.md](ashfield.md#the-night-ashfield-burns)).
-- The village is **Ashfield**, on the evening before a royal battle group
-  marches ([ashfield.md](ashfield.md)). Soldiers check everyone at the bridge
-  and nobody leaves without a pass, which is why the courier dares not go in.
-  The chapter has a house of its own beside the tavern, and its people are
-  hired as the army's expeditioners.
-- Refusing is allowed. Then the matter finds the hero later, in a worse way.
+This took the place of a courier with a sealed letter (until 2026-12-26). Saves that stand in that
+conversation still load; it is simply over.
 
 The opening can be skipped with any key.
 

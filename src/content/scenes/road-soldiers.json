@@ -1,0 +1,160 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "road-soldiers",
+  "title": "Soldiers' Talk",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "road-soldiers"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "Two soldiers are resting against a cart, singing under their breath.\n\n\"Oh, the Crown it has ten thousand men,\nThe ten thousand have one pot,\nAnd if you ask what's in it, lads—\"\n\nThey see you, and stop dead. Then the older one sees the writ sticking out of your coat.\n\n\"It's only the lodge,\" he says. \"Carry on, Cobb.\"\n\n\"—the answer's not a lot,\" Cobb finishes, with relief.",
+      "choices": [
+        {
+          "id": "sing",
+          "text": "Give them a second verse",
+          "when": [
+            {
+              "any": [
+                {
+                  "background": "performer"
+                },
+                {
+                  "trait": "cheerful"
+                }
+              ]
+            }
+          ],
+          "goto": "verse"
+        },
+        {
+          "id": "rider",
+          "text": "\"A rider went by. Red boots.\"",
+          "goto": "rider"
+        },
+        {
+          "id": "captain",
+          "text": "\"What's the Captain like?\"",
+          "goto": "captain"
+        },
+        {
+          "id": "go",
+          "text": "Leave them their rest",
+          "end": true
+        }
+      ]
+    },
+    "verse": {
+      "text": "You give them one about a sergeant, a goose, and a misunderstanding. Cobb has to hold on to the cart.\n\n\"That's going in,\" says the older one, wiping an eye. \"That's going straight in. Udall. If anyone in the Northern Company gives you trouble, tell them Udall owes you a goose.\"",
+      "choices": [
+        {
+          "id": "rider",
+          "text": "\"A rider went by. Red boots.\"",
+          "goto": "rider"
+        },
+        {
+          "id": "captain",
+          "text": "\"What's the Captain like?\"",
+          "goto": "captain"
+        },
+        {
+          "id": "go",
+          "text": "Leave while they still want more",
+          "end": true
+        }
+      ]
+    },
+    "rider": {
+      "text": "Udall's face shuts like a door.\n\n\"East,\" he says. \"It'll be the east again.\"\n\nCobb opens his mouth. Udall looks at him, and he closes it. Nobody says anything else about the east.",
+      "choices": [
+        {
+          "id": "captain",
+          "text": "\"What's the Captain like, then?\"",
+          "goto": "captain"
+        },
+        {
+          "id": "go",
+          "text": "Leave it there",
+          "end": true
+        }
+      ]
+    },
+    "captain": {
+      "text": "\"Vane? Knows my wife's name,\" says Udall. \"Knows my knee's name. Eleven years I've marched behind that man, and I never once saw him raise his voice.\"\n\n\"Always gets results,\" says Cobb.\n\n\"Always gets results,\" Udall agrees. He says it the way you'd speak of a good well.",
+      "effects": [
+        {
+          "setFlag": "p-soldier-praise-vane"
+        }
+      ],
+      "choices": [
+        {
+          "id": "what",
+          "text": "\"What sort of results?\"",
+          "goto": "results"
+        },
+        {
+          "id": "go",
+          "text": "\"I'll go and meet him, then.\"",
+          "end": true
+        }
+      ]
+    },
+    "results": {
+      "text": "Udall thinks.\n\n\"Whatever it was they sent him for,\" he says.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on up the road",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"It's the goose,\" says Cobb happily.",
+      "versions": [
+        {
+          "when": [
+            {
+              "not": {
+                "said": "road-soldiers/again/verse"
+              }
+            }
+          ],
+          "text": "\"Oh, the Crown it has ten thousand boots,\" Cobb is trying, \"and...\" He looks at you with hope. \"What goes with boots?\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "verse",
+          "text": "\"Roots.\"",
+          "once": true,
+          "end": true
+        },
+        {
+          "id": "captain",
+          "text": "\"What's the Captain like?\"",
+          "when": [
+            {
+              "not": {
+                "flag": "p-soldier-praise-vane"
+              }
+            }
+          ],
+          "goto": "captain"
+        },
+        {
+          "id": "go",
+          "text": "Leave them to it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

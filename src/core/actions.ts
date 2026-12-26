@@ -14,7 +14,7 @@
  */
 import type { OutfitSlot } from './appearance';
 import type { FightAction } from './fight';
-import type { Beginner, Places, Thing } from './fights';
+import type { BattleCall, Beginner, Places, Thing } from './fights';
 import type { Around, Pace } from './remarks';
 
 /** Every action the game understands, told apart by the `type` field. */
@@ -59,6 +59,8 @@ export type Action =
       /** Where the others of the party stand. Left out, they are beside the hero. */
       readonly places?: Places;
     }
+  /** Begin a battle of the story in one of its ways. The stage tells where, and what is around. */
+  | ({ readonly type: 'battle' } & BattleCall)
   /** In a fight: the one whose turn it is does something. */
   | { readonly type: 'fight-on'; readonly action: FightAction }
   /** Leave the battlefield once the fight has ended. */

@@ -1,0 +1,327 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-edda",
+  "title": "Edda Attwood",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "quest": "a-fourth-bearer",
+          "stage": "carry"
+        }
+      ],
+      "passage": "carry"
+    },
+    {
+      "when": [
+        {
+          "quest": "a-fourth-bearer",
+          "stage": "ask"
+        }
+      ],
+      "passage": "back"
+    },
+    {
+      "when": [
+        {
+          "quest": "a-fourth-bearer",
+          "is": "done"
+        }
+      ],
+      "passage": "after"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"She's ready,\" says Edda Attwood. \"She's been ready. She'd have been furious at the hour.\"\n\nEdda has her mother's way of standing, as if there were a slate behind her.\n\n\"There's Pellam, and Jory, and me, and that's three. Four corners on a box. I went to ask the fourth, and there was a soldier on his step, and he'd to stop in till morning. For his safety.\"",
+      "choices": [
+        {
+          "id": "help",
+          "text": "\"I'll find you a fourth.\"",
+          "effects": [
+            {
+              "startQuest": "a-fourth-bearer"
+            }
+          ],
+          "goto": "help"
+        },
+        {
+          "id": "me",
+          "text": "\"You've got a fourth. I'll carry.\"",
+          "goto": "me"
+        },
+        {
+          "id": "sorry",
+          "text": "\"She taught me to read.\"",
+          "goto": "read"
+        },
+        {
+          "id": "go",
+          "text": "\"I'm sorry, Edda.\"",
+          "end": true
+        }
+      ]
+    },
+    "read": {
+      "text": "\"She taught everyone to read. Off the sheep.\" Edda very nearly smiles. \"Do you know, I could spell haemorrhage before I could spell mother.\"",
+      "choices": [
+        {
+          "id": "help",
+          "text": "\"I'll find you a fourth.\"",
+          "effects": [
+            {
+              "startQuest": "a-fourth-bearer"
+            }
+          ],
+          "goto": "help"
+        },
+        {
+          "id": "me",
+          "text": "\"Then I'll be your fourth.\"",
+          "goto": "me"
+        },
+        {
+          "id": "go",
+          "text": "\"I'm sorry, Edda.\"",
+          "end": true
+        }
+      ]
+    },
+    "me": {
+      "text": "She looks you over, from across a good many years.\n\n\"She asked for you,\" says Edda. \"But not for that. You're to walk in front, with the book. She said that you were the only one who ever got to the end of it.\" She wipes her face with her wrist. \"So we're still one short.\"",
+      "choices": [
+        {
+          "id": "help",
+          "text": "\"Then I'll find one.\"",
+          "effects": [
+            {
+              "startQuest": "a-fourth-bearer"
+            }
+          ],
+          "goto": "help"
+        },
+        {
+          "id": "go",
+          "text": "\"Let me think who.\"",
+          "end": true
+        }
+      ]
+    },
+    "help": {
+      "text": "\"Anybody,\" says Edda. \"I'd take anybody with a shoulder. But let it be someone who'd mind.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go and look",
+          "end": true
+        }
+      ]
+    },
+    "back": {
+      "text": "\"Well?\" says Edda. \"Have we got four?\"",
+      "choices": [
+        {
+          "id": "nell",
+          "text": "\"Nell will carry her.\"",
+          "when": [
+            {
+              "companion": "nell-ketch",
+              "is": "with"
+            }
+          ],
+          "goto": "nell"
+        },
+        {
+          "id": "garrick",
+          "text": "\"Garrick has done this before.\"",
+          "when": [
+            {
+              "companion": "garrick-stoll",
+              "is": "with"
+            }
+          ],
+          "goto": "garrick"
+        },
+        {
+          "id": "others",
+          "text": "\"My friend here will carry her.\"",
+          "when": [
+            {
+              "any": [
+                {
+                  "companion": "idony-marsh",
+                  "is": "with"
+                },
+                {
+                  "companion": "sela-thorne",
+                  "is": "with"
+                }
+              ]
+            }
+          ],
+          "goto": "friend"
+        },
+        {
+          "id": "lead",
+          "text": "\"We'll do it with three. I'll take the front by myself.\"",
+          "test": {
+            "skill": "athletics",
+            "difficulty": 16,
+            "success": "alone",
+            "failure": "stumble"
+          }
+        },
+        {
+          "id": "go",
+          "text": "\"Not yet. Soon.\"",
+          "end": true
+        }
+      ]
+    },
+    "nell": {
+      "text": "\"Of course I will,\" says Nell. Then, to Edda, in a small voice: \"I'll try not to laugh.\"\n\n\"Oh, laugh,\" says Edda. \"She'd want to know somebody was awake.\"",
+      "effects": [
+        {
+          "setFlag": "a1-bearer-friend"
+        },
+        {
+          "advanceQuest": "a-fourth-bearer",
+          "to": "carry"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Take up the book",
+          "goto": "burying"
+        }
+      ]
+    },
+    "garrick": {
+      "text": "Garrick goes to the back corner without being told, and bends his knees, and waits for the others to find their hands.\n\n\"On three,\" he says gently. \"It's always lighter than you think. That's the bad part.\"",
+      "effects": [
+        {
+          "setFlag": "a1-bearer-friend"
+        },
+        {
+          "advanceQuest": "a-fourth-bearer",
+          "to": "carry"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Take up the book",
+          "goto": "burying"
+        }
+      ]
+    },
+    "friend": {
+      "text": "\"I didn't know her,\" says your friend.\n\n\"No,\" says Edda. \"But you've come. I know people that did know her.\"\n\nShe shows them where to put their hands.",
+      "effects": [
+        {
+          "setFlag": "a1-bearer-friend"
+        },
+        {
+          "advanceQuest": "a-fourth-bearer",
+          "to": "carry"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Take up the book",
+          "goto": "burying"
+        }
+      ]
+    },
+    "alone": {
+      "text": "You put the book inside your coat, and take the front with a hand on each side. It's possible. It goes on being possible, a step at a time, all the way round the shrine, and nobody says a word to you, because they can see your face.",
+      "effects": [
+        {
+          "setFlag": "a1-bearer-self"
+        },
+        {
+          "advanceQuest": "a-fourth-bearer",
+          "to": "carry"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Take out the book",
+          "goto": "burying"
+        }
+      ]
+    },
+    "stumble": {
+      "text": "You've gone ten steps when the corner starts to slide.\n\nThen it isn't sliding. One of the soldiers has stepped out of his place and put down his spear on the grass, which you're fairly sure is a crime. He looks straight in front of him, and he carries it.\n\nWhen it's over, he picks up the spear and goes back. You never do learn his name.",
+      "effects": [
+        {
+          "setFlag": "a1-bearer-soldier"
+        },
+        {
+          "advanceQuest": "a-fourth-bearer",
+          "to": "carry"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Take out the book",
+          "goto": "burying"
+        }
+      ]
+    },
+    "carry": {
+      "text": "\"You've found someone,\" says Edda. Dorran Keck has come after you, with his collar done up, trying to take up less room.\n\nShe has to tilt her head back. She looks at his uniform for quite some time.\n\n\"Mind the step,\" she says to him. \"It's lower than you'd think.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Take up the book",
+          "goto": "burying"
+        }
+      ]
+    },
+    "burying": {
+      "text": "You read them the page she always made you read, on the keeping of the flock through a hard winter. \"Bring them in close. Count them at dusk. Do not suppose that because one is quiet, it is well.\"\n\nYou'd never noticed before what kind of a book it was.\n\nSomebody laughs, and then somebody else does. It's all right. She'd have wanted to know they were awake.",
+      "effects": [
+        {
+          "hours": 1
+        },
+        {
+          "endQuest": "a-fourth-bearer",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Close the book",
+          "end": true
+        }
+      ]
+    },
+    "after": {
+      "text": "\"She'd have given you full marks,\" says Edda. \"And then told you about your breathing.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a1-bearer-dorran"
+            }
+          ],
+          "text": "\"That big lad came by again,\" says Edda. \"To ask if the step wanted mending. Then he went the colour of a beetroot and ran away.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave her to it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

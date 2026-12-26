@@ -106,7 +106,7 @@
     },
     "neat": {
       "voice": "hadley-roke",
-      "text": "Four go by, and the lame one behind them. None of them goes back. It is over before the drum has finished what it was saying.\n\n\"Nobody will miss them until the porridge,\" whispers Had. Then a bird that isn't one calls from the Hollow, twice, and waits for its answer.",
+      "text": "Four go by, and the lame one behind them, and the big one with soot on its face last of all. The ferns hold their breath.\n\n\"Nobody will miss them until the porridge,\" whispers Had. He puts his hand flat on the ground, and lifts it.",
       "effects": [
         {
           "setFlag": "a3-round-taken"
@@ -115,7 +115,7 @@
       "choices": [
         {
           "id": "on",
-          "text": "Look at each other",
+          "text": "Get up, all at once",
           "goto": "start"
         }
       ]

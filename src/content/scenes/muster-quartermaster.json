@@ -1,0 +1,267 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-quartermaster",
+  "title": "The Quartermaster",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-quartermaster"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Whatever it is, we're short of it,\" says the quartermaster. \"Sibley. If you want boots, no. If you want candles, no. If you've come to complain about boots, there's a line.\"",
+      "choices": [
+        {
+          "id": "pigs",
+          "text": "\"I hear you're looking for pigs.\"",
+          "when": [
+            {
+              "quest": "pigs-at-prayer",
+              "stage": "quiet"
+            }
+          ],
+          "goto": "pigs"
+        },
+        {
+          "id": "village",
+          "text": "\"You're short because it's not yours.\"",
+          "goto": "village"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to his shortages",
+          "end": true
+        }
+      ]
+    },
+    "village": {
+      "text": "\"I give a receipt for every egg.\" He opens a drawer to show you. It's full of receipts. \"Every egg! They can present these.\"\n\n\"Where?\"\n\n\"That's a different department,\" says Sibley.",
+      "choices": [
+        {
+          "id": "pigs",
+          "text": "\"I hear you're looking for pigs.\"",
+          "when": [
+            {
+              "quest": "pigs-at-prayer",
+              "stage": "quiet"
+            }
+          ],
+          "goto": "pigs"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to his eggs",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Still short,\" says Sibley.",
+      "choices": [
+        {
+          "id": "pigs",
+          "text": "\"I hear you're looking for pigs.\"",
+          "when": [
+            {
+              "quest": "pigs-at-prayer",
+              "stage": "quiet"
+            }
+          ],
+          "goto": "pigs"
+        },
+        {
+          "id": "village",
+          "text": "\"Your receipts. Where does one cash them?\"",
+          "once": true,
+          "goto": "village"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to it",
+          "end": true
+        }
+      ]
+    },
+    "pigs": {
+      "text": "\"Three. There's a sty behind Pellam's with three troughs, and warm straw, and not one pig.\" Sibley lowers his voice. \"And yesterday I was passing that shrine, and somebody in there was praying through his nose.\"",
+      "choices": [
+        {
+          "id": "order",
+          "text": "\"The Captain's own order says nobody of yours goes in there.\"",
+          "when": [
+            {
+              "flag": "a1-read-board"
+            }
+          ],
+          "goto": "order"
+        },
+        {
+          "id": "buy",
+          "text": "\"Eight silver, and you never passed the shrine.\"",
+          "when": [
+            {
+              "silver": 8
+            }
+          ],
+          "effects": [
+            {
+              "silver": -8
+            }
+          ],
+          "goto": "buy"
+        },
+        {
+          "id": "lie",
+          "text": "\"That's Brother Hamo. He has a growth.\"",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 13,
+            "success": "hamo",
+            "failure": "nohamo"
+          }
+        },
+        {
+          "id": "tell",
+          "text": "\"They're behind the altar.\"",
+          "goto": "tell"
+        },
+        {
+          "id": "go",
+          "text": "\"I couldn't say.\"",
+          "end": true
+        }
+      ]
+    },
+    "order": {
+      "text": "Sibley takes that in.\n\n\"'For any purpose,'\" he says slowly. He's read it too. \"He signed that.\" You watch him imagine explaining that to the Captain, for the sake of bacon.\n\n\"I have never,\" says the quartermaster, \"heard a more devout man in my life.\"",
+      "effects": [
+        {
+          "setFlag": "a1-pigs-safe"
+        },
+        {
+          "setFlag": "a1-pigs-by-order"
+        },
+        {
+          "endQuest": "pigs-at-prayer",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"He'll be glad you were moved.\"",
+          "end": true
+        }
+      ]
+    },
+    "buy": {
+      "text": "He writes you a receipt. It says \"Pork, not received.\"",
+      "effects": [
+        {
+          "setFlag": "a1-pigs-safe"
+        },
+        {
+          "setFlag": "a1-pigs-bought"
+        },
+        {
+          "endQuest": "pigs-at-prayer",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Keep it. It may be worth something",
+          "end": true
+        }
+      ]
+    },
+    "hamo": {
+      "text": "\"Poor devil,\" says Sibley, much moved. \"My uncle had that.\" He gives you a twist of salt for the man's throat.",
+      "effects": [
+        {
+          "setFlag": "a1-pigs-safe"
+        },
+        {
+          "setFlag": "a1-pigs-by-lie"
+        },
+        {
+          "endQuest": "pigs-at-prayer",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Promise to pass it on",
+          "end": true
+        }
+      ]
+    },
+    "nohamo": {
+      "text": "\"He's got four feet, your Brother Hamo,\" says Sibley. \"I saw them under the curtain.\"\n\nBut he hasn't sent anyone. He taps the desk. He is waiting to be given a reason.",
+      "choices": [
+        {
+          "id": "order",
+          "text": "\"The Captain's own order says nobody of yours goes in there.\"",
+          "when": [
+            {
+              "flag": "a1-read-board"
+            }
+          ],
+          "goto": "order"
+        },
+        {
+          "id": "buy",
+          "text": "\"Eight silver, and you saw two.\"",
+          "when": [
+            {
+              "silver": 8
+            }
+          ],
+          "effects": [
+            {
+              "silver": -8
+            }
+          ],
+          "goto": "buy"
+        },
+        {
+          "id": "tell",
+          "text": "\"All right. They're behind the altar.\"",
+          "goto": "tell"
+        },
+        {
+          "id": "go",
+          "text": "\"Let me think.\"",
+          "end": true
+        }
+      ]
+    },
+    "tell": {
+      "text": "He doesn't gloat. He has a hundred and fifty people to feed, and they look at him all day.\n\n\"I'll have the lads wait outside,\" says Sibley, \"and Pellam can bring them out himself. Nobody has to break anything.\" He is already writing the receipt.",
+      "effects": [
+        {
+          "setFlag": "a1-pigs-taken"
+        },
+        {
+          "endQuest": "pigs-at-prayer",
+          "as": "failed"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave",
+          "end": true
+        }
+      ]
+    }
+  }
+}

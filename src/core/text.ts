@@ -23,8 +23,6 @@ const PLACEHOLDERS: Readonly<Record<string, (state: GameState, content: GameCont
     lookup(content.cultures, countryOf(state.world, here(state)).cultureId, 'culture').people,
   realm: (state) => realm(state.world).name,
   ruler: (state) => realm(state.world).ruler,
-  errand: (state, content) => fillText(pastOf(state, content).errand, state, content),
-  seal: (state, content) => fillText(pastOf(state, content).seal, state, content),
 };
 
 /** Matches `{word}`. */
@@ -42,11 +40,6 @@ export function fillText(text: string, state: GameState, content: GameContent): 
   return text.replace(PLACEHOLDER_PATTERN, (whole, name: string) =>
     Object.hasOwn(PLACEHOLDERS, name) ? (PLACEHOLDERS[name]?.(state, content) ?? whole) : whole,
   );
-}
-
-/** The life the speaker led before. */
-function pastOf(state: GameState, content: GameContent) {
-  return lookup(content.backgrounds, speakerOf(state).backgroundId, 'background');
 }
 
 /** The current settlement, or the one last left. */

@@ -18,13 +18,16 @@ import { fireSchema } from '../core/blaze';
 import { regionSchema, type Region } from '../core/region';
 import { remarkSchema, type Remark } from '../core/remarks';
 import { abilitySchema } from '../core/fight/abilities';
+import { battleProblems, battleSchema, namedIn } from '../core/fight/battleData';
 import { foeSchema } from '../core/fight/foes';
 import { armourSchema, FISTS, weaponSchema } from '../core/fight/gear';
 import { injurySchema } from '../core/fight/injuries';
+import { propSchema } from '../core/fight/props';
 import { companionSchema } from '../core/companions';
 import { gearSchema } from '../core/gear';
 import { guardSchema } from '../core/guards';
 import { counterSchema, evidenceSchema, paperSchema } from '../core/keepsakes';
+import { dressingSchema } from '../core/dressing';
 import { chapterSchema, cueSchema } from '../core/story';
 import { pointSchema } from '../core/points';
 import { questSchema } from '../core/quests';
@@ -44,6 +47,7 @@ import { unknownPlaceholders } from '../core/text';
 import { SETTLEMENT_KINDS, placeTextSchema } from '../core/world';
 import abilities from './data/abilities.json';
 import armour from './data/armour.json';
+import battles from './data/battles.json';
 import bands from './data/bands.json';
 import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
@@ -57,9 +61,11 @@ import foes from './data/foes.json';
 import injuries from './data/injuries.json';
 import looks from './data/looks.json';
 import places from './data/places.json';
+import props from './data/props.json';
 import chapters from './data/chapters.json';
 import counters from './data/counters.json';
 import cues from './data/cues.json';
+import dressings from './data/dressings.json';
 import evidence from './data/evidence.json';
 import fires from './data/fires.json';
 import guards from './data/guards.json';
@@ -104,6 +110,7 @@ export const tables = {
   abilities: { entry: abilitySchema, file: abilities },
   animals: { entry: animalSchema, file: animals },
   armour: { entry: armourSchema, file: armour },
+  battles: { entry: battleSchema, file: battles },
   bands: { entry: bandKindSchema, file: bands },
   backgrounds: { entry: backgroundSchema, file: backgrounds },
   classes: { entry: classSchema, file: classes },
@@ -117,9 +124,11 @@ export const tables = {
   foes: { entry: foeSchema, file: foes },
   injuries: { entry: injurySchema, file: injuries },
   places: { entry: placeTextSchema, file: places },
+  props: { entry: propSchema, file: props },
   chapters: { entry: chapterSchema, file: chapters, mayBeEmpty: true },
   counters: { entry: counterSchema, file: counters, mayBeEmpty: true },
   cues: { entry: cueSchema, file: cues, mayBeEmpty: true },
+  dressings: { entry: dressingSchema, file: dressings, mayBeEmpty: true },
   evidence: { entry: evidenceSchema, file: evidence, mayBeEmpty: true },
   fires: { entry: fireSchema, file: fires, mayBeEmpty: true },
   guards: { entry: guardSchema, file: guards, mayBeEmpty: true },
@@ -289,17 +298,46 @@ export function brokenLinks(data: GameContent): string[] {
   for (const b of Object.values(data.bands)) {
     for (const { foeId } of b.foes) need(data.foes, foeId, `Band "${b.id}"`);
   }
+  for (const r of Object.values(data.region)) {
+    for (const h of r.haunts) for (const id of h.bands) need(data.bands, id, `Haunt "${h.id}"`);
+  }
   need(data.weapons, FISTS, 'Whoever has no weapon');
   for (const f of Object.values(data.foes)) {
     const where = `Foe "${f.id}"`;
+    for (const id of f.abilities ?? []) need(data.abilities, id, where);
     if (f.natural !== null) need(data.weapons, f.natural, where);
     if (f.outfit.mainHand) need(data.weapons, f.outfit.mainHand.piece, where);
     if (f.outfit.offHand) need({ ...data.weapons, ...data.armour }, f.outfit.offHand.piece, where);
+  }
+  for (const b of Object.values(data.battles)) {
+    const where = `Battle "${b.id}"`;
+    const named = namedIn(b);
+    for (const id of named.foes) need(data.foes, id, where);
+    for (const id of named.residents) need(data.residents, id, where);
+    for (const id of named.scenes) need(data.scenes, id, where);
+    for (const p of b.props) need(data.props, p.kind, where);
+    problems.push(...battleProblems(b).map((problem) => `${where} ${problem}`));
   }
   for (const kind of SETTLEMENT_KINDS) {
     for (const terrain of TERRAINS) need(data.places, `${kind}-${terrain}`, 'The place list');
   }
   return [...problems, ...storyProblems(data)];
+}
+
+/** Residents who have a look of the same ID wear it wherever they are met. */
+function dressed(
+  residents: GameContent['residents'],
+  looks: GameContent['looks'],
+): GameContent['residents'] {
+  return Object.fromEntries(
+    Object.entries(residents).map(([id, resident]) => {
+      const look = Object.hasOwn(looks, id) ? looks[id] : undefined;
+      return [
+        id,
+        look ? { ...resident, appearance: look.appearance, outfit: look.outfit } : resident,
+      ];
+    }),
+  );
 }
 
 /** What is wrong with one remark beyond its shape, to follow its name in a sentence. */
@@ -319,7 +357,12 @@ function remarkProblems(r: Remark): string[] {
     ...((r.from === undefined) === (r.until === undefined)
       ? []
       : ['needs both "from" and "until".']),
-    ...(r.who && r.by.includes('folk') ? ['asks who townsfolk are, which nobody knows.'] : []),
+    ...(r.who && r.by.includes('folk') && r.who.resident === undefined
+      ? ['asks who townsfolk are, which nobody knows.']
+      : []),
+    ...(r.who?.resident !== undefined && (r.moment !== 'greeted' || r.by.join() !== 'folk')
+      ? ['names a resident, who only answers greetings: it needs "by": ["folk"].']
+      : []),
   ];
 }
 
@@ -367,6 +410,7 @@ function loadGameData(): GameContent {
     abilities: loadTable('abilities', abilitySchema, tables.abilities.file),
     animals: loadTable('animals', animalSchema, tables.animals.file),
     armour: loadTable('armour', armourSchema, tables.armour.file),
+    battles: loadTable('battles', battleSchema, tables.battles.file),
     bands: loadTable('bands', bandKindSchema, tables.bands.file),
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
@@ -378,9 +422,11 @@ function loadGameData(): GameContent {
     foes: loadTable('foes', foeSchema, tables.foes.file),
     injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
+    props: loadTable('props', propSchema, tables.props.file),
     chapters: loadTable('chapters', chapterSchema, tables.chapters.file, true),
     counters: loadTable('counters', counterSchema, tables.counters.file, true),
     cues: loadTable('cues', cueSchema, tables.cues.file, true),
+    dressings: loadTable('dressings', dressingSchema, tables.dressings.file, true),
     evidence: loadTable('evidence', evidenceSchema, tables.evidence.file, true),
     fires: loadTable('fires', fireSchema, tables.fires.file, true),
     guards: loadTable('guards', guardSchema, tables.guards.file, true),
@@ -396,7 +442,10 @@ function loadGameData(): GameContent {
       ...loadTable('remarks', remarkSchema, tables.remarks.file),
       ...placeLines(Object.values(allSites), Object.values(regions)),
     },
-    residents: loadTable('residents', residentSchema, tables.residents.file),
+    residents: dressed(
+      loadTable('residents', residentSchema, tables.residents.file),
+      loadTable('looks', lookSchema, tables.looks.file),
+    ),
     traits: loadTable('traits', traitSchema, tables.traits.file),
     weapons: loadTable('weapons', weaponSchema, tables.weapons.file),
     scenes,

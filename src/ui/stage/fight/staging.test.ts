@@ -9,12 +9,17 @@ import { Dice } from '../../../core/dice';
 import {
   act,
   beginFight,
+  currentFighter,
   decide,
   foeFighter,
+  isPlayed,
+  over,
   problemWith,
+  resume,
   type Battlefield,
   type Fight,
 } from '../../../core/fight';
+import { company, openedBattle, openGround } from '../../../core/fight/battles.testing';
 import { EARLY_CLASSES, heroFighter } from '../../../core/fight/robots.testing';
 import { gameData } from '../../../content/gameData';
 import { seedRng } from '../../../core/rng';
@@ -52,6 +57,10 @@ class Dummy implements Actor {
   }
 }
 
+function dummySeat(id: string, x: number, z: number): Seat {
+  return { id, actor: new Dummy(), x, z, up: 0, facing: 0, busy: 0, doing: undefined };
+}
+
 function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<Deed> } {
   const dice = new Dice(seedRng(seed));
   const kinds = ['bandit', 'bandit-spearman', 'bandit-archer', 'wolf', 'goblin'];
@@ -79,10 +88,7 @@ function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<
   );
   let shown: Fight = structuredClone(step.fight);
   const seats = new Map<string, Seat>(
-    step.fight.fighters.map(({ id, x, z }) => [
-      id,
-      { id, actor: new Dummy(), x, z, up: 0, facing: 0, busy: 0, doing: undefined },
-    ]),
+    step.fight.fighters.map(({ id, x, z }) => [id, dummySeat(id, x, z)]),
   );
   const staging = new Staging({
     shown: () => shown,
@@ -95,6 +101,11 @@ function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<
     say: () => undefined,
     fly: () => undefined,
     puff: () => undefined,
+    enter: ({ id, x, z }) => {
+      seats.set(id, dummySeat(id, x, z));
+    },
+    speak: () => undefined,
+    herd: () => undefined,
     watch: () => undefined,
   });
   let seconds = 0;
@@ -146,4 +157,80 @@ describe('what is shown of a fight', () => {
     expect(average).toBeGreaterThan(3);
     expect(average).toBeLessThan(16);
   });
+});
+
+/** Plays a battle as the stage does: turns of those whom nobody plays are worked out ahead. */
+function playBattle(seed: string): { others: number; seconds: number; rounds: number } {
+  const field = openGround();
+  let { fight, events } = openedBattle(seed, field, 'rooks-camp', 'dawn', company('fighter', 2));
+  const shown: Fight = structuredClone(fight);
+  const seats = new Map<string, Seat>(
+    fight.fighters.map(({ id, x, z }) => [id, dummySeat(id, x, z)]),
+  );
+  const staging = new Staging({
+    shown: () => shown,
+    content: gameData,
+    seat: (id) => seats.get(id),
+    heightAt: () => 0,
+    onShown: (event) => {
+      showEvent(shown, event);
+    },
+    say: () => undefined,
+    fly: () => undefined,
+    puff: () => undefined,
+    enter: ({ id, x, z }) => {
+      seats.set(id, dummySeat(id, x, z));
+    },
+    speak: () => undefined,
+    herd: () => undefined,
+    watch: () => undefined,
+  });
+  staging.play(events);
+  let [seconds, others] = [0, 0];
+  for (let frames = 0; !fight.ending || staging.isPlaying; frames++) {
+    if (frames > 60 * 60 * 30) throw new Error('The battle does not end.');
+    const mine = !fight.ending && isPlayed(currentFighter(fight));
+    if (!fight.ending && (mine ? !staging.isPlaying : staging.behind < 4)) {
+      const bout = { fight, field: over(field, fight, gameData.props), content: gameData };
+      const thinking = decide(bout);
+      let next = thinking.next();
+      while (!next.done) next = thinking.next();
+      const action = next.value.find((a) => problemWith(bout, a) === undefined) ?? { type: 'end' };
+      const { id } = currentFighter(fight);
+      ({ fight, events } = act(fight, field, gameData, action));
+      staging.play(events);
+      // What is said in between is not the stage's to show.
+      while (fight.battle?.scene) {
+        ({ fight, events } = resume(fight, field, gameData));
+        staging.play(events);
+      }
+      if (!mine && (fight.ending || currentFighter(fight).id !== id)) others += 1;
+    }
+    staging.update(1 / 60, seats.values());
+    if (!mine) seconds += 1 / 60;
+  }
+  // Whatever overlapped, in the end everyone is where core has them.
+  for (const f of fight.fighters) {
+    const seen = shown.fighters.find((s) => s.id === f.id);
+    expect([seen?.state, seen?.health], f.id).toEqual([f.state, f.health]);
+    if (f.state === 'escaped') continue;
+    const seat = seats.get(f.id);
+    expect(Math.hypot((seat?.x ?? 0) - f.x, (seat?.z ?? 0) - f.z), f.id).toBeLessThan(0.02);
+  }
+  return { others, seconds, rounds: fight.round };
+}
+
+describe('a battle with friends and many enemies', () => {
+  it('is shown as it happened, and nobody waits long for their turn', () => {
+    const played = [1, 2, 3].map((i) => playBattle(`brisk-${i}`));
+    const sum = (of: (p: (typeof played)[number]) => number): number =>
+      played.reduce((all, p) => all + of(p), 0);
+    const perTurn = sum((p) => p.seconds) / sum((p) => p.others);
+    const perRound = sum((p) => p.seconds) / sum((p) => p.rounds);
+    expect(
+      perTurn,
+      `${perTurn.toFixed(2)} s a turn, ${perRound.toFixed(1)} s a round`,
+    ).toBeLessThan(2.4);
+    expect(perRound).toBeLessThan(36);
+  }, 60_000);
 });

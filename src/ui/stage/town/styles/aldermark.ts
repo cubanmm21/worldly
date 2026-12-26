@@ -3,8 +3,9 @@
  * and flower boxes. Upper floors lean out over the street.
  *
  * Depends on: the town's building kit (mason, parts, roofs, site, trade,
- * chalk, indoors).
+ * chalk, indoors), core/interior.ts (how thick walls are).
  */
+import { WALL } from '../../../../core/interior';
 import type { BuildingUse } from '../../../../core/townPlan';
 import { chalkNumber } from '../chalk';
 import { firewood, pot } from '../clutter';
@@ -235,8 +236,20 @@ function stoneFloor(
   colours: Colours,
   doorX?: number,
 ): void {
+  site.mason.box(0, 0, 0, width, height, depth, STONE, 'sides');
+  dressStone(site, width, depth, height, colours, doorX);
+}
+
+/** The dressed corners and the windows of a stone floor. */
+function dressStone(
+  site: Site,
+  width: number,
+  depth: number,
+  height: number,
+  colours: Colours,
+  doorX?: number,
+): void {
   const { mason: m } = site;
-  m.box(0, 0, 0, width, height, depth, STONE, 'sides');
   for (const [sx, sz] of [
     [1, 1],
     [1, -1],
@@ -271,6 +284,45 @@ function stoneFloor(
           thick: 0.18,
         });
       }
+    });
+  }
+}
+
+/** The lowest floor of a building one can walk into: walls with a way in, and the rooms behind it. */
+function openFloor(site: Site, height: number, walls: Coat, wood: Coat): void {
+  const { mason: m, width, depth, rooms } = site;
+  if (!rooms) return;
+  const wall = (x0: number, x1: number, y0 = 0): void => {
+    m.quad([x0, y0, 0], [x1, y0, 0], [x1, height, 0], [x0, height, 0], walls);
+  };
+  site.side('front', width, depth, () => {
+    for (const side of [-1, 1]) {
+      const wide = (width - rooms.door) / 2;
+      const x = side * (rooms.door / 2 + wide / 2);
+      wall(x - wide / 2, x + wide / 2);
+      m.box(x + side * 0.06, 0, -0.06, wide + 0.12, 0.45, 0.36, DRESSED, 'noBottom');
+    }
+  });
+  for (const side of ['left', 'right', 'back'] as const) {
+    site.side(side, width, depth, (long) => {
+      wall(-long / 2, long / 2);
+      m.box(0, 0, -0.06, long + 0.24, 0.45, 0.36, DRESSED, 'noBottom');
+    });
+  }
+  buildRooms(site, rooms, wood);
+}
+
+/** The way into a house with rooms: a lintel on two jambs, its leaves folded back against the wall inside. */
+function openDoor(site: Site, height: number, way: number): void {
+  const { mason: m } = site;
+  const high = 2.4;
+  m.box(0, high, -0.2, way + 0.1, height - high, 0.4, STONE);
+  m.box(0, high, 0.03, way + 0.7, 0.3, 0.14, DRESSED);
+  for (const side of [-1, 1]) {
+    m.box(side * (way / 2 + 0.14), 0, 0, 0.3, high, 0.2, DRESSED);
+    m.as('room', () => {
+      const leaf: Coat = { skin: 'planks', tint: '#6f8458', upright: true };
+      m.box(side * way * 0.75, 0.02, -WALL - 0.06, way / 2, high - 0.1, 0.08, leaf);
     });
   }
 }
@@ -336,12 +388,18 @@ function dwelling(site: Site): void {
   const { mason: m, width, depth, floors } = site;
   const colours = coloursOf(site);
   const { wood, roof } = colours;
-  const doorX = site.use === 'house' ? site.pick([-1, 0, 1]) * width * 0.16 : -width * 0.2;
+  const way = site.rooms?.door;
+  const beside = site.use === 'house' ? site.pick([-1, 0, 1]) * width * 0.16 : -width * 0.2;
+  // One walks into rooms by the middle.
+  const doorX = way ? 0 : beside;
   const stoneBelow = floors > 1 && site.chance(0.6);
-  site.footing(STONE, { height: 0.12 });
+  site.footing(STONE, { height: way ? 0 : 0.12 });
 
   const low = floors > 1 ? FLOOR : 2.65;
-  if (stoneBelow) stoneFloor(site, width, depth, low, colours, doorX);
+  if (way) {
+    openFloor(site, low, STONE, wood);
+    dressStone(site, width, depth, low, colours, doorX);
+  } else if (stoneBelow) stoneFloor(site, width, depth, low, colours, doorX);
   else {
     for (const side of SIDES) {
       site.side(side, width, depth, (long) =>
@@ -357,6 +415,10 @@ function dwelling(site: Site): void {
     }
   }
   site.side('front', width, depth, () => {
+    if (way) {
+      openDoor(site, low, way);
+      return;
+    }
     if (!stoneBelow) {
       // The door stands on its own clean patch of wall between its posts.
       for (const way of [-1, 1]) m.box(doorX + way * 0.72, 0, 0.03, 0.17, low, 0.13, wood);
@@ -722,29 +784,8 @@ function hall(site: Site): void {
   site.footing(STONE);
   const walls: Coat = { skin: 'ashlar', tint: '#eadcc0', low: 0.75 };
   const way = site.rooms?.door;
-  if (site.rooms && way) {
-    // The front leaves a way in, and the rooms have a floor of their own.
-    site.side('front', width, depth, () => {
-      for (const side of [-1, 1]) {
-        const wide = (width - way) / 2;
-        const x = side * (way / 2 + wide / 2);
-        m.quad(
-          [x - wide / 2, 0, 0],
-          [x + wide / 2, 0, 0],
-          [x + wide / 2, low, 0],
-          [x - wide / 2, low, 0],
-          walls,
-        );
-        m.box(x + side * 0.06, 0, -0.06, wide + 0.12, 0.45, 0.36, DRESSED, 'noBottom');
-      }
-    });
-    for (const side of ['left', 'right', 'back'] as const) {
-      site.side(side, width, depth, (long) => {
-        m.quad([-long / 2, 0, 0], [long / 2, 0, 0], [long / 2, low, 0], [-long / 2, low, 0], walls);
-        m.box(0, 0, -0.06, long + 0.24, 0.45, 0.36, DRESSED, 'noBottom');
-      });
-    }
-    buildRooms(site, site.rooms, wood);
+  if (way) {
+    openFloor(site, low, walls, wood);
   } else {
     m.box(0, 0, 0, width, low, depth, walls, 'sides');
     m.box(0, 0, 0, width + 0.24, 0.45, depth + 0.24, DRESSED, 'noBottom');

@@ -431,61 +431,98 @@
       ]
     },
     {
-      "id": "odile",
-      "name": "Odile",
+      "id": "idony-marsh",
+      "name": "Idony Marsh",
       "appearance": {
-        "build": "average",
+        "build": "slight",
         "form": "curved",
-        "height": 97,
+        "height": 95,
         "ears": "round",
-        "skin": "#d9a57e",
+        "skin": "#eec2a0",
         "hair": {
           "style": "bun",
-          "colour": "#8d8a88"
+          "colour": "#8f5a2c"
         },
         "beard": "none",
         "face": {
           "eyes": 1,
-          "brows": 2,
+          "brows": 0,
           "nose": 1,
-          "mouth": 3,
-          "eyeColour": "#5c6a58",
-          "mark": "lines"
+          "mouth": 1,
+          "eyeColour": "#5d7a46",
+          "mark": "freckles"
         },
         "cloth": {
-          "main": "#6f3b2c",
-          "second": "#d8c088"
+          "main": "#4a5a6a",
+          "second": "#d8c9a0"
         }
       },
       "outfit": {
         "body": {
           "piece": "dress",
-          "colours": ["#6f3b2c", "#d8c088", "#3a2a1e"]
+          "colours": ["#4a5a6a", "#d8c9a0", "#6b4a30"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": ["#4a3524"]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
-          "piece": "book",
-          "colours": ["#5a3a24", "#c9a24a"]
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
         },
         "belt2": {
-          "piece": "pouch",
-          "colours": ["#5a3a24", "#c9a24a"]
+          "piece": "book",
+          "colours": ["#5a3a24", "#c9a04a"]
+        },
+        "back": {
+          "piece": "cloak",
+          "colours": ["#5a5044", "#d8c9a0"]
         }
       },
       "stays": [
         {
+          "when": [
+            {
+              "not": {
+                "flag": "p-met-vane"
+              }
+            },
+            {
+              "not": {
+                "flag": "a1-met-hest"
+              }
+            },
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
           "day": {
             "settlement": "ashfield",
-            "building": "inn",
-            "aside": 1.8
+            "at": [2.6, -300],
+            "faces": [0, -1]
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "thing": "well",
+            "aside": 2.2
           },
           "evening": {
             "settlement": "ashfield",
             "building": "inn",
-            "aside": -3.8
+            "aside": 5.5
           },
           "night": {
             "settlement": "ashfield",
@@ -497,7 +534,1291 @@
       ],
       "scenes": [
         {
-          "sceneId": "resident-odile"
+          "when": [
+            {
+              "not": {
+                "heard": "road-home"
+              }
+            }
+          ],
+          "sceneId": "road-home"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "p-met-vane"
+              }
+            }
+          ],
+          "sceneId": "road-home"
+        },
+        {
+          "sceneId": "muster-idony"
+        }
+      ]
+    },
+    {
+      "id": "dispatch-rider",
+      "name": "The rider",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 99,
+        "ears": "round",
+        "skin": "#dca57c",
+        "hair": {
+          "style": "cropped",
+          "colour": "#3c2a1e"
+        },
+        "beard": "stubble",
+        "face": {
+          "eyes": 2,
+          "brows": 1,
+          "nose": 1,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#6a5a48",
+          "second": "#a8472f"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#6a5a48", "#a8472f", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#9a4a2e"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "back": {
+          "piece": "cloak",
+          "colours": ["#5c4a3a", "#8a6a44"]
+        },
+        "head": {
+          "piece": "hood",
+          "colours": ["#5c4a3a", "#8a6a44"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "p-saw-home"
+              }
+            }
+          ],
+          "day": {
+            "site": "south-halt",
+            "spot": "dispatch-rider"
+          }
+        },
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "inn-corner"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "inn",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "p-saw-home"
+              }
+            }
+          ],
+          "sceneId": "road-rider"
+        },
+        {
+          "sceneId": "stow-rider"
+        }
+      ]
+    },
+    {
+      "id": "udall",
+      "name": "Udall",
+      "appearance": {
+        "build": "sturdy",
+        "form": "broad",
+        "height": 100,
+        "ears": "round",
+        "skin": "#d9a57e",
+        "hair": {
+          "style": "bald",
+          "colour": "#8d8578"
+        },
+        "beard": "short",
+        "face": {
+          "eyes": 1,
+          "brows": 2,
+          "nose": 2,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#7d5538",
+          "second": "#cfae70"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#4a4540"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#9aa0a8", "#6b4a30"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "p-saw-home"
+              }
+            },
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "site": "south-halt",
+            "spot": "by-the-cart-1"
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "staging-march-1"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "staging-march-1",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "road-soldiers"
+        }
+      ]
+    },
+    {
+      "id": "cobb",
+      "name": "Cobb",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 98,
+        "ears": "round",
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "shaggy",
+          "colour": "#b9863f"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 1,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#7d5538",
+          "second": "#cfae70"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#4a4540"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#9aa0a8", "#6b4a30"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "p-saw-home"
+              }
+            },
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "site": "south-halt",
+            "spot": "by-the-cart-2"
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "staging-march-2"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "staging-march-2",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "road-soldiers"
+        }
+      ]
+    },
+    {
+      "id": "vane",
+      "name": "Captain Vane",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 106,
+        "ears": "round",
+        "skin": "#e2b48e",
+        "hair": {
+          "style": "cropped",
+          "colour": "#4a4644",
+          "grey": "salted"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 0,
+          "mouth": 1,
+          "eyeColour": "#8a949c",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#3a3a3e", "#2e2320"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#5a6068", "#5a6068", "#2e2320"]
+        },
+        "armour": {
+          "piece": "captainPlate",
+          "colours": ["#4b4c50", "#d8a840", "#8e2630", "#d8a840"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "back": {
+          "piece": "sunCloak",
+          "colours": ["#8e2630", "#d8a840"]
+        },
+        "mainHand": {
+          "piece": "baton",
+          "colours": ["#2a2a30", "#d8a840"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "briefing"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "hall",
+            "aside": 2
+          }
+        },
+        {
+          "when": [
+            {
+              "chapter": "briefing",
+              "orLater": true
+            },
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "pavilion-front"
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "p-saw-home"
+              }
+            },
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "site": "south-halt",
+            "spot": "captain"
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "pavilion-front"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "march",
+              "orLater": true
+            }
+          ],
+          "sceneId": "march-vane"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "p-saw-home"
+              }
+            },
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "road-vane"
+        },
+        {
+          "when": [
+            {
+              "hours": {
+                "from": 18,
+                "until": 7
+              }
+            },
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-vane-evening"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-vane"
+        }
+      ]
+    },
+    {
+      "id": "hest",
+      "name": "Lieutenant Hest",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 101,
+        "ears": "round",
+        "skin": "#e0b08a",
+        "hair": {
+          "style": "ponytail",
+          "colour": "#2c211c",
+          "loose": true
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 2,
+          "nose": 0,
+          "mouth": 2,
+          "eyeColour": "#6f7d62",
+          "mark": "none",
+          "scars": ["cheek", "jaw"]
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#3a3a3e", "#2e2320"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#5a6068", "#5a6068", "#2e2320"]
+        },
+        "armour": {
+          "piece": "servedPlate",
+          "colours": ["#4b4c50", "#8e2630", "#8e2630", "#d8a840"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "back": {
+          "piece": "shoulderDrape",
+          "colours": ["#8e2630", "#d8a840"]
+        },
+        "belt1": {
+          "piece": "sheathedSword",
+          "colours": ["#6a6f78", "#3a2a20"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "briefing"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "hall",
+            "aside": -2
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-officer"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "first-camp"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "spot": "lantern"
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "day": {
+            "site": "first-camp",
+            "spot": "lantern"
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "p-saw-home"
+              }
+            },
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "site": "south-halt",
+            "spot": "lieutenant"
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-officer"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "march"
+            }
+          ],
+          "sceneId": "march-hest"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "p-met-vane"
+              }
+            },
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "road-vane"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "flag": "p-saw-home"
+              }
+            },
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "road-vane"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-hest"
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-sergeant",
+      "name": "The sergeant",
+      "appearance": {
+        "build": "sturdy",
+        "form": "broad",
+        "height": 101,
+        "ears": "round",
+        "skin": "#dca57c",
+        "hair": {
+          "style": "short",
+          "colour": "#6b4426"
+        },
+        "beard": "moustache",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 2,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#7d5538",
+          "second": "#cfae70"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#4a4540"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#9aa0a8", "#6b4a30"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "checkpoint-sergeant"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "muster-checkpoint"
+        }
+      ]
+    },
+    {
+      "id": "ansel-pry",
+      "name": "Clerk Pry",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 99,
+        "ears": "round",
+        "skin": "#e6c0a0",
+        "hair": {
+          "style": "swept",
+          "colour": "#5a4a3e"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 1,
+          "eyeColour": "#6a6a62",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "longCoat",
+          "colours": ["#2f3440", "#6a675e", "#8a7a58"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#26282e"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#2a2220"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#2a2e38"]
+        },
+        "offHand": {
+          "piece": "ledger",
+          "colours": ["#4a2c26", "#8a8f96"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#3a2a24", "#8a7a58"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "requisition-clerk"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "requisition-clerk"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "muster-pry"
+        }
+      ]
+    },
+    {
+      "id": "rhys",
+      "name": "Lieutenant Rhys",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 104,
+        "ears": "round",
+        "skin": "#ecc3a0",
+        "hair": {
+          "style": "swept",
+          "colour": "#8a6238"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 0,
+          "mouth": 1,
+          "eyeColour": "#5d7f9a",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#3a3a3e", "#2e2320"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#5a6068", "#5a6068", "#2e2320"]
+        },
+        "armour": {
+          "piece": "paradePlate",
+          "colours": ["#5a5c64", "#d8a840", "#8e2630", "#d8a840"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "back": {
+          "piece": "shoulderDrape",
+          "colours": ["#9a2430", "#d8a840"]
+        },
+        "belt1": {
+          "piece": "dressSword",
+          "colours": ["#d8dce2", "#d8a840", "#26272c"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "briefing"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "hall",
+            "aside": 4
+          }
+        },
+        {
+          "when": [
+            {
+              "chapter": "briefing",
+              "orLater": true
+            },
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "east-officer"
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "east-officer"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": -6
+          },
+          "night": {
+            "settlement": "ashfield",
+            "spot": "east-officer"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "march",
+              "orLater": true
+            }
+          ],
+          "sceneId": "march-rhys"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-rhys"
+        }
+      ]
+    },
+    {
+      "id": "mast",
+      "name": "Lieutenant Mast",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 100,
+        "ears": "round",
+        "skin": "#dba883",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f8b86"
+        },
+        "beard": "short",
+        "face": {
+          "eyes": 3,
+          "brows": 3,
+          "nose": 2,
+          "mouth": 0,
+          "eyeColour": "#5f6a70",
+          "mark": "lines",
+          "worn": true
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#3a3a3e", "#2e2320"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#5a6068", "#5a6068", "#2e2320"]
+        },
+        "armour": {
+          "piece": "servedPlate",
+          "colours": ["#4b4c50", "#7c4246", "#7c4246", "#d8a840"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "back": {
+          "piece": "shoulderDrape",
+          "colours": ["#7c4246", "#b8964e"]
+        },
+        "offHand": {
+          "piece": "carriedHelm",
+          "colours": ["#5f5d5a", "#8a8780"]
+        },
+        "ring2": {
+          "piece": "wristCord",
+          "colours": ["#5a3a28", "#9a8a68"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "briefing"
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "hall",
+            "aside": -4
+          }
+        },
+        {
+          "when": [
+            {
+              "chapter": "briefing",
+              "orLater": true
+            },
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "west-officer"
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "west-officer"
+          },
+          "evening": {
+            "patrol": [
+              {
+                "settlement": "ashfield",
+                "at": [-112, 6],
+                "faces": [1, 0]
+              },
+              {
+                "settlement": "ashfield",
+                "at": [-112, 31],
+                "faces": [1, 0]
+              }
+            ],
+            "minutes": 20
+          },
+          "night": {
+            "patrol": [
+              {
+                "settlement": "ashfield",
+                "at": [-112, 6],
+                "faces": [1, 0]
+              },
+              {
+                "settlement": "ashfield",
+                "at": [-112, 31],
+                "faces": [1, 0]
+              }
+            ],
+            "minutes": 20
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "chapter": "march",
+              "orLater": true
+            }
+          ],
+          "sceneId": "march-mast"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-mast"
+        }
+      ]
+    },
+    {
+      "id": "a-scout",
+      "name": "A scout",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 99,
+        "ears": "round",
+        "skin": "#d7a884",
+        "hair": {
+          "style": "short",
+          "colour": "#6b5a48"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 0,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#4a4434",
+          "second": "#3a352a"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#4a4434", "#3a352a", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#3a352a"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e221a"]
+        },
+        "back": {
+          "piece": "cloak",
+          "colours": ["#3f3d33", "#2e2c26"]
+        },
+        "head": {
+          "piece": "hood",
+          "colours": ["#3f3d33", "#2e2c26"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "hours": {
+                "from": 18,
+                "until": 23
+              }
+            },
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "pavilion-staff-3"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "muster-scout"
+        }
+      ]
+    },
+    {
+      "id": "sibley",
+      "name": "Quartermaster Sibley",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 96,
+        "ears": "round",
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "bald",
+          "colour": "#6b4426"
+        },
+        "beard": "goatee",
+        "face": {
+          "eyes": 3,
+          "brows": 1,
+          "nose": 3,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#7d5538",
+          "second": "#cfae70"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#7a2a30", "#d8c088", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#4a4540"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#9aa0a8", "#6b4a30"]
+        },
+        "belt2": {
+          "piece": "book",
+          "colours": ["#5a3a24", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "quartermaster"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "muster-quartermaster"
         }
       ]
     },
@@ -507,46 +1828,73 @@
       "appearance": {
         "build": "average",
         "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
+        "height": 102,
+        "ears": "round",
+        "skin": "#cf9a72",
         "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
+          "style": "short",
+          "colour": "#2b211d",
+          "grey": "temples"
         },
-        "beard": "none",
+        "beard": "stubble",
         "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
+          "eyes": 1,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#3f2a1c",
+          "mark": "lines",
+          "worn": true
         },
         "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
+          "main": "#3a3a3e",
+          "second": "#8e2630"
         }
       },
       "outfit": {
         "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#3a3a3e", "#2e2320"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#565b62", "#565b62", "#2e2320"]
+        },
+        "armour": {
+          "piece": "squadScale",
+          "colours": ["#46474c", "#2e2320", "#8a8f96", "#8e2630"]
+        },
+        "straps": {
+          "piece": "squadCord",
+          "colours": ["#a62c36"]
+        },
+        "neck": {
+          "piece": "neckCloth",
+          "colours": ["#8e2630"]
         },
         "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
+          "piece": "breeches",
+          "colours": ["#33343a"]
         },
         "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "hands": {
+          "piece": "bracers",
+          "colours": ["#4a3426", "#8a8f96"]
         },
         "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
+          "piece": "sheathedSword",
+          "colours": ["#6a6f78", "#3a2a20"]
         },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
+        "belt2": {
+          "piece": "pouch",
+          "colours": ["#4a3426", "#8a8f96"]
+        },
+        "ring2": {
+          "piece": "wristCord",
+          "colours": ["#6a4630", "#c2b08a"]
         }
       },
       "stays": [
@@ -775,6 +2123,24 @@
           "when": [
             {
               "quest": "the-silent-village",
+              "stage": "the-camp-seven"
+            },
+            {
+              "not": {
+                "flag": "a3-calt-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [0, -11.4],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
               "stage": "the-platform"
             },
             {
@@ -792,20 +2158,28 @@
         {
           "when": [
             {
-              "quest": "the-silent-village",
-              "stage": "march-out"
+              "flag": "a1-met-calt"
+            },
+            {
+              "hours": {
+                "from": 18,
+                "until": 20
+              }
+            },
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
             }
           ],
           "day": {
-            "site": "crest",
-            "spot": "overlook"
+            "settlement": "ashfield",
+            "at": [-21.4, 132.8],
+            "faces": [0, 1]
           }
         },
         {
-          "day": {
-            "settlement": "ashfield",
-            "spot": "north-squad-leader"
-          },
           "when": [
             {
               "not": {
@@ -813,7 +2187,11 @@
                 "orLater": true
               }
             }
-          ]
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "north-squad-leader"
+          }
         }
       ],
       "scenes": [
@@ -865,7 +2243,39 @@
           "sceneId": "hollow-squad"
         },
         {
-          "sceneId": "muster-calt",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-met-calt"
+              }
+            },
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-calt"
+        },
+        {
+          "when": [
+            {
+              "hours": {
+                "from": 18,
+                "until": 20
+              }
+            },
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-calt-field"
+        },
+        {
           "when": [
             {
               "not": {
@@ -873,7 +2283,8 @@
                 "orLater": true
               }
             }
-          ]
+          ],
+          "sceneId": "muster-calt"
         }
       ]
     },
@@ -881,48 +2292,65 @@
       "id": "mara-venn",
       "name": "Mara Venn",
       "appearance": {
-        "build": "average",
-        "form": "broad",
+        "build": "slight",
+        "form": "curved",
         "height": 100,
-        "skin": "#f0c8a2",
+        "ears": "round",
+        "skin": "#c98f68",
         "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
+          "style": "braid",
+          "colour": "#3a2a20"
         },
         "beard": "none",
         "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
+          "eyes": 1,
+          "brows": 2,
+          "nose": 1,
           "mouth": 2,
-          "eyeColour": "#6a4526",
+          "eyeColour": "#6a5a34",
           "mark": "none"
         },
         "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
+          "main": "#3a3a3e",
+          "second": "#8e2630"
         }
       },
       "outfit": {
         "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
         },
         "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
+          "piece": "breeches",
+          "colours": ["#303034"]
         },
         "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "padding": {
+          "piece": "jerkin",
+          "colours": ["#4a3830", "#2e2320"]
+        },
+        "back": {
+          "piece": "capelet",
+          "colours": ["#4a4a40", "#3a3a32"]
+        },
+        "neck": {
+          "piece": "neckCloth",
+          "colours": ["#8e2630"]
         },
         "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
+          "piece": "sheathedSword",
+          "colours": ["#6a6f78", "#5c6068", "#3a2a20"]
         },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
+        "belt2": {
+          "piece": "knife",
+          "colours": ["#4a3426", "#8a8f96"]
+        },
+        "hands": {
+          "piece": "bracers",
+          "colours": ["#4a3426", "#8a8f96"]
         }
       },
       "stays": [
@@ -1133,6 +2561,24 @@
           "when": [
             {
               "quest": "the-silent-village",
+              "stage": "the-camp-seven"
+            },
+            {
+              "not": {
+                "flag": "a3-mara-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [4.5, -10],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
               "stage": "the-platform"
             },
             {
@@ -1145,6 +2591,20 @@
             "site": "rooks-hollow",
             "at": [4.5, 12],
             "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "squad-seat-10"
           }
         }
       ],
@@ -1186,6 +2646,17 @@
             }
           ],
           "sceneId": "hollow-squad"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-mara"
         }
       ]
     },
@@ -1193,48 +2664,65 @@
       "id": "pell-harker",
       "name": "Pell Harker",
       "appearance": {
-        "build": "average",
+        "build": "slight",
         "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
+        "height": 107,
+        "ears": "round",
+        "skin": "#e8b896",
         "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
+          "style": "shaggy",
+          "colour": "#a05a2c"
         },
         "beard": "none",
         "face": {
           "eyes": 0,
           "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#5f7a4a",
+          "mark": "freckles"
         },
         "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
+          "main": "#3a3a3e",
+          "second": "#8e2630"
         }
       },
       "outfit": {
         "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#74222b", "#3a3a3e", "#3a2a20", "#7a7f86"]
         },
         "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
+          "piece": "breeches",
+          "colours": ["#303034"]
         },
         "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "back": {
+          "piece": "quiver",
+          "colours": ["#4a3426", "#8e2630"]
+        },
+        "mainHand": {
+          "piece": "bow",
+          "colours": ["#6a4630"]
+        },
+        "hands": {
+          "piece": "bracers",
+          "colours": ["#4a3426", "#8a8f96"]
         },
         "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
+          "piece": "knife",
+          "colours": ["#4a3426", "#8a8f96"]
         },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
+        "neck": {
+          "piece": "neckCloth",
+          "colours": ["#5a5a5e"]
         }
       },
       "stays": [
@@ -1446,6 +2934,24 @@
           "when": [
             {
               "quest": "the-silent-village",
+              "stage": "the-camp-seven"
+            },
+            {
+              "not": {
+                "flag": "a3-pell-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-3.4, -12.4],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
               "stage": "the-platform"
             },
             {
@@ -1458,6 +2964,20 @@
             "site": "rooks-hollow",
             "at": [-3.4, 9.6],
             "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "squad-seat-1"
           }
         }
       ],
@@ -1499,6 +3019,17 @@
             }
           ],
           "sceneId": "hollow-squad"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-pell"
         }
       ]
     },
@@ -1506,48 +3037,57 @@
       "id": "joss-tilney",
       "name": "Joss Tilney",
       "appearance": {
-        "build": "average",
+        "build": "slight",
         "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
+        "height": 98,
+        "ears": "round",
+        "skin": "#efc4a4",
         "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
+          "style": "short",
+          "colour": "#c49a5a"
         },
         "beard": "none",
         "face": {
-          "eyes": 0,
+          "eyes": 2,
           "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
+          "nose": 0,
+          "mouth": 0,
+          "eyeColour": "#6f94b0",
           "mark": "none"
         },
         "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
+          "main": "#3a3a3e",
+          "second": "#8e2630"
         }
       },
       "outfit": {
         "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#74222b", "#3a3a3e", "#3a2a20", "#7a7f86"]
         },
         "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
+          "piece": "breeches",
+          "colours": ["#303034"]
         },
         "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "head": {
+          "piece": "kettleHelm",
+          "colours": ["#6a6f78", "#3a2a20"]
+        },
+        "mainHand": {
+          "piece": "spear",
+          "colours": ["#6a4c34", "#9aa0a8"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
+          "colours": ["#4a3426", "#8a8f96"]
         }
       },
       "stays": [
@@ -1759,6 +3299,24 @@
           "when": [
             {
               "quest": "the-silent-village",
+              "stage": "the-camp-seven"
+            },
+            {
+              "not": {
+                "flag": "a3-joss-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [2.6, -14.6],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
               "stage": "the-platform"
             },
             {
@@ -1771,6 +3329,20 @@
             "site": "rooks-hollow",
             "at": [2.6, 7.4],
             "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "squad-seat-3"
           }
         }
       ],
@@ -1812,6 +3384,17 @@
             }
           ],
           "sceneId": "hollow-squad"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-joss"
         }
       ]
     },
@@ -1819,48 +3402,61 @@
       "id": "dorran-keck",
       "name": "Dorran Keck",
       "appearance": {
-        "build": "average",
+        "build": "heavy",
         "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
+        "height": 116,
+        "ears": "round",
+        "skin": "#b07a54",
         "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
+          "style": "bald",
+          "colour": "#2a1e1a"
         },
-        "beard": "none",
+        "beard": "full",
         "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
+          "eyes": 1,
+          "brows": 1,
+          "nose": 3,
           "mouth": 2,
-          "eyeColour": "#6a4526",
+          "eyeColour": "#3f2a1c",
           "mark": "none"
         },
         "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
+          "main": "#3a3a3e",
+          "second": "#8e2630"
         }
       },
       "outfit": {
         "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#74222b", "#3a3a3e", "#3a2a20", "#7a7f86"]
         },
         "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
+          "piece": "breeches",
+          "colours": ["#303034"]
         },
         "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
         },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
+        "padding": {
+          "piece": "mail",
+          "colours": ["#565b62", "#565b62", "#2e2320"]
         },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
+        "offHand": {
+          "piece": "heaterShield",
+          "colours": ["#8e2630", "#3a3a3e"]
+        },
+        "mainHand": {
+          "piece": "mace",
+          "colours": ["#6a6f78", "#4a3426"]
+        },
+        "hands": {
+          "piece": "gloves",
+          "colours": ["#4a3426"]
         }
       },
       "stays": [
@@ -2072,6 +3668,24 @@
           "when": [
             {
               "quest": "the-silent-village",
+              "stage": "the-camp-seven"
+            },
+            {
+              "not": {
+                "flag": "a3-dorran-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [3.6, -13],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
               "stage": "the-platform"
             },
             {
@@ -2084,6 +3698,20 @@
             "site": "rooks-hollow",
             "at": [3.6, 9],
             "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "squad-seat-2"
           }
         }
       ],
@@ -2125,6 +3753,17 @@
             }
           ],
           "sceneId": "hollow-squad"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-dorran"
         }
       ]
     },
@@ -2133,47 +3772,61 @@
       "name": "Wen Alder",
       "appearance": {
         "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
+        "form": "curved",
+        "height": 96,
+        "ears": "round",
+        "skin": "#d8a884",
         "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
+          "style": "bob",
+          "colour": "#5f5650",
+          "grey": "temples"
         },
         "beard": "none",
         "face": {
-          "eyes": 0,
+          "eyes": 3,
           "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#5a4a3a",
+          "mark": "lines"
         },
         "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
+          "main": "#3a3a3e",
+          "second": "#8e2630"
         }
       },
       "outfit": {
         "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#8c8472", "#3a3a3e", "#3a2a20", "#7a7f86"]
         },
         "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
+          "piece": "breeches",
+          "colours": ["#303034"]
         },
         "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "back": {
+          "piece": "satchel",
+          "colours": ["#6a4630", "#8a8f96"]
         },
         "belt1": {
           "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
+          "colours": ["#6a4630", "#8a8f96"]
         },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
+        "belt2": {
+          "piece": "book",
+          "colours": ["#4a2c26", "#8a8f96"]
+        },
+        "neck": {
+          "piece": "neckCloth",
+          "colours": ["#8e2630"]
         }
       },
       "stays": [
@@ -2385,6 +4038,24 @@
           "when": [
             {
               "quest": "the-silent-village",
+              "stage": "the-camp-seven"
+            },
+            {
+              "not": {
+                "flag": "a3-wen-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-2.4, -16.2],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
               "stage": "the-platform"
             },
             {
@@ -2397,6 +4068,20 @@
             "site": "rooks-hollow",
             "at": [-2.4, 5.8],
             "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "squad-seat-8"
           }
         }
       ],
@@ -2438,6 +4123,17 @@
             }
           ],
           "sceneId": "hollow-squad"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-wen"
         }
       ]
     },
@@ -2445,48 +4141,66 @@
       "id": "hadley-roke",
       "name": "Had Roke",
       "appearance": {
-        "build": "average",
+        "build": "sturdy",
         "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
+        "height": 99,
+        "ears": "round",
+        "skin": "#d49a74",
         "hair": {
           "style": "cropped",
-          "colour": "#8f5a2c"
+          "colour": "#6a5a4c",
+          "grey": "salted"
         },
-        "beard": "none",
+        "beard": "moustache",
         "face": {
-          "eyes": 0,
+          "eyes": 3,
           "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
+          "nose": 3,
+          "mouth": 3,
+          "eyeColour": "#4f6a78",
+          "mark": "lines"
         },
         "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
+          "main": "#3a3a3e",
+          "second": "#8e2630"
         }
       },
       "outfit": {
         "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
         },
         "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
+          "piece": "breeches",
+          "colours": ["#303034"]
         },
         "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "padding": {
+          "piece": "jerkin",
+          "colours": ["#5a3426", "#3a2a20"]
+        },
+        "straps": {
+          "piece": "baldric",
+          "colours": ["#3a2a20", "#8a8f96"]
+        },
+        "neck": {
+          "piece": "neckCloth",
+          "colours": ["#8e2630"]
         },
         "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
+          "piece": "sheathedSword",
+          "colours": ["#6a6f78", "#5c6068", "#3a2a20"]
         },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
+        "mainHand": {
+          "piece": "axe",
+          "colours": ["#6a4c34", "#8a9098"]
+        },
+        "hands": {
+          "piece": "bracers",
+          "colours": ["#4a3426", "#8a8f96"]
         }
       },
       "stays": [
@@ -2698,6 +4412,24 @@
           "when": [
             {
               "quest": "the-silent-village",
+              "stage": "the-camp-seven"
+            },
+            {
+              "not": {
+                "flag": "a3-had-dead"
+              }
+            }
+          ],
+          "day": {
+            "site": "rooks-hollow",
+            "at": [-1.6, -10.8],
+            "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
               "stage": "the-platform"
             },
             {
@@ -2710,6 +4442,20 @@
             "site": "rooks-hollow",
             "at": [-1.6, 11.2],
             "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "squad-seat-6"
           }
         }
       ],
@@ -2751,391 +4497,17 @@
             }
           ],
           "sceneId": "hollow-squad"
-        }
-      ]
-    },
-    {
-      "id": "vane",
-      "name": "Captain Vane",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
-      "stays": [
-        {
-          "when": [
-            {
-              "chapter": "briefing"
-            }
-          ],
-          "day": {
-            "settlement": "ashfield",
-            "building": "hall",
-            "aside": 2
-          }
         },
         {
           "when": [
-            {
-              "chapter": "briefing",
-              "orLater": true
-            },
             {
               "not": {
-                "chapter": "hill",
+                "chapter": "briefing",
                 "orLater": true
               }
             }
           ],
-          "day": {
-            "settlement": "ashfield",
-            "spot": "pavilion-front"
-          }
-        }
-      ],
-      "scenes": [
-        {
-          "when": [
-            {
-              "chapter": "march",
-              "orLater": true
-            }
-          ],
-          "sceneId": "march-vane"
-        }
-      ]
-    },
-    {
-      "id": "hest",
-      "name": "Lieutenant Hest",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
-      "stays": [
-        {
-          "when": [
-            {
-              "chapter": "briefing"
-            }
-          ],
-          "day": {
-            "settlement": "ashfield",
-            "building": "hall",
-            "aside": -2
-          }
-        },
-        {
-          "when": [
-            {
-              "quest": "the-silent-village",
-              "stage": "march-out"
-            }
-          ],
-          "day": {
-            "settlement": "ashfield",
-            "spot": "north-officer"
-          }
-        },
-        {
-          "when": [
-            {
-              "quest": "the-silent-village",
-              "stage": "first-camp"
-            }
-          ],
-          "day": {
-            "site": "first-camp",
-            "spot": "lantern"
-          }
-        },
-        {
-          "when": [
-            {
-              "quest": "the-silent-village",
-              "stage": "sleep-at-the-edge"
-            }
-          ],
-          "day": {
-            "site": "first-camp",
-            "spot": "lantern"
-          }
-        }
-      ],
-      "scenes": [
-        {
-          "when": [
-            {
-              "chapter": "march"
-            }
-          ],
-          "sceneId": "march-hest"
-        }
-      ]
-    },
-    {
-      "id": "rhys",
-      "name": "Lieutenant Rhys",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
-      "stays": [
-        {
-          "when": [
-            {
-              "chapter": "briefing"
-            }
-          ],
-          "day": {
-            "settlement": "ashfield",
-            "building": "hall",
-            "aside": 4
-          }
-        },
-        {
-          "when": [
-            {
-              "chapter": "briefing",
-              "orLater": true
-            },
-            {
-              "not": {
-                "chapter": "hill",
-                "orLater": true
-              }
-            }
-          ],
-          "day": {
-            "settlement": "ashfield",
-            "spot": "east-officer"
-          }
-        }
-      ],
-      "scenes": [
-        {
-          "when": [
-            {
-              "chapter": "march",
-              "orLater": true
-            }
-          ],
-          "sceneId": "march-rhys"
-        }
-      ]
-    },
-    {
-      "id": "mast",
-      "name": "Lieutenant Mast",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
-      "stays": [
-        {
-          "when": [
-            {
-              "chapter": "briefing"
-            }
-          ],
-          "day": {
-            "settlement": "ashfield",
-            "building": "hall",
-            "aside": -4
-          }
-        },
-        {
-          "when": [
-            {
-              "chapter": "briefing",
-              "orLater": true
-            },
-            {
-              "not": {
-                "chapter": "hill",
-                "orLater": true
-              }
-            }
-          ],
-          "day": {
-            "settlement": "ashfield",
-            "spot": "west-officer"
-          }
-        }
-      ],
-      "scenes": [
-        {
-          "when": [
-            {
-              "chapter": "march",
-              "orLater": true
-            }
-          ],
-          "sceneId": "march-mast"
+          "sceneId": "muster-had"
         }
       ]
     },
@@ -3145,30 +4517,31 @@
       "appearance": {
         "build": "average",
         "form": "broad",
-        "height": 100,
-        "skin": "#dca57c",
+        "height": 98,
+        "ears": "round",
+        "skin": "#e8b88e",
         "hair": {
-          "style": "short",
-          "colour": "#2f2119"
+          "style": "long",
+          "colour": "#d8d4cc"
         },
-        "beard": "none",
+        "beard": "full",
         "face": {
           "eyes": 1,
-          "brows": 0,
-          "nose": 0,
-          "mouth": 0,
-          "eyeColour": "#6a4526",
-          "mark": "none"
+          "brows": 2,
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#5b6a78",
+          "mark": "lines"
         },
         "cloth": {
-          "main": "#2f5a6b",
-          "second": "#e2c078"
+          "main": "#5a4a3a",
+          "second": "#b9a070"
         }
       },
       "outfit": {
         "body": {
-          "piece": "tunic",
-          "colours": ["#2f5a6b", "#e2c078", "#6b4a30"]
+          "piece": "longCoat",
+          "colours": ["#5a4a3a", "#b9a070", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
@@ -3181,14 +4554,6 @@
         "belt1": {
           "piece": "pouch",
           "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "back": {
-          "piece": "cloak",
-          "colours": ["#7a3a2a", "#e2c078"]
-        },
-        "neck": {
-          "piece": "amulet",
-          "colours": ["#c9a04a", "#3f7a8a"]
         }
       },
       "stays": [
@@ -3237,6 +4602,26 @@
             "thing": "well",
             "aside": 3
           }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "hall-table-corner"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "hall",
+            "aside": 0,
+            "indoors": true
+          }
         }
       ],
       "scenes": [
@@ -3257,6 +4642,17 @@
             }
           ],
           "sceneId": "march-osric"
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "briefing",
+                "orLater": true
+              }
+            }
+          ],
+          "sceneId": "muster-elder"
         }
       ]
     },
@@ -3264,45 +4660,45 @@
       "id": "maud-fennick",
       "name": "Maud Fennick",
       "appearance": {
-        "build": "average",
+        "build": "slight",
         "form": "curved",
-        "height": 97,
+        "height": 89,
         "ears": "round",
-        "skin": "#d9a57e",
+        "skin": "#eec2a0",
         "hair": {
           "style": "bun",
-          "colour": "#8d8a88"
+          "colour": "#e0ddd6"
         },
         "beard": "none",
         "face": {
-          "eyes": 1,
-          "brows": 2,
+          "eyes": 2,
+          "brows": 0,
           "nose": 1,
           "mouth": 3,
-          "eyeColour": "#5c6a58",
+          "eyeColour": "#6a4526",
           "mark": "lines"
         },
         "cloth": {
-          "main": "#6f3b2c",
-          "second": "#d8c088"
+          "main": "#6d6a4a",
+          "second": "#d8c9a0"
         }
       },
       "outfit": {
         "body": {
           "piece": "dress",
-          "colours": ["#6f3b2c", "#d8c088", "#3a2a1e"]
+          "colours": ["#6d6a4a", "#d8c9a0", "#6b4a30"]
         },
         "feet": {
           "piece": "shoes",
-          "colours": ["#4a3524"]
+          "colours": ["#6b4a30"]
         },
         "belt1": {
-          "piece": "book",
-          "colours": ["#5a3a24", "#c9a24a"]
-        },
-        "belt2": {
           "piece": "pouch",
-          "colours": ["#5a3a24", "#c9a24a"]
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "coifCap",
+          "colours": ["#d8c9a0", "#6d6a4a"]
         }
       },
       "stays": [
@@ -3317,6 +4713,30 @@
             "settlement": "ashfield",
             "building": "shrine",
             "aside": 3
+          }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "maud-garden"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "maud-door"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "maud-house",
+            "aside": 0,
+            "indoors": true
           }
         }
       ],
@@ -3341,29 +4761,33 @@
             }
           ],
           "sceneId": "ash-maud"
+        },
+        {
+          "sceneId": "muster-maud"
         }
       ]
     },
     {
-      "id": "jory-ketch",
-      "name": "Jory Ketch",
+      "id": "tib-fennick",
+      "name": "Tib",
       "appearance": {
-        "build": "heavy",
+        "build": "slight",
         "form": "broad",
-        "height": 103,
-        "skin": "#e8b88e",
+        "height": 76,
+        "ears": "round",
+        "skin": "#f0c8a2",
         "hair": {
           "style": "shaggy",
-          "colour": "#5b3a22"
+          "colour": "#8f5a2c"
         },
         "beard": "none",
         "face": {
           "eyes": 0,
-          "brows": 1,
-          "nose": 1,
+          "brows": 0,
+          "nose": 0,
           "mouth": 0,
           "eyeColour": "#6a4526",
-          "mark": "none"
+          "mark": "freckles"
         },
         "cloth": {
           "main": "#5f7a3c",
@@ -3386,14 +4810,84 @@
         "belt1": {
           "piece": "pouch",
           "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "square-child"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "maud-house",
+            "aside": -2
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "maud-house",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "muster-tib"
+        }
+      ]
+    },
+    {
+      "id": "jory-ketch",
+      "name": "Jory Ketch",
+      "appearance": {
+        "build": "sturdy",
+        "form": "broad",
+        "height": 102,
+        "ears": "round",
+        "skin": "#dca57c",
+        "hair": {
+          "style": "shaggy",
+          "colour": "#7a4826"
         },
-        "belt2": {
-          "piece": "knife",
-          "colours": ["#6b4a30", "#9aa0a8"]
+        "beard": "stubble",
+        "face": {
+          "eyes": 1,
+          "brows": 1,
+          "nose": 1,
+          "mouth": 2,
+          "eyeColour": "#5d7a46",
+          "mark": "none"
         },
-        "hands": {
-          "piece": "gloves",
-          "colours": ["#5a3d26"]
+        "cloth": {
+          "main": "#6a6a50",
+          "second": "#a08a58"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#6a6a50", "#a08a58", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
         }
       },
       "stays": [
@@ -3408,6 +4902,30 @@
             "settlement": "ashfield",
             "building": "house-9"
           }
+        },
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "jory-shed"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "spot": "ketch-yard"
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "ketch-farm",
+            "aside": 0,
+            "indoors": true
+          }
         }
       ],
       "scenes": [
@@ -3419,6 +4937,502 @@
             }
           ],
           "sceneId": "ash-jory"
+        },
+        {
+          "sceneId": "muster-jory"
+        }
+      ]
+    },
+    {
+      "id": "nell-ketch",
+      "name": "Nell Ketch",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 99,
+        "ears": "round",
+        "skin": "#e6b48a",
+        "hair": {
+          "style": "ponytail",
+          "colour": "#8f4a28"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 1,
+          "mouth": 0,
+          "eyeColour": "#5d7a46",
+          "mark": "freckles"
+        },
+        "cloth": {
+          "main": "#4a6a8c",
+          "second": "#e2c078"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#4a6a8c", "#e2c078", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "spot": "ketch-door"
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "ketch-farm",
+            "aside": -1.5
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "ketch-farm",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "muster-nell"
+        }
+      ]
+    },
+    {
+      "id": "bessa-croll",
+      "name": "Bessa Croll",
+      "appearance": {
+        "build": "sturdy",
+        "form": "curved",
+        "height": 95,
+        "ears": "round",
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "bun",
+          "colour": "#b9863f"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 0,
+          "nose": 1,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#a8472f",
+          "second": "#e2c078"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#a8472f", "#e2c078", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "coifCap",
+          "colours": ["#ecd9a8", "#a8472f"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 3
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 1.2
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "muster-bessa"
+        }
+      ]
+    },
+    {
+      "id": "hobb-daley",
+      "name": "Hobb Daley",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 102,
+        "ears": "round",
+        "skin": "#d79f74",
+        "hair": {
+          "style": "bald",
+          "colour": "#5a3524"
+        },
+        "beard": "full",
+        "face": {
+          "eyes": 1,
+          "brows": 1,
+          "nose": 3,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#5a5048",
+          "second": "#8a6a44"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#5a5048", "#8a6a44", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "hands": {
+          "piece": "gloves",
+          "colours": ["#5a3d26"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "stable",
+            "aside": 2.4
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "stable",
+            "aside": 2.4
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "stable",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "muster-hobb"
+        }
+      ]
+    },
+    {
+      "id": "pellam",
+      "name": "Pellam",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 95,
+        "ears": "round",
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "cropped",
+          "colour": "#b9863f"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 1,
+          "nose": 3,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#7a6a3c",
+          "second": "#cfae70"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#7a6a3c", "#cfae70", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "shrine",
+            "aside": 1.2
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "shrine",
+            "aside": 1.2
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "house-9",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "muster-pellam"
+        }
+      ]
+    },
+    {
+      "id": "edda-attwood",
+      "name": "Edda Attwood",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 100,
+        "ears": "round",
+        "skin": "#dca57c",
+        "hair": {
+          "style": "bun",
+          "colour": "#6b5a48"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 3,
+          "brows": 2,
+          "nose": 0,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#3f3d45",
+          "second": "#b9b0a0"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#3f3d45", "#b9b0a0", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "shrine",
+            "aside": -3.4
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "shrine",
+            "aside": -3.4
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "house-8",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "muster-edda"
+        }
+      ]
+    },
+    {
+      "id": "avice-dunmore",
+      "name": "Avice Dunmore",
+      "appearance": {
+        "build": "slight",
+        "form": "curved",
+        "height": 88,
+        "ears": "round",
+        "skin": "#e6b490",
+        "hair": {
+          "style": "bun",
+          "colour": "#d8d4cc"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 1,
+          "nose": 2,
+          "mouth": 3,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#6b3a4a",
+          "second": "#cfae70"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#6b3a4a", "#cfae70", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "back": {
+          "piece": "cloak",
+          "colours": ["#5a5044", "#cfae70"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "house-6",
+            "aside": 2
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "at": [-13.4, 153.8],
+            "faces": [0, -1]
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "house-6",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-boundary-stone",
+              "is": "unknown"
+            },
+            {
+              "time": "day"
+            },
+            {
+              "not": {
+                "hours": {
+                  "from": 18,
+                  "until": 23
+                }
+              }
+            }
+          ],
+          "sceneId": "muster-avice-day"
+        },
+        {
+          "sceneId": "muster-avice"
         }
       ]
     },
@@ -3426,32 +5440,189 @@
       "id": "garrick-stoll",
       "name": "Garrick Stoll",
       "appearance": {
-        "build": "heavy",
+        "build": "sturdy",
         "form": "broad",
-        "height": 103,
+        "height": 100,
+        "ears": "round",
+        "skin": "#dca57c",
+        "hair": {
+          "style": "cropped",
+          "colour": "#9a9690"
+        },
+        "beard": "short",
+        "face": {
+          "eyes": 1,
+          "brows": 1,
+          "nose": 2,
+          "mouth": 1,
+          "eyeColour": "#4f7a9a",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#5a4a3a",
+          "second": "#a8472f"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#5a4a3a", "#a8472f", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#9aa0a8", "#6b4a30"]
+        }
+      },
+      "stays": [
+        {
+          "when": [
+            {
+              "companion": "garrick-stoll",
+              "is": "away"
+            },
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "settlement": "ashfield",
+            "building": "stable",
+            "aside": -3
+          }
+        },
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "lodge-bench"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "inn",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "companion": "garrick-stoll",
+              "is": "away"
+            }
+          ],
+          "sceneId": "muster-rejoin-garrick"
+        },
+        {
+          "sceneId": "stow-garrick"
+        }
+      ]
+    },
+    {
+      "id": "joan-tull",
+      "name": "Joan Tull",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 96,
+        "ears": "round",
         "skin": "#e8b88e",
         "hair": {
-          "style": "shaggy",
-          "colour": "#5b3a22"
+          "style": "braid",
+          "colour": "#8d8578"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 0,
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#5d5a6a",
+          "second": "#cfae70"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#5d5a6a", "#cfae70", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "well-edge"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "house-5",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "stow-joan"
+        }
+      ]
+    },
+    {
+      "id": "bryony",
+      "name": "Bryony",
+      "appearance": {
+        "build": "slight",
+        "form": "curved",
+        "height": 80,
+        "ears": "round",
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "twinBraids",
+          "colour": "#a4502a"
         },
         "beard": "none",
         "face": {
           "eyes": 0,
-          "brows": 1,
-          "nose": 1,
+          "brows": 0,
+          "nose": 0,
           "mouth": 0,
           "eyeColour": "#6a4526",
-          "mark": "none"
+          "mark": "freckles"
         },
         "cloth": {
-          "main": "#5f7a3c",
+          "main": "#6d6a4a",
           "second": "#d9b566"
         }
       },
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": ["#5f7a3c", "#d9b566", "#6b4a30"]
+          "colours": ["#6d6a4a", "#d9b566", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
@@ -3464,77 +5635,174 @@
         "belt1": {
           "piece": "pouch",
           "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "belt2": {
-          "piece": "knife",
-          "colours": ["#6b4a30", "#9aa0a8"]
-        },
-        "hands": {
-          "piece": "gloves",
-          "colours": ["#5a3d26"]
         }
       },
-      "stays": [],
-      "scenes": []
+      "stays": [
+        {
+          "day": {
+            "settlement": "kingstead",
+            "spot": "goat-wall"
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-2",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "king-goatherd"
+        }
+      ]
     },
     {
-      "id": "idony-marsh",
-      "name": "Idony Marsh",
+      "id": "wymond-pyke",
+      "name": "Reeve Pyke",
       "appearance": {
-        "build": "average",
+        "build": "heavy",
         "form": "broad",
-        "height": 96,
-        "skin": "#e8b88e",
+        "height": 108,
+        "ears": "round",
+        "skin": "#e6b48a",
         "hair": {
-          "style": "long",
-          "colour": "#4a2f20"
+          "style": "short",
+          "colour": "#8d8578"
         },
-        "beard": "none",
+        "beard": "full",
         "face": {
-          "eyes": 2,
-          "brows": 0,
-          "nose": 0,
-          "mouth": 1,
+          "eyes": 0,
+          "brows": 1,
+          "nose": 3,
+          "mouth": 2,
           "eyeColour": "#6a4526",
           "mark": "none"
         },
         "cloth": {
-          "main": "#8a3f5a",
-          "second": "#ecd9a8"
+          "main": "#4d6b82",
+          "second": "#c9a45a"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "longCoat",
+          "colours": ["#4d6b82", "#c9a45a", "#6b4a30"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "kingstead",
+            "spot": "reeve-yard"
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "store",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "king-reeve"
+        }
+      ]
+    },
+    {
+      "id": "sela-thorne",
+      "name": "Sela Thorne",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 101,
+        "ears": "round",
+        "skin": "#d79f74",
+        "hair": {
+          "style": "cropped",
+          "colour": "#35231c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 3,
+          "brows": 2,
+          "nose": 0,
+          "mouth": 2,
+          "eyeColour": "#4b6a4a",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#4a5238",
+          "second": "#6b4a30"
         }
       },
       "outfit": {
         "body": {
           "piece": "tunic",
-          "colours": ["#8a3f5a", "#ecd9a8", "#6b4a30"]
+          "colours": ["#4a5238", "#6b4a30", "#6b4a30"]
         },
         "legs": {
           "piece": "hose",
           "colours": ["#5a5048"]
         },
         "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
+          "piece": "boots",
+          "colours": ["#453024"]
         },
         "belt1": {
           "piece": "pouch",
           "colours": ["#6b4a30", "#c9a04a"]
         },
-        "neck": {
-          "piece": "beads",
-          "colours": ["#ecd9a8", "#8a3f5a"]
-        },
-        "ring1": {
-          "piece": "ring",
-          "colours": ["#c9a04a"]
+        "back": {
+          "piece": "cloak",
+          "colours": ["#434a34", "#2e2c26"]
         }
       },
-      "stays": [],
-      "scenes": []
+      "stays": [
+        {
+          "when": [
+            {
+              "not": {
+                "chapter": "hill",
+                "orLater": true
+              }
+            }
+          ],
+          "day": {
+            "site": "wood-edge",
+            "spot": "hidden"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "when": [
+            {
+              "companion": "sela-thorne",
+              "is": "away"
+            }
+          ],
+          "sceneId": "muster-rejoin-sela"
+        },
+        {
+          "sceneId": "wild-sela"
+        }
+      ]
     },
     {
-      "id": "sela-thorne",
-      "name": "Sela Thorne",
+      "id": "odile",
+      "name": "Odile",
       "appearance": {
         "build": "average",
         "form": "curved",
@@ -3577,43 +5845,116 @@
           "colours": ["#5a3a24", "#c9a24a"]
         }
       },
-      "stays": [],
-      "scenes": []
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "lodge-desk"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "lodge",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "resident-odile"
+        }
+      ]
     },
     {
-      "id": "nell-ketch",
-      "name": "Nell Ketch",
+      "id": "mab-orrin",
+      "name": "Mab Orrin",
       "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 96,
+        "build": "sturdy",
+        "form": "curved",
+        "height": 98,
+        "ears": "round",
         "skin": "#e8b88e",
         "hair": {
-          "style": "long",
-          "colour": "#4a2f20"
+          "style": "bun",
+          "colour": "#8f5a2c"
         },
         "beard": "none",
         "face": {
-          "eyes": 2,
-          "brows": 0,
-          "nose": 0,
-          "mouth": 1,
+          "eyes": 1,
+          "brows": 1,
+          "nose": 2,
+          "mouth": 0,
           "eyeColour": "#6a4526",
           "mark": "none"
         },
         "cloth": {
-          "main": "#8a3f5a",
-          "second": "#ecd9a8"
+          "main": "#a8472f",
+          "second": "#e2c078"
         }
       },
       "outfit": {
         "body": {
-          "piece": "tunic",
-          "colours": ["#8a3f5a", "#ecd9a8", "#6b4a30"]
+          "piece": "dress",
+          "colours": ["#a8472f", "#e2c078", "#6b4a30"]
         },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "inn-door"
+          },
+          "evening": {
+            "settlement": "stowbridge",
+            "spot": "inn-yard"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "inn",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "perrin-stagg",
+      "name": "Perrin Stagg",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 101,
+        "ears": "round",
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "short",
+          "colour": "#8d8578"
+        },
+        "beard": "moustache",
+        "face": {
+          "eyes": 0,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#7d5538",
+          "second": "#cfae70"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "longCoat",
+          "colours": ["#7d5538", "#cfae70", "#6b4a30"]
         },
         "feet": {
           "piece": "shoes",
@@ -3623,16 +5964,900 @@
           "piece": "pouch",
           "colours": ["#6b4a30", "#c9a04a"]
         },
-        "neck": {
-          "piece": "beads",
-          "colours": ["#ecd9a8", "#8a3f5a"]
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
         },
-        "ring1": {
-          "piece": "ring",
-          "colours": ["#c9a04a"]
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#cfae70", "#7d5538"]
         }
       },
-      "stays": [],
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "granary-step"
+          },
+          "evening": {
+            "settlement": "stowbridge",
+            "spot": "scales"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "house-16",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "hew-teale",
+      "name": "Hew Teale",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 106,
+        "ears": "round",
+        "skin": "#dca57c",
+        "hair": {
+          "style": "cropped",
+          "colour": "#3c2a1e"
+        },
+        "beard": "full",
+        "face": {
+          "eyes": 2,
+          "brows": 2,
+          "nose": 3,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#5c4a3a",
+          "second": "#b98234"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#5c4a3a", "#b98234", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "smith-door"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "smithy",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "hanne-loder",
+      "name": "Hanne Loder",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 97,
+        "ears": "round",
+        "skin": "#f2d0b0",
+        "hair": {
+          "style": "braid",
+          "colour": "#b9863f"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 3,
+          "brows": 1,
+          "nose": 0,
+          "mouth": 1,
+          "eyeColour": "#5d7a46",
+          "mark": "freckles"
+        },
+        "cloth": {
+          "main": "#5f7a3c",
+          "second": "#e0d2ac"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#5f7a3c", "#e0d2ac", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "patrol": [
+              {
+                "settlement": "stowbridge",
+                "spot": "healer-door"
+              },
+              {
+                "settlement": "stowbridge",
+                "spot": "stall-north"
+              }
+            ],
+            "minutes": 50
+          },
+          "evening": {
+            "settlement": "stowbridge",
+            "spot": "healer-door"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "healer",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "eadric-moss",
+      "name": "Eadric Moss",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 103,
+        "ears": "round",
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "bald",
+          "colour": "#8d8578"
+        },
+        "beard": "full",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#6b6257",
+          "second": "#d8cba8"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "longCoat",
+          "colours": ["#6b6257", "#d8cba8", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "patrol": [
+              {
+                "settlement": "stowbridge",
+                "spot": "chapel-door"
+              },
+              {
+                "settlement": "stowbridge",
+                "spot": "chapel-yard"
+              }
+            ],
+            "minutes": 60
+          },
+          "evening": {
+            "settlement": "stowbridge",
+            "spot": "chapel-door"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "shrine",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "pip-carrow",
+      "name": "Pip Carrow",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 78,
+        "ears": "round",
+        "skin": "#f2d0b0",
+        "hair": {
+          "style": "shaggy",
+          "colour": "#a4502a"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 0,
+          "nose": 0,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "freckles"
+        },
+        "cloth": {
+          "main": "#4a6a8c",
+          "second": "#e0d2ac"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#4a6a8c", "#e0d2ac", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "patrol": [
+              {
+                "settlement": "stowbridge",
+                "spot": "gate-inside"
+              },
+              {
+                "settlement": "stowbridge",
+                "spot": "gate-outside"
+              }
+            ],
+            "minutes": 30
+          },
+          "evening": {
+            "settlement": "stowbridge",
+            "spot": "gate-inside"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "house-3",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "wenna-hask",
+      "name": "Wenna Hask",
+      "appearance": {
+        "build": "slight",
+        "form": "curved",
+        "height": 89,
+        "ears": "round",
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "bun",
+          "colour": "#b8b2a6"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 1,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#4a4f63",
+          "second": "#b9b09a"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#4a4f63", "#b9b09a", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "coifCap",
+          "colours": ["#b9b09a", "#4a4f63"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "wash-line"
+          },
+          "evening": {
+            "settlement": "stowbridge",
+            "spot": "wash-line"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "house-23",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "dilys-crome",
+      "name": "Dilys Crome",
+      "appearance": {
+        "build": "sturdy",
+        "form": "curved",
+        "height": 95,
+        "ears": "round",
+        "skin": "#dca57c",
+        "hair": {
+          "style": "ponytail",
+          "colour": "#6b4426"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 3,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#b98234",
+          "second": "#6b3a26"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "stowbridge",
+            "spot": "stall-south"
+          },
+          "night": {
+            "settlement": "stowbridge",
+            "building": "house-7",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "alys-pyke",
+      "name": "Alys Pyke",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 97,
+        "ears": "round",
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "bun",
+          "colour": "#a89a86"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 0,
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#4d6b82",
+          "second": "#e0d2ac"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#4d6b82", "#e0d2ac", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "head": {
+          "piece": "coifCap",
+          "colours": ["#e0d2ac", "#4d6b82"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "patrol": [
+              {
+                "settlement": "kingstead",
+                "spot": "reeve-door"
+              },
+              {
+                "settlement": "kingstead",
+                "spot": "green-sweeper"
+              }
+            ],
+            "minutes": 70
+          },
+          "evening": {
+            "settlement": "kingstead",
+            "spot": "reeve-door"
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "store",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "merrin-holt",
+      "name": "Merrin Holt",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 102,
+        "ears": "round",
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "short",
+          "colour": "#8f5a2c"
+        },
+        "beard": "short",
+        "face": {
+          "eyes": 2,
+          "brows": 1,
+          "nose": 2,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#5f7a3c",
+          "second": "#d9b566"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#5f7a3c", "#d9b566", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "kingstead",
+            "spot": "stackyard"
+          },
+          "evening": {
+            "settlement": "kingstead",
+            "spot": "house-6-door"
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-6",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "sib-harrow",
+      "name": "Sib Harrow",
+      "appearance": {
+        "build": "sturdy",
+        "form": "curved",
+        "height": 96,
+        "ears": "round",
+        "skin": "#f0c8a2",
+        "hair": {
+          "style": "braid",
+          "colour": "#a4502a"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 0,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "freckles"
+        },
+        "cloth": {
+          "main": "#a8472f",
+          "second": "#e2c078"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#a8472f", "#e2c078", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "patrol": [
+              {
+                "settlement": "kingstead",
+                "thing": "well",
+                "aside": 1
+              },
+              {
+                "settlement": "kingstead",
+                "spot": "goat-gate"
+              }
+            ],
+            "minutes": 60
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-2",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "cuddy-lowe",
+      "name": "Cuddy Lowe",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 100,
+        "ears": "round",
+        "skin": "#c98f64",
+        "hair": {
+          "style": "shaggy",
+          "colour": "#b8b2a6"
+        },
+        "beard": "short",
+        "face": {
+          "eyes": 0,
+          "brows": 2,
+          "nose": 3,
+          "mouth": 2,
+          "eyeColour": "#4f7a9a",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#4a6a8c",
+          "second": "#cfae70"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#4a6a8c", "#cfae70", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#cfae70", "#4a6a8c"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "kingstead",
+            "spot": "fish-racks"
+          },
+          "evening": {
+            "settlement": "kingstead",
+            "spot": "boats"
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-11",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "nan-tibbet",
+      "name": "Nan Tibbet",
+      "appearance": {
+        "build": "slight",
+        "form": "curved",
+        "height": 88,
+        "ears": "round",
+        "skin": "#e8b88e",
+        "hair": {
+          "style": "bun",
+          "colour": "#d6d0c4"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 1,
+          "eyeColour": "#6a4526",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#6d5a6a",
+          "second": "#d8cba8"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#6d5a6a", "#d8cba8", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "patrol": [
+              {
+                "settlement": "kingstead",
+                "spot": "chapel-door"
+              },
+              {
+                "settlement": "kingstead",
+                "spot": "chapel-yard"
+              }
+            ],
+            "minutes": 50
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-8",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "robin-arkle",
+      "name": "Robin Arkle",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 99,
+        "ears": "round",
+        "skin": "#dca57c",
+        "hair": {
+          "style": "bob",
+          "colour": "#6b4426"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 3,
+          "brows": 0,
+          "nose": 1,
+          "mouth": 0,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#6d6a4a",
+          "second": "#e2c078"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#6d6a4a", "#e2c078", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "settlement": "kingstead",
+            "spot": "orchard"
+          },
+          "evening": {
+            "settlement": "kingstead",
+            "spot": "pond-side"
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-10",
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "id": "hal-gedge",
+      "name": "Hal Gedge",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 80,
+        "ears": "round",
+        "skin": "#f2d0b0",
+        "hair": {
+          "style": "cropped",
+          "colour": "#b9863f"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 0,
+          "nose": 0,
+          "mouth": 3,
+          "eyeColour": "#6a4526",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#7d5538",
+          "second": "#d9b566"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#7d5538", "#d9b566", "#6b4a30"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#6b4a30"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6b4a30", "#c9a04a"]
+        },
+        "legs": {
+          "piece": "hose",
+          "colours": ["#5a5048"]
+        }
+      },
+      "stays": [
+        {
+          "day": {
+            "patrol": [
+              {
+                "settlement": "kingstead",
+                "spot": "pond-side"
+              },
+              {
+                "settlement": "kingstead",
+                "spot": "north-shutters"
+              }
+            ],
+            "minutes": 30
+          },
+          "evening": {
+            "settlement": "kingstead",
+            "spot": "north-shutters"
+          },
+          "night": {
+            "settlement": "kingstead",
+            "building": "house-3",
+            "indoors": true
+          }
+        }
+      ],
       "scenes": []
     }
   ]

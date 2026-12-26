@@ -12,25 +12,217 @@
       "ground": [
         {
           "do": "fill",
-          "height": 20.5,
-          "from": "sea",
-          "bank": 58,
-          "rough": 2,
-          "at": [20, 215],
-          "faces": [0, -1],
-          "size": [95, 12]
+          "height": [8.5, 12.5, 17, 20.5, 18.5, 13.5, 8.5],
+          "bank": 50,
+          "line": [
+            [-96, 236],
+            [-60, 226],
+            [-25, 218],
+            [20, 215],
+            [62, 217],
+            [104, 226],
+            [140, 240]
+          ],
+          "width": 12,
+          "rough": 1.5,
+          "from": "sea"
+        },
+        {
+          "do": "add",
+          "height": 1.6,
+          "bank": 9,
+          "at": [38, 224],
+          "radius": 4,
+          "rough": 2
+        },
+        {
+          "do": "add",
+          "height": 1.1,
+          "bank": 9,
+          "at": [-14, 221],
+          "radius": 3,
+          "rough": 2
         }
       ],
       "lanes": [],
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
-      "plants": [],
+      "things": [
+        {
+          "kind": "log-seat",
+          "at": [28.6, 214.4],
+          "faces": [-0.3, -1]
+        },
+        {
+          "kind": "rim-grass",
+          "at": [22.6, 203.4],
+          "faces": [0, -1],
+          "count": 6,
+          "step": [4, 0.35]
+        },
+        {
+          "kind": "rim-grass",
+          "at": [11.6, 203.8],
+          "faces": [0, -1],
+          "count": 5,
+          "step": [-4, 0.5]
+        },
+        {
+          "kind": "rim-grass",
+          "at": [25, 201.6],
+          "faces": [0, -1],
+          "count": 4,
+          "step": [4.4, 0.4]
+        }
+      ],
+      "plants": [
+        {
+          "species": "great-oak",
+          "at": [37, 222],
+          "turn": 40,
+          "size": 1,
+          "variety": 0
+        },
+        {
+          "species": "crag",
+          "at": [-13, 220],
+          "turn": 298,
+          "size": 0.8
+        },
+        {
+          "species": "boulder",
+          "at": [-9, 216.4],
+          "turn": 29,
+          "size": 1.1
+        },
+        {
+          "species": "stones",
+          "at": [-6.6, 213],
+          "turn": 259,
+          "size": 1.2
+        },
+        {
+          "species": "boulder",
+          "at": [1.6, 221.6],
+          "turn": 109,
+          "size": 0.7
+        },
+        {
+          "species": "stones",
+          "at": [12.6, 206.8],
+          "turn": 19,
+          "size": 1
+        },
+        {
+          "species": "boulder",
+          "at": [49, 209.6],
+          "turn": 44,
+          "size": 1.2
+        },
+        {
+          "species": "stones",
+          "at": [52.6, 212.4],
+          "turn": 222,
+          "size": 1.1
+        },
+        {
+          "species": "crag",
+          "at": [57, 219],
+          "turn": 214,
+          "size": 0.55
+        },
+        {
+          "species": "stones",
+          "at": [26.6, 203.4],
+          "turn": 35,
+          "size": 0.8
+        },
+        {
+          "species": "boulder",
+          "at": [-1, 240],
+          "turn": 123,
+          "size": 0.9
+        },
+        {
+          "species": "bush",
+          "at": [-18, 214],
+          "turn": 46,
+          "size": 1
+        },
+        {
+          "species": "bush",
+          "at": [-20.4, 216.6],
+          "turn": 282,
+          "size": 0.7
+        },
+        {
+          "species": "bush",
+          "at": [47, 226],
+          "turn": 217,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [5.4, 226.4],
+          "turn": 30,
+          "size": 0.8
+        },
+        {
+          "species": "bush",
+          "at": [35, 206],
+          "turn": 289,
+          "size": 0.7
+        },
+        {
+          "species": "bush",
+          "at": [12, 238],
+          "turn": 63,
+          "size": 0.9
+        },
+        {
+          "species": "thorn",
+          "at": [-2, 230.5],
+          "turn": 114,
+          "size": 0.9
+        }
+      ],
       "cleared": [
         {
           "at": [20, 205],
           "radius": 45
+        },
+        {
+          "at": [20, 235],
+          "radius": 40
+        },
+        {
+          "at": [-22, 256],
+          "radius": 20
+        },
+        {
+          "at": [-50, 280],
+          "radius": 20
+        },
+        {
+          "at": [-78, 304],
+          "radius": 20
+        },
+        {
+          "at": [-62, 212],
+          "radius": 18
+        },
+        {
+          "at": [-92, 212],
+          "radius": 18
+        },
+        {
+          "at": [84, 250],
+          "radius": 20
+        },
+        {
+          "at": [116, 270],
+          "radius": 20
         }
       ],
       "spots": [
@@ -45,10 +237,17 @@
           "at": [20, 250],
           "faces": [0, -1],
           "note": "The foot of the hill, coming home: the smoke is one column."
+        },
+        {
+          "id": "under-the-tree",
+          "at": [30, 216.8],
+          "faces": [-0.3, -1],
+          "note": "Whoever sits under the old oak."
         }
       ],
       "seenFrom": 45,
       "says": ["All of Ashfield, from up here."],
+      "view": "film",
       "marked": "start"
     },
     {
@@ -62,30 +261,131 @@
       "ground": [
         {
           "do": "cut",
-          "from": "sea",
-          "height": [2.2, -0.2, -1, -0.3, -0.3, -1, -1.2, -1.3],
-          "bank": 20,
-          "rough": 1.5,
+          "height": [6, 5, 4, 3.6, 3.4, 3.4, 3.4, 3.2, 3, 3, 3, 3],
+          "bank": 46,
           "line": [
             [175, 612],
-            [115, 588],
+            [140, 601],
+            [110, 588],
             [82, 571],
-            [62, 562],
-            [48, 558],
-            [20, 555],
-            [-50, 566],
+            [66, 563],
+            [55, 560],
+            [44, 559],
+            [20, 556],
+            [-14, 563],
+            [-50, 567],
+            [-90, 573],
             [-125, 578]
           ],
-          "width": 5
+          "width": 16,
+          "rough": 3,
+          "from": "sea"
+        },
+        {
+          "do": "cut",
+          "height": [2.4, 0.5, -0.5, -0.8, -0.55, -0.5, -0.6, -0.9, -1.05, -1.1, -1.2, -1.3],
+          "bank": 10,
+          "line": [
+            [175, 612],
+            [140, 601],
+            [110, 588],
+            [82, 571],
+            [66, 563],
+            [55, 560],
+            [44, 559],
+            [20, 556],
+            [-14, 563],
+            [-50, 567],
+            [-90, 573],
+            [-125, 578]
+          ],
+          "width": 3,
+          "rough": 1.2,
+          "from": "sea"
+        },
+        {
+          "do": "fill",
+          "height": [-0.34, -0.38, -0.34],
+          "bank": 2.4,
+          "line": [
+            [53.6, 556],
+            [55, 560],
+            [56.2, 564]
+          ],
+          "width": 3,
+          "from": "sea"
         }
       ],
       "lanes": [],
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
-      "plants": [],
-      "cleared": [],
+      "things": [
+        {
+          "kind": "prints",
+          "at": [52, 552.6],
+          "faces": [0.1, -1]
+        },
+        {
+          "kind": "prints",
+          "at": [56.4, 567.6],
+          "faces": [0.2, 1]
+        },
+        {
+          "kind": "wheel-scrapes",
+          "at": [54.4, 551.4],
+          "faces": [0.1, 1]
+        },
+        {
+          "kind": "wheel-scrapes",
+          "at": [56.8, 569],
+          "faces": [0.2, 1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "willow",
+          "at": [43, 551],
+          "turn": 52,
+          "size": 1
+        },
+        {
+          "species": "boulder",
+          "at": [47.6, 558],
+          "turn": 297,
+          "size": 0.9
+        },
+        {
+          "species": "stones",
+          "at": [61, 561.6],
+          "turn": 292,
+          "size": 1
+        },
+        {
+          "species": "boulder",
+          "at": [63.6, 558.4],
+          "turn": 327,
+          "size": 0.7
+        },
+        {
+          "species": "willow",
+          "at": [68, 569.6],
+          "turn": 96,
+          "size": 0.9
+        },
+        {
+          "species": "log",
+          "at": [41.6, 565],
+          "turn": 190,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [55, 560],
+          "radius": 10
+        }
+      ],
       "spots": [
         {
           "id": "south-bank",
@@ -116,15 +416,31 @@
           "do": "cut",
           "height": -7,
           "bank": 8,
-          "rough": 2.5,
+          "rough": 3.5,
           "at": [20, 890],
-          "radius": 32
+          "radius": 31
+        },
+        {
+          "do": "cut",
+          "height": -7,
+          "bank": 7,
+          "rough": 2.5,
+          "at": [37, 884],
+          "radius": 13
+        },
+        {
+          "do": "cut",
+          "height": -7,
+          "bank": 7,
+          "rough": 2.5,
+          "at": [5, 898],
+          "radius": 12
         },
         {
           "do": "cut",
           "height": [-7, -3.6, 0],
           "bank": 5,
-          "rough": 0.8,
+          "rough": 1.2,
           "line": [
             [20, 864],
             [13, 842],
@@ -136,7 +452,7 @@
           "do": "cut",
           "height": [-7, -3.8, 0],
           "bank": 5,
-          "rough": 0.8,
+          "rough": 1.2,
           "line": [
             [44, 892],
             [68, 899],
@@ -148,80 +464,639 @@
           "do": "fill",
           "height": -5.6,
           "bank": 0.7,
-          "at": [20, 911],
+          "at": [20, 911.5],
           "faces": [0, -1],
-          "size": [12, 7]
+          "size": [14, 9]
         },
         {
           "do": "fill",
           "height": [-5.6, -7],
-          "bank": 0.5,
+          "bank": 0.4,
           "line": [
-            [25, 911],
-            [32, 911]
+            [20, 907.4],
+            [20, 904]
           ],
           "width": 2.4
+        },
+        {
+          "do": "fill",
+          "height": -4.7,
+          "bank": 0.8,
+          "rough": 0.4,
+          "at": [47.5, 900.5],
+          "radius": 2
+        },
+        {
+          "do": "fill",
+          "height": [-7, -4.7],
+          "bank": 0.8,
+          "line": [
+            [43, 903.4],
+            [46.6, 901]
+          ],
+          "width": 2
         }
       ],
       "lanes": [
         [
           [20, 866],
-          [20, 884],
-          [20, 904]
+          [19, 876],
+          [21.5, 884],
+          [20.5, 896],
+          [20, 903]
         ],
         [
           [46, 892],
+          [36, 890.5],
           [24, 888]
+        ],
+        [
+          [17, 888],
+          [12, 891],
+          [9.5, 892]
+        ],
+        [
+          [18, 880],
+          [12, 880.5],
+          [10, 880]
+        ],
+        [
+          [21, 898],
+          [13, 904],
+          [11.5, 911],
+          [14, 917.5],
+          [20, 919]
+        ],
+        [
+          [24, 892],
+          [29, 895],
+          [33, 903],
+          [30, 904.5]
         ]
       ],
       "yards": [
         {
-          "at": [20, 890],
-          "faces": [0, -1],
-          "size": [16, 14]
+          "at": [20, 888.5],
+          "faces": [0.4, -1],
+          "size": [11, 9]
+        },
+        {
+          "at": [18.5, 891],
+          "faces": [1, 0.5],
+          "size": [10, 8]
+        },
+        {
+          "at": [20, 901.5],
+          "faces": [0.1, -1],
+          "size": [10, 5]
+        },
+        {
+          "at": [28.5, 898],
+          "faces": [-0.7, -1],
+          "size": [6, 4]
+        },
+        {
+          "at": [39, 885.6],
+          "faces": [0.2, 1],
+          "size": [6, 5]
+        },
+        {
+          "at": [14.5, 866],
+          "faces": [0.1, 1],
+          "size": [8, 4]
+        },
+        {
+          "at": [29.5, 905.4],
+          "faces": [0, 1],
+          "size": [7, 6]
+        },
+        {
+          "at": [20, 911.4],
+          "faces": [0, 1],
+          "size": [16.4, 12.6]
+        },
+        {
+          "at": [20, 891],
+          "faces": [0.3, 1],
+          "size": [24, 9]
+        },
+        {
+          "at": [19, 893],
+          "faces": [1, 0.8],
+          "size": [15, 15]
+        },
+        {
+          "at": [33, 889],
+          "faces": [0.2, 1],
+          "size": [10, 8]
+        },
+        {
+          "at": [20.5, 878],
+          "faces": [-0.2, 1],
+          "size": [8, 14]
+        },
+        {
+          "at": [9, 897],
+          "faces": [0.3, 1],
+          "size": [8, 10]
+        },
+        {
+          "at": [34.5, 901.5],
+          "faces": [0.6, 1],
+          "size": [9, 6]
+        },
+        {
+          "at": [8.6, 882],
+          "faces": [0.2, 1],
+          "size": [6, 9]
+        },
+        {
+          "at": [29.8, 878.4],
+          "faces": [0.5, 1],
+          "size": [5, 4]
+        },
+        {
+          "at": [13, 911],
+          "faces": [0.2, 1],
+          "size": [5, 12]
+        },
+        {
+          "at": [6.6, 907.4],
+          "faces": [0.4, 1],
+          "size": [3, 2.8]
+        },
+        {
+          "at": [27.6, 869.4],
+          "faces": [0.4, 1],
+          "size": [3, 2.8]
+        },
+        {
+          "at": [27, 883.4],
+          "faces": [0.4, 1],
+          "size": [3, 2.8]
+        },
+        {
+          "at": [13.6, 898.8],
+          "faces": [0.4, 1],
+          "size": [3, 2.8]
+        },
+        {
+          "at": [22.4, 875],
+          "faces": [0.4, 1],
+          "size": [3, 2.8]
+        },
+        {
+          "at": [34.6, 887.6],
+          "faces": [0.4, 1],
+          "size": [3, 2.8]
+        },
+        {
+          "at": [15.6, 892.6],
+          "faces": [0.4, 1],
+          "size": [3.6, 3.4]
+        },
+        {
+          "at": [25.6, 891],
+          "faces": [0.4, 1],
+          "size": [3.6, 3.4]
+        },
+        {
+          "at": [24.4, 897.6],
+          "faces": [0.4, 1],
+          "size": [3.6, 3.4]
+        },
+        {
+          "at": [17.2, 874],
+          "faces": [0.4, 1],
+          "size": [3.6, 3.4]
         }
       ],
       "buildings": [],
       "fields": [],
       "things": [
         {
-          "kind": "cook-fire",
-          "at": [20, 890],
-          "faces": [0, -1]
+          "kind": "spit-fire",
+          "at": [20, 888.5],
+          "faces": [0.25, -1]
         },
         {
-          "kind": "brazier",
-          "at": [15, 909],
-          "faces": [0, -1]
+          "kind": "shelter-frame",
+          "at": [6.5, 892],
+          "faces": [1, -0.15]
         },
         {
-          "kind": "lean-to",
-          "at": [4, 884],
+          "kind": "shelter-frame",
+          "at": [9.5, 900.8],
+          "faces": [1, -0.8]
+        },
+        {
+          "kind": "shelter-canvas",
+          "at": [9.5, 900.8],
+          "faces": [1, -0.8]
+        },
+        {
+          "kind": "shelter-frame",
+          "at": [32, 898],
+          "faces": [-0.7, -1]
+        },
+        {
+          "kind": "shelter-frame",
+          "at": [37, 905.6],
+          "faces": [-1, -0.5]
+        },
+        {
+          "kind": "shelter-hides",
+          "at": [37, 905.6],
+          "faces": [-1, -0.5]
+        },
+        {
+          "kind": "shelter-frame",
+          "at": [7.5, 879.3],
+          "faces": [1, 0.5]
+        },
+        {
+          "kind": "shelter-hides",
+          "at": [7.5, 879.3],
+          "faces": [1, 0.5]
+        },
+        {
+          "kind": "shelter-frame",
+          "at": [31.5, 876.5],
+          "faces": [-0.6, 1]
+        },
+        {
+          "kind": "shelter-canvas",
+          "at": [31.5, 876.5],
+          "faces": [-0.6, 1]
+        },
+        {
+          "kind": "washing",
+          "at": [7.8, 885.8],
           "faces": [1, 0]
         },
         {
-          "kind": "barrels",
-          "at": [22.4, 934],
-          "faces": [-1, 0]
+          "kind": "marked-sacks",
+          "at": [12.4, 889.2],
+          "faces": [1, -0.2]
         },
         {
-          "kind": "brazier",
-          "at": [20, 953],
+          "kind": "marked-sacks",
+          "at": [28.2, 900],
+          "faces": [-0.4, -1]
+        },
+        {
+          "kind": "marked-sacks",
+          "at": [14.6, 902.2],
+          "faces": [0.6, -1]
+        },
+        {
+          "kind": "tool-bundle",
+          "at": [14.8, 886],
+          "faces": [0.8, 1]
+        },
+        {
+          "kind": "tool-bundle",
+          "at": [33.6, 901.8],
+          "faces": [-1, 0.4]
+        },
+        {
+          "kind": "blue-wheel",
+          "at": [29.4, 894.8],
+          "faces": [-0.35, -1]
+        },
+        {
+          "kind": "weapon-heap",
+          "at": [10.2, 895.5],
+          "faces": [1, -0.1]
+        },
+        {
+          "kind": "spoils",
+          "at": [34.6, 893.4],
+          "faces": [-1, -0.4]
+        },
+        {
+          "kind": "spoils",
+          "at": [11.4, 883.4],
+          "faces": [0.4, 1]
+        },
+        {
+          "kind": "goat-pen",
+          "at": [39, 885.6],
+          "faces": [0.1, 1]
+        },
+        {
+          "kind": "timber-deck",
+          "at": [20, 911.5],
           "faces": [0, -1]
         },
         {
-          "kind": "bedrolls",
-          "at": [14.4, 949],
-          "faces": [1, 0]
+          "kind": "chief-shelter",
+          "at": [20, 914.2],
+          "faces": [0, -1]
         },
         {
-          "kind": "brazier",
-          "at": [45.5, 964],
+          "kind": "war-drum",
+          "at": [17.6, 909.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "crow-banner",
+          "at": [13.9, 907.8],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "store-frame",
+          "at": [29.4, 908.4],
           "faces": [0, -1]
         },
         {
           "kind": "stores",
-          "at": [51, 964.6],
+          "at": [32.4, 905.7],
+          "faces": [-1, 0]
+        },
+        {
+          "kind": "spoils",
+          "at": [32.9, 909.2],
+          "faces": [-1, -0.3]
+        },
+        {
+          "kind": "brazier",
+          "at": [23.8, 904.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "brazier",
+          "at": [42.6, 894.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "tree-floor",
+          "at": [4.3, 873.5],
+          "faces": [1, 0.3]
+        },
+        {
+          "kind": "tree-floor",
+          "at": [44, 874.6],
+          "faces": [-1, 0.3]
+        },
+        {
+          "kind": "midden",
+          "at": [6.6, 907.4],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "midden",
+          "at": [27.6, 869.4],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "scraps",
+          "at": [7.6, 875.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "scraps",
+          "at": [40.6, 877.4],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "scraps",
+          "at": [44.4, 899],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "scraps",
+          "at": [23.6, 884.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "scraps",
+          "at": [16.4, 891.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "scraps",
+          "at": [27, 888],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "scraps",
+          "at": [22.5, 866],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "ash-stain",
+          "at": [27, 883.4],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "ash-stain",
+          "at": [13.6, 898.8],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "ash-stain",
+          "at": [22.4, 875],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "ash-stain",
+          "at": [34.6, 887.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [16, 858.4],
+          "faces": [-0.35, -0.7]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [23.4, 861],
+          "faces": [0.3, -0.86]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [9, 843],
+          "faces": [0.07, -0.27]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [16.6, 840],
+          "faces": [-0.88, 0.01]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [13.4, 822],
+          "faces": [-0.93, -0.13]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [50, 888.2],
+          "faces": [-0.86, -0.82]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [49.6, 895.4],
+          "faces": [-0.15, 0.65]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [69, 894.8],
+          "faces": [-0.75, -0.55]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [66, 902.4],
+          "faces": [0.25, 0.9]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [86, 892.6],
+          "faces": [0.15, -0.21]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [-7, 884],
+          "faces": [0.95, -0.91]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [-3, 872],
+          "faces": [0.72, -0.42]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [44, 868],
+          "faces": [-0.71, -0.76]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [27.4, 857.6],
+          "faces": [-0.38, 0.63]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [-8.6, 902],
+          "faces": [-0.64, 0.16]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [49.4, 880],
+          "faces": [0.28, -0.26]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [1, 865],
+          "faces": [0.1, -0.87]
+        },
+        {
+          "kind": "mouth-props",
+          "at": [20, 928.3],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [16.6, 921],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "fat-lamp",
+          "at": [23.2, 918.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "fat-lamp",
+          "at": [21.9, 941.5],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "fat-lamp",
+          "at": [13.2, 946.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "fat-lamp",
+          "at": [23.2, 955],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "loot-heap",
+          "at": [13.4, 951.6],
+          "faces": [1, -0.15]
+        },
+        {
+          "kind": "marked-sacks",
+          "at": [15.4, 956],
+          "faces": [0.35, -1]
+        },
+        {
+          "kind": "marked-sacks",
+          "at": [19.4, 956.6],
+          "faces": [-0.1, -1]
+        },
+        {
+          "kind": "cave-shelf",
+          "at": [22.6, 947.2],
+          "faces": [-1, 0.5]
+        },
+        {
+          "kind": "tool-bundle",
+          "at": [17.6, 953.4],
+          "faces": [0.7, 1]
+        },
+        {
+          "kind": "sleepers",
+          "at": [32.6, 941.4],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "fat-lamp",
+          "at": [35.6, 944.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "tally-stone",
+          "at": [29, 943.6],
+          "faces": [1, 0]
+        },
+        {
+          "kind": "fat-lamp",
+          "at": [34.6, 953.9],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "fat-lamp",
+          "at": [45, 958],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "fat-lamp",
+          "at": [55.6, 959],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "still-pool",
+          "at": [50, 961],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "fat-lamp",
+          "at": [46.6, 967],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "blank-door",
+          "at": [50.6, 968],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "feather-rows",
+          "at": [50.6, 966],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "scraps",
+          "at": [44.6, 964.6],
           "faces": [0, -1]
         }
       ],
@@ -254,12 +1129,12 @@
           "id": "first-room",
           "at": [18, 949],
           "faces": [0, -1],
-          "note": "Someone in the first room."
+          "note": "Someone in the first room, that of the loot."
         },
         {
           "id": "far-room",
-          "at": [50, 960],
-          "faces": [-1, 0],
+          "at": [46, 961],
+          "faces": [1, 0],
           "note": "Someone at the end of the cave."
         },
         {
@@ -276,49 +1151,49 @@
         },
         {
           "id": "under-the-oak",
-          "at": [11, 868],
+          "at": [10.4, 868.6],
           "faces": [0, 1],
           "note": "Where the hero sleeps after the fight."
         },
         {
           "id": "by-the-oak",
-          "at": [14, 870],
+          "at": [14.5, 869],
           "faces": [0, -1],
           "note": "Whoever stands before the seven."
         },
         {
           "id": "the-seven",
-          "at": [15, 867],
-          "faces": [0, 1],
-          "note": "Where the seven are laid."
+          "at": [14.5, 867],
+          "faces": [0, -1],
+          "note": "Where the seven are laid: a row of 7.4 metres, 2.5 south of here, heads south."
         },
         {
           "id": "map-wall",
-          "at": [24, 914],
+          "at": [22.7, 911.7],
           "faces": [0, 1],
           "note": "Before the skin on the wall of the big shelter."
         },
         {
           "id": "sacks",
-          "at": [12, 890],
+          "at": [14.4, 889.1],
           "faces": [-1, 0],
           "note": "The grain sacks."
         },
         {
           "id": "wheel",
-          "at": [29, 892],
-          "faces": [1, 0],
+          "at": [28.8, 893.2],
+          "faces": [0.3, 1],
           "note": "The wheel of the Ketches’ cart."
         },
         {
           "id": "banner",
-          "at": [17, 913],
+          "at": [14.4, 905],
           "faces": [0, 1],
           "note": "The banner of feathers."
         },
         {
           "id": "weapons",
-          "at": [11, 896],
+          "at": [12.2, 895.3],
           "faces": [-1, 0],
           "note": "The rack of small weapons."
         },
@@ -330,25 +1205,3015 @@
         },
         {
           "id": "calts-pack",
-          "at": [28, 904],
-          "faces": [1, 0],
+          "at": [28, 903.6],
+          "faces": [0, 1],
           "note": "Calt’s pack."
         },
         {
           "id": "by-calt",
-          "at": [27, 906],
+          "at": [29.2, 906.2],
+          "faces": [0, 1],
+          "note": "Whoever kneels by Calt, before the lean-to."
+        },
+        {
+          "id": "south-wood",
+          "at": [17, 853],
+          "faces": [0, 1],
+          "note": "The battle: outside the south way."
+        },
+        {
+          "id": "south-entry",
+          "at": [20, 870],
+          "faces": [0, 1],
+          "note": "The battle: just inside the south way."
+        },
+        {
+          "id": "east-entry",
+          "at": [42, 891.4],
+          "faces": [-1, 0],
+          "note": "The battle: just inside the east way."
+        },
+        {
+          "id": "east-out",
+          "at": [56, 895.5],
           "faces": [1, 0],
-          "note": "Whoever kneels by Calt."
+          "note": "The battle: where those who flee are gone."
+        },
+        {
+          "id": "lookout-west",
+          "at": [7, 875.4],
+          "faces": [1, -1],
+          "note": "The battle: archer at the foot of the floor in the oak."
+        },
+        {
+          "id": "lookout-east",
+          "at": [41, 876],
+          "faces": [-1, -0.6],
+          "note": "The battle: archer at the foot of the eastern floor."
+        },
+        {
+          "id": "lookout-rock",
+          "at": [47.4, 900.4],
+          "faces": [1, -0.4],
+          "note": "A guard on the rock over the east way."
+        },
+        {
+          "id": "fire-pit",
+          "at": [20, 886.2],
+          "faces": [0, -1],
+          "note": "The battle: before the fire."
+        },
+        {
+          "id": "shelters-west",
+          "at": [9.6, 891.6],
+          "faces": [1, 0],
+          "note": "The battle: before the shelters in the west."
+        },
+        {
+          "id": "shelters-east",
+          "at": [30, 892.4],
+          "faces": [-1, 0],
+          "note": "The battle: before the shelters in the east."
+        },
+        {
+          "id": "pen",
+          "at": [35.4, 888.4],
+          "faces": [1, -0.4],
+          "note": "The battle: by the goats."
+        },
+        {
+          "id": "stair",
+          "at": [20, 902.6],
+          "faces": [0, -1],
+          "note": "The foot of the stair; Dorran holds it."
+        },
+        {
+          "id": "platform",
+          "at": [20, 910.4],
+          "faces": [0, -1],
+          "note": "The battle: the head of the stair."
+        },
+        {
+          "id": "drum",
+          "at": [17.6, 911],
+          "faces": [0, -1],
+          "note": "The drummer, behind the war drum."
+        },
+        {
+          "id": "blind-corner",
+          "at": [31, 903.4],
+          "faces": [-1, 1],
+          "note": "Where the last one lies, unseen from the stair."
+        },
+        {
+          "id": "stores",
+          "at": [30.4, 903.2],
+          "faces": [1, 0.6],
+          "note": "Mara, by the stores."
+        },
+        {
+          "id": "cave-mouth",
+          "at": [20, 924],
+          "faces": [0, -1],
+          "note": "Someone before the cave."
+        },
+        {
+          "id": "cave-loot",
+          "at": [15.8, 951.4],
+          "faces": [-1, 0],
+          "note": "Before the goods of other villages."
+        },
+        {
+          "id": "cave-grain",
+          "at": [17.4, 954.2],
+          "faces": [0, 1],
+          "note": "Before Ashfield’s grain in the cave."
+        },
+        {
+          "id": "sleeping-hole",
+          "at": [32.4, 944.4],
+          "faces": [0, -1],
+          "note": "Where the band sleeps."
+        },
+        {
+          "id": "straw-doll",
+          "at": [34, 942.6],
+          "faces": [1, -0.3],
+          "note": "Before a doll of straw among the beds."
+        },
+        {
+          "id": "tally-stone",
+          "at": [30.4, 943.6],
+          "faces": [-1, 0],
+          "note": "Before the strokes of their days."
+        },
+        {
+          "id": "still-pool",
+          "at": [46.4, 963.4],
+          "faces": [1, -0.6],
+          "note": "At the edge of the water."
+        },
+        {
+          "id": "blank-door",
+          "at": [48.8, 966],
+          "faces": [0.8, 1],
+          "note": "Before the door that is only rock."
         }
       ],
-      "plants": [],
+      "plants": [
+        {
+          "species": "oak",
+          "at": [7.4, 864.4],
+          "turn": 30,
+          "size": 1.7
+        },
+        {
+          "species": "oak",
+          "at": [4.3, 873.5],
+          "turn": 316,
+          "size": 1.45
+        },
+        {
+          "species": "beech",
+          "at": [44, 874.6],
+          "turn": 105,
+          "size": 1.35
+        },
+        {
+          "species": "spruce",
+          "at": [-25.4, 891.0],
+          "turn": 232,
+          "size": 1.21
+        },
+        {
+          "species": "oak",
+          "at": [-7.1, 922.1],
+          "turn": 41,
+          "size": 1.35
+        },
+        {
+          "species": "spruce",
+          "at": [-20.4, 869.6],
+          "turn": 147,
+          "size": 1.33
+        },
+        {
+          "species": "beech",
+          "at": [-10.9, 864.8],
+          "turn": 175,
+          "size": 1.07
+        },
+        {
+          "species": "spruce",
+          "at": [24.2, 844.3],
+          "turn": 355,
+          "size": 1.14
+        },
+        {
+          "species": "spruce",
+          "at": [-6.5, 926.3],
+          "turn": 47,
+          "size": 1.03
+        },
+        {
+          "species": "beech",
+          "at": [62.0, 874.8],
+          "turn": 359,
+          "size": 1.03
+        },
+        {
+          "species": "spruce",
+          "at": [1.4, 849.7],
+          "turn": 177,
+          "size": 1.4
+        },
+        {
+          "species": "oak",
+          "at": [64.9, 907.5],
+          "turn": 200,
+          "size": 1.11
+        },
+        {
+          "species": "oak",
+          "at": [59.0, 867.6],
+          "turn": 142,
+          "size": 1.18
+        },
+        {
+          "species": "spruce",
+          "at": [56.3, 857.3],
+          "turn": 212,
+          "size": 1.13
+        },
+        {
+          "species": "oak",
+          "at": [67.0, 886.0],
+          "turn": 42,
+          "size": 1.1
+        },
+        {
+          "species": "oak",
+          "at": [-15.7, 867.6],
+          "turn": 189,
+          "size": 1.19
+        },
+        {
+          "species": "spruce",
+          "at": [54.7, 853.5],
+          "turn": 203,
+          "size": 1.25
+        },
+        {
+          "species": "beech",
+          "at": [-12.4, 913.9],
+          "turn": 34,
+          "size": 1.03
+        },
+        {
+          "species": "beech",
+          "at": [-29.1, 878.5],
+          "turn": 106,
+          "size": 1.03
+        },
+        {
+          "species": "oak",
+          "at": [-23.8, 899.5],
+          "turn": 175,
+          "size": 1.05
+        },
+        {
+          "species": "spruce",
+          "at": [-10.5, 926.1],
+          "turn": 152,
+          "size": 1.34
+        },
+        {
+          "species": "oak",
+          "at": [6.0, 850.3],
+          "turn": 114,
+          "size": 1.08
+        },
+        {
+          "species": "dead",
+          "at": [66.9, 870.4],
+          "turn": 112,
+          "size": 1.16
+        },
+        {
+          "species": "oak",
+          "at": [55.8, 916.7],
+          "turn": 312,
+          "size": 1.22
+        },
+        {
+          "species": "oak",
+          "at": [-7.8, 850.2],
+          "turn": 198,
+          "size": 1.3
+        },
+        {
+          "species": "spruce",
+          "at": [-20.8, 895.7],
+          "turn": 202,
+          "size": 1.15
+        },
+        {
+          "species": "dead",
+          "at": [55.2, 910.8],
+          "turn": 302,
+          "size": 1.01
+        },
+        {
+          "species": "oak",
+          "at": [60.2, 862.6],
+          "turn": 242,
+          "size": 1.37
+        },
+        {
+          "species": "beech",
+          "at": [-3.8, 853.9],
+          "turn": 7,
+          "size": 1.06
+        },
+        {
+          "species": "spruce",
+          "at": [-28.7, 884.9],
+          "turn": 77,
+          "size": 1.06
+        },
+        {
+          "species": "beech",
+          "at": [-18.8, 884.2],
+          "turn": 2,
+          "size": 1.08
+        },
+        {
+          "species": "spruce",
+          "at": [-28.0, 895.3],
+          "turn": 97,
+          "size": 1.03
+        },
+        {
+          "species": "beech",
+          "at": [23.1, 840.1],
+          "turn": 258,
+          "size": 1.28
+        },
+        {
+          "species": "oak",
+          "at": [64.0, 866.8],
+          "turn": 213,
+          "size": 1.2
+        },
+        {
+          "species": "spruce",
+          "at": [62.2, 910.9],
+          "turn": 79,
+          "size": 1.4
+        },
+        {
+          "species": "spruce",
+          "at": [50.7, 862.9],
+          "turn": 220,
+          "size": 1.1
+        },
+        {
+          "species": "beech",
+          "at": [63.8, 888.4],
+          "turn": 47,
+          "size": 1.16
+        },
+        {
+          "species": "oak",
+          "at": [-21.8, 875.2],
+          "turn": 319,
+          "size": 1.15
+        },
+        {
+          "species": "spruce",
+          "at": [54.2, 867.0],
+          "turn": 346,
+          "size": 1.37
+        },
+        {
+          "species": "oak",
+          "at": [-12.3, 853.6],
+          "turn": 34,
+          "size": 1.39
+        },
+        {
+          "species": "beech",
+          "at": [-23.5, 914.7],
+          "turn": 122,
+          "size": 1.02
+        },
+        {
+          "species": "beech",
+          "at": [62.4, 870.8],
+          "turn": 228,
+          "size": 1.09
+        },
+        {
+          "species": "oak",
+          "at": [-21.1, 890.0],
+          "turn": 128,
+          "size": 1.01
+        },
+        {
+          "species": "beech",
+          "at": [-30.7, 888.2],
+          "turn": 228,
+          "size": 1.11
+        },
+        {
+          "species": "spruce",
+          "at": [-20.9, 908.6],
+          "turn": 259,
+          "size": 1.18
+        },
+        {
+          "species": "dead",
+          "at": [-13.0, 920.7],
+          "turn": 354,
+          "size": 1.27
+        },
+        {
+          "species": "thorn",
+          "at": [-8.3, 909.0],
+          "turn": 75,
+          "size": 1.28
+        },
+        {
+          "species": "bramble",
+          "at": [1.5, 857.0],
+          "turn": 9,
+          "size": 1.32
+        },
+        {
+          "species": "bramble",
+          "at": [54.2, 875.9],
+          "turn": 269,
+          "size": 1.27
+        },
+        {
+          "species": "bramble",
+          "at": [54.7, 901.8],
+          "turn": 223,
+          "size": 1.27
+        },
+        {
+          "species": "bramble",
+          "at": [56.0, 886.8],
+          "turn": 166,
+          "size": 1.13
+        },
+        {
+          "species": "bush",
+          "at": [-23.3, 885.3],
+          "turn": 216,
+          "size": 0.97
+        },
+        {
+          "species": "bramble",
+          "at": [3.1, 862.1],
+          "turn": 166,
+          "size": 0.94
+        },
+        {
+          "species": "bramble",
+          "at": [-15.0, 905.6],
+          "turn": 203,
+          "size": 0.92
+        },
+        {
+          "species": "thorn",
+          "at": [27.2, 847.3],
+          "turn": 20,
+          "size": 1.25
+        },
+        {
+          "species": "bramble",
+          "at": [55.3, 871.9],
+          "turn": 222,
+          "size": 1.11
+        },
+        {
+          "species": "bramble",
+          "at": [47.7, 913.8],
+          "turn": 263,
+          "size": 0.88
+        },
+        {
+          "species": "thorn",
+          "at": [47.3, 870.6],
+          "turn": 225,
+          "size": 1.32
+        },
+        {
+          "species": "bramble",
+          "at": [44.2, 913.9],
+          "turn": 147,
+          "size": 1.05
+        },
+        {
+          "species": "bramble",
+          "at": [-18.8, 901.5],
+          "turn": 280,
+          "size": 1.04
+        },
+        {
+          "species": "thorn",
+          "at": [10.7, 853.4],
+          "turn": 240,
+          "size": 1.16
+        },
+        {
+          "species": "bramble",
+          "at": [33.8, 860.2],
+          "turn": 279,
+          "size": 0.94
+        },
+        {
+          "species": "bramble",
+          "at": [-9.1, 916.3],
+          "turn": 122,
+          "size": 1.03
+        },
+        {
+          "species": "thorn",
+          "at": [-8.7, 867.5],
+          "turn": 225,
+          "size": 1.11
+        },
+        {
+          "species": "thorn",
+          "at": [-5.1, 922.8],
+          "turn": 346,
+          "size": 1.34
+        },
+        {
+          "species": "bush",
+          "at": [2.1, 854.7],
+          "turn": 265,
+          "size": 1.26
+        },
+        {
+          "species": "bush",
+          "at": [55.0, 913.8],
+          "turn": 137,
+          "size": 1.35
+        },
+        {
+          "species": "bush",
+          "at": [28.9, 850.3],
+          "turn": 52,
+          "size": 0.91
+        },
+        {
+          "species": "thorn",
+          "at": [61.3, 891.1],
+          "turn": 292,
+          "size": 1.1
+        },
+        {
+          "species": "bramble",
+          "at": [7.4, 856.5],
+          "turn": 269,
+          "size": 1.03
+        },
+        {
+          "species": "bramble",
+          "at": [-14.7, 877.4],
+          "turn": 255,
+          "size": 1.24
+        },
+        {
+          "species": "thorn",
+          "at": [-6.3, 914.5],
+          "turn": 223,
+          "size": 1.25
+        },
+        {
+          "species": "bramble",
+          "at": [-14.9, 872.1],
+          "turn": 165,
+          "size": 1.31
+        },
+        {
+          "species": "bramble",
+          "at": [58.7, 882.3],
+          "turn": 218,
+          "size": 1.01
+        },
+        {
+          "species": "bramble",
+          "at": [53.7, 862.5],
+          "turn": 254,
+          "size": 0.98
+        },
+        {
+          "species": "thorn",
+          "at": [-18.8, 906.2],
+          "turn": 237,
+          "size": 1.07
+        },
+        {
+          "species": "bramble",
+          "at": [-4.6, 920.7],
+          "turn": 346,
+          "size": 1.32
+        },
+        {
+          "species": "bramble",
+          "at": [52.0, 904.6],
+          "turn": 332,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [-16.2, 875.3],
+          "turn": 249,
+          "size": 1.33
+        },
+        {
+          "species": "bush",
+          "at": [-13.7, 913.9],
+          "turn": 354,
+          "size": 1.14
+        },
+        {
+          "species": "bramble",
+          "at": [-21.1, 882.1],
+          "turn": 38,
+          "size": 1.01
+        },
+        {
+          "species": "bush",
+          "at": [4.5, 851.0],
+          "turn": 215,
+          "size": 1.29
+        },
+        {
+          "species": "bush",
+          "at": [-6.2, 861.7],
+          "turn": 96,
+          "size": 0.95
+        },
+        {
+          "species": "thorn",
+          "at": [-8.3, 907.4],
+          "turn": 291,
+          "size": 0.9
+        },
+        {
+          "species": "bramble",
+          "at": [59.8, 888.4],
+          "turn": 1,
+          "size": 1.06
+        },
+        {
+          "species": "bush",
+          "at": [56.0, 890.9],
+          "turn": 342,
+          "size": 1.14
+        },
+        {
+          "species": "bush",
+          "at": [24.6, 851.3],
+          "turn": 263,
+          "size": 1.3
+        },
+        {
+          "species": "bramble",
+          "at": [46.4, 910.9],
+          "turn": 239,
+          "size": 1.11
+        },
+        {
+          "species": "bramble",
+          "at": [-11.7, 862.8],
+          "turn": 296,
+          "size": 0.86
+        },
+        {
+          "species": "bramble",
+          "at": [52.3, 867.7],
+          "turn": 197,
+          "size": 1.07
+        },
+        {
+          "species": "bramble",
+          "at": [-12.8, 915.1],
+          "turn": 122,
+          "size": 0.88
+        },
+        {
+          "species": "bramble",
+          "at": [58.4, 872.2],
+          "turn": 233,
+          "size": 1.3
+        },
+        {
+          "species": "bush",
+          "at": [57.0, 880.5],
+          "turn": 199,
+          "size": 0.97
+        },
+        {
+          "species": "thorn",
+          "at": [-11.7, 909.2],
+          "turn": 124,
+          "size": 0.86
+        },
+        {
+          "species": "bramble",
+          "at": [49.4, 908.0],
+          "turn": 148,
+          "size": 0.85
+        },
+        {
+          "species": "bramble",
+          "at": [-9.1, 912.3],
+          "turn": 171,
+          "size": 1.29
+        },
+        {
+          "species": "bramble",
+          "at": [1.3, 858.7],
+          "turn": 47,
+          "size": 1.2
+        },
+        {
+          "species": "thorn",
+          "at": [29.1, 852.2],
+          "turn": 122,
+          "size": 1.25
+        },
+        {
+          "species": "bush",
+          "at": [53.7, 881.0],
+          "turn": 116,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [45.4, 858.7],
+          "turn": 305,
+          "size": 1.35
+        },
+        {
+          "species": "thorn",
+          "at": [-3.9, 916.1],
+          "turn": 62,
+          "size": 0.96
+        },
+        {
+          "species": "bush",
+          "at": [5.3, 859.8],
+          "turn": 197,
+          "size": 1.22
+        },
+        {
+          "species": "thorn",
+          "at": [40.0, 915.8],
+          "turn": 118,
+          "size": 1.2
+        },
+        {
+          "species": "bramble",
+          "at": [50.2, 914.6],
+          "turn": 152,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [50.5, 908.8],
+          "turn": 182,
+          "size": 1.05
+        },
+        {
+          "species": "bush",
+          "at": [-15.3, 914.5],
+          "turn": 67,
+          "size": 1.29
+        },
+        {
+          "species": "bramble",
+          "at": [51.8, 876.6],
+          "turn": 353,
+          "size": 1.25
+        },
+        {
+          "species": "thorn",
+          "at": [-2.2, 919.9],
+          "turn": 127,
+          "size": 1.2
+        },
+        {
+          "species": "bush",
+          "at": [57.1, 890.0],
+          "turn": 149,
+          "size": 0.9
+        },
+        {
+          "species": "bramble",
+          "at": [51.9, 898.3],
+          "turn": 155,
+          "size": 0.95
+        },
+        {
+          "species": "bush",
+          "at": [-17.6, 877.2],
+          "turn": 116,
+          "size": 1.13
+        },
+        {
+          "species": "bramble",
+          "at": [-16.8, 872.6],
+          "turn": 350,
+          "size": 1.07
+        },
+        {
+          "species": "bramble",
+          "at": [-18.5, 870.3],
+          "turn": 335,
+          "size": 1.23
+        },
+        {
+          "species": "bramble",
+          "at": [44.0, 858.7],
+          "turn": 56,
+          "size": 0.97
+        },
+        {
+          "species": "bush",
+          "at": [26.2, 854.1],
+          "turn": 201,
+          "size": 1.06
+        },
+        {
+          "species": "bramble",
+          "at": [-5.3, 925.3],
+          "turn": 257,
+          "size": 1.02
+        },
+        {
+          "species": "bramble",
+          "at": [58.2, 903.6],
+          "turn": 65,
+          "size": 1.11
+        },
+        {
+          "species": "bush",
+          "at": [-14.6, 892.3],
+          "turn": 286,
+          "size": 1.26
+        },
+        {
+          "species": "bramble",
+          "at": [-14.0, 880.4],
+          "turn": 210,
+          "size": 1.03
+        },
+        {
+          "species": "bramble",
+          "at": [53.3, 911.9],
+          "turn": 249,
+          "size": 1.19
+        },
+        {
+          "species": "bramble",
+          "at": [3.1, 859.1],
+          "turn": 227,
+          "size": 1.11
+        },
+        {
+          "species": "thorn",
+          "at": [9.1, 857.8],
+          "turn": 123,
+          "size": 1.14
+        },
+        {
+          "species": "bramble",
+          "at": [-19.4, 877.7],
+          "turn": 306,
+          "size": 1.18
+        },
+        {
+          "species": "bramble",
+          "at": [61.8, 884.5],
+          "turn": 353,
+          "size": 0.95
+        },
+        {
+          "species": "bramble",
+          "at": [8.7, 854.1],
+          "turn": 239,
+          "size": 1.01
+        },
+        {
+          "species": "thorn",
+          "at": [-12.5, 874.9],
+          "turn": 239,
+          "size": 0.87
+        },
+        {
+          "species": "bramble",
+          "at": [61.1, 888.0],
+          "turn": 288,
+          "size": 1.21
+        },
+        {
+          "species": "bramble",
+          "at": [27.6, 854.6],
+          "turn": 146,
+          "size": 0.9
+        },
+        {
+          "species": "thorn",
+          "at": [-10.1, 858.9],
+          "turn": 125,
+          "size": 0.98
+        },
+        {
+          "species": "bramble",
+          "at": [56.2, 909.4],
+          "turn": 74,
+          "size": 1.05
+        },
+        {
+          "species": "bush",
+          "at": [-7.3, 857.8],
+          "turn": 158,
+          "size": 0.93
+        },
+        {
+          "species": "thorn",
+          "at": [57.7, 900.0],
+          "turn": 206,
+          "size": 1.26
+        },
+        {
+          "species": "thorn",
+          "at": [55.9, 865.7],
+          "turn": 80,
+          "size": 1.1
+        },
+        {
+          "species": "bramble",
+          "at": [-3.9, 865.6],
+          "turn": 326,
+          "size": 0.92
+        },
+        {
+          "species": "bramble",
+          "at": [52.9, 883.7],
+          "turn": 97,
+          "size": 1.07
+        },
+        {
+          "species": "bramble",
+          "at": [63.4, 892.4],
+          "turn": 193,
+          "size": 1.21
+        },
+        {
+          "species": "bramble",
+          "at": [-13.6, 875.8],
+          "turn": 165,
+          "size": 0.89
+        },
+        {
+          "species": "thorn",
+          "at": [-17.2, 886.1],
+          "turn": 79,
+          "size": 1.16
+        },
+        {
+          "species": "thorn",
+          "at": [63.0, 883.0],
+          "turn": 30,
+          "size": 1.26
+        },
+        {
+          "species": "bramble",
+          "at": [-1.2, 857.3],
+          "turn": 336,
+          "size": 1.03
+        },
+        {
+          "species": "bramble",
+          "at": [-1.6, 861.3],
+          "turn": 14,
+          "size": 1.29
+        },
+        {
+          "species": "bush",
+          "at": [40.3, 861.4],
+          "turn": 75,
+          "size": 1.2
+        },
+        {
+          "species": "thorn",
+          "at": [-12.6, 871.9],
+          "turn": 202,
+          "size": 1.13
+        },
+        {
+          "species": "bush",
+          "at": [54.2, 883.2],
+          "turn": 129,
+          "size": 0.96
+        },
+        {
+          "species": "thorn",
+          "at": [-0.4, 862.0],
+          "turn": 116,
+          "size": 1.2
+        },
+        {
+          "species": "thorn",
+          "at": [-13.1, 878.3],
+          "turn": 262,
+          "size": 0.91
+        },
+        {
+          "species": "bush",
+          "at": [52.8, 868.9],
+          "turn": 225,
+          "size": 1.19
+        },
+        {
+          "species": "bush",
+          "at": [-22.1, 888.1],
+          "turn": 263,
+          "size": 1.16
+        },
+        {
+          "species": "bramble",
+          "at": [53.7, 915.2],
+          "turn": 98,
+          "size": 0.94
+        },
+        {
+          "species": "bramble",
+          "at": [-18.2, 874.0],
+          "turn": 29,
+          "size": 1.24
+        },
+        {
+          "species": "bush",
+          "at": [59.2, 900.5],
+          "turn": 61,
+          "size": 1.08
+        },
+        {
+          "species": "bush",
+          "at": [50.3, 864.5],
+          "turn": 181,
+          "size": 1.13
+        },
+        {
+          "species": "thorn",
+          "at": [-2.4, 924.7],
+          "turn": 62,
+          "size": 1.26
+        },
+        {
+          "species": "thorn",
+          "at": [-16.2, 884.3],
+          "turn": 180,
+          "size": 1.26
+        },
+        {
+          "species": "bush",
+          "at": [51.4, 912.7],
+          "turn": 345,
+          "size": 0.91
+        },
+        {
+          "species": "bush",
+          "at": [8.7, 859.3],
+          "turn": 10,
+          "size": 1.07
+        },
+        {
+          "species": "bramble",
+          "at": [-13.3, 892.5],
+          "turn": 148,
+          "size": 0.93
+        },
+        {
+          "species": "bush",
+          "at": [48.2, 861.4],
+          "turn": 128,
+          "size": 1.14
+        },
+        {
+          "species": "bush",
+          "at": [-19.3, 880.3],
+          "turn": 7,
+          "size": 1.32
+        },
+        {
+          "species": "bramble",
+          "at": [-17.9, 893.1],
+          "turn": 38,
+          "size": 1.27
+        },
+        {
+          "species": "thorn",
+          "at": [4.1, 856.6],
+          "turn": 229,
+          "size": 0.93
+        },
+        {
+          "species": "thorn",
+          "at": [-13.4, 916.4],
+          "turn": 168,
+          "size": 0.89
+        },
+        {
+          "species": "bramble",
+          "at": [-22.4, 898.5],
+          "turn": 247,
+          "size": 1.02
+        },
+        {
+          "species": "bramble",
+          "at": [-22.4, 901.1],
+          "turn": 343,
+          "size": 0.92
+        },
+        {
+          "species": "bramble",
+          "at": [60.5, 907.1],
+          "turn": 299,
+          "size": 1.14
+        },
+        {
+          "species": "bramble",
+          "at": [62.3, 878.3],
+          "turn": 48,
+          "size": 1.13
+        },
+        {
+          "species": "thorn",
+          "at": [48.8, 860.2],
+          "turn": 185,
+          "size": 1.17
+        },
+        {
+          "species": "bramble",
+          "at": [30.8, 849.8],
+          "turn": 72,
+          "size": 1.25
+        },
+        {
+          "species": "thorn",
+          "at": [23.4, 849.1],
+          "turn": 179,
+          "size": 1.17
+        },
+        {
+          "species": "bush",
+          "at": [-0.1, 852.4],
+          "turn": 124,
+          "size": 1.1
+        },
+        {
+          "species": "bramble",
+          "at": [36.0, 849.0],
+          "turn": 343,
+          "size": 0.95
+        },
+        {
+          "species": "thorn",
+          "at": [-16.0, 900.9],
+          "turn": 86,
+          "size": 1.0
+        },
+        {
+          "species": "thorn",
+          "at": [-9.2, 872.3],
+          "turn": 292,
+          "size": 0.98
+        },
+        {
+          "species": "bramble",
+          "at": [-21.1, 876.3],
+          "turn": 298,
+          "size": 1.31
+        },
+        {
+          "species": "bramble",
+          "at": [57.2, 870.2],
+          "turn": 131,
+          "size": 0.94
+        },
+        {
+          "species": "bramble",
+          "at": [-20.5, 903.7],
+          "turn": 50,
+          "size": 1.1
+        },
+        {
+          "species": "bramble",
+          "at": [58.4, 881.0],
+          "turn": 294,
+          "size": 1.25
+        },
+        {
+          "species": "bramble",
+          "at": [50.9, 873.7],
+          "turn": 332,
+          "size": 1.22
+        },
+        {
+          "species": "bush",
+          "at": [-19.4, 893.4],
+          "turn": 212,
+          "size": 0.94
+        },
+        {
+          "species": "bramble",
+          "at": [59.6, 874.4],
+          "turn": 334,
+          "size": 1.01
+        },
+        {
+          "species": "thorn",
+          "at": [53.0, 887.4],
+          "turn": 168,
+          "size": 1.21
+        },
+        {
+          "species": "thorn",
+          "at": [-3.5, 917.8],
+          "turn": 78,
+          "size": 1.28
+        },
+        {
+          "species": "bramble",
+          "at": [57.3, 884.7],
+          "turn": 140,
+          "size": 1.11
+        },
+        {
+          "species": "thorn",
+          "at": [42.0, 914.0],
+          "turn": 185,
+          "size": 1.18
+        },
+        {
+          "species": "bramble",
+          "at": [56.6, 874.7],
+          "turn": 104,
+          "size": 1.12
+        },
+        {
+          "species": "thorn",
+          "at": [58.0, 885.8],
+          "turn": 199,
+          "size": 1.02
+        },
+        {
+          "species": "bush",
+          "at": [-15.1, 899.0],
+          "turn": 7,
+          "size": 0.9
+        },
+        {
+          "species": "bramble",
+          "at": [56.6, 906.0],
+          "turn": 30,
+          "size": 1.28
+        },
+        {
+          "species": "thorn",
+          "at": [50.7, 869.7],
+          "turn": 15,
+          "size": 1.28
+        },
+        {
+          "species": "bramble",
+          "at": [-12.2, 904.2],
+          "turn": 329,
+          "size": 1.23
+        },
+        {
+          "species": "bush",
+          "at": [-23.8, 890.4],
+          "turn": 136,
+          "size": 1.09
+        },
+        {
+          "species": "bramble",
+          "at": [52.7, 880.3],
+          "turn": 2,
+          "size": 0.89
+        },
+        {
+          "species": "bramble",
+          "at": [-22.6, 893.9],
+          "turn": 305,
+          "size": 1.19
+        },
+        {
+          "species": "bramble",
+          "at": [44.4, 857.1],
+          "turn": 224,
+          "size": 1.24
+        },
+        {
+          "species": "bramble",
+          "at": [55.9, 888.8],
+          "turn": 4,
+          "size": 0.91
+        },
+        {
+          "species": "thorn",
+          "at": [44.1, 916.7],
+          "turn": 86,
+          "size": 1.03
+        },
+        {
+          "species": "bramble",
+          "at": [-16.1, 898.2],
+          "turn": 340,
+          "size": 1.17
+        },
+        {
+          "species": "bramble",
+          "at": [52.6, 885.8],
+          "turn": 353,
+          "size": 1.25
+        },
+        {
+          "species": "thorn",
+          "at": [-12.3, 868.0],
+          "turn": 24,
+          "size": 1.21
+        },
+        {
+          "species": "thorn",
+          "at": [-11.1, 905.0],
+          "turn": 279,
+          "size": 0.92
+        },
+        {
+          "species": "bramble",
+          "at": [-13.8, 889.8],
+          "turn": 39,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [61.8, 881.4],
+          "turn": 90,
+          "size": 0.99
+        },
+        {
+          "species": "bush",
+          "at": [59.7, 902.3],
+          "turn": 166,
+          "size": 0.98
+        },
+        {
+          "species": "thorn",
+          "at": [4.8, 853.0],
+          "turn": 353,
+          "size": 1.12
+        },
+        {
+          "species": "bush",
+          "at": [-17.1, 913.4],
+          "turn": 216,
+          "size": 0.98
+        },
+        {
+          "species": "bramble",
+          "at": [56.4, 883.7],
+          "turn": 73,
+          "size": 1.05
+        },
+        {
+          "species": "bramble",
+          "at": [51.9, 866.2],
+          "turn": 130,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [5.8, 851.6],
+          "turn": 339,
+          "size": 1.26
+        },
+        {
+          "species": "bramble",
+          "at": [29.1, 848.0],
+          "turn": 166,
+          "size": 1.2
+        },
+        {
+          "species": "thorn",
+          "at": [5.0, 855.5],
+          "turn": 295,
+          "size": 1.08
+        },
+        {
+          "species": "bramble",
+          "at": [-16.8, 865.9],
+          "turn": 193,
+          "size": 1.16
+        },
+        {
+          "species": "bush",
+          "at": [-0.4, 916.2],
+          "turn": 337,
+          "size": 0.98
+        },
+        {
+          "species": "thorn",
+          "at": [-20.2, 896.8],
+          "turn": 113,
+          "size": 1.09
+        },
+        {
+          "species": "bush",
+          "at": [53.3, 889.9],
+          "turn": 104,
+          "size": 1.03
+        },
+        {
+          "species": "bramble",
+          "at": [53.4, 863.8],
+          "turn": 219,
+          "size": 1.04
+        },
+        {
+          "species": "bush",
+          "at": [51.5, 909.5],
+          "turn": 230,
+          "size": 1.2
+        },
+        {
+          "species": "bramble",
+          "at": [-7.1, 859.4],
+          "turn": 3,
+          "size": 1.11
+        },
+        {
+          "species": "bramble",
+          "at": [-14.9, 885.4],
+          "turn": 195,
+          "size": 1.02
+        },
+        {
+          "species": "thorn",
+          "at": [-10.3, 870.6],
+          "turn": 130,
+          "size": 1.31
+        },
+        {
+          "species": "bramble",
+          "at": [42.0, 863.0],
+          "turn": 316,
+          "size": 1.25
+        },
+        {
+          "species": "bramble",
+          "at": [12.5, 853.9],
+          "turn": 208,
+          "size": 1.23
+        },
+        {
+          "species": "bramble",
+          "at": [-15.8, 906.6],
+          "turn": 296,
+          "size": 0.97
+        },
+        {
+          "species": "bramble",
+          "at": [-9.1, 874.0],
+          "turn": 40,
+          "size": 1.28
+        },
+        {
+          "species": "bramble",
+          "at": [-22.2, 897.1],
+          "turn": 262,
+          "size": 1.1
+        },
+        {
+          "species": "bramble",
+          "at": [-21.7, 878.8],
+          "turn": 198,
+          "size": 1.02
+        },
+        {
+          "species": "bramble",
+          "at": [24.2, 856.4],
+          "turn": 7,
+          "size": 0.89
+        },
+        {
+          "species": "bush",
+          "at": [-14.1, 909.3],
+          "turn": 320,
+          "size": 1.26
+        },
+        {
+          "species": "bush",
+          "at": [-12.4, 886.3],
+          "turn": 134,
+          "size": 0.99
+        },
+        {
+          "species": "bush",
+          "at": [11.5, 857.0],
+          "turn": 233,
+          "size": 1.02
+        },
+        {
+          "species": "bramble",
+          "at": [54.0, 871.1],
+          "turn": 272,
+          "size": 1.01
+        },
+        {
+          "species": "bush",
+          "at": [59.6, 907.9],
+          "turn": 112,
+          "size": 0.87
+        },
+        {
+          "species": "thorn",
+          "at": [30.2, 855.6],
+          "turn": 303,
+          "size": 1.25
+        },
+        {
+          "species": "bush",
+          "at": [-8.5, 866.2],
+          "turn": 104,
+          "size": 0.95
+        },
+        {
+          "species": "thorn",
+          "at": [55.0, 903.3],
+          "turn": 36,
+          "size": 0.87
+        },
+        {
+          "species": "bush",
+          "at": [-13.5, 882.6],
+          "turn": 264,
+          "size": 1.21
+        },
+        {
+          "species": "bush",
+          "at": [47.1, 909.9],
+          "turn": 212,
+          "size": 1.33
+        },
+        {
+          "species": "bush",
+          "at": [-17.8, 909.4],
+          "turn": 81,
+          "size": 0.92
+        },
+        {
+          "species": "thorn",
+          "at": [-2.2, 862.9],
+          "turn": 237,
+          "size": 0.9
+        },
+        {
+          "species": "thorn",
+          "at": [0.8, 860.8],
+          "turn": 37,
+          "size": 1.11
+        },
+        {
+          "species": "thorn",
+          "at": [50.4, 875.7],
+          "turn": 306,
+          "size": 1.28
+        },
+        {
+          "species": "bramble",
+          "at": [-15.6, 869.3],
+          "turn": 116,
+          "size": 1.09
+        },
+        {
+          "species": "thorn",
+          "at": [-11.6, 872.9],
+          "turn": 0,
+          "size": 0.9
+        },
+        {
+          "species": "thorn",
+          "at": [-4.2, 926.0],
+          "turn": 170,
+          "size": 0.88
+        },
+        {
+          "species": "bush",
+          "at": [52.5, 916.7],
+          "turn": 232,
+          "size": 1.21
+        },
+        {
+          "species": "thorn",
+          "at": [-11.9, 897.9],
+          "turn": 331,
+          "size": 0.9
+        },
+        {
+          "species": "bush",
+          "at": [7.7, 854.8],
+          "turn": 339,
+          "size": 0.89
+        },
+        {
+          "species": "bush",
+          "at": [59.9, 891.2],
+          "turn": 133,
+          "size": 1.0
+        },
+        {
+          "species": "thorn",
+          "at": [48.3, 915.6],
+          "turn": 239,
+          "size": 0.91
+        },
+        {
+          "species": "bush",
+          "at": [54.2, 899.3],
+          "turn": 284,
+          "size": 0.99
+        },
+        {
+          "species": "bramble",
+          "at": [-22.7, 889.5],
+          "turn": 250,
+          "size": 1.32
+        },
+        {
+          "species": "bramble",
+          "at": [43.8, 853.0],
+          "turn": 56,
+          "size": 1.16
+        },
+        {
+          "species": "bramble",
+          "at": [53.8, 909.8],
+          "turn": 262,
+          "size": 1.15
+        },
+        {
+          "species": "bush",
+          "at": [-9.8, 862.6],
+          "turn": 236,
+          "size": 1.02
+        },
+        {
+          "species": "bush",
+          "at": [-14.3, 887.5],
+          "turn": 104,
+          "size": 1.24
+        },
+        {
+          "species": "thorn",
+          "at": [61.6, 889.3],
+          "turn": 168,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [-9.8, 860.1],
+          "turn": 178,
+          "size": 0.9
+        },
+        {
+          "species": "thorn",
+          "at": [-21.3, 891.9],
+          "turn": 355,
+          "size": 0.98
+        },
+        {
+          "species": "bramble",
+          "at": [32.6, 852.8],
+          "turn": 262,
+          "size": 1.26
+        },
+        {
+          "species": "bramble",
+          "at": [-22.5, 881.4],
+          "turn": 129,
+          "size": 1.33
+        },
+        {
+          "species": "bramble",
+          "at": [20.2, 847.8],
+          "turn": 287,
+          "size": 1.14
+        },
+        {
+          "species": "bush",
+          "at": [-14.9, 866.4],
+          "turn": 250,
+          "size": 0.85
+        },
+        {
+          "species": "bush",
+          "at": [-14.5, 863.6],
+          "turn": 210,
+          "size": 1.09
+        },
+        {
+          "species": "bramble",
+          "at": [-9.9, 866.9],
+          "turn": 181,
+          "size": 0.96
+        },
+        {
+          "species": "bramble",
+          "at": [-9.7, 913.4],
+          "turn": 138,
+          "size": 1.02
+        },
+        {
+          "species": "bramble",
+          "at": [-12.3, 911.3],
+          "turn": 321,
+          "size": 0.96
+        },
+        {
+          "species": "bramble",
+          "at": [60.5, 900.8],
+          "turn": 77,
+          "size": 0.99
+        },
+        {
+          "species": "bush",
+          "at": [-2.8, 916.7],
+          "turn": 201,
+          "size": 1.16
+        },
+        {
+          "species": "bush",
+          "at": [-13.2, 863.7],
+          "turn": 4,
+          "size": 1.05
+        },
+        {
+          "species": "bush",
+          "at": [54.5, 890.1],
+          "turn": 336,
+          "size": 1.08
+        },
+        {
+          "species": "bramble",
+          "at": [44.9, 860.8],
+          "turn": 129,
+          "size": 1.31
+        },
+        {
+          "species": "bush",
+          "at": [-6.8, 863.6],
+          "turn": 338,
+          "size": 1.03
+        },
+        {
+          "species": "bush",
+          "at": [9.8, 850.9],
+          "turn": 30,
+          "size": 1.25
+        },
+        {
+          "species": "bramble",
+          "at": [-8.7, 923.0],
+          "turn": 349,
+          "size": 1.27
+        },
+        {
+          "species": "bramble",
+          "at": [47.0, 915.1],
+          "turn": 77,
+          "size": 1.11
+        },
+        {
+          "species": "thorn",
+          "at": [46.5, 868.5],
+          "turn": 23,
+          "size": 1.14
+        },
+        {
+          "species": "thorn",
+          "at": [24.7, 857.5],
+          "turn": 43,
+          "size": 1.05
+        },
+        {
+          "species": "bramble",
+          "at": [33.6, 852.1],
+          "turn": 184,
+          "size": 1.33
+        },
+        {
+          "species": "bush",
+          "at": [-12.3, 919.3],
+          "turn": 158,
+          "size": 0.94
+        },
+        {
+          "species": "thorn",
+          "at": [49.4, 866.0],
+          "turn": 206,
+          "size": 1.31
+        },
+        {
+          "species": "bramble",
+          "at": [47.6, 912.4],
+          "turn": 241,
+          "size": 1.04
+        },
+        {
+          "species": "thorn",
+          "at": [-18.2, 897.2],
+          "turn": 140,
+          "size": 1.23
+        },
+        {
+          "species": "bramble",
+          "at": [-11.7, 915.6],
+          "turn": 322,
+          "size": 1.26
+        },
+        {
+          "species": "thorn",
+          "at": [8.5, 855.9],
+          "turn": 124,
+          "size": 1.03
+        },
+        {
+          "species": "bramble",
+          "at": [52.1, 862.0],
+          "turn": 211,
+          "size": 1.15
+        },
+        {
+          "species": "bramble",
+          "at": [-10.9, 912.5],
+          "turn": 73,
+          "size": 1.28
+        },
+        {
+          "species": "thorn",
+          "at": [-17.7, 882.4],
+          "turn": 68,
+          "size": 1.3
+        },
+        {
+          "species": "bramble",
+          "at": [40.5, 862.9],
+          "turn": 122,
+          "size": 1.27
+        },
+        {
+          "species": "bush",
+          "at": [53.0, 865.6],
+          "turn": 147,
+          "size": 1.17
+        },
+        {
+          "species": "bramble",
+          "at": [8.7, 852.1],
+          "turn": 308,
+          "size": 0.88
+        },
+        {
+          "species": "bramble",
+          "at": [-18.8, 872.1],
+          "turn": 264,
+          "size": 0.86
+        },
+        {
+          "species": "bramble",
+          "at": [57.9, 908.5],
+          "turn": 322,
+          "size": 0.85
+        },
+        {
+          "species": "thorn",
+          "at": [23.3, 852.5],
+          "turn": 302,
+          "size": 1.34
+        },
+        {
+          "species": "bramble",
+          "at": [-19.3, 875.9],
+          "turn": 56,
+          "size": 1.26
+        },
+        {
+          "species": "bush",
+          "at": [-15.7, 893.7],
+          "turn": 271,
+          "size": 1.33
+        },
+        {
+          "species": "bush",
+          "at": [-12.0, 882.4],
+          "turn": 258,
+          "size": 0.86
+        },
+        {
+          "species": "bramble",
+          "at": [-13.6, 917.6],
+          "turn": 28,
+          "size": 1.18
+        },
+        {
+          "species": "bramble",
+          "at": [34.5, 848.9],
+          "turn": 36,
+          "size": 1.34
+        },
+        {
+          "species": "bramble",
+          "at": [-4.6, 859.6],
+          "turn": 316,
+          "size": 1.33
+        },
+        {
+          "species": "bramble",
+          "at": [-15.0, 900.2],
+          "turn": 144,
+          "size": 1.05
+        },
+        {
+          "species": "bush",
+          "at": [27.1, 849.0],
+          "turn": 103,
+          "size": 1.24
+        },
+        {
+          "species": "bush",
+          "at": [60.5, 883.1],
+          "turn": 313,
+          "size": 1.31
+        },
+        {
+          "species": "bramble",
+          "at": [13.7, 857.4],
+          "turn": 328,
+          "size": 0.86
+        },
+        {
+          "species": "bush",
+          "at": [-6.3, 923.8],
+          "turn": 52,
+          "size": 1.08
+        },
+        {
+          "species": "bush",
+          "at": [54.9, 863.7],
+          "turn": 128,
+          "size": 1.11
+        },
+        {
+          "species": "bush",
+          "at": [-11.2, 917.8],
+          "turn": 6,
+          "size": 0.92
+        },
+        {
+          "species": "thorn",
+          "at": [51.3, 916.3],
+          "turn": 44,
+          "size": 0.86
+        },
+        {
+          "species": "thorn",
+          "at": [52.7, 905.6],
+          "turn": 248,
+          "size": 1.29
+        },
+        {
+          "species": "bramble",
+          "at": [25.1, 847.4],
+          "turn": 181,
+          "size": 0.95
+        },
+        {
+          "species": "thorn",
+          "at": [-4.9, 912.7],
+          "turn": 102,
+          "size": 0.91
+        },
+        {
+          "species": "bush",
+          "at": [-16.3, 904.4],
+          "turn": 225,
+          "size": 1.19
+        },
+        {
+          "species": "thorn",
+          "at": [22.9, 851.0],
+          "turn": 86,
+          "size": 1.28
+        },
+        {
+          "species": "thorn",
+          "at": [12.0, 855.7],
+          "turn": 241,
+          "size": 1.2
+        },
+        {
+          "species": "thorn",
+          "at": [-6.6, 869.1],
+          "turn": 358,
+          "size": 1.04
+        },
+        {
+          "species": "bush",
+          "at": [56.1, 873.1],
+          "turn": 78,
+          "size": 0.98
+        },
+        {
+          "species": "bush",
+          "at": [59.7, 878.9],
+          "turn": 73,
+          "size": 0.9
+        },
+        {
+          "species": "bramble",
+          "at": [32.1, 857.8],
+          "turn": 195,
+          "size": 0.9
+        },
+        {
+          "species": "bush",
+          "at": [48.1, 873.7],
+          "turn": 43,
+          "size": 1.13
+        },
+        {
+          "species": "thorn",
+          "at": [-19.6, 889.4],
+          "turn": 39,
+          "size": 1.25
+        },
+        {
+          "species": "bramble",
+          "at": [1.4, 855.8],
+          "turn": 259,
+          "size": 0.94
+        },
+        {
+          "species": "bramble",
+          "at": [-15.0, 879.6],
+          "turn": 51,
+          "size": 1.22
+        },
+        {
+          "species": "bramble",
+          "at": [-19.1, 891.4],
+          "turn": 40,
+          "size": 0.95
+        },
+        {
+          "species": "thorn",
+          "at": [50.1, 905.3],
+          "turn": 266,
+          "size": 1.15
+        },
+        {
+          "species": "bramble",
+          "at": [30.5, 858.6],
+          "turn": 130,
+          "size": 1.0
+        },
+        {
+          "species": "bramble",
+          "at": [10.4, 855.9],
+          "turn": 166,
+          "size": 1.02
+        },
+        {
+          "species": "bush",
+          "at": [-9.5, 861.3],
+          "turn": 127,
+          "size": 1.01
+        },
+        {
+          "species": "bramble",
+          "at": [-12.4, 906.5],
+          "turn": 234,
+          "size": 0.91
+        },
+        {
+          "species": "bush",
+          "at": [-2.8, 858.7],
+          "turn": 265,
+          "size": 1.05
+        },
+        {
+          "species": "bramble",
+          "at": [3.9, 849.5],
+          "turn": 147,
+          "size": 0.96
+        },
+        {
+          "species": "thorn",
+          "at": [21.4, 847.3],
+          "turn": 60,
+          "size": 1.07
+        },
+        {
+          "species": "bramble",
+          "at": [54.5, 887.8],
+          "turn": 353,
+          "size": 1.19
+        },
+        {
+          "species": "bramble",
+          "at": [53.9, 878.5],
+          "turn": 14,
+          "size": 1.02
+        },
+        {
+          "species": "thorn",
+          "at": [45.0, 888.5],
+          "turn": 316,
+          "size": 1.22
+        },
+        {
+          "species": "thorn",
+          "at": [45.7, 886.2],
+          "turn": 306,
+          "size": 1.23
+        },
+        {
+          "species": "thorn",
+          "at": [42.4, 897.4],
+          "turn": 34,
+          "size": 0.93
+        },
+        {
+          "species": "thorn",
+          "at": [46.6, 888.6],
+          "turn": 72,
+          "size": 1.08
+        },
+        {
+          "species": "bramble",
+          "at": [47.0, 886.9],
+          "turn": 261,
+          "size": 1.22
+        },
+        {
+          "species": "bramble",
+          "at": [44.3, 896.4],
+          "turn": 230,
+          "size": 1.36
+        },
+        {
+          "species": "thorn",
+          "at": [45.8, 896.6],
+          "turn": 48,
+          "size": 1.12
+        },
+        {
+          "species": "bramble",
+          "at": [47.3, 896.9],
+          "turn": 115,
+          "size": 1.31
+        },
+        {
+          "species": "thorn",
+          "at": [46.8, 898.4],
+          "turn": 343,
+          "size": 1.3
+        },
+        {
+          "species": "thorn",
+          "at": [48.6, 897.8],
+          "turn": 80,
+          "size": 1.35
+        },
+        {
+          "species": "bramble",
+          "at": [52.8, 888.8],
+          "turn": 73,
+          "size": 0.99
+        },
+        {
+          "species": "thorn",
+          "at": [50.1, 897.9],
+          "turn": 333,
+          "size": 1.09
+        },
+        {
+          "species": "thorn",
+          "at": [49.7, 899.3],
+          "turn": 151,
+          "size": 0.93
+        },
+        {
+          "species": "thorn",
+          "at": [53.7, 891.1],
+          "turn": 181,
+          "size": 1.37
+        },
+        {
+          "species": "bramble",
+          "at": [51.1, 899.7],
+          "turn": 85,
+          "size": 1.09
+        },
+        {
+          "species": "bramble",
+          "at": [52.4, 900.6],
+          "turn": 15,
+          "size": 1.28
+        },
+        {
+          "species": "bramble",
+          "at": [53.9, 900.7],
+          "turn": 241,
+          "size": 1.02
+        },
+        {
+          "species": "thorn",
+          "at": [58.0, 892.1],
+          "turn": 339,
+          "size": 0.93
+        },
+        {
+          "species": "bramble",
+          "at": [58.5, 890.4],
+          "turn": 15,
+          "size": 1.02
+        },
+        {
+          "species": "bramble",
+          "at": [55.8, 899.6],
+          "turn": 235,
+          "size": 0.96
+        },
+        {
+          "species": "bramble",
+          "at": [59.5, 892.4],
+          "turn": 245,
+          "size": 0.96
+        },
+        {
+          "species": "thorn",
+          "at": [56.8, 901.6],
+          "turn": 34,
+          "size": 0.96
+        },
+        {
+          "species": "bramble",
+          "at": [60.9, 893.0],
+          "turn": 173,
+          "size": 1.13
+        },
+        {
+          "species": "thorn",
+          "at": [58.3, 901.9],
+          "turn": 192,
+          "size": 1.18
+        },
+        {
+          "species": "bramble",
+          "at": [62.3, 893.5],
+          "turn": 122,
+          "size": 1.16
+        },
+        {
+          "species": "bramble",
+          "at": [63.8, 893.9],
+          "turn": 235,
+          "size": 1.03
+        },
+        {
+          "species": "bramble",
+          "at": [61.7, 901.0],
+          "turn": 50,
+          "size": 1.22
+        },
+        {
+          "species": "bramble",
+          "at": [61.2, 902.7],
+          "turn": 243,
+          "size": 0.93
+        },
+        {
+          "species": "thorn",
+          "at": [65.3, 894.1],
+          "turn": 321,
+          "size": 1.15
+        },
+        {
+          "species": "thorn",
+          "at": [65.8, 892.3],
+          "turn": 351,
+          "size": 1.22
+        },
+        {
+          "species": "thorn",
+          "at": [63.0, 901.9],
+          "turn": 340,
+          "size": 1.29
+        },
+        {
+          "species": "bramble",
+          "at": [62.5, 903.4],
+          "turn": 164,
+          "size": 0.97
+        },
+        {
+          "species": "bramble",
+          "at": [67.3, 892.6],
+          "turn": 333,
+          "size": 1.23
+        },
+        {
+          "species": "thorn",
+          "at": [69.1, 902.6],
+          "turn": 160,
+          "size": 1.05
+        },
+        {
+          "species": "thorn",
+          "at": [69.4, 904.6],
+          "turn": 347,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [70.6, 902.6],
+          "turn": 261,
+          "size": 1.14
+        },
+        {
+          "species": "bramble",
+          "at": [70.9, 904.6],
+          "turn": 108,
+          "size": 1.24
+        },
+        {
+          "species": "thorn",
+          "at": [72.1, 902.7],
+          "turn": 233,
+          "size": 1.05
+        },
+        {
+          "species": "bramble",
+          "at": [72.3, 903.9],
+          "turn": 90,
+          "size": 0.92
+        },
+        {
+          "species": "thorn",
+          "at": [72.4, 894.4],
+          "turn": 82,
+          "size": 1.18
+        },
+        {
+          "species": "thorn",
+          "at": [72.1, 892.8],
+          "turn": 132,
+          "size": 0.98
+        },
+        {
+          "species": "bramble",
+          "at": [73.6, 902.3],
+          "turn": 197,
+          "size": 1.18
+        },
+        {
+          "species": "thorn",
+          "at": [73.8, 903.6],
+          "turn": 140,
+          "size": 1.18
+        },
+        {
+          "species": "thorn",
+          "at": [73.8, 893.7],
+          "turn": 267,
+          "size": 1.36
+        },
+        {
+          "species": "thorn",
+          "at": [75.0, 901.8],
+          "turn": 216,
+          "size": 0.98
+        },
+        {
+          "species": "bramble",
+          "at": [75.3, 903.4],
+          "turn": 129,
+          "size": 1.3
+        },
+        {
+          "species": "thorn",
+          "at": [75.3, 893.5],
+          "turn": 137,
+          "size": 1.33
+        },
+        {
+          "species": "bramble",
+          "at": [75.0, 891.8],
+          "turn": 223,
+          "size": 0.95
+        },
+        {
+          "species": "thorn",
+          "at": [76.6, 902.1],
+          "turn": 148,
+          "size": 1.38
+        },
+        {
+          "species": "thorn",
+          "at": [76.8, 893.4],
+          "turn": 215,
+          "size": 1.34
+        },
+        {
+          "species": "bramble",
+          "at": [78.0, 901.4],
+          "turn": 334,
+          "size": 1.3
+        },
+        {
+          "species": "thorn",
+          "at": [78.3, 903.4],
+          "turn": 255,
+          "size": 1.12
+        },
+        {
+          "species": "bramble",
+          "at": [78.2, 893.2],
+          "turn": 285,
+          "size": 1.35
+        },
+        {
+          "species": "thorn",
+          "at": [78.0, 891.9],
+          "turn": 129,
+          "size": 1.2
+        },
+        {
+          "species": "thorn",
+          "at": [79.5, 901.3],
+          "turn": 130,
+          "size": 1.33
+        },
+        {
+          "species": "bramble",
+          "at": [79.8, 903.1],
+          "turn": 268,
+          "size": 1.08
+        },
+        {
+          "species": "thorn",
+          "at": [79.8, 893.3],
+          "turn": 29,
+          "size": 1.25
+        },
+        {
+          "species": "bramble",
+          "at": [79.5, 891.4],
+          "turn": 167,
+          "size": 1.01
+        },
+        {
+          "species": "thorn",
+          "at": [81.0, 901.3],
+          "turn": 174,
+          "size": 1.12
+        },
+        {
+          "species": "thorn",
+          "at": [81.2, 902.9],
+          "turn": 166,
+          "size": 1.13
+        },
+        {
+          "species": "thorn",
+          "at": [81.2, 892.7],
+          "turn": 45,
+          "size": 1.39
+        },
+        {
+          "species": "thorn",
+          "at": [80.9, 890.9],
+          "turn": 205,
+          "size": 1.17
+        },
+        {
+          "species": "thorn",
+          "at": [82.5, 901.2],
+          "turn": 184,
+          "size": 1.09
+        },
+        {
+          "species": "bramble",
+          "at": [82.7, 902.4],
+          "turn": 65,
+          "size": 1.28
+        },
+        {
+          "species": "thorn",
+          "at": [82.7, 892.3],
+          "turn": 57,
+          "size": 1.34
+        },
+        {
+          "species": "bramble",
+          "at": [83.9, 900.3],
+          "turn": 330,
+          "size": 1.21
+        },
+        {
+          "species": "bramble",
+          "at": [84.1, 901.9],
+          "turn": 295,
+          "size": 1.37
+        },
+        {
+          "species": "bramble",
+          "at": [84.0, 890.9],
+          "turn": 246,
+          "size": 1.06
+        },
+        {
+          "species": "thorn",
+          "at": [85.4, 900.5],
+          "turn": 59,
+          "size": 1.1
+        },
+        {
+          "species": "bramble",
+          "at": [85.7, 902.4],
+          "turn": 328,
+          "size": 1.32
+        },
+        {
+          "species": "thorn",
+          "at": [86.9, 900.2],
+          "turn": 154,
+          "size": 1.08
+        },
+        {
+          "species": "thorn",
+          "at": [87.2, 901.9],
+          "turn": 307,
+          "size": 1.31
+        },
+        {
+          "species": "thorn",
+          "at": [86.9, 890.2],
+          "turn": 7,
+          "size": 1.0
+        },
+        {
+          "species": "bramble",
+          "at": [88.4, 900.0],
+          "turn": 139,
+          "size": 1.26
+        },
+        {
+          "species": "thorn",
+          "at": [88.6, 901.2],
+          "turn": 43,
+          "size": 1.32
+        },
+        {
+          "species": "thorn",
+          "at": [88.6, 891.6],
+          "turn": 89,
+          "size": 0.99
+        },
+        {
+          "species": "thorn",
+          "at": [88.4, 890.3],
+          "turn": 58,
+          "size": 0.91
+        },
+        {
+          "species": "thorn",
+          "at": [89.8, 899.4],
+          "turn": 76,
+          "size": 1.38
+        },
+        {
+          "species": "thorn",
+          "at": [90.1, 901.3],
+          "turn": 163,
+          "size": 1.16
+        },
+        {
+          "species": "bramble",
+          "at": [90.1, 891.7],
+          "turn": 170,
+          "size": 1.34
+        },
+        {
+          "species": "thorn",
+          "at": [89.9, 890.2],
+          "turn": 135,
+          "size": 1.03
+        },
+        {
+          "species": "thorn",
+          "at": [91.3, 899.1],
+          "turn": 134,
+          "size": 1.25
+        },
+        {
+          "species": "bramble",
+          "at": [91.6, 900.8],
+          "turn": 251,
+          "size": 1.07
+        },
+        {
+          "species": "thorn",
+          "at": [91.7, 891.6],
+          "turn": 354,
+          "size": 1.28
+        },
+        {
+          "species": "bramble",
+          "at": [91.4, 889.7],
+          "turn": 117,
+          "size": 1.26
+        },
+        {
+          "species": "thorn",
+          "at": [92.8, 899.1],
+          "turn": 48,
+          "size": 1.3
+        },
+        {
+          "species": "thorn",
+          "at": [93.0, 900.6],
+          "turn": 231,
+          "size": 1.0
+        },
+        {
+          "species": "bramble",
+          "at": [15.2, 861.9],
+          "turn": 339,
+          "size": 1.21
+        },
+        {
+          "species": "bramble",
+          "at": [23.3, 855.5],
+          "turn": 132,
+          "size": 1.13
+        },
+        {
+          "species": "bush",
+          "at": [23.0, 854.0],
+          "turn": 15,
+          "size": 1.26
+        },
+        {
+          "species": "bramble",
+          "at": [13.5, 856.1],
+          "turn": 148,
+          "size": 1.01
+        },
+        {
+          "species": "bush",
+          "at": [21.1, 849.9],
+          "turn": 133,
+          "size": 1.4
+        },
+        {
+          "species": "bramble",
+          "at": [11.9, 851.9],
+          "turn": 173,
+          "size": 1.01
+        },
+        {
+          "species": "bush",
+          "at": [10.3, 849.3],
+          "turn": 267,
+          "size": 1.1
+        },
+        {
+          "species": "bramble",
+          "at": [19.8, 845.6],
+          "turn": 161,
+          "size": 1.29
+        },
+        {
+          "species": "bramble",
+          "at": [10.3, 847.7],
+          "turn": 121,
+          "size": 1.06
+        },
+        {
+          "species": "bramble",
+          "at": [18.9, 844.3],
+          "turn": 236,
+          "size": 1.34
+        },
+        {
+          "species": "bush",
+          "at": [9.8, 846.3],
+          "turn": 259,
+          "size": 0.96
+        },
+        {
+          "species": "bush",
+          "at": [18.7, 842.8],
+          "turn": 243,
+          "size": 1.24
+        },
+        {
+          "species": "bush",
+          "at": [8.5, 839.6],
+          "turn": 342,
+          "size": 0.93
+        },
+        {
+          "species": "bush",
+          "at": [8.6, 838.2],
+          "turn": 214,
+          "size": 1.37
+        },
+        {
+          "species": "bush",
+          "at": [8.9, 836.7],
+          "turn": 161,
+          "size": 1.29
+        },
+        {
+          "species": "bramble",
+          "at": [18.6, 838.1],
+          "turn": 44,
+          "size": 1.28
+        },
+        {
+          "species": "bush",
+          "at": [8.9, 835.2],
+          "turn": 285,
+          "size": 0.97
+        },
+        {
+          "species": "bush",
+          "at": [18.4, 836.5],
+          "turn": 17,
+          "size": 1.24
+        },
+        {
+          "species": "bramble",
+          "at": [9.4, 833.7],
+          "turn": 338,
+          "size": 1.33
+        },
+        {
+          "species": "bush",
+          "at": [19.2, 835.1],
+          "turn": 74,
+          "size": 1.16
+        },
+        {
+          "species": "bramble",
+          "at": [9.5, 832.2],
+          "turn": 26,
+          "size": 1.26
+        },
+        {
+          "species": "bramble",
+          "at": [18.8, 833.5],
+          "turn": 54,
+          "size": 0.97
+        },
+        {
+          "species": "bush",
+          "at": [9.5, 830.7],
+          "turn": 272,
+          "size": 0.98
+        },
+        {
+          "species": "bush",
+          "at": [19.4, 832.1],
+          "turn": 88,
+          "size": 0.98
+        },
+        {
+          "species": "bush",
+          "at": [10.0, 829.3],
+          "turn": 185,
+          "size": 1.25
+        },
+        {
+          "species": "bramble",
+          "at": [19.3, 830.6],
+          "turn": 282,
+          "size": 1.13
+        },
+        {
+          "species": "bush",
+          "at": [10.4, 827.8],
+          "turn": 197,
+          "size": 1.37
+        },
+        {
+          "species": "bramble",
+          "at": [19.8, 829.1],
+          "turn": 147,
+          "size": 1.2
+        },
+        {
+          "species": "bush",
+          "at": [10.1, 826.2],
+          "turn": 66,
+          "size": 1.26
+        },
+        {
+          "species": "bush",
+          "at": [20.2, 827.7],
+          "turn": 262,
+          "size": 0.95
+        },
+        {
+          "species": "bramble",
+          "at": [10.6, 824.8],
+          "turn": 262,
+          "size": 0.91
+        },
+        {
+          "species": "bramble",
+          "at": [20.2, 826.2],
+          "turn": 315,
+          "size": 0.97
+        },
+        {
+          "species": "bramble",
+          "at": [10.9, 823.3],
+          "turn": 174,
+          "size": 1.26
+        },
+        {
+          "species": "bramble",
+          "at": [20.6, 824.7],
+          "turn": 0,
+          "size": 1.11
+        },
+        {
+          "species": "bramble",
+          "at": [10.6, 821.8],
+          "turn": 130,
+          "size": 1.07
+        },
+        {
+          "species": "bramble",
+          "at": [20.7, 823.2],
+          "turn": 167,
+          "size": 1.38
+        },
+        {
+          "species": "bush",
+          "at": [11.4, 820.4],
+          "turn": 136,
+          "size": 1.31
+        },
+        {
+          "species": "bush",
+          "at": [21.2, 821.8],
+          "turn": 180,
+          "size": 1.09
+        },
+        {
+          "species": "bush",
+          "at": [11.4, 818.9],
+          "turn": 116,
+          "size": 0.96
+        },
+        {
+          "species": "bramble",
+          "at": [20.7, 820.2],
+          "turn": 325,
+          "size": 1.11
+        },
+        {
+          "species": "bramble",
+          "at": [11.4, 817.3],
+          "turn": 125,
+          "size": 1.28
+        },
+        {
+          "species": "bramble",
+          "at": [21.5, 818.8],
+          "turn": 87,
+          "size": 1.3
+        },
+        {
+          "species": "bush",
+          "at": [11.6, 815.8],
+          "turn": 335,
+          "size": 1.03
+        },
+        {
+          "species": "bush",
+          "at": [21.3, 817.2],
+          "turn": 68,
+          "size": 1.32
+        },
+        {
+          "species": "boulder",
+          "at": [45.6, 898.2],
+          "turn": 122,
+          "size": 1.1
+        },
+        {
+          "species": "boulder",
+          "at": [49.8, 902.3],
+          "turn": 276,
+          "size": 1.3
+        },
+        {
+          "species": "boulder",
+          "at": [12.6, 919.6],
+          "turn": 172,
+          "size": 1.1
+        },
+        {
+          "species": "boulder",
+          "at": [27.4, 919.2],
+          "turn": 343,
+          "size": 1.2
+        },
+        {
+          "species": "boulder",
+          "at": [-4, 880],
+          "turn": 28,
+          "size": 1.2
+        },
+        {
+          "species": "log",
+          "at": [2.6, 868.8],
+          "turn": 176,
+          "size": 1
+        },
+        {
+          "species": "log",
+          "at": [34.4, 868.6],
+          "turn": 88,
+          "size": 1
+        },
+        {
+          "species": "log",
+          "at": [25.8, 863],
+          "turn": 163,
+          "size": 1
+        }
+      ],
       "cleared": [
         {
           "at": [20, 890],
-          "radius": 38
+          "radius": 40
+        },
+        {
+          "at": [38, 884],
+          "radius": 22
+        },
+        {
+          "at": [37, 857],
+          "radius": 6
+        },
+        {
+          "at": [33, 866],
+          "radius": 12
+        },
+        {
+          "at": [42, 848],
+          "radius": 9
+        },
+        {
+          "at": [47, 838],
+          "radius": 10
+        },
+        {
+          "at": [52, 828],
+          "radius": 9
         }
       ],
       "cave": {
+        "rough": 0.4,
         "rooms": [
           {
             "id": "first-room",
@@ -358,12 +4223,27 @@
             "height": 4.8
           },
           {
+            "id": "sleeping-hole",
+            "at": [32.4, 942.6],
+            "radius": 4.6,
+            "floor": -8.1,
+            "height": 3.4,
+            "dark": 0.86
+          },
+          {
             "id": "far-room",
-            "at": [50, 962],
+            "at": [50, 962.5],
             "faces": [0, -1],
-            "size": [14, 10],
+            "size": [14, 12],
             "floor": -9,
-            "height": 4.4
+            "height": 5
+          },
+          {
+            "id": "pool",
+            "at": [50, 961],
+            "radius": 3,
+            "floor": -9.9,
+            "height": 5.9
           }
         ],
         "passages": [
@@ -399,6 +4279,16 @@
             "width": 3,
             "floor": [-7.6, -8.2, -8.7, -9],
             "height": 2.8
+          },
+          {
+            "id": "crawl",
+            "line": [
+              [31.6, 952],
+              [32.4, 945]
+            ],
+            "width": 2.3,
+            "floor": -8.1,
+            "height": 2.6
           }
         ]
       },
@@ -419,7 +4309,23 @@
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
+      "things": [
+        {
+          "kind": "milestone",
+          "at": [-9.8, 166.5],
+          "faces": [1, -0.2],
+          "variety": 520
+        },
+        {
+          "kind": "ditch",
+          "at": [-11.6, 162.4],
+          "faces": [1, 0.1],
+          "count": 2,
+          "step": [0.1, 4]
+        }
+      ],
+      "plants": [],
+      "cleared": [],
       "spots": [
         {
           "id": "milestone",
@@ -428,15 +4334,13 @@
           "note": "Calt, forty yards ahead of the company."
         }
       ],
-      "plants": [],
-      "cleared": [],
       "seenFrom": 30,
       "says": ["Straight on for the wood."],
       "marked": "seen"
     },
     {
       "id": "first-camp",
-      "name": "the edge of the wood",
+      "name": "the old cairn",
       "kind": "camp",
       "at": [-20, 372],
       "faces": [0, -1],
@@ -444,14 +4348,76 @@
       "onRoad": true,
       "ground": [],
       "lanes": [],
-      "yards": [],
+      "yards": [
+        {
+          "at": [-20, 372],
+          "faces": [0, -1],
+          "size": [9, 8]
+        }
+      ],
       "buildings": [],
       "fields": [],
       "things": [
         {
-          "kind": "cook-fire",
-          "at": [-20, 372],
-          "faces": [0, -1]
+          "kind": "cairn",
+          "at": [-14.6, 379.4],
+          "faces": [-0.2, -1]
+        },
+        {
+          "kind": "log-seat",
+          "at": [-24.6, 369.4],
+          "faces": [1, 0.4]
+        }
+      ],
+      "plants": [
+        {
+          "species": "beech",
+          "at": [-25.4, 380.4],
+          "turn": 0,
+          "size": 1.05,
+          "variety": 0
+        },
+        {
+          "species": "oak",
+          "at": [-34.6, 381],
+          "turn": 60,
+          "size": 1.1
+        },
+        {
+          "species": "beech",
+          "at": [-9, 386],
+          "turn": 292,
+          "size": 1
+        },
+        {
+          "species": "birch",
+          "at": [-18.6, 388.6],
+          "turn": 157,
+          "size": 1
+        },
+        {
+          "species": "oak",
+          "at": [-3.2, 380.6],
+          "turn": 286,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [-29, 386],
+          "turn": 349,
+          "size": 1
+        },
+        {
+          "species": "birch",
+          "at": [-36.6, 373.6],
+          "turn": 92,
+          "size": 0.9
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-20, 371],
+          "radius": 15
         }
       ],
       "spots": [
@@ -480,31 +4446,81 @@
           "note": "Whoever reads the mark on the beech."
         }
       ],
-      "plants": [],
-      "cleared": [
-        {
-          "at": [-20, 372],
-          "radius": 14
-        }
-      ],
       "seenFrom": 30,
       "says": ["That’s where the trees begin."],
       "marked": "seen"
     },
     {
       "id": "stripped-trees",
-      "name": "the stripped trees",
+      "name": "the wild pear",
       "kind": "landmark",
       "at": [30, 445],
       "faces": [0, -1],
-      "reach": 10,
+      "reach": 11,
       "onRoad": true,
       "ground": [],
       "lanes": [],
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
+      "things": [
+        {
+          "kind": "tied-branch",
+          "at": [36.6, 451.6],
+          "faces": [-0.4, -1]
+        },
+        {
+          "kind": "tied-branch",
+          "at": [24.4, 446.4],
+          "faces": [0.4, -1]
+        },
+        {
+          "kind": "tied-branch",
+          "at": [36.4, 445.6],
+          "faces": [-0.8, -1]
+        },
+        {
+          "kind": "sacking-scrap",
+          "at": [34, 451],
+          "faces": [-0.3, -1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "fruit",
+          "at": [33.4, 450.6],
+          "turn": 20,
+          "size": 1.1,
+          "variety": 2
+        },
+        {
+          "species": "fruit",
+          "at": [25.4, 448.4],
+          "turn": 200,
+          "size": 1,
+          "variety": 0
+        },
+        {
+          "species": "fruit",
+          "at": [38, 447.4],
+          "turn": 80,
+          "size": 1.05,
+          "variety": 1
+        },
+        {
+          "species": "fruit",
+          "at": [23, 440.6],
+          "turn": 310,
+          "size": 0.9,
+          "variety": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [30, 445],
+          "radius": 10
+        }
+      ],
       "spots": [
         {
           "id": "the-pear",
@@ -513,44 +4529,79 @@
           "note": "Whoever looks up into the pear."
         }
       ],
-      "plants": [],
-      "cleared": [
-        {
-          "at": [30, 445],
-          "radius": 7
-        }
-      ],
       "seenFrom": 30,
       "says": ["No fruit. Not one."],
       "marked": "seen"
     },
     {
       "id": "second-camp",
-      "name": "a small fire",
+      "name": "the flat ground",
       "kind": "camp",
       "at": [42, 628],
       "faces": [0, -1],
-      "reach": 9,
+      "reach": 10,
       "onRoad": true,
       "ground": [],
       "lanes": [],
-      "yards": [],
+      "yards": [
+        {
+          "at": [42, 628],
+          "faces": [0, -1],
+          "size": [3.4, 3]
+        }
+      ],
       "buildings": [],
       "fields": [],
-      "things": [],
+      "things": [
+        {
+          "kind": "log-seat",
+          "at": [39.6, 632.6],
+          "faces": [0.8, -0.8]
+        },
+        {
+          "kind": "flat-stone",
+          "at": [45.4, 631],
+          "faces": [-0.6, -1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "oak",
+          "at": [50.4, 633.4],
+          "turn": 49,
+          "size": 1.3
+        },
+        {
+          "species": "beech",
+          "at": [33.5, 638.5],
+          "turn": 280,
+          "size": 1.2
+        },
+        {
+          "species": "bush",
+          "at": [51, 626],
+          "turn": 32,
+          "size": 1.1
+        },
+        {
+          "species": "holly",
+          "at": [48.6, 636],
+          "turn": 288,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [42, 628],
+          "radius": 9
+        }
+      ],
       "spots": [
         {
           "id": "blanket",
           "at": [46, 624],
           "faces": [0, -1],
           "note": "The hero’s blanket."
-        }
-      ],
-      "plants": [],
-      "cleared": [
-        {
-          "at": [42, 628],
-          "radius": 7
         }
       ],
       "seenFrom": 30,
@@ -563,14 +4614,160 @@
       "kind": "camp",
       "at": [-30, 690],
       "faces": [0, -1],
-      "reach": 10,
+      "reach": 13,
       "onRoad": true,
       "ground": [],
       "lanes": [],
-      "yards": [],
+      "yards": [
+        {
+          "at": [-30.4, 692.2],
+          "faces": [0, -1],
+          "size": [3.6, 3.4]
+        }
+      ],
       "buildings": [],
       "fields": [],
-      "things": [],
+      "things": [
+        {
+          "kind": "buried-embers",
+          "at": [-30.4, 692.6],
+          "faces": [0, -1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "holly",
+          "at": [-30.0, 698.7],
+          "turn": 348,
+          "size": 1.11
+        },
+        {
+          "species": "bush",
+          "at": [-27.3, 698.9],
+          "turn": 238,
+          "size": 1.28
+        },
+        {
+          "species": "bramble",
+          "at": [-21.3, 693.5],
+          "turn": 153,
+          "size": 1.19
+        },
+        {
+          "species": "holly",
+          "at": [-21.1, 690.8],
+          "turn": 124,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [-21.5, 688.2],
+          "turn": 253,
+          "size": 1.14
+        },
+        {
+          "species": "holly",
+          "at": [-28.3, 680.3],
+          "turn": 147,
+          "size": 1.27
+        },
+        {
+          "species": "bush",
+          "at": [-31.2, 680.6],
+          "turn": 262,
+          "size": 1.07
+        },
+        {
+          "species": "holly",
+          "at": [-33.7, 681.6],
+          "turn": 77,
+          "size": 1.28
+        },
+        {
+          "species": "thorn",
+          "at": [-36.5, 682.5],
+          "turn": 342,
+          "size": 1.18
+        },
+        {
+          "species": "bramble",
+          "at": [-37.4, 685.4],
+          "turn": 160,
+          "size": 1.22
+        },
+        {
+          "species": "holly",
+          "at": [-38.8, 687.7],
+          "turn": 254,
+          "size": 1.16
+        },
+        {
+          "species": "bush",
+          "at": [-39.4, 690.3],
+          "turn": 47,
+          "size": 1.19
+        },
+        {
+          "species": "holly",
+          "at": [-39.4, 693.2],
+          "turn": 340,
+          "size": 1.19
+        },
+        {
+          "species": "thorn",
+          "at": [-37.0, 695.1],
+          "turn": 158,
+          "size": 1.27
+        },
+        {
+          "species": "bramble",
+          "at": [-35.7, 697.6],
+          "turn": 228,
+          "size": 1.35
+        },
+        {
+          "species": "holly",
+          "at": [-33.1, 698.5],
+          "turn": 342,
+          "size": 1.17
+        },
+        {
+          "species": "bush",
+          "at": [-30.5, 699.1],
+          "turn": 181,
+          "size": 1.33
+        },
+        {
+          "species": "holly",
+          "at": [-23.4, 697.2],
+          "turn": 86,
+          "size": 1.35
+        },
+        {
+          "species": "spruce",
+          "at": [-41, 694],
+          "turn": 312,
+          "size": 1.2
+        },
+        {
+          "species": "spruce",
+          "at": [-37, 680],
+          "turn": 59,
+          "size": 1.15
+        },
+        {
+          "species": "oak",
+          "at": [-27.6, 701.4],
+          "turn": 252,
+          "size": 1.3
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-30, 690],
+          "radius": 8
+        }
+      ],
       "spots": [
         {
           "id": "embers",
@@ -585,14 +4782,7 @@
           "note": "Where the tailboard is hidden."
         }
       ],
-      "plants": [],
-      "cleared": [
-        {
-          "at": [-30, 690],
-          "radius": 7
-        }
-      ],
-      "seenFrom": 30,
+      "seenFrom": 14,
       "says": ["You’d never see in here from outside."],
       "marked": "seen"
     },
@@ -602,20 +4792,93 @@
       "kind": "landmark",
       "at": [10, 775],
       "faces": [0, -1],
-      "reach": 10,
-      "onRoad": true,
+      "reach": 22,
       "ground": [],
       "lanes": [],
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
-      "spots": [],
-      "plants": [],
+      "things": [
+        {
+          "kind": "crow-stake",
+          "at": [11, 772.6],
+          "faces": [0.2, -1]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [1.6, 768.6],
+          "faces": [0.5, -1]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [14.4, 785.8],
+          "faces": [-0.2, -1]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [24.4, 783.8],
+          "faces": [-0.4, -1]
+        },
+        {
+          "kind": "crow-stake",
+          "at": [-5.6, 765.4],
+          "faces": [0.7, -1]
+        },
+        {
+          "kind": "bone-cord",
+          "at": [13.4, 777],
+          "faces": [0.3, -1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "great-oak",
+          "at": [4, 779],
+          "turn": 120,
+          "size": 1.12,
+          "variety": 1
+        },
+        {
+          "species": "holly",
+          "at": [17.4, 783.2],
+          "turn": 30,
+          "size": 1.3
+        },
+        {
+          "species": "bush",
+          "at": [11, 788],
+          "turn": 111,
+          "size": 1
+        },
+        {
+          "species": "log",
+          "at": [-6, 772],
+          "turn": 147,
+          "size": 1.2
+        },
+        {
+          "species": "boulder",
+          "at": [9, 783.6],
+          "turn": 66,
+          "size": 1
+        }
+      ],
       "cleared": [
         {
-          "at": [10, 775],
-          "radius": 7
+          "at": [10, 772],
+          "radius": 8
+        },
+        {
+          "at": [4, 779],
+          "radius": 9
+        }
+      ],
+      "spots": [
+        {
+          "id": "first-stake",
+          "at": [11.6, 769.8],
+          "faces": [-0.1, 1],
+          "note": "Whoever looks at the feathers."
         }
       ],
       "seenFrom": 30,
@@ -624,17 +4887,60 @@
     },
     {
       "id": "last-camp",
-      "name": "the last camp",
+      "name": "the dark ground",
       "kind": "camp",
       "at": [75, 790],
-      "faces": [0, -1],
-      "reach": 9,
+      "faces": [-1, 0],
+      "reach": 10,
       "ground": [],
       "lanes": [],
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
+      "things": [
+        {
+          "kind": "flat-stone",
+          "at": [77.6, 792.8],
+          "faces": [-0.4, -1]
+        },
+        {
+          "kind": "log-seat",
+          "at": [72.6, 793.4],
+          "faces": [0.4, -1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "oak",
+          "at": [82.6, 787.4],
+          "turn": 126,
+          "size": 1.35
+        },
+        {
+          "species": "spruce",
+          "at": [82, 795],
+          "turn": 203,
+          "size": 1.2
+        },
+        {
+          "species": "holly",
+          "at": [67.4, 794.6],
+          "turn": 200,
+          "size": 1.2
+        },
+        {
+          "species": "boulder",
+          "at": [79.4, 784],
+          "turn": 254,
+          "size": 1.2
+        }
+      ],
+      "cleared": [
+        {
+          "at": [75, 790],
+          "radius": 8
+        }
+      ],
       "spots": [
         {
           "id": "by-calt",
@@ -649,13 +4955,6 @@
           "note": "The hero’s blanket."
         }
       ],
-      "plants": [],
-      "cleared": [
-        {
-          "at": [75, 790],
-          "radius": 7
-        }
-      ],
       "seenFrom": 30,
       "says": ["No fire here. No talking, either."],
       "marked": "seen"
@@ -663,22 +4962,2155 @@
     {
       "id": "dark-fields",
       "name": "the dark fields",
-      "kind": "farm",
+      "kind": "landmark",
       "at": [-200, -40],
       "faces": [0, -1],
+      "reach": 16,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "shut-gate",
+          "at": [-206, -47],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "hedge",
+          "at": [-211.7, -47.0],
+          "faces": [-0.0, 1.0]
+        },
+        {
+          "kind": "hedge",
+          "at": [-202.8, -43.9],
+          "faces": [-1.0, 0.0],
+          "count": 4,
+          "step": [0.0, 4.25]
+        },
+        {
+          "kind": "wheel-scrapes",
+          "at": [-206, -50.4],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "wheel-scrapes",
+          "at": [-205.6, -43.6],
+          "faces": [0.1, 1]
+        },
+        {
+          "kind": "ditch",
+          "at": [-213, -44],
+          "faces": [0, 1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-213, -41],
+          "turn": 41,
+          "size": 1
+        },
+        {
+          "species": "bush",
+          "at": [-205.4, -31],
+          "turn": 85,
+          "size": 0.9
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-206, -44],
+          "radius": 9
+        }
+      ],
+      "spots": [
+        {
+          "id": "gate",
+          "at": [-206, -49.4],
+          "faces": [0, 1],
+          "note": "Whoever stands at the shut gate."
+        }
+      ],
+      "seenFrom": 30,
+      "says": ["There’s a gate. It’s shut."],
+      "marked": "seen"
+    },
+    {
+      "id": "old-bridge",
+      "name": "the Old Bridge",
+      "kind": "crossing",
+      "at": [0, -316],
+      "faces": [0, 1],
+      "reach": 11,
+      "onRoad": true,
+      "ground": [
+        {
+          "do": "cut",
+          "height": [-0.2, -0.8, -1.1, -2.4, -2.4, -1.2, -1.3, -2.2],
+          "bank": 6,
+          "rough": 1.1,
+          "line": [
+            [-66, -304],
+            [-38, -319],
+            [-8.5, -316.5],
+            [-4, -316],
+            [4, -316],
+            [8.5, -315.5],
+            [22, -311],
+            [30, -306]
+          ],
+          "width": 4
+        },
+        {
+          "do": "fill",
+          "height": [0.65, 1.05, 1.7, 2, 1.85, 1.35, 0.2, -1.15],
+          "bank": 0.35,
+          "line": [
+            [0, -325],
+            [0, -322.5],
+            [0, -319],
+            [0, -316],
+            [0, -313],
+            [0, -309.5],
+            [0, -307],
+            [0, -304]
+          ],
+          "width": 3.7
+        }
+      ],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "bridge-side",
+          "at": [2.75, -316],
+          "faces": [1, 0],
+          "variety": 11
+        },
+        {
+          "kind": "bridge-side",
+          "at": [-2.75, -316],
+          "faces": [-1, 0],
+          "variety": 12
+        }
+      ],
+      "spots": [
+        {
+          "id": "bridge-crown",
+          "at": [1.4, -316],
+          "faces": [1, 0],
+          "note": "Whoever leans on the parapet and looks down at the grass."
+        },
+        {
+          "id": "bridge-south",
+          "at": [-1.2, -326.4],
+          "faces": [0, 1],
+          "note": "Whoever comes out of the town."
+        }
+      ],
+      "plants": [],
+      "cleared": [
+        {
+          "at": [0, -316],
+          "radius": 16
+        }
+      ],
+      "seenFrom": 26,
+      "says": ["A bridge, and no river. They paid for both."],
+      "view": "glance",
+      "marked": "start"
+    },
+    {
+      "id": "south-halt",
+      "name": "the halt",
+      "kind": "camp",
+      "at": [3, -272],
+      "faces": [0, 1],
+      "reach": 24,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [
+        {
+          "at": [13, -264],
+          "faces": [-1, 0],
+          "size": [16, 14]
+        }
+      ],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "wayside-shrine",
+          "at": [5.2, -288],
+          "faces": [-1, 0]
+        },
+        {
+          "kind": "ditch",
+          "at": [-9.5, -262],
+          "faces": [1, 0.1],
+          "count": 3,
+          "step": [0.4, 4]
+        },
+        {
+          "kind": "log-seat",
+          "at": [8.4, -277.5],
+          "faces": [-1, 0.2]
+        }
+      ],
+      "plants": [
+        {
+          "species": "oak",
+          "at": [-17, -268],
+          "turn": 165,
+          "size": 1.15
+        },
+        {
+          "species": "thorn",
+          "at": [-14, -279],
+          "turn": 77,
+          "size": 0.9
+        },
+        {
+          "species": "bush",
+          "at": [-12.6, -256],
+          "turn": 202,
+          "size": 0.9
+        },
+        {
+          "species": "bush",
+          "at": [20.5, -281],
+          "turn": 333,
+          "size": 1
+        },
+        {
+          "species": "oak",
+          "at": [22.5, -256],
+          "turn": 24,
+          "size": 0.95
+        }
+      ],
+      "cleared": [
+        {
+          "at": [3, -272],
+          "radius": 16
+        }
+      ],
+      "spots": [
+        {
+          "id": "dispatch-rider",
+          "at": [-9.5, -289],
+          "faces": [1, -0.4],
+          "note": "The dispatch rider, at the roadside."
+        },
+        {
+          "id": "by-the-cart-1",
+          "at": [1.6, -276.4],
+          "faces": [1, 0],
+          "note": "A soldier leaning on the stopped cart."
+        },
+        {
+          "id": "by-the-cart-2",
+          "at": [2.6, -273.6],
+          "faces": [-0.6, -1],
+          "note": "The other soldier."
+        },
+        {
+          "id": "captain",
+          "at": [12.4, -262],
+          "faces": [-1, -0.2],
+          "note": "The Captain at the halt."
+        },
+        {
+          "id": "lieutenant",
+          "at": [14.4, -265],
+          "faces": [-1, 0.4],
+          "note": "Lieutenant Hest beside the Captain."
+        },
+        {
+          "id": "shrine",
+          "at": [3.6, -288],
+          "faces": [1, 0],
+          "note": "Whoever stops at the wayside shrine."
+        }
+      ],
+      "seenFrom": 40,
+      "says": ["The column is stopping."],
+      "marked": "seen"
+    },
+    {
+      "id": "south-rise",
+      "name": "the rise",
+      "kind": "landmark",
+      "at": [0, -231],
+      "faces": [0, 1],
+      "reach": 10.6,
+      "onRoad": true,
+      "ground": [
+        {
+          "do": "fill",
+          "height": [9.5, 12.3, 11.6, 9],
+          "bank": 27,
+          "line": [
+            [-62, -235],
+            [-6, -230],
+            [26, -228],
+            [70, -233]
+          ],
+          "width": 7,
+          "rough": 2,
+          "from": "sea"
+        }
+      ],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "milestone",
+          "at": [4.4, -229],
+          "faces": [-1, 0],
+          "variety": 300
+        }
+      ],
+      "plants": [
+        {
+          "species": "oak",
+          "at": [-12.5, -231],
+          "turn": 37,
+          "size": 1.2
+        },
+        {
+          "species": "thorn",
+          "at": [11.5, -231],
+          "turn": 274,
+          "size": 0.95
+        },
+        {
+          "species": "stones",
+          "at": [8.8, -222],
+          "turn": 48,
+          "size": 1
+        },
+        {
+          "species": "bush",
+          "at": [-8.5, -222],
+          "turn": 187,
+          "size": 0.8
+        }
+      ],
+      "cleared": [
+        {
+          "at": [0, -222],
+          "radius": 26
+        },
+        {
+          "at": [0, -214],
+          "radius": 16
+        }
+      ],
+      "spots": [
+        {
+          "id": "first-sight",
+          "at": [1.5, -224],
+          "faces": [0, 1],
+          "note": "Where the hero first sees Ashfield."
+        }
+      ],
+      "seenFrom": 22,
+      "says": ["There. That’s home."],
+      "marked": "seen"
+    },
+    {
+      "id": "wood-edge",
+      "name": "the thorns",
+      "kind": "landmark",
+      "at": [71, 268],
+      "faces": [0, -1],
       "reach": 12,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "brace",
+          "at": [74.6, 268.6],
+          "faces": [-0.5, -1]
+        },
+        {
+          "kind": "log-seat",
+          "at": [66.6, 266],
+          "faces": [1, -0.6]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [65.4, 270],
+          "turn": 322,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [76.6, 264.6],
+          "turn": 321,
+          "size": 1
+        },
+        {
+          "species": "bramble",
+          "at": [67.6, 271.6],
+          "turn": 298,
+          "size": 1.2
+        },
+        {
+          "species": "bush",
+          "at": [63.6, 266.8],
+          "turn": 31,
+          "size": 1.3
+        },
+        {
+          "species": "bush",
+          "at": [77.6, 268],
+          "turn": 295,
+          "size": 1.3
+        },
+        {
+          "species": "oak",
+          "at": [70.6, 275],
+          "turn": 299,
+          "size": 1.1
+        },
+        {
+          "species": "birch",
+          "at": [76.4, 273.4],
+          "turn": 203,
+          "size": 1
+        },
+        {
+          "species": "birch",
+          "at": [64.4, 275.4],
+          "turn": 25,
+          "size": 0.9
+        },
+        {
+          "species": "holly",
+          "at": [72.6, 271.8],
+          "turn": 113,
+          "size": 1
+        },
+        {
+          "species": "bramble",
+          "at": [75, 271.4],
+          "turn": 23,
+          "size": 1
+        },
+        {
+          "species": "bush",
+          "at": [66, 262.4],
+          "turn": 285,
+          "size": 0.9
+        }
+      ],
+      "cleared": [
+        {
+          "at": [71, 266],
+          "radius": 10
+        }
+      ],
+      "spots": [
+        {
+          "id": "hidden",
+          "at": [70, 263.5],
+          "faces": [0, -1],
+          "note": "Whoever hides at the edge of the wood."
+        }
+      ],
+      "seenFrom": 18,
+      "says": ["Thick in there. A deer could stand in it."],
+      "marked": "seen"
+    },
+    {
+      "id": "goat-stake",
+      "name": "the goat stake",
+      "kind": "landmark",
+      "at": [-48, 262],
+      "faces": [0, -1],
+      "reach": 12,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "goat-stake",
+          "at": [-48, 262],
+          "faces": [0.3, -1]
+        },
+        {
+          "kind": "log-seat",
+          "at": [-43.6, 259.6],
+          "faces": [-1, 0.5]
+        },
+        {
+          "kind": "prints",
+          "at": [-51, 267.6],
+          "faces": [-0.5, 1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "birch",
+          "at": [-54.6, 270],
+          "turn": 68,
+          "size": 1
+        },
+        {
+          "species": "oak",
+          "at": [-49, 272],
+          "turn": 148,
+          "size": 1.05
+        },
+        {
+          "species": "bush",
+          "at": [-57, 265.6],
+          "turn": 214,
+          "size": 1.1
+        },
+        {
+          "species": "birch",
+          "at": [-42.6, 270.6],
+          "turn": 73,
+          "size": 0.9
+        },
+        {
+          "species": "bramble",
+          "at": [-45.6, 271.4],
+          "turn": 276,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-48, 262],
+          "radius": 9
+        }
+      ],
+      "spots": [
+        {
+          "id": "stake",
+          "at": [-46.4, 260.4],
+          "faces": [-0.6, 0.6],
+          "note": "Whoever looks at the cut ropes."
+        },
+        {
+          "id": "log",
+          "at": [-43.2, 261.4],
+          "faces": [-1, 0],
+          "note": "Whoever sits there."
+        }
+      ],
+      "seenFrom": 24,
+      "says": ["Something was tied here."],
+      "marked": "seen"
+    },
+    {
+      "id": "empty-farm",
+      "name": "the empty farm",
+      "kind": "farm",
+      "at": [296, -66],
+      "faces": [0, 1],
+      "reach": 24,
+      "ground": [],
+      "lanes": [
+        [
+          [296, -66],
+          [296, -49],
+          [288, -20],
+          [276, 20],
+          [262, 70]
+        ]
+      ],
+      "yards": [
+        {
+          "at": [297, -61],
+          "faces": [0, -1],
+          "size": [12, 13]
+        }
+      ],
+      "buildings": [
+        {
+          "id": "farmhouse",
+          "use": "house",
+          "at": [296, -74],
+          "faces": [0, 1],
+          "size": [10, 8],
+          "floors": 1,
+          "bare": true,
+          "variety": 230
+        },
+        {
+          "id": "farm-shed",
+          "use": "shed",
+          "at": [310, -66],
+          "faces": [-1, 0.1],
+          "size": [7, 5.4],
+          "floors": 1,
+          "bare": true,
+          "variety": 410
+        }
+      ],
+      "fields": [],
+      "things": [
+        {
+          "kind": "closed-notice",
+          "at": [299.2, -68.6],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "gate",
+          "at": [296, -48.5],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "hedge",
+          "at": [280.0, -48.9],
+          "faces": [-0.03, 1.0],
+          "count": 4,
+          "step": [4.0, 0.12]
+        },
+        {
+          "kind": "hedge",
+          "at": [299.9, -48.6],
+          "faces": [0.07, 1.0],
+          "count": 4,
+          "step": [3.75, -0.28]
+        },
+        {
+          "kind": "garden",
+          "at": [284, -64],
+          "faces": [1, 0]
+        },
+        {
+          "kind": "goat-pen",
+          "at": [283.6, -74],
+          "faces": [1, 0.2]
+        },
+        {
+          "kind": "cold-hearth",
+          "at": [302.6, -59],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "washing-line",
+          "at": [287, -56.6],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "trough",
+          "at": [306, -60],
+          "faces": [-1, 0]
+        },
+        {
+          "kind": "coop",
+          "at": [305.6, -75],
+          "faces": [-0.2, 1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "fruit",
+          "at": [286, -79],
+          "turn": 229,
+          "size": 1.05,
+          "variety": 0
+        },
+        {
+          "species": "oak",
+          "at": [313, -78],
+          "turn": 205,
+          "size": 1.1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [296, -66],
+          "radius": 20
+        }
+      ],
+      "spots": [
+        {
+          "id": "door",
+          "at": [296, -68.4],
+          "faces": [0, -1],
+          "note": "Whoever stands at the shut door."
+        },
+        {
+          "id": "hearth",
+          "at": [302.6, -57.2],
+          "faces": [0, -1],
+          "note": "Whoever looks at the cold fire."
+        }
+      ],
+      "seenFrom": 70,
+      "says": ["Nobody’s home. Nobody’s been home for a while."],
+      "marked": "seen"
+    },
+    {
+      "id": "tithe-stone",
+      "name": "the counting stone",
+      "kind": "landmark",
+      "at": [303, 152],
+      "faces": [-1, 0.4],
+      "reach": 9,
       "onRoad": true,
       "ground": [],
       "lanes": [],
       "yards": [],
       "buildings": [],
       "fields": [],
-      "things": [],
-      "spots": [],
+      "things": [
+        {
+          "kind": "milestone",
+          "at": [306.6, 148.6],
+          "faces": [-1, 0.6],
+          "variety": 640
+        },
+        {
+          "kind": "bench",
+          "at": [309, 152],
+          "faces": [-1, 0.6]
+        },
+        {
+          "kind": "signpost",
+          "at": [299, 155.6],
+          "faces": [1, -0.6]
+        }
+      ],
+      "plants": [
+        {
+          "species": "oak",
+          "at": [309, 157.4],
+          "turn": 281,
+          "size": 1.2
+        }
+      ],
+      "cleared": [
+        {
+          "at": [303, 152],
+          "radius": 8
+        }
+      ],
+      "spots": [
+        {
+          "id": "stone",
+          "at": [305, 149.8],
+          "faces": [1, -0.6],
+          "note": "Whoever reads the marks."
+        }
+      ],
+      "seenFrom": 32,
+      "says": ["There are marks all over that stone."],
+      "marked": "seen"
+    },
+    {
+      "id": "burnt-break",
+      "name": "the black trees",
+      "kind": "landmark",
+      "at": [-152, 214],
+      "faces": [1, 0],
+      "reach": 20,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "charred-tree",
+          "at": [-154.0, 199.0],
+          "faces": [1, -0.3],
+          "variety": 31
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-153.6, 203.4],
+          "faces": [1, 0.0],
+          "variety": 204
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-153.2, 207.8],
+          "faces": [1, 0.3],
+          "variety": 377
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-152.8, 212.2],
+          "faces": [1, -0.3],
+          "variety": 550
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-152.4, 216.6],
+          "faces": [1, 0.0],
+          "variety": 723
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-152.0, 221.0],
+          "faces": [1, 0.3],
+          "variety": 896
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-151.6, 225.4],
+          "faces": [1, -0.3],
+          "variety": 69
+        },
+        {
+          "kind": "charred-tree",
+          "at": [-151.2, 229.8],
+          "faces": [1, 0.0],
+          "variety": 242
+        },
+        {
+          "kind": "scorch",
+          "at": [-148, 208],
+          "faces": [1, 0]
+        },
+        {
+          "kind": "scorch",
+          "at": [-150, 221],
+          "faces": [1, 0.3]
+        }
+      ],
+      "plants": [
+        {
+          "species": "birch",
+          "at": [-144.4, 224],
+          "turn": 142,
+          "size": 0.45
+        },
+        {
+          "species": "log",
+          "at": [-157.6, 212],
+          "turn": 70,
+          "size": 0.9
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-152, 214],
+          "radius": 19
+        }
+      ],
+      "spots": [
+        {
+          "id": "row",
+          "at": [-150, 214],
+          "faces": [-1, 0],
+          "note": "Whoever walks along the black trees."
+        }
+      ],
+      "seenFrom": 150,
+      "says": ["That was a windbreak. They planted it for the wheat."],
+      "marked": "seen"
+    },
+    {
+      "id": "drowned-lane",
+      "name": "the drowned lane",
+      "kind": "crossing",
+      "at": [-212, 472],
+      "faces": [0, 1],
+      "reach": 30,
+      "ground": [
+        {
+          "do": "cut",
+          "height": [-0.45, -1.1, -1.2, -0.7],
+          "bank": 8,
+          "line": [
+            [-226, 452],
+            [-214, 466],
+            [-206, 480],
+            [-198, 492]
+          ],
+          "width": 17,
+          "rough": 3,
+          "from": "sea"
+        },
+        {
+          "do": "fill",
+          "height": 1.0,
+          "bank": 3.2,
+          "at": [-203, 482],
+          "radius": 3.2,
+          "rough": 0.6,
+          "from": "sea"
+        },
+        {
+          "do": "fill",
+          "height": [0.3, 0.1, 0.14, 0.3],
+          "bank": 1.6,
+          "line": [
+            [-223, 478],
+            [-217, 478.4],
+            [-210, 479.4],
+            [-204, 481.6]
+          ],
+          "width": 2.2,
+          "from": "sea"
+        }
+      ],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "drowned-posts",
+          "at": [-222, 466],
+          "faces": [0.8, 0.6]
+        },
+        {
+          "kind": "drowned-posts",
+          "at": [-214.6, 473],
+          "faces": [0.8, 0.6]
+        },
+        {
+          "kind": "drowned-posts",
+          "at": [-209, 485],
+          "faces": [0.8, 0.6]
+        },
+        {
+          "kind": "plank-walk",
+          "at": [-219, 478],
+          "faces": [1, -0.05]
+        },
+        {
+          "kind": "plank-walk",
+          "at": [-215.4, 478.4],
+          "faces": [1, 0.1]
+        },
+        {
+          "kind": "plank-walk",
+          "at": [-211.8, 479],
+          "faces": [1, 0.1]
+        },
+        {
+          "kind": "plank-walk",
+          "at": [-208.2, 480],
+          "faces": [1, 0.3]
+        },
+        {
+          "kind": "barrels",
+          "at": [-202, 484],
+          "faces": [-1, -0.4]
+        }
+      ],
+      "plants": [
+        {
+          "species": "willow",
+          "at": [-229, 464],
+          "turn": 220,
+          "size": 1
+        },
+        {
+          "species": "willow",
+          "at": [-193, 475],
+          "turn": 281,
+          "size": 0.9
+        },
+        {
+          "species": "dead",
+          "at": [-200.6, 480],
+          "turn": 142,
+          "size": 0.7
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-212, 472],
+          "radius": 16
+        }
+      ],
+      "spots": [
+        {
+          "id": "landing",
+          "at": [-226, 477.6],
+          "faces": [1, 0],
+          "note": "Whoever is about to try the planks."
+        },
+        {
+          "id": "island",
+          "at": [-203.6, 481.6],
+          "faces": [1, 0.4],
+          "note": "Whoever got across."
+        }
+      ],
+      "seenFrom": 45,
+      "says": ["There’s a lane under that water."],
+      "marked": "seen"
+    },
+    {
+      "id": "old-watch",
+      "name": "the old watch",
+      "kind": "watch",
+      "at": [172, 300],
+      "faces": [-0.6, -1],
+      "reach": 18,
+      "ground": [
+        {
+          "do": "fill",
+          "height": 9.5,
+          "bank": 38,
+          "at": [172, 300],
+          "radius": 7,
+          "rough": 3
+        }
+      ],
+      "lanes": [
+        [
+          [172, 300],
+          [164, 290],
+          [146, 276],
+          [122, 262]
+        ]
+      ],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "broken-tower",
+          "at": [174, 303],
+          "faces": [-0.6, -1]
+        },
+        {
+          "kind": "flat-stone",
+          "at": [165.6, 297.4],
+          "faces": [0.6, -1]
+        },
+        {
+          "kind": "cold-hearth",
+          "at": [168.4, 305.4],
+          "faces": [0.4, -1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [181, 297],
+          "turn": 212,
+          "size": 1
+        },
+        {
+          "species": "bush",
+          "at": [163, 303.6],
+          "turn": 183,
+          "size": 0.9
+        },
+        {
+          "species": "boulder",
+          "at": [179.4, 307.6],
+          "turn": 349,
+          "size": 1
+        },
+        {
+          "species": "stones",
+          "at": [168, 309],
+          "turn": 194,
+          "size": 1.2
+        }
+      ],
+      "cleared": [
+        {
+          "at": [172, 300],
+          "radius": 17
+        }
+      ],
+      "spots": [
+        {
+          "id": "foot",
+          "at": [170.2, 297],
+          "faces": [0.6, 1],
+          "note": "Whoever reads the wall of the tower."
+        },
+        {
+          "id": "stone",
+          "at": [165.6, 294.8],
+          "faces": [-0.5, -1],
+          "note": "Whoever looks out over the fields."
+        }
+      ],
+      "seenFrom": 230,
+      "says": ["Somebody used to keep a lookout there."],
+      "marked": "seen"
+    },
+    {
+      "id": "nine-stones",
+      "name": "the Nine Sisters",
+      "kind": "landmark",
+      "at": [-112, 336],
+      "faces": [0.4, -1],
+      "reach": 16,
+      "ground": [
+        {
+          "do": "fill",
+          "height": 3.6,
+          "bank": 20,
+          "at": [-112, 336],
+          "radius": 9,
+          "rough": 2
+        }
+      ],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "standing-stone",
+          "at": [-110.4, 344.0],
+          "faces": [-0.2, -0.98],
+          "variety": 28
+        },
+        {
+          "kind": "standing-stone",
+          "at": [-105.2, 340.6],
+          "faces": [-0.83, -0.56],
+          "variety": 137
+        },
+        {
+          "kind": "standing-stone",
+          "at": [-104.0, 334.1],
+          "faces": [-0.97, 0.23],
+          "variety": 252
+        },
+        {
+          "kind": "standing-stone",
+          "at": [-108.5, 328.6],
+          "faces": [-0.43, 0.9],
+          "variety": 378
+        },
+        {
+          "kind": "standing-stone",
+          "at": [-119.1, 332.0],
+          "faces": [0.87, 0.49],
+          "variety": 588
+        },
+        {
+          "kind": "standing-stone",
+          "at": [-119.9, 338.3],
+          "faces": [0.96, -0.28],
+          "variety": 700
+        },
+        {
+          "kind": "standing-stone",
+          "at": [-116.5, 342.8],
+          "faces": [0.55, -0.83],
+          "variety": 798
+        },
+        {
+          "kind": "fallen-stone",
+          "at": [-115.6, 329],
+          "faces": [0.9, 0.4]
+        },
+        {
+          "kind": "ash-stain",
+          "at": [-112, 336],
+          "faces": [0, -1],
+          "variety": 500
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-124, 342],
+          "turn": 118,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-112, 336],
+          "radius": 24
+        }
+      ],
+      "spots": [
+        {
+          "id": "middle",
+          "at": [-111, 334.4],
+          "faces": [-0.3, 1],
+          "note": "Whoever stands among the stones."
+        }
+      ],
+      "seenFrom": 190,
+      "says": ["Nine stones. I only ever count eight."],
+      "marked": "seen"
+    },
+    {
+      "id": "hermits-garden",
+      "name": "the bee garden",
+      "kind": "farm",
+      "at": [128, 452],
+      "faces": [-0.8, -0.5],
+      "reach": 16,
+      "ground": [],
+      "lanes": [
+        [
+          [128, 449],
+          [112, 440],
+          [90, 437],
+          [62, 440],
+          [34, 441]
+        ]
+      ],
+      "yards": [],
+      "buildings": [
+        {
+          "id": "bee-hut",
+          "use": "shed",
+          "at": [133, 456.6],
+          "faces": [-0.8, -0.6],
+          "size": [6, 5],
+          "floors": 1,
+          "bare": true,
+          "variety": 77
+        }
+      ],
+      "fields": [],
+      "things": [
+        {
+          "kind": "herb-beds",
+          "at": [124, 455],
+          "faces": [0.2, -1]
+        },
+        {
+          "kind": "herb-beds",
+          "at": [121.6, 447.4],
+          "faces": [1, 0.3]
+        },
+        {
+          "kind": "beehives",
+          "at": [136, 446.6],
+          "faces": [-1, 0.2]
+        },
+        {
+          "kind": "bench",
+          "at": [129.4, 451.4],
+          "faces": [-0.8, -0.6]
+        },
+        {
+          "kind": "barrels",
+          "at": [136.6, 452.2],
+          "faces": [-1, -0.4]
+        },
+        {
+          "kind": "woodpile",
+          "at": [129.4, 461.6],
+          "faces": [-0.8, -0.6]
+        },
+        {
+          "kind": "hedge",
+          "at": [116.4, 447.0],
+          "faces": [-0.98, 0.21],
+          "count": 3,
+          "step": [0.87, 4.0]
+        },
+        {
+          "kind": "hedge",
+          "at": [123.8, 440.0],
+          "faces": [-0.0, 1.0],
+          "count": 4,
+          "step": [3.5, 0.0]
+        }
+      ],
+      "plants": [
+        {
+          "species": "fruit",
+          "at": [141, 451],
+          "turn": 77,
+          "size": 1,
+          "variety": 0
+        },
+        {
+          "species": "holly",
+          "at": [120, 461],
+          "turn": 42,
+          "size": 1.1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [128, 452],
+          "radius": 14
+        }
+      ],
+      "spots": [
+        {
+          "id": "bench",
+          "at": [127.8, 450],
+          "faces": [0.8, 0.6],
+          "note": "Whoever finds the bench."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["Somebody is growing things. Out here?"],
+      "marked": "seen"
+    },
+    {
+      "id": "turnip-barrow",
+      "name": "the Lantern Mound",
+      "kind": "grave",
+      "at": [-86, 436],
+      "faces": [0.5, -1],
+      "reach": 15,
+      "ground": [
+        {
+          "do": "fill",
+          "height": 4.4,
+          "bank": 7,
+          "at": [-88.4, 440.4],
+          "radius": 4.8,
+          "rough": 0.5
+        }
+      ],
+      "lanes": [
+        [
+          [-83, 428],
+          [-70, 412],
+          [-44, 392],
+          [-26, 378]
+        ]
+      ],
+      "yards": [
+        {
+          "at": [-82.8, 427.6],
+          "faces": [0.45, -1],
+          "size": [4.4, 3.4]
+        }
+      ],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "barrow-door",
+          "at": [-85.5, 433.4],
+          "faces": [0.45, -1]
+        },
+        {
+          "kind": "turnip-lantern",
+          "at": [-81.6, 428.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "turnip-lantern",
+          "at": [-87.2, 427.8],
+          "faces": [0.5, -1]
+        },
+        {
+          "kind": "turnip-lantern",
+          "at": [-78.6, 432.4],
+          "faces": [0.8, -1]
+        },
+        {
+          "kind": "turnip-lantern",
+          "at": [-91, 430],
+          "faces": [-0.2, -1]
+        },
+        {
+          "kind": "turnip-lantern",
+          "at": [-82.6, 425.4],
+          "faces": [0.3, -1]
+        },
+        {
+          "kind": "turnip-lantern",
+          "at": [-87, 441.6],
+          "faces": [0.2, -1]
+        },
+        {
+          "kind": "log-seat",
+          "at": [-77.6, 426.6],
+          "faces": [-1, 0.6]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-95.6, 436],
+          "turn": 90,
+          "size": 1.1
+        },
+        {
+          "species": "oak",
+          "at": [-90, 448.6],
+          "turn": 77,
+          "size": 1.2
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-85, 434],
+          "radius": 13
+        }
+      ],
+      "spots": [
+        {
+          "id": "door",
+          "at": [-83, 428.8],
+          "faces": [-0.45, 1],
+          "note": "Whoever stands before the mound."
+        }
+      ],
+      "seenFrom": 60,
+      "says": ["Lights. Little ones. On a grave?"],
+      "marked": "seen"
+    },
+    {
+      "id": "burners-clearing",
+      "name": "the charcoal clearing",
+      "kind": "workings",
+      "at": [-52, 494],
+      "faces": [0.8, -0.5],
+      "reach": 14,
+      "ground": [],
+      "lanes": [
+        [
+          [-46, 491],
+          [-24, 474],
+          [4, 452],
+          [24, 440]
+        ]
+      ],
+      "yards": [
+        {
+          "at": [-51, 493],
+          "faces": [0, -1],
+          "size": [10, 9]
+        }
+      ],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "charcoal-stack",
+          "at": [-54, 497],
+          "faces": [0.6, -1]
+        },
+        {
+          "kind": "charcoal-stack",
+          "at": [-60, 488.6],
+          "faces": [1, 0],
+          "variety": 600
+        },
+        {
+          "kind": "lean-to",
+          "at": [-44.6, 501],
+          "faces": [-0.7, -1]
+        },
+        {
+          "kind": "woodpile",
+          "at": [-46, 489.4],
+          "faces": [-1, 0.3]
+        },
+        {
+          "kind": "woodpile",
+          "at": [-49.4, 486.6],
+          "faces": [-0.6, 1]
+        },
+        {
+          "kind": "sawhorse",
+          "at": [-43.4, 493.6],
+          "faces": [-1, 0]
+        },
+        {
+          "kind": "log-seat",
+          "at": [-48.6, 496.6],
+          "faces": [-0.8, 0]
+        }
+      ],
       "plants": [],
-      "cleared": [],
-      "seenFrom": 30,
-      "says": ["There’s a gate. It’s shut."],
+      "cleared": [
+        {
+          "at": [-52, 494],
+          "radius": 13
+        }
+      ],
+      "spots": [
+        {
+          "id": "stack",
+          "at": [-50.4, 494.6],
+          "faces": [-0.7, 0.7],
+          "note": "Whoever warms their hands at the stack."
+        }
+      ],
+      "seenFrom": 90,
+      "says": ["Smoke, going straight up. Somebody’s working."],
+      "marked": "seen"
+    },
+    {
+      "id": "fallen-giant",
+      "name": "the fallen giant",
+      "kind": "landmark",
+      "at": [98, 668],
+      "faces": [-0.4, -1],
+      "reach": 15,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "fallen-giant",
+          "at": [98, 668],
+          "faces": [-0.3, -1]
+        },
+        {
+          "kind": "den",
+          "at": [94.4, 664],
+          "faces": [-0.3, -1]
+        },
+        {
+          "kind": "prints",
+          "at": [90, 661],
+          "faces": [-0.6, -1],
+          "variety": 40
+        }
+      ],
+      "plants": [
+        {
+          "species": "holly",
+          "at": [108, 663],
+          "turn": 118,
+          "size": 1.1
+        },
+        {
+          "species": "birch",
+          "at": [101, 674.6],
+          "turn": 337,
+          "size": 0.6
+        },
+        {
+          "species": "birch",
+          "at": [92, 673.6],
+          "turn": 119,
+          "size": 0.5
+        },
+        {
+          "species": "birch",
+          "at": [97, 676],
+          "turn": 6,
+          "size": 0.7
+        },
+        {
+          "species": "bramble",
+          "at": [104.6, 661.6],
+          "turn": 248,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [98, 668],
+          "radius": 12
+        }
+      ],
+      "spots": [
+        {
+          "id": "den",
+          "at": [93.6, 661.8],
+          "faces": [0.2, 1],
+          "note": "Whoever looks into the den."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["That one took the whole roof down with it."],
+      "marked": "seen"
+    },
+    {
+      "id": "coin-well",
+      "name": "the penny well",
+      "kind": "landmark",
+      "at": [-128, -262],
+      "faces": [0.6, 1],
+      "reach": 11,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "coin-well",
+          "at": [-128, -262],
+          "faces": [0.5, 1]
+        },
+        {
+          "kind": "fallen-stone",
+          "at": [-133.6, -258],
+          "faces": [0.6, 1]
+        },
+        {
+          "kind": "drystone",
+          "at": [-134.6, -266],
+          "faces": [1, 0.3]
+        },
+        {
+          "kind": "drystone",
+          "at": [-128, -270],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "cold-hearth",
+          "at": [-121.6, -265.4],
+          "faces": [-1, 0.3],
+          "variety": 800
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-122, -269],
+          "turn": 301,
+          "size": 1
+        },
+        {
+          "species": "fruit",
+          "at": [-136.4, -261],
+          "turn": 93,
+          "size": 0.95,
+          "variety": 1
+        },
+        {
+          "species": "stones",
+          "at": [-124, -256],
+          "turn": 134,
+          "size": 0.8
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-128, -262],
+          "radius": 12
+        }
+      ],
+      "spots": [
+        {
+          "id": "well",
+          "at": [-126.8, -259.2],
+          "faces": [-0.4, -1],
+          "note": "Whoever leans over the well."
+        }
+      ],
+      "seenFrom": 60,
+      "says": ["A well, and no house to go with it."],
+      "marked": "seen"
+    },
+    {
+      "id": "quiet-landing",
+      "name": "the quiet landing",
+      "kind": "crossing",
+      "at": [414, -138],
+      "faces": [0, -1],
+      "reach": 20,
+      "ground": [],
+      "lanes": [
+        [
+          [414, -137],
+          [402, -122],
+          [372, -104],
+          [330, -74],
+          [300, -50]
+        ]
+      ],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "rowing-boat",
+          "at": [409, -145.6],
+          "faces": [-0.5, -1]
+        },
+        {
+          "kind": "rowing-boat",
+          "at": [417.6, -146.4],
+          "faces": [0.2, -1],
+          "variety": 500
+        },
+        {
+          "kind": "barrels",
+          "at": [418.6, -136.4],
+          "faces": [-0.6, -1]
+        },
+        {
+          "kind": "stores",
+          "at": [410.4, -134.6],
+          "faces": [0.4, -1]
+        },
+        {
+          "kind": "lamp",
+          "at": [414, -138],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "boot-prints",
+          "at": [413.4, -142.4],
+          "faces": [0, 1]
+        },
+        {
+          "kind": "drowned-posts",
+          "at": [427, -148.4],
+          "faces": [0.3, 1]
+        }
+      ],
+      "plants": [
+        {
+          "species": "willow",
+          "at": [429, -141],
+          "turn": 144,
+          "size": 1.1
+        },
+        {
+          "species": "willow",
+          "at": [400, -142],
+          "turn": 2,
+          "size": 1
+        },
+        {
+          "species": "bush",
+          "at": [405, -133],
+          "turn": 74,
+          "size": 1.2
+        },
+        {
+          "species": "bush",
+          "at": [421.6, -131.4],
+          "turn": 214,
+          "size": 1.2
+        },
+        {
+          "species": "boulder",
+          "at": [402.6, -146],
+          "turn": 273,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [414, -138],
+          "radius": 14
+        }
+      ],
+      "spots": [
+        {
+          "id": "stores",
+          "at": [414.6, -135.6],
+          "faces": [-0.2, 1],
+          "note": "Whoever looks under the canvas."
+        }
+      ],
+      "seenFrom": 45,
+      "says": ["A boat. Nobody keeps a boat here."],
+      "marked": "seen"
+    },
+    {
+      "id": "barred-northwest",
+      "name": "the barred track",
+      "kind": "landmark",
+      "at": [-263.5, 385],
+      "faces": [0.33, -0.94],
+      "reach": 16,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "barred-way",
+          "at": [-263.5, 385],
+          "faces": [0.33, -0.94]
+        },
+        {
+          "kind": "hedge",
+          "at": [-252.1, 390.3],
+          "faces": [0.45, -0.89],
+          "count": 3,
+          "step": [-3.48, -1.75]
+        },
+        {
+          "kind": "hedge",
+          "at": [-268.1, 383.6],
+          "faces": [0.21, -0.98],
+          "count": 3,
+          "step": [-3.81, -0.81]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-254.8, 393.4],
+          "turn": 189,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [-273.5, 386.4],
+          "turn": 312,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [-270.2, 389.0],
+          "turn": 289,
+          "size": 0.95
+        },
+        {
+          "species": "bush",
+          "at": [-259.6, 392.1],
+          "turn": 163,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-263.5, 385],
+          "radius": 8
+        }
+      ],
+      "spots": [
+        {
+          "id": "before",
+          "at": [-262.5, 382.2],
+          "faces": [-0.33, 0.94],
+          "note": "Whoever comes to the bar."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["Barred. The marsh has the rest of it."],
+      "marked": "seen"
+    },
+    {
+      "id": "barred-west",
+      "name": "the barred hill road",
+      "kind": "landmark",
+      "at": [-397, -279.8],
+      "faces": [0.6, 0.8],
+      "reach": 16,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "barred-way",
+          "at": [-397, -279.8],
+          "faces": [0.6, 0.8]
+        },
+        {
+          "kind": "hedge",
+          "at": [-407.8, -273.3],
+          "faces": [0.49, 0.87],
+          "count": 3,
+          "step": [3.39, -1.92]
+        },
+        {
+          "kind": "hedge",
+          "at": [-393.3, -282.9],
+          "faces": [0.7, 0.72],
+          "count": 3,
+          "step": [2.79, -2.72]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-408.8, -277.2],
+          "turn": 64,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [-392.6, -288.9],
+          "turn": 353,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [-396.6, -287.6],
+          "turn": 263,
+          "size": 0.95
+        },
+        {
+          "species": "bush",
+          "at": [-405.0, -280.5],
+          "turn": 316,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-397, -279.8],
+          "radius": 8
+        }
+      ],
+      "spots": [
+        {
+          "id": "before",
+          "at": [-395.2, -277.4],
+          "faces": [-0.6, -0.8],
+          "note": "Whoever comes to the bar."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["Barred. Nobody’s mended the hill road."],
+      "marked": "seen"
+    },
+    {
+      "id": "barred-lodge-road",
+      "name": "the barred west road",
+      "kind": "landmark",
+      "at": [-319, -395.4],
+      "faces": [1.0, -0.0],
+      "reach": 16,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "barred-way",
+          "at": [-319, -395.4],
+          "faces": [1.0, -0.0]
+        },
+        {
+          "kind": "hedge",
+          "at": [-320.2, -382.8],
+          "faces": [0.99, 0.13],
+          "count": 3,
+          "step": [0.5, -3.87]
+        },
+        {
+          "kind": "hedge",
+          "at": [-319.2, -400.2],
+          "faces": [0.99, -0.13],
+          "count": 3,
+          "step": [-0.5, -3.87]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [-324.0, -384.4],
+          "turn": 335,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [-323.6, -404.4],
+          "turn": 346,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [-325.0, -400.4],
+          "turn": 27,
+          "size": 0.95
+        },
+        {
+          "species": "bush",
+          "at": [-324.4, -389.4],
+          "turn": 233,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-319, -395.4],
+          "radius": 8
+        }
+      ],
+      "spots": [
+        {
+          "id": "before",
+          "at": [-316.0, -395.4],
+          "faces": [-1.0, 0.0],
+          "note": "Whoever comes to the bar."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["Barred. They’ve sent the carts round by the south."],
+      "marked": "seen"
+    },
+    {
+      "id": "barred-south",
+      "name": "the barred south road",
+      "kind": "landmark",
+      "at": [12.6, -541],
+      "faces": [-0.05, 1.0],
+      "reach": 16,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "barred-way",
+          "at": [12.6, -541],
+          "faces": [-0.05, 1.0]
+        },
+        {
+          "kind": "hedge",
+          "at": [0.1, -542.9],
+          "faces": [-0.18, 0.98],
+          "count": 3,
+          "step": [3.84, 0.69]
+        },
+        {
+          "kind": "hedge",
+          "at": [17.4, -541.0],
+          "faces": [0.08, 1.0],
+          "count": 3,
+          "step": [3.89, -0.31]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [1.9, -546.5],
+          "turn": 348,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [21.8, -545.1],
+          "turn": 286,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [17.9, -546.7],
+          "turn": 200,
+          "size": 0.95
+        },
+        {
+          "species": "bush",
+          "at": [6.9, -546.7],
+          "turn": 203,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [12.6, -541],
+          "radius": 8
+        }
+      ],
+      "spots": [
+        {
+          "id": "before",
+          "at": [12.5, -538.0],
+          "faces": [0.05, -1.0],
+          "note": "Whoever comes to the bar."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["We came up this way. There’s nothing back there."],
+      "marked": "seen"
+    },
+    {
+      "id": "barred-northeast",
+      "name": "the barred wood road",
+      "kind": "landmark",
+      "at": [312.4, 1000],
+      "faces": [-0.6, -0.8],
+      "reach": 16,
+      "onRoad": true,
+      "ground": [],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "barred-way",
+          "at": [312.4, 1000],
+          "faces": [-0.6, -0.8]
+        },
+        {
+          "kind": "hedge",
+          "at": [323.2, 993.5],
+          "faces": [-0.49, -0.87],
+          "count": 3,
+          "step": [-3.39, 1.92]
+        },
+        {
+          "kind": "hedge",
+          "at": [308.7, 1003.1],
+          "faces": [-0.7, -0.72],
+          "count": 3,
+          "step": [-2.79, 2.72]
+        }
+      ],
+      "plants": [
+        {
+          "species": "thorn",
+          "at": [324.2, 997.4],
+          "turn": 204,
+          "size": 1.1
+        },
+        {
+          "species": "bush",
+          "at": [308.0, 1009.1],
+          "turn": 201,
+          "size": 1.1
+        },
+        {
+          "species": "thorn",
+          "at": [312.0, 1007.8],
+          "turn": 53,
+          "size": 0.95
+        },
+        {
+          "species": "bush",
+          "at": [320.4, 1000.7],
+          "turn": 246,
+          "size": 1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [312.4, 1000],
+          "radius": 8
+        }
+      ],
+      "spots": [
+        {
+          "id": "before",
+          "at": [310.6, 997.6],
+          "faces": [0.6, 0.8],
+          "note": "Whoever comes to the bar."
+        }
+      ],
+      "seenFrom": 34,
+      "says": ["Barred, and grown over. Nobody’s been through in years."],
       "marked": "seen"
     }
   ]

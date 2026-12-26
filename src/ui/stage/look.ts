@@ -41,6 +41,8 @@ export interface Look {
   /** The colour far things fade into, and how thick the haze is per metre. */
   readonly uHaze: { value: Color };
   readonly uHazeDensity: { value: number };
+  /** How dim and misty it is under the trees where the hero is, from 0 to 1. */
+  readonly uGloom: { value: number };
   /** The colour of land nobody has seen. */
   readonly uMist: { value: Color };
   /** The direction and strength of the wind. */
@@ -83,6 +85,7 @@ export function createLook(): Look {
     uNight: { value: 0 },
     uHaze: { value: new Color('#c9cdbf') },
     uHazeDensity: { value: 0.0016 },
+    uGloom: { value: 0 },
     uMist: { value: new Color('#d9cba6') },
     uWind: { value: new Vector2(0.8, 0.45) },
     uReveal: { value: 0 },
@@ -135,6 +138,7 @@ uniform float uAway;
 uniform float uNight;
 uniform vec3 uHaze;
 uniform float uHazeDensity;
+uniform float uGloom;
 uniform vec3 uMist;
 uniform float uShroud;
 uniform float uReveal;
@@ -204,6 +208,14 @@ vec3 applyLook(vec3 colour, vec3 world, vec3 eye) {
     return mix(dark, bare, smoothstep(0.35, 0.95, seen) * (1.0 - haze * 0.92));
   }
   colour = mix(colour, uHaze, haze * 0.92);
+  if (uGloom > 0.0) {
+    // Mist lies between the trunks. It leaves the hero room, drifts, and thins out toward the crowns.
+    float off = max(0.0, distance(world.xz, uPlayer.xz) - 9.0);
+    float drift = 0.55 + 0.75 * lookNoise(world.xz * 0.055 + vec2(uTime * 0.05, uTime * 0.03));
+    float low = 1.0 - smoothstep(0.0, 11.0, world.y - uPlayer.y);
+    float mist = uGloom * (1.0 - exp(-off * 0.02)) * drift * (0.25 + 0.75 * low);
+    colour = mix(colour, uHaze, min(0.85, mist));
+  }
   if (uShroud > 0.5) {
     vec2 at = world.xz / vec2(${LAND_WIDTH.toFixed(1)}, ${LAND_HEIGHT.toFixed(1)});
     // The edge of the known world wavers and drifts a little.

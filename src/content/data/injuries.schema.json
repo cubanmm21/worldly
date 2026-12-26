@@ -42,7 +42,8 @@
                 "bleeding",
                 "fall",
                 "collision",
-                "water"
+                "water",
+                "burn"
               ]
             },
             "description": "What can leave it."
