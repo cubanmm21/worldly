@@ -1,1 +1,156 @@
-{"$schema":"./dressings.schema.json","dressings":[]}
+{
+  "$schema": "./dressings.schema.json",
+  "dressings": [
+    {
+      "id": "hollow-at-ease",
+      "site": "rooks-hollow",
+      "when": [
+        {
+          "not": {
+            "beaten": "hollow-platform"
+          }
+        },
+        {
+          "not": {
+            "chapter": "silence",
+            "orLater": true
+          }
+        }
+      ],
+      "things": [
+        {
+          "kind": "fire-high",
+          "at": [20, 888.5],
+          "faces": [0.25, -1]
+        },
+        {
+          "kind": "shelter-hides",
+          "at": [6.5, 892],
+          "faces": [1, -0.15]
+        },
+        {
+          "kind": "shelter-canvas",
+          "at": [32, 898],
+          "faces": [-0.7, -1]
+        },
+        {
+          "kind": "store-roof",
+          "at": [29.4, 908.4],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "goats",
+          "at": [39, 885.6],
+          "faces": [0.1, 1]
+        }
+      ]
+    },
+    {
+      "id": "hollow-after",
+      "site": "rooks-hollow",
+      "when": [
+        {
+          "any": [
+            {
+              "beaten": "hollow-platform"
+            },
+            {
+              "chapter": "silence",
+              "orLater": true
+            }
+          ]
+        }
+      ],
+      "things": [
+        {
+          "kind": "fire-low",
+          "at": [20, 888.5],
+          "faces": [0.25, -1]
+        },
+        {
+          "kind": "shelter-burnt",
+          "at": [6.5, 892],
+          "faces": [1, -0.15]
+        },
+        {
+          "kind": "shelter-burnt",
+          "at": [32, 898],
+          "faces": [-0.7, -1]
+        },
+        {
+          "kind": "store-fallen",
+          "at": [29.4, 908.4],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "scorch",
+          "at": [15.6, 892.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "scorch",
+          "at": [25.6, 891],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "scorch",
+          "at": [24.4, 897.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "scorch",
+          "at": [17.2, 874],
+          "faces": [0, -1]
+        }
+      ]
+    },
+    {
+      "id": "hollow-graves",
+      "site": "rooks-hollow",
+      "when": [
+        {
+          "flag": "a3-squad-buried"
+        }
+      ],
+      "things": [
+        {
+          "kind": "seven-graves",
+          "at": [14.5, 864.5],
+          "faces": [0, 1]
+        }
+      ]
+    },
+    {
+      "id": "hollow-cairn",
+      "site": "rooks-hollow",
+      "when": [
+        {
+          "flag": "a3-squad-cairn"
+        }
+      ],
+      "things": [
+        {
+          "kind": "seven-cairn",
+          "at": [14.5, 864.5],
+          "faces": [0, 1]
+        }
+      ]
+    },
+    {
+      "id": "hollow-cloaks",
+      "site": "rooks-hollow",
+      "when": [
+        {
+          "flag": "a3-squad-covered"
+        }
+      ],
+      "things": [
+        {
+          "kind": "seven-cloaks",
+          "at": [14.5, 864.5],
+          "faces": [0, 1]
+        }
+      ]
+    }
+  ]
+}

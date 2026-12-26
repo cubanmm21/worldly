@@ -151,10 +151,10 @@ const stillPool: Maker = (site) => {
   const edge = (i: number, out: number): P3 => {
     const turn = (i / sides) * Math.PI * 2;
     const reach = out * (1 + 0.1 * Math.sin(turn * 3 + 1) + 0.05 * Math.sin(turn * 5));
-    return [Math.sin(turn) * reach * 1.35, 0.3, Math.cos(turn) * reach];
+    return [Math.sin(turn) * reach, 0.3, Math.cos(turn) * reach];
   };
   for (let i = 0; i < sides; i++) {
-    m.quad(edge(i, 2.6), edge(i + 1, 2.6), [0, 0.3, 0], [0, 0.3, 0], {
+    m.quad(edge(i, 3.2), edge(i + 1, 3.2), [0, 0.3, 0], [0, 0.3, 0], {
       skin: 'water',
       tint: '#6f8f96',
     });
