@@ -10,7 +10,7 @@
  * (TypeScript reports an error until it is handled).
  *
  * Depends on: schema.ts (Zod), ids.ts, character.ts, culture.ts, world.ts,
- * time.ts, gear.ts, guardLog.ts, keepsakes.ts, party.ts, places.ts, questLog.ts, said.ts; state.ts and content.ts (types).
+ * time.ts, deviceLog.ts, gear.ts, guardLog.ts, keepsakes.ts, party.ts, places.ts, questLog.ts, said.ts; state.ts and content.ts (types).
  */
 import {
   attributeSchema,
@@ -22,6 +22,7 @@ import {
 } from './character';
 import type { GameContent } from './content';
 import { terrainSchema } from './culture';
+import { deviceIs, isSolved } from './deviceLog';
 import { idSchema } from './ids';
 import { has } from './gear';
 import { areBeaten, isDead } from './guardLog';
@@ -102,6 +103,11 @@ const simpleConditions = [
     place: idSchema.describe('A settlement or site, by its ID.'),
     is: z.enum(PLACE_STATES).describe('It is like this now.'),
   }),
+  z.strictObject({
+    device: idSchema.describe('A device of devices.json.'),
+    is: idSchema.describe('It is in this state now.'),
+  }),
+  z.strictObject({ solved: idSchema.describe('This puzzle was solved.') }),
   z.strictObject({
     chapter: idSchema.describe('The story is in this chapter.'),
     orLater: z.literal(true).optional().describe('Or in any after it.'),
@@ -205,6 +211,8 @@ export function holds(
     return Object.hasOwn(quest?.reached ?? {}, condition.reached ?? '');
   }
   if ('beaten' in condition) return areBeaten(state, condition.beaten);
+  if ('device' in condition) return deviceIs(state, content, condition.device, condition.is);
+  if ('solved' in condition) return isSolved(state, condition.solved);
   if ('place' in condition) return placeState(state, condition.place) === condition.is;
   if ('chapter' in condition) {
     if (condition.chapter === state.chapter) return true;

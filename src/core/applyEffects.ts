@@ -3,7 +3,7 @@
  * apart from them because the parts it reaches, such as walking and guards,
  * have data with effects of their own.
  *
- * Depends on: effects.ts (types), character.ts, companions.ts, gear.ts, guards.ts, keepsakes.ts, party.ts,
+ * Depends on: effects.ts (types), character.ts, companions.ts, deviceLog.ts, gear.ts, guards.ts, keepsakes.ts, party.ts,
  * passTime.ts, places.ts, questLog.ts, text.ts, time.ts, turn.ts, walking.ts.
  */
 import {
@@ -17,6 +17,7 @@ import {
   type Character,
 } from './character';
 import { join, leave } from './companions';
+import { setDevice } from './deviceLog';
 import type { Effect } from './effects';
 import { gain, loseGear } from './gear';
 import { callGuards } from './guards';
@@ -108,6 +109,8 @@ function applyEffect(turn: Turn, effect: Effect, who: Character): void {
     moveTo(turn, spot.x, spot.z);
   } else if ('hearOf' in effect) {
     hearOf(state, turn.content, effect.hearOf);
+  } else if ('device' in effect) {
+    setDevice(state, effect.device, effect.becomes, who.id);
   } else if ('becomes' in effect) {
     state.places[effect.place] = effect.becomes;
   } else if ('fight' in effect) {

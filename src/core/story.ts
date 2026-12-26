@@ -5,10 +5,11 @@
  * docs/design/narrative.md.
  *
  * Depends on: schema.ts (Zod), ids.ts, conditions.ts, effects.ts,
- * applyEffects.ts, guards.ts, quests.ts, scene.ts; turn.ts and state.ts (types).
+ * applyEffects.ts, devices.ts, guards.ts, quests.ts, scene.ts; turn.ts and state.ts (types).
  */
 import { applyEffects } from './applyEffects';
 import { allHold, conditionSchema } from './conditions';
+import { settleDevices } from './devices';
 import { effectSchema } from './effects';
 import { hailByGuards, postGuards } from './guards';
 import { idSchema } from './ids';
@@ -67,7 +68,7 @@ function isFree(state: GameState): boolean {
 /** Lets happen whatever has become due. */
 export function settleStory(turn: Turn): void {
   for (let round = 0; round < MOST_ROUNDS; round++) {
-    const moved = settleQuests(turn);
+    const moved = [settleDevices(turn), settleQuests(turn)].includes(true);
     if (!settleChapter(turn) && !settleCue(turn) && !moved) break;
   }
   if (turn.state.fight) return;

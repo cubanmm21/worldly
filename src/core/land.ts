@@ -131,6 +131,22 @@ export interface Handmade {
   readonly region: Readonly<Record<string, Region>>;
 }
 
+/** Something that stands in the way for now, such as a shut door (devices.ts): a box, turned. */
+export interface Barrier {
+  readonly id: string;
+  readonly name: string;
+  readonly x: number;
+  readonly z: number;
+  /** The way its front looks, as a unit vector. */
+  readonly faceX: number;
+  readonly faceZ: number;
+  /** Half its width and depth in metres, with room for a body. */
+  readonly halfWide: number;
+  readonly halfDeep: number;
+}
+/** Side of a square of the index of barriers, in metres. */
+const BARRIER_SQUARE = 16;
+
 /** The roof over a spot. */
 export interface Roof {
   readonly site: PlacedSite;
@@ -413,8 +429,53 @@ export class Land {
     }
   }
 
-  /** Whether someone can stand at a spot: inside the world, not in deep water or a wall. */
+  /** Barriers by the squares they touch, and what they were made from. */
+  #barriers = new Map<number, Barrier[]>();
+  #barred = '';
+
+  /**
+   * Has these barriers stand in the way from now on, and no others. As with fires, whoever
+   * works on a game says so first, since games in the same world share its land.
+   */
+  noteBarriers(barriers: readonly Barrier[]): void {
+    const key = barriers.map((b) => `${b.id}:${b.x}:${b.z}:${b.halfWide}`).join();
+    if (key === this.#barred) return;
+    this.#barred = key;
+    this.#barriers = new Map();
+    for (const barrier of barriers) {
+      const { x, z, halfWide, halfDeep } = barrier;
+      const reach = halfWide + halfDeep;
+      const square = (metres: number): number => Math.floor(metres / BARRIER_SQUARE);
+      for (let sz = square(z - reach); sz <= square(z + reach); sz++) {
+        for (let sx = square(x - reach); sx <= square(x + reach); sx++) {
+          const squareKey = sz * 4096 + sx;
+          this.#barriers.set(squareKey, [...(this.#barriers.get(squareKey) ?? []), barrier]);
+        }
+      }
+    }
+  }
+
+  /** What bars the way at a spot for now: a shut door, for example. */
+  barrierAt(x: number, z: number): Barrier | undefined {
+    if (this.#barriers.size === 0) return undefined;
+    return this.#barriers
+      .get(Math.floor(z / BARRIER_SQUARE) * 4096 + Math.floor(x / BARRIER_SQUARE))
+      ?.find((b) => {
+        const [dx, dz] = [x - b.x, z - b.z];
+        return (
+          Math.abs(dx * b.faceX + dz * b.faceZ) < b.halfDeep &&
+          Math.abs(dz * b.faceX - dx * b.faceZ) < b.halfWide
+        );
+      });
+  }
+
+  /** Whether someone can stand at a spot: inside the world, not in deep water, a wall, or a shut door. */
   canStand(x: number, z: number): boolean {
+    return this.isOpen(x, z) && !this.barrierAt(x, z);
+  }
+
+  /** The same, whatever is shut there for now. Places are worked out with it, once for good. */
+  isOpen(x: number, z: number): boolean {
     if (x < 0 || z < 0 || x > LAND_WIDTH || z > LAND_HEIGHT) return false;
     if (this.heightAt(x, z) < -WADING_DEPTH) return false;
     for (const town of this.towns) {

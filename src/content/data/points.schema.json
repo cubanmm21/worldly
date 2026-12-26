@@ -933,6 +933,40 @@
                 {
                   "type": "object",
                   "properties": {
+                    "device": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "A device of devices.json."
+                    },
+                    "is": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "It is in this state now."
+                    }
+                  },
+                  "required": [
+                    "device",
+                    "is"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "solved": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This puzzle was solved."
+                    }
+                  },
+                  "required": [
+                    "solved"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
                     "chapter": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -1796,6 +1830,40 @@
                           "required": [
                             "place",
                             "is"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "device": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "A device of devices.json."
+                            },
+                            "is": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "It is in this state now."
+                            }
+                          },
+                          "required": [
+                            "device",
+                            "is"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "solved": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This puzzle was solved."
+                            }
+                          },
+                          "required": [
+                            "solved"
                           ],
                           "additionalProperties": false
                         },
@@ -2683,6 +2751,40 @@
                           {
                             "type": "object",
                             "properties": {
+                              "device": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "A device of devices.json."
+                              },
+                              "is": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "It is in this state now."
+                              }
+                            },
+                            "required": [
+                              "device",
+                              "is"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "solved": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This puzzle was solved."
+                              }
+                            },
+                            "required": [
+                              "solved"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
                               "chapter": {
                                 "type": "string",
                                 "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -3416,6 +3518,26 @@
                   },
                   "required": [
                     "place",
+                    "becomes"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "device": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Puts this device of devices.json into another state."
+                    },
+                    "becomes": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The state. Nothing else happens that its uses would bring."
+                    }
+                  },
+                  "required": [
+                    "device",
                     "becomes"
                   ],
                   "additionalProperties": false

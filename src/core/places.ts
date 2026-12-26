@@ -286,11 +286,11 @@ function measured(on: Grounds, at: Place['at'], faces: Place['faces']): Spot {
 
 /** A spot itself if someone can stand there, or else the nearest where they can. */
 function nearby(land: Land, { x, z, faceX, faceZ }: Spot): Spot {
-  if (land.canStand(x, z)) return { x, z, faceX, faceZ };
+  if (land.isOpen(x, z)) return { x, z, faceX, faceZ };
   for (let far = STEP; far <= FARTHEST; far += STEP) {
     for (const [dx, dz] of AROUND) {
       const [atX, atZ] = [x + dx * far, z + dz * far];
-      if (land.canStand(atX, atZ)) return { x: atX, z: atZ, faceX, faceZ };
+      if (land.isOpen(atX, atZ)) return { x: atX, z: atZ, faceX, faceZ };
     }
   }
   return { x, z, faceX, faceZ };
@@ -308,7 +308,7 @@ export function beside(land: Land, thing: Building | Fixture, aside: number): Sp
     for (const side of [aside, aside * 0.5, 0, -aside]) {
       const x = front.x + faceX * out - faceZ * side;
       const z = front.z + faceZ * out + faceX * side;
-      if (land.canStand(x, z)) return { x, z, faceX, faceZ };
+      if (land.isOpen(x, z)) return { x, z, faceX, faceZ };
     }
   }
   return { ...front, faceX, faceZ };

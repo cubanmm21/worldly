@@ -3,10 +3,11 @@
  * other. The checks of one scene alone are in sceneChecks.ts. Each problem is
  * a sentence that says where it is and what to write instead.
  *
- * Depends on: core (conditions, content, effects, said, scene; types mostly).
+ * Depends on: core (conditions, content, deviceLog, effects, said, scene; types mostly).
  */
 import type { Condition } from '../core/conditions';
 import type { GameContent } from '../core/content';
+import { DEVICE_KINDS, statesOf, TRAP_KINDS } from '../core/deviceLog';
 import type { Effect } from '../core/effects';
 import { flagsOf } from '../core/fight';
 import type { Place } from '../core/places';
@@ -81,6 +82,17 @@ export function allConditions(data: GameContent): Asked[] {
       where: `Point "${p.id}"`,
       conditions: p.when ?? [],
     })),
+    ...Object.values(data.devices).flatMap((d) => [
+      { where: `Device "${d.id}"`, conditions: d.when ?? [] },
+      ...(d.uses ?? []).map((u) => ({
+        where: `Device "${d.id}", "${u.does}"`,
+        conditions: u.when ?? [],
+      })),
+    ]),
+    ...Object.values(data.puzzles).map((p) => ({
+      where: `Puzzle "${p.id}"`,
+      conditions: p.when ?? [],
+    })),
     ...Object.values(data.guards).map((g) => ({
       where: `Guards "${g.id}"`,
       conditions: g.when ?? [],
@@ -149,6 +161,17 @@ export function allEffects(data: GameContent): Caused[] {
     })),
   ]);
   const others = [
+    ...Object.values(data.devices).flatMap(({ id, uses = [], trap }) => [
+      ...uses.flatMap(({ does, effects = [], lock }) => [
+        { where: `Device "${id}", "${does}"`, effects },
+        { where: `Device "${id}", "${does}", lock`, effects: lock?.loud ?? [] },
+      ]),
+      { where: `Trap "${id}"`, effects: [...(trap?.effects ?? []), ...(trap?.salvage ?? [])] },
+    ]),
+    ...Object.values(data.puzzles).map(({ id, effects = [], wrong }) => ({
+      where: `Puzzle "${id}"`,
+      effects: [...effects, ...(wrong?.effects ?? [])],
+    })),
     ...Object.values(data.guards).map((g) => ({
       where: `Guards "${g.id}"`,
       effects: g.effects ?? [],
@@ -175,6 +198,7 @@ export function allPlaces(data: GameContent): Named[] {
         .map((place) => ({ where: `Resident "${r.id}"`, place })),
     ),
     ...Object.values(data.points).map((p) => ({ where: `Point "${p.id}"`, place: p.place })),
+    ...Object.values(data.devices).map((d) => ({ where: `Device "${d.id}"`, place: d.place })),
     ...Object.values(data.animals).flatMap((a) =>
       (a.stays ?? []).map(({ place }) => ({ where: `Animal "${a.id}"`, place })),
     ),
@@ -338,6 +362,134 @@ function questProblems(data: GameContent, has: Has): string[] {
   });
 }
 
+/** What is wrong with devices and puzzles: states that are not there or can never come. */
+function deviceProblems(data: GameContent, caused: readonly Effect[]): string[] {
+  const problems: string[] = [];
+  const all = Object.values(data.devices);
+  /** Records a problem unless a device exists and has a state. */
+  const needState = (id: string, is: string | undefined, where: string): void => {
+    const device = Object.hasOwn(data.devices, id) ? data.devices[id] : undefined;
+    if (!device) problems.push(`${where} names the device "${id}", which does not exist.`);
+    else if (is !== undefined && !statesOf(device).includes(is)) {
+      const has = statesOf(device).join(', ');
+      problems.push(
+        `${where} asks for the state "${is}", which the device "${id}" does not have. It has: ${has}.`,
+      );
+    }
+  };
+  for (const { where, conditions } of allConditions(data)) {
+    for (const c of conditions.flatMap(simpleOnes)) {
+      if ('device' in c) needState(c.device, c.is, where);
+      if ('solved' in c && !Object.hasOwn(data.puzzles, c.solved)) {
+        problems.push(`${where} names the puzzle "${c.solved}", which does not exist.`);
+      }
+    }
+  }
+  for (const { where, effects } of allEffects(data)) {
+    for (const e of effects) if ('device' in e) needState(e.device, e.becomes, where);
+  }
+  for (const d of all) {
+    const where = `Device "${d.id}"`;
+    const { kind, trap, uses = [], blocks = [], looks = {}, states } = d;
+    const own = DEVICE_KINDS[kind];
+    const known: readonly string[] = own.looks;
+    if (TRAP_KINDS.includes(kind) !== (trap !== undefined)) {
+      problems.push(`${where} needs "trap" if it is a ${TRAP_KINDS.join(', ')}, and only then.`);
+    }
+    if (trap && (states || uses.length > 0)) {
+      problems.push(`${where} is a trap, which has "states" and "uses" of its own.`);
+    }
+    for (const state of statesOf(d)) {
+      const look = looks[state] ?? state;
+      if (!known.includes(look)) {
+        problems.push(
+          `${where} looks like "${look}", which a ${kind} cannot. Use "looks" to choose one of: ${known.join(', ')}.`,
+        );
+      }
+    }
+    for (const state of [...blocks, ...Object.keys(looks)]) needState(d.id, state, where);
+    const counts = Object.values(data.puzzles).some(({ solved }) =>
+      'order' in solved ? solved.order.includes(d.id) : solved.tried === d.id,
+    );
+    for (const { from, to, does, lock, says, sceneId, effects } of uses) {
+      const at = `${where}, "${does}"`;
+      if (!counts && (to ?? says ?? sceneId ?? effects) === undefined) {
+        problems.push(`${at} does nothing. Give it a "to", or have a puzzle ask for it.`);
+      }
+      for (const state of [from, to ?? []].flat()) needState(d.id, state, at);
+      if (lock?.key !== undefined && !Object.hasOwn(data.gear, lock.key)) {
+        problems.push(`${at} has the key "${lock.key}", which is no gear.`);
+      }
+      if (lock && lock.pick !== undefined && lock.key === undefined && lock.force === undefined) {
+        problems.push(`${at} can only be picked. Give its lock a "key" or "force" as well.`);
+      }
+      if (sceneId !== undefined && !Object.hasOwn(data.scenes, sceneId)) {
+        problems.push(`${at} names the scene "${sceneId}", which does not exist.`);
+      }
+      for (const name of [says ?? '', lock?.says ?? ''].flatMap(unknownPlaceholders)) {
+        problems.push(`${at} uses the unknown placeholder {${name}}.`);
+      }
+    }
+    for (const name of Object.values(trap?.says ?? {}).flatMap(unknownPlaceholders)) {
+      problems.push(`${where} uses the unknown placeholder {${name}}.`);
+    }
+    // Whatever shuts a way must open again somehow, or whoever is behind it stays there.
+    const opens = (blocks.length < statesOf(d).length ? statesOf(d) : [])
+      .filter((s) => !blocks.includes(s))
+      .some(
+        (s) =>
+          uses.some((u) => u.to === s) ||
+          caused.some((e) => 'device' in e && e.device === d.id && e.becomes === s),
+      );
+    if (blocks.length > 0 && !opens) {
+      problems.push(`${where} blocks the way, and nothing ever opens it.`);
+    }
+  }
+  for (const p of Object.values(data.puzzles)) {
+    const where = `Puzzle "${p.id}"`;
+    const { solved, parts, sceneId } = p;
+    for (const id of parts) {
+      needState(id, undefined, where);
+      if (Object.values(data.puzzles).some((q) => q !== p && q.parts.includes(id))) {
+        problems.push(`${where} shares the device "${id}" with another puzzle.`);
+      }
+    }
+    if (sceneId !== undefined && !Object.hasOwn(data.scenes, sceneId)) {
+      problems.push(`${where} names the scene "${sceneId}", which does not exist.`);
+    }
+    for (const name of [p.says ?? '', p.wrong?.says ?? ''].flatMap(unknownPlaceholders)) {
+      problems.push(`${where} uses the unknown placeholder {${name}}.`);
+    }
+    const asked = 'states' in solved ? Object.keys(solved.states) : solved.order;
+    for (const id of asked) {
+      if (!parts.includes(id))
+        problems.push(`${where} asks for "${id}", which is none of its parts.`);
+    }
+    if ('order' in solved) {
+      const twice = solved.order.filter((id, i) => solved.order.indexOf(id) !== i);
+      for (const id of new Set(twice)) {
+        if (!data.devices[id]?.uses?.some((u) => u.to !== undefined)) continue;
+        problems.push(
+          `${where} uses "${id}" twice, which changes it back. Leave "to" out of its uses.`,
+        );
+      }
+      continue;
+    }
+    for (const [id, is] of Object.entries(solved.states)) needState(id, is, where);
+    if (solved.tried !== undefined) {
+      needState(solved.tried, undefined, where);
+      if (parts.includes(solved.tried)) {
+        problems.push(`${where} is tried with one of its own parts, "${solved.tried}".`);
+      }
+    }
+    const begins = Object.entries(solved.states).every(
+      ([id, is]) => data.devices[id] && statesOf(data.devices[id])[0] === is,
+    );
+    if (begins) problems.push(`${where} is solved from the beginning.`);
+  }
+  return problems;
+}
+
 /** Everything wrong between the parts of the story, as readable sentences. */
 export function storyProblems(data: GameContent): string[] {
   const problems: string[] = [];
@@ -358,6 +510,7 @@ export function storyProblems(data: GameContent): string[] {
   };
   const caused = allEffects(data).flatMap(({ effects }) => effects);
   problems.push(...questProblems(data, (test) => caused.some(test)));
+  problems.push(...deviceProblems(data, caused));
   const setFlags = new Set([
     ...caused.flatMap((e) => ('setFlag' in e ? [e.setFlag] : [])),
     ...Object.values(data.guards).flatMap((g) => g.flag ?? []),
@@ -419,7 +572,7 @@ export function storyProblems(data: GameContent): string[] {
     for (const e of effects) {
       if ('becomeClass' in e) need(data.classes, e.becomeClass, where);
       if ('hearOf' in e) need(data.sites, e.hearOf, where);
-      if ('becomes' in e) needPlace(e.place, where);
+      if ('place' in e) needPlace(e.place, where);
       if ('fight' in e) need(data.guards, e.fight, where);
       if ('battle' in e) {
         need(data.sites, e.site, where);

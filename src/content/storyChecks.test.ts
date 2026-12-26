@@ -5,8 +5,10 @@
  * Depends on: vitest, storyChecks.ts, core/storyFixtures.ts.
  */
 import { describe, expect, it } from 'vitest';
+import narrative from '../../docs/design/narrative.md?raw';
 import { conditionSchema } from '../core/conditions';
 import type { GameContent } from '../core/content';
+import { deviceSchema, puzzleSchema } from '../core/devices';
 import { effectSchema } from '../core/effects';
 import { questSchema } from '../core/quests';
 import { storyContent } from '../core/storyFixtures';
@@ -121,5 +123,76 @@ describe('the people of the game', () => {
         expect(hidden, `${where}, number ${i + 1}`).toBe(false);
       });
     }
+  });
+});
+
+describe('the checks of devices', () => {
+  const at = { settlement: 'ashfield', at: [12, -20] };
+  const lift = { from: 'shut', to: 'open', does: 'Lift it' };
+  const of = (...list: object[]): Pick<GameContent, 'devices'> => ({
+    devices: Object.fromEntries(
+      list
+        .map((one) =>
+          deviceSchema.parse({ id: 'it', kind: 'chest', name: 'It', place: at, ...one }),
+        )
+        .map((one) => [one.id, one]),
+    ),
+  });
+  const asks = (solved: object, parts = ['it']): Pick<GameContent, 'puzzles'> => ({
+    puzzles: {
+      p: puzzleSchema.parse({ id: 'p', note: 'N.', parts, solved, effects: [{ silver: 1 }] }),
+    },
+  });
+
+  it.each<[string, Partial<GameContent>, string]>([
+    ['nothing in a chest that opens', of({ uses: [lift] }), ''],
+    ['a state that is not there', of({ uses: [{ ...lift, to: 'ajar' }] }), 'It has: shut, open.'],
+    ['a look its kind cannot have', of({ states: ['shut', 'gone'] }), 'which a chest cannot'],
+    ['a use that does nothing', of({ uses: [{ from: 'shut', does: 'Look' }] }), 'does nothing'],
+    ['a trap without its rules', of({ kind: 'snare' }), 'needs "trap"'],
+    ['a door that stays shut', of({ kind: 'door', blocks: ['shut'] }), 'nothing ever opens it'],
+    [
+      'a key that is no gear',
+      of({ uses: [{ ...lift, lock: { key: 'x', says: 'No.' } }] }),
+      'has the key "x", which is no gear',
+    ],
+    [
+      'a lock with one way that can fail for good',
+      of({ uses: [{ ...lift, lock: { pick: 12, says: 'No.' } }] }),
+      'can only be picked',
+    ],
+    [
+      'an effect on a device that is not there',
+      of({ uses: [{ ...lift, effects: [{ device: 'x', becomes: 'open' }] }] }),
+      'names the device "x"',
+    ],
+    [
+      'a puzzle that is solved already',
+      { ...of({ uses: [lift] }), ...asks({ states: { it: 'shut' } }) },
+      'solved from the beginning',
+    ],
+    [
+      'an answer that is none of its parts',
+      { ...of({ uses: [lift] }), ...asks({ order: ['it', 'other'] }) },
+      'asks for "other", which is none of its parts',
+    ],
+    [
+      'a puzzle that asks twice for what goes back',
+      { ...of({ uses: [lift] }), ...asks({ order: ['it', 'it'] }) },
+      'uses "it" twice',
+    ],
+  ])('find %s', (_, change, words) => {
+    if (words === '') expect(problems(change)).toBe('');
+    else expect(problems(change)).toContain(words);
+  });
+
+  it('take every example of docs/design/narrative.md', () => {
+    const [, section = ''] = narrative.split('### Devices:');
+    const [devices = ''] = section.split('### A quest');
+    const examples = [...devices.matchAll(/```json\n([\s\S]*?)```/g)].map(
+      ([, text = '']) => JSON.parse(text) as Record<string, unknown>,
+    );
+    expect(examples.length).toBeGreaterThan(4);
+    for (const one of examples) ('kind' in one ? deviceSchema : puzzleSchema).parse(one);
   });
 });

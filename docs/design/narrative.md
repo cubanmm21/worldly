@@ -65,6 +65,8 @@ game in development and open `/?story=sample`.
 | A person | `residents.json` | A face, where they are by day, evening, and night, what they say |
 | What they say | `scenes/<id>.json` | Passages and choices |
 | A thing to look at, take, or pull | `points.json` | A place, a word for the deed, what comes of it |
+| A chest, a door, a lever, a trap | `devices.json` | States, uses, locks |
+| A puzzle | `puzzles.json` | Which devices, and the answer |
 | The task on screen, in the journal, and on the map | `quests.json` | Stages |
 | Enemies of a place, and who helps against them | `guards.json` | Who, where, and what it brings |
 | A part of the story | `chapters.json` | In order, never back |
@@ -139,6 +141,120 @@ name, `{hero}` the main player's. Conditions, effects, and tests are about them.
 
 It is there only while `when` holds. `says` is a line for small things; `sceneId` begins a scene
 instead.
+
+### Devices: chests, doors, levers, traps, puzzles
+
+*How to write a device.* A **device** is a thing with states, which the stage draws and moves. Whatever
+one does with it is offered as a point is: the E key, the mark, `when`, `once`, `says`, `effects`, and
+`sceneId` are the same. Devices are in `devices.json`, puzzles in `puzzles.json`. Rules in
+`src/core/devices.ts`.
+
+- **`place`** is the middle of the thing itself, best with `at` and `faces`; the way it faces is its front.
+  Do not put a point or a `things` entry on the same spot.
+- **`states`** begin with the first. Leave them out for those of its kind:
+
+| `kind` | States (others it can show) | Stands in the way |
+|---|---|---|
+| `chest`, `strongbox` | `shut`, `open` (`empty`) | always |
+| `door`, `hatch` | `shut`, `open` (`barred`; a door also `broken`) | in the states of `blocks` |
+| `slab` (a stone that slides) | `shut`, `open` | in the states of `blocks` |
+| `lever` | `up`, `down` | always |
+| `stone` (turns, with a `mark`) | `north`, `east`, `south`, `west`: where the mark looks on the map | always |
+| `bowl`, `lantern` | `cold`, `lit` | always |
+| `wheel` (of a sluice) | `shut`, `open` (`half`) | always |
+| `floorboard` | `shut`, `open` (`empty`) | never |
+| `bucket` (on a rope) | `down`, `up` | always |
+| `snare`, `tripwire`, `pit`, `jaws`, `bells` | the four of a trap | never |
+
+  Names of your own need `looks`, e.g. `"states": ["shut", "open", "taken"], "looks": { "taken": "empty" }`.
+- **`uses`**: `from` (one state or a list), `to`, and `does`. `"side": "back"` lets it be done only from
+  behind, as a bar on a door. A use without `to` changes nothing by itself.
+- **`mark`** cuts a sign into it: `sun`, `moon`, `ear`, `tower`, `hand`, `bird`, `fish`, `crown`.
+- Ask with `{ "device": "watch-gate", "is": "open" }`, change with `{ "device": "watch-gate",
+  "becomes": "open" }`. A quest leads there with the same `place`.
+
+**A chest with a lock.** With the key (gear, not used up) it simply opens. Otherwise each way is offered
+with its chance: `pick` (Stealth; after a failure not again for 12 hours) and `force` (Athletics; as often as
+one likes, but a failure costs 2 health, and `loud` happens every time). `says` is told while it holds.
+
+```json
+{ "id": "farm-strongbox", "kind": "strongbox", "name": "The strongbox",
+  "place": { "site": "empty-farm", "at": [297, -61], "faces": [0, -1] },
+  "states": ["shut", "open", "taken"], "looks": { "taken": "empty" },
+  "uses": [
+    { "from": "shut", "to": "open", "does": "Open the strongbox", "says": "The lid gives.",
+      "lock": { "key": "farm-key", "pick": 14, "force": 16, "says": "The lock holds.",
+                "forceDoes": "Break it open", "loud": [{ "setFlag": "farm-noise" }] } },
+    { "from": "open", "to": "taken", "does": "Take what is in it",
+      "effects": [{ "silver": 12 }, { "evidence": "farm-deed" }] }
+  ] }
+```
+
+**A door.** `blocks` are the states in which nobody gets through, and `wide` its width. Something must be
+able to open it. People and foes find their way around a shut one.
+
+```json
+{ "id": "watch-gate", "kind": "door", "name": "The gate", "wide": 2.4,
+  "place": { "site": "old-watch", "at": [172, 292], "faces": [0, -1] },
+  "states": ["barred", "open"], "blocks": ["barred"],
+  "uses": [
+    { "from": "barred", "to": "open", "does": "Lift the bar", "side": "back" },
+    { "from": "barred", "to": "open", "does": "Push the gate", "side": "front",
+      "lock": { "force": 17, "says": "Something heavy lies across it.",
+                "forceDoes": "Throw yourself at it", "loud": [{ "fight": "watch-deserters" }] } }
+  ] }
+```
+
+**A trap** has the states `armed`, `found`, `sprung`, `disarmed`, and no `states` or `uses` of its own.
+Within 9 metres each of the party may notice it, once, by `notice` (3 harder by night; `noticeBy` is
+`survival` if left out). Then it is marked, the party steps over it, and `does` disarms it (`disarmBy`:
+`stealth`); a failure springs it. Unnoticed, the hero's step springs it: `reach` metres around its middle,
+or anywhere along the `wide` of a `tripwire` or `bells`. It costs `harm`, but outside a fight never the last health.
+`holds` is only for fights: turns that it holds whoever is in it. Put it where one walks.
+
+```json
+{ "id": "burners-snare", "kind": "snare", "name": "A snare",
+  "place": { "site": "charcoal-clearing", "at": [-48, 480], "faces": [0, 1] },
+  "when": [{ "flag": "a1-saw-ashfield-burn" }],
+  "trap": { "notice": 12, "disarm": 11, "does": "Loosen the noose", "harm": 3, "holds": 1,
+            "says": { "found": "A noose under the leaves, and a birch bent to the ground.",
+                      "sprung": "The birch springs up, and your foot with it.",
+                      "disarmed": "The birch stands up again, with nothing in it." },
+            "effects": [{ "count": "goblin-alarm", "by": 1 }], "resets": 48 } }
+```
+
+A door or a chest is no trap itself: lay a wire or a loop of bells before it.
+
+**Puzzles** are devices that mean something together. Once solved, its `parts` cannot be used any more.
+In `puzzles.json`, by the **order** of use:
+
+```json
+{ "id": "mound-lanterns", "note": "Moon, sun, crown: as on the lintel outside.",
+  "parts": ["mound-sun", "mound-moon", "mound-crown"],
+  "solved": { "order": ["mound-moon", "mound-sun", "mound-crown"] },
+  "wrong": { "says": "A breath of cold air, and it is dark.", "effects": [{ "health": -1 }] },
+  "says": "Something heavy moves.", "effects": [{ "device": "mound-slab", "becomes": "open" }] }
+```
+
+with each lantern a device whose use goes from `cold` to `lit`:
+
+```json
+{ "id": "mound-moon", "kind": "lantern", "name": "The lantern of the moon", "mark": "moon",
+  "place": { "site": "lantern-mound", "at": [-88, 436], "faces": [0, -1] },
+  "uses": [{ "from": "cold", "to": "lit", "does": "Light it" },
+           { "from": "lit", "to": "cold", "does": "Put it out" }] }
+```
+
+- A wrong order is told after as many uses as the answer has, and everything goes back. `"tells": "at-once"`
+  tells it at the first wrong one, which is far easier. Putting one back takes its use back.
+- Or by **states**: `"solved": { "states": { "stone-a": "north", "stone-b": "east" } }`, solved as soon as all
+  are right. With `"tried": "the-lever"` it is judged only when that other device is used, right or wrong.
+- `"wrong": { "resets": false }` leaves the parts as they are.
+- **A way around** is another use, scene, or point with `{ "device": "mound-slab", "becomes": "open" }`.
+- Ask with `{ "solved": "mound-lanterns" }`.
+
+**Fair:** the answer can be seen nearby, a lock has two ways at least, and no trap lies where the story
+makes everybody walk.
 
 ### A quest
 

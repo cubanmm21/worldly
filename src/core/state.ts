@@ -27,6 +27,7 @@ import { clearFog, exploredSchema, unexplored } from './fog';
 import { idSchema, nameSchema } from './ids';
 import { landOf, outwardFrom, roadInto, worldFor } from './land';
 import { noRemarks, remarksStateSchema } from './remarks';
+import { devicesStateSchema, puzzlesStateSchema } from './deviceLog';
 import { usedSchema } from './points';
 import { questLogSchema } from './questLog';
 import { packSchema } from './gear';
@@ -145,6 +146,10 @@ export const gameStateSchema = z
       .default({})
       .describe('Choices that can be made only once and were, with who made them.'),
     used: usedSchema.default({}).describe('Points that were used, with who did so first.'),
+    devices: devicesStateSchema
+      .default({})
+      .describe('What became of chests, doors, traps, and other devices that were touched.'),
+    puzzles: puzzlesStateSchema.default({}).describe('How far the puzzles have got.'),
     quests: questLogSchema.default({}).describe('Every quest that was begun.'),
     followed: idSchema
       .nullable()
@@ -276,6 +281,8 @@ export function createGame(
     flags: {},
     said: {},
     used: {},
+    devices: {},
+    puzzles: {},
     quests: {},
     followed: null,
     guards: {},

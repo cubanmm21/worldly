@@ -74,6 +74,10 @@ export const effectSchema = tagged('an effect', [
     becomes: z.enum(PLACE_STATES).describe('How it is from now on.'),
   }),
   z.strictObject({
+    device: idSchema.describe('Puts this device of devices.json into another state.'),
+    becomes: idSchema.describe('The state. Nothing else happens that its uses would bring.'),
+  }),
+  z.strictObject({
     fight: idSchema.describe(
       'These guards attack now. Whatever scene is under way goes on after the fight.',
     ),

@@ -450,6 +450,8 @@ export const storyContent: GameContent = {
   posts,
   animals,
   points,
+  devices: {},
+  puzzles: {},
   quests,
   scenes: { ...small, ...scenes },
   companions,

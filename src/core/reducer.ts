@@ -11,6 +11,7 @@
  */
 import type { Action } from './actions';
 import type { GameContent } from './content';
+import { barDevices, stepAside } from './devices';
 import { meet } from './encounters';
 import {
   endFightScene,
@@ -108,8 +109,13 @@ export function applyAction(state: GameState, action: Action, content: GameConte
     throw new Error(`The action "${action.type}" is not possible now.`);
   }
   return playTurn(state, content, (turn) => {
+    // Games in the same world share its land, so it is told first which doors are shut in this one.
+    barDevices(turn.state, content);
     perform(turn, action);
     if (!isOver(turn.state)) settleStory(turn);
+    // In a fight everyone stays where the fight has them.
+    if (turn.state.fight) barDevices(turn.state, content);
+    else stepAside(turn);
   });
 }
 

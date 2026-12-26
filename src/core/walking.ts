@@ -2,12 +2,13 @@
  * Walking: moving through the world step by step. Core has the last word on
  * where the player can go; the stage only shows it. See docs/design/open-world.md.
  *
- * Depends on: bands.ts, blaze.ts, edge.ts, encounters.ts, fog.ts, haunts.ts, land.ts, remarks.ts, sites.ts, time.ts, turn.ts,
+ * Depends on: bands.ts, blaze.ts, devices.ts, edge.ts, encounters.ts, fog.ts, haunts.ts, land.ts, remarks.ts, sites.ts, time.ts, turn.ts,
  * world.ts; state.ts (type).
  */
 import { addEncounterAhead, addTownEncounters, dropDistantEncounters, hail } from './encounters';
 import { addBandAhead, dropDistantBands } from './bands';
 import { fireInTheWay } from './blaze';
+import { stepOnDevices } from './devices';
 import { edgeInTheWay, turnBackAt } from './edge';
 import { chancesAt } from './haunts';
 import { clearFog } from './fog';
@@ -55,6 +56,7 @@ export function walk(turn: Turn, toX: number, toZ: number): void {
   state.journey = null;
   moveTo(turn, toX, toZ);
   noticeSites(state, { x: (toX - x) / length, z: (toZ - z) / length });
+  if (stepOnDevices(turn, { x, z }, { x: toX, z: toZ })) return;
 
   // What is at a site was put there by hand, so nothing turns up by chance.
   if (hail(turn) || state.inTown || land.siteAt(toX, toZ) || land.roofAt(toX, toZ)) return;

@@ -29,6 +29,7 @@ import { guardSchema } from '../core/guards';
 import { counterSchema, evidenceSchema, paperSchema } from '../core/keepsakes';
 import { dressingSchema } from '../core/dressing';
 import { chapterSchema, cueSchema } from '../core/story';
+import { deviceSchema, puzzleSchema } from '../core/devices';
 import { pointSchema } from '../core/points';
 import { questSchema } from '../core/quests';
 import { raceSchema } from '../core/race';
@@ -74,7 +75,9 @@ import guards from './data/guards.json';
 import papers from './data/papers.json';
 import companions from './data/companions.json';
 import gear from './data/gear.json';
+import devices from './data/devices.json';
 import points from './data/points.json';
+import puzzles from './data/puzzles.json';
 import quests from './data/quests.json';
 import posts from './data/posts.json';
 import races from './data/races.json';
@@ -139,7 +142,9 @@ export const tables = {
   papers: { entry: paperSchema, file: papers, mayBeEmpty: true },
   companions: { entry: companionSchema, file: companions, mayBeEmpty: true },
   gear: { entry: gearSchema, file: gear, mayBeEmpty: true },
+  devices: { entry: deviceSchema, file: devices, mayBeEmpty: true },
   points: { entry: pointSchema, file: points, mayBeEmpty: true },
+  puzzles: { entry: puzzleSchema, file: puzzles, mayBeEmpty: true },
   quests: { entry: questSchema, file: quests, mayBeEmpty: true },
   posts: { entry: postSchema, file: posts },
   escorts: { entry: escortSchema, file: escorts, mayBeEmpty: true },
@@ -444,7 +449,9 @@ function loadGameData(): GameContent {
     papers: loadTable('papers', paperSchema, tables.papers.file, true),
     companions: loadTable('companions', companionSchema, tables.companions.file, true),
     gear: loadTable('gear', gearSchema, tables.gear.file, true),
+    devices: loadTable('devices', deviceSchema, tables.devices.file, true),
     points: loadTable('points', pointSchema, tables.points.file, true),
+    puzzles: loadTable('puzzles', puzzleSchema, tables.puzzles.file, true),
     quests: loadTable('quests', questSchema, tables.quests.file, true),
     looks: allLooks,
     posts: loadTable('posts', postSchema, tables.posts.file),

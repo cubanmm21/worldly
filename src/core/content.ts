@@ -10,6 +10,7 @@ import type { BandKind } from './bands';
 import type { Fire } from './blaze';
 import type { CharacterData } from './character';
 import type { Column } from './column';
+import type { Device, Puzzle } from './devices';
 import type { Layout } from './layout';
 import type { Companion } from './companions';
 import type { Escort } from './escorts';
@@ -40,6 +41,10 @@ export interface GameContent extends CharacterData, FightContent {
   readonly scenes: SceneLibrary;
   /** Things in the world to use. */
   readonly points: Readonly<Record<string, Point>>;
+  /** Things with states: chests, doors, levers, traps. */
+  readonly devices: Readonly<Record<string, Device>>;
+  /** What some of them are together. */
+  readonly puzzles: Readonly<Record<string, Puzzle>>;
   /** The chapters of the story, in order. */
   readonly chapters: Readonly<Record<string, Chapter>>;
   /** What happens by itself, once. */

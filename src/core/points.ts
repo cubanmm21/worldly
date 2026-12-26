@@ -4,12 +4,13 @@
  * a word for what one does with it, and what comes of it: a scene, effects, or
  * a line of words. How to write one is in docs/design/narrative.md.
  *
- * Depends on: schema.ts (Zod), ids.ts, applyEffects.ts, conditions.ts, effects.ts, party.ts,
+ * Depends on: schema.ts (Zod), ids.ts, applyEffects.ts, conditions.ts, devices.ts, effects.ts, party.ts,
  * places.ts, said.ts, scene.ts, text.ts, turn.ts; content.ts and state.ts (types).
  */
 import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
 import { applyEffects } from './applyEffects';
+import { deviceOffers, noteUse, workDevice, type Offer } from './devices';
 import { effectSchema } from './effects';
 import { idSchema, nameSchema } from './ids';
 import { memberOf } from './party';
@@ -54,19 +55,21 @@ export type Point = z.infer<typeof pointSchema>;
 /** Schema for the points that were used, with who used each first. */
 export const usedSchema = z.record(idSchema, deedSchema);
 
-/** A point that can be used now, and where it is. */
-export interface PointPlace extends Spot {
-  readonly point: Point;
-}
+/**
+ * A point that can be used now, and where it is. Something to do with a device
+ * (devices.ts) has the same shape and is used in the same way.
+ */
+export type PointPlace = (Spot & { readonly point: Point; readonly device?: never }) | Offer;
 
-/** Every point that can be used now. */
+/** Every point that can be used now, and everything that can be done with devices. */
 export function pointPlaces(state: GameState, content: GameContent): PointPlace[] {
-  return Object.values(content.points).flatMap((point) => {
+  const points = Object.values(content.points).flatMap((point) => {
     if (point.once && Object.hasOwn(state.used, point.id)) return [];
     if (!allHold(point.when, state, content)) return [];
     const spot = findPlace(state, content, point.place);
     return spot ? [{ point, ...spot }] : [];
   });
+  return [...points, ...deviceOffers(state, content)];
 }
 
 /** Uses a point that someone of the party stands beside. */
@@ -80,10 +83,15 @@ export function usePoint(turn: Turn, pointId: string, by?: string): void {
     throw new Error('That is too far away.');
   }
   const { says, effects, sceneId } = place.point;
-  state.used[pointId] ??= { by: who.id, hour: state.hour };
+  if (!place.device) state.used[pointId] ??= { by: who.id, hour: state.hour };
+  else if (!workDevice(turn, place, who)) return;
   if (says !== undefined) notice(turn, fillText(says, state, content));
   applyEffects(turn, effects, who);
   if (sceneId !== undefined) {
-    startScene(turn, sceneId, { by: who.id, with: { kind: 'point', id: pointId } });
+    const partner = place.device
+      ? { kind: 'device' as const, id: place.device.id }
+      : { kind: 'point' as const, id: pointId };
+    startScene(turn, sceneId, { by: who.id, with: partner });
   }
+  if (place.device) noteUse(turn, place, who);
 }
