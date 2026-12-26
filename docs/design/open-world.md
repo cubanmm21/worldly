@@ -65,10 +65,12 @@ that can be stopped or turned around at any point. No cut, no loading screen,
 and no separate screen to open. Only what is seen from high up changes, from a
 far 3D view into the map.
 
-1. **The land in 3D.** Scrolling out lifts the camera about 100 feet above
-   where it usually is.
-2. **Clouds.** The camera rises on through cloud, which thickens with height
-   until it is all there is, and thins again above.
+1. **The land in 3D.** Scrolling out lifts the camera, and stops at the highest view of
+   the land, however fast the wheel turns. The hero can be walked from up there.
+2. **Clouds.** Whoever keeps scrolling there for about a second sees them roll in from the
+   edges, and then rises on through them. Whoever stops sees them draw back, and is left at
+   the highest view. (The owner's design, 2026-12-26: before, a quick scroll went straight
+   past the highest view.)
 3. **The world map.** The cloud opens onto a **flat parchment map**: a drawing,
    not a 3D view. It can be dragged and zoomed.
 
@@ -86,7 +88,9 @@ when dragging and when zooming out, and grows with exploring. Nobody scrolls
 over endless empty parchment, and the size of the world is not given away.
 
 **Down again, onto explored land only.** Scrolling in goes through the clouds
-and into the 3D land under the pointer. Blank parchment cannot be entered: the
+and into the 3D land under the pointer, and stops at the highest view of it first.
+The M key goes back to the view there was before. The clouds do not wait for plants
+at the edges if the hero's surroundings were there all along. Blank parchment cannot be entered: the
 map comes nearer, then stops above the clouds. (The owner's decision; it
 replaces "down again, anywhere".)
 
@@ -205,7 +209,26 @@ every world must contain.
   edits are saved in the repository as a layer of their own on top of what was built, so
   that improving what lies beneath never undoes them.
 
-### Places of interest
+### Looking at what matters
+
+When someone speaks of something, the player must be able to see it (the owner, 2026-12-26).
+From the usual height the camera sees under 20 m ahead, so it turns to it. The numbers are
+in `cameraRig.ts`.
+
+- **A settlement seen for the first time** is shown as in a film: black bars, the camera low
+  behind the hero with the place on the horizon, its name, and the words in the lower bar.
+- **Anything else pointed out** gets a glance, only if it is not plain to see already: the
+  camera leans that way while the bubble shows, with no bars.
+- **Nothing is taken from the player.** They can walk on, and forward is always the way the
+  camera looks. It keeps facing that way afterwards, so that nobody has to correct their
+  course. Scrolling, turning the camera, or clicking ends it at once.
+- Cinematic Camera in the settings turns both off.
+
+Chosen over two other ways: a camera always lower and farther back, which would lose the view
+from above that the game is built around; and a marker at the edge of the screen, which says
+that there is something, not what. Places of interest (M1-17) are to use the same view.
+
+## Places of interest
 
 The owner's direction (2026-12-26): exploring should feel like The Witcher 3, not like a
 board of set encounters. The world is full of places worth a detour, there is a story to

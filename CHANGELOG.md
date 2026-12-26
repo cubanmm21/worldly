@@ -50,6 +50,10 @@ Rules:
 - The box for typing a world's seed. Every campaign gets a world of its own, and keeps it (M1-04).
 
 ### Fixed
+- Scrolling out quickly no longer shoots past the highest view of the land into the clouds. It
+  stops there, and only scrolling on for about a second leads up to the map, with the clouds
+  rolling in from the edges. Scrolling back in arrives at the highest view, and the clouds
+  part sooner (M1-15).
 - The hero no longer speaks of Ashfield as if they had never seen it, and has more than one thing
   to say about other settlements and bridges (M1-15).
 - Bridges where two roads run side by side had gaps in them, and one could not step onto a bridge
@@ -78,6 +82,10 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- The camera turns to what people speak of. A settlement that comes into view for the first time
+  is shown as in a film, with its name, and is then on the map; anything else out of sight gets a
+  glance. Walking goes the way the camera looks. Cinematic Camera in the settings turns it off
+  (M1-15).
 - Combat, in the world itself. Wolves, scrattlings, and bandits wait along the roads and in the
   wild; they notice the hero, or the hero walks up to them, and the fight is played in turns on
   the very ground they stand on. Height, cover, walls, and darkness count (M3-01, M3-02).

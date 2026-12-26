@@ -1,6 +1,7 @@
 <!--
   The 3D world on the screen, with the few things that lie over it: names,
-  the clock, a prompt for what E does, and whatever is given as children
+  the clock, a prompt for what E does, the black bars and words while a new
+  place is shown, and whatever is given as children
   (dialogue, menus). Starts the stage and stops it when it leaves the screen.
 
   Depends on: Opening.svelte, Hints.svelte, stage/stage.ts, game.svelte.ts, graphics.svelte.ts,
@@ -18,7 +19,7 @@
   import Aftermath from './fight/Aftermath.svelte';
   import FightControls from './fight/FightControls.svelte';
   import type { FightView } from './fight/view';
-  import { Stage, type Lesson, type Prompt } from './stage/stage';
+  import { Stage, type Cinema, type Lesson, type Prompt } from './stage/stage';
 
   let {
     session,
@@ -39,6 +40,9 @@
   let prompt = $state<Prompt | undefined>();
   let sight = $state<Sight>('hero');
   let fight = $state.raw<FightView | undefined>();
+  /** The place shown as in a film. Its words stay in the bars until those have closed. */
+  let cinema = $state.raw<Cinema | undefined>();
+  let last = $state.raw<Cinema | undefined>();
   let done = $state<Lesson | undefined>();
   let stage = $state.raw<Stage>();
   /** How often the stage was made. More than once for one screen is a bug, and a costly one. */
@@ -62,6 +66,11 @@
           onDone: (lesson) => (done = lesson),
           quality: graphics.quality,
           remarks: () => remarks.choices.often,
+          cinematic: () => remarks.choices.cinematic,
+          onCinema: (next) => {
+            cinema = next;
+            last = next ?? last;
+          },
           act: (action) => {
             session.act(action);
           },
@@ -106,13 +115,18 @@
 <div class="world">
   <div class="picture" bind:this={host}></div>
   <div class="labels" data-words={remarks.choices.size} bind:this={labels}></div>
-  <p class="clock" class:hidden={session.opening}>
+  <p class="clock" class:hidden={session.opening || cinema !== undefined}>
     <span>{partOfDay(clock.hour)}</span>
     Day {clock.dayOfSeason} of {clock.season}, year {clock.year}
   </p>
-  {#if prompt && !fight && !session.game?.scene}
+  {#if prompt && !fight && !cinema && !session.game?.scene}
     <button class="prompt" onclick={() => stage?.use()}><kbd>E</kbd> {prompt.text}</button>
   {/if}
+  <div class="film" class:on={cinema !== undefined}>
+    <div class="bar"></div>
+    <p class="name">{last?.name}</p>
+    <div class="bar"><p aria-live="polite">{cinema ? last?.words : ''}</p></div>
+  </div>
   {#if sight !== 'hero' && !session.opening}
     <button class="home" onclick={() => stage?.comeHome()}><kbd>M</kbd> Back to you</button>
   {/if}
@@ -129,6 +143,7 @@
       {done}
       quiet={sight !== 'hero' ||
         !!fight ||
+        !!cinema ||
         session.mode === 'over' ||
         !!session.game?.scene ||
         !!prompt}
@@ -172,6 +187,56 @@
 
   .labels {
     pointer-events: none;
+  }
+
+  /* A new place, shown as in a film, over the buttons too. Clicks go through to the world. */
+  .film {
+    z-index: 1;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+  }
+
+  .film .bar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    height: 0;
+    overflow: hidden;
+    background: #0d0a08;
+    transition: height 0.9s ease-in-out;
+  }
+
+  .film.on .bar {
+    height: 12vh;
+  }
+
+  .film .bar p {
+    margin: 0 1.5rem;
+    font-size: 1.25rem;
+    color: #f4e6bf;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .film .name {
+    margin: auto 0 1rem clamp(1rem, 4vw, 4rem);
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    font-variant-caps: small-caps;
+    letter-spacing: 0.12em;
+    color: #fbf1d3;
+    text-shadow:
+      0 2px 4px rgb(16 10 6 / 0.85),
+      0 0 22px rgb(16 10 6 / 0.7);
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+
+  .film.on .name {
+    opacity: 1;
+    transition: opacity 1.2s 1s;
   }
 
   .labels :global(.label) {

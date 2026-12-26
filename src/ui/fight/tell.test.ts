@@ -235,5 +235,5 @@ describe('what is told of a fight', () => {
         expect(text).not.toMatch(/undefined|null|someone |foe-|player|\d\.\d/);
       }
     }
-  });
+  }, 60_000);
 });

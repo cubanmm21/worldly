@@ -23,7 +23,8 @@ import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
 import { Dice } from './dice';
 import { idSchema } from './ids';
-import { landOf } from './land';
+import { clearFog } from './fog';
+import { landOf, type Land } from './land';
 import { playerOf } from './party';
 import { seedRng } from './rng';
 import { z } from './schema';
@@ -68,6 +69,8 @@ const TOGETHER = 3.5;
 /** How near things in a settlement are when they catch the eye, and how far off one begins. */
 const NOTICE_THING = 20;
 const NOTICE_TOWN = 70;
+/** How much land around a settlement is seen along with it, in metres. */
+const SEEN_AROUND = 25;
 /** Spots looked at ahead of someone in the wild, in metres. */
 const AHEAD = [10, 20, 30, 45, 60] as const;
 /** The least of a thing's direction that must lie ahead: 0.35 is about 70 degrees to either side. */
@@ -260,6 +263,8 @@ interface Happening {
   readonly rest?: number;
   readonly about?: Spot;
   readonly to?: string;
+  /** A settlement that is seen for the first time, which is never passed over. */
+  readonly first?: boolean;
   /** Which lines of the moment fit, if not all. */
   readonly fits?: (remark: Remark) => boolean;
 }
@@ -288,6 +293,10 @@ export function remark(turn: Turn, around: Around, pace: Pace): void {
   if (!chosen) return;
   if (chosen.key !== undefined) turn.state.remarks.noticed[chosen.key] = turn.state.hour;
   say(turn.state, chosen.saying);
+  // Whoever points a settlement out sees all of it, and can find it on the map.
+  const seen = pointedOut(turn.state, turn.content)?.settlement;
+  const town = seen && landOf(turn.state).towns.find((t) => t.settlement.id === seen.id);
+  if (town) clearFog(turn.state.explored, town.x, town.z, town.radius + SEEN_AROUND);
 }
 
 /** Has one of the townsfolk answer the player's greeting. They always do. */
@@ -366,14 +375,17 @@ function choose(
   around: Around,
   pace: Pace,
 ): { saying: Saying; key?: string } | undefined {
-  if (!isRemarkDue(state, pace)) return undefined;
+  if (state.scene || state.journey) return undefined;
+  const isNews = isNewPlaceAhead(state, around.facing);
+  if (!isNews && !isRemarkDue(state, pace)) return undefined;
   const dice = diceFor(state);
   const { noticed } = state.remarks;
   // How long it has been, as if every pause were the usual one.
   const waited = (state.remarks.waited * 100) / (100 + dice.int(0, PAUSE_VARIES));
-  if (waited < PAUSE[pace].event) return undefined;
+  if (!isNews && waited < PAUSE[pace].event) return undefined;
   const now = happenings(state, content, around).filter(
-    ({ moment, key, rest }) =>
+    ({ moment, key, rest, first }) =>
+      (!isNews || first) &&
       (!isIdle(moment) || waited >= PAUSE[pace].quiet) &&
       (key === undefined || isRested(noticed, key, state, rest ?? REST)),
   );
@@ -386,15 +398,17 @@ function choose(
   for (const rank of ranks) {
     for (const happening of dice.shuffle(rank)) {
       for (const speaker of dice.shuffle(happening.speakers)) {
-        const lines = Object.values(content.remarks).filter(
+        const fitting = Object.values(content.remarks).filter(
           (r) =>
             r.moment === happening.moment &&
             r.by.includes(speaker.kind) &&
             (happening.fits?.(r) ?? true) &&
-            isRested(state.remarks.said, r.id, state, REST) &&
             isLike(r.who, speaker.character) &&
             suits(r, state, content),
         );
+        const fresh = fitting.filter((r) => isRested(state.remarks.said, r.id, state, REST));
+        // A new place gets its word, even if every line has been said lately.
+        const lines = fresh.length === 0 && happening.first ? fitting : fresh;
         if (lines.length === 0) continue;
         const { id } = dice.weighted(lines, (r) => 1 + OWN_VOICE * Object.keys(r.who ?? {}).length);
         const { about, to, key } = happening;
@@ -470,6 +484,7 @@ interface Seen {
   readonly key: string;
   readonly rest: number;
   readonly about: Spot;
+  readonly first?: boolean;
 }
 
 /** Buildings, things, and fields ahead of someone in a settlement. */
@@ -492,23 +507,48 @@ function sightsInTown(state: GameState, facing: Spot): Seen[] {
   });
 }
 
+/** Settlements ahead of someone outside, but for the hero's own. */
+function townsAhead(state: GameState, facing: Spot): Land['towns'][number][] {
+  const { position, world } = state;
+  return landOf(state).towns.filter(
+    (t) =>
+      t.settlement.id !== world.startId &&
+      apart(t, position) <= t.radius + NOTICE_TOWN &&
+      isAhead(position, facing, t),
+  );
+}
+
+/** Whether the hero has neither been to a settlement nor seen it from the road. */
+const isUnseen = ({ visited, remarks }: GameState, id: string): boolean =>
+  !visited.includes(id) && remarks.noticed[id] === undefined;
+
+/** Whether a settlement comes into view for the first time. That does not wait for a quiet moment. */
+const isNewPlaceAhead = (state: GameState, facing: Spot): boolean =>
+  !state.inTown && townsAhead(state, facing).some((t) => isUnseen(state, t.settlement.id));
+
+/** What the last remark points out, and the settlement it is, if it is one. */
+export function pointedOut(
+  state: GameState,
+  content: GameContent,
+): { about: Spot; settlement?: Settlement } | undefined {
+  const { latest } = state.remarks;
+  if (!latest?.about || content.remarks[latest.id]?.moment !== 'sight') return undefined;
+  const { about } = latest;
+  const town = landOf(state).towns.find((t) => t.x === about.x && t.z === about.z);
+  return { about, ...(town && { settlement: town.settlement }) };
+}
+
 /** Settlements but the hero's own, water, bridges, and new kinds of land ahead of someone outside. */
 function sightsInTheWild(state: GameState, facing: Spot): Seen[] {
   const land = landOf(state);
   const { position } = state;
-  const seen = land.towns
-    .filter(
-      (t) =>
-        t.settlement.id !== state.world.startId &&
-        apart(t, position) <= t.radius + NOTICE_TOWN &&
-        isAhead(position, facing, t),
-    )
-    .map(({ settlement, x, z }): Seen => ({
-      sight: settlement.kind,
-      key: settlement.id,
-      rest: NOTICED_REST.place,
-      about: { x, z },
-    }));
+  const seen = townsAhead(state, facing).map(({ settlement, x, z }): Seen => ({
+    sight: settlement.kind,
+    key: settlement.id,
+    rest: NOTICED_REST.place,
+    about: { x, z },
+    first: isUnseen(state, settlement.id),
+  }));
   const here = land.terrainAt(position.x, position.z);
   for (const far of AHEAD) {
     const about = { x: position.x + facing.x * far, z: position.z + facing.z * far };

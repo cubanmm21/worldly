@@ -961,6 +961,48 @@
       "sight": "village"
     },
     {
+      "id": "sight-village-5",
+      "text": "Another village. I wonder what they grow here.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "village"
+    },
+    {
+      "id": "sight-village-6",
+      "text": "There. We can rest our feet a while.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "village"
+    },
+    {
+      "id": "sight-village-7",
+      "text": "Quiet little place. I hope it stays that way.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "village"
+    },
+    {
+      "id": "sight-village-8",
+      "text": "So that is where this road was going.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "village"
+    },
+    {
+      "id": "sight-village-9",
+      "text": "Somebody down there must need help with something.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "village"
+    },
+    {
+      "id": "sight-village-10",
+      "text": "Looks a bit like home.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "village"
+    },
+    {
       "id": "sight-town-1",
       "text": "A town. Better prices, worse company.",
       "by": ["hero", "companion"],
@@ -977,6 +1019,20 @@
     {
       "id": "sight-town-3",
       "text": "Keep a hand on your purse in there.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "town"
+    },
+    {
+      "id": "sight-town-4",
+      "text": "A town, at last. I could sleep for a week.",
+      "by": ["hero", "companion"],
+      "moment": "sight",
+      "sight": "town"
+    },
+    {
+      "id": "sight-town-5",
+      "text": "Walls and a market. That will do.",
       "by": ["hero", "companion"],
       "moment": "sight",
       "sight": "town"

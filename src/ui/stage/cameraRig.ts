@@ -8,6 +8,11 @@
  * the flat map (chart/chart.ts). In between nothing can be seen, so a notch of
  * the wheel goes farther there. The rig decides what is seen; it draws nothing.
  *
+ * Scrolling out stops at `CEILING`, the highest view of the land. Only whoever
+ * keeps on scrolling there goes on into the clouds, which gather from the edges
+ * meanwhile, and draw back if they stop. The rig can also turn to something
+ * worth seeing for a while (`look`), and back.
+ *
  * Depends on: three.js.
  */
 import { PerspectiveCamera, Vector3 } from 'three';
@@ -18,8 +23,8 @@ export const NEAREST = 7;
 /** Where it is when a game begins, and the height at which the M key opens the map. */
 export const USUAL_DISTANCE = 27;
 export const MAP_HEIGHT = 4200;
-/** The clouds begin at the first height, and at the second hide everything. */
-const CLOUD_FROM = 58;
+/** The highest it rests over the land. The clouds begin there, and at `CLOUD_FULL` hide everything. */
+export const CEILING = 70;
 const CLOUD_FULL = 135;
 /** Between these heights they part again over the map. */
 const MAP_FROM = 900;
@@ -34,6 +39,16 @@ const FASTEST = 4;
 const REST = 0.35;
 /** Cloud thicker than this, of 1, is no place to rest. */
 const THICK = 0.45;
+/** Seconds of scrolling on at the ceiling, and the pause after it, that lead up into the clouds, and that they take to
+ * draw back. A pause of up to `KEEPS` seconds between two notches still counts as scrolling. */
+const PUSHES = 1.4;
+const DRAWS_BACK = 0.6;
+const KEEPS = 0.3;
+/** How thick the clouds gather meanwhile, of 1, and how far up the line the camera is drawn. */
+const GATHERED = 0.62;
+const CREEP = 0.16;
+/** So near the ceiling, along the line, scrolling on begins to count. */
+const AT_CEILING = 0.12;
 /** Landing this near the hero, in metres, is coming home. */
 const HOME = 260;
 /** Far from the hero the camera stays this many times farther up, where the shape of the land shows. */
@@ -42,9 +57,11 @@ const ALOOF = 6;
 const LOWEST_AWAY = 30;
 /** Seconds the clouds take to close when the view jumps, and to part. */
 const CLOSING = 0.28;
-const PARTING = 0.55;
+const PARTING = 0.4;
 /** The longest the clouds wait for the land below to be built, in seconds. */
 const PATIENCE = 2.5;
+/** The same when coming back to the hero, whose surroundings were there all along. */
+const PATIENCE_HOME = 0.25;
 /** Frames before the land's own word that it is ready counts. */
 const SETTLING = 3;
 /** In a conversation: how near it comes, in metres; how far round to the side of the hero's
@@ -53,6 +70,14 @@ const SETTLING = 3;
 const TALK_DISTANCE = 13;
 const TALK_SIDE = 1.15;
 const TALK_LIFT = 0.2;
+/** Looking at something: seconds to turn to it, and back. */
+const TURNS_TO = 1.5;
+const TURNS_BACK = 1.2;
+/** A glance: the share of the turn it makes, at most how far, in radians, how far it moves
+ * toward the thing, as a share of the way and at most in metres, and how far down it tilts. */
+const GLANCE = { share: 0.8, most: 1, nearer: 0.4, metres: 12, flatter: 9 } as const;
+/** A grand view: low behind the hero, with what is seen on the horizon. In metres and degrees. */
+const GRAND = { distance: 34, metres: 9, tilt: 8.5 } as const;
 /** Half the usual room between two people talking, in metres. */
 const HALF_APART = 0.95;
 /** A narrow lens, like a photograph of a model. */
@@ -94,6 +119,9 @@ interface Spot {
   readonly z: number;
 }
 
+/** How something is shown: a turn of the head, or as in a film. */
+export type Look = 'glance' | 'grand';
+
 /** Moves the camera. Set what it should do; `update` eases it there. */
 export class CameraRig {
   readonly camera = new PerspectiveCamera(LENS, 1, 0.5, 6000);
@@ -123,12 +151,24 @@ export class CameraRig {
   /** How closed the clouds are for a jump or for land that is not ready. */
   #veil = 0;
   #waited = PATIENCE;
+  #patience = PATIENCE;
+  /** Whether the land around the hero has been seen since they were last put somewhere. */
+  #known = false;
+  /** The height to go back to when coming home. */
+  #left = USUAL_DISTANCE;
   #frames = SETTLING;
   #rested = 0;
   #rising = false;
   /** Who the hero is talking to, and the view to go back to afterwards. */
   #other: Spot | undefined;
   #before: { readonly yaw: number; readonly goal: number } | undefined;
+  /** Seconds that scrolling on at the ceiling still counts, and how far that has led, from 0 to 1. */
+  #keeps = 0;
+  #push = 0;
+  /** What it looks at or last looked at, whether it still does, and how far it has turned to it. */
+  #seen: (Spot & { readonly look: Look }) | undefined;
+  #looks = false;
+  #turned = 0;
   /** How far up the screen the middle of the view is, in parts of its height. */
   #lift = 0;
 
@@ -139,7 +179,8 @@ export class CameraRig {
 
   /** Metres from the camera to what it looks at in the 3D world. It never leaves the clouds. */
   get distance(): number {
-    return Math.min(CLOUD_FULL, this.height) * (this.#sight === 'away' ? ALOOF : 1);
+    const usual = Math.min(CLOUD_FULL, this.height) * (this.#sight === 'away' ? ALOOF : 1);
+    return this.#seen?.look === 'grand' ? usual + (GRAND.distance - usual) * this.shown : usual;
   }
 
   /** What is seen now. */
@@ -149,7 +190,31 @@ export class CameraRig {
 
   /** How much cloud is before the view: 0 for none, 1 if nothing else can be seen. */
   get cloud(): number {
-    return Math.max(this.#veil, this.#cloudAt(this.height));
+    return Math.max(this.#veil, this.#cloudAt(this.height), GATHERED * smooth(0, 1, this.#push));
+  }
+
+  /** How it looks at something now, if it does. */
+  get looking(): Look | undefined {
+    return this.#looks ? this.#seen?.look : undefined;
+  }
+
+  /** How far it has turned to what it looks at, from 0 to 1. */
+  get shown(): number {
+    return smooth(0, 1, this.#turned);
+  }
+
+  /**
+   * Turns to something near the hero, until it is called with nothing or the
+   * player takes over the camera. It then keeps facing that way, so that whoever
+   * walks meanwhile goes on straight.
+   */
+  look(at: Spot | undefined, look: Look = 'glance'): void {
+    if (this.#looks) {
+      this.yaw = this.heading;
+      this.#yawGoal = this.yaw;
+    }
+    this.#looks = at !== undefined && this.#sight === 'hero' && this.#goal <= onLine(CEILING);
+    if (at && this.#looks) this.#seen = { x: at.x, z: at.z, look };
   }
 
   /** Metres of the map from the middle of the screen to its upper edge. */
@@ -175,16 +240,31 @@ export class CameraRig {
     this.#rising = factor > 1;
     this.#rested = 0;
     this.#homing = false;
-    let lowest = onLine(this.#sight === 'hero' ? NEAREST : LOWEST_AWAY);
-    if (this.#sight === 'map') {
-      this.#aim = this.#rising ? undefined : (at ?? { x: 0, y: 0 });
-      if (!this.#canLand()) lowest = Math.min(this.#line, onLine(MAP_CLEAR));
+    this.look(undefined);
+    const ceiling = onLine(CEILING);
+    if (this.#sight !== 'map') {
+      let lowest = onLine(this.#sight === 'hero' ? NEAREST : LOWEST_AWAY);
+      // At the ceiling only time leads farther up (`#climb`), however fast the wheel turns.
+      if (this.#rising && this.#goal >= ceiling) this.#keeps = KEEPS;
+      else {
+        // Coming down it stops here first. From there the player chooses how much nearer to go.
+        if (this.#line > ceiling + AT_CEILING / 2 || this.#veil > 0.3) lowest = ceiling;
+        this.#goal = Math.min(this.#goal, ceiling) + Math.log(factor);
+        this.#goal = Math.max(lowest, Math.min(ceiling, this.#goal));
+      }
+      return;
     }
+    this.#aim = this.#rising ? undefined : (at ?? { x: 0, y: 0 });
+    const lowest = this.#canLand() ? ceiling : Math.min(this.#line, onLine(MAP_CLEAR));
     this.#goal = Math.max(lowest, Math.min(onLine(this.highest), this.#goal + Math.log(factor)));
   }
 
   /** Goes to a height, easing or at once. */
   goTo(height: number, atOnce = false): void {
+    this.look(undefined);
+    if (this.#sight === 'hero' && height > CEILING && this.#goal <= onLine(CEILING)) {
+      this.#left = heightAt(this.#goal);
+    }
     this.#aim = undefined;
     this.#goal = onLine(Math.min(height, this.highest));
     this.#rising = this.#goal > this.#line;
@@ -197,6 +277,7 @@ export class CameraRig {
 
   /** Looks from one side at once, in radians. 0 looks from +Z. */
   face(yaw: number): void {
+    this.look(undefined);
     this.yaw = yaw;
     this.#yawGoal = yaw;
   }
@@ -207,6 +288,7 @@ export class CameraRig {
    */
   converse(other: Spot | undefined): void {
     if (other === this.#other) return;
+    this.look(undefined);
     if (other && !this.#before) {
       this.#before = { yaw: this.#yawGoal, goal: this.#goal };
       const back = Math.atan2(this.#follow.x - other.x, this.#follow.z - other.z);
@@ -235,7 +317,9 @@ export class CameraRig {
 
   /** Turns around what it looks at, in radians. */
   turn(angle: number): void {
-    if (this.#sight !== 'map') this.#yawGoal += angle;
+    if (this.#sight === 'map') return;
+    this.look(undefined);
+    this.#yawGoal += angle;
   }
 
   /** Moves the view over the map or over far land by a part of the screen's height, right and down. */
@@ -258,18 +342,18 @@ export class CameraRig {
   /** Goes back to the hero from wherever it is. */
   comeHome(): void {
     if (this.#sight === 'hero') {
-      if (this.#goal > onLine(CLOUD_FULL * 0.9)) this.goTo(USUAL_DISTANCE);
+      if (this.#goal > onLine(CEILING)) this.goTo(this.#left);
       return;
     }
     if (this.#sight === 'map') {
-      this.goTo(USUAL_DISTANCE);
+      this.goTo(this.#left);
       this.#homing = true;
       return;
     }
     this.#jump ??= () => {
       this.#offset.set(0, 0, 0);
       this.#sight = 'hero';
-      this.goTo(USUAL_DISTANCE);
+      this.goTo(this.#left);
     };
   }
 
@@ -282,7 +366,9 @@ export class CameraRig {
 
   /** The hero is somewhere else all at once: clouds hide the change, and the map stays where it is. */
   cutTo(target: Vector3): void {
+    this.look(undefined);
     const to = target.clone();
+    this.#known = false;
     if (this.#sight === 'map') {
       this.#offset.add(this.#follow).sub(to);
       this.#follow.copy(to);
@@ -296,7 +382,11 @@ export class CameraRig {
   /** Eases toward the player. `groundAt` keeps the camera out of hills. */
   update(seconds: number, target: Vector3, groundAt: (x: number, z: number) => number): void {
     const ease = (rate: number): number => 1 - Math.exp(-seconds * rate);
+    this.#climb(seconds);
     this.#move(seconds, ease(7));
+    this.#turned = this.#looks
+      ? Math.min(1, this.#turned + seconds / TURNS_TO)
+      : Math.max(0, this.#turned - seconds / TURNS_BACK);
     this.#part(seconds);
     this.yaw += (this.#yawGoal - this.yaw) * ease(9);
     this.#lift += ((this.#other ? TALK_LIFT : 0) - this.#lift) * ease(5);
@@ -312,20 +402,71 @@ export class CameraRig {
     this.#stayInside();
     this.focus.copy(this.#follow).add(this.#offset);
     if (this.#sight !== 'hero') this.focus.y = Math.max(0, groundAt(this.focus.x, this.focus.z));
+    if (this.#sight === 'hero') this.#approach(groundAt);
     this.#place(groundAt);
+  }
+
+  /** Moves the view from the hero some way toward what it looks at. */
+  #approach(groundAt: (x: number, z: number) => number): void {
+    const { focus, shown } = this;
+    if (!this.#seen || shown === 0) return;
+    const [dx, dz] = [this.#seen.x - focus.x, this.#seen.z - focus.z];
+    const away = Math.hypot(dx, dz) || 1;
+    const { nearer, metres } = GLANCE;
+    const far =
+      this.#seen.look === 'grand'
+        ? Math.min(GRAND.metres, away / 2)
+        : Math.min(metres, away * nearer);
+    focus.x += (dx / away) * far * shown;
+    focus.z += (dz / away) * far * shown;
+    focus.y += (Math.max(0, groundAt(focus.x, focus.z)) - focus.y) * shown;
+  }
+
+  /** The way the camera looks from now, which the keys go by. It is not `yaw` while it looks at something. */
+  get heading(): number {
+    if (!this.#seen || !this.#looks || this.#sight !== 'hero') return this.yaw;
+    const toward = Math.atan2(this.#follow.x - this.#seen.x, this.#follow.z - this.#seen.z);
+    const turn = Math.atan2(Math.sin(toward - this.yaw), Math.cos(toward - this.yaw));
+    const { share, most } = GLANCE;
+    const wanted =
+      this.#seen.look === 'grand' ? turn : Math.max(-most, Math.min(most, turn * share));
+    return this.yaw + wanted * this.shown;
+  }
+
+  /** Counts how long the player keeps scrolling out at the ceiling, and lets them through after a while. */
+  #climb(seconds: number): void {
+    if (this.#sight === 'map') {
+      this.#push = 0;
+      this.#keeps = 0;
+      return;
+    }
+    const ceiling = onLine(CEILING);
+    // On the way up already.
+    if (this.#goal > ceiling) return;
+    const pushing = this.#keeps > 0 && this.#line > ceiling - AT_CEILING;
+    this.#keeps = Math.max(0, this.#keeps - seconds);
+    this.#push = pushing
+      ? Math.min(1, this.#push + seconds / PUSHES)
+      : Math.max(0, this.#push - seconds / DRAWS_BACK);
+    if (this.#push < 1) return;
+    this.#left = CEILING;
+    this.#goal = onLine(MAP_CLEAR);
+    this.#rising = true;
+    this.#rested = 0;
   }
 
   /** Moves along the line of heights, and changes what is seen on the way. */
   #move(seconds: number, ease: number): void {
     const before = this.half;
-    const step = (this.#goal - this.#line) * ease;
+    const drawn = this.#goal > onLine(CEILING) ? 0 : CREEP * this.#push;
+    const step = (this.#goal + drawn - this.#line) * ease;
     this.#line += Math.min(FASTEST * seconds, Math.max(-FASTEST * seconds, step));
     // Thick cloud is not a place to stay.
     const { height } = this;
     this.#rested += seconds;
     if (this.#rested > REST && this.#cloudAt(heightAt(this.#goal)) > THICK) {
       // It keeps to what is under the pointer.
-      this.#goal = onLine(this.#rising ? MAP_CLEAR : CLOUD_FROM * 1.25);
+      this.#goal = onLine(this.#rising ? MAP_CLEAR : CEILING);
       this.#rested = 0;
     }
 
@@ -355,6 +496,7 @@ export class CameraRig {
     this.#aim = undefined;
     this.#homing = false;
     this.#hide();
+    if (map && this.#known && (homing || !far)) this.#patience = PATIENCE_HOME;
     if (!map) this.#sight = 'map';
     else if (!homing && far) this.#sight = 'away';
     else {
@@ -390,12 +532,16 @@ export class CameraRig {
     this.#waited += seconds;
     this.#frames += 1;
     const ready = this.#sight === 'map' || (this.ready && this.#frames > SETTLING);
-    if (ready || this.#waited > PATIENCE) this.#veil = Math.max(0, this.#veil - seconds / PARTING);
+    if (ready || this.#waited > this.#patience) {
+      this.#veil = Math.max(0, this.#veil - seconds / PARTING);
+    }
+    if (this.#sight === 'hero' && this.#veil === 0) this.#known = true;
   }
 
   /** Closes the clouds at once, until what is below is ready. */
   #hide(): void {
     this.#veil = 1;
+    this.#patience = PATIENCE;
     this.#waited = 0;
     this.#frames = 0;
   }
@@ -404,21 +550,26 @@ export class CameraRig {
   #cloudAt(height: number): number {
     const h = Math.log(height);
     return height < CHANGE
-      ? smooth(Math.log(CLOUD_FROM), Math.log(CLOUD_FULL), h)
+      ? smooth(Math.log(CEILING), Math.log(CLOUD_FULL), h)
       : 1 - smooth(Math.log(MAP_FROM), Math.log(MAP_CLEAR), h);
   }
 
   /** Puts the camera where it belongs above the 3D world. */
   #place(groundAt: (x: number, z: number) => number): void {
     const { camera, focus, distance } = this;
-    const tilt = (this.#tilt(distance) * Math.PI) / 180;
+    const yaw = this.heading;
+    const usual = this.#tilt(distance);
+    const { flatter } = GLANCE;
+    const wanted =
+      this.#seen?.look === 'grand' ? GRAND.tilt : Math.max(GRAND.tilt, usual - flatter);
+    const tilt = ((usual + (this.#seen ? (wanted - usual) * this.shown : 0)) * Math.PI) / 180;
     // Up close, look at the chest instead of the feet.
     const lift = 1.15 * Math.min(1, 40 / distance);
     const flat = Math.cos(tilt) * distance;
     camera.position.set(
-      focus.x + Math.sin(this.yaw) * flat,
+      focus.x + Math.sin(yaw) * flat,
       focus.y + lift + Math.sin(tilt) * distance,
-      focus.z + Math.cos(this.yaw) * flat,
+      focus.z + Math.cos(yaw) * flat,
     );
     // Above every bit of ground between here and there.
     let raise = 0;
