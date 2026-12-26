@@ -1119,6 +1119,25 @@
                         "bedrolls"
                       ]
                     },
+                    "off": {
+                      "description": "How far from the spot, in metres, seen the way it faces: [to the right, forward]. With a forward of more than 0 they look back at the spot.",
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 8
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 8
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
                     "apart": {
                       "description": "Metres between them. 1.1 if left out.",
                       "type": "number",
@@ -1221,6 +1240,25 @@
                         "bedrolls"
                       ]
                     },
+                    "off": {
+                      "description": "How far from the spot, in metres, seen the way it faces: [to the right, forward]. With a forward of more than 0 they look back at the spot.",
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 8
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 8
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
                     "apart": {
                       "description": "Metres between them. 1.1 if left out.",
                       "type": "number",
@@ -1321,6 +1359,25 @@
                         "lean-to",
                         "bedrolls"
                       ]
+                    },
+                    "off": {
+                      "description": "How far from the spot, in metres, seen the way it faces: [to the right, forward]. With a forward of more than 0 they look back at the spot.",
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 8
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 8
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
                     },
                     "apart": {
                       "description": "Metres between them. 1.1 if left out.",

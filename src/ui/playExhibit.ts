@@ -42,7 +42,7 @@ const BEFORE = 7;
 
 /** Plays up to the moment that the address asks for, and stops there. */
 export async function showPlay(): Promise<Exhibit> {
-  // Of an option given twice the last counts: the pictures script puts its own hour first.
+  // Of an option given twice the first counts: the pictures script puts its own hour last.
   const query = new URLSearchParams(location.search);
   const number = (name: string, usual: number): number => Number(query.get(name) ?? usual);
   const size = WORD_SIZES.find((s) => s === query.get('size'));
@@ -59,7 +59,7 @@ export async function showPlay(): Promise<Exhibit> {
       delete: () => Promise.resolve(),
     },
   });
-  session.game = begin(seed, query, Number(query.getAll('hour').at(-1) ?? 15), number('off', 0));
+  session.game = begin(seed, query, number('hour', 15), number('off', 0));
 
   // The page-wide styles hang on the root component's own element.
   const { default: App } = await import('./App.svelte');

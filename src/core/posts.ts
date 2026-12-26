@@ -78,6 +78,12 @@ const dutySchema = z
       .describe(
         'They are around the nearest thing of this kind, such as "cook-fire", not in a row.',
       ),
+    off: z
+      .tuple([z.number().min(-8).max(8), z.number().min(-8).max(8)])
+      .optional()
+      .describe(
+        'How far from the spot, in metres, seen the way it faces: [to the right, forward]. With a forward of more than 0 they look back at the spot.',
+      ),
     apart: z.number().min(0.7).max(4).optional().describe('Metres between them. 1.1 if left out.'),
   })
   .superRefine((duty, context) => {
@@ -197,16 +203,17 @@ function placesOf(
   duty: Duty,
   count: number,
 ): readonly Spot[] {
-  const { settlement, spot: name, doing = 'stand', around, indoors, apart = APART } = duty;
+  const { settlement, spot: name, doing = 'stand', around, indoors, off, apart = APART } = duty;
   if (settlement === undefined || name === undefined) return [];
   const land = landOf(state);
   const known = found.get(land) ?? new Map<string, readonly Spot[]>();
   found.set(land, known);
-  const key = [settlement, name, doing, around, indoors, apart, count].join(' ');
+  const key = [settlement, name, doing, around, indoors, off, apart, count].join(' ');
   const before = known.get(key);
   if (before) return before;
-  const spot = spotOf(state, content, { settlement, spot: name });
-  if (!spot) return [];
+  const named = spotOf(state, content, { settlement, spot: name });
+  if (!named) return [];
+  const spot = off ? shifted(named, off) : named;
   const things = thingsOf(land, state.world.startId);
   const people = Array.from({ length: count }, (_, i) => i);
   let spots: Spot[];
@@ -266,6 +273,17 @@ const inFrontOf = ({ x, z, faceX, faceZ }: Spot, out: number): Spot => ({
   faceX: -faceX,
   faceZ: -faceZ,
 });
+
+/** A spot moved to its right and forward. Whoever stands in front of it looks back. */
+function shifted({ x, z, faceX, faceZ }: Spot, [right, forward]: readonly [number, number]): Spot {
+  const way = forward > 0 ? -1 : 1;
+  return {
+    x: x - faceZ * right + faceX * forward,
+    z: z + faceX * right + faceZ * forward,
+    faceX: faceX * way,
+    faceZ: faceZ * way,
+  };
+}
 
 /** A place in a row through a spot, everyone facing the same way. */
 function inRow(land: Land, spot: Spot, beside: number): Spot {
