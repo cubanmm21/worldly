@@ -117,9 +117,12 @@ describe('speech', () => {
 
 describe('settings', () => {
   it('keep what was chosen, and replace what makes no sense', () => {
-    expect(choicesFrom({ often: 'off', size: 'large' })).toEqual({ often: 'off', size: 'large' });
+    const chosen = { often: 'off', size: 'large', cinematic: false };
+    expect(choicesFrom(chosen)).toEqual(chosen);
+    // From before the camera turned to anything.
+    expect(choicesFrom({ often: 'off', size: 'large' })).toEqual({ ...chosen, cinematic: true });
     for (const bad of [null, 'off', { often: 'always', size: 'large' }]) {
-      expect(choicesFrom(bad)).toEqual({ often: 'normal', size: 'medium' });
+      expect(choicesFrom(bad)).toEqual({ often: 'normal', size: 'medium', cinematic: true });
     }
   });
 });

@@ -102,6 +102,9 @@ bubble and the turning head in `src/ui/stage/speech.ts`.
 - **Pauses** run on time played, not slept: at least 90 seconds, and nearly three
   minutes when nothing happens; "fewer" is about three times that. A stroll of a real
   hour brings about 24 remarks, or 8 to 9 with "fewer". Dialogue makes it less.
+- **A new settlement does not wait.** The first time one comes into view, someone speaks of it
+  at once, the camera shows it (see [open world](open-world.md#looking-at-what-matters)), and it
+  is on the map from then on. Never the hero's own village.
 - **Not again** for twelve days of the game, over three hours of play. A greeting may
   come back after one day.
 - **Dice of their own,** drawn from the seed and the number of remarks so far, so

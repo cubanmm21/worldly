@@ -32,6 +32,8 @@ interface Line {
   readonly text: string;
   /** What to look at meanwhile. Read every frame, since it may move. */
   readonly about?: Spot;
+  /** Seconds it stays beyond what reading it takes. */
+  readonly longer?: number;
 }
 
 /** Seconds a bubble stays: some to notice it, and some for each word. The least there is of both. */
@@ -109,7 +111,7 @@ export class Speech {
       this.#label.at.set(x, y + USUAL_HEIGHT * figure.group.scale.y + CLEAR, z);
       // Whoever goes indoors takes their words with them, and nobody answers.
       if (!figure.group.visible) this.hush();
-      else if (this.#age >= readingTime(line.text)) this.#next(-BREATH);
+      else if (this.#age >= readingTime(line.text) + (line.longer ?? 0)) this.#next(-BREATH);
     }
     const speaking = this.#age >= 0 ? this.#now : undefined;
     if (speaking?.about && !this.#heads.has(speaking.who)) {

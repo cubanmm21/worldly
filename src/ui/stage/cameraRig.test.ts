@@ -6,7 +6,7 @@
  */
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { CameraRig, MAP_HEIGHT, USUAL_DISTANCE } from './cameraRig';
+import { CameraRig, CEILING, MAP_HEIGHT, USUAL_DISTANCE } from './cameraRig';
 import { openArea, SHEET, type Area } from './chart/sheet';
 
 const FRAME = 1 / 60;
@@ -124,6 +124,8 @@ describe('the way up and down', () => {
 
   it('waits behind cloud for the land to be ready, but not for long', () => {
     const rig = overMap();
+    // Somewhere new, so nothing of it is built.
+    rig.cutTo(HERO);
     rig.ready = false;
     rig.goTo(USUAL_DISTANCE);
     while (rig.sight === 'map') run(rig, FRAME);
@@ -135,6 +137,7 @@ describe('the way up and down', () => {
 
   it('parts the cloud soon once the land is ready', () => {
     const rig = overMap();
+    rig.cutTo(HERO);
     rig.ready = false;
     rig.goTo(USUAL_DISTANCE);
     run(rig, 2);
@@ -312,5 +315,127 @@ describe('a conversation', () => {
     expect(rig.height).toBeCloseTo(USUAL_DISTANCE, 1);
     expect(rig.yaw).toBeCloseTo(0, 2);
     expect(row(HERO.x, HERO.z).y).toBeCloseTo(0, 1);
+  });
+});
+
+describe('the highest view of the land', () => {
+  it('is where scrolling out ends, however fast the wheel turns', () => {
+    for (const notches of [6, 10, 20]) {
+      const rig = newRig();
+      for (let i = 0; i < notches; i++) {
+        rig.zoom(OUT);
+        run(rig, FRAME);
+      }
+      run(rig, 3);
+      expect(rig.sight).toBe('hero');
+      expect(rig.cloud).toBeCloseTo(0, 5);
+      expect(rig.height).toBeCloseTo(CEILING, 0);
+    }
+  });
+
+  it('leads into the clouds after a second or so of scrolling on, and draws them back before', () => {
+    /** Scrolls on at the ceiling for some seconds. */
+    const pushFor = (seconds: number): CameraRig => {
+      const rig = newRig();
+      rig.goTo(CEILING, true);
+      run(rig, 1);
+      for (let t = 0; t < seconds; t += 0.1) {
+        rig.zoom(OUT);
+        run(rig, 0.1);
+      }
+      return rig;
+    };
+    const early = pushFor(0.8);
+    expect(early.cloud).toBeGreaterThan(0.3);
+    run(early, 2);
+    expect(early.sight).toBe('hero');
+    expect(early.cloud).toBeCloseTo(0, 5);
+    expect(early.height).toBeCloseTo(CEILING, 0);
+    const through = pushFor(1.3);
+    run(through, 4);
+    expect(through.sight).toBe('map');
+    expect(through.cloud).toBe(0);
+  });
+});
+
+describe('coming down to the land', () => {
+  it('stops at the highest view first, with the clouds gone soon, then goes on nearer', () => {
+    const rig = newRig();
+    run(rig, 1);
+    rig.goTo(MAP_HEIGHT);
+    run(rig, 4);
+    // Plants still grow in at the edges of the view. That is no reason to wait.
+    rig.ready = false;
+    let hidden = 0;
+    for (let i = 0; i < 30; i++) {
+      rig.zoom(IN);
+      run(rig, 0.05, () => {
+        if (rig.sight === 'hero' && rig.cloud > 0.5) hidden += FRAME;
+        if (rig.cloud > 0.4) expect(rig.height).toBeGreaterThan(CEILING * 0.98);
+      });
+    }
+    expect(rig.sight).toBe('hero');
+    expect(hidden).toBeLessThan(0.7);
+    const down = newRig();
+    down.goTo(MAP_HEIGHT, true);
+    run(down, 1);
+    scroll(down, IN, 14);
+    expect(down.sight).toBe('hero');
+    expect(down.height).toBeCloseTo(CEILING, 0);
+    scroll(down, IN, 4);
+    expect(down.height).toBeLessThan(CEILING * 0.5);
+  });
+
+  it('goes back to the view there was before when a key opened the map', () => {
+    const rig = newRig();
+    rig.goTo(15);
+    run(rig, 2);
+    rig.goTo(MAP_HEIGHT);
+    run(rig, 4);
+    rig.comeHome();
+    run(rig, 4);
+    expect(rig.height).toBeCloseTo(15, 0);
+  });
+});
+
+describe('looking at something', () => {
+  const PLACE = { x: HERO.x + 60, z: HERO.z + 90 };
+
+  it('turns to it with the hero in the picture, leads the keys that way, and keeps facing it', () => {
+    const rig = newRig();
+    rig.look(PLACE, 'grand');
+    run(rig, 3);
+    const seen = new Vector3(PLACE.x, 2, PLACE.z).project(rig.camera);
+    expect(Math.abs(seen.x)).toBeLessThan(0.1);
+    // Between the black bars.
+    expect(Math.abs(seen.y)).toBeLessThan(0.7);
+    const hero = new Vector3(HERO.x, 1, HERO.z).project(rig.camera);
+    expect(Math.abs(hero.x)).toBeLessThan(0.1);
+    // Forward is now toward the place, and stays so without a jump.
+    const toward = Math.atan2(HERO.x - PLACE.x, HERO.z - PLACE.z);
+    expect(rig.heading).toBeCloseTo(toward, 3);
+    let before = rig.heading;
+    rig.look(undefined);
+    run(rig, 3, () => {
+      expect(rig.heading).toBeCloseTo(before, 3);
+      before = rig.heading;
+    });
+    expectHome(rig);
+    expect(rig.distance).toBeCloseTo(USUAL_DISTANCE, 1);
+  });
+
+  it('ends as soon as the player moves the camera', () => {
+    const moves: ((rig: CameraRig) => void)[] = [
+      (rig) => rig.zoom(OUT),
+      (rig) => rig.turn(0.2),
+      (rig) => rig.goTo(MAP_HEIGHT),
+    ];
+    for (const move of moves) {
+      const rig = newRig();
+      rig.look(PLACE);
+      expect(rig.looking).toBe('glance');
+      move(rig);
+      expect(rig.looking).toBeUndefined();
+    }
   });
 });

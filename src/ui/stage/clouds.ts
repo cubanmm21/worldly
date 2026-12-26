@@ -55,10 +55,13 @@ void main() {
     total += weight;
   }
   thick /= total; lit /= total;
-  // They close in from the edges, and part in the middle.
-  float need = mix(1.02, 0.0, uCover);
-  float cover = smoothstep(need - 0.2, need + 0.12, thick + dot(p, p) * 0.3 * (1.0 - uCover)) * smoothstep(0.0, 0.06, uCover);
-  cover = max(cover, smoothstep(0.86, 1.0, uCover));
+  // They roll in from the edges, and part in the middle: the edges are always farther along.
+  vec2 side = abs(vUv - 0.5) * 2.0;
+  float rim = clamp(mix(max(side.x, side.y), length(side) * 0.8, 0.5), 0.0, 1.0);
+  float here = clamp(uCover * 2.3 - (1.0 - rim) * 1.3, 0.0, 1.0);
+  float need = mix(1.02, 0.0, here);
+  float cover = smoothstep(need - 0.2, need + 0.12, thick) * smoothstep(0.0, 0.12, here);
+  cover = max(cover, smoothstep(0.8, 1.0, here));
   vec3 colour = mix(vec3(0.74, 0.77, 0.81), vec3(0.985, 0.965, 0.925), clamp(0.5 + lit * 2.4 + (thick - 0.5) * 0.7, 0.0, 1.0));
   colour *= mix(vec3(1.0), vec3(0.23, 0.27, 0.38), uDark);
   gl_FragColor = vec4(colour, cover);

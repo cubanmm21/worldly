@@ -39,7 +39,7 @@ import { animalPlaces, type AnimalPlace } from '../../core/animals';
 import { residentPlaces, type ResidentPlace } from '../../core/residents';
 import type { GameState } from '../../core/state';
 import { clockAt } from '../../core/time';
-import { nextRemark, wordsOf, type Around, type Pace } from '../../core/remarks';
+import { nextRemark, pointedOut, wordsOf, type Around, type Pace } from '../../core/remarks';
 import { seedRng } from '../../core/rng';
 import { countryOf, exitsFrom } from '../../core/world';
 import { CameraRig, MAP_HEIGHT, USUAL_DISTANCE, type Sight } from './cameraRig';
@@ -85,6 +85,12 @@ const FIGHT_DISTANCE = 23;
 const TALKING_DISTANCE = 1.9;
 /** How far the hero goes before someone they have talked to is taken out of the world, in metres. */
 const LEFT_BEHIND = 90;
+/** Seconds the words about a new place stay longer, for the camera to get there first. */
+const ARRIVES = 2;
+/** The share of the haze that lifts from what the camera turns to. */
+const CLEARS = 0.6;
+/** Where on the picture something is plain to see without moving the camera, from the middle, of 1. */
+const PLAIN = 0.8;
 /** Half the width of a walking person, which keeps them out of trees, in metres. */
 const BODY = 0.25;
 /** How near someone must be to talk to, in metres. */
@@ -121,6 +127,12 @@ export interface Prompt {
   readonly text: string;
 }
 
+/** A place shown as in a film: its name, and what the hero says of it. */
+export interface Cinema {
+  readonly name: string;
+  readonly words: string;
+}
+
 /** What the stage needs from the game around it. */
 export interface StageHooks {
   /** The current game state. */
@@ -135,6 +147,10 @@ export interface StageHooks {
   readonly onDone: (lesson: Lesson) => void;
   /** How often people speak unasked, as the player set it. */
   readonly remarks: () => Pace | 'off';
+  /** Whether the camera may turn to what people speak of. */
+  readonly cinematic: () => boolean;
+  /** A place begins to be shown as in a film, or no longer is. */
+  readonly onCinema: (cinema: Cinema | undefined) => void;
   /** Applies an action to the game. */
   readonly act: (action: Action) => void;
   /** Shows what E would do now, or nothing. */
@@ -219,6 +235,8 @@ export class Stage {
   };
   #placeLabels: Label[] = [];
   #offered: Target | undefined;
+  /** The place that is being shown as in a film. */
+  #cinema: Cinema | undefined;
   /** What anyone nearby is saying, and the bubble last put among the labels. */
   readonly #speech = new Speech();
   #bubble: Label | undefined;
@@ -414,10 +432,13 @@ export class Stage {
     look.uTime.value += seconds;
 
     if (game !== this.#seen) this.#notice(game);
+    // The camera looks for as long as the words last, unless the player takes it back sooner.
+    if (this.#rig.looking && !this.#speech.label) this.#rig.look(undefined);
+    if (this.#cinema && !this.#rig.looking) this.#show(undefined);
     // Dialogue holds the world still; everything else lets it run.
     const fighting = this.#fights.isOn;
     const free = game.scene === null && !this.#hooks.waits() && !fighting;
-    this.#walker.update(seconds, free ? this.#steering() : STILL, this.#rig.yaw);
+    this.#walker.update(seconds, free ? this.#steering() : STILL, this.#rig.heading);
     if (free) {
       this.#runClock(seconds);
       if (this.#fights.checkNoticed(game)) this.#walker.stop();
@@ -433,7 +454,8 @@ export class Stage {
     look.uPlayer.value.copy(fighting ? this.#fights.watched : this.#heroAt);
     // Walls and roofs open up in front of the hero, for as long as the hero can be made out.
     look.uReveal.value = near && distance < REVEAL_WITHIN ? 1 : 0;
-    look.uHazeDensity.value = 0.0011 / Math.max(1, distance / 120);
+    look.uHazeDensity.value =
+      (0.0011 / Math.max(1, distance / 120)) * (1 - CLEARS * (near ? this.#rig.shown : 0));
     this.#frame += 1;
     camera.updateMatrixWorld();
     this.#view.setFromProjectionMatrix(
@@ -494,7 +516,8 @@ export class Stage {
     else {
       const flat = near ? Math.min(1, Math.max(0, (distance - 60) / 500)) : 1;
       this.#finish.centre = this.#rig.centre;
-      this.#finish.tilt = 1 - flat * 0.93;
+      // What the camera turned to stands high on the picture, and must be sharp there.
+      this.#finish.tilt = (1 - flat * 0.93) * (1 - 0.9 * (near ? this.#rig.shown : 0));
       this.#finish.render(look.uNight.value);
     }
     const dusk = near ? look.uNight.value : 0;
@@ -698,12 +721,33 @@ export class Stage {
     if (!words || !speaker) return;
     const other = saying.to === undefined ? undefined : this.#speakerOf(saying.to);
     const about = saying.about ?? other;
+    const seen = this.#hooks.cinematic() ? pointedOut(game, this.#hooks.content) : undefined;
+    const place = seen?.settlement;
+    const isNew = place !== undefined && !game.visited.includes(place.id);
+    const longer = isNew ? ARRIVES : 0;
     this.#speech.say(
-      { who: speaker, text: words.text, ...(about && { about }) },
+      { who: speaker, text: words.text, longer, ...(about && { about }) },
       ...(other && words.answer !== undefined
         ? [{ who: other, text: words.answer, about: speaker }]
         : []),
     );
+    if (!seen) return;
+    if (isNew) this.#rig.look(seen.about, 'grand');
+    else if (!this.#isPlain(seen.about)) this.#rig.look(seen.about);
+    if (isNew && this.#rig.looking) this.#show({ name: place.name, words: words.text });
+  }
+
+  /** Begins or ends showing a place as in a film. The words are then below the picture. */
+  #show(cinema: Cinema | undefined): void {
+    this.#cinema = cinema;
+    this.#hooks.onCinema(cinema);
+    this.#relabel();
+  }
+
+  /** Whether a spot is well inside the picture. */
+  #isPlain({ x, z }: { readonly x: number; readonly z: number }): boolean {
+    const at = new Vector3(x, this.#ground.surfaceAt(x, z) + 1, z).project(this.#rig.camera);
+    return Math.max(Math.abs(at.x), Math.abs(at.y)) < PLAIN && at.z < 1;
   }
 
   /** The figure of someone who speaks, and where they are from now on. */
@@ -949,7 +993,7 @@ export class Stage {
       ...this.#placeLabels,
       ...this.#encounterLabels,
       ...this.#fights.labels,
-      ...(this.#bubble ? [this.#bubble] : []),
+      ...(this.#bubble && !this.#cinema ? [this.#bubble] : []),
     ]);
   }
 
@@ -1076,6 +1120,7 @@ export class Stage {
 
   /** Walks to the clicked spot, or uses the person there. */
   #click(event: PointerEvent): void {
+    this.#rig.look(undefined);
     const game = this.#hooks.game();
     const { sight, focus, half, camera } = this.#rig;
     if (sight === 'map') {

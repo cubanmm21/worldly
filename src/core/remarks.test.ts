@@ -8,10 +8,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Action } from './actions';
+import { FOG_CELL, isSeen } from './fog';
 import { landOf } from './land';
 import { applyAction } from './reducer';
 import {
   nextRemark,
+  pointedOut,
   noRemarks,
   wordsOf,
   type Around,
@@ -225,6 +227,28 @@ describe('arriving', () => {
     expect(spotted(game.world.startId)).toBeUndefined();
     expect(spotted(other?.id ?? '')).toBe('seen');
   });
+
+  it('speaks of a new settlement at once, even with no fresh line, but only the first time', () => {
+    const game = quietGame();
+    const lines = only(line('seen', { moment: 'sight', sight: 'village' }));
+    const town =
+      landOf(game).towns.find(
+        ({ settlement: s }) => s.kind === 'village' && s.id !== game.world.startId,
+      ) ?? expect.fail();
+    const remarks = { ...game.remarks, waited: 0, said: { seen: game.hour } };
+    const position = { x: town.x, z: town.z - town.radius - 20 };
+    const near = { ...game, inTown: false, position, remarks };
+    const after = applyAction(near, { type: 'remark', around: NOBODY, pace: 'fewer' }, lines);
+    expect(after.remarks.count).toBe(1);
+    expect(pointedOut(after, lines)?.settlement?.id).toBe(town.settlement.id);
+    expect(nextRemark(after, lines, NOBODY, 'fewer')).toBeUndefined();
+    // And it is on the map from now on.
+    const [column, row] = [town.x, town.z].map((v) => Math.floor(v / FOG_CELL)) as [number, number];
+    expect(isSeen(near.explored, column, row)).toBe(false);
+    expect(isSeen(after.explored, column, row)).toBe(true);
+    const visited = [...game.visited, town.settlement.id];
+    expect(nextRemark({ ...near, visited }, lines, NOBODY, 'fewer')).toBeUndefined();
+  });
 });
 
 describe('when', () => {
@@ -344,7 +368,9 @@ describe('a real hour of play', () => {
     expect(heard.length).toBeGreaterThanOrEqual(12);
     expect(heard.length).toBeLessThanOrEqual(30);
     expect(new Set(heard.map((h) => h.id)).size).toBe(heard.length);
-    const gaps = heard.slice(1).map((h, i) => h.second - (heard[i]?.second ?? 0));
+    // A place seen for the first time does not wait its turn.
+    const usual = heard.filter((h) => !/^sight-(village|town|city)/.test(h.id));
+    const gaps = usual.slice(1).map((h, i) => h.second - (usual[i]?.second ?? 0));
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(89);
     const fewer = strollFor('ashen-crown', HOUR / 2, 'fewer').heard.length;
     expect(fewer).toBeGreaterThanOrEqual(1);

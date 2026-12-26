@@ -111,6 +111,17 @@
     </select>
   </label>
 
+  <label class="row">
+    <span>Cinematic Camera</span>
+    <input
+      type="checkbox"
+      checked={remarks.choices.cinematic}
+      onchange={(event) => {
+        remarks.set({ cinematic: event.currentTarget.checked });
+      }}
+    />
+  </label>
+
   <h3>Display</h3>
   <label class="row">
     <span>Fullscreen</span>
