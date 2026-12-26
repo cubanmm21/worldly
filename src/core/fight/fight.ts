@@ -6,13 +6,14 @@
  * changes one in place from outside.
  *
  * Depends on: schema.ts (Zod), ids.ts, attributes.ts, dice.ts (type), the data
- * schemas and field.ts of this folder; events.ts (type).
+ * schemas, conditions.ts, and field.ts of this folder; events.ts (type).
  */
 import { ATTRIBUTES, SKILLS } from '../attributes';
 import type { Dice } from '../dice';
 import { idSchema, nameSchema } from '../ids';
 import { z } from '../schema';
 import type { Ability } from './abilities';
+import { CONDITIONS, type ConditionId } from './conditions';
 import type { FightEvent } from './events';
 import { apart, type Battlefield, type Spot } from './field';
 import type { Foe } from './foes';
@@ -28,31 +29,6 @@ export type Side = (typeof SIDES)[number];
 export const BLEED_TURNS = 3;
 /** The most fighters in one fight. */
 export const MAX_FIGHTERS = 24;
-
-/** Everything that can hold for a fighter for a while. */
-export const CONDITIONS = [
-  'bleeding',
-  'stunned',
-  'prone',
-  'guarding',
-  'holding',
-  'fleeing',
-] as const;
-/** The ID of a condition. */
-export type ConditionId = (typeof CONDITIONS)[number];
-
-/** What each condition is called and does, for the screens. */
-export const CONDITION_INFO: Readonly<Record<ConditionId, { name: string; about: string }>> = {
-  bleeding: { name: 'Bleeding', about: 'Loses health at the start of each turn.' },
-  stunned: { name: 'Stunned', about: 'Loses the next turn, and is easier to hit.' },
-  prone: {
-    name: 'Knocked down',
-    about: 'Easier to hit up close, harder from afar. Getting up takes half the movement.',
-  },
-  guarding: { name: 'On guard', about: 'Harder to hit until their next turn.' },
-  holding: { name: 'Holding the line', about: 'Strikes and stops whoever tries to pass.' },
-  fleeing: { name: 'Fleeing', about: 'Out of the fight once they are far enough from it.' },
-};
 
 const uint32 = z.int().min(0).max(0xffff_ffff);
 const number = z.int().min(-20).max(60);

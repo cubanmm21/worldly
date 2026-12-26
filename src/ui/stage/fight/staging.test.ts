@@ -15,6 +15,7 @@ import {
   type Battlefield,
   type Fight,
 } from '../../../core/fight';
+import { EARLY_CLASSES, heroFighter } from '../../../core/fight/robots.testing';
 import { gameData } from '../../../content/gameData';
 import { seedRng } from '../../../core/rng';
 import type { Actor, Deed } from './actor';
@@ -54,7 +55,14 @@ class Dummy implements Actor {
 function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<Deed> } {
   const dice = new Dice(seedRng(seed));
   const kinds = ['bandit', 'bandit-spearman', 'bandit-archer', 'wolf', 'goblin'];
-  const fighters = [0, 1, 2, 3].map((i) =>
+  // On both sides someone who has learned every ability of a class.
+  const learned = [EARLY_CLASSES[0], dice.pick(EARLY_CLASSES)].map((classId, i) => ({
+    ...heroFighter(classId ?? 'fighter', { x: i * 5 - 5, z: 5 }, 1, 6),
+    id: `h-${i}`,
+    side: i % 2 ? ('foes' as const) : ('party' as const),
+    hero: i === 0,
+  }));
+  const foes = [0, 1, 2, 3].map((i) =>
     foeFighter(
       gameData,
       dice.pick(kinds),
@@ -63,6 +71,7 @@ function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<
       i % 2 ? 'foes' : 'party',
     ),
   );
+  const fighters = [...foes, ...learned];
   let step = beginFight(
     { rng: seedRng(seed), centre: { x: 0, z: 0 }, dark: false, fighters },
     FIELD,
@@ -85,6 +94,7 @@ function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<
     },
     say: () => undefined,
     fly: () => undefined,
+    puff: () => undefined,
     watch: () => undefined,
   });
   let seconds = 0;
@@ -128,7 +138,7 @@ describe('what is shown of a fight', () => {
       played.deeds.forEach((d) => deeds.add(d));
       pace.push(played.seconds / played.rounds);
     }
-    for (const deed of ['strike', 'hurt', 'dodge', 'run', 'dead'] as const) {
+    for (const deed of ['strike', 'hurt', 'dodge', 'run', 'dead', 'cast', 'strike-off'] as const) {
       expect(deeds).toContain(deed);
     }
     // A round of four takes a while, but nobody should wait long for their turn.

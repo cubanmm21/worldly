@@ -17,6 +17,7 @@ import { playerOf } from '../core/party';
 import { applyAction, modeOf, type Mode } from '../core/reducer';
 import { viewPassage, type PassageView } from '../core/scene';
 import { parseSave, serializeSave } from '../core/save';
+import { TEMPLATE_SEED } from '../core/handwork';
 import { createGame, type GameState, type NewGameOptions } from '../core/state';
 import { clockAt } from '../core/time';
 import { onSolidGround } from '../core/walking';
@@ -101,9 +102,9 @@ export class GameSession {
     return this.game ? modeOf(this.game) : undefined;
   }
 
-  /** The passage the player is reading, ready to show. */
+  /** The passage the player is reading, ready to show. None while a fight it led to goes on. */
   get passage(): PassageView | undefined {
-    return this.game ? viewPassage(this.game, this.content) : undefined;
+    return this.game && this.mode === 'scene' ? viewPassage(this.game, this.content) : undefined;
   }
 
   /** Reloads the character list from the save store. */
@@ -126,17 +127,19 @@ export class GameSession {
   }
 
   /**
-   * Starts a new game and saves it, in the world that was shown while the hero
-   * was made, or in any world. The save keeps its seed for good. Returns false, with `problem` set, if the game could not be started.
+   * Starts a new game and saves it, in the template world, where the story
+   * plays, or in another. Its dice fall differently each time. The save keeps
+   * its seeds for good. Returns false, with `problem` set, if the game could
+   * not be started.
    */
   async startNewGame(
     character: NewGameOptions['character'],
-    seed = randomSeed(this.#random),
+    seed = TEMPLATE_SEED,
   ): Promise<boolean> {
     this.problem = undefined;
     let game: GameState;
     try {
-      game = createGame({ seed, character }, this.content);
+      game = createGame({ seed, luck: randomSeed(this.#random), character }, this.content);
     } catch (error) {
       this.problem = describeError(error);
       return false;

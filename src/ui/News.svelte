@@ -43,7 +43,11 @@
 </script>
 
 <!-- Whoever is talking should not be hidden behind it. -->
-<div class="news" class:aside={session.game?.scene} aria-live="polite">
+<div
+  class="news"
+  class:aside={session.mode === 'scene' || session.mode === 'film'}
+  aria-live="polite"
+>
   {#each lines as { id, text } (id)}
     <p>{text}</p>
   {/each}

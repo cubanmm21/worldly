@@ -9,8 +9,10 @@ import { emptyOutfit, startingOutfit } from '../appearance';
 import { seedRng } from '../rng';
 import { testContent } from '../testFixtures';
 import { act, planCharge, problemWith, shoveOdds, whirlTargets, type FightAction } from './acting';
+import { abilitiesOf, type Ability } from './abilities';
+import type { ConditionId } from './conditions';
 import type { FightEvent } from './events';
-import type { Battlefield } from './field';
+import type { Battlefield, Spot } from './field';
 import {
   brokenFightReference,
   currentFighter,
@@ -28,6 +30,7 @@ import { foilOf, sees, strikeOdds } from './odds';
 import { fallDamage, predictPush } from './pushing';
 import { heroFighter } from './robots.testing';
 import { sketch } from './sketch.testing';
+import { planBurst } from './tricks';
 import { beginFight, chanceUnnoticed } from './turns';
 import { aftermath, riseChance } from './wounds';
 
@@ -449,6 +452,168 @@ describe('the Fighter', () => {
     expect(problemWith(tired, { type: 'ability', abilityId: 'whirl' })).toBe('Too tired for that.');
     const novice = arrange(OPEN, [heroFighter('fighter', at(5, 0.5)), foe(6.5, 0.5)]);
     expect(problemWith(novice, { type: 'ability', abilityId: 'whirl' })).toBe('Not learned yet.');
+  });
+});
+
+describe('the other classes', () => {
+  const learned = (
+    classId: 'ranger' | 'scholar' | 'wanderer',
+    x: number,
+    z: number,
+    more: Partial<Fighter> = {},
+  ): Fighter => ({ ...heroFighter(classId, at(x, z), 1, 6), ...more });
+  const use = (abilityId: string, more: { targetId?: string; to?: Spot } = {}): FightAction => ({
+    type: 'ability',
+    abilityId,
+    ...more,
+  });
+  const gains = (condition: ConditionId) => (events: FightEvent[]) =>
+    events.some((e) => e.type === 'condition' && e.condition === condition && e.gained);
+  const target = ({ fight }: Bout): Fighter => fighterOf(fight, 'foe');
+
+  it('have three or four abilities each, the first at rank 1', () => {
+    for (const classId of ['fighter', 'ranger', 'scholar', 'wanderer']) {
+      const ranks = abilitiesOf(testContent.abilities, classId, 6).map((a) => a.rank);
+      expect(ranks.length).toBeGreaterThanOrEqual(3);
+      expect(ranks[0]).toBe(1);
+    }
+  });
+
+  it('the Ranger aims with care only after standing still, past half cover', () => {
+    const field = sketch(['.........o..........']);
+    const bout = arrange(field, [learned('ranger', 1, 0.5), foe(10.5, 0.5)]);
+    const ability = testContent.abilities['careful-aim'] as Ability;
+    const [who, enemy] = bout.fight.fighters as [Fighter, Fighter];
+    const usual = strikeOdds(bout, { attacker: who, target: enemy });
+    const careful = strikeOdds(bout, { attacker: who, target: enemy, ability });
+    expect(usual.reasons.some((r) => r.id === 'cover')).toBe(true);
+    expect(careful.reasons.some((r) => r.id === 'cover')).toBe(false);
+    expect(careful.expected).toBeGreaterThan(usual.expected);
+    const after = go(bout, use('careful-aim', { targetId: 'foe' }));
+    expect(currentFighter(after.fight).movement).toBe(0);
+    who.movement = who.speed * 0.4;
+    expect(problemWith(bout, use('careful-aim', { targetId: 'foe' }))).toBeDefined();
+  });
+
+  it('whoever shoots after a long walk shoots in haste', () => {
+    const bout = arrange(OPEN, [archer(2, 1), foe(16, 1)]);
+    expect(amount(bout, 'hasty')).toBe(0);
+    (bout.fight.fighters[0] as Fighter).movement = 1;
+    expect(amount(bout, 'hasty')).toBeLessThan(0);
+    // Nobody knows how far someone will go whose turn it is not.
+    const other = arrange(OPEN, [
+      hero(16, 1),
+      archer(2, 1, { id: 'foe', side: 'foes', movement: 0 }),
+    ]);
+    expect(amount(other, 'hasty', 1, 0)).toBe(0);
+  });
+
+  it('the Ranger slips out of reach, but not past a held line', () => {
+    const start = arrange(OPEN, [learned('ranger', 5, 1), foe(6.2, 1)]);
+    const away = { type: 'move', to: at(1, 1) } as const;
+    expect(planMove(start, currentFighter(start.fight), away.to).openings).toHaveLength(1);
+    const light = go(start, use('slip-away'));
+    expect(currentFighter(light.fight).action).toBe(true);
+    expect(planMove(light, currentFighter(light.fight), away.to).openings).toHaveLength(0);
+    (light.fight.fighters[1] as Fighter).conditions = [{ id: 'holding', turns: 1 }];
+    expect(planMove(light, currentFighter(light.fight), away.to).openings).toHaveLength(1);
+  });
+
+  it('the Ranger pins someone, who then cannot walk, run, or jump for one turn', () => {
+    const bout = arrange(OPEN, [learned('ranger', 1, 1), foe(16, 1)]);
+    const pinned = luckily(bout, use('pinning-shot', { targetId: 'foe' }), gains('pinned'));
+    const theirs = go(pinned, { type: 'end' });
+    expect(currentFighter(theirs.fight).id).toBe('foe');
+    expect(currentFighter(theirs.fight).movement).toBe(0);
+    expect(problemWith(theirs, { type: 'run' })).toBeDefined();
+    expect(has(target(go(theirs, { type: 'end' })), 'pinned')).toBe(false);
+  });
+
+  it('the Scholar finds the weak spot, which counts for everyone, both ways', () => {
+    const plate = foe(6, 1, { armour: 4 });
+    const bout = arrange(OPEN, [learned('scholar', 5, 1), plate]);
+    const before = strikeOdds(bout, {
+      attacker: bout.fight.fighters[0] as Fighter,
+      target: target(bout),
+    });
+    const marked = go(bout, use('weak-spot', { targetId: 'foe' }));
+    const me = currentFighter(marked.fight);
+    expect(me.action).toBe(true);
+    const after = strikeOdds(marked, { attacker: me, target: target(marked) });
+    expect(after.chance).toBeGreaterThan(before.chance);
+    expect(after.least).toBeGreaterThan(before.least);
+    expect(after.criticalChance).toBeGreaterThan(before.criticalChance);
+    expect(amount(marked, 'read', 1, 0)).toBeLessThan(0);
+    expect(problemWith(marked, use('weak-spot', { targetId: 'foe' }))).toBeDefined();
+  });
+
+  it('the Scholar dresses wounds with a bandage, their own or a friend’s', () => {
+    const friend = hero(5.8, 1, { id: 'friend', hero: false, health: 9 });
+    friend.conditions = [{ id: 'bleeding', turns: 3 }];
+    const bout = arrange(OPEN, [learned('scholar', 5, 1, { health: 12 }), foe(16, 1), friend]);
+    const helped = go(bout, use('dress-wounds', { targetId: 'friend' }));
+    const mended = fighterOf(helped.fight, 'friend');
+    expect(mended.health).toBeGreaterThan(9 + 7);
+    expect(has(mended, 'bleeding')).toBe(false);
+    expect(currentFighter(helped.fight).bandages).toBe(0);
+    const alone = go(bout, use('dress-wounds'));
+    expect(currentFighter(alone.fight).health).toBeGreaterThan(12);
+    expect(problemWith(helped, use('dress-wounds'))).toBeDefined();
+  });
+
+  it('the Scholar’s powder and frost catch friends too, better by night', () => {
+    const friend = hero(12.5, 1, { id: 'friend', hero: false });
+    const fighters = (): Fighter[] => [learned('scholar', 5, 1), foe(12, 1), friend];
+    const powder = testContent.abilities['flash-powder'] as Ability;
+    const chances = [false, true].map((dark) => {
+      const bout = arrange(OPEN, fighters(), dark);
+      const plan = planBurst(bout, currentFighter(bout.fight), powder, at(12, 1));
+      expect(plan.caught.map((c) => c.fighter.id).sort()).toEqual(['foe', 'friend']);
+      return plan.caught[0]?.odds.chance ?? 0;
+    });
+    expect(chances[1]).toBeGreaterThan(chances[0] ?? 100);
+    const bout = arrange(OPEN, fighters());
+    // On nobody, or too far, it is not thrown.
+    expect(problemWith(bout, use('flash-powder', { to: at(7, 1) }))).toBeDefined();
+    expect(problemWith(bout, use('flash-powder', { to: at(18, 1) }))).toBeDefined();
+    const down = luckily(bout, use('rime', { to: at(12, 1) }), gains('prone'));
+    expect(types(down.events)[0]).toBe('ability');
+  });
+
+  it('the Wanderer kicks dirt: the blinded strike badly and let one go', () => {
+    const bout = arrange(OPEN, [learned('wanderer', 5, 1), foe(6.2, 1)]);
+    const kick = use('kick-dirt', { targetId: 'foe' });
+    const blind = luckily(bout, kick, gains('blinded'));
+    expect(amount(blind, 'blinded', 1, 0)).toBeLessThan(0);
+    expect(amount(blind, 'unseeing')).toBeGreaterThan(0);
+    expect(planMove(blind, currentFighter(blind.fight), at(1, 1)).openings).toHaveLength(0);
+    // It lasts through their next turn, and no longer.
+    const theirs = go(blind, { type: 'end' });
+    expect(has(target(theirs), 'blinded')).toBe(true);
+    expect(has(target(go(theirs, { type: 'end' })), 'blinded')).toBe(false);
+    const failed = luckily(bout, kick, happened('resisted'));
+    expect(has(target(failed), 'blinded')).toBe(false);
+  });
+
+  it('the Wanderer trips someone, and walks away from them', () => {
+    const bout = arrange(OPEN, [learned('wanderer', 5, 1), foe(6.2, 1)]);
+    const down = luckily(bout, use('trip', { targetId: 'foe' }), gains('prone'));
+    expect(planMove(down, currentFighter(down.fight), at(1, 1)).openings).toHaveLength(0);
+    // Not with a bow.
+    const bow = arrange(OPEN, [
+      learned('wanderer', 5, 1, { grips: [{ main: 'bow', off: null }] }),
+      foe(6.2, 1),
+    ]);
+    expect(problemWith(bow, use('trip', { targetId: 'foe' }))).toBeDefined();
+  });
+
+  it('the Wanderer finds a second wind, and still acts', () => {
+    const bout = arrange(OPEN, [learned('wanderer', 5, 1, { health: 10 }), foe(16, 1)]);
+    const after = go(bout, use('second-wind'));
+    const me = currentFighter(after.fight);
+    expect(me.health).toBeGreaterThan(10);
+    expect(me.action).toBe(true);
+    expect(after.events.find((e) => e.type === 'healed')).toMatchObject({ ability: 'second-wind' });
   });
 });
 

@@ -26,6 +26,7 @@ import type { GameContent } from '../../core/content';
 import type { Culture } from '../../core/culture';
 import { Dice } from '../../core/dice';
 import { racesOf, type Race } from '../../core/race';
+import { TEMPLATE_SEED } from '../../core/handwork';
 import { seedRng } from '../../core/rng';
 import { randomSeed } from '../seed';
 
@@ -48,7 +49,7 @@ export class Draft {
   readonly #looks = new Map<string, Appearance>();
 
   /** The world that is shown, and then played. Chosen for the player, once for each campaign. */
-  readonly seed = randomSeed();
+  readonly seed = TEMPLATE_SEED;
   cultureId = $state('');
   raceId = $state('human');
   appearance = $state.raw<Appearance>() as Appearance;

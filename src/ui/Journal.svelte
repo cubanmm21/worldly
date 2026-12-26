@@ -1,16 +1,33 @@
 <!--
   The journal: every quest that was begun, with what has happened so far and
   what to do next. One of them is followed: its marks show in the world and on
-  the map.
+  the map. Once there is any, the evidence that was found has a page, and so
+  have the papers that can be read again.
 
-  Depends on: core/quests.ts, game.svelte.ts (the session).
+  Depends on: core/quests.ts, core/keepsakes.ts, game.svelte.ts (the session).
 -->
 <script lang="ts">
+  import { ledgerOf, papersOf } from '../core/keepsakes';
   import { questViews } from '../core/quests';
   import type { GameSession } from './game.svelte';
 
   /** The game session. */
   let { session }: { session: GameSession } = $props();
+
+  const ledger = $derived(session.game ? ledgerOf(session.game, session.content) : []);
+  const papers = $derived(session.game ? papersOf(session.game, session.content) : []);
+  /** The pages that have something on them. The quests always have theirs. */
+  const pages = $derived([
+    { id: 'quests', name: 'Quests' },
+    ...(ledger.length > 0 ? [{ id: 'ledger', name: 'Ledger' }] : []),
+    ...(papers.length > 0 ? [{ id: 'papers', name: 'Papers' }] : []),
+  ]);
+  let page = $state('quests');
+  const canRead = $derived(['town', 'wild', 'journey'].includes(session.mode ?? ''));
+
+  function read(paperId: string): void {
+    session.act({ type: 'read', paperId });
+  }
 
   const quests = $derived(session.game ? questViews(session.game, session.content) : []);
   const groups = $derived(
@@ -27,10 +44,47 @@
 </script>
 
 <h1>Journal</h1>
-{#if quests.length === 0}
+{#if pages.length > 1}
+  <div class="pages" role="group" aria-label="Pages">
+    {#each pages as { id, name } (id)}
+      <button aria-pressed={page === id} onclick={() => (page = id)}>{name}</button>
+    {/each}
+  </div>
+{/if}
+
+{#if page === 'ledger'}
+  <table>
+    <thead>
+      <tr><th scope="col">What we have</th><th scope="col">The Record</th></tr>
+    </thead>
+    <tbody>
+      {#each ledger as { id, name, proves, from, paperId } (id)}
+        <tr>
+          <td>
+            <strong>{name}</strong>
+            {#if paperId !== undefined}
+              <button class="link-button" disabled={!canRead} onclick={() => read(paperId)}>
+                Read
+              </button>
+            {/if}
+            <p>{proves}</p>
+            <small>{from}</small>
+          </td>
+          <td></td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+{:else if page === 'papers'}
+  <ul role="list">
+    {#each papers as { id, title } (id)}
+      <li><button class="title" disabled={!canRead} onclick={() => read(id)}>{title}</button></li>
+    {/each}
+  </ul>
+{:else if quests.length === 0}
   <p class="quiet">Nothing is written here yet.</p>
 {/if}
-{#each groups as { name, list } (name)}
+{#each page === 'quests' ? groups : [] as { name, list } (name)}
   <h2>{name}</h2>
   <ul role="list">
     {#each list as quest (quest.id)}
@@ -79,6 +133,58 @@
 {/each}
 
 <style>
+  .pages {
+    display: flex;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .pages button {
+    padding: 0.15rem 0.8rem;
+    color: var(--ink);
+    background: none;
+    border: 1px solid var(--edge);
+    border-radius: 0.3rem;
+    cursor: pointer;
+  }
+
+  .pages button:hover,
+  .pages button[aria-pressed='true'] {
+    color: #f8edcd;
+    background: var(--rust);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    padding-bottom: 0.3rem;
+    font-weight: normal;
+    font-style: italic;
+    text-align: left;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  td {
+    padding: 0.5rem 0.6rem 0.5rem 0;
+    vertical-align: top;
+    border-bottom: 1px dotted var(--edge);
+  }
+
+  /* The Record is ruled like the other column, and stays empty. */
+  th + th,
+  td + td {
+    width: 36%;
+    padding-left: 0.6rem;
+    border-left: 1px solid var(--edge);
+  }
+
+  td p {
+    margin: 0.15rem 0;
+  }
+
   ul {
     margin: 0;
     padding: 0;

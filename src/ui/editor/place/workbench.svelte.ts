@@ -112,7 +112,7 @@ export class Workbench {
   readonly isDirty = $derived(!isSameWork(this.history.now.work, this.saved));
   readonly count = $derived(countOf(this.history.now.work));
 
-  readonly #land = new DraftLand(layout, Object.values(gameData.cultures));
+  readonly #land = new DraftLand(layout, gameData);
   readonly #stage: PlaceStage;
   #maps: Maps;
   #ways: Ways;

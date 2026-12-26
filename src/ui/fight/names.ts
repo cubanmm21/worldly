@@ -20,11 +20,20 @@ export interface Name {
 /** The names of everyone in a fight, by their ids. */
 export type Names = ReadonlyMap<string, Name>;
 
-/** Names everyone in a fight. Characters go by their first name, if nobody shares it. */
-export function namesOf(fight: Pick<Fight, 'fighters'>): Names {
+/**
+ * Names everyone in a fight. Characters go by their first name, if nobody shares
+ * it. `kinds` are the kinds of enemies there are, from foes.json.
+ */
+export function namesOf(
+  fight: Pick<Fight, 'fighters'>,
+  kinds: Readonly<Record<string, { readonly name: string }>> = {},
+): Names {
   const plain = fight.fighters.map((f) => {
     const first = f.name.split(' ')[0] ?? f.name;
-    return { id: f.id, foe: f.foeId !== null, name: f.foeId === null ? first : f.name };
+    // Someone of the story has a name of their own, not that of their kind.
+    const kind = kinds[f.foeId ?? '']?.name;
+    const foe = f.foeId !== null && (kind === undefined || kind === f.name);
+    return { id: f.id, foe, name: f.foeId === null ? first : f.name };
   });
   const names = new Map<string, Name>();
   for (const { id, foe, name } of plain) {

@@ -5,15 +5,14 @@
  *
  * Also what differs between two plans, so that only that is built anew.
  *
- * Depends on: core (handwork, land, layout, townPlan, world, worldgen).
+ * Depends on: core (handwork, land, layout, townPlan, world).
  */
 import type { Culture } from '../../../core/culture';
 import { applyHandwork, TEMPLATE_SEED, type Handwork, type Target } from '../../../core/handwork';
-import { Land, METRES, outwardFrom, roadInto } from '../../../core/land';
+import { Land, METRES, outwardFrom, roadInto, worldFor, type Handmade } from '../../../core/land';
 import { frameToward, placeLayout, type Frame, type Layout } from '../../../core/layout';
 import { planTown, type Box, type Spot, type TownPlan } from '../../../core/townPlan';
 import { settlementById } from '../../../core/world';
-import { generateWorld } from '../../../core/worldgen';
 import { onItsMap, type Clutter, type Maps, type Ways } from './items';
 
 /** The land of the template world, whose first village follows the draft. */
@@ -24,9 +23,13 @@ export class DraftLand extends Land {
   readonly #hidden: Frame | undefined;
   #plan: TownPlan | undefined;
 
-  constructor(layout: Layout, cultures: readonly Culture[]) {
-    const world = generateWorld(TEMPLATE_SEED, cultures, layout.name);
-    super(TEMPLATE_SEED, world, layout);
+  constructor(
+    layout: Layout,
+    content: Handmade & { readonly cultures: Readonly<Record<string, Culture>> },
+  ) {
+    const world = worldFor(TEMPLATE_SEED, content);
+    // The rest of the region is there too, so that its roads run as they do in the game.
+    super(TEMPLATE_SEED, world, layout, content);
     this.layout = layout;
     const { startId } = world;
     const road = roadInto(this, startId);
@@ -85,7 +88,9 @@ export class DraftLand extends Land {
   waysOf(plan: TownPlan): Ways {
     const reach = plan.radius * 4;
     const near = (p: Spot): boolean => Math.hypot(p.x - plan.x, p.z - plan.z) < reach;
-    const roads = this.roads.map((r) => r.points.filter(near)).filter((r) => r.length > 0);
+    const roads = [...this.roads, ...this.ways]
+      .map((r) => r.points.filter(near))
+      .filter((r) => r.length > 0);
     return {
       ways: [...plan.streets, ...plan.camps.flatMap((c) => c.lanes), ...roads],
       spots: [...plan.spots, ...plan.camps.flatMap((c) => c.spots)],

@@ -3,13 +3,15 @@
  * damage it does, and the reasons, in words. The player's screen, the dice, and
  * the minds of enemies all use `strikeOdds`, so what is shown is what happens.
  *
- * Depends on: field.ts, fight.ts, gear.ts of this folder; land.ts (type of
+ * Depends on: abilities.ts, field.ts, fight.ts, gear.ts of this folder; land.ts (type of
  * water, through field.ts).
  */
+import type { Ability } from './abilities';
 import type { Foil } from './events';
 import { apart, footing, isDeep, toward, viewBetween, type Spot } from './field';
 import {
   carriesLight,
+  currentFighter,
   has,
   isAble,
   standing,
@@ -39,6 +41,7 @@ const SITUATION = {
   lowGround: -10,
   farShot: -15,
   crowded: -20,
+  hasty: -30,
   flanked: 10,
   dark: -20,
   guarding: -12,
@@ -47,6 +50,10 @@ const SITUATION = {
   stunned: 15,
   downed: 40,
   swimming: -20,
+  marked: 15,
+  read: -20,
+  blinded: -40,
+  unseeing: 15,
 } as const;
 
 /** Being this much higher counts as high ground, in metres. */
@@ -57,6 +64,8 @@ const HIGH_GROUND_RANGE = 1.25;
 const CLIMB_REACH = 1.7;
 /** An enemy this near spoils a shot, in metres. */
 const CROWDING = 2;
+/** Whoever has walked more than this share of a turn's movement shoots in haste. */
+const HASTY = 0.5;
 /** At night, whoever is farther than this is harder to hit, in metres. */
 const DARK_NEAR = 6;
 /** At night, whoever is farther than this cannot be seen, unless they are lit. */
@@ -67,7 +76,9 @@ const FLANK_ANGLE = -0.5;
 /** How much damage varies, up and down, as a share. */
 const SPREAD = 0.2;
 /** One hit in twenty is critical, in percent. */
-export const CRITICAL_CHANCE = 5;
+const CRITICAL_CHANCE = 5;
+/** The same against someone whose weak spot is known. */
+const MARKED_CRITICAL = 25;
 /** What a critical hit does, as a share of an ordinary one. It also ignores armour. */
 const CRITICAL_FACTOR = 1.5;
 /** An off hand strikes without the strength of skill behind it. */
@@ -86,12 +97,18 @@ export interface Reason {
     | 'height'
     | 'far'
     | 'crowded'
+    | 'hasty'
     | 'flanked'
     | 'dark'
     | 'prone'
     | 'stunned'
     | 'downed'
     | 'swimming'
+    | 'marked'
+    | 'read'
+    | 'blinded'
+    | 'unseeing'
+    | 'aim'
     | 'strength'
     | 'training';
   /** In words, for the player. */
@@ -112,6 +129,8 @@ export interface Odds {
   /** The damage of an ordinary hit, after armour. */
   readonly least: number;
   readonly most: number;
+  /** How many hits in a hundred are critical. */
+  readonly criticalChance: number;
   /** The damage of a critical hit, before it is rolled within the same spread. */
   readonly critical: { readonly least: number; readonly most: number };
   /** Average damage, with misses and critical hits counted. */
@@ -128,8 +147,8 @@ export interface Blow {
   readonly from?: Spot;
   /** Weighs it up as if the target stood here. */
   readonly at?: Spot;
-  /** The share of ordinary damage it does. */
-  readonly share?: number;
+  /** The ability it is part of, with its aim and its share of ordinary damage. */
+  readonly ability?: Pick<Ability, 'damage' | 'aim' | 'seesPast'>;
 }
 
 /** The bonus someone fights with, using the better of two attributes for a light weapon. */
@@ -164,6 +183,16 @@ function isFlanked(bout: Bout, attacker: Fighter, from: Spot, at: Spot): boolean
   });
 }
 
+/**
+ * Whether someone shoots in haste from a spot: they have gone too far this turn
+ * to stand and draw in peace. Asked of whoever's turn it is; of others nobody
+ * knows how far they will go.
+ */
+function isHasty({ fight }: Bout, who: Fighter, from: Spot): boolean {
+  if (currentFighter(fight).id !== who.id || has(who, 'pinned')) return false;
+  return who.movement - apart(who, from) < who.speed * HASTY - 1e-6;
+}
+
 /** Odds for something that cannot be done. */
 function impossible(problem: string, weapon?: Weapon): Odds {
   return {
@@ -173,6 +202,7 @@ function impossible(problem: string, weapon?: Weapon): Odds {
     reasons: [],
     least: 0,
     most: 0,
+    criticalChance: 0,
     critical: { least: 0, most: 0 },
     expected: 0,
     weapon,
@@ -187,7 +217,7 @@ function through(damage: number, armour: number): number {
 /** Everything to know about a blow before it is struck. */
 export function strikeOdds(bout: Bout, blow: Blow): Odds {
   const { field, content, fight } = bout;
-  const { attacker, target, hand = 'main', share = 1 } = blow;
+  const { attacker, target, hand = 'main', ability } = blow;
   const from = blow.from ?? attacker;
   const at = blow.at ?? target;
   const weapon = weaponOf(content, attacker, hand);
@@ -230,6 +260,7 @@ export function strikeOdds(bout: Bout, blow: Blow): Odds {
 
   const skill = skillWith(attacker, weapon);
   because('skill', `Skill with ${weapon.skill === 'melee' ? 'arms' : 'a bow'}`, skill * PER_POINT);
+  if (ability?.aim) because('aim', ability.aim > 0 ? 'Careful aim' : 'Hard to do', ability.aim);
   because(
     'defence',
     'Quickness of the target',
@@ -240,6 +271,8 @@ export function strikeOdds(bout: Bout, blow: Blow): Odds {
     if (shield) because('shield', shield.name, -shield.defence * PER_POINT);
     if (!ranged) because('parry', 'A weapon that parries', -parry * PER_POINT);
     if (has(target, 'guarding')) because('guard', 'On guard', SITUATION.guarding);
+    if (has(target, 'marked')) because('marked', 'Weak spot known', SITUATION.marked);
+    if (has(target, 'blinded')) because('unseeing', 'They cannot see', SITUATION.unseeing);
     if (has(target, 'stunned')) because('stunned', 'Stunned', SITUATION.stunned);
     if (has(target, 'prone')) {
       because('prone', 'Knocked down', ranged ? SITUATION.proneFar : SITUATION.proneClose);
@@ -248,7 +281,7 @@ export function strikeOdds(bout: Bout, blow: Blow): Odds {
     because('downed', 'Lying helpless', SITUATION.downed);
   }
   if (ranged) {
-    if (view.cover === 'half') {
+    if (view.cover === 'half' && !ability?.seesPast) {
       because(
         'cover',
         view.behind ? `Half behind ${view.behind.name}` : 'Half hidden by the ground',
@@ -260,24 +293,30 @@ export function strikeOdds(bout: Bout, blow: Blow): Odds {
     const near = standing(fight, otherSide(attacker.side)).some(
       (enemy) => isAble(enemy) && apart(enemy, from) <= CROWDING,
     );
+    if (isHasty(bout, attacker, from)) {
+      because('hasty', 'In haste, after so long a walk', SITUATION.hasty);
+    }
     if (near) because('crowded', 'An enemy at arm’s length', SITUATION.crowded);
   } else if (isFlanked(bout, attacker, from, at)) {
     because('flanked', 'Flanked', SITUATION.flanked);
   }
   if (isDeep(field, from)) because('swimming', 'Swimming', SITUATION.swimming);
+  if (has(attacker, 'marked')) because('read', 'Their blows are known', SITUATION.read);
+  if (has(attacker, 'blinded')) because('blinded', 'Blinded', SITUATION.blinded);
 
   const raw = reasons.reduce((sum, r) => sum + r.amount, EVEN_CHANCE);
   const chance = Math.max(LEAST, Math.min(SUREST, raw));
 
   const strength = Math.floor(skill / 2) * (hand === 'off' ? OFF_HAND_SKILL : 1);
-  const damage = (weapon.power + strength) * share;
-  const armour = Math.max(0, target.armour - weapon.pierce);
+  const damage = (weapon.power + strength) * (ability?.damage ?? 1);
+  const armour = has(target, 'marked') ? 0 : Math.max(0, target.armour - weapon.pierce);
   const least = through(damage * (1 - SPREAD), armour);
   const most = through(damage * (1 + SPREAD), armour);
   const critical = {
     least: through(damage * (1 - SPREAD) * CRITICAL_FACTOR, 0),
     most: through(damage * (1 + SPREAD) * CRITICAL_FACTOR, 0),
   };
+  const criticalChance = has(target, 'marked') ? MARKED_CRITICAL : CRITICAL_CHANCE;
   const usual = (least + most) / 2;
   const best = (critical.least + critical.most) / 2;
   return {
@@ -287,8 +326,9 @@ export function strikeOdds(bout: Bout, blow: Blow): Odds {
     reasons,
     least,
     most,
+    criticalChance,
     critical,
-    expected: (chance / 100) * (usual + ((best - usual) * CRITICAL_CHANCE) / 100),
+    expected: (chance / 100) * (usual + ((best - usual) * criticalChance) / 100),
     weapon,
   };
 }
@@ -299,6 +339,7 @@ const FOILS: Readonly<Partial<Record<Reason['id'], Foil>>> = {
   shield: 'shield',
   guard: 'guard',
   parry: 'parry',
+  blinded: 'blind',
   dark: 'dark',
   far: 'far',
 };

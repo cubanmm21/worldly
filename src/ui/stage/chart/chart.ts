@@ -362,7 +362,7 @@ function roadLines(land: Land, material: ShaderMaterial): Mesh<BufferGeometry, S
   const positions: number[] = [];
   const sides: number[] = [];
   const index: number[] = [];
-  for (const road of land.roads) {
+  for (const road of [...land.roads, ...land.ways]) {
     // Every fourth point is plenty from so far away.
     const points = road.points.filter((_, i) => i % 4 === 0 || i === road.points.length - 1);
     let along = 0;

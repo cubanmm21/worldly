@@ -25,6 +25,7 @@ import { partyMembers, speakerOf } from './party';
 import { passTime } from './passTime';
 import { findPlace } from './places';
 import { advanceQuest, doneTask, endQuest, questOf, startQuest } from './questLog';
+import { hearOf } from './sites';
 import { fillText } from './text';
 import { clockAt, hoursUntil } from './time';
 import { notice, type Turn } from './turn';
@@ -105,6 +106,8 @@ function applyEffect(turn: Turn, effect: Effect, who: Character): void {
     if (!spot) return;
     state.journey = null;
     moveTo(turn, spot.x, spot.z);
+  } else if ('hearOf' in effect) {
+    hearOf(state, turn.content, effect.hearOf);
   } else if ('becomes' in effect) {
     state.places[effect.place] = effect.becomes;
   } else if ('fight' in effect) {

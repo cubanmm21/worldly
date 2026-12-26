@@ -4,11 +4,11 @@
  * something is with the same few words (`placeSchema`), and `findPlace` turns
  * them into a spot in the world.
  *
- * Settlements and their camps are known here. Sites are handed over by whoever
- * builds them, with `useSites`; until then no site is found, and whoever
- * belongs in one is simply not in the world.
+ * A world that does not have the settlement or site is no error: whoever belongs
+ * there is simply not in it.
  *
- * Depends on: schema.ts (Zod), ids.ts, land.ts, layout.ts, townPlan.ts;
+ * Depends on: schema.ts (Zod), ids.ts, land.ts, layout.ts, townPlan.ts, sites.ts
+ * (through the land);
  * content.ts and state.ts (types).
  */
 import type { GameContent } from './content';
@@ -44,26 +44,6 @@ export interface Grounds extends Frame {
   readonly buildings: readonly Building[];
   readonly fixtures: readonly Fixture[];
   readonly spots: readonly NamedSpot[];
-}
-
-/** What sites have to offer. Whoever builds them hands this over once, with `useSites`. */
-export interface SiteSource {
-  /** The IDs of the spots of every site, by the ID of the site, for checking data. */
-  readonly spots: Readonly<Record<string, readonly string[]>>;
-  /** A site as it lies in a land, or undefined if this world does not have it. */
-  readonly find: (land: Land, siteId: string) => Grounds | undefined;
-}
-
-let sites: SiteSource | undefined;
-
-/** Hands over the sites, once, before the first game begins. */
-export function useSites(source: SiteSource | undefined): void {
-  sites = source;
-}
-
-/** The IDs of the spots of every site, or undefined while sites are not known. */
-export function knownSites(): SiteSource['spots'] | undefined {
-  return sites?.spots;
 }
 
 /** The fields that name a place. */
@@ -181,13 +161,22 @@ export function groundsOf(
   if (!known.has(key)) {
     const found =
       settlement === undefined
-        ? sites?.find(land, site ?? '')
+        ? siteGrounds(land, site ?? '')
         : settlementGrounds(state, content, settlement);
-    // One that is missing may still be handed over later.
     if (!found) return undefined;
     known.set(key, found);
   }
   return known.get(key);
+}
+
+/** A site as it lies in a land. Its map has the same north as that of the first village. */
+function siteGrounds(land: Land, siteId: string): Grounds | undefined {
+  const placed = land.sites.all.find((s) => s.site.id === siteId);
+  if (!placed) return undefined;
+  const { x, z, reach, plan } = placed;
+  const { northX, northZ } = land.home;
+  const { buildings, fixtures, spots } = plan;
+  return { x, z, northX, northZ, radius: reach, buildings, fixtures, spots };
 }
 
 function settlementGrounds(
@@ -246,8 +235,7 @@ export function findPlace(
   if (!found) {
     const on = groundsOf(state, content, place);
     found = { spot: on && spotOn(land, on, place) };
-    // Sites may still be handed over later.
-    if (on) known.set(place, found);
+    known.set(place, found);
   }
   return found.spot;
 }

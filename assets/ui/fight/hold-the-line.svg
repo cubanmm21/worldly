@@ -1,0 +1,10 @@
+<!-- Asset ID: fight.hold-the-line. A planted spear beside a tall shield. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 58 V20" fill="none" stroke-width="4.4" />
+    <path d="M16 4 L22 16 L16 23 L10 16 Z" fill="#8FA6B2" stroke-width="3" />
+    <path d="M28 14 H58 V36 C58 48 50 54 43 58 C36 54 28 48 28 36 Z" fill="#9A4A2A" stroke-width="3" />
+    <path d="M43 15 V56 M29 32 H57" fill="none" stroke-width="3.4" stroke="#E8D5A8" />
+    <path d="M6 58 H26" fill="none" stroke-width="3.4" />
+  </g>
+</svg>

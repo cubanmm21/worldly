@@ -8,7 +8,7 @@
 import type { Condition } from '../core/conditions';
 import type { GameContent } from '../core/content';
 import type { Effect } from '../core/effects';
-import { knownSites, type Place } from '../core/places';
+import type { Place } from '../core/places';
 import { saidKey } from '../core/said';
 import { unknownPlaceholders } from '../core/text';
 
@@ -174,21 +174,34 @@ export function allPlaces(data: GameContent): Named[] {
 function brokenPlace(data: GameContent, place: Place): string | undefined {
   const { settlement = '', site, spot, building, thing } = place;
   if (site !== undefined) {
-    const sites = knownSites();
-    // Not handed over yet: nothing can be said about them.
-    if (!sites) return undefined;
-    const spots = Object.hasOwn(sites, site) ? sites[site] : undefined;
-    if (!spots) return `is in the site "${site}", which does not exist.`;
-    return spot !== undefined && !spots.includes(spot)
-      ? `is at the spot "${spot}", which the site "${site}" does not have. It has: ${spots.join(', ')}.`
-      : undefined;
+    const made = Object.hasOwn(data.sites, site) ? data.sites[site] : undefined;
+    if (!made) {
+      const all = Object.keys(data.sites).join(', ');
+      return `is in the site "${site}", which does not exist. There are: ${all}.`;
+    }
+    const spots = made.spots.map((s) => s.id);
+    if (spot !== undefined && !spots.includes(spot)) {
+      return `is at the spot "${spot}", which the site "${site}" does not have. It has: ${spots.join(', ')}.`;
+    }
+    if (
+      building !== undefined &&
+      !made.buildings.some((b) => b.id === building || b.use === building)
+    ) {
+      return `is by the building "${building}", which the site "${site}" does not have.`;
+    }
+    if (thing !== undefined && !made.things.some((t) => t.kind === thing)) {
+      return `is by the thing "${thing}", which the site "${site}" does not have.`;
+    }
+    return undefined;
   }
   const layout = Object.hasOwn(data.layouts, settlement) ? data.layouts[settlement] : undefined;
   if (!layout) {
     const all = Object.keys(data.layouts).join(', ');
     return `is in the settlement "${settlement}", which does not exist. There are: ${all}.`;
   }
-  const camps = [...layout.camps, layout.checkpoint.camp, layout.hidden.camp];
+  const camps = [...layout.camps, layout.checkpoint?.camp, layout.hidden?.camp].filter(
+    (c) => c !== undefined,
+  );
   const spots = [...layout.spots, ...camps.flatMap((c) => c.spots)].map((s) => s.id);
   if (spot !== undefined && !spots.includes(spot)) {
     return `is at the spot "${spot}", which "${settlement}" does not have. It has: ${spots.join(', ')}.`;
@@ -305,8 +318,7 @@ export function storyProblems(data: GameContent): string[] {
   ]);
   /** Records a problem unless a settlement or site can have a state. */
   const needPlace = (id: string, where: string): void => {
-    const sites = knownSites();
-    if (!sites || Object.hasOwn(data.layouts, id) || Object.hasOwn(sites, id)) return;
+    if (Object.hasOwn(data.layouts, id) || Object.hasOwn(data.sites, id)) return;
     problems.push(`${where} names the settlement or site "${id}", which does not exist.`);
   };
   const onceKeys = new Set(
@@ -359,6 +371,7 @@ export function storyProblems(data: GameContent): string[] {
   for (const { where, effects } of allEffects(data)) {
     for (const e of effects) {
       if ('becomeClass' in e) need(data.classes, e.becomeClass, where);
+      if ('hearOf' in e) need(data.sites, e.hearOf, where);
       if ('becomes' in e) needPlace(e.place, where);
       if ('fight' in e) need(data.guards, e.fight, where);
       if ('count' in e) need(data.counters, e.count, where);

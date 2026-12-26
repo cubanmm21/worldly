@@ -2,9 +2,10 @@
  * Travel by map: journeys along the roads and by ship, and sleeping.
  * The rules are in docs/design/world.md.
  *
- * Depends on: passTime.ts, time.ts, turn.ts, world.ts, character.ts, fog.ts, land.ts, party.ts, walking.ts.
+ * Depends on: edge.ts, passTime.ts, time.ts, turn.ts, world.ts, character.ts, fog.ts, land.ts, party.ts, walking.ts.
  */
 import { maxHealth } from './character';
+import { edgeBefore, turnBackAt } from './edge';
 import { clearFog } from './fog';
 import { partyMembers } from './party';
 import { passTime } from './passTime';
@@ -24,11 +25,16 @@ export function seaFare(road: Road): number {
   return Math.round(road.hours * 0.75);
 }
 
-/** Sets out for a neighbouring settlement. Throws if no road leads there. */
+/**
+ * Sets out for a neighbouring settlement. Throws if no road leads there. If it
+ * lies beyond the edge of the region, the hero says why they stay.
+ */
 export function setOut(turn: Turn, to: string): void {
   const { state } = turn;
   const exit = exitsFrom(state.world, state.placeId).find((e) => e.to.id === to);
   if (!exit) throw new Error(`No road leads from "${state.placeId}" to "${to}".`);
+  const edge = edgeBefore(state, turn.content, to);
+  if (edge) return turnBackAt(turn, edge);
   const sea = exit.road.kind === 'sea';
   if (sea) {
     const fare = seaFare(exit.road) * state.party.length;

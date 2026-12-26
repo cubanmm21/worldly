@@ -39,6 +39,8 @@ export class Walker {
   facing = 0;
   /** Metres per second, eased. */
   speed = 0;
+  /** How many times faster than usual it goes, for those who must catch up. */
+  haste = 1;
   readonly #land: Land;
   readonly #blocked: (x: number, z: number) => boolean;
   readonly #report: (x: number, z: number) => void;
@@ -104,7 +106,7 @@ export class Walker {
     if (push > 0.05) {
       this.stop();
       angle = Math.atan2(steering.right, -steering.up) + yaw;
-      wanted = (steering.running ? RUN : WALK) * Math.min(1, push);
+      wanted = (steering.running ? RUN : WALK) * Math.min(1, push) * this.haste;
     } else {
       const next = this.#way[0];
       if (next) {
