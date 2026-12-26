@@ -7,6 +7,7 @@
  * platform/saveStore.ts (the interface).
  */
 import { describe, expect, it } from 'vitest';
+import { TEMPLATE_SEED } from '../core/handwork';
 import { parseSave } from '../core/save';
 import { OPENING_SCENE_ID } from '../core/state';
 import { testCharacter, testContent } from '../core/testFixtures';
@@ -65,10 +66,11 @@ describe('GameSession', () => {
     ]);
   });
 
-  it('makes up the seed of a campaign, and keeps it', async () => {
+  it('plays in the template world, with luck of its own for each campaign', async () => {
     const session = sessionFor(memoryStore());
     await session.startNewGame(testCharacter);
-    expect(session.game?.seed).toMatch(/^[a-z]+-[a-z]+-\d{3}$/);
+    expect(session.game?.seed).toBe(TEMPLATE_SEED);
+    expect(session.game?.luck).toMatch(/^[a-z]+-[a-z]+-\d{3}$/);
   });
 
   it('rejects an empty name without starting', async () => {

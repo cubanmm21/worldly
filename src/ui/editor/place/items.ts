@@ -206,7 +206,9 @@ export function itemsOf(layout: Layout, work: Handwork, clutter: readonly Clutte
     add({ camp: id }, { kind: 'camp', what: id, at, faces, variety: 0, size });
     if (!work.removed.some((t) => 'camp' in t && t.camp === id)) addThings(c.things, id);
   }
-  for (const { camp } of [layout.checkpoint, layout.hidden]) addThings(camp.things, camp.id);
+  for (const part of [layout.checkpoint, layout.hidden]) {
+    if (part) addThings(part.camp.things, part.camp.id);
+  }
   for (const { beside, kind, at, faces, variety } of clutter) {
     const size = sizeOfThing(kind);
     items.push({

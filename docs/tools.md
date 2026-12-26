@@ -254,12 +254,13 @@ fast. Settings are in `vite.config.ts`.
 
 ### Pictures and costs
 
-**In Worldly.** Three scripts of our own, with no packages of their own.
+**In Worldly.** Four scripts of our own, with no packages of their own.
 `npm run pictures` (`scripts/pictures.mjs`) opens the gallery in Microsoft Edge
 without a window and lays pictures of figures side by side; `npm run cost`
 (`scripts/figures.cost.ts`) times how long figures take to build, beside the last
 run; and `npm run clipping` (`scripts/clipping.cost.ts`) prints where arms and
-weapons pass through the body. `scripts/edit_code.py` is a small Python helper for making many edits at once.
+weapons pass through the body. `npm run region` (`scripts/region.cost.ts`) prints the
+handmade land as numbers, for whoever lays out places in it. `scripts/edit_code.py` is a small Python helper for making many edits at once.
 None of them is part of the game or runs on GitHub.
 
 ## Git settings

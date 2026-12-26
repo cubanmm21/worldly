@@ -85,6 +85,11 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- The land around Ashfield can be made by hand: settlements with layouts of their own, sites with
+  shaped ground, caves whose roof opens around the hero, drawn roads and paths, and an edge at which
+  the hero turns back. First in it, roughly: the crest north of Ashfield with the north road over
+  it, a creek with a ford, and the Rooks' Hollow with its cave (M1-16).
+- Every new campaign plays in the same land, with luck of its own (M1-16).
 
 - The world editor, for development only (`npm run editor`). **Assets** shows every asset of the game
   in one list, 529 so far, to turn, light, and mark as good or in need of rework, with a note.

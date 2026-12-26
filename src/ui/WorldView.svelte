@@ -292,6 +292,12 @@
     font-size: 0.88rem;
   }
 
+  .labels :global(.site) {
+    font-size: 0.78rem;
+    font-style: italic;
+    opacity: 0.9;
+  }
+
   .labels :global(.heard) {
     font-style: italic;
     color: #6b5540;
