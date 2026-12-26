@@ -14,6 +14,9 @@ export interface Step {
   readonly z: number;
 }
 
+/** What a search needs to know of the land: `Land`, or the field of a fight. */
+export type Walkable = Pick<Land, 'canWalk'>;
+
 /** The most grid squares looked at before giving up. */
 const MAX_SEARCHED = 9000;
 /** The grid squares looked at between two pauses of `seekWay`. */
@@ -27,7 +30,7 @@ const SQUARE = 1;
  * `blocked` adds obstacles that core does not know, such as tree trunks.
  */
 export function findWay(
-  land: Land,
+  land: Walkable,
   from: Step,
   to: Step,
   blocked?: (x: number, z: number) => boolean,
@@ -43,7 +46,7 @@ export function findWay(
  * frames for an answer. A long search takes many times longer than a frame.
  */
 export function* seekWay(
-  land: Land,
+  land: Walkable,
   from: Step,
   to: Step,
   blocked: (x: number, z: number) => boolean = () => false,
@@ -102,7 +105,11 @@ export function* seekWay(
 }
 
 /** Skips every step that a straight line can pass by. */
-function straightened(from: Step, way: Step[], clear: (a: Step, b: Step) => boolean): Step[] {
+export function straightened(
+  from: Step,
+  way: readonly Step[],
+  clear: (a: Step, b: Step) => boolean,
+): Step[] {
   const result: Step[] = [];
   let at = from;
   let i = 0;
