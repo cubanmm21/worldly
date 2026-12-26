@@ -172,10 +172,7 @@ export const fieldSchema = z.strictObject({
     .array(z.tuple([metres, metres, z.number().min(1).max(12)]))
     .optional()
     .describe('Burnt patches: [right, forward, radius] from the middle of the field.'),
-  crop: z
-    .enum(FIELD_CROPS)
-    .optional()
-    .describe('What stands on it. Left to chance if left out.'),
+  crop: z.enum(FIELD_CROPS).optional().describe('What stands on it. Left to chance if left out.'),
   open: z.boolean().optional().describe('Whether it has no fence of its own.'),
   variety: varietySchema.optional(),
 });

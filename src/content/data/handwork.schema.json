@@ -93,6 +93,32 @@
                             "board",
                             "trough",
                             "fence",
+                            "gate",
+                            "hedge",
+                            "ditch",
+                            "scarecrow",
+                            "haystack",
+                            "stooks",
+                            "washing-line",
+                            "coop",
+                            "sty",
+                            "beehives",
+                            "garden",
+                            "bench",
+                            "signpost",
+                            "gravestones",
+                            "hides",
+                            "sawhorse",
+                            "vats",
+                            "closed-notice",
+                            "elder-table",
+                            "hearth",
+                            "kitchen-table",
+                            "shelves",
+                            "desk",
+                            "chair",
+                            "bed",
+                            "dresser",
                             "tent",
                             "bell-tent",
                             "pavilion",
@@ -287,6 +313,32 @@
                         "board",
                         "trough",
                         "fence",
+                        "gate",
+                        "hedge",
+                        "ditch",
+                        "scarecrow",
+                        "haystack",
+                        "stooks",
+                        "washing-line",
+                        "coop",
+                        "sty",
+                        "beehives",
+                        "garden",
+                        "bench",
+                        "signpost",
+                        "gravestones",
+                        "hides",
+                        "sawhorse",
+                        "vats",
+                        "closed-notice",
+                        "elder-table",
+                        "hearth",
+                        "kitchen-table",
+                        "shelves",
+                        "desk",
+                        "chair",
+                        "bed",
+                        "dresser",
                         "tent",
                         "bell-tent",
                         "pavilion",
@@ -382,6 +434,18 @@
                     "chapter",
                     "barn",
                     "stable",
+                    "baker",
+                    "brewer",
+                    "tailor",
+                    "carpenter",
+                    "butcher",
+                    "tanner",
+                    "granary",
+                    "silo",
+                    "windmill",
+                    "watchtower",
+                    "shed",
+                    "cellar",
                     "wall",
                     "tower"
                   ]
@@ -430,12 +494,12 @@
                     {
                       "type": "number",
                       "minimum": 1,
-                      "maximum": 80
+                      "maximum": 120
                     },
                     {
                       "type": "number",
                       "minimum": 1,
-                      "maximum": 80
+                      "maximum": 120
                     }
                   ],
                   "items": false,
@@ -457,6 +521,345 @@
                 "bare": {
                   "description": "Whether nothing is left lying beside it by chance.",
                   "type": "boolean"
+                },
+                "chalk": {
+                  "description": "The number chalked on its door, once somebody has been round with chalk.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99
+                },
+                "inside": {
+                  "type": "object",
+                  "properties": {
+                    "door": {
+                      "type": "number",
+                      "minimum": 1.4,
+                      "maximum": 4,
+                      "description": "How wide the way in is, in the middle of its front."
+                    },
+                    "walls": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "description": "Walls between rooms, from one end to the other. A gap between two is a doorway."
+                    },
+                    "rooms": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Unique in the building."
+                          },
+                          "at": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "size": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 120
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 120
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "Width and depth, in metres."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "at",
+                          "size"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "things": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "well",
+                              "stall",
+                              "lamp",
+                              "barrels",
+                              "cart",
+                              "woodpile",
+                              "board",
+                              "trough",
+                              "fence",
+                              "gate",
+                              "hedge",
+                              "ditch",
+                              "scarecrow",
+                              "haystack",
+                              "stooks",
+                              "washing-line",
+                              "coop",
+                              "sty",
+                              "beehives",
+                              "garden",
+                              "bench",
+                              "signpost",
+                              "gravestones",
+                              "hides",
+                              "sawhorse",
+                              "vats",
+                              "closed-notice",
+                              "elder-table",
+                              "hearth",
+                              "kitchen-table",
+                              "shelves",
+                              "desk",
+                              "chair",
+                              "bed",
+                              "dresser",
+                              "tent",
+                              "bell-tent",
+                              "pavilion",
+                              "fly",
+                              "standard",
+                              "horse-line",
+                              "cook-fire",
+                              "brazier",
+                              "stores",
+                              "rack",
+                              "pell",
+                              "table",
+                              "map-table",
+                              "barrier",
+                              "stakes",
+                              "seal",
+                              "drystone",
+                              "lean-to",
+                              "bedrolls"
+                            ],
+                            "description": "What it is."
+                          },
+                          "at": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                          },
+                          "faces": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "The way its front looks, as [right, forward]. Any length."
+                          },
+                          "count": {
+                            "description": "How many stand in a row. One if left out.",
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 60
+                          },
+                          "step": {
+                            "description": "From one in the row to the next. Needed with `count`.",
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "variety": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 999,
+                            "description": "Which of its looks it has. Worked out from its name or place if left out."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "at",
+                          "faces"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A small thing, or a row of them."
+                      }
+                    },
+                    "spots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Unique in the whole layout."
+                          },
+                          "at": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                          },
+                          "faces": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -2500,
+                                "maximum": 2500
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "The way its front looks, as [right, forward]. Any length."
+                          },
+                          "note": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "Who or what it is meant for. Never shown."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "at",
+                          "faces",
+                          "note"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A free spot kept for someone who stands there."
+                      }
+                    }
+                  },
+                  "required": [
+                    "door",
+                    "walls",
+                    "rooms",
+                    "things",
+                    "spots"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Its rooms. Everything is measured from its own middle, with its front as north."
                 }
               },
               "required": [
@@ -520,12 +923,12 @@
                     {
                       "type": "number",
                       "minimum": 1,
-                      "maximum": 80
+                      "maximum": 120
                     },
                     {
                       "type": "number",
                       "minimum": 1,
-                      "maximum": 80
+                      "maximum": 120
                     }
                   ],
                   "items": false,
@@ -560,6 +963,23 @@
                     "maxItems": 3
                   }
                 },
+                "crop": {
+                  "description": "What stands on it. Left to chance if left out.",
+                  "type": "string",
+                  "enum": [
+                    "wheat",
+                    "barley",
+                    "cabbage",
+                    "beans",
+                    "stubble",
+                    "fallow",
+                    "pasture"
+                  ]
+                },
+                "open": {
+                  "description": "Whether it has no fence of its own.",
+                  "type": "boolean"
+                },
                 "variety": {
                   "type": "integer",
                   "minimum": 0,
@@ -593,6 +1013,32 @@
                     "board",
                     "trough",
                     "fence",
+                    "gate",
+                    "hedge",
+                    "ditch",
+                    "scarecrow",
+                    "haystack",
+                    "stooks",
+                    "washing-line",
+                    "coop",
+                    "sty",
+                    "beehives",
+                    "garden",
+                    "bench",
+                    "signpost",
+                    "gravestones",
+                    "hides",
+                    "sawhorse",
+                    "vats",
+                    "closed-notice",
+                    "elder-table",
+                    "hearth",
+                    "kitchen-table",
+                    "shelves",
+                    "desk",
+                    "chair",
+                    "bed",
+                    "dresser",
                     "tent",
                     "bell-tent",
                     "pavilion",
@@ -657,7 +1103,7 @@
                   "description": "How many stand in a row. One if left out.",
                   "type": "integer",
                   "minimum": 2,
-                  "maximum": 20
+                  "maximum": 60
                 },
                 "step": {
                   "description": "From one in the row to the next. Needed with `count`.",

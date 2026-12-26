@@ -69,7 +69,9 @@ function clashes(plan: TownPlan, roads: readonly (readonly Spot[])[]): string[] 
     for (const b of solids.slice(i + 1)) {
       // Pieces of one wall, or of one row of stakes or hedges, may touch.
       const touching = JOINED.some((kind) => a.name.includes(kind) && b.name.includes(kind));
-      if (!touching && overlap(a, b, 0.1)) found.push(`${a.name} / ${b.name}`);
+      // Furniture stands against the wall, in the hand's breadth where nobody can walk.
+      const room = [a, b].some((one) => one.name.startsWith('a wall of')) ? -0.1 : 0.1;
+      if (!touching && overlap(a, b, room)) found.push(`${a.name} / ${b.name}`);
     }
     for (const way of [...roads, ...plan.streets, ...plan.camps.flatMap((c) => c.lanes)]) {
       if (way.some((p) => reaches(a, p, 0.9))) found.push(`${a.name} / a way`);
