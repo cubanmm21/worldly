@@ -9,8 +9,9 @@ found, all handcrafted. No Company can be founded, and **the hero is not yet acc
 Adventurers' Company**. Walking out of the area is stopped by an invisible wall, with words like
 "I should turn back before I miss my chance". **A full review with the owner follows.**
 
-**The owner is writing the full story.** Until it is here (`docs/design/story.md`), no main story
-scene is written. What follows holds whatever it says.
+**The story is the owner's** [story bible](../design/story-bible.md), and
+[story.md](../design/story.md) says how it becomes the game: chapters, places, companions, and
+what was joined. The bible wins over everything else, this plan included.
 
 Everything found in the design docs still applies: [Ashfield](../design/ashfield.md),
 [open world](../design/open-world.md#places-of-interest), [narrative](../design/narrative.md),
@@ -96,9 +97,23 @@ Ashfield's square; the main road in comes from the south.
 
 ## Then, side by side
 
-Ashfield rebuilt as the big farming town; two neighbour towns; the wild land and its sites; the
-cave; the military (uniforms, soldiers, officers, camps, rounds); story, people, and companions;
-the night of the fire. Each has its own files, so that helpers do not meet in one.
+Each package has its own files, so that helpers do not meet in one. Contracts (schemas, the names
+of places, spots, and flags) are written first, by the main session, in `story.md` and in the data
+as empty entries.
+
+| | Package | Holds |
+|---|---|---|
+| A | **Ashfield** | The big farming town: homes, fields, stores, square, trades, elder's hall with a room to stand in, tithe barn, shrine, checkpoint, chalk marks; the camps measured anew; its states `burning` and `burnt` are H's |
+| B | **Neighbours** | A village to the south and a town with the lodge: layouts, their people, one side quest each |
+| C | **The wild land** | North road, crest, first camp and cairn, the North Wood with its four signs, 10 to 14 places of interest, side quests in them, the edge |
+| D | **The Rooks' Hollow** | The camp and the cave: ground, shelters, platforms, loot, pen, light, drums; the goblins' ranks (warrior, archer, pyro, commando, Skreel, Nib) with their looks and what they do |
+| E | **Combat for the story** | Allies who fight by themselves; stages in one place without leaving the fight; fires that spread and things that burn; a band that breaks and runs; deaths at set points |
+| F | **The military** | The officers' half-plate, gorget, pauldrons, tassets, one-shouldered cloak and brooch, scale, cord, baton, helmet under the arm; the faces of Vane, Hest, Rhys, Mast, Calt, and the six; the Few; soldiers in the camps with their rounds and drill; the marching column |
+| G | **The story** | All scenes, quests, documents, companions, villagers, and remarks, act by act; the journal's ledger; the pace clock |
+| H | **The fire** | The crest shot, burning and burnt Ashfield, smoke seen from afar, the figures, the ash, the ending |
+
+The order: E and F need nothing that is not there already. A, B, C, and D wait for the region
+(Groundwork 1). G waits for the systems (Groundwork 2) and for names, not for places. H waits for A.
 
 ## Proof
 
