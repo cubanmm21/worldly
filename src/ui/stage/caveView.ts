@@ -278,7 +278,7 @@ export class CaveView {
     geometry.setAttribute('color', new BufferAttribute(new Float32Array(colours), 3));
     geometry.setAttribute('aPlace', new BufferAttribute(new Float32Array(places), 4));
     geometry.computeBoundingSphere();
-    const face = new Mesh(geometry, this.#material);
+    const face = new Mesh(geometry, this.#ground.material);
     face.position.set(left, 0, top);
     face.receiveShadow = true;
     return face;

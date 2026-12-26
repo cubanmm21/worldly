@@ -234,6 +234,11 @@ export class Ground {
     );
   }
 
+  /** What the ground is made of, which is cut off over an open cave. */
+  get material(): MeshStandardMaterial {
+    return this.#groundMaterial;
+  }
+
   /** What the roof of a cave is made of: like the ground, but it opens around the hero. */
   roofMaterial(): MeshStandardMaterial {
     return this.#earth('vCut = 0.0;', `${OPEN_UP}\n${PAINT}`);
