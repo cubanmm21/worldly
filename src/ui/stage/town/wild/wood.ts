@@ -26,6 +26,37 @@ function stone(site: Site, [x, y, z]: P3, size: P3, tint: string): void {
   );
 }
 
+/** A round trunk lying from one spot to another. With `mossy`, moss has the top of it. */
+export function lyingTrunk(
+  site: Site,
+  from: P3,
+  to: P3,
+  r0: number,
+  r1: number,
+  mossy = false,
+): void {
+  const m = site.mason;
+  const way: P3 = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+  const long = Math.hypot(...way);
+  const up: P3 = [way[0] / long, way[1] / long, way[2] / long];
+  const flat = Math.hypot(up[0], up[2]) || 1;
+  const right: P3 = [-up[2] / flat, 0, up[0] / flat];
+  const round = (grow: number, lift: number, coat: Coat): void =>
+    m.placed(from[0], from[1] + lift, from[2], right, up, () =>
+      m.lathe(
+        [
+          [r0 * grow, 0],
+          [((r0 + r1) / 2) * grow * 1.04, long / 2],
+          [r1 * grow, long],
+        ],
+        11,
+        coat,
+      ),
+    );
+  round(1, 0, { ...BARK, upright: true });
+  if (mossy) round(0.86, r1 * 0.2, MOSS);
+}
+
 /** Loose stones piled waist-high by whoever goes in. One of them is flat, and reddish. */
 const cairn: Maker = (site) => {
   const rings = [
@@ -57,7 +88,7 @@ const cairn: Maker = (site) => {
   stone(site, [1.1, foot(site, 1.1, 0.5, 0.05), 0.5], [0.3, 0.18, 0.24], STONES[1]);
 };
 
-/** The bark of a beech cut away, and chalk on the white. It stands before a trunk of its own. */
+/** The bark of a beech cut away, and chalk on the white: the foot of a trunk, for a beech planted on the same spot. */
 const blaze: Maker = (site) => {
   const m = site.mason;
   const base = foot(site, 0, 0, 0.3);
@@ -70,9 +101,9 @@ const blaze: Maker = (site) => {
       12,
       coat,
     );
-  const grey: Coat = { skin: 'bark', tint: '#b5ada0', upright: true };
+  const grey: Coat = { skin: 'stucco', tint: '#a39b8d' };
   trunk(base, base + 0.5, 0.62, 0.42, { ...grey, low: 0.7 });
-  trunk(base + 0.5, 5.4, 0.42, 0.34, grey);
+  trunk(base + 0.5, 3.2, 0.42, 0.33, grey);
   // Where the axe went in, the wood lies bare: a plane across the round of the trunk.
   m.box(0, 1.16, 0.37, 0.46, 0.66, 0.08, { skin: 'plain', tint: '#e8dcc0' });
   for (const y of [1.13, 1.8])
@@ -86,19 +117,6 @@ const blaze: Maker = (site) => {
       x += wide + 0.028;
     }
   }
-  // Broken off above: the crown of it lies in the wood behind.
-  m.at(0, 5.3, 0, 0.4, () =>
-    m.lathe(
-      [
-        [0.35, 0],
-        [0.2, 0.5],
-        [0.001, 0.75],
-      ],
-      7,
-      { skin: 'timber', tint: '#c9b190' },
-      { sharp: true },
-    ),
-  );
 };
 
 /** Turf cut out and put back, with its seams still showing. */
@@ -337,11 +355,8 @@ const fallenGiant: Maker = (site) => {
   ]);
   line.slice(1).forEach((to, i) => {
     const from = line[i] as P3;
-    const size = 2.2 - i * 0.24;
-    m.beam(from, [to[0] + 0.05, to[1], to[2]], size, BARK, size);
-    const [mx, my] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + size / 2 - 0.06];
-    m.box(mx, my, 0, to[0] - from[0], 0.14, size * 0.86, MOSS);
-    m.at(mx + 0.4, my + 0.08, 0.2, i, () =>
+    lyingTrunk(site, from, to, 1.12 - i * 0.11, 1.12 - (i + 1) * 0.11, i !== 2);
+    m.at((from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + 0.92 - i * 0.1, 0.25, i, () =>
       m.lathe(
         [
           [0.62, 0],
@@ -354,8 +369,16 @@ const fallenGiant: Maker = (site) => {
     );
   });
   const end = line[4] as P3;
-  m.placed(end[0] + 0.06, end[1], end[2], [0, 0, -1], [0, 1, 0], () =>
-    m.box(0, -0.62, 0, 1.24, 1.24, 0.05, END),
+  m.placed(end[0], end[1], end[2], [0, 0, -1], [1, 0, 0], () =>
+    m.lathe(
+      [
+        [0.68, 0],
+        [0.001, 0.05],
+      ],
+      11,
+      END,
+      { sharp: true },
+    ),
   );
   // The root plate: a wall of earth and roots, with a dark way in under it.
   const root: Coat = { skin: 'bark', tint: '#6d5b48' };
@@ -412,18 +435,30 @@ const den: Maker = (site) => {
 
 /** A flat stone, as good as a table. */
 const flatStone: Maker = (site) => {
-  stone(site, [0, foot(site, 0, 0, 0.12), 0], [1.7, 0.5, 1.15], '#9d988b');
+  site.mason.at(0, foot(site, 0, 0, 0.12), 0, 0.1, () =>
+    site.mason.box(0, 0, 0, 1.7, 0.5, 1.15, { skin: 'stucco', tint: '#9d988b', low: 0.75 }),
+  );
   site.mason.at(0.1, 0.37, 0, 0.3, () =>
-    site.mason.box(0, 0, 0, 1.45, 0.06, 0.95, { skin: 'boulders', tint: '#b3ad9e' }),
+    site.mason.box(0, 0, 0, 1.45, 0.06, 0.95, { skin: 'stucco', tint: '#b3ad9e' }),
   );
 };
 
 /** A trunk to sit on. */
 const logSeat: Maker = (site) => {
   const y = foot(site, 0, 0, -0.2);
-  site.mason.beam([-1.05, y, 0], [1.05, y + 0.02, 0.05], 0.44, BARK, 0.44);
+  lyingTrunk(site, [-1.05, y, 0], [1.05, y + 0.02, 0.05], 0.24, 0.22);
   for (const s of [-1, 1]) {
-    site.mason.box(s * 1.06, y - 0.19, s > 0 ? 0.05 : 0, 0.03, 0.38, 0.38, END);
+    site.mason.placed(s * 1.05, y, s > 0 ? 0.05 : 0, [0, 0, -s], [s, 0, 0], () =>
+      site.mason.lathe(
+        [
+          [0.22, 0],
+          [0.001, 0.02],
+        ],
+        9,
+        END,
+        { sharp: true },
+      ),
+    );
   }
 };
 

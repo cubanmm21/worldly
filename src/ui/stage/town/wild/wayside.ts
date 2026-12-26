@@ -16,7 +16,7 @@ type Maker = (site: Site) => void;
 
 const WOOD: Coat = { skin: 'timber', tint: '#b89a74' };
 const OLD_WOOD: Coat = { skin: 'timber', tint: '#8f8474', low: 0.75 };
-const STONE: Coat = { skin: 'rubble', tint: '#b3ad9f', low: 0.75 };
+const STONE: Coat = { skin: 'stucco', tint: '#b3ad9f', low: 0.75 };
 const MOSS: Coat = { skin: 'turf', tint: '#7f9a58' };
 const CHAR: Coat = { skin: 'timber', tint: '#3b342e' };
 
@@ -170,7 +170,7 @@ const standingStone: Maker = (site) => {
           [0.001, tall + 0.08],
         ],
         7,
-        { skin: 'boulders', tint: site.pick(['#a5a398', '#979488', '#b0aa9c']), low: 0.7 },
+        { skin: 'stucco', tint: site.pick(['#a5a398', '#979488', '#b0aa9c']), low: 0.7 },
         { squash: 0.55 },
       );
     },
@@ -191,7 +191,7 @@ const standingStone: Maker = (site) => {
 /** One that fell. */
 const fallenStone: Maker = (site) => {
   site.mason.at(0, foot(site, 0, 0, 0.16), 0, 0.3, () => {
-    site.mason.box(0, 0, 0, 2.5, 0.5, 0.95, { skin: 'boulders', tint: '#9f9b8e', low: 0.8 });
+    site.mason.box(0, 0, 0, 2.5, 0.5, 0.95, { skin: 'stucco', tint: '#9f9b8e', low: 0.8 });
     site.mason.box(-0.4, 0.48, 0.1, 1.3, 0.05, 0.6, MOSS);
   });
 };
@@ -225,9 +225,9 @@ const barrowDoor: Maker = (site) => {
   const m = site.mason;
   const y = foot(site, 0, 0, 0.3);
   for (const s of [-1, 1])
-    m.box(s * 0.85, y, 0, 0.55, 1.95, 0.7, { skin: 'boulders', tint: '#a09b8e' });
-  m.box(0, y + 1.9, 0, 2.6, 0.5, 0.85, { skin: 'boulders', tint: '#aaa497' });
-  m.box(0, y, -0.18, 1.25, 1.95, 0.3, { skin: 'boulders', tint: '#6f6b62' });
+    m.box(s * 0.85, y, 0, 0.55, 1.95, 0.7, { skin: 'stucco', tint: '#a09b8e' });
+  m.box(0, y + 1.9, 0, 2.6, 0.5, 0.85, { skin: 'stucco', tint: '#aaa497' });
+  m.box(0, y, -0.18, 1.25, 1.95, 0.3, { skin: 'stucco', tint: '#6f6b62' });
   m.box(0, y + 2.38, -0.05, 2.3, 0.12, 0.75, MOSS);
 };
 
@@ -277,7 +277,7 @@ const coinWell: Maker = (site) => {
     const [x, z] = [Math.sin(turn) * 0.95, Math.cos(turn) * 0.95];
     m.at(x, foot(site, x, z, 0.15), z, turn, () => {
       m.box(0, 0, 0, 0.58, 0.62 + (i % 3) * 0.05, 0.42, {
-        skin: 'boulders',
+        skin: 'stucco',
         tint: '#9d998d',
         low: 0.75,
       });
@@ -316,7 +316,7 @@ const boat: Maker = (site) => {
   };
   for (let i = 0; i < 5; i++) {
     for (let k = 0; k < 6; k++) {
-      m.quad(ring(i + 1, k), ring(i, k), ring(i, k + 1), ring(i + 1, k + 1), hull);
+      m.quad(ring(i, k), ring(i + 1, k), ring(i + 1, k + 1), ring(i, k + 1), hull);
     }
   }
   m.beam([0, 0.8, -2.2], [0, 0.8, 2.2], 0.08, WOOD);
