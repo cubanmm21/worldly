@@ -201,7 +201,8 @@ describe('Cast', () => {
     const oak = castPlaces(atMoment({ flags: ['a3-pell-dead'] }), gameData);
     const { x, z } = oak[0]!;
     const moment = { seconds: STEP, x, z, places: oak, cloaks: [], seenFrom: unseen };
-    cast.update({ ...moment, deadline: Infinity });
+    // Even when a battle leaves no time for it.
+    for (let i = 0; i < 400; i++) cast.update({ ...moment, deadline: 0 });
     expect(cast.shows('pell-harker')).toBe(true);
     expect(cast.shows('calt')).toBe(false);
     cast.dispose();

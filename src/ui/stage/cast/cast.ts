@@ -39,6 +39,8 @@ const PACE = 1.4;
 const FILM_TURNS = 0.35;
 /** The size of a child next to a grown person. */
 const CHILD = 0.7;
+/** Milliseconds of each frame in which people are made, even if no time is left. */
+const LEAST = 1.2;
 /** How long someone who is greeted looks at the hero, in seconds. */
 const ATTENTION = 5;
 
@@ -131,7 +133,9 @@ export class Cast {
     if (places !== this.#places) this.#direct(places);
     if (cloaks !== this.#cloaksAt) this.#spread(cloaks);
     this.#meet(moment);
-    while (this.#waiting[0] && performance.now() < deadline) {
+    // A battle uses up the time of every frame, and somebody falls in it whom one must see.
+    const until = Math.max(deadline, performance.now() + LEAST);
+    while (this.#waiting[0] && performance.now() < until) {
       const step = this.#waiting[0].work.next();
       if (!step.done) continue;
       this.#players.push(step.value);
