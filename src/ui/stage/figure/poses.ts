@@ -335,9 +335,9 @@ function camp(out: Stance, held: Moment): void {
     leg.knee.set(0.3, 1, 0.4);
     leg.yaw = 0.25;
   }
-  setArm(out.arms[near], [-0.02, -0.215, 0.3], [-0.9, 0.1, 0.35], 0.45, [1, -0.5, -0.2]);
+  setArm(out.arms[near], [0.02, -0.15, 0.31], [-0.35, -0.1, 0.9], 0.45, [1, -0.5, -0.2]);
   const other: Side = near === 'L' ? 'R' : 'L';
-  setArm(out.arms[other], [0.0, -0.265, 0.3], [-0.9, 0.15, 0.3], 0.3, [1, -0.5, -0.2]);
+  setArm(out.arms[other], [0.04, -0.2, 0.31], [-0.35, -0.2, 0.9], 0.3, [1, -0.5, -0.2]);
 }
 
 /** Lying on the back, asleep. */
