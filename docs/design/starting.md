@@ -16,7 +16,7 @@ From opening the program to taking the first step. Requested by the owner on
 | Entry | Does |
 |---|---|
 | **Continue** | Resumes the latest campaign. Shows the hero's name, place, and day. Hidden if there is none |
-| **New campaign** | Starts character creation |
+| **New campaign** | Starts character creation. Later alone or with friends, who make their party together (see [co-op](coop.md#starting-together)) |
 | **Campaigns** | Every campaign, latest first, to resume or delete |
 | **Settings** | Graphics quality, sound, text size, controls |
 | **Credits** | Including the AI disclosure |

@@ -4,17 +4,22 @@ The owner's wish (2026-12-26), and meant to be **what is unique about this game*
 the line of Pathfinder: Wrath of the Righteous, Kingmaker, and Rogue Trader, in which the other
 players start conversations, make choices, and matter, and do not just watch the host talk.
 
-Co-op itself is built after the single-player game is solid. Its foundation in the conversations
-is laid now (M1-20), because every scene written before it would have to be gone through again.
+It is a **key factor of the game**, not an extra, so everything is built with it in mind from now
+on. Its foundation is laid first (M1-20): who speaks, and whom the world remembers.
 
 ## Decided by the owner
 
-- **One main player** hosts. **Friends join** as a member of the Company or in a plain place in the
-  party, as nobody has to found a Company.
-- **Companion Dialogue Agency** is a setting of the host. When it is on, any player may talk to
-  anyone, with every choice, as if they were the main character.
-- **What is said once is said.** If a friend has used up a one-time choice, nobody is offered it
-  again, the host included.
+- **Every player has full agency, just like the host.** There is no setting for it. Anyone may talk
+  to anyone, with every choice, as if they were the main character. (This replaces a toggle for the
+  host, thought of and dropped on the same day.)
+- **The world remembers whom it dealt with**: the host's character, a certain companion, or the
+  Company as a whole. Reputation and agency are to be a big thing.
+- **What is said once is said.** A one-time choice that one player has used up is offered to nobody
+  again.
+- **Friends start together.** A new campaign can invite friends at once, and they design their party
+  together. Nobody should have to wait until someone can be recruited or a Company founded.
+- **Joining later** is by taking over a recruited member of the party, or a hero that the Company
+  hires. With a Company at its hiring screen, that is quick.
 - When someone starts a conversation, a **notice** offers the others to join:
 
 | Where the friend is | What joining does |
@@ -22,6 +27,38 @@ is laid now (M1-20), because every scene written before it would have to be gone
 | Beside them | Their character turns to the speakers, and the view goes over to the conversation |
 | Near | Their character walks over, then the same |
 | Far away | Only their view goes over. Their character stays where it is |
+
+## Starting together
+
+1. **New campaign** asks: alone, or with friends. With friends, a gathering place opens, and the
+   host invites up to three.
+2. Everyone makes their hero **at the same time**, in the seven steps there are
+   ([starting](starting.md#new-campaign-making-a-hero)). All see each other's heroes standing
+   together in the land, as they take shape.
+3. **Ties between them** (proposed): each pair may pick how they know each other: siblings, old
+   friends, rivals, one in the other's debt. Conversations can use it.
+4. The game begins when all are ready. All of them have lived in Ashfield all their lives, so all
+   walk in on the same road, and **the Prologue happens to all of them**, not to the host alone.
+
+"Host" then only means whose machine keeps the campaign.
+
+## Reputation: whom the world remembers
+
+There is none in the game yet. Three layers, each for its own question:
+
+| Layer | Belongs to | Example |
+|---|---|---|
+| **Personal** | One person's opinion of one character | An innkeeper likes your friend, who paid the debt, and not you, who laughed |
+| **Local and factional** | What a village, a guild, or the Crown thinks of one character | The friend is welcome in Elford; you are watched |
+| **The Company** | What the same people think of the Company as a whole | Each member's deeds rub off on it, and its name on each member |
+
+- Word travels: what was done to one person is known to their friends, then to the village, weaker at
+  each step. It needs someone to have seen it.
+- A stranger judges a character by the name of the company they keep, until they know them.
+- It shows in what people say and do (greetings, prices, closed doors, help in a fight), and rarely
+  as a number.
+- A friend with a good name is a reason to let *them* do the talking. That is how every player matters.
+- It is as useful alone: companions have names of their own, too.
 
 ## How it works
 
@@ -45,21 +82,22 @@ briefly and naming who did it.
 
 | Trouble | Proposed answer |
 |---|---|
-| A friend could end or turn the main story while the host is out hunting | A few scenes are marked as **crossroads**: they call everyone together, all players pick, and the most picks win. Who breaks a tie, or whether the host always decides: **open, for the owner** |
-| A friend could kill or insult someone the host needs | The host can turn agency off at any time. Later perhaps levels: talk only, all but crossroads, everything |
+| One player could end or turn the main story while the others are elsewhere | A few scenes are marked as **crossroads**: they call everyone together, all pick, and the most picks win. In a tie, the pick of whoever began the conversation counts. The host has no more say than anyone |
+| With full agency for all, one player can spoil a campaign for the rest | Whom one invites is the protection. The host can always remove a player, whose hero then stays as a companion |
 | Choices that take hours move the clock for everyone | Only the speaker is busy for that long. A long rest or a journey needs everyone's yes |
-| The party's money is one purse | A friend spends from it up to a sum that the host sets |
-| Scenes that speak to the one the Prologue is about | Marked as the hero's own. If a friend comes, the person asks for the hero, in a line of their own, and never with a grey button |
-| Twice the writing if everyone reacted to every speaker | Lines are written for *the speaker*. Only where it pays does a scene have lines for a friend |
+| Money | One purse, open to all, and a list of who spent what |
+| Scenes made for one hero | Written for *the one it is about*, who may be any player, or for all of them |
+| Twice the writing if everyone reacted to every speaker | Lines are written for the speaker, and picked by reputation. Only where it pays does a scene have lines for a certain person |
 
 ## Open questions, for when it starts
 
-- What friends can do in dialogue while agency is off: at least pick a choice as a suggestion that
-  the speaker sees (proposed).
 - How far apart players may go, and what the clock does while one of them reads.
 - What a friend's death means, as death is permanent.
-- Whether a friend's character can come back in their own campaign, and who plays it when the
-  friend is away.
+- Whether a hero can come back in the player's own campaign, and who plays them while the player is
+  away.
+- **How the machines find each other.** The game has no network access today, and the security rules
+  allow none without the owner's approval. Steam's own invitations would be the easiest for
+  players; without Steam it needs another way.
 
 ## What it asks of everything built from now on
 
@@ -76,5 +114,6 @@ by the campaign, and choices are actions. In the way, and M1-20's work:
 - `state.scene` is one conversation for the whole game, without a speaker.
 - `conditions.ts`, `text.ts`, and `effects.ts` ask `playerOf` for traits, race, and background,
   where they should ask the speaker. Skills ask the whole party, wherever it is.
+- There is no reputation of any kind.
 - No choice can be marked as one-time. A scene has to set a flag by hand for that, and nobody is
   remembered as the one who said it.

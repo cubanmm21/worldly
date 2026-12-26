@@ -20,6 +20,7 @@ in progress. See [CLAUDE.md](../CLAUDE.md) for the workflow.
 | M5 | Work | Context-aware quests offered by settlements, and the secret questlines of Jake and Christian ([people.md](design/people.md)) | todo |
 | M6 | The Company | Founding a company, hero roster, paid missions, resurrection | todo |
 | M7 | Rebellion | Main story, from [Ashfield](design/ashfield.md) on, and the decay of civil order | todo |
+| M8 | [Co-op](design/coop.md) | Friends invited at the start of a campaign or later, a party designed together, every player with full agency. A key factor of the game: its foundation is M1-20 and M1-21, and a small trial over a network comes long before the rest | todo |
 | M8 | Release polish | Art pass, settings, accessibility, Steam readiness | todo |
 
 Systems covered by each milestone are described in the
@@ -76,6 +77,7 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-18 | Lineage instead of homeland: the hero has lived in Ashfield all their life. New words for the step in creation and for every background, and an opening that fits someone who is at home there (see [starting](design/starting.md#lineage-not-homeland)). Written with the owner | M1-16 | todo |
 | M1-19 | The dialogue camera: over the shoulder or wherever both speakers are seen best, worked out for each spot, with changes between the speakers; and mouths that move while people talk. Asked for by the owner, 2026-12-26 | M1-15 | in progress |
 | M1-20 | Conversations know who speaks and what was said: a speaker for each conversation, one-time choices as a mark in the data, and a memory of who made which. The foundation of [co-op](design/coop.md), and useful alone: nobody repeats themselves | M1-19 | todo |
+| M1-21 | Reputation: people, places, and factions remember each character they dealt with, and the Company as a whole; word travels; it shows in what people say and do. Starts with its design doc, from the outline in [co-op](design/coop.md#reputation-whom-the-world-remembers) | M1-20 | todo |
 
 ## M3: Fight
 
@@ -98,9 +100,6 @@ whole game together and decide what needs review and polish before anything new 
 
 ## Later (unscheduled)
 
-- **Co-op** (the owner wants it, 2026-12-26), as what is unique about this game: friends start
-  conversations and drive the story like the main player. After the single-player game is solid; its
-  foundation is M1-20. See [co-op](design/coop.md).
 - Local image generation (for example ComfyUI or Stable Diffusion) connected
   to the asset manifest, so placeholders can be regenerated from stored
   prompts.
