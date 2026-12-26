@@ -23,6 +23,28 @@ const VERTEX = /* glsl */ `
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
+/**
+ * Replaces broken pixels (results of dividing by zero at the edges of thin
+ * triangles) with a neighbour. Left in, blur would spread each into a black
+ * square.
+ */
+const MEND = {
+  uniforms: { tDiffuse: { value: null }, uPixel: { value: new Vector2() } },
+  vertexShader: VERTEX,
+  fragmentShader: /* glsl */ `
+    varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform vec2 uPixel;
+    bool broken(vec3 c) { return any(isnan(c)) || any(isinf(c)); }
+    void main() {
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      for (int i = 1; i <= 4 && broken(c); i++) {
+        c = texture2D(tDiffuse, vUv + uPixel * vec2(float(i), float(i % 2))).rgb;
+      }
+      if (broken(c)) c = vec3(0.05);
+      gl_FragColor = vec4(max(c, 0.0), 1.0);
+    }`,
+};
+
 /** Blurs one way, more the farther a row is from the line in focus. */
 const TILT = {
   uniforms: {
@@ -78,6 +100,7 @@ export class Finish {
   readonly #composer: EffectComposer;
   readonly #across = new ShaderPass(TILT);
   readonly #down = new ShaderPass(TILT);
+  readonly #mend = new ShaderPass(MEND);
   readonly #grade = new ShaderPass(GRADE);
   readonly #bloom = new UnrealBloomPass(new Vector2(1, 1), 0.32, 0.7, 0.9);
   #height = 1;
@@ -87,6 +110,7 @@ export class Finish {
     const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
     this.#composer = new EffectComposer(renderer, target);
     this.#composer.addPass(new RenderPass(scene, camera));
+    this.#composer.addPass(this.#mend);
     this.#composer.addPass(this.#bloom);
     this.#composer.addPass(this.#across);
     this.#composer.addPass(this.#down);
@@ -98,6 +122,11 @@ export class Finish {
   resize(width: number, height: number, pixelRatio: number): void {
     this.#composer.setPixelRatio(pixelRatio);
     this.#composer.setSize(width, height);
+    this.#set(
+      this.#mend,
+      'uPixel',
+      new Vector2(1 / (width * pixelRatio), 1 / (height * pixelRatio)),
+    );
     this.#width = width;
     this.#height = height;
   }

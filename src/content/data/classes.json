@@ -2,19 +2,21 @@
   "$schema": "./classes.schema.json",
   "classes": [
     {
-      "id": "soldier",
-      "name": "Soldier",
-      "description": "You stood in the line and lived. Steady with spear and shield, and hard to frighten.",
-      "mainAttribute": "grit",
+      "id": "fighter",
+      "name": "Fighter",
+      "tier": "base",
+      "description": "You stood in the line and lived. Strong enough to put a shield, a boot, or a whole man where you want them.",
+      "mainAttribute": "might",
       "skills": {
         "melee": 2,
         "athletics": 1
       }
     },
     {
-      "id": "hunter",
-      "name": "Hunter",
-      "description": "You know the woods and what walks in them. A good shot, a better tracker.",
+      "id": "ranger",
+      "name": "Ranger",
+      "tier": "base",
+      "description": "You read the land the way others read letters: who passed, how long ago, and what they were running from. A good shot, too.",
       "mainAttribute": "grace",
       "skills": {
         "archery": 2,
@@ -22,8 +24,20 @@
       }
     },
     {
+      "id": "scholar",
+      "name": "Scholar",
+      "tier": "base",
+      "description": "You notice what others walk past, and you have read books that should have been burned. A few of the things in them work.",
+      "mainAttribute": "wits",
+      "skills": {
+        "lore": 2,
+        "medicine": 1
+      }
+    },
+    {
       "id": "cutpurse",
       "name": "Cutpurse",
+      "tier": "base",
       "description": "Quick hands, quiet feet, and an eye for the way out. You strike where it hurts.",
       "mainAttribute": "grace",
       "skills": {
@@ -34,6 +48,7 @@
     {
       "id": "physic",
       "name": "Physic",
+      "tier": "base",
       "description": "You set bones, stitch wounds, and brew bitter things that work. Everyone is glad of you too late.",
       "mainAttribute": "wits",
       "skills": {
@@ -44,6 +59,7 @@
     {
       "id": "wayfarer",
       "name": "Wayfarer",
+      "tier": "base",
       "description": "Teller of tales, singer of songs, carrier of news. You keep hearts up, and doors open for you.",
       "mainAttribute": "charm",
       "skills": {
@@ -52,8 +68,119 @@
       }
     },
     {
+      "id": "guardian",
+      "name": "Guardian",
+      "tier": "advanced",
+      "from": ["fighter"],
+      "description": "The wall others stand behind. You choose where the line is, and it holds.",
+      "mainAttribute": "grit",
+      "skills": {
+        "melee": 2,
+        "athletics": 2
+      }
+    },
+    {
+      "id": "reaver",
+      "name": "Reaver",
+      "tier": "advanced",
+      "from": ["fighter"],
+      "description": "You have learned what fear is for. Heavy weapons, no way back, and nobody wants to be first.",
+      "mainAttribute": "might",
+      "skills": {
+        "melee": 3,
+        "athletics": 1
+      }
+    },
+    {
+      "id": "outrider",
+      "name": "Outrider",
+      "tier": "advanced",
+      "from": ["ranger", "fighter"],
+      "description": "First out and last home. You fight on the move, and never where they expected you.",
+      "mainAttribute": "grace",
+      "skills": {
+        "archery": 2,
+        "melee": 1,
+        "survival": 1
+      }
+    },
+    {
+      "id": "warden",
+      "name": "Warden",
+      "tier": "advanced",
+      "from": ["ranger"],
+      "description": "The wild keeps its own law, and you speak for it. Beasts know you; trespassers find out.",
+      "mainAttribute": "will",
+      "skills": {
+        "survival": 3,
+        "archery": 1
+      }
+    },
+    {
+      "id": "sage",
+      "name": "Sage",
+      "tier": "advanced",
+      "from": ["scholar"],
+      "description": "You have stopped asking whether the old words work, and begun asking what they cost.",
+      "mainAttribute": "will",
+      "skills": {
+        "lore": 3,
+        "medicine": 1
+      }
+    },
+    {
+      "id": "alchemist",
+      "name": "Alchemist",
+      "tier": "advanced",
+      "from": ["scholar", "physic"],
+      "description": "Salts, spirits, and a singed sleeve. You carry answers in glass, and throw the loud ones.",
+      "mainAttribute": "wits",
+      "skills": {
+        "lore": 2,
+        "medicine": 2
+      }
+    },
+    {
+      "id": "shadow",
+      "name": "Shadow",
+      "tier": "advanced",
+      "from": ["cutpurse"],
+      "description": "Doors, guards, and the hour of night are things that happen to other people.",
+      "mainAttribute": "grace",
+      "skills": {
+        "stealth": 3,
+        "melee": 1
+      }
+    },
+    {
+      "id": "surgeon",
+      "name": "Surgeon",
+      "tier": "advanced",
+      "from": ["physic"],
+      "description": "Steady hands on a battlefield. You know how a body is kept alive, and so how it is not.",
+      "mainAttribute": "wits",
+      "skills": {
+        "medicine": 3,
+        "melee": 1
+      }
+    },
+    {
+      "id": "herald",
+      "name": "Herald",
+      "tier": "advanced",
+      "from": ["wayfarer"],
+      "description": "Your voice carries over a battle, and people do what it says before they know why.",
+      "mainAttribute": "charm",
+      "skills": {
+        "persuasion": 3,
+        "lore": 1
+      }
+    },
+    {
       "id": "knight",
       "name": "Knight",
+      "tier": "regional",
+      "from": ["guardian"],
       "cultureId": "aldermark",
       "description": "Sworn, armoured, and trained since childhood to stand between danger and those behind you.",
       "mainAttribute": "might",
@@ -65,6 +192,8 @@
     {
       "id": "huskarl",
       "name": "Huskarl",
+      "tier": "regional",
+      "from": ["reaver"],
       "cultureId": "skerrin",
       "description": "Axe-bearer of a jarl's own hall. You hit first, hit hardest, and sing about it after.",
       "mainAttribute": "might",
@@ -76,6 +205,8 @@
     {
       "id": "samurai",
       "name": "Samurai",
+      "tier": "regional",
+      "from": ["guardian"],
       "cultureId": "kaihara",
       "description": "Bound by duty and a lifetime of drill. One breath, one step, one cut.",
       "mainAttribute": "will",
@@ -87,6 +218,8 @@
     {
       "id": "duellist",
       "name": "Duellist",
+      "tier": "regional",
+      "from": ["shadow"],
       "cultureId": "valdoro",
       "description": "A blade for hire with a perfect bow and no patience for armour. You make fools of stronger fighters.",
       "mainAttribute": "grace",
@@ -98,6 +231,8 @@
     {
       "id": "faris",
       "name": "Faris",
+      "tier": "regional",
+      "from": ["outrider"],
       "cultureId": "qasiri",
       "description": "A rider schooled in lance, verse, and courtesy, as deadly at a distance as up close.",
       "mainAttribute": "charm",
@@ -110,6 +245,8 @@
     {
       "id": "keshik",
       "name": "Keshik",
+      "tier": "regional",
+      "from": ["outrider"],
       "cultureId": "oruun",
       "description": "Guard of the khan's own tent. You loose arrows the way others draw breath.",
       "mainAttribute": "grace",

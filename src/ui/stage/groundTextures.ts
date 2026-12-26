@@ -130,7 +130,7 @@ const PAINTERS: Readonly<Record<(typeof LAYERS)[number], Painter>> = {
       p.set(x, y, rgb(r > 0.6 ? '#f1e6c8' : r > 0.3 ? '#a98f63' : '#8f8474')),
     );
   },
-  snow: (p) => blotches(p, ['#c6cfda', '#d6dde4', '#e4e8ec', '#eff1f2'].map(rgb), 61, 0.2),
+  snow: (p) => blotches(p, ['#a9b6c6', '#b9c4d0', '#c8d0d8', '#d4dade'].map(rgb), 61, 0.2),
   litter: (p) => {
     blotches(p, ['#5a5a52', '#67665c', '#737064', '#7f7a6c'].map(rgb), 71);
     scatter(p, 700, 72, (x, y, r) => {

@@ -23,8 +23,27 @@
             "maxLength": 80,
             "description": "Name shown to the player."
           },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "base",
+              "advanced",
+              "regional"
+            ],
+            "description": "Base classes can be started as; advanced and regional ones are learned later."
+          },
+          "from": {
+            "description": "The classes that must be practised first. Left out for base classes.",
+            "minItems": 1,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
           "cultureId": {
-            "description": "For a regional class: the culture that teaches it. Left out for common classes.",
+            "description": "For a regional class: the culture whose masters teach it.",
             "type": "string",
             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
@@ -72,6 +91,7 @@
         "required": [
           "id",
           "name",
+          "tier",
           "description",
           "mainAttribute",
           "skills"

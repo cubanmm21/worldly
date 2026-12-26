@@ -10,10 +10,13 @@ import { backgroundSchema, startingClasses } from '../core/character';
 import { brokenLinks, gameData, loadTable } from './gameData';
 
 describe('the real game data', () => {
-  it('gives every culture exactly one regional class, plus the common ones', () => {
-    const common = Object.values(gameData.classes).filter((c) => c.cultureId === undefined);
+  it('gives every culture a regional class, and every base class somewhere to grow', () => {
+    const classes = Object.values(gameData.classes);
     for (const culture of Object.values(gameData.cultures)) {
-      expect(startingClasses(gameData, culture.id)).toHaveLength(common.length + 1);
+      expect(classes.some((c) => c.cultureId === culture.id)).toBe(true);
+    }
+    for (const base of startingClasses(gameData)) {
+      expect(classes.some((c) => c.from?.includes(base.id))).toBe(true);
     }
   });
 

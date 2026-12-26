@@ -98,7 +98,9 @@ uniform float uShroud;
 uniform float uReveal;
 
 float lookHash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
+  // Far from the world's corner, large numbers would lose their fine digits.
+  p = mod(p, 977.0);
+  p = fract(p * vec2(0.12334, 0.45621) * 7.3);
   p += dot(p, p + 45.32);
   return fract(p.x * p.y);
 }

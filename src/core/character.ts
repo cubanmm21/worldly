@@ -78,14 +78,26 @@ export const PLAYER_ID = 'player';
 const rank = z.int().min(0).max(MAX_RANK);
 const text = z.string().min(1).max(600);
 
+/** The tiers of classes, from the ones anyone can start as to the rarest. */
+export const CLASS_TIERS = ['base', 'advanced', 'regional'] as const;
+
 /** Schema for one class. */
 export const classSchema = z
   .strictObject({
     id: idSchema.describe('Unique class ID, e.g. "samurai".'),
     name: nameSchema.describe('Name shown to the player.'),
+    tier: z
+      .enum(CLASS_TIERS)
+      .describe('Base classes can be started as; advanced and regional ones are learned later.'),
+    from: z
+      .array(idSchema)
+      .min(1)
+      .max(2)
+      .optional()
+      .describe('The classes that must be practised first. Left out for base classes.'),
     cultureId: idSchema
       .optional()
-      .describe('For a regional class: the culture that teaches it. Left out for common classes.'),
+      .describe('For a regional class: the culture whose masters teach it.'),
     description: text.describe('A sentence or two for the character creation screen.'),
     mainAttribute: attributeSchema.describe(
       'Starts one higher, and grows with every second level.',
@@ -179,11 +191,9 @@ export function lookup<T>(table: Readonly<Record<string, T>>, id: string, what: 
   return found;
 }
 
-/** The classes someone from a culture can start as: common ones, then their own. */
-export function startingClasses(data: CharacterData, cultureId: string): CharacterClass[] {
-  return Object.values(data.classes).filter(
-    (c) => c.cultureId === undefined || c.cultureId === cultureId,
-  );
+/** The classes a new character can start as. The others are learned in the world. */
+export function startingClasses(data: CharacterData): CharacterClass[] {
+  return Object.values(data.classes).filter((c) => c.tier === 'base');
 }
 
 /**
@@ -207,8 +217,8 @@ export function problemWithChoices(
   if (traits.some((t) => t.opposite !== undefined && choices.traits.includes(t.opposite))) {
     return 'Those two traits contradict each other.';
   }
-  if (!startingClasses(data, choices.cultureId).some((c) => c.id === choices.classId)) {
-    return 'That class is only taught in another land.';
+  if (!startingClasses(data).some((c) => c.id === choices.classId)) {
+    return 'That class must be learned from a master.';
   }
   lookup(data.backgrounds, choices.backgroundId, 'background');
   return undefined;

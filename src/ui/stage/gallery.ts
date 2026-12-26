@@ -34,6 +34,9 @@ export interface Exhibit {
 /** Everything the gallery can show, by the name used in the address. */
 const EXHIBITS: Readonly<Record<string, (look: Look) => Promise<Exhibit>>> = {
   empty: () => Promise.resolve({ group: new Group() }),
+  figures: async (l) => (await import('./figure/exhibits')).showFigures(l),
+  figure: async (l) => (await import('./figure/exhibits')).showFigure(l),
+  walk: async (l) => (await import('./figure/exhibits')).showWalk(l),
   houses: async (l) => (await import('./town/exhibits')).houses(l),
   fixtures: async (l) => (await import('./town/exhibits')).fixtures(l),
   town: async (l) => (await import('./town/exhibits')).town(l),

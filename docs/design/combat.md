@@ -62,7 +62,8 @@ Hovering shows where one can go, whom one can reach, the odds, and why.
 - Damage: weapon power + half the skill bonus, ± 20%, minus armour, at least 1.
 - One hit in twenty is **critical**: half again as much, ignoring armour.
 - Conditions: bleeding, burning, stunned, prone, weakened, marked, rallied.
-- Abilities come from classes, one each at levels 1, 2, 4, and 6, and cost
+- Abilities come from classes ([the starters](characters.md#the-starters)
+  first), one each at class ranks 1, 2, 4, and 6, and cost
   **stamina** (`6 + Will`, 1 back each turn).
 
 ## Going down, and dying

@@ -161,6 +161,8 @@ into GitHub Releases.
 | 2026-12-26 | World and main story: a hybrid. The land, roads, and ordinary towns are generated; the main story runs through handcrafted towns, dungeons, characters, and set pieces that the generator must place in every world. The story refers to roles ("the capital"), never to fixed spots. See [open-world.md](open-world.md#handcrafted-places). |
 | 2026-12-26 | The opening must give the hero a personal reason to go to the tavern that night. See [starting.md](starting.md#the-hook). |
 | 2026-12-26 | Combat takes place in the world where the party stands, like Divinity and Baldur's Gate 3, instead of on a separate battle screen in the style of Final Fantasy. Scenery takes part: cover, high ground, breakables, shoving, surfaces. See [combat.md](combat.md). |
+| 2026-12-26 | Starter classes: Fighter (shoving and knockback), Ranger (tracking and exploration), and Scholar (inspection and small magic) are built first. Fighter and Ranger replace Soldier and Hunter. See [characters.md](characters.md#the-starters). |
+| 2026-12-26 | Classes work like the Final Fantasy job system, in three tiers: base classes to start with, advanced ones that grow from them, and regional ones (Samurai, Faris, ...) learned from a master in that land. Nobody starts as a regional class any more. |
 
 ## Open questions
 

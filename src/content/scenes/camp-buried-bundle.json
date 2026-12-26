@@ -95,7 +95,7 @@
             {
               "any": [
                 {
-                  "class": "hunter"
+                  "class": "ranger"
                 },
                 {
                   "background": "poacher"
@@ -157,7 +157,7 @@
                   }
                 },
                 {
-                  "class": "soldier"
+                  "class": "fighter"
                 },
                 {
                   "class": "knight"

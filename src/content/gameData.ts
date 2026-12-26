@@ -80,7 +80,15 @@ export function brokenLinks(data: GameContent): string[] {
     if (!Object.hasOwn(table, id)) problems.push(`${where} names "${id}", which does not exist.`);
   };
   for (const c of Object.values(data.classes)) {
-    if (c.cultureId !== undefined) need(data.cultures, c.cultureId, `Class "${c.id}"`);
+    const where = `Class "${c.id}"`;
+    if (c.cultureId !== undefined) need(data.cultures, c.cultureId, where);
+    for (const id of c.from ?? []) need(data.classes, id, where);
+    if ((c.tier === 'base') !== (c.from === undefined)) {
+      problems.push(`${where} must name the classes it grows from, unless it is a base class.`);
+    }
+    if ((c.tier === 'regional') !== (c.cultureId !== undefined)) {
+      problems.push(`${where} must name a culture if it is regional, and only then.`);
+    }
   }
   for (const t of Object.values(data.traits)) {
     if (t.opposite === undefined) continue;

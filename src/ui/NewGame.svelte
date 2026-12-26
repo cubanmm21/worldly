@@ -57,13 +57,7 @@
   leaveToFate();
 
   const cultures = $derived(Object.values(content.cultures));
-  const culture = $derived(content.cultures[cultureId]);
-  const classes = $derived(
-    startingClasses(content, cultureId).map((c) => ({
-      ...c,
-      note: c.cultureId === undefined ? undefined : `of ${culture?.name}`,
-    })),
-  );
+  const classes = $derived(startingClasses(content));
   const choices = $derived({
     id: 'preview',
     name: name.trim() || 'Nameless',
@@ -79,18 +73,10 @@
   /** The finished character, once every choice is made. */
   const preview = $derived(problem === undefined ? createCharacter(content, choices) : undefined);
 
-  // A regional class cannot follow the player to another homeland.
-  $effect(() => {
-    if (!classes.some((c) => c.id === classId)) classId = classes[0]?.id ?? '';
-  });
-
   /** Fills in every choice at random. */
   function leaveToFate(): void {
     cultureId = dice.pick(Object.values(session.content.cultures)).id;
-    // Regional classes are the interesting ones, so fate favours them.
-    const chosen = dice.weighted(startingClasses(session.content, cultureId), (c) =>
-      c.cultureId === undefined ? 1 : 4,
-    );
+    const chosen = dice.pick(startingClasses(session.content));
     classId = chosen.id;
     backgroundId = dice.pick(Object.values(session.content.backgrounds)).id;
     traits = randomTraits(dice, session.content);
@@ -142,7 +128,7 @@
       />
     </label>
     <button class="link-button suggest" type="button" onclick={suggestName}>
-      Suggest a name from {culture?.name}
+      Suggest a name from {content.cultures[cultureId]?.name}
     </button>
 
     <ChoiceList legend="Homeland" options={cultures} bind:value={cultureId} />

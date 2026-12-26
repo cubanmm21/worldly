@@ -27,7 +27,7 @@ const choices: CharacterChoices = {
   id: PLAYER_ID,
   name: 'Hoshino Ren',
   cultureId: 'kaihara',
-  classId: 'samurai',
+  classId: 'scholar',
   backgroundId: 'novice',
   traits: ['patient', 'curious'],
   points: { might: 2, grace: 1, grit: 1, wits: 1, will: 1, charm: 0 },
@@ -37,18 +37,18 @@ describe('createCharacter', () => {
   it('adds up class, background, and points', () => {
     const c = createCharacter(gameData, choices);
     characterSchema.parse(c);
-    expect(c.attributes).toEqual({ might: 5, grace: 4, grit: 4, wits: 4, will: 5, charm: 3 });
-    expect(c.skills.lore.rank).toBe(2); // 1 from Samurai, 1 from Lapsed novice
+    expect(c.attributes).toEqual({ might: 5, grace: 4, grit: 4, wits: 5, will: 4, charm: 3 });
+    expect(c.skills.lore.rank).toBe(3); // 2 from Scholar, 1 from Lapsed novice
     expect(c.health).toBe(maxHealth(c));
-    // Lore: rank 2 + Wits 4 + Curious 1.
-    expect(skillBonus(gameData, c, 'lore')).toBe(7);
+    // Lore: rank 3 + Wits 5 + Curious 1.
+    expect(skillBonus(gameData, c, 'lore')).toBe(9);
   });
 
   it('refuses choices that break a rule', () => {
     const problem = (change: Partial<CharacterChoices>) =>
       problemWithChoices(gameData, { ...choices, ...change });
     expect(problem({})).toBeUndefined();
-    expect(problem({ cultureId: 'skerrin' })).toMatch(/another land/);
+    expect(problem({ classId: 'samurai' })).toMatch(/master/);
     expect(problem({ traits: ['brave', 'cautious'] })).toMatch(/contradict/);
     expect(problem({ traits: ['brave', 'brave'] })).toMatch(/different/);
     expect(problem({ points: { ...choices.points, might: 3 } })).toMatch(/exactly/);
@@ -104,7 +104,7 @@ describe('growth', () => {
     expect(gainXp(gameData, c, 320)).toBe(2); // 100 + 200, with 20 left over
     expect(c.level).toBe(3);
     expect(c.xp).toBe(20);
-    expect(c.attributes.will).toBe(6);
+    expect(c.attributes.wits).toBe(6);
     expect(c.health).toBe(health + 8);
   });
 });

@@ -94,6 +94,8 @@ const PAINT = /* glsl */ `
   colour = mix(colour, rock * mix(vec3(1.0), tint * 2.6, 0.22), mix(rocky, step(0.5, rocky), near));
 float drift = lookNoise(vWorld.xz * 0.045) * 0.7 + lookNoise(vWorld.xz * 0.21) * 0.3;
   float snowy = smoothstep(96.0, 122.0, vWorld.y + drift * 26.0 + grain * 5.0) * smoothstep(0.42, 0.2, steep + grain * 0.1);
+  // Feet and carts keep streets clear.
+  snowy *= smoothstep(0.6, 2.6, vPlace.x + drift * 1.5);
   colour = mix(colour, LAYER(5.0), mix(snowy, step(0.5, snowy), near));
 
   // Broad light and dark patches keep large fields from looking flat.
