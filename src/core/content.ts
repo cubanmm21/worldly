@@ -9,6 +9,7 @@ import type { Animal } from './animals';
 import type { BandKind } from './bands';
 import type { CharacterData } from './character';
 import type { Layout } from './layout';
+import type { Point } from './points';
 import type { Remark } from './remarks';
 import type { FightContent } from './fight/fight';
 import type { Resident } from './residents';
@@ -22,6 +23,8 @@ export interface GameContent extends CharacterData, FightContent {
   /** Kinds of groups of enemies. */
   readonly bands: Readonly<Record<string, BandKind>>;
   readonly scenes: SceneLibrary;
+  /** Things in the world to use. */
+  readonly points: Readonly<Record<string, Point>>;
   /** Short lines said in a bubble, greetings among them. */
   readonly remarks: Readonly<Record<string, Remark>>;
   /** Settlements that are laid out the same in every world. */

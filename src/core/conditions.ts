@@ -10,7 +10,7 @@
  * (TypeScript reports an error until it is handled).
  *
  * Depends on: schema.ts (Zod), ids.ts, character.ts, culture.ts, world.ts,
- * time.ts, party.ts, said.ts; state.ts and content.ts (types).
+ * time.ts, party.ts, places.ts, said.ts; state.ts and content.ts (types).
  */
 import {
   attributeSchema,
@@ -24,6 +24,7 @@ import type { GameContent } from './content';
 import { terrainSchema } from './culture';
 import { idSchema } from './ids';
 import { bestAt, speakerOf, thoseWith } from './party';
+import { areaSchema, isAt } from './places';
 import { saidKeySchema, whoSaid } from './said';
 import { tagged, z } from './schema';
 import type { GameState } from './state';
@@ -77,6 +78,21 @@ const simpleConditions = [
   z.strictObject({
     heard: idSchema.describe('This scene has begun before. Always true inside the scene itself.'),
   }),
+  z.strictObject({ used: idSchema.describe('Someone has used this point.') }),
+  z.strictObject({
+    near: areaSchema.describe('The party is at this place, or anywhere in the settlement or site.'),
+    within: z
+      .number()
+      .min(1)
+      .max(400)
+      .optional()
+      .describe('How near, in metres. For one spot, 10 if left out.'),
+  }),
+  z.strictObject({
+    hours: z
+      .strictObject({ from: z.int().min(0).max(23), until: z.int().min(0).max(23) })
+      .describe('The hour of the day is between these. May go past midnight.'),
+  }),
   z.strictObject({ silver: z.int().min(1).describe('The party has at least this much money.') }),
   z.strictObject({ day: z.int().min(1).describe('At least this many days have passed.') }),
 ] as const;
@@ -121,6 +137,13 @@ export function holds(
     return (
       said !== undefined && (!condition.by || (condition.by === 'speaker') === (said.by === who.id))
     );
+  }
+  if ('used' in condition) return Object.hasOwn(state.used, condition.used);
+  if ('near' in condition) return isAt(state, content, condition.near, condition.within);
+  if ('hours' in condition) {
+    const { from, until } = condition.hours;
+    const { hour } = clockAt(state.hour);
+    return from < until ? hour >= from && hour < until : hour >= from || hour < until;
   }
   if ('heard' in condition) return Object.hasOwn(state.sceneHistory, condition.heard);
   if ('silver' in condition) return state.silver >= condition.silver;

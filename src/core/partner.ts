@@ -11,7 +11,7 @@ import { z } from './schema';
 import type { GameState } from './state';
 
 /** The kinds of partner. "waiting" is an encounter, whose ID is only in the save. */
-export const PARTNER_KINDS = ['person', 'animal', 'waiting'] as const;
+export const PARTNER_KINDS = ['person', 'animal', 'waiting', 'point'] as const;
 
 /** Schema for whom a conversation is with. */
 export const partnerSchema = z.strictObject({ kind: z.enum(PARTNER_KINDS), id: idSchema });
@@ -36,7 +36,12 @@ export function named(partner: Partner, content: GameContent): Voice {
 }
 
 function nameOf({ kind, id }: Partner, content: GameContent): string | undefined {
-  const table = { person: content.residents, animal: content.animals, waiting: {} }[kind];
+  const table = {
+    person: content.residents,
+    animal: content.animals,
+    waiting: {},
+    point: content.points,
+  }[kind];
   // IDs come from saves, so only a table's own entries count.
   return Object.entries<{ readonly name: string }>(table).find(([key]) => key === id)?.[1].name;
 }

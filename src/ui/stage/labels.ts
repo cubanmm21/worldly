@@ -13,7 +13,9 @@ export interface Label {
   /** Where it is in the world, in metres. */
   readonly at: Vector3;
   readonly text: string;
-  /** Chooses its style: "country", "region", "city", "town", "village", "mark", "speech", "you", "band", "blow". */
+  /** What it is called for screen readers, where the text does not say so. */
+  readonly name?: string;
+  /** Chooses its style: "country", "region", "city", "town", "village", "mark", "point", "goal", "speech", "you", "band", "blow". */
   readonly kind: string;
   /** How visible it is with the camera at a height (see cameraRig.ts), from 0 to 1. */
   readonly shown: (height: number) => number;
@@ -89,7 +91,15 @@ function hug(element: HTMLElement): void {
 }
 
 /** Kinds that may overlap others. */
-const FREE: ReadonlySet<string> = new Set(['mark', 'you', 'speech', 'band', 'blow']);
+const FREE: ReadonlySet<string> = new Set([
+  'mark',
+  'point',
+  'goal',
+  'you',
+  'speech',
+  'band',
+  'blow',
+]);
 
 /** Draws labels in an element that covers the picture. */
 export class Labels {
@@ -114,6 +124,7 @@ export class Labels {
       const element = document.createElement(label.onClick ? 'button' : 'span');
       element.className = `label ${label.kind}`;
       element.textContent = label.text;
+      if (label.name !== undefined) element.setAttribute('aria-label', label.name);
       element.hidden = true;
       if (label.onClick) {
         element.tabIndex = -1;

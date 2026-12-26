@@ -18,6 +18,7 @@ import { abilitySchema } from '../core/fight/abilities';
 import { foeSchema } from '../core/fight/foes';
 import { armourSchema, FISTS, weaponSchema } from '../core/fight/gear';
 import { injurySchema } from '../core/fight/injuries';
+import { pointSchema } from '../core/points';
 import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
 import { firstLayout, useLayouts } from '../core/land';
@@ -41,6 +42,7 @@ import layouts from './data/layouts.json';
 import foes from './data/foes.json';
 import injuries from './data/injuries.json';
 import places from './data/places.json';
+import points from './data/points.json';
 import races from './data/races.json';
 import remarks from './data/remarks.json';
 import animals from './data/animals.json';
@@ -65,6 +67,8 @@ const MOST_WORDS = 10;
 interface Table {
   readonly entry: z.ZodType<{ id: string }>;
   readonly file: unknown;
+  /** Whether a game without any is still a game. */
+  readonly mayBeEmpty?: true;
 }
 
 /** Every data file, by name. The file data/<name>.json holds a list called <name>. */
@@ -83,6 +87,7 @@ export const tables = {
   foes: { entry: foeSchema, file: foes },
   injuries: { entry: injurySchema, file: injuries },
   places: { entry: placeTextSchema, file: places },
+  points: { entry: pointSchema, file: points, mayBeEmpty: true },
   races: { entry: raceSchema, file: races },
   remarks: { entry: remarkSchema, file: remarks },
   residents: { entry: residentSchema, file: residents },
@@ -91,10 +96,13 @@ export const tables = {
 } satisfies Record<string, Table>;
 
 /** The schema of a whole data file: its entries under the file's own name. */
-export function fileSchema(name: string, entry: z.ZodType): z.ZodType {
+export function fileSchema(name: string, entry: z.ZodType, mayBeEmpty = false): z.ZodType {
   return z.strictObject({
     $schema: z.string().optional().describe("Path to this file's JSON Schema, for editors."),
-    [name]: z.array(entry).min(1).describe('Every entry. Each ID may appear once.'),
+    [name]: z
+      .array(entry)
+      .min(mayBeEmpty ? 0 : 1)
+      .describe('Every entry. Each ID may appear once.'),
   });
 }
 
@@ -106,8 +114,9 @@ export function loadTable<T extends { id: string }>(
   name: string,
   entry: z.ZodType<T>,
   file: unknown,
+  mayBeEmpty = false,
 ): Readonly<Record<string, T>> {
-  const parsed = fileSchema(name, entry).safeParse(file);
+  const parsed = fileSchema(name, entry, mayBeEmpty).safeParse(file);
   if (!parsed.success) {
     throw new Error(
       `src/content/data/${name}.json has problems:\n${z.prettifyError(parsed.error)}`,
@@ -170,9 +179,6 @@ export function brokenLinks(data: GameContent): string[] {
     if (r.who?.race !== undefined) need(data.races, r.who.race, where);
     if (r.dog?.id !== undefined) need(data.animals, r.dog.id, where);
     problems.push(...remarkProblems(r).map((problem) => `${where} ${problem}`));
-  }
-  for (const r of Object.values(data.residents)) {
-    need(data.scenes, r.sceneId, `Resident "${r.id}"`);
   }
   for (const a of Object.values(data.animals)) {
     need(data.scenes, a.sceneId, `Animal "${a.id}"`);
@@ -250,6 +256,7 @@ function loadGameData(): GameContent {
     foes: loadTable('foes', foeSchema, tables.foes.file),
     injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
+    points: loadTable('points', pointSchema, tables.points.file, true),
     races: loadTable('races', raceSchema, tables.races.file),
     remarks: loadTable('remarks', remarkSchema, tables.remarks.file),
     residents: loadTable('residents', residentSchema, tables.residents.file),

@@ -382,6 +382,28 @@
     font-weight: normal;
   }
 
+  /* Something to use: a small diamond over it. */
+  .labels :global(.point) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .labels :global(.point)::after {
+    display: block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin: auto;
+    content: '';
+    background: #f4e6bf;
+    border: 2px solid #6b4a1e;
+    box-shadow: 0 1px 5px rgb(0 0 0 / 0.6);
+    transform: rotate(45deg);
+  }
+
+  .labels :global(button.point:hover)::after {
+    background: #d9a441;
+  }
+
   .labels :global(.mark) {
     width: 1.7rem;
     height: 1.7rem;

@@ -36,7 +36,8 @@ import { playerOf } from '../../core/party';
 import { SECONDS_PER_HOUR } from '../../core/passTime';
 import { randomRace } from '../../core/race';
 import { animalPlaces, type AnimalPlace } from '../../core/animals';
-import { residentPlaces, type ResidentPlace } from '../../core/residents';
+import { pointPlaces, type PointPlace } from '../../core/points';
+import { residentPlaces, sceneWith, type ResidentPlace } from '../../core/residents';
 import type { GameState } from '../../core/state';
 import { clockAt } from '../../core/time';
 import { nextRemark, pointedOut, wordsOf, type Around, type Pace } from '../../core/remarks';
@@ -112,7 +113,9 @@ const OFFER_EVERY = 6;
 /** From this speed the hero runs, in metres a second. */
 const RUNNING = 4.4;
 
-/** Someone near the player who can be talked to. */
+/** How near a thing to use must be for its mark to show, in metres. */
+const POINTS_WITHIN = 22;
+/** Someone or something near the player that can be used. */
 interface Target {
   readonly id: string;
   readonly x: number;
@@ -209,6 +212,9 @@ export class Stage {
   #partner: { readonly x: number; readonly z: number } | undefined;
   #residents: readonly ResidentPlace[] = [];
   #animals: readonly AnimalPlace[] = [];
+  #points: readonly PointPlace[] = [];
+  /** The marks over things to use nearby, by their IDs. */
+  #pointLabels = new Map<string, Label>();
   readonly #heroAt = new Vector3();
   readonly #cleanUp = new AbortController();
   readonly #steady = new Steady();
@@ -605,6 +611,7 @@ export class Stage {
     this.#hero.setOutfit(startingOutfit(player.classId, player.cultureId, player.appearance.cloth));
     this.#residents = residentPlaces(game, this.#hooks.content);
     this.#animals = animalPlaces(game, this.#hooks.content);
+    this.#points = pointPlaces(game, this.#hooks.content);
     this.#placeWaiting(game, before);
     if (game.scene) this.#speech.hush();
     else if (before && game.remarks.count !== before.remarks.count) this.#hear(game);
@@ -766,7 +773,35 @@ export class Stage {
     this.#heroAt.set(x, y, z);
     this.#hero.group.position.copy(this.#heroAt);
     this.#hero.group.rotation.y = facing;
-    if (this.#frame % OFFER_EVERY === 0) this.#offer();
+    if (this.#frame % OFFER_EVERY !== 0) return;
+    this.#offer();
+    this.#markPoints();
+  }
+
+  /** Puts a mark over each thing to use nearby. */
+  #markPoints(): void {
+    const near = this.#points.filter(
+      (p) => Math.hypot(p.x - this.#walker.x, p.z - this.#walker.z) < POINTS_WITHIN,
+    );
+    const { size } = this.#pointLabels;
+    if (near.length === size && near.every((p) => this.#pointLabels.has(p.point.id))) return;
+    this.#pointLabels = new Map(
+      near.map(({ point: { id, does }, x, z }) => [
+        id,
+        {
+          at: new Vector3(x, this.#ground.surfaceAt(x, z) + 1.5, z),
+          text: '',
+          name: does,
+          kind: 'point',
+          rank: 1,
+          shown: between(0, 90),
+          onClick: () => {
+            this.#approach(`point:${id}`);
+          },
+        },
+      ]),
+    );
+    this.#relabel();
   }
 
   /** Offers to talk to whoever is closest. */
@@ -783,9 +818,19 @@ export class Stage {
     this.#hooks.onPrompt(nearest && { text: nearest.text });
   }
 
-  /** Everyone who can be talked to now. */
+  /** Everyone and everything that can be used now. */
   #targets(): Target[] {
     return [
+      ...this.#points.map(({ point: { id, does }, x, z }) => ({
+        id: `point:${id}`,
+        x,
+        z,
+        text: does,
+        use: () => {
+          this.#partner = { x, z };
+          this.#hooks.act({ type: 'use', pointId: id });
+        },
+      })),
       ...this.#hooks.game().encounters.map((e) => ({
         id: e.id,
         x: e.x,
@@ -799,7 +844,11 @@ export class Stage {
         id: `person:${person.id}`,
         x: person.x,
         z: person.z,
-        text: person.resident ? `Talk to ${person.resident.name}` : 'Greet',
+        text: this.#hasWords(person)
+          ? `Talk to ${person.resident?.name ?? ''}`
+          : person.resident
+            ? `Greet ${person.resident.name}`
+            : 'Greet',
         use: () => {
           this.#speakTo(person);
         },
@@ -816,6 +865,13 @@ export class Stage {
     ];
   }
 
+  /** Whether someone has a dialogue for the hero now. */
+  #hasWords({ resident }: Person): boolean {
+    if (!resident) return false;
+    if (!this.#residents.some((r) => r.resident === resident && !r.indoors)) return false;
+    return sceneWith(this.#hooks.game(), this.#hooks.content, resident) !== undefined;
+  }
+
   /** Pets an animal, which comes to a stop for it. */
   #pet(animal: PackAnimal): void {
     if (!this.#hooks.game().inTown) return;
@@ -824,15 +880,13 @@ export class Stage {
     this.#hooks.act({ type: 'pet', animalId: animal.id });
   }
 
-  /** Talks to someone in a settlement: a dialogue for residents, a line in passing for others. */
+  /** Talks to someone: a dialogue for residents, a line in passing for others. */
   #speakTo(person: Person): void {
     const { x, z } = this.#walker;
     this.#crowd.greet(person, x, z);
-    if (person.resident) {
-      if (this.#hooks.game().inTown) {
-        this.#partner = person;
-        this.#hooks.act({ type: 'talk', residentId: person.resident.id });
-      }
+    if (person.resident && this.#hasWords(person)) {
+      this.#partner = person;
+      this.#hooks.act({ type: 'talk', residentId: person.resident.id });
       return;
     }
     this.#hooks.act({ type: 'greet', personId: person.id });
@@ -992,6 +1046,7 @@ export class Stage {
       this.#you,
       ...this.#placeLabels,
       ...this.#encounterLabels,
+      ...this.#pointLabels.values(),
       ...this.#fights.labels,
       ...(this.#bubble && !this.#cinema ? [this.#bubble] : []),
     ]);

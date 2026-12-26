@@ -71,7 +71,7 @@ describe('residents', () => {
       const talking = applyAction(game, { type: 'talk', residentId: id }, testContent);
       expect(talking.scene?.sceneId).toBe(`resident-${id}`);
     }
-    const away = { ...game, inTown: false };
+    const away = { ...game, inTown: false, position: { x: 10, z: 10 } };
     expect(() => applyAction(away, { type: 'talk', residentId: 'miguel' }, testContent)).toThrow();
   });
 });

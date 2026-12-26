@@ -28,7 +28,9 @@ export type Action =
   | { readonly type: 'pass-time'; readonly minutes: number }
   /** Begin an encounter the player is standing beside. */
   | { readonly type: 'meet'; readonly encounterId: string; readonly by?: string }
-  /** In a settlement: talk to someone who lives there. */
+  /** Use a point: something in the world to look at, open, take, or pull. */
+  | { readonly type: 'use'; readonly pointId: string; readonly by?: string }
+  /** Talk to a handcrafted person who is near. */
   | { readonly type: 'talk'; readonly residentId: string; readonly by?: string }
   /** In a settlement: pet an animal that lives there. */
   | { readonly type: 'pet'; readonly animalId: string; readonly by?: string }

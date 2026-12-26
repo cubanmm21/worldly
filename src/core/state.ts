@@ -27,6 +27,7 @@ import { clearFog, exploredSchema, unexplored } from './fog';
 import { idSchema, nameSchema } from './ids';
 import { firstLayout, landOf, outwardFrom, roadInto, WAY_IN } from './land';
 import { noRemarks, remarksStateSchema } from './remarks';
+import { usedSchema } from './points';
 import { seedRng } from './rng';
 import { saidSchema } from './said';
 import { sceneStateSchema } from './scene';
@@ -134,6 +135,7 @@ export const gameStateSchema = z
     said: saidSchema
       .default({})
       .describe('Choices that can be made only once and were, with who made them.'),
+    used: usedSchema.default({}).describe('Points that were used, with who did so first.'),
     // Saves from before there were remarks begin with none said.
     remarks: remarksStateSchema.default(noRemarks),
     notices: z
@@ -196,6 +198,7 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     sceneHistory: {},
     flags: {},
     said: {},
+    used: {},
     remarks: noRemarks(),
     notices: [],
   };

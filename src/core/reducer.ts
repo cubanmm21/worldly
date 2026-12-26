@@ -16,6 +16,7 @@ import { fightOn, isOver, leaveFight, startFight } from './fights';
 import { treat } from './medicine';
 import { passMinutes } from './passTime';
 import { pet } from './animals';
+import { usePoint } from './points';
 import { greet, remark } from './remarks';
 import { talk } from './residents';
 import { choose } from './scene';
@@ -42,7 +43,8 @@ const ALLOWED: Readonly<Record<Action['type'], readonly Mode[]>> = {
   'pass-time': ['town', 'wild', 'journey'],
   walk: ['town', 'wild', 'journey'],
   meet: ['town', 'wild', 'journey'],
-  talk: ['town'],
+  talk: ['town', 'wild', 'journey'],
+  use: ['town', 'wild', 'journey'],
   pet: ['town'],
   greet: ['town', 'wild', 'journey'],
   remark: ['town', 'wild'],
@@ -85,6 +87,8 @@ function perform(turn: Turn, action: Action): void {
       return meet(turn, action.encounterId, action.by);
     case 'talk':
       return talk(turn, action.residentId, action.by);
+    case 'use':
+      return usePoint(turn, action.pointId, action.by);
     case 'pet':
       return pet(turn, action.animalId, action.by);
     case 'greet':

@@ -480,6 +480,170 @@
                 {
                   "type": "object",
                   "properties": {
+                    "used": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Someone has used this point."
+                    }
+                  },
+                  "required": [
+                    "used"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "near": {
+                      "type": "object",
+                      "properties": {
+                        "settlement": {
+                          "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "site": {
+                          "description": "Or the site it is in, by its ID.",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "spot": {
+                          "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "building": {
+                          "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "thing": {
+                          "description": "In front of the first thing of this kind, such as \"well\".",
+                          "type": "string",
+                          "enum": [
+                            "well",
+                            "stall",
+                            "lamp",
+                            "barrels",
+                            "cart",
+                            "woodpile",
+                            "board",
+                            "trough",
+                            "fence",
+                            "tent",
+                            "bell-tent",
+                            "pavilion",
+                            "fly",
+                            "standard",
+                            "horse-line",
+                            "cook-fire",
+                            "brazier",
+                            "stores",
+                            "rack",
+                            "pell",
+                            "table",
+                            "map-table",
+                            "barrier",
+                            "stakes",
+                            "seal",
+                            "drystone",
+                            "lean-to",
+                            "bedrolls"
+                          ]
+                        },
+                        "aside": {
+                          "description": "For a building or thing: how far to the side of its front, in metres.",
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 8
+                        },
+                        "at": {
+                          "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "faces": {
+                          "description": "For \"at\": the way they look there, as [east, north].",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "The party is at this place, or anywhere in the settlement or site."
+                    },
+                    "within": {
+                      "description": "How near, in metres. For one spot, 10 if left out.",
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 400
+                    }
+                  },
+                  "required": [
+                    "near"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "hours": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 23
+                        },
+                        "until": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 23
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "until"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The hour of the day is between these. May go past midnight."
+                    }
+                  },
+                  "required": [
+                    "hours"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
                     "silver": {
                       "type": "integer",
                       "minimum": 1,
@@ -845,6 +1009,170 @@
                           },
                           "required": [
                             "heard"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "used": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "Someone has used this point."
+                            }
+                          },
+                          "required": [
+                            "used"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "near": {
+                              "type": "object",
+                              "properties": {
+                                "settlement": {
+                                  "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                                  "type": "string",
+                                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "site": {
+                                  "description": "Or the site it is in, by its ID.",
+                                  "type": "string",
+                                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "spot": {
+                                  "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                                  "type": "string",
+                                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "building": {
+                                  "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                                  "type": "string",
+                                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "thing": {
+                                  "description": "In front of the first thing of this kind, such as \"well\".",
+                                  "type": "string",
+                                  "enum": [
+                                    "well",
+                                    "stall",
+                                    "lamp",
+                                    "barrels",
+                                    "cart",
+                                    "woodpile",
+                                    "board",
+                                    "trough",
+                                    "fence",
+                                    "tent",
+                                    "bell-tent",
+                                    "pavilion",
+                                    "fly",
+                                    "standard",
+                                    "horse-line",
+                                    "cook-fire",
+                                    "brazier",
+                                    "stores",
+                                    "rack",
+                                    "pell",
+                                    "table",
+                                    "map-table",
+                                    "barrier",
+                                    "stakes",
+                                    "seal",
+                                    "drystone",
+                                    "lean-to",
+                                    "bedrolls"
+                                  ]
+                                },
+                                "aside": {
+                                  "description": "For a building or thing: how far to the side of its front, in metres.",
+                                  "type": "number",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "at": {
+                                  "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                                  "type": "array",
+                                  "prefixItems": [
+                                    {
+                                      "type": "number",
+                                      "minimum": -800,
+                                      "maximum": 800
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": -800,
+                                      "maximum": 800
+                                    }
+                                  ],
+                                  "items": false,
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "faces": {
+                                  "description": "For \"at\": the way they look there, as [east, north].",
+                                  "type": "array",
+                                  "prefixItems": [
+                                    {
+                                      "type": "number",
+                                      "minimum": -800,
+                                      "maximum": 800
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": -800,
+                                      "maximum": 800
+                                    }
+                                  ],
+                                  "items": false,
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                }
+                              },
+                              "additionalProperties": false,
+                              "description": "The party is at this place, or anywhere in the settlement or site."
+                            },
+                            "within": {
+                              "description": "How near, in metres. For one spot, 10 if left out.",
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 400
+                            }
+                          },
+                          "required": [
+                            "near"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "hours": {
+                              "type": "object",
+                              "properties": {
+                                "from": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 23
+                                },
+                                "until": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 23
+                                }
+                              },
+                              "required": [
+                                "from",
+                                "until"
+                              ],
+                              "additionalProperties": false,
+                              "description": "The hour of the day is between these. May go past midnight."
+                            }
+                          },
+                          "required": [
+                            "hours"
                           ],
                           "additionalProperties": false
                         },
@@ -1228,6 +1556,170 @@
                             },
                             "required": [
                               "heard"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "used": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "Someone has used this point."
+                              }
+                            },
+                            "required": [
+                              "used"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "near": {
+                                "type": "object",
+                                "properties": {
+                                  "settlement": {
+                                    "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "site": {
+                                    "description": "Or the site it is in, by its ID.",
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "spot": {
+                                    "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "building": {
+                                    "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "thing": {
+                                    "description": "In front of the first thing of this kind, such as \"well\".",
+                                    "type": "string",
+                                    "enum": [
+                                      "well",
+                                      "stall",
+                                      "lamp",
+                                      "barrels",
+                                      "cart",
+                                      "woodpile",
+                                      "board",
+                                      "trough",
+                                      "fence",
+                                      "tent",
+                                      "bell-tent",
+                                      "pavilion",
+                                      "fly",
+                                      "standard",
+                                      "horse-line",
+                                      "cook-fire",
+                                      "brazier",
+                                      "stores",
+                                      "rack",
+                                      "pell",
+                                      "table",
+                                      "map-table",
+                                      "barrier",
+                                      "stakes",
+                                      "seal",
+                                      "drystone",
+                                      "lean-to",
+                                      "bedrolls"
+                                    ]
+                                  },
+                                  "aside": {
+                                    "description": "For a building or thing: how far to the side of its front, in metres.",
+                                    "type": "number",
+                                    "minimum": -8,
+                                    "maximum": 8
+                                  },
+                                  "at": {
+                                    "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                                    "type": "array",
+                                    "prefixItems": [
+                                      {
+                                        "type": "number",
+                                        "minimum": -800,
+                                        "maximum": 800
+                                      },
+                                      {
+                                        "type": "number",
+                                        "minimum": -800,
+                                        "maximum": 800
+                                      }
+                                    ],
+                                    "items": false,
+                                    "minItems": 2,
+                                    "maxItems": 2
+                                  },
+                                  "faces": {
+                                    "description": "For \"at\": the way they look there, as [east, north].",
+                                    "type": "array",
+                                    "prefixItems": [
+                                      {
+                                        "type": "number",
+                                        "minimum": -800,
+                                        "maximum": 800
+                                      },
+                                      {
+                                        "type": "number",
+                                        "minimum": -800,
+                                        "maximum": 800
+                                      }
+                                    ],
+                                    "items": false,
+                                    "minItems": 2,
+                                    "maxItems": 2
+                                  }
+                                },
+                                "additionalProperties": false,
+                                "description": "The party is at this place, or anywhere in the settlement or site."
+                              },
+                              "within": {
+                                "description": "How near, in metres. For one spot, 10 if left out.",
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 400
+                              }
+                            },
+                            "required": [
+                              "near"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "hours": {
+                                "type": "object",
+                                "properties": {
+                                  "from": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 23
+                                  },
+                                  "until": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 23
+                                  }
+                                },
+                                "required": [
+                                  "from",
+                                  "until"
+                                ],
+                                "additionalProperties": false,
+                                "description": "The hour of the day is between these. May go past midnight."
+                              }
+                            },
+                            "required": [
+                              "hours"
                             ],
                             "additionalProperties": false
                           },
