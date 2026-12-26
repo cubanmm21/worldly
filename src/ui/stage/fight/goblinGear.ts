@@ -14,7 +14,7 @@ import { Matrix4, Vector3 } from 'three';
 import { leaf } from '../animal/dogForm';
 import { cloth, plain, ramp, tone, wood, type Painter } from '../figure/paint';
 import { patch, type Hang, type Point, type Sculpt } from '../figure/sculpt';
-import { gripSpace, SIDES, sign, type Side } from '../figure/skeleton';
+import { gripSpace, JOINT, SIDES, sign, type Side } from '../figure/skeleton';
 import { tilingNoise } from '../pixels';
 import { hash } from '../random';
 
@@ -369,10 +369,25 @@ export function feather(
   );
 }
 
+/**
+ * The drum: the bone it hangs on, which no goblin uses for a skirt; its middle, from the
+ * hips; half its height; how far it leans to whoever beats it; and how far to the side it
+ * comes to rest when that one falls.
+ */
+export const DRUM = {
+  bone: 'skirtA2',
+  middle: [0, 0.99 - JOINT.pelvis, 0.4],
+  half: 0.15,
+  lean: 0.55,
+  aside: -0.62,
+} as const;
+
 /** A drum as wide as Nib is, on a rope around the neck. */
 export function drum(s: Sculpt): void {
+  // On its bone as if that sat at the hips, where goblin.ts keeps it.
+  const { half, lean, bone } = DRUM;
   const middle: Point = [0, 0.99, 0.4];
-  const [wide, half, lean] = [0.27, 0.15, 0.55];
+  const wide = 0.27;
   // Its axis leans toward whoever beats it.
   const on = (angle: number, share: number, up: number): Point => {
     const [x, z] = [Math.sin(angle) * wide * share, Math.cos(angle) * wide * share];
@@ -389,7 +404,7 @@ export function drum(s: Sculpt): void {
     4,
     (u, v) => on((u - 0.5) * Math.PI * 2, 1 + Math.sin(v * Math.PI) * 0.08, (v - 0.5) * 2 * half),
     {
-      hang: 'hips',
+      hang: bone,
       closed: true,
       patch: patch(150, 34, (at) => {
         // Cords zigzag between two hoops, over painted staves.
@@ -410,7 +425,7 @@ export function drum(s: Sculpt): void {
   });
   for (const end of [1, -1]) {
     s.surface(16, 2, (u, v) => on((u - 0.5) * Math.PI * 2 * end, 1.02 - v * 1.02, end * half), {
-      hang: 'hips',
+      hang: bone,
       closed: true,
       patch: skin,
     });
@@ -429,7 +444,7 @@ export function drum(s: Sculpt): void {
   for (const side of SIDES) {
     const x = sign(side) * 0.25;
     for (const i of [0, 1]) {
-      feather(s, [x, 1.0, 0.36], [x * 1.25, 0.76 + i * 0.05, 0.36 + i * 0.09], 'hips', i);
+      feather(s, [x, 1.0, 0.36], [x * 1.25, 0.76 + i * 0.05, 0.36 + i * 0.09], bone, i);
     }
   }
 }

@@ -25,7 +25,7 @@ import type { Foe } from '../../../core/fight/foes';
 import { figureMaterial } from '../figure/figure';
 import { PERSON_LIMP } from '../figure/personLimp';
 import { cadence } from '../figure/poses';
-import { JOINT, SIDES, sign, type Rig, type Side } from '../figure/skeleton';
+import { SIDES, sign, type Rig, type Side } from '../figure/skeleton';
 import { Solver } from '../figure/solve';
 import { blendStances, createStance } from '../figure/stance';
 import type { Look } from '../look';
@@ -35,7 +35,7 @@ import type { Work } from '../work';
 import type { Deed, DeedOptions, Timing } from './actor';
 import type { FoeActor } from './beast';
 import { goblinLooks, goblinRig, sculptGoblin, SLING } from './goblinBody';
-import { BOTH_HANDS, rankOf, REACHES, type Rank } from './goblinGear';
+import { BOTH_HANDS, DRUM, rankOf, REACHES, type Rank } from './goblinGear';
 import { createExtra, goblinDeed, variantOf, type Extra, type GoblinDeed } from './goblinDeeds';
 
 /** How tall it stands in its crouch, ears aside, in metres of the figure it is sculpted as. */
@@ -50,6 +50,8 @@ const LAID = { back: 0.95, down: 0.35 } as const;
 const SPRING = { stiff: 90, damped: 8, speed: 0.05, bob: 0.02, most: 0.8 } as const;
 /** Hips tilted back further than this mean that it lies on its back, in radians. */
 const ON_ITS_BACK = -0.9;
+/** How long the drum takes to roll away from whoever falls, in seconds. */
+const ROLLS = 0.35;
 /** How quickly the cord of the sling follows the way it is swung, per second. */
 const CORD = 30;
 
@@ -81,6 +83,7 @@ export function* raiseGoblin(foe: Foe, seed: number, look: Look): Work<Goblin> {
 /** Used again and again, so that moving leaves nothing behind to clean up. */
 const [E, Q, P] = [new Euler(0, 0, 0, 'YXZ'), new Quaternion(), new Quaternion()];
 const M = new Matrix4();
+const C = new Quaternion();
 const [A, B, DOWN] = [new Vector3(), new Vector3(), new Vector3(0, -1, 0)];
 
 /** Limp like a person, but with a hump to lie on, a big head, and flat feet. */
@@ -98,19 +101,6 @@ const LIMP: Limp = {
   rods: [
     ...PERSON_LIMP.rods,
     ...['waist', 'heart', 'neck', 'shoulderL', 'shoulderR'].map((name) => ['hump', name] as const),
-  ],
-};
-
-/** The same with a drum before it, which it cannot fall through. */
-const DRUMMER_LIMP: Limp = {
-  ...LIMP,
-  points: {
-    ...LIMP.points,
-    drum: { bone: 'hips', at: [0, 0.99 - JOINT.pelvis, 0.42], thick: 0.24, mass: 2 },
-  },
-  rods: [
-    ...LIMP.rods,
-    ...['waist', 'heart', 'hump', 'neck'].map((name) => ['drum', name] as const),
   ],
 };
 
@@ -148,6 +138,8 @@ export class Goblin implements FoeActor {
   /** The body as it falls when it is dead, made when it is needed. */
   #doll: Ragdoll | null = null;
   readonly #cord = new Vector3(0, -1, 0);
+  /** How far the drum has rolled off, 0 to 1. */
+  #rolled = 0;
 
   constructor(
     made: Made,
@@ -339,7 +331,31 @@ export class Goblin implements FoeActor {
       solver.bend(bone, Q.setFromEuler(E.set(-bowed * 0.8 + loose.at * sway * 2 + sway, 0, 0)));
     }
     if (this.#rank === 'slinger') this.#swing(seconds);
+    if (this.#rank === 'drum') this.#roll(seconds);
     if (this.#limp || this.#now.tilt.x < ON_ITS_BACK) this.#drop();
+  }
+
+  /** The drum hangs from the hips, and rolls aside and comes to rest upright when nobody holds it up. */
+  #roll(seconds: number): void {
+    const solver = this.#solver;
+    const down = this.#limp || this.#now.tilt.x < ON_ITS_BACK;
+    const gone = this.#rolled + (down ? seconds : -seconds) / ROLLS;
+    this.#rolled = Math.max(0, Math.min(1, gone));
+    const t = this.#rolled * this.#rolled * (3 - 2 * this.#rolled);
+    const hips = solver.place('hips');
+    P.copy(solver.turn('hips'));
+    // From where it hangs to where it comes to rest.
+    Q.setFromEuler(E.set(DRUM.lean, 0.7, 0));
+    const [x, z] = [hips.x + DRUM.aside, hips.z + 0.1];
+    A.set(...DRUM.middle)
+      .applyQuaternion(P)
+      .add(hips);
+    A.lerp(B.set(x, this.#ground()(x, z) + DRUM.half + 0.02, z), t);
+    C.copy(P).slerp(Q, t);
+    A.sub(B.set(...DRUM.middle).applyQuaternion(C));
+    A.sub(hips).applyQuaternion(P.invert());
+    solver.shift(DRUM.bone, A.x, A.y, A.z);
+    solver.aim(DRUM.bone, C);
   }
 
   /** What a limp hand held lies flat beside it, rather than in the ground. */

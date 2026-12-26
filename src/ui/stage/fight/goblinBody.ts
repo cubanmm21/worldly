@@ -55,6 +55,8 @@ const MOVED: Readonly<Record<string, Point>> = {
   lockAR: [-0.118, 0.15, -0.03],
   // The lower jaw, at its hinge.
   beard: [0, 0.03, 0.03],
+  // The drum of a drummer, from the middle of the hips.
+  skirtA2: [0, 0, 0],
   // The cord of the sling, its lower half, and the stone in its pouch.
   cloak10: [0, 0.14, -0.15],
   cloak11: [0, -0.24, 0],
