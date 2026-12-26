@@ -9,7 +9,7 @@
  * actor.ts, aiming.ts, cast.ts, marks.ts, shown.ts, staging.ts of this folder;
  * labels.ts, look.ts, work.ts; ui/fight/view.ts (types).
  */
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three'';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import type { Action } from '../../../core/actions';
 import { noticingBand, STARTING_DISTANCE, type Band } from '../../../core/bands';
 import { PLAYER_ID } from '../../../core/character';

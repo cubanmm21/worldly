@@ -158,14 +158,12 @@ export class Nature {
 
   /** The trunks and big rocks near a spot, for the rules of a fight. */
   thingsNear(x: number, z: number, reach: number): Thing[] {
-    return this.#planter
-      .solidsNear(x, z, reach)
-      .map((t) => ({
-        kind: this.#planter.rockAmong(t) ?? 'tree',
-        x: t.x,
-        z: t.z,
-        radius: t.solid,
-      }));
+    return this.#planter.solidsNear(x, z, reach).map((t) => ({
+      kind: this.#planter.rockAmong(t) ?? 'tree',
+      x: t.x,
+      z: t.z,
+      radius: t.solid,
+    }));
   }
 
   /** Keeps trees and bushes out of places, for pictures. Set it before anything there is built. */

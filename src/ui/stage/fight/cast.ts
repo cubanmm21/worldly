@@ -7,7 +7,7 @@
  * Depends on: three.js, core (appearance, dice, fight, race, rng), figure/,
  * actor.ts, look.ts, work.ts.
  */
-import { emptyOutfit, randomAppearance, type Outfit } from '../../../core/appearance';
+import { emptyOutfit, randomAppearance } from '../../../core/appearance';
 import type { GameContent } from '../../../core/content';
 import { Dice } from '../../../core/dice';
 import { randomRace } from '../../../core/race';

@@ -15,6 +15,8 @@
   import Opening from './Opening.svelte';
   import { remarks } from './remarks.svelte';
   import type { Sight } from './stage/cameraRig';
+  import FightControls from './fight/FightControls.svelte';
+  import type { FightView } from './fight/view';
   import { Stage, type Lesson, type Prompt } from './stage/stage';
 
   let {
@@ -32,6 +34,7 @@
   let labels = $state<HTMLElement | undefined>();
   let prompt = $state<Prompt | undefined>();
   let sight = $state<Sight>('hero');
+  let fight = $state.raw<FightView | undefined>();
   let done = $state<Lesson | undefined>();
   let stage: Stage | undefined;
   /** How often the stage was made. More than once for one screen is a bug, and a costly one. */
@@ -57,6 +60,7 @@
           act: (action) => {
             session.act(action);
           },
+          onFight: (view) => (fight = view),
           onPrompt: (next) => (prompt = next),
           onSight: (next) => (sight = next),
           onPlace: (id) => {
@@ -109,8 +113,11 @@
   {#if session.opening && session.game}
     <Opening game={session.game} content={session.content} {descend} />
   {:else}
+    {#if fight && stage}
+      <FightControls view={fight} controls={stage.fight} content={session.content} />
+    {/if}
     {@render children?.()}
-    <Hints {done} quiet={sight !== 'hero' || !!session.game?.scene || !!prompt} />
+    <Hints {done} quiet={sight !== 'hero' || !!fight || !!session.game?.scene || !!prompt} />
   {/if}
 </div>
 
@@ -255,6 +262,44 @@
 
   .labels[data-words='large'] :global(.speech) {
     font-size: 1.3rem;
+  }
+
+  .labels :global(.band) {
+    padding: 0.05rem 0.5rem;
+    font-size: 0.9rem;
+    color: #f4e6bf;
+    background: rgb(58 24 16 / 0.75);
+    border-radius: 0.2rem;
+    text-shadow: none;
+  }
+
+  .labels :global(.blow) {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #f4e6bf;
+    text-shadow:
+      0 0 3px #1c1008,
+      0 1px 2px #1c1008,
+      0 0 7px #1c1008;
+  }
+
+  .labels :global(.blow.harm) {
+    font-size: 1.6rem;
+    color: #ff9d7a;
+  }
+
+  .labels :global(.blow.grave) {
+    font-size: 2.1rem;
+    color: #ff7350;
+  }
+
+  .labels :global(.blow.heal) {
+    color: #bfe39a;
+  }
+
+  .labels :global(.blow.miss) {
+    font-style: italic;
+    font-weight: normal;
   }
 
   .labels :global(.mark) {

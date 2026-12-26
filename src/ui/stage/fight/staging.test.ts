@@ -1,0 +1,139 @@
+/**
+ * Tests that what is shown of a fight is what happened: whole fights are played
+ * with actors that only note what they are told, and at the end of every action
+ * everyone must be where core has them, with the health core gives them.
+ */
+import { Object3D } from 'three';
+import { describe, expect, it } from 'vitest';
+import { Dice } from '../../../core/dice';
+import {
+  act,
+  beginFight,
+  decide,
+  foeFighter,
+  problemWith,
+  type Battlefield,
+  type Fight,
+} from '../../../core/fight';
+import { gameData } from '../../../content/gameData';
+import { seedRng } from '../../../core/rng';
+import type { Actor, Deed } from './actor';
+import { showEvent } from './shown';
+import { Staging, restOf, type Seat } from './staging';
+
+/** Open ground with a wall and a drop. */
+const FIELD: Battlefield = {
+  heightAt: (x) => (x > 9 ? 0 : 3),
+  waterAt: () => 0,
+  standsAt: (x, z) =>
+    Math.abs(x - 4) < 0.4 && Math.abs(z) < 2
+      ? { kind: 'wall', name: 'a wall', top: Infinity, solid: true }
+      : undefined,
+  isRough: () => false,
+  isLit: () => false,
+  holds: (x, z) => Math.hypot(x, z) < 30,
+};
+const KEPT = new Set<Deed>(['ready', 'walk', 'run', 'guard', 'prone', 'downed', 'dead', 'charge']);
+
+class Dummy implements Actor {
+  readonly group = new Object3D();
+  speed = 0;
+  readonly done: Deed[] = [];
+  do(deed: Deed): { lasts: number; lands: number } {
+    this.done.push(deed);
+    return KEPT.has(deed) ? { lasts: 0, lands: 0 } : { lasts: 0.9, lands: 0.4 };
+  }
+  update(): void {
+    // Nothing to see.
+  }
+  dispose(): void {
+    // Nothing to free.
+  }
+}
+
+function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<Deed> } {
+  const dice = new Dice(seedRng(seed));
+  const kinds = ['bandit', 'bandit-spearman', 'bandit-archer', 'wolf', 'scrattling'];
+  const fighters = [0, 1, 2, 3].map((i) =>
+    foeFighter(
+      gameData,
+      dice.pick(kinds),
+      `f-${i}`,
+      { x: i * 5 - 7, z: i },
+      i % 2 ? 'foes' : 'party',
+    ),
+  );
+  let step = beginFight(
+    { rng: seedRng(seed), centre: { x: 0, z: 0 }, dark: false, fighters },
+    FIELD,
+    gameData,
+  );
+  let shown: Fight = structuredClone(step.fight);
+  const seats = new Map<string, Seat>(
+    step.fight.fighters.map(({ id, x, z }) => [
+      id,
+      { id, actor: new Dummy(), x, z, up: 0, facing: 0, busy: 0, doing: undefined },
+    ]),
+  );
+  const staging = new Staging({
+    shown: () => shown,
+    content: gameData,
+    seat: (id) => seats.get(id),
+    heightAt: FIELD.heightAt,
+    onShown: (event) => {
+      showEvent(shown, event);
+    },
+    say: () => undefined,
+    fly: () => undefined,
+    watch: () => undefined,
+  });
+  let seconds = 0;
+  for (let i = 0; i < 600; i++) {
+    staging.play(step.events);
+    for (let frames = 0; staging.isPlaying; frames++) {
+      if (frames > 6000) throw new Error(`Stuck showing ${JSON.stringify(step.events)}`);
+      staging.update(1 / 30, seats.values());
+      seconds += 1 / 30;
+    }
+    const state = ({ fighters: all }: Fight): unknown =>
+      all.map((f) => [f.id, f.state, f.health, f.x.toFixed(3), f.z.toFixed(3), restOf(f)]);
+    expect(state(shown)).toEqual(state(step.fight));
+    for (const f of step.fight.fighters) {
+      const seat = seats.get(f.id);
+      if (f.state === 'escaped') continue;
+      expect(Math.hypot((seat?.x ?? 0) - f.x, (seat?.z ?? 0) - f.z)).toBeLessThan(0.02);
+      expect(seat?.up).toBe(0);
+    }
+    if (step.fight.ending) {
+      const deeds = [...seats.values()].flatMap((s) => (s.actor as Dummy).done);
+      return { rounds: step.fight.round, seconds, deeds: new Set(deeds) };
+    }
+    shown = structuredClone(step.fight);
+    const bout = { fight: step.fight, field: FIELD, content: gameData };
+    const thinking = decide(bout);
+    let next = thinking.next();
+    while (!next.done) next = thinking.next();
+    const action = next.value.find((a) => problemWith(bout, a) === undefined) ?? { type: 'end' };
+    step = act(step.fight, FIELD, gameData, action);
+  }
+  throw new Error('The fight does not end.');
+}
+
+describe('what is shown of a fight', () => {
+  it('is what happened, action by action', () => {
+    const deeds = new Set<Deed>();
+    const pace: number[] = [];
+    for (let i = 0; i < 20; i++) {
+      const played = playFight(`shown-${i}`);
+      played.deeds.forEach((d) => deeds.add(d));
+      pace.push(played.seconds / played.rounds);
+    }
+    for (const deed of ['strike', 'hurt', 'dodge', 'run', 'dead'] as const) {
+      expect(deeds).toContain(deed);
+    }
+    // A round of four takes a while, but nobody should wait long for their turn.
+    const average = pace.reduce((a, b) => a + b, 0) / pace.length;
+    expect(average).toBeGreaterThan(3);
+    expect(average).toBeLessThan(16);
+  });
+});

@@ -22,13 +22,24 @@ const SHARP = 16;
 /** Spacing of the points that follow the land, in metres. */
 const CELL = 0.5;
 /** How far it is pulled toward the camera, over the grass, in metres. */
-const ABOVE_GRASS = 0.55;
+const ABOVE_GRASS = 0.4;
+
+/** The same for the patch that shows how far someone can go. */
+const REACH_SHARP = 8;
+/** Where the edge of that patch begins, turns light, and ends, as shares of what can be reached. */
+const EDGE = { dark: 0.3, light: 0.4, inside: 0.53 } as const;
+/** Its colours: red, green, blue, and how much of them. */
+const SHADE = {
+  dark: [24, 16, 10, 150],
+  edge: [244, 226, 168, 235],
+  inside: [244, 226, 168, 26],
+} as const;
 
 /** The colours of the marks. Shapes differ as well: nothing is told by colour alone. */
 const INK = {
   party: '#f4e2a8',
   foes: '#d2502f',
-  reach: '#f4e2a8',
+  way: '#f4e2a8',
   bad: '#c9422b',
   dark: 'rgb(24 16 10 / 0.75)',
 } as const;
@@ -65,8 +76,8 @@ export class Marks {
   #painted: Reach | undefined;
 
   constructor() {
-    this.#paint = surface();
-    this.#reach = surface();
+    this.#paint = surface(SHARP);
+    this.#reach = surface(REACH_SHARP);
     this.#texture = new CanvasTexture(this.#paint.canvas);
     this.#texture.colorSpace = SRGBColorSpace;
     this.#texture.magFilter = NearestFilter;
@@ -121,9 +132,10 @@ export class Marks {
     if (reach) {
       if (reach !== this.#painted) this.#paintReach(reach);
       this.#painted = reach;
-      g.drawImage(this.#reach.canvas, 0, 0);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(this.#reach.canvas, 0, 0, g.canvas.width, g.canvas.height);
     }
-    if (way.length > 1) this.#paintWay(way, possible ? INK.reach : INK.bad);
+    if (way.length > 1) this.#paintWay(way, possible ? INK.way : INK.bad);
     if (sent) this.#paintArrow(sent.from, sent.to);
     for (const ring of rings) this.#paintRing(ring);
     this.#texture.needsUpdate = true;
@@ -142,29 +154,44 @@ export class Marks {
 
   /** Everywhere one can go, as one soft patch with an edge. */
   #paintReach(reach: Reach): void {
-    const g = this.#reach;
-    g.globalCompositeOperation = 'source-over';
-    g.clearRect(0, 0, g.canvas.width, g.canvas.height);
-    const patch = (radius: number): void => {
-      g.beginPath();
-      for (const spot of reach.spots) {
-        const [x, y] = this.#at(spot);
-        g.moveTo(x + radius, y);
-        g.arc(x, y, radius, 0, Math.PI * 2);
+    // How much of the ground around each point of a grid of metres can be reached. Blurred,
+    // so that its edge runs smoothly past the corners of the squares it is made of.
+    const grid = new Float32Array(WIDE * WIDE);
+    const [ox, oz] = [reach.start.x - this.#centre.x, reach.start.z - this.#centre.z];
+    const [shiftX, shiftZ] = [ox - Math.floor(ox), oz - Math.floor(oz)];
+    for (const spot of reach.spots) {
+      const column = Math.round(spot.x - this.#centre.x - shiftX) + WIDE / 2;
+      const row = Math.round(spot.z - this.#centre.z - shiftZ) + WIDE / 2;
+      for (let j = -1; j <= 1; j++) {
+        for (let i = -1; i <= 1; i++) {
+          const [c, r] = [column + i, row + j];
+          if (c < 0 || r < 0 || c >= WIDE || r >= WIDE) continue;
+          const weight = (i === 0 ? 2 : 1) * (j === 0 ? 2 : 1);
+          grid[r * WIDE + c] = (grid[r * WIDE + c] ?? 0) + weight / 16;
+        }
       }
-      g.fill();
-    };
-    const wide = 0.86 * SHARP;
-    g.fillStyle = INK.dark;
-    patch(wide + 3);
-    g.fillStyle = INK.reach;
-    patch(wide + 1.5);
-    g.globalCompositeOperation = 'destination-out';
-    g.fillStyle = '#000';
-    patch(wide - 0.5);
-    g.globalCompositeOperation = 'source-over';
-    g.fillStyle = 'rgb(244 226 168 / 0.13)';
-    patch(wide - 0.5);
+    }
+    const { width } = this.#reach.canvas;
+    const image = this.#reach.createImageData(width, width);
+    const at = (c: number, r: number): number => grid[r * WIDE + c] ?? 0;
+    for (let y = 0; y < width; y++) {
+      const v = y / REACH_SHARP - shiftZ;
+      const r = Math.floor(v);
+      for (let x = 0; x < width; x++) {
+        const u = x / REACH_SHARP - shiftX;
+        const c = Math.floor(u);
+        if (c < 0 || r < 0 || c >= WIDE - 1 || r >= WIDE - 1) continue;
+        const [fu, fv] = [u - c, v - r];
+        const value =
+          (at(c, r) * (1 - fu) + at(c + 1, r) * fu) * (1 - fv) +
+          (at(c, r + 1) * (1 - fu) + at(c + 1, r + 1) * fu) * fv;
+        if (value < EDGE.dark) continue;
+        const [red, green, blue, alpha] =
+          value < EDGE.light ? SHADE.dark : value < EDGE.inside ? SHADE.edge : SHADE.inside;
+        image.data.set([red, green, blue, alpha], (y * width + x) * 4);
+      }
+    }
+    this.#reach.putImageData(image, 0, 0);
   }
 
   #paintWay(way: readonly Spot[], colour: string): void {
@@ -172,8 +199,8 @@ export class Marks {
     g.lineCap = 'round';
     g.lineJoin = 'round';
     for (const [style, width] of [
-      [INK.dark, 6],
-      [colour, 3],
+      [INK.dark, 4],
+      [colour, 2],
     ] as const) {
       g.strokeStyle = style;
       g.lineWidth = width;
@@ -189,7 +216,7 @@ export class Marks {
     const end = way.at(-1);
     if (!end) return;
     const [x, y] = this.#at(end);
-    this.#circle(x, y, 0.38 * SHARP, colour, 2.5);
+    this.#circle(x, y, 0.38 * SHARP, colour, 1.6);
   }
 
   /** Where someone is sent, or lands. */
@@ -219,13 +246,13 @@ export class Marks {
 
   #paintRing({ x, z, radius, side, acting, aimedAt, down }: Ring): void {
     const [cx, cy] = this.#at({ x, z });
-    const wide = (radius + 0.16) * SHARP;
+    const wide = (radius + 0.14) * SHARP;
     const colour = INK[side];
     if (down) {
       this.#circle(cx, cy, wide, colour, 1.5, [3, 5]);
       return;
     }
-    this.#circle(cx, cy, wide, colour, acting ? 3 : 2);
+    this.#circle(cx, cy, wide, colour, acting ? 2 : 1.3);
     const g = this.#paint;
     g.fillStyle = colour;
     // Enemies have a notched ring.
@@ -233,11 +260,11 @@ export class Marks {
       for (let i = 0; i < 4; i++) {
         const angle = Math.PI / 4 + (i * Math.PI) / 2;
         const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
-        g.fillRect(cx + dx * (wide + 2) - 1.5, cy + dy * (wide + 2) - 1.5, 4, 4);
+        g.fillRect(cx + dx * (wide + 1.5) - 1.5, cy + dy * (wide + 1.5) - 1.5, 3, 3);
       }
     }
-    if (acting) this.#circle(cx, cy, wide + 5, colour, 1.5, [6, 5]);
-    if (aimedAt) this.#circle(cx, cy, wide + 6, INK.bad, 4);
+    if (acting) this.#circle(cx, cy, wide + 4.5, colour, 1.2, [5, 5]);
+    if (aimedAt) this.#circle(cx, cy, wide + 4, INK.bad, 2.2);
   }
 
   #circle(
@@ -250,7 +277,7 @@ export class Marks {
   ): void {
     const g = this.#paint;
     for (const [style, wide] of [
-      [INK.dark, width + 2.5],
+      [INK.dark, width + 1.6],
       [colour, width],
     ] as const) {
       g.setLineDash(dash);
@@ -264,9 +291,9 @@ export class Marks {
   }
 }
 
-function surface(): CanvasRenderingContext2D {
+function surface(sharp: number): CanvasRenderingContext2D {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = WIDE * SHARP;
+  canvas.width = canvas.height = WIDE * sharp;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('This computer cannot paint marks on the ground.');
   return context;

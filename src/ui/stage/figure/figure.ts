@@ -258,6 +258,8 @@ export function figureMaterial(
     new MeshStandardMaterial({ map: texture, roughness: 1, side: DoubleSide, alphaTest: 0.5 }),
     look,
     {
+      // People stay whole: only trees and walls open up before the hero.
+      neverHides: true,
       vertexHead: 'attribute vec2 aFinish; varying vec2 vFinish;',
       fragmentHead: `varying vec2 vFinish;\n${RELIEF_GLSL}`,
       vertex: 'vFinish = aFinish;',
