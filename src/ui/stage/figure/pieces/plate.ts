@@ -20,10 +20,10 @@ import {
   aroundLeg,
   aroundNeck,
   aroundTrunk,
+  lifted,
   onHand,
   overFoot,
   overShoulder,
-  type Wrap,
 } from '../wrap';
 
 const MODEL = 'model.plate';
@@ -35,12 +35,6 @@ function twice(s: Sculpt, make: () => void): void {
   make();
   s.within(MIRROR, make);
 }
-
-/** The same wrap, some metres further off the body. */
-const lifted =
-  (wrap: Wrap, off: number): Wrap =>
-  ([x, y, z]) =>
-    wrap([x, y, z + off]);
 
 /** Bones that share a stiff plate between them: every point the same. */
 const shared =

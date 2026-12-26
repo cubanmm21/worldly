@@ -175,46 +175,7 @@ const sabre: Piece = {
   colours: ['#c4ccd4', '#d0a044', '#5a2a2a'],
   hold: 'blade',
   make: (shop, colours) => {
-    const [steel, brass, hide] = [pick(colours, 0), pick(colours, 1), pick(colours, 2)];
-    const { sculpt: s, side } = shop;
-    const hang = `grip${side}`;
-    inHand(shop, () => {
-      handle(s, hang, -0.055, 0.05, 0.0135, wrapped(hide));
-      s.tube(
-        [
-          [0, -0.05, 0],
-          [0, -0.075, 0.012],
-          [0, -0.075, 0.036],
-        ],
-        (v) => [0.016, 0.017 - v * 0.004],
-        { hang, patch: knob(brass), rows: 3, around: 6, side: [1, 0, 0] },
-      );
-      s.tube(
-        [
-          [0, 0.055, -0.07],
-          [0, 0.056, 0],
-          [0, 0.055, 0.07],
-        ],
-        (v) => [0.009 + Math.abs(v - 0.5) * 0.012, 0.01],
-        { hang, patch: patch(6, 10, metal(brass), STEEL), rows: 4, around: 5, side: [1, 0, 0] },
-      );
-      // It swings back, away from the edge, and broadens before the point.
-      blade(
-        s,
-        hang,
-        [
-          [0, 0.06, 0],
-          [0, 0.26, 0.018],
-          [0, 0.46, 0.008],
-          [0, 0.62, -0.036],
-          [0, 0.76, -0.118],
-        ],
-        (v) => (v < 0.7 ? 0.027 + v * 0.013 : 0.036 * (1 - (v - 0.7) / 0.305)),
-        0.008,
-        bladePaint(steel),
-        9,
-      );
-    });
+    fromModel(shop, 'model.sabre', colours);
   },
 };
 

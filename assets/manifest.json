@@ -300,6 +300,56 @@
         "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kettlehelm.py)",
         "prompt": "A soldier's kettle helm, beaten by hand, at the level of detail of the great helm, baked onto few triangles in sharp pixels."
       }
+    },
+    {
+      "id": "model.scale",
+      "path": "models/scale.json",
+      "description": "Parts of a coat of scales, laid flat: bands of overlapping, riveted scales, a shoulder cap with a leather yoke, stitched binding, and a toggle.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/rows.py)",
+        "prompt": "A riding coat of overlapping scales at the level of detail of the plate suit: ridged scales with round ends and rivets on leather, bound and stitched edges, baked onto few triangles in sharp pixels that repeat, and fitting any body."
+      }
+    },
+    {
+      "id": "model.lamellar",
+      "path": "models/lamellar.json",
+      "description": "Parts of a lamellar armour, laid flat: bands of small laced plates, a bound shoulder guard, stitched binding, and a polished disc for the chest.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/rows.py)",
+        "prompt": "Steppe lamellar at the level of detail of the plate suit: rows of small upright plates with round tops, laced to each other with coloured cord, bound edges, and a bronze mirror on the chest, baked onto few triangles in sharp pixels that repeat, and fitting any body."
+      }
+    },
+    {
+      "id": "model.sabre",
+      "path": "models/sabre.json",
+      "description": "A curved riding sabre with a fuller, a broader last third, a cross guard with drooping, beaded ends, and an angled grip with a cap and a ring.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/sabre.py)",
+        "prompt": "A steppe sabre at the level of detail of the longsword: a curved blade with one edge and a fuller, a cross guard with drooping ends, and an angled leather grip with a cap and a ring, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.turban",
+      "path": "models/turban.json",
+      "description": "A turban of four rolls of pleated linen with a woven stripe, wound over a ribbed cap, with a jewel in a beaded setting.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/turban.py)",
+        "prompt": "A wound turban at the level of detail of the great helm: tilted rolls of linen with real pleats and a woven stripe, a ribbed cap, and a jewel in front, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.furhat",
+      "path": "models/furhat.json",
+      "description": "The crown of a pointed felt hat: six panels with piped seams and embroidered clouds, and a turned brass knob.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/furhat.py)",
+        "prompt": "The felt crown of a steppe rider's fur hat at the level of detail of the great helm: panels with corded seams, an embroidered cloud on each, and a brass knob, baked onto few triangles in sharp pixels."
+      }
     }
   ]
 }
