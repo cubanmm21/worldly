@@ -5,22 +5,11 @@
  *
  * Depends on: body.ts, paint.ts, piece.ts, sculpt.ts, skeleton.ts, clothes.ts.
  */
-import {
-  armSize,
-  band,
-  hangSkirt,
-  offArm,
-  skirt,
-  sleeves,
-  torso,
-  torsoAt,
-  type Measures,
-} from '../body';
+import { armSize, band, hangSkirt, offArm, skirt, sleeves, torso, torsoAt } from '../body';
 import {
   cloth,
   leather,
   mail as mailPaint,
-  metal,
   near,
   ramp,
   scales,
@@ -29,9 +18,10 @@ import {
   type Painter,
 } from '../paint';
 import { moved, pick, turned, type Piece } from '../piece';
-import { patch, type Sculpt } from '../sculpt';
+import { patch } from '../sculpt';
 import { armSpace, SIDES } from '../skeleton';
 import { belt, collar, onBody, strip, tail } from './clothes';
+import { plate } from './plate';
 
 const around = (at: Dab): number => Math.abs(at.u - 0.5) * 2;
 
@@ -66,49 +56,6 @@ function roundScales(hex: string, gap: string): Painter {
     const lip = across === 2 ? 0.92 : 0.7;
     return tone(main, ([lip, 0.66, 0.5, 0.22][down] ?? 0.5) + light, at, 0);
   };
-}
-
-/** Curved plates over the shoulder, one lapping the next. */
-function pauldrons(
-  s: Sculpt,
-  m: Measures,
-  painter: Painter,
-  options: { size?: number; plates?: number; shine?: number; trim?: string },
-): void {
-  const { size = 1, plates = 3, shine = 1, trim } = options;
-  const worn = patch(20, 8, trim ? edged(painter, trim) : painter, { metal: shine });
-  for (const side of SIDES) {
-    s.within(armSpace(side, m.shoulder), () => {
-      for (let i = plates - 1; i >= 0; i--) {
-        const out = 0.03 * size - i * 0.0045;
-        const top = i === 0 ? 0.075 : 0.03 - i * 0.034;
-        const low = -0.03 - i * 0.036;
-        const r = armSize(m, 0.03) + offArm(m) + out;
-        s.loft(
-          i === 0
-            ? [
-                { y: low, x: r + 0.008, z: r + 0.02 },
-                { y: low + 0.02, x: r + 0.008, z: r + 0.022 },
-                { y: 0.02, x: r * 0.96, z: r + 0.012 },
-                { y: 0.052, x: r * 0.66, z: r * 0.76 },
-                { y: top, x: 0, z: 0 },
-              ]
-            : [
-                { y: low, x: r + 0.006, z: r + 0.012 },
-                { y: (low + top) / 2, x: r + 0.002, z: r + 0.008 },
-                { y: top, x: r - 0.008, z: r },
-              ],
-          { around: 12, hang: `upperArm${side}`, patch: worn },
-        );
-      }
-    });
-  }
-}
-
-/** A painter with a bright border along the bottom edge. */
-function edged(painter: Painter, trim: string): Painter {
-  const edge = ramp(trim);
-  return (at) => (at.y === 0 ? tone(edge, 0.72, at, 0.2) : painter(at));
 }
 
 /** A thick quilted coat, split at the front for riding and walking. */
@@ -180,6 +127,9 @@ const jerkin: Piece = {
   },
 };
 
+/** How much finer than cloth mail is painted, so that its links are small. */
+const FINE = 3.5;
+
 /** A shirt of mail to the elbow and the thigh, edged with brass. */
 const mail: Piece = {
   colours: ['#858c94', '#d0a044', '#6e4526'],
@@ -187,25 +137,38 @@ const mail: Piece = {
   flare: 0.17,
   make: ({ sculpt: s, body: m, covered }, colours) => {
     const [steel, edge, strap] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#6e4526'];
-    const links = mailPaint(steel, 0.46, edge);
-    torso(s, m, { grow: 0.012, painter: mailPaint(steel), finish: { metal: 0.55 } });
+    const links = mailPaint(steel, 0.36, edge, 4);
+    torso(s, m, {
+      grow: 0.012,
+      painter: mailPaint(steel, 0.36),
+      finish: { metal: 0.55 },
+      fine: FINE,
+    });
     sleeves(s, m, {
       to: 0.26,
       grow: (d) => 0.01 + Math.max(0, d - 0.15) * 0.08,
       rows: 7,
       painter: links,
       finish: { metal: 0.55 },
+      fine: FINE,
     });
     skirt(s, m, {
-      hem: 0.62,
+      // Shorter under armour, whose own plates guard the legs.
+      hem: covered ? 0.7 : 0.62,
       flare: 0.042,
       grow: 0.012,
       waves: [0.008, 8],
       open: [0.01, 0.2],
       painter: links,
       finish: { metal: 0.55 },
+      fine: FINE,
     });
-    collar(s, mailPaint(steel), { low: 1.3, high: 1.376, wide: 0.079 });
+    collar(s, mailPaint(steel, 0.36), {
+      low: 1.3,
+      high: 1.376,
+      wide: covered ? 0.064 : 0.079,
+      fine: FINE,
+    });
     if (!covered) belt(s, m, 0.018, strap, { high: 0.05 });
   },
 };
@@ -241,82 +204,6 @@ const scale: Piece = {
       painter: edge(rows),
     });
     if (!covered) belt(s, m, 0.02, back, { high: 0.05 });
-  },
-};
-
-/** A steel breastplate, shoulders, arms, and hoops around the hips. */
-const plate: Piece = {
-  colours: ['#aab2ba', '#e2c078'],
-  bulk: 0.02,
-  flare: 0.1,
-  make: ({ sculpt: s, body: m, covered }, colours) => {
-    const [steel, trim] = [pick(colours, 0), pick(colours, 1)];
-    const shiny = metal(steel, { base: 0.56 });
-    const edge = ramp(trim);
-    // The breastplate swells over the chest and comes to a gentle ridge.
-    torso(s, m, {
-      from: 0.985,
-      to: 1.3,
-      grow: (y) => 0.008 + near(y, 1.13, 0.16) * 0.014,
-      finish: { metal: 1 },
-      painter: (at) => {
-        const a = around(at);
-        if (at.y >= at.h - 2 || at.y === 0)
-          return tone(edge, 0.6 + (at.y === 0 ? -0.2 : 0.15), at, 0);
-        if (Math.abs(a - 0.47) < 0.02) return tone(ramp(steel), 0.1, at, 0);
-        const ridge = a < 0.02 ? 0.95 : a < 0.05 ? 0.42 : null;
-        return ridge === null ? shiny(at) : tone(ramp(steel), ridge, at, 0);
-      },
-      warp: ([x, y, z]) => [x, y, z + (z > 0 ? 0.016 * near(x, 0, 0.09) : 0)],
-    });
-    // Plates on the upper arm, elbow, and forearm.
-    for (const [from, to, more] of [
-      [0.1, 0.185, 0.012],
-      [0.285, 0.42, 0.007],
-    ] as const) {
-      sleeves(s, m, {
-        from,
-        to,
-        grow: more,
-        rows: 3,
-        painter: edged(metal(steel), trim),
-        finish: { metal: 1 },
-      });
-    }
-    for (const side of SIDES) {
-      s.within(armSpace(side, m.shoulder), () => {
-        const r = armSize(m, 0.235) + offArm(m);
-        s.ball([0.004, -0.235, -0.012], [r + 0.008, 0.044, r + 0.012], {
-          hang: `foreArm${side}`,
-          patch: patch(14, 8, metal(steel), { metal: 1 }),
-          around: 10,
-          rows: 5,
-        });
-        s.ball([r + 0.012, -0.235, -0.006], [0.012, 0.034, 0.034], {
-          hang: `foreArm${side}`,
-          patch: patch(8, 8, metal(steel, { base: 0.62 }), { metal: 1 }),
-          around: 8,
-          rows: 4,
-        });
-      });
-    }
-    pauldrons(s, m, metal(steel, { base: 0.6 }), { size: 0.9, trim });
-    // Hoops of steel around the hips, the upper ones over the lower.
-    for (let i = 2; i >= 0; i--) {
-      skirt(s, m, {
-        top: 0.985 - i * 0.045,
-        hem: 0.92 - i * 0.052,
-        flare: 0.012,
-        grow: 0.008 + i * 0.005,
-        waves: [0, 1],
-        rows: 1,
-        around: 20,
-        painter: edged(metal(steel, { base: 0.55 }), trim),
-        finish: { metal: 1 },
-      });
-    }
-    if (!covered) belt(s, m, 0.016, '#5a3a24', { y: 0.965, high: 0.036 });
-    collar(s, metal(steel, { base: 0.6 }), { low: 1.295, high: 1.388, wide: 0.086 });
   },
 };
 

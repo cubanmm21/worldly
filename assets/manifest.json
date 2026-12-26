@@ -240,6 +240,16 @@
         "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py)",
         "prompt": "The game's longsword again, with the same sizes: a fullered blade with ground edges, a brass guard with turned rings and a cut lozenge, a grip wound in leather cord with raised bands, and a wheel pommel with a star, baked onto about 670 triangles in sharp pixels."
       }
+    },
+    {
+      "id": "model.plate",
+      "path": "models/plate.json",
+      "description": "The plates of a knight's suit, laid flat: breast, plackart, back, hoops, tassets, collar, shoulders, arms, gauntlets, legs, and shoes, with flutes, gilt borders, rivets, and buckled straps.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/plate.py)",
+        "prompt": "A slim suit of late medieval plate at the longsword's level of detail: fluted plates with rolled, gilt rims, rivets, and buckled straps, narrow overlapping plates at every joint, baked onto few triangles in sharp pixels, and fitting any body."
+      }
     }
   ]
 }

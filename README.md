@@ -140,6 +140,7 @@ list appears in the game's credits.
 | `map.signs` | A sheet of map signs, eight across: mountains, hills, conifers, broadleaved trees, reeds, grass, waves, a village, a town, a city, and an anchor. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
 | `reference.longsword` | The quality bar for gear, for whoever makes more of it; not shown in the game. In each pair, the first longsword on the left and the one the owner approved on the right. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py) |
 | `model.longsword` | A longsword with a fullered blade, a brass guard with turned rings, a grip wound in leather cord, and a wheel pommel. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py) |
+| `model.plate` | The plates of a knight's suit, laid flat: breast, plackart, back, hoops, tassets, collar, shoulders, arms, gauntlets, legs, and shoes, with flutes, gilt borders, rivets, and buckled straps. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/plate.py) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License

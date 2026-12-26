@@ -28,6 +28,7 @@ import {
   legSpace,
   SIDES,
   SKIRT_COLUMNS,
+  THUMB,
   UPPER_ARM,
   type Side,
 } from './skeleton';
@@ -329,6 +330,8 @@ export interface TorsoOptions {
   readonly from?: number;
   readonly to?: number;
   readonly warp?: (point: Point, u: number, v: number) => Point;
+  /** How many times as fine as usual its picture is, for links and other small things. */
+  readonly fine?: number;
   /** Bare skin: shows collarbones and the cords of the neck, painted twice as finely and by height. */
   readonly bare?: boolean;
 }
@@ -343,7 +346,7 @@ const NECK_FIT = { from: 1.3, to: 1.345, share: 0.3 } as const;
 
 /** Makes a torso, or a garment that follows it. */
 export function torso(s: Sculpt, m: Measures, options: TorsoOptions): void {
-  const { painter, finish, grow = 0, from = 0.74, to = 1.352, warp, bare } = options;
+  const { painter, finish, grow = 0, from = 0.74, to = 1.352, warp, bare, fine = 1 } = options;
   const thick = typeof grow === 'number' ? () => grow : grow;
   const more = (y: number): number =>
     offSkin(m, thick(y)) * (1 - (1 - NECK_FIT.share) * slide(NECK_FIT.from, NECK_FIT.to, y));
@@ -376,7 +379,12 @@ export function torso(s: Sculpt, m: Measures, options: TorsoOptions): void {
     around: (bare && from < BARE_NECK) || curved ? 28 : 20,
     hang: hangTorso,
     upright: bare ?? false,
-    patch: patch(bare ? 96 : 48, (to - from) * PIXELS.body * (bare ? 2.2 : 1.1), painter, finish),
+    patch: patch(
+      (bare ? 96 : 48) * fine,
+      (to - from) * PIXELS.body * (bare ? 2.2 : 1.1) * fine,
+      painter,
+      finish,
+    ),
     warp: (point, u, v) => {
       const [x, y, z] = point;
       const stand = z > 0 ? bustAt(m, x, y, more(y)) : -backAt(x, y, more(y));
@@ -478,10 +486,29 @@ export interface SleeveOptions {
   readonly grow?: number | ((down: number) => number);
   readonly rows?: number;
   readonly around?: number;
+  /** How many times as fine as usual its picture is. */
+  readonly fine?: number;
 }
 
 /** Where arms and sleeves begin, in metres down from the shoulder joint: just under the slope of the neck. */
 const SLEEVE_TOP = -0.02;
+
+/** The ring around an arm, `down` metres from the shoulder, for something `more` metres off the skin. */
+export function armRing(m: Measures, down: number, more: number): Ring {
+  const size = armSize(m, down) + more;
+  const point = soft(((down - UPPER_ARM) / ELBOW.reach) ** 2) * ELBOW.out;
+  return { y: -down, x: size * 0.96, z: size * 1.06, back: size * 1.06 + point };
+}
+
+/** The ring around a leg at a height, for something `more` metres off the skin. */
+export function legRing(m: Measures, y: number, more: number): Ring {
+  const size = legSize(m, y) + more;
+  const cap = soft(((y - JOINT.knee - 0.008) / KNEE.reach) ** 2) * KNEE.out;
+  const calf = soft(((y - 0.3) / 0.13) ** 2) * CALF;
+  // The calf sits behind the shin bone, the thigh a little in front.
+  const lean = y < JOINT.knee ? -0.012 : 0.004;
+  return { y, x: size * 0.96, z: size + cap, back: size + calf, cz: lean };
+}
 
 /** Makes something that wraps both arms, such as sleeves. */
 export function sleeves(s: Sculpt, m: Measures, options: SleeveOptions): void {
@@ -493,16 +520,15 @@ export function sleeves(s: Sculpt, m: Measures, options: SleeveOptions): void {
     grow = 0,
     rows = 9,
     around = 10,
+    fine = 1,
   } = options;
   const thick = typeof grow === 'number' ? () => grow : grow;
   const more = (down: number): number =>
     offArm(m) + (m.pressed ? Math.min(PRESSED_SLEEVE, thick(down)) : thick(down));
-  const worn = patch(around * 1.8, (to - from) * PIXELS.body * 1.1, painter, finish);
+  const worn = patch(around * 1.8 * fine, (to - from) * PIXELS.body * 1.1 * fine, painter, finish);
   const rings: Ring[] = [];
   for (const down of limbRows(to, from, rows, UPPER_ARM, ELBOW.reach)) {
-    const size = armSize(m, down) + more(down);
-    const point = soft(((down - UPPER_ARM) / ELBOW.reach) ** 2) * ELBOW.out;
-    rings.push({ y: -down, x: size * 0.96, z: size * 1.06, back: size * 1.06 + point });
+    rings.push(armRing(m, down, more(down)));
   }
   // Closed at the hand end, so nobody can look up a sleeve.
   const lip = rings[0] as Ring;
@@ -535,12 +561,7 @@ export function leggings(s: Sculpt, m: Measures, options: LeggingOptions): void 
   const worn = patch(20, (to - from) * PIXELS.body, painter, finish);
   const rings: Ring[] = [];
   for (const y of limbRows(from, to, rows, JOINT.knee, KNEE.reach)) {
-    const size = legSize(m, y) + more(y);
-    const cap = soft(((y - JOINT.knee - 0.008) / KNEE.reach) ** 2) * KNEE.out;
-    const calf = soft(((y - 0.3) / 0.13) ** 2) * CALF;
-    // The calf sits behind the shin bone, the thigh a little in front.
-    const lean = y < JOINT.knee ? -0.012 : 0.004;
-    rings.push({ y, x: size * 0.96, z: size + cap, back: size + calf, cz: lean });
+    rings.push(legRing(m, y, more(y)));
   }
   for (const side of SIDES) {
     const layer = { around: `leg${side}`, thick: more };
@@ -561,6 +582,31 @@ const FINGERS: readonly (readonly [number, number, number])[] = [
 /** Where fingers leave the palm, in metres below the wrist. */
 const KNUCKLES = 0.074;
 
+/** The size of the hands. Slighter people have slighter ones, but never so small that a grip looks loose. */
+const handSize = (m: Measures): number => 0.62 + 0.38 * m.limbs;
+
+/** The rings of a palm, from the knuckles to the wrist, `g` metres larger. */
+function palmRings(m: Measures, g: number): Ring[] {
+  const k = handSize(m);
+  return [
+    { y: -0.088, x: 0.009 * k + g, z: 0.038 * k + g, square: 2.8 },
+    { y: -0.08, x: 0.0165 * k + g, z: 0.0435 * k + g, square: 2.8 },
+    { y: -0.058, x: 0.0205 * k + g, z: 0.044 * k + g, square: 2.7 },
+    { y: -0.028, x: 0.0225 * k + g, z: 0.038 * k + g, square: 2.4 },
+    { y: -0.006, x: 0.0235 * k + g, z: 0.0295 * k + g },
+    { y: 0.016, x: 0.0262 * m.limbs + g, z: 0.029 * m.limbs + g },
+    { y: 0.034, x: 0.0262 * m.limbs + g, z: 0.029 * m.limbs + g },
+  ];
+}
+
+/** The ring around a palm at a height below the wrist, for something `grow` metres off it. */
+export function palmRing(m: Measures, y: number, grow: number): Ring {
+  const rings = palmRings(m, grow);
+  const i = Math.max(0, Math.min(rings.length - 2, rings.findIndex((ring) => ring.y > y) - 1));
+  const [a, b] = [rings[i] as Ring, rings[i + 1] as Ring];
+  return { ...ringAt(rings, i + Math.max(0, Math.min(1, (y - a.y) / (b.y - a.y)))), y };
+}
+
 /** Makes both hands, bare or gloved. Fingers can close around things. */
 export function hands(
   s: Sculpt,
@@ -568,11 +614,12 @@ export function hands(
   painter: Painter,
   finish: Finish = {},
   grow = 0,
+  /** Fingers painted in their own way, and the size of their picture in pixels. */
+  own?: { readonly painter: Painter; readonly size: readonly [number, number] },
 ): void {
   const palm = patch(14, 9, painter, finish);
-  const finger = patch(7, 9, painter, finish);
-  // Slighter people have slighter hands, but never so small that a grip looks loose.
-  const k = 0.62 + 0.38 * m.limbs;
+  const finger = own ? patch(...own.size, own.painter) : patch(7, 9, painter, finish);
+  const k = handSize(m);
   const g = grow;
   for (const side of SIDES) {
     s.within(handSpace(side, m.shoulder), () => {
@@ -584,18 +631,7 @@ export function hands(
           [`hand${side}`, 1 - arm],
         ];
       };
-      s.loft(
-        [
-          { y: -0.088, x: 0.009 * k + g, z: 0.038 * k + g, square: 2.8 },
-          { y: -0.08, x: 0.0165 * k + g, z: 0.0435 * k + g, square: 2.8 },
-          { y: -0.058, x: 0.0205 * k + g, z: 0.044 * k + g, square: 2.7 },
-          { y: -0.028, x: 0.0225 * k + g, z: 0.038 * k + g, square: 2.4 },
-          { y: -0.006, x: 0.0235 * k + g, z: 0.0295 * k + g },
-          { y: 0.016, x: 0.0262 * m.limbs + g, z: 0.029 * m.limbs + g },
-          { y: 0.034, x: 0.0262 * m.limbs + g, z: 0.029 * m.limbs + g },
-        ],
-        { around: 8, hang: wrist, patch: palm },
-      );
+      s.loft(palmRings(m, g), { around: 8, hang: wrist, patch: palm });
       const hang: Hang = ([, y]) => {
         const tip = 1 - slide(-0.132, -0.114, y);
         const base = slide(-0.088, -0.07, y);
@@ -634,7 +670,21 @@ export function hands(
           const size = (0.0185 - v * 0.0065) * k * (v > 0.95 ? 0.75 : 1) + g;
           return [size, size * 0.95];
         },
-        { hang: `hand${side}`, patch: finger, rows: 3, around: 5, buried: true },
+        {
+          hang: ([, y]) => {
+            const tip = 1 - slide(THUMB[1][1] - 0.006, THUMB[1][1] + 0.006, y);
+            const root = slide(THUMB[0][1] - 0.006, THUMB[0][1] + 0.01, y);
+            return [
+              [`thumbTip${side}`, tip],
+              [`thumb${side}`, (1 - tip) * (1 - root)],
+              [`hand${side}`, root],
+            ];
+          },
+          patch: finger,
+          rows: 3,
+          around: 5,
+          buried: true,
+        },
       );
     });
   }
@@ -683,6 +733,18 @@ export const bareChest = (hex: string, from: number): Painter =>
     );
   });
 
+/** The shape of a foot from heel to toe: place, half width, height, and middle in X, in metres. */
+const FOOT: readonly (readonly [number, number, number, number])[] = [
+  [-0.066, 0.0, 0.05, 0],
+  [-0.06, 0.03, 0.075, 0],
+  [-0.02, 0.042, 0.112, 0],
+  [0.03, 0.044, 0.104, 0.002],
+  [0.08, 0.052, 0.074, 0.005],
+  [0.13, 0.05, 0.058, 0.005],
+  [0.165, 0.032, 0.046, 0.001],
+  [0.18, 0.0, 0.03, 0],
+];
+
 /** Makes both feet in shoes. `toe` stretches the tip. */
 export function feet(
   s: Sculpt,
@@ -702,26 +764,18 @@ export function feet(
     finish,
   );
   const g = grow;
-  const rings: (readonly [number, number, number, number])[] = [
-    // z, half width, height, middle in x
-    [-0.066, 0.0, 0.05, 0],
-    [-0.06, 0.03, 0.075, 0],
-    [-0.02, 0.042, 0.112, 0],
-    [0.03, 0.044, 0.104, 0.002],
-    [0.08, 0.052, 0.074, 0.005],
-    [0.13, 0.05, 0.058, 0.005],
-    [0.165 + toe * 0.5, 0.032, 0.046, 0.001],
-    [0.18 + toe, 0.0, 0.03, 0],
-  ];
+  const last = FOOT.length - 1;
+  const rings = FOOT.map(([z, ...rest], i) => {
+    const more = i === last ? toe : i === last - 1 ? toe * 0.5 : 0;
+    return [z + more, ...rest] as const;
+  });
   for (const side of SIDES) {
     s.within(legSpace(side), () => {
       s.surface(
         10,
         rings.length - 1,
         (u, v) => {
-          const [z, half, high, cx] = rings[
-            Math.round(v * (rings.length - 1))
-          ] as (typeof rings)[0];
+          const [z, half, high, cx] = rings[Math.round(v * (rings.length - 1))] as (typeof FOOT)[0];
           const angle = (u - 0.5) * Math.PI * 2;
           const x = Math.sin(angle);
           const y = Math.cos(angle);
@@ -736,6 +790,16 @@ export function feet(
       );
     });
   }
+}
+
+/** The foot at a place from heel to toe: half its width, its height, and its middle. */
+export function footRing(z: number): { half: number; high: number; middle: number } {
+  const list = (pick: (ring: (typeof FOOT)[number]) => number): number =>
+    at(
+      FOOT.map((ring) => [ring[0], pick(ring)] as const),
+      z,
+    );
+  return { half: list((r) => r[1]), high: list((r) => r[2]), middle: list((r) => r[3]) };
 }
 
 /** How to make a skirt: anything that hangs from the waist around the legs. */
@@ -755,11 +819,16 @@ export interface SkirtOptions {
   readonly rows?: number;
   readonly around?: number;
   readonly pixels?: number;
+  /** How many times as fine as usual its picture is. */
+  readonly fine?: number;
 }
+
+/** How far wide thighs push whatever hangs around them out at the hips, in metres from the middle. */
+export const hipReach = (m: Measures): number => HIP_WIDE + legSize(m, 0.76) * 0.96 + m.under;
 
 /** Makes a skirt, the lower part of a robe, or the tails of a coat. */
 export function skirt(s: Sculpt, m: Measures, options: SkirtOptions): void {
-  const { painter, finish, top = 0.96, hem, grow = 0.012, open } = options;
+  const { painter, finish, top = 0.96, hem, grow = 0.012, open, fine = 1 } = options;
   // Folds are pressed nearly flat under another layer.
   const loose = options.waves ?? [0.012, 7];
   const waves = [m.pressed ? loose[0] * 0.3 : loose[0], loose[1]] as const;
@@ -804,7 +873,7 @@ export function skirt(s: Sculpt, m: Measures, options: SkirtOptions): void {
     {
       hang: hangSkirt,
       closed: !open,
-      patch: patch(options.pixels ?? 60, long * PIXELS.body * 1.1, painter, finish),
+      patch: patch((options.pixels ?? 60) * fine, long * PIXELS.body * 1.1 * fine, painter, finish),
     },
   );
 }

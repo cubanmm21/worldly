@@ -6,20 +6,8 @@
  * Depends on: paint.ts, piece.ts, sculpt.ts, and content/assets.ts for those
  * made in Blender.
  */
-import { assetModel } from '../../../../content/assets';
-import { STEEPEST, type ModelPart } from '../../../../content/model';
-import {
-  cloth,
-  leather,
-  metal,
-  near,
-  plain,
-  ramp,
-  tone,
-  touched,
-  wood,
-  type Painter,
-} from '../paint';
+import { partNames, partsOf } from '../models';
+import { cloth, leather, metal, near, plain, ramp, tone, wood, type Painter } from '../paint';
 import { inHand, moved, pick, turned, type Piece, type Workshop } from '../piece';
 import { patch, PIXELS, type Hang, type Patch, type Point, type Sculpt } from '../sculpt';
 
@@ -96,42 +84,11 @@ const wrapped = (hex: string): Painter => {
 };
 const knob = (hex: string): Patch => patch(7, 6, metal(hex, { base: 0.62 }), STEEL);
 
-/** Models are painted a little darker than their tones say, because relief adds light of its own. */
-const DEEP = 0.78;
-
-/** Paints a part of a model in an item's own colour. */
-function modelPaint(part: ModelPart, hex: string, metal: number, rough: number): Painter {
-  const main = ramp(hex);
-  const { width, tones, leans } = part;
-  const bright = ({ x, y }: { x: number; y: number }): number => (tones[y * width + x] ?? 0) / 255;
-  return touched(
-    // Hides are a little uneven; polished metal is not.
-    (at) => tone(main, bright(at) * DEEP, at, metal > 0 ? 0 : 0.35),
-    (at) => {
-      const i = (at.y * width + at.x) * 2;
-      return {
-        lean: [((leans[i] ?? 0) / 127) * STEEPEST, ((leans[i + 1] ?? 0) / 127) * STEEPEST],
-        metal,
-        // Hollows keep their dirt, and shine less than what hands and cloths reach.
-        rough: Math.min(1, rough + (1 - bright(at)) * 0.18),
-      };
-    },
-  );
-}
-
 /** Puts a model made in Blender in the hand. */
 function fromModel(shop: Workshop, id: string, colours: readonly string[]): void {
-  const { materials, parts } = assetModel(id);
-  const { sculpt: s, side } = shop;
+  const put = partsOf(shop.sculpt, id, colours);
   inHand(shop, () => {
-    for (const part of parts) {
-      const { metal = 0, rough = 1 } = materials[part.material] ?? {};
-      const painter = modelPaint(part, pick(colours, part.material), metal, rough);
-      s.model(s.far ? part.far : part.near, {
-        hang: `grip${side}`,
-        patch: patch(part.width, part.height, painter, { metal }),
-      });
-    }
+    for (const name of partNames(id)) put(name, `grip${shop.side}`);
   });
 }
 

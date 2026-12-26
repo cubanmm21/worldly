@@ -35,6 +35,7 @@ import { dress, type Look } from '../look';
 import { hash } from '../random';
 import { finishNow, type Work } from '../work';
 import {
+  armSize,
   BARE_NECK,
   BARE_TOP,
   bareArms,
@@ -42,6 +43,7 @@ import {
   bareFeet,
   bareHands,
   bareLegs,
+  bustAt,
   feet,
   hands,
   leggings,
@@ -59,7 +61,8 @@ import { SHIRT_NECK, undershirt } from './pieces/clothes';
 import { PIECES } from './pieces';
 import { NO_RELIEF, RELIEF_GLSL } from './relief';
 import { cadence, ONCE, POSE_WRITERS, type Pose } from './poses';
-import { Sculpt } from './sculpt';
+import { Sculpt, type Packed } from './sculpt';
+import { graspOf } from './grasp';
 import { createRig, type BoneName, type Rig, type Side } from './skeleton';
 import { Solver } from './solve';
 import { blendStances, createStance, unwind } from './stance';
@@ -124,6 +127,8 @@ interface Model {
   readonly texture: DataTexture;
   readonly relief: DataTexture | null;
   /** Every bone that moves any of it. */
+  /** Where everything is in the pictures, for the coarser version. */
+  readonly packed: Packed;
   readonly bones: ReadonlySet<BoneName>;
   readonly material: MeshStandardMaterial;
   users: number;
@@ -144,17 +149,23 @@ const isLayer = (slot: OutfitSlot): slot is OutfitLayer =>
   (OUTFIT_LAYERS as readonly string[]).includes(slot);
 
 /** How thick all the layers worn are together, and how far their skirts spread. */
-function layersOf(outfit: Outfit): { bulk: number; flare: number } {
-  let [bulk, flare] = [0, 0.06];
+function layersOf(outfit: Outfit): { bulk: number; flare: number; hips: number } {
+  let [bulk, flare, hips] = [0, 0.06, 0];
   let covered = false;
   for (const slot of [...OUTFIT_LAYERS].reverse()) {
     const piece = pieceIn(outfit, slot)?.piece;
     const own = piece ? (piece.bulk ?? 0) : slot === 'body' ? SHIRT : 0;
     bulk += covered ? own * PRESSED : own;
     flare = Math.max(flare, piece?.flare ?? 0);
+    hips = Math.max(hips, piece?.hips ?? 0);
     covered ||= piece !== undefined && !piece.open;
   }
-  return { bulk, flare };
+  return { bulk, flare, hips };
+}
+
+/** Carries on with a piece that is made in several steps. */
+function* bitByBit(making: ReturnType<Piece['make']>): Work {
+  if (making) yield* making;
 }
 
 /** Puts on the layers from the skin outward, each shaped over the ones before. */
@@ -168,7 +179,7 @@ function* dressUp(shop: Workshop): Work {
       return over !== null && !over.piece.open;
     });
     const layer = { ...shop, body: { ...body, pressed: covered }, covered };
-    if (found) found.piece.make(layer, found.colours);
+    if (found) yield* bitByBit(found.piece.make(layer, found.colours));
     else undershirt(layer);
     body = wearing(layer.body, found?.piece ?? { bulk: SHIRT });
     yield;
@@ -228,7 +239,8 @@ function* sculptPerson(rig: Rig, person: Appearance, outfit: Outfit, share = 1):
     if (!found || isLayer(slot)) continue;
     const side: Side = slot === 'offHand' || slot === 'ring2' ? 'L' : 'R';
     const hook = slot.startsWith('belt') ? Number(slot.slice(4)) : 0;
-    found.piece.make({ ...shop, side, hook }, found.colours);
+    yield* bitByBit(found.piece.make({ ...shop, side, hook }, found.colours));
+    yield;
   }
   return sculpt;
 }
@@ -279,11 +291,12 @@ function* makeModel(person: Appearance, outfit: Outfit, look: Look): Work<Model>
   if (known) return known;
   const sculpt = yield* sculptPerson(createRig(measure(person).shoulder), person, outfit);
   yield;
-  const { geometry, texture, relief } = yield* sculpt.finishSlowly();
+  const { geometry, texture, relief, packed } = yield* sculpt.finishSlowly();
   const model = {
     geometry,
     texture,
     relief,
+    packed,
     bones: sculpt.bones,
     material: figureMaterial(texture, look, relief),
     users: 0,
@@ -422,10 +435,36 @@ export class Figure {
       R: pieceIn(outfit, 'mainHand')?.piece.hold ?? 'empty',
       L: pieceIn(outfit, 'offHand')?.piece.hold ?? 'empty',
     };
+    const glove = pieceIn(outfit, 'hands')?.piece.glove;
+    const main = pieceIn(outfit, 'mainHand')?.piece.handle;
+    // A hand that holds nothing of its own may join the other one.
+    this.#solver.grasps = {
+      R: graspOf(main, glove),
+      L: graspOf(
+        this.#holds.L === 'empty' ? main : pieceIn(outfit, 'offHand')?.piece.handle,
+        glove,
+      ),
+    };
     const back = outfit.back?.piece ?? '';
     const cloaked = back === 'cloak' || back === 'furCloak' || back === 'capelet';
-    const { bulk, flare } = layersOf(outfit);
-    const chest = torsoAt(measure(this.#person), 1.13);
+    const { bulk, flare, hips } = layersOf(outfit);
+    const body = measure(this.#person);
+    const chest = torsoAt(body, 1.13);
+    this.#solver.room = {
+      arm: armSize(body, 0.2) + Math.min(bulk, 0.02) + 0.004,
+      reach: (y) => {
+        // Skirts and hoops spread below the hips, but give way to a hand.
+        const spread = Math.min(0.05, Math.max(0, 0.87 - y) * flare);
+        const ring = torsoAt(body, Math.max(0.87, y), bulk + spread);
+        const bust = bustAt(body, 0, y, 0.03);
+        const hoops = hips * Math.min(1, Math.max(0, (0.93 - y) / 0.06));
+        return {
+          x: ring.x + hoops,
+          front: ring.z + bust + hoops * 0.4,
+          back: (ring.back ?? ring.z) + hoops * 0.6,
+        };
+      },
+    };
     this.#sway = new Sway(
       this.#solver,
       (name) =>
@@ -506,9 +545,9 @@ export class Figure {
     const model = MODELS.get(this.#look)?.get(this.#key);
     if (!model || !this.#mesh || !this.#outfit) return;
     if (this.#coarse) {
-      model.coarse ??= finishNow(
-        sculptPerson(this.#rig, this.#person, this.#outfit, COARSE),
-      ).shape();
+      model.coarse ??= finishNow(sculptPerson(this.#rig, this.#person, this.#outfit, COARSE)).shape(
+        model.packed,
+      );
     }
     this.#mesh.geometry = this.#coarse && model.coarse ? model.coarse : model.geometry;
   }

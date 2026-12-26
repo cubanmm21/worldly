@@ -15,7 +15,7 @@ import {
   torsoAt,
   type Measures,
 } from '../body';
-import { cloth, leather, near, plain, ramp, tone, type Dab, type Painter } from '../paint';
+import { cloth, leather, near, plain, ramp, tone, touched, type Dab, type Painter } from '../paint';
 import { pick, type Piece, type Workshop } from '../piece';
 import { hangArm } from '../body';
 import { patch, ringPoint, type Point, type Sculpt } from '../sculpt';
@@ -107,9 +107,9 @@ export function belt(
 export function collar(
   s: Sculpt,
   painter: Painter,
-  options: { low?: number; high?: number; wide?: number; open?: number } = {},
+  options: { low?: number; high?: number; wide?: number; open?: number; fine?: number } = {},
 ): void {
-  const { low = 1.318, high = 1.372, wide = 0.074, open } = options;
+  const { low = 1.318, high = 1.372, wide = 0.074, open, fine = 1 } = options;
   s.loft(
     [
       { y: low, x: wide + 0.03, z: wide + 0.012, back: wide + 0.012 },
@@ -120,8 +120,10 @@ export function collar(
     {
       around: 16,
       hang: 'chest',
-      patch: patch(32, 5, painter),
+      patch: patch(32 * fine, 5 * fine, painter),
       ...(open === undefined ? {} : { gap: () => open }),
+      // Whatever closes around the neck over it hides it.
+      layer: { around: 'neck', thick: () => wide },
     },
   );
 }
@@ -696,6 +698,48 @@ const doublet: Piece = {
   },
 };
 
+/** Cloth stitched into narrow channels, with a dark line of stitches between them. */
+const quilted = (hex: string): Painter => {
+  const main = ramp(hex);
+  return touched(
+    (at) => {
+      const across = at.x % 6;
+      if (across === 0) return tone(main, at.y % 3 === 0 ? 0.3 : 0.12, at, 0);
+      return tone(main, 0.42 + near(across, 3, 3) * 0.2 + (at.v - 0.5) * 0.16, at, 0.2);
+    },
+    (at) => ({ high: Math.sin(((at.x % 6) / 6) * Math.PI) * 1.4 }),
+  );
+};
+
+/** A close padded coat with a short skirt, laced in front: what is worn under mail and plate. */
+const armingCoat: Piece = {
+  colours: ['#a8472f', '#6e4526'],
+  bulk: 0.008,
+  hides: ['arms'],
+  make: ({ sculpt: s, body: m, covered }, colours) => {
+    const [main, cord] = [pick(colours, 0), pick(colours, 1)];
+    const padded = quilted(main);
+    const lace = ramp(cord);
+    torso(s, m, {
+      grow: 0.008,
+      fine: 2,
+      painter: (at) =>
+        Math.abs(at.u - 0.5) < 0.012 ? tone(lace, at.y % 4 < 2 ? 0.8 : 0.15, at, 0) : padded(at),
+    });
+    sleeves(s, m, { grow: 0.006, fine: 2, painter: padded });
+    skirt(s, m, {
+      hem: 0.68,
+      flare: 0.03,
+      grow: 0.008,
+      waves: [0.004, 8],
+      fine: 2,
+      painter: padded,
+    });
+    if (!covered) belt(s, m, 0.014, cord, { high: 0.032 });
+    if (!covered) collar(s, padded, { high: 1.375, wide: 0.066, fine: 2 });
+  },
+};
+
 /**
  * A close suit worn under armour: crossed at the throat, bound at the wrists,
  * and short enough to fight in. It shows wherever the plates leave off.
@@ -753,4 +797,5 @@ export const CLOTHES: Readonly<Record<string, Piece>> = {
   longCoat,
   doublet,
   underSuit,
+  armingCoat,
 };

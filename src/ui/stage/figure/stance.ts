@@ -44,6 +44,12 @@ export interface Stance {
   readonly look: Vector3;
   readonly arms: Readonly<Record<Side, ArmStance>>;
   readonly legs: Readonly<Record<Side, LegStance>>;
+  /**
+   * How firmly the left hand holds what the right one does, 0 to 1, and where:
+   * metres along the handle from the right hand towards the point.
+   */
+  join: number;
+  joinAt: number;
   /** 1 when the eyes are shut, or the mouth open. */
   lids: number;
   mouth: number;
@@ -72,6 +78,8 @@ export function createStance(): Stance {
     look: new Vector3(),
     arms: { L: arm(), R: arm() },
     legs: { L: leg(), R: leg() },
+    join: 0,
+    joinAt: 0,
     lids: 0,
     mouth: 0,
     draw: 0,
@@ -90,6 +98,11 @@ export function blendStances(out: Stance, a: Stance, b: Stance, t: number): void
   for (const key of ['lids', 'mouth', 'draw', 'flight', 'stowed'] as const) {
     out[key] = between(a[key], b[key], t);
   }
+  // A hand that lets go stays level with the place it held.
+  const [heldA, heldB] = [a.join * (1 - t), b.join * t];
+  const held = heldA + heldB;
+  out.joinAt = held > 0 ? (a.joinAt * heldA + b.joinAt * heldB) / held : 0;
+  out.join = held;
   for (const side of ['L', 'R'] as const) {
     for (const key of ['hand', 'elbow', 'thumb', 'face'] as const) {
       out.arms[side][key].lerpVectors(a.arms[side][key], b.arms[side][key], t);

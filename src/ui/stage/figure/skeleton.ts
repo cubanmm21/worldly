@@ -50,6 +50,18 @@ export const HIP_WIDE = 0.088;
 /** The name of a bone. */
 export type BoneName = string;
 
+/** Where fingers bend at the knuckles, below the wrist, and how far on they bend again, in metres. */
+export const FINGER_ROOT = -0.078;
+export const FINGER_JOINT = 0.046;
+/** The middle of a held handle, from the wrist, in the space of the left hand. */
+export const GRIP_AT = [-0.031, -0.056, 0] as const;
+/** The root, the joint, and the end of the thumb, in the same space. */
+export const THUMB = [
+  [-0.01, -0.034, 0.042],
+  [-0.018, -0.061, 0.056],
+  [-0.026, -0.088, 0.06],
+] as const;
+
 /** One bone: its name, its parent, and its place relative to its parent. */
 export interface BoneSpec {
   readonly name: BoneName;
@@ -97,12 +109,22 @@ function boneSpecs(shoulder: number): BoneSpec[] {
       },
       { name: `foreArm${side}`, parent: `upperArm${side}`, at: [0, -UPPER_ARM, 0] },
       { name: `hand${side}`, parent: `foreArm${side}`, at: [0, -FOREARM, 0] },
-      { name: `fingers${side}`, parent: `hand${side}`, at: [0, -0.078, 0] },
-      { name: `tips${side}`, parent: `fingers${side}`, at: [0, -0.046, 0] },
+      { name: `fingers${side}`, parent: `hand${side}`, at: [0, FINGER_ROOT, 0] },
+      { name: `tips${side}`, parent: `fingers${side}`, at: [0, -FINGER_JOINT, 0] },
+      {
+        name: `thumb${side}`,
+        parent: `hand${side}`,
+        at: [s * THUMB[0][0], THUMB[0][1], THUMB[0][2]],
+      },
+      {
+        name: `thumbTip${side}`,
+        parent: `thumb${side}`,
+        at: [s * (THUMB[1][0] - THUMB[0][0]), THUMB[1][1] - THUMB[0][1], THUMB[1][2] - THUMB[0][2]],
+      },
       {
         name: `grip${side}`,
         parent: `hand${side}`,
-        at: [-s * 0.031, -0.056, 0],
+        at: [s * GRIP_AT[0], GRIP_AT[1], GRIP_AT[2]],
         pitch: Math.PI / 2,
       },
       { name: `thigh${side}`, parent: 'hips', at: [s * HIP_WIDE, JOINT.hip - JOINT.pelvis, 0] },
@@ -226,6 +248,6 @@ export function handSpace(side: Side, shoulder: number): Matrix4 {
  */
 export function gripSpace(side: Side, shoulder: number): Matrix4 {
   return handSpace(side, shoulder)
-    .multiply(new Matrix4().makeTranslation(-0.031, -0.056, 0))
+    .multiply(new Matrix4().makeTranslation(...GRIP_AT))
     .multiply(new Matrix4().makeRotationX(Math.PI / 2));
 }

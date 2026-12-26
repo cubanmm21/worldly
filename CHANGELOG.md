@@ -61,6 +61,11 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- A full suit of plate for the knight, finely made in Blender and laid around every
+  build, over a padded coat and mail (M1-14).
+- Hands close around what they hold, and both stay on a two-handed weapon through a
+  whole swing; arms keep clear of what is worn (M1-14).
+- Whatever armour covers completely is neither shaped nor painted (M1-14).
 - One system for hair and fur. Every hairstyle grows out of a parting, a whorl, or
   the hairline and falls in fine strands; braids are plaited; Toqui has a long coat
   with a ruff and a bushy tail; and collars and hats are trimmed with thick fur.

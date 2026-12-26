@@ -159,7 +159,8 @@ weeks to buy it free. It has been open source ever since.
 
 **In Worldly.** Scripts in `tools/blender/` build weapons and other rigid
 things twice, once very fine and once simple, and copy the look of the first
-onto the second. Only the results ship with the game. It is a separate
+onto the second. What they share is in `kit.py`; `plate.py` makes armour flat, and
+the game bends it around each wearer. Only the results ship with the game. It is a separate
 program, not a package: install 5.3 from blender.org, and only if you want to
 change a model.
 
@@ -253,11 +254,12 @@ fast. Settings are in `vite.config.ts`.
 
 ### Pictures and costs
 
-**In Worldly.** Two scripts of our own, with no packages of their own.
+**In Worldly.** Three scripts of our own, with no packages of their own.
 `npm run pictures` (`scripts/pictures.mjs`) opens the gallery in Microsoft Edge
 without a window and lays pictures of figures side by side; `npm run cost`
 (`scripts/figures.cost.ts`) times how long figures take to build, beside the last
-run. `scripts/edit_code.py` is a small Python helper for making many edits at once.
+run; and `npm run clipping` (`scripts/clipping.cost.ts`) prints where arms and
+weapons pass through the body. `scripts/edit_code.py` is a small Python helper for making many edits at once.
 None of them is part of the game or runs on GitHub.
 
 ## Git settings

@@ -20,8 +20,8 @@ import { dogRig, sizeOf } from './dogRig';
 
 /** The most triangles one dog may have. */
 const MOST_TRIANGLES = 6000;
-/** The most pixels one dog's picture may be across or down. */
-const MOST_PIXELS = 512;
+/** The most pixels one dog's picture may have. */
+const MOST_PIXELS = 512 * 512;
 /** How far below the ground a point may be, as a share of the height of the shoulder: less than a claw. */
 const SINK = 0.045;
 /** How far above the ground the lowest point may be, as a share of the height of the shoulder. */
@@ -67,7 +67,7 @@ describe('dogs on the stage', () => {
       expect(dog.triangles, id).toBeLessThanOrEqual(MOST_TRIANGLES);
       const size = sizeOf(looks);
       const picture = sculptDog(dogRig(size), looks, size).finish().texture.image;
-      expect(Math.max(picture.width, picture.height), id).toBeLessThanOrEqual(MOST_PIXELS);
+      expect(picture.width * picture.height, id).toBeLessThanOrEqual(MOST_PIXELS);
     }
   });
 

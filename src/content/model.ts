@@ -56,6 +56,9 @@ export const modelSchema = z
           leans: packed(
             'How each pixel leans, across and up, as two signed bytes. 127 is a height of 2 for each unit.',
           ),
+          zones: packed(
+            'Which material each pixel is, as a byte, if not all are the same.',
+          ).optional(),
           near: shapeSchema.describe('The shape seen from nearby.'),
           far: shapeSchema.describe('The shape seen from afar, wearing the same picture.'),
         }),
@@ -82,6 +85,8 @@ export interface ModelPart {
   readonly height: number;
   readonly tones: Uint8Array;
   readonly leans: Int8Array;
+  /** Which material each pixel is; null if the whole part is of one. */
+  readonly zones: Uint8Array | null;
   readonly near: ModelShape;
   readonly far: ModelShape;
 }
@@ -126,12 +131,16 @@ export function readModel(data: unknown): Model {
     parts: parts.map((part) => {
       const tones = new Uint8Array(bytes(part.tones));
       const leans = new Int8Array(bytes(part.leans));
+      const zones = part.zones === undefined ? null : new Uint8Array(bytes(part.zones));
       const pixels = part.width * part.height;
-      if (tones.length !== pixels || leans.length !== pixels * 2) {
+      const sized = zones === null || zones.length === pixels;
+      if (tones.length !== pixels || leans.length !== pixels * 2 || !sized) {
         throw new Error(`The picture of "${part.name}" does not have the size it says.`);
       }
-      if (!materials[part.material]) throw new Error(`"${part.name}" is made of nothing.`);
-      return { ...part, tones, leans, near: readShape(part.near), far: readShape(part.far) };
+      if (!materials[part.material] || zones?.some((zone) => !materials[zone])) {
+        throw new Error(`"${part.name}" is made of nothing.`);
+      }
+      return { ...part, tones, leans, zones, near: readShape(part.near), far: readShape(part.far) };
     }),
   };
 }

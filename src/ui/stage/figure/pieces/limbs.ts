@@ -8,6 +8,7 @@ import { cloth, fur, leather, metal, near, plain, ramp, tone, type Painter } fro
 import { pick, type Piece } from '../piece';
 import { patch } from '../sculpt';
 import { JOINT, legSpace, SIDES } from '../skeleton';
+import { gauntlets, plateLegs, sabatons } from './plate';
 
 /** Close-fitting woollen hose. */
 const hose: Piece = {
@@ -74,7 +75,12 @@ const greaves: Piece = {
 };
 
 /** All legwear, by id. */
-export const LEGWEAR: Readonly<Record<string, Piece>> = { hose, trousers, greaves };
+export const LEGWEAR: Readonly<Record<string, Piece>> = {
+  hose,
+  trousers,
+  greaves,
+  plateLegs,
+};
 
 /** Low leather shoes. */
 const shoes: Piece = {
@@ -151,26 +157,6 @@ const sandals: Piece = {
   },
 };
 
-/** Jointed steel shoes. */
-const sabatons: Piece = {
-  colours: ['#aab2ba'],
-  make: ({ sculpt, body }, colours) => {
-    const steel = pick(colours, 0);
-    const main = ramp(steel);
-    const lames: Painter = (at) =>
-      tone(main, at.y % 3 === 0 ? 0.2 : 0.55 + near(at.u, 0.5, 0.2) * 0.35, at, 0);
-    feet(sculpt, lames, { finish: { metal: 1 }, grow: 0.006, toe: 0.02 });
-    leggings(sculpt, body, {
-      from: 0.075,
-      to: 0.14,
-      grow: 0.016,
-      rows: 2,
-      painter: metal(steel),
-      finish: { metal: 1 },
-    });
-  },
-};
-
 /** All footwear, by id. */
 export const FOOTWEAR: Readonly<Record<string, Piece>> = {
   shoes,
@@ -184,6 +170,7 @@ export const FOOTWEAR: Readonly<Record<string, Piece>> = {
 const gloves: Piece = {
   colours: ['#6e4526'],
   hides: ['hands'],
+  glove: 0.003,
   make: ({ sculpt, body }, colours) => {
     const hide = leather(pick(colours, 0), false, 0.55);
     hands(sculpt, body, hide, {}, 0.003);
@@ -193,24 +180,6 @@ const gloves: Piece = {
       grow: (d) => 0.02 + (0.448 - d) * 0.14,
       rows: 3,
       painter: leather(pick(colours, 0), true, 0.58),
-    });
-  },
-};
-
-/** Steel gauntlets with flared cuffs. */
-const gauntlets: Piece = {
-  colours: ['#aab2ba', '#6e4526'],
-  hides: ['hands'],
-  make: ({ sculpt, body }, colours) => {
-    const steel = pick(colours, 0);
-    hands(sculpt, body, metal(steel, { base: 0.6 }), { metal: 0.9 }, 0.005);
-    sleeves(sculpt, body, {
-      from: 0.34,
-      to: 0.45,
-      grow: (d) => 0.02 + (0.45 - d) * 0.2,
-      rows: 4,
-      painter: metal(steel, { base: 0.6 }),
-      finish: { metal: 1 },
     });
   },
 };

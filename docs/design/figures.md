@@ -195,6 +195,36 @@ The owner's direction, 2026-12-26.
 - To check a fit: `gallery.html?show=fit&wear=samurai,robe` shows clothes on
   seven bodies, from the smallest to the tallest.
 
+### What nobody can see
+
+The owner asked on 2026-12-26 that nothing be drawn which armour covers completely.
+Three common ways were compared: a list for each garment of which others it hides
+(must be kept by hand, and goes wrong with every new piece), pixels made see-through
+(still costs the shapes), and leaving out the faces. We leave out the faces, by one
+rule in `sculpt.ts` that every piece uses:
+
+- A close layer says what it lies `around` (trunk, neck, an arm, a leg) and how far it
+  stands off the skin. A closed layer over it calls `cover` with the heights it closes.
+- Faces wholly beneath it are left out. The last 2 cm inside an opening stay, because
+  one can look into a sleeve or a collar a little.
+- **What has no faces left is not painted either**, and what shows in part is painted
+  only there. This happens by itself, for people and dogs alike.
+- Things that stand on a layer, such as straps, pouches, and badges, are never hidden
+  by this, and open layers hide nothing.
+
+### Hands and arms
+
+- A weapon says how thick its handle is, and a glove how thick it is. Fingers and thumb
+  close around exactly that (`grasp.ts`).
+- With a weapon in both hands, the second palm is locked onto the handle, wherever the
+  first one takes it (`solve.ts`).
+- Arms know how far the clothes reach (`room`) and are pushed forward until hands and
+  forearms are clear of them. So a pose is written once, for a bare body.
+- `npm run clipping` prints how deep arms and weapons are in the body, for every pose
+  on seven builds. A test keeps the hands within limits.
+- Hit reactions and other movements that give fights their flavour come with combat
+  (M3), when it is clear what they must show.
+
 ## Detail
 
 Customization is a major part of the game (the owner's word, 2026-12-26): what a

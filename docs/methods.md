@@ -32,6 +32,7 @@ or a test makes it unnecessary.
 |---|---|
 | Pictures of people, animals, and pieces, side by side | `npm run pictures -- out/<sheet> "<name>=<gallery query>" ...` |
 | What a figure costs to build, against the last run | `npm run cost`, once before a change and once after |
+| Arms, hands, and weapons that pass through the body | `npm run clipping`; `GEAR=two` or `GEAR=shield` for one of them, both at once in two shells |
 | Frame time in a village or city | the trials in `src/ui/stage/trials.ts` |
 | Many edits by script | `scripts/edit_code.py`: ignores layout, and writes nothing unless every edit fits |
 | Shapes with real relief (weapons, plate, buckles) | Blender, `tools/blender/` |
@@ -41,11 +42,17 @@ or a test makes it unnecessary.
 - Take the "before" picture and numbers first; afterwards they are gone.
 - Give every measured build a look of its own. Figures that look alike are kept, so
   the second build of the same one costs nothing and says nothing.
+- Measure the case you mean. Grips for two hands were first measured on a knight with
+  a shield, and the numbers meant nothing.
+- When one step is slow, print every step's time first. Finer mail was blamed for a
+  slow suit; it was a sum done seven times for each point, and no pause between plates.
 - Frame times right after loading a world are up to twice as slow as settled ones.
   Run each trial until two runs agree, with nothing else running.
 
 ## Judging by eye
 
+- Check types before taking pictures (`npx tsc --noEmit -p . && npm run pictures ...`):
+  a sheet of a page that did not load is a minute lost.
 - Look from the front, from behind, in motion, from afar, and with a hat on.
 - Show the owner one small, finished example before a look goes on everything.
 

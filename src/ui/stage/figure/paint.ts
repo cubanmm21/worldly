@@ -179,15 +179,15 @@ export function metal(hex: string, options: { base?: number; bands?: number } = 
   };
 }
 
-/** Rings of mail: rows of small arcs, each hanging from the gaps of the one above. */
-export function mail(hex: string, base = 0.5, hem?: string): Painter {
+/** Rings of mail: rows of small arcs, each hanging from the gaps of the one above. `hem` borders it, `wide` pixels high. */
+export function mail(hex: string, base = 0.5, hem?: string, wide = 2): Painter {
   const main = ramp(hex);
   const paint = (at: Dab): Rgb => {
     const light =
       (at.v - 0.5) * 0.22 +
       (tilingNoise(at.u * 5, at.v * 3, 5, 3) - 0.5) * 0.34 +
       near(at.u, 0.4, 0.1) * 0.12;
-    if (hem && at.y < 2) return tone(ramp(hem), 0.62 + light, at, 0.2);
+    if (hem && at.y < wide) return tone(ramp(hem), 0.62 + light, at, 0.2);
     // Three-pixel links: a bright crown, dimmer sides, and a dark hole beneath.
     const row = at.y >> 1;
     const across = (at.x + (row & 1) * 2) % 3;
@@ -196,7 +196,7 @@ export function mail(hex: string, base = 0.5, hem?: string): Painter {
     return tone(main, base + light + value, at, 0);
   };
   return touched(paint, (at) => {
-    if (hem && at.y < 2) return { high: 0.5 };
+    if (hem && at.y < wide) return { high: 0.5 };
     const across = (at.x + ((at.y >> 1) & 1) * 2) % 3;
     return { high: (at.y & 1) === 1 ? (across === 1 ? 0.8 : 0.5) : across === 1 ? 0 : 0.3 };
   });
