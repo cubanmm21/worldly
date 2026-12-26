@@ -18,7 +18,8 @@
  *
  * site=rooks-hollow with spot=rim puts the hero there instead (or stand=20,890 on the map of the
  * region), with heading=0 degrees that the camera is turned from looking north, flags=a,b set, and
- * beaten=a,b guards beaten. measure=1 prints the time that frames take there.
+ * beaten=a,b guards beaten. measure=1 prints the time that frames take there, crowd=25 with so
+ * many goblins around the middle of the site.
  *
  * Depends on: Svelte, App.svelte (for its page-wide styles), PlayScreen.svelte,
  * game.svelte.ts, remarks.svelte.ts, core (land, state, walking), content.
@@ -27,6 +28,7 @@ import { mount, unmount } from 'svelte';
 import { Group } from 'three';
 import { gameData } from '../content/gameData';
 import { HAIR_STYLES, randomAppearance } from '../core/appearance';
+import type { Band } from '../core/bands';
 import { Dice } from '../core/dice';
 import { landOf } from '../core/land';
 import { onMap } from '../core/layout';
@@ -244,6 +246,7 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
       inTown: false,
       // No fog over any of it.
       explored: made.explored.map(() => 0xffffffff),
+      bands: site ? crowd(Number(query.get('crowd') ?? 0), site.plan) : [],
       flags: { ...made.flags, ...Object.fromEntries(list('flags').map((f) => [f, 0])) },
       guards: Object.fromEntries(
         list('beaten').map((g) => [g, { dead: [], beaten: 0, spoke: false, away: false }]),
@@ -269,6 +272,26 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     notices: [],
     encounters: query.get('mark') === '1' ? [mark] : [],
   };
+}
+
+/** Goblins in rings around a spot, to see what a full camp costs. */
+function crowd(size: number, middle: { readonly x: number; readonly z: number }): Band[] {
+  const foes = Array.from({ length: size }, (_, i) => {
+    const [turn, far] = [i * 2.4, 4 + Math.sqrt(i) * 2.2];
+    const [x, z] = [middle.x + Math.sin(turn) * far, middle.z + Math.cos(turn) * far];
+    return { id: `crowd-${i}`, foeId: i % 4 === 0 ? 'goblin-slinger' : 'goblin', x, z };
+  });
+  const bands: Band[] = [];
+  for (let i = 0; i < size; i += 12) {
+    bands.push({
+      id: `crowd-of-${i}`,
+      kindId: 'crowd',
+      x: middle.x,
+      z: middle.z,
+      foes: foes.slice(i, i + 12),
+    });
+  }
+  return bands;
 }
 
 /** Where a building or thing of the first village is. */
