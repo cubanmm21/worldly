@@ -2,7 +2,7 @@
   "name": "worldly",
   "private": true,
   "version": "0.1.0",
-  "description": "A choice-driven, text-and-image RPG in a procedurally generated open world.",
+  "description": "A choice-driven 3D RPG in a seamless, procedurally generated open world.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "cubanmm21",
   "type": "module",

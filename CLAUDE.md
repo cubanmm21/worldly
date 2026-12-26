@@ -1,8 +1,10 @@
 # Worldly: working rules
 
-Worldly is a choice-driven, text-and-image RPG with a procedurally generated
-open world, turn-based combat, survival needs, and permanent death. It is
-built with TypeScript, Svelte, and Tauri, targets desktop (Steam-ready, but
+Worldly is a choice-driven 3D RPG in the spirit of Octopath Traveler: one
+seamless, procedurally generated open world, walked with WASD and the mouse,
+with turn-based combat, survival needs, and permanent death. Text belongs in
+dialogue and cutscenes; this is **not** a text game. It is built with
+TypeScript, three.js, Svelte, and Tauri, targets desktop (Steam-ready, but
 fully playable offline), and is distributed for free through GitHub Releases
 for now.
 
@@ -57,8 +59,9 @@ ahead of time.
     All randomness comes from the seeded RNG so the same seed gives the same
     world.
   - `src/content/` holds game data, validated against a schema on load.
-  - `src/ui/` holds Svelte screens. It reads state and sends actions; it does
-    not contain game rules.
+  - `src/ui/` holds the 3D stage (`src/ui/stage/`, three.js) and the Svelte
+    screens over it. It reads state and sends actions; it does not contain
+    game rules.
   - `src/platform/` holds saving, loading, and (later) Steam, behind one
     interface with browser and desktop implementations.
 - **Keep systems compartmentalized,** so any one can be polished or replaced

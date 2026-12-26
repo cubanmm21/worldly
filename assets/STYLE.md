@@ -1,40 +1,48 @@
 # Worldly style guide
 
-How Worldly looks. Every image and screen follows this guide, so the game
-reads as one illustrated book. Prompt conventions for generated art are in
-[PROMPTS.md](PROMPTS.md). Decisions were agreed with the owner on 2026-12-05
-(roadmap task M0-07); change them only with the owner.
+How Worldly looks. Every image, model, and screen follows this guide. Prompt
+conventions for generated art are in [PROMPTS.md](PROMPTS.md). The owner set
+the direction on 2026-12-25; change it only with the owner.
 
 ## The idea in one line
 
-An old, well-used adventure book, illustrated in ink and watercolour, whose
-pages grow greyer and colder as the realm falls apart.
+A hand-built diorama at golden hour, peopled by painted miniatures, that turns
+into an old painted map as the camera rises, and grows greyer and colder as
+the realm falls apart.
 
-## Illustration style (portraits and scenes)
+## The 3D world: a diorama with HD-2D light
 
-**Ink and watercolour book illustration.**
+- **Depth.** A low, tilted camera with a narrow lens. Near and far ground fall
+  softly out of focus, like a photographed model.
+- **Light does the work.** Low sun, long soft shadows, warm highlights and
+  cool shade, haze in the distance. At night, moonlight, and warm windows and
+  lamps that glow.
+- **Pixels on real shapes.** Textures are pixel art, about 16 to 24 pixels per
+  metre, always sharp, never smoothed. Buildings, trees, and cliffs are true
+  3D shapes wearing them.
+- **People are painted miniatures:** 3D figures about five heads tall, with
+  readable silhouettes and pixel-art textures. What they wear and carry shows
+  on them. See [figures](../docs/design/figures.md).
+- **Nothing on a grid.** Roads curve, houses sit at angles, trees cluster, and
+  the ground is never flat or evenly tiled.
+- **Always moving.** Grass and leaves sway, water glints, smoke rises, dust
+  and fireflies drift. The camera eases; it never snaps.
+- **The map is the world.** Rising up, detail gives way to a painted map in
+  ink and wash: inked coasts, parchment where the player has not been.
 
-Do:
+Don't: photorealism, smooth plastic low-poly, neon, visible tiles, hard cuts
+between views, or cluttered screens.
 
-- Confident ink linework, drawn with a pen or brush, of varying weight; it
-  defines the forms.
-- Loose, transparent watercolour washes that do not always stay inside the
-  lines.
-- Visible paper texture (cold-press watercolour paper), and soft vignetted
-  edges that fade into the page.
-- Limited colour: three or four colours from the current palette stage
-  (below), plus ink.
-- Natural, slightly weathered people: lived-in clothes, uneven faces, real
-  proportions.
-- Simple compositions that read at small sizes, with one clear subject.
+Textures and models made by code in `src/ui/stage/` come from the AI
+assistant and are covered by the code assistance line in the README. Image
+files are listed in the manifest as always.
 
-Don't:
+## Painted art (portraits and the far map)
 
-- Photorealism, 3D renders, glossy digital painting, or anime styles.
-- Saturated or neon colours, lens flares, glowing effects.
-- Text, lettering, signatures, borders, or frames inside the image (the
-  interface supplies frames).
-- Busy backgrounds that compete with the subject.
+**Ink and watercolour.** Confident ink lines of varying weight, loose
+transparent washes, visible paper, three or four palette colours, and
+natural, weathered people. No photorealism, glossy digital painting, anime, or
+text inside images.
 
 ## Setting
 
@@ -87,18 +95,17 @@ Light and weather words for each stage, used in prompts:
 | Fractured | Cold grey light, haze or smoke |
 | Collapsed | Dim, ash-grey, rain or ash |
 
-## Interface: an open book on a dark desk
+## Interface: quiet, over the world
 
-- The game sits on a dark desk (`#1E1712`). The story is set on a parchment
-  page, framed by a leather or dark wood surround.
-- **Body text:** ink colour on parchment, a serif book typeface, generous
-  line height (about 1.6), and a comfortable line length (about 60 to 70
-  characters).
-- **Choices** look like entries in the book: a plain list, not glossy
-  buttons. They underline or take the rust colour on hover and focus, and are
-  always reachable by keyboard.
-- **Ornaments** (dividers, corner flourishes, initials) are simple SVG,
-  following the rules below.
+- The world fills the screen. Interface sits lightly over it and only when it
+  is needed.
+- **Panels** (dialogue, character sheet, menus) are parchment with an ink
+  rule and a leather edge, dark text, and generous spacing.
+- **Dialogue** sits along the bottom, with the speaker's name on a small tab.
+  The world stays visible and the camera leans in.
+- **Choices** are a plain list. They take the rust colour on hover and focus,
+  and are always reachable by keyboard.
+- **Ornaments** (dividers, corners) are simple SVG, following the rules below.
 - **Typeface:** for now the system's serif book fonts
   (`Georgia, 'Iowan Old Style', 'Palatino Linotype', serif`). No font files
   are bundled yet; an open-licence book typeface is a release-polish (M8)

@@ -13,7 +13,7 @@ in progress. See [CLAUDE.md](../CLAUDE.md) for the workflow.
 | ID | Name | Playable result | Status |
 |---|---|---|---|
 | M0 | Foundation | Title screen, new game, one scene, save and load, installers on Releases | done |
-| M1 | A walk in the world | Create a character, travel between generated settlements, read scenes | in progress |
+| M1 | A walk in the world | Create a character and walk a seamless 3D world of generated settlements, with fog of war, people, and encounters | in progress |
 | M2 | Survive | Food, water, sleep, mood; items, money, and shops | todo |
 | M3 | Fight | Turn-based combat and encounters on the road | todo |
 | M4 | Companions | Generated recruits with stories, party, relationships, permanent death | todo |
@@ -60,7 +60,9 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-02 | Characters and world generation: attributes, skills, classes, cultures, and the seeded world, as core rules and content | M1-01 | done |
 | M1-03 | Narrative engine, time, and travel: conditions, effects, tests, events, journeys, and the first set of scenes | M1-02 | done |
 | M1-04 | Screens: character creation, settlements, journeys, the world map, and the character sheet, on a two-page book | M1-03 | done |
-| M1-05 | Exploration on one seamless map: zoom from streets and wild sites out to the whole world; sites in and around every settlement to walk, search, and discover (see [world](design/world.md#exploration-one-seamless-map)) | M1-04 | next |
+| M1-05 | The land: heights, water, roads, and town layouts from the seed; walking, fog of war, and encounters as core rules (see [open world](design/open-world.md)) | M1-04 | next |
+| M1-06 | The stage: the 3D world drawn with three.js, with a walking 3D character on a shared skeleton (see [figures](design/figures.md)), one camera from street to world map, lighting, plants, and buildings | M1-05 | todo |
+| M1-07 | Life in the world: townsfolk, encounters, dialogue over the world, wild sites, and travel by map. The book screens are removed | M1-06 | todo |
 
 ## Later (unscheduled)
 

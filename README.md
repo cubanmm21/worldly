@@ -1,7 +1,7 @@
 # Worldly
 
-A text-and-image, choice-driven RPG set in a procedurally generated open world.
-Create a character, travel across continents, countries, cities, towns, and
+A choice-driven 3D RPG set in one seamless, procedurally generated open world.
+Create a character, walk across continents, countries, cities, towns, and
 villages, recruit from an endless pool of generated adventurers with their own
 stories, and survive a nation sliding into rebellion. Combat is turn-based.
 Food, water, sleep, mood, and relationships all matter. Death is permanent.

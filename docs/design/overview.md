@@ -6,10 +6,11 @@ tasks are in the [roadmap](../ROADMAP.md).
 
 ## Vision
 
-A choose-your-own-adventure book with an open world. The player creates a
-character and adventures across a procedurally generated world of continents,
-countries, cities, towns, and villages. Each place offers contextual scenes and
-quests when its conditions are met. Underneath it all, a nation is falling into
+A 3D role-playing game in the spirit of Octopath Traveler: people like
+painted miniatures in a deep, softly lit diorama world. The player creates a character and walks
+across one seamless, procedurally generated world of continents,
+countries, cities, towns, and villages. Choices are made by what the player
+does in that world, and in dialogue and cutscenes; it is not a text game. Underneath it all, a nation is falling into
 rebellion: the civil order that once kept people safe erodes, and the world
 grows more dangerous as the story moves forward.
 
@@ -29,9 +30,9 @@ grows more dangerous as the story moves forward.
 
 | # | System | Covers | Milestone |
 |---|---|---|---|
-| 1 | Narrative engine | Scenes as data: text, optional image, choices, conditions for each choice, and effects. Quests, encounters, and the main story all run on it. | M1 |
+| 1 | Narrative engine | Dialogue and cutscenes as data: text, choices, conditions for each choice, and effects. Quests, encounters, and the main story all run on it. | M1 |
 | 2 | World generation | From a seed: continents, countries, regions, cities, towns, villages, roads, cultures, factions. | M1 |
-| 3 | Travel and time | The world map, moving between places, the passage of hours and days, travel events. | M1 |
+| 3 | Open world | Walking a seamless 3D world with fog of war, from a street to the whole map; time, encounters, and travel. See [open world](open-world.md). | M1 |
 | 4 | Characters | Stats, skills, traits; player character creation; generated characters with backstories. | M1, M4 |
 | 5 | Survival and wellbeing | Food, water, sleep, mood, fatigue. | M2 |
 | 6 | Items and economy | Inventory, money, prices, and trade, affected by local order and scarcity. | M2 |
@@ -51,7 +52,7 @@ disk, which keeps it readable, testable, and secure.
 |---|---|---|---|
 | Core | `src/core/` | All game rules as plain TypeScript functions. Seeded randomness only, so the same seed always produces the same world. No UI, storage, network, or clock access. | Zod only (schemas) |
 | Content | `src/content/` | Game data as JSON (names, cultures, items, enemies, quest templates, story beats), validated against a schema on load. | Core types and schemas |
-| UI | `src/ui/` | Svelte screens: story text and choices, map, combat, party, company. Reads state, sends actions, contains no game rules. Connects core to the save store. | Core, Content, Platform |
+| UI | `src/ui/` | The 3D stage (three.js) and the Svelte screens over it: dialogue, combat, party, company. Reads state, sends actions, contains no game rules. Connects core to the save store. | Core, Content, Platform |
 | Platform | `src/platform/`, `src-tauri/` | Saving and loading, and Steam later. One interface with a browser implementation and a desktop (Tauri) implementation. | nothing |
 
 ### Data flow
@@ -71,6 +72,8 @@ use. See [saves](saves.md).
 - **TypeScript** in strict mode, built with **Vite**.
 - **Svelte** for the UI, chosen because its components read close to plain
   HTML.
+- **three.js** draws the 3D world. It is the most widely used and documented
+  WebGL library, needs no `eval`, and loads nothing from the internet.
 - **Tauri** packages the desktop app. Its backend is small, Rust-based, and
   denies all system access unless explicitly allowed.
 - **Zod** defines schemas: save files and game data are validated with it, and
@@ -149,6 +152,11 @@ into GitHub Releases.
 | 2026-12-25 | Combat lethality: at zero health a character is downed and can be saved for a few turns; left too long, or if the party loses, they die for good. Surviving leaves injuries, which are treated through a medical system. Decided with the owner; details in M3. |
 | 2026-12-25 | World: about 90 settlements in six countries on two continents, generated up front and stored in the save. The clock counts hours. Every game begins in the Realm, the country that will fall into rebellion. See [world](world.md). |
 | 2026-12-25 | One gigantic, seamless map: scrolling out from a settlement's streets and wilds turns it into the world map, with no switch between screens. Exploration matters both locally and across the world. Decided by the owner. See [world](world.md#exploration-one-seamless-map). |
+| 2026-12-25 | **Worldly is a full 3D RPG, not a text game.** The text-based adventure book is scrapped. The world is an HD-2D style 3D diorama in the spirit of Octopath Traveler, fluid and gridless. Choices matter in play, dialogue, and cutscenes. Decided by the owner. See [open world](open-world.md). |
+| 2026-12-25 | Controls: WASD to walk freely; clicking an object walks over to it and uses it. Decided by the owner. |
+| 2026-12-25 | Fog of war: places left behind go under fog and change until the player returns. Mountains, ruins, and dungeons are built into the terrain. Decided by the owner. |
+| 2026-12-25 | Characters are 3D, not sprites, on one shared skeleton with sockets, so armour, weapons, amulets, belt charms, and rings show on the body as they are equipped. Raised by the owner. See [figures](figures.md). |
+| 2026-12-25 | three.js for drawing; one map unit is 10 metres; the clock moves with distance walked. |
 
 ## Open questions
 
