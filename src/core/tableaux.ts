@@ -13,13 +13,18 @@
  * same "id" in the tableaux of two pictures is the same person, who walks from
  * one place to the other.
  *
- * Depends on: schema.ts (Zod), ids.ts, conditions.ts, places.ts, posts.ts (ways
- * of speaking); content.ts and state.ts (types).
+ * Creatures can be in one, too: goblins about their camp, seen from its rim.
+ * They are enemies of foes.json who have not noticed anybody. They are only to
+ * be looked at, never met, and are gone as soon as there is a fight.
+ *
+ * Depends on: schema.ts (Zod), ids.ts, conditions.ts, layout.ts, places.ts, posts.ts
+ * (ways of speaking); content.ts and state.ts (types).
  */
 import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
 import { idSchema } from './ids';
-import { findPlace, placeSchema, type Spot } from './places';
+import { atSchema } from './layout';
+import { findExactly, findPlace, placeSchema, type Spot } from './places';
 import { z } from './schema';
 import type { GameState } from './state';
 
@@ -46,6 +51,24 @@ export const TABLEAU_DOINGS = [
 export type TableauDoing = (typeof TABLEAU_DOINGS)[number];
 /** Those who do these are dead. Nobody can greet them. */
 export const DEAD_DOINGS: readonly TableauDoing[] = ['laid', 'slumped', 'shielding'];
+
+/** What a creature in a tableau can be doing. */
+export const CREATURE_DOINGS = [
+  'stand',
+  'watch',
+  'talk',
+  'scold',
+  'stir',
+  'drum',
+  'dangle',
+  'sit',
+  'eat',
+  'sleep',
+  'busy',
+  'haul',
+] as const;
+/** What a creature in a tableau can be doing. */
+export type CreatureDoing = (typeof CREATURE_DOINGS)[number];
 
 /** Ways to speak that somebody without a name can have when greeted. */
 const VOICES = ['folk', 'soldier', 'scout'] as const;
@@ -103,6 +126,47 @@ const castSchema = z
   })
   .describe('Somebody in the picture.');
 
+const creatureSchema = z
+  .strictObject({
+    id: idSchema
+      .optional()
+      .describe('The same ID in the tableaux of two pictures is the same creature.'),
+    foe: idSchema.describe('What it is, by its ID in foes.json. So far goblins only.'),
+    place: placeSchema.describe(
+      'Where it is, and by "faces" which way it looks. With "at" it is exactly there, even on a log or in a bed.',
+    ),
+    high: z
+      .number()
+      .min(-1)
+      .max(6)
+      .optional()
+      .describe('How far above the ground it is, in metres: on a log, or on a floor in a tree.'),
+    doing: z
+      .enum(CREATURE_DOINGS)
+      .describe(
+        'What it does there. On its feet: "stand", "watch" as a guard, "talk", "scold" somebody before it, "stir" the pot before it, "drum", "busy" with something at its feet, "haul" a sack there and drop it. On its seat: "sit", "eat", "dangle" its legs over an edge. "sleep" on its back, with its head away from where it faces.',
+      ),
+    by: z
+      .array(atSchema)
+      .min(1)
+      .max(4)
+      .optional()
+      .describe('Spots it passes on its way here from another place, as [east, north].'),
+    pace: z
+      .number()
+      .min(0.4)
+      .max(4)
+      .optional()
+      .describe('How fast it goes to a new place, in metres a second. 1.4 if left out.'),
+    after: z
+      .number()
+      .min(0)
+      .max(20)
+      .optional()
+      .describe('Seconds until it takes notice of a new tableau. At once if left out.'),
+  })
+  .describe('A creature that is only to be looked at.');
+
 const cloakSchema = z
   .strictObject({
     place: placeSchema.describe('The middle of it. It lies along the way that "faces" says.'),
@@ -133,10 +197,16 @@ export const tableauSchema = z
       .literal(true)
       .optional()
       .describe('Only while a film shows it, by the "shows" of its picture.'),
-    people: z.array(castSchema).min(1).max(24).describe('Everybody in it.'),
+    people: z.array(castSchema).max(24).default([]).describe('Everybody in it.'),
+    creatures: z
+      .array(creatureSchema)
+      .max(32)
+      .default([])
+      .describe('Creatures in it. Nobody can greet, fight, or click them.'),
     cloaks: z.array(cloakSchema).min(1).max(8).optional().describe('Cloaks spread over them.'),
   })
   .refine((t) => !(t.film && t.when), 'A tableau for a film needs no "when".')
+  .refine((t) => t.people.length + t.creatures.length > 0, 'A tableau needs somebody in it.')
   .describe('People whom the story puts somewhere, each doing one thing.');
 /** People whom the story puts somewhere, each doing one thing. */
 export type Tableau = z.infer<typeof tableauSchema>;
@@ -149,6 +219,14 @@ export interface CastPlace extends Spot {
   readonly doing: TableauDoing;
   /** Whether a film shows them: they are then in the picture wherever the hero is. */
   readonly inFilm: boolean;
+}
+
+/** A creature in a tableau, and where it is to be now. */
+export interface CreaturePlace extends Spot {
+  readonly id: string;
+  readonly creature: Tableau['creatures'][number];
+  /** The spots it passes on its way there. */
+  readonly by: readonly Pick<Spot, 'x' | 'z'>[];
 }
 
 /** A cloak, and where it lies. */
@@ -177,6 +255,29 @@ export function castPlaces(state: GameState, content: GameContent): CastPlace[] 
       known.add(id);
       return [{ ...spot, id, cast, doing: cast.doing ?? 'stand', inFilm: film ?? false }];
     }),
+  );
+}
+
+/**
+ * Every creature that is in a tableau now. What a film shows of one comes before
+ * where it is otherwise. In a fight there are none: it brings its own.
+ */
+export function creaturePlaces(state: GameState, content: GameContent): CreaturePlace[] {
+  if (state.fight !== null || state.battle !== null) return [];
+  const known = new Set<string>();
+  const now = [...tableauxNow(state, content)];
+  return [...now.filter((t) => t.film), ...now.filter((t) => !t.film)].flatMap(
+    ({ id: tableauId, creatures }) =>
+      creatures.flatMap((creature, i): CreaturePlace[] => {
+        const id = creature.id ?? `${tableauId}-${i + 1}`;
+        const { place, by = [] } = creature;
+        const spot = findExactly(state, content, place);
+        if (!spot || known.has(id)) return [];
+        known.add(id);
+        const { settlement, site } = place;
+        const way = by.flatMap((at) => findExactly(state, content, { settlement, site, at }) ?? []);
+        return [{ ...spot, id, creature, by: way }];
+      }),
   );
 }
 
@@ -214,11 +315,16 @@ export function castById(content: Pick<GameContent, 'tableaux'>, id: string): Ca
 
 /** What is wrong with the people of the tableaux, as readable sentences. */
 export function tableauProblems(
-  content: Pick<GameContent, 'tableaux' | 'looks' | 'residents'>,
+  content: Pick<GameContent, 'tableaux' | 'looks' | 'residents' | 'foes'>,
 ): string[] {
   const problems: string[] = [];
   const persons = new Map<string, string>();
-  for (const { id, people } of Object.values(content.tableaux)) {
+  const isOther = (person: string, who: string): boolean => {
+    const other = (persons.get(person) ?? who) !== who;
+    persons.set(person, who);
+    return other;
+  };
+  for (const { id, people, creatures } of Object.values(content.tableaux)) {
     const where = `Tableau "${id}"`;
     for (const { id: person, resident, look, folk } of people) {
       if (resident !== undefined && !Object.hasOwn(content.residents, resident)) {
@@ -228,11 +334,17 @@ export function tableauProblems(
         problems.push(`${where} names the look "${look}", which does not exist.`);
       }
       if (person === undefined) continue;
-      const who = look ?? folk ?? '';
-      if ((persons.get(person) ?? who) !== who) {
+      if (isOther(person, look ?? folk ?? '')) {
         problems.push(`${where} has "${person}" look like somebody else than another tableau.`);
       }
-      persons.set(person, who);
+    }
+    for (const { id: creature, foe } of creatures) {
+      if (!Object.hasOwn(content.foes, foe) || content.foes[foe]?.kind !== 'creature') {
+        problems.push(`${where} names the creature "${foe}", which is no goblin of foes.json.`);
+      }
+      if (creature !== undefined && isOther(creature, foe)) {
+        problems.push(`${where} has "${creature}" be something else than another tableau.`);
+      }
     }
   }
   return problems;

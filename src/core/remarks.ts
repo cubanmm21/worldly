@@ -322,13 +322,17 @@ export function remark(turn: Turn, around: Around, pace: Pace): void {
   if (town) clearFog(turn.state.explored, town.x, town.z, town.radius + SEEN_AROUND);
 }
 
-/** Has the hero say one of some lines at once, rather one not said lately. */
-export function murmur({ state, content }: Turn, ids: readonly string[]): void {
+/** Has the hero, or somebody else, say one of some lines at once, rather one not said lately. */
+export function murmur(
+  { state, content }: Turn,
+  ids: readonly string[],
+  by: string = PLAYER_ID,
+): void {
   const known = ids.filter((id) => Object.hasOwn(content.remarks, id));
   const fresh = known.filter((id) => isRested(state.remarks.said, id, state, 1));
   const other = known.filter((id) => id !== state.remarks.latest?.id);
   const lines = [fresh, other, known].find((list) => list.length > 0);
-  if (lines) say(state, { id: diceFor(state).pick(lines), by: PLAYER_ID });
+  if (lines) say(state, { id: diceFor(state).pick(lines), by });
 }
 
 /**

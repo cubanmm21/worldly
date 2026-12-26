@@ -398,13 +398,17 @@ function finished<T extends Layout | Site>(
 
 /** What the hero says about sites, and at the edges of the region, as remarks like any other. */
 function placeLines(all: readonly Site[], regions: readonly Region[]): Record<string, Remark> {
-  const line = (id: string, text: string, moment: Remark['moment']): [string, Remark] => [
-    id,
-    { id, text, moment, by: ['hero'] },
-  ];
+  const line = (
+    id: string,
+    text: string,
+    moment: Remark['moment'],
+    by = 'hero',
+  ): [string, Remark] => [id, { id, text, moment, by: [by] }];
   return Object.fromEntries([
     ...all.flatMap((s) => s.says.map((text, i) => line(siteLineId(s.id, i), text, 'site'))),
-    ...regions.flatMap((e) => e.lines.map((text, i) => line(edgeLineId(e.id, i), text, 'edge'))),
+    ...regions
+      .flatMap((region) => [{ ...region, by: 'hero' }, ...region.closed])
+      .flatMap((e) => e.lines.map((text, i) => line(edgeLineId(e.id, i), text, 'edge', e.by))),
   ]);
 }
 

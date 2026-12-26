@@ -30,8 +30,8 @@
                   "spot": "rim"
                 },
                 "high": 4.5,
-                "aim": 4,
-                "lens": 16,
+                "aim": 3.4,
+                "lens": 11,
                 "drift": -0.1
               },
               "stays": 5
@@ -82,19 +82,20 @@
               "film": "The big shelter, and the one who lives in it.",
               "at": {
                 "site": "rooks-hollow",
-                "spot": "platform"
+                "at": [1, 18]
               },
               "view": {
                 "from": {
                   "site": "rooks-hollow",
-                  "spot": "south-entry"
+                  "at": [12, -9]
                 },
-                "high": 5,
-                "aim": 2.5,
-                "lens": 24,
+                "high": 4.2,
+                "aim": 1.1,
+                "lens": 15,
                 "drift": 0.12
               },
-              "stays": 6
+              "stays": 9,
+              "shows": "hollow-she-comes"
             }
           ]
         },
@@ -157,19 +158,20 @@
               "film": "The big shelter, and the one who lives in it.",
               "at": {
                 "site": "rooks-hollow",
-                "spot": "platform"
+                "at": [1, 18]
               },
               "view": {
                 "from": {
                   "site": "rooks-hollow",
-                  "spot": "south-entry"
+                  "at": [12, -9]
                 },
-                "high": 5,
-                "aim": 2.5,
-                "lens": 24,
+                "high": 4.2,
+                "aim": 1.1,
+                "lens": 15,
                 "drift": 0.12
               },
-              "stays": 6
+              "stays": 9,
+              "shows": "hollow-she-comes"
             }
           ]
         },
@@ -208,19 +210,20 @@
               "film": "The big shelter, and the one who lives in it.",
               "at": {
                 "site": "rooks-hollow",
-                "spot": "platform"
+                "at": [1, 18]
               },
               "view": {
                 "from": {
                   "site": "rooks-hollow",
-                  "spot": "south-entry"
+                  "at": [12, -9]
                 },
-                "high": 5,
-                "aim": 2.5,
-                "lens": 24,
+                "high": 4.2,
+                "aim": 1.1,
+                "lens": 15,
                 "drift": 0.12
               },
-              "stays": 6
+              "stays": 9,
+              "shows": "hollow-she-comes"
             }
           ]
         },

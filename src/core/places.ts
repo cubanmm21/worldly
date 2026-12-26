@@ -255,6 +255,25 @@ function spotOn(land: Land, on: Grounds, place: Place): Spot | undefined {
     const found = on.fixtures.find((f) => f.kind === thing);
     return found && beside(land, found, aside);
   }
+  return nearby(land, measured(on, at, faces));
+}
+
+/**
+ * The very spot that a place names by measure, whether or not anybody could walk
+ * there: on a log, in a bed, on a floor in a tree. For those who are only to be seen.
+ */
+export function findExactly(
+  state: Pick<GameState, 'seed' | 'world'>,
+  content: Pick<GameContent, 'layouts'>,
+  place: Place,
+): Spot | undefined {
+  if (place.at === undefined) return findPlace(state, content, place);
+  const on = groundsOf(state, content, place);
+  return on && measured(on, place.at, place.faces);
+}
+
+/** A spot by measure, and the way one looks there. */
+function measured(on: Grounds, at: Place['at'], faces: Place['faces']): Spot {
   const { x, z } = at ? onMap(on, at) : on;
   // Without a word about it, one looks toward the middle, and from the middle to the south.
   const ahead = faces ? onMap(on, faces) : { x: 2 * on.x - x, z: 2 * on.z - z };
@@ -262,7 +281,7 @@ function spotOn(land: Land, on: Grounds, place: Place): Spot | undefined {
   const long = Math.sqrt(dx * dx + dz * dz);
   const way =
     long < 0.01 ? { faceX: -on.northX, faceZ: -on.northZ } : { faceX: dx / long, faceZ: dz / long };
-  return nearby(land, { x, z, ...way });
+  return { x, z, ...way };
 }
 
 /** A spot itself if someone can stand there, or else the nearest where they can. */

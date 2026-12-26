@@ -66,6 +66,9 @@ export function allConditions(data: GameContent): Asked[] {
       where: `Tableau "${t.id}"`,
       conditions: t.when ?? [],
     })),
+    ...Object.values(data.region)
+      .flatMap((region) => region.closed)
+      .map((c) => ({ where: `Closed ground "${c.id}"`, conditions: c.when })),
     ...Object.values(data.escorts).map((e) => ({
       where: `Escort "${e.id}"`,
       conditions: e.when,
@@ -176,7 +179,7 @@ export function allPlaces(data: GameContent): Named[] {
       (a.stays ?? []).map(({ place }) => ({ where: `Animal "${a.id}"`, place })),
     ),
     ...Object.values(data.tableaux).flatMap((t) =>
-      [...t.people, ...(t.cloaks ?? [])].map(({ place }) => ({
+      [...t.people, ...t.creatures, ...(t.cloaks ?? [])].map(({ place }) => ({
         where: `Tableau "${t.id}"`,
         place,
       })),
