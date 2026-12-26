@@ -564,7 +564,7 @@ export class Figure {
 
   /** Starts a pose, blending smoothly from the last one. */
   play(pose: Pose, options: PlayOptions = {}): void {
-    if (pose !== 'dead') this.#doll?.stop();
+    if (pose !== 'dead' && pose !== 'downed') this.#doll?.stop();
     if (pose === this.#pose && !options.restart) {
       this.#options = options;
       return;
@@ -585,19 +585,27 @@ export class Figure {
    * Lets go of the body: it falls from the pose it is in, and what the hands held
    * falls beside it. `already` if it has lain there for a while.
    */
-  goLimp(blow: Omit<LastBlow, 'self'>, already = false): void {
+  goLimp(blow: Omit<LastBlow, 'self'>, isDead: boolean, already = false): void {
+    // The face knows whether there is life in them.
+    this.play(isDead ? 'dead' : 'downed', { blend: 0.2 });
     if (this.#doll?.limp) return;
     const { held, skull, room } = this.#solver;
     this.#doll = new Ragdoll(this.#rig, personLimp({ held, skull, room: room?.reach ?? null }));
     this.#doll.start(this.#solver, { ...blow, self: this.#self });
     if (already) this.#doll.settle(this.#ground(), this.group.scale.y);
-    this.play('dead', { blend: 0.2 });
   }
 
   /** Whether the body is limp, and whether it has come to rest. */
   get limp(): 'no' | 'falling' | 'resting' {
     if (!this.#doll?.limp) return 'no';
     return this.#doll.resting ? 'resting' : 'falling';
+  }
+
+  /** Whether the chest faces the sky, for somebody who lies. */
+  get facesUp(): boolean {
+    const { x, y, z, w } = this.#solver.turn('chest');
+    // The height of its way forward.
+    return 2 * (y * z - w * x) >= 0;
   }
 
   #ground(): (x: number, z: number) => number {
@@ -664,6 +672,11 @@ export class Figure {
       const low = lowest(this.#solver);
       this.#now.hips.y -= low < 0 ? low : low * lying;
       this.#solver.solve(this.#now, this.#holds);
+    }
+
+    if (this.#doll?.shows && !this.#doll.limp) {
+      this.#doll.update(seconds, this.#ground());
+      this.#doll.apply(this.#solver);
     }
 
     const facing = this.group.rotation.y;

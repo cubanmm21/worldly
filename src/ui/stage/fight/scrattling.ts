@@ -186,7 +186,7 @@ export class Scrattling implements FoeActor {
       from: options.from ?? 0,
       force: options.force ?? 0.5,
     };
-    if (deed === 'dead') this.#goLimp(options.already === true);
+    if (deed === 'dead' || deed === 'downed') this.#goLimp(options.already === true);
     else this.#doll?.stop();
     this.#begin(scrattlingDeed(deed));
     return this.#doing.timing;
@@ -214,7 +214,7 @@ export class Scrattling implements FoeActor {
       this.#body.rotation.y = turn;
     }
     this.#solver.solve(this.#now, { L: 'empty', R: this.#slinger ? 'blade' : 'empty' });
-    if (this.#doll?.limp) {
+    if (this.#doll?.shows) {
       this.#doll.update(seconds, this.#ground(), this.#scale);
       this.#doll.apply(this.#solver);
     }
@@ -229,6 +229,7 @@ export class Scrattling implements FoeActor {
 
   /** Lets go of the body, wherever it is. */
   #goLimp(already: boolean): void {
+    if (this.#limp) return;
     this.#doll ??= new Ragdoll(this.#made.rig, LIMP);
     const { position, quaternion } = this.#body;
     const at = position.clone().divideScalar(this.#scale);

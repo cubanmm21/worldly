@@ -210,6 +210,11 @@ describe('Person', () => {
     (kind) => {
       for (const form of ['broad', 'curved'] as const) {
         const actor = someone(kind, form);
+        const grips = (): number[] =>
+          (['gripR', 'gripL'] as const).flatMap(
+            (name) => actor.figure.skeleton.getBoneByName(name)?.position.toArray() ?? [],
+          );
+        const inHand = grips();
         for (const deed of ON_THE_GROUND) {
           for (const from of [0, Math.PI]) {
             const note = `${kind} ${form} ${deed} from ${from.toFixed(1)}`;
@@ -217,7 +222,9 @@ describe('Person', () => {
             wind(actor, lasts + 0.8);
             const body = lowestOf(actor, /^(hips|spine|chest|head|thigh.|shin.|foot.|hand.)$/);
             // The dead fall as they fall: the brim of a hat may dig in a little.
-            expect(body, note).toBeGreaterThan(deed === 'dead' ? -0.065 : -0.045);
+            expect(body, note).toBeGreaterThan(
+              deed === 'dead' || deed === 'downed' ? -0.065 : -0.045,
+            );
             expect(body, note).toBeLessThan(0.03);
             expect(lowestOf(actor, /^grip/), note).toBeGreaterThan(-0.06);
             const head = actor.figure.sockets.head.getWorldPosition(new Vector3());
@@ -226,6 +233,10 @@ describe('Person', () => {
             wind(actor, up.lasts + 0.4);
             actor.group.updateMatrixWorld(true);
             expect(actor.figure.pose, note).toBe('ready');
+            // What was dropped is back in the hand.
+            grips().forEach((v, i) => {
+              expect(v, note).toBeCloseTo(inHand[i] ?? NaN, 5);
+            });
             expect(
               actor.figure.sockets.head.getWorldPosition(new Vector3()).y,
               note,

@@ -107,6 +107,30 @@ it('ends the same whether it was seen falling or not', () => {
   expect(other.point('skull').distanceTo(doll.point('skull'))).toBeLessThan(1e-6);
 });
 
+it('gathers itself without a jump when it is held up again', () => {
+  const { doll, solver } = drop('person', { from: 0, force: 0.6, self: 0.2 }, FLAT);
+  const { rig } = BODIES.person();
+  const pose = new Solver(rig);
+  // The pose moves the bones first, every frame.
+  const hold = (): void => {
+    for (const { bone } of PERSON_LIMP.bones) solver.bend(bone, new Quaternion());
+    solver.shift('hips', 0, 0.84, 0);
+  };
+  const before = solver.place('hips').clone();
+  doll.stop();
+  let last = before;
+  for (let i = 0; i < 40; i++) {
+    hold();
+    doll.update(1 / 60, FLAT);
+    doll.apply(solver);
+    const now = solver.place('hips').clone();
+    expect(now.distanceTo(last)).toBeLessThan(0.08);
+    last = now;
+  }
+  expect(doll.shows).toBe(false);
+  expect(last.distanceTo(pose.place('hips'))).toBeLessThan(0.01);
+});
+
 it('throws people away from the blow', () => {
   const [ahead, behind] = [0, Math.PI].map(
     (from) => drop('person', { from, force: 1, self: 0.5 }, FLAT).doll.point('skull').z,

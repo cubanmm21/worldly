@@ -109,6 +109,8 @@ const GRIP = 0.3;
 const PUSH = { least: 0.7, force: 2.6, up: 0.35, aside: 0.45 };
 /** The fastest a point can go, in metres a second. */
 const FASTEST = 7;
+/** How long somebody takes to gather themselves before they move again, in seconds. */
+const GATHERS = 0.45;
 /** Slower than this for so long, it rests, and is not worked out any more. */
 const REST = { speed: 0.05, seconds: 0.35, latest: 5 };
 /** How strongly joints are put right each round. */
@@ -186,7 +188,14 @@ export class Ragdoll {
   #age = 0;
   #left = 0;
   #still = 0;
-  #state: 'off' | 'falling' | 'resting' = 'off';
+  #state: 'off' | 'falling' | 'resting' | 'leaving' = 'off';
+  /** How each bone lay when the body came back to life, and where those that move were. */
+  #lay: {
+    readonly bone: BoneName;
+    readonly turn: Quaternion;
+    readonly at: Vector3 | null;
+    readonly home: Vector3 | null;
+  }[] = [];
 
   constructor(rig: Rig, limp: Limp) {
     this.#limp = limp;
@@ -246,6 +255,11 @@ export class Ragdoll {
 
   /** Whether the body is limp now. */
   get limp(): boolean {
+    return this.#state === 'falling' || this.#state === 'resting';
+  }
+
+  /** Whether it still has a say in how the bones are: also for a moment after it was limp. */
+  get shows(): boolean {
     return this.#state !== 'off';
   }
 
@@ -315,10 +329,21 @@ export class Ragdoll {
     });
   }
 
-  /** The body is held by its pose again. */
+  /** The body is held by its pose again, and gathers itself for a moment first. */
   stop(): void {
-    if (this.#state === 'off') return;
-    this.#state = 'off';
+    if (!this.limp) return;
+    this.#state = 'leaving';
+    this.#age = 0;
+    this.#lay = this.#limp.bones.map((part, i) => {
+      const bone = this.#rig.list[this.#rig.index[part.bone] ?? 0] as Bone;
+      const isLoose = 'loose' in part && part.loose === true;
+      return {
+        bone: part.bone,
+        turn: bone.quaternion.clone(),
+        at: i === 0 || isLoose ? bone.position.clone() : null,
+        home: isLoose ? (this.#homes.get(bone) ?? null) : null,
+      };
+    });
     for (const [bone, home] of this.#homes) bone.position.copy(home);
   }
 
@@ -327,6 +352,13 @@ export class Ragdoll {
    * and `size` how much larger than life that space is shown.
    */
   update(seconds: number, ground: (x: number, z: number) => number, size = 1): void {
+    if (this.#state === 'leaving') {
+      this.#age += seconds;
+      if (this.#age >= GATHERS) {
+        this.#state = 'off';
+        for (const [bone, home] of this.#homes) bone.position.copy(home);
+      }
+    }
     if (this.#state !== 'falling') return;
     this.#left += seconds;
     let steps = 0;
@@ -348,6 +380,10 @@ export class Ragdoll {
   /** Turns the bones to where the points are. */
   apply(solver: Solver): void {
     if (this.#state === 'off') return;
+    if (this.#state === 'leaving') {
+      this.#gather(solver);
+      return;
+    }
     for (const frame of this.#frames.values()) this.#turn(frame);
     const root = this.#limp.bones[0];
     for (const part of this.#limp.bones) {
@@ -374,6 +410,21 @@ export class Ragdoll {
       turn.premultiply(R.setFromUnitVectors(own, aim));
       if (part.bends) this.#twist(turn, aim, b, part.bends);
       solver.aim(part.bone, turn);
+    }
+  }
+
+  /** From how it lay to what its pose says by now. */
+  #gather(solver: Solver): void {
+    const t = Math.min(1, this.#age / GATHERS);
+    const share = t * t * (3 - 2 * t);
+    for (const { bone, turn, at, home } of this.#lay) {
+      const own = this.#rig.list[solver.at(bone)] as Bone;
+      if (at) {
+        // Poses move the hips, but not what is held: that goes back to where it belongs.
+        const to = A.copy(at).lerp(home ?? own.position, share);
+        solver.shift(bone, to.x, to.y, to.z);
+      }
+      solver.bend(bone, Q.copy(turn).slerp(own.quaternion, share));
     }
   }
 

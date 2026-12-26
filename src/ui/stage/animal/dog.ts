@@ -318,7 +318,7 @@ export class Dog {
   /** Moves a limp body on. */
   #fall(seconds: number, ground?: Ground): void {
     const limp = this.#limp;
-    if (!limp?.doll.limp) return;
+    if (!limp?.doll.shows) return;
     const under = groundUnder(this.group, ground?.heightAt ?? null);
     if (this.#settled) limp.doll.settle(under);
     this.#settled = false;

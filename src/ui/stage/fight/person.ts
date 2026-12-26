@@ -249,19 +249,18 @@ export class Person implements FoeActor {
   /** Goes down, or changes how they lie. */
   #down(deed: 'prone' | 'fall' | 'downed' | 'dead', options: DeedOptions): Timing {
     const from = options.from ?? 0;
-    if (deed === 'dead') {
-      this.#dead = true;
+    if (this.#dead) return { lasts: 0, lands: 0 };
+    if (deed === 'dead' || deed === 'downed') {
+      this.#dead = deed === 'dead';
       this.#form ??= Math.cos(from) >= 0 ? 'back' : 'front';
-      this.#figure.goLimp({ from, force: options.force ?? 0.5 }, options.already);
+      this.#figure.goLimp({ from, force: options.force ?? 0.5 }, this.#dead, options.already);
       return DYING;
     }
-    if (this.#dead) return { lasts: 0, lands: 0 };
     // Struck from the front, one falls on the back.
     const thrown: Form = Math.cos(from) >= 0 ? 'back' : 'front';
     if (this.#form !== null) {
       // Falling again changes nothing for someone who lies.
-      const pose = deed === 'fall' ? 'prone' : deed;
-      if (pose === 'downed') this.#form = 'side';
+      const pose = 'prone';
       const blend = BLEND.roll;
       if (this.#figure.pose === 'fall' && (this.#figure.left ?? 0) > 0) {
         // Let the body hit the ground first.
@@ -275,7 +274,7 @@ export class Person implements FoeActor {
       this.#play(pose, { blend, act: { form: this.#form } });
       return { lasts: blend, lands: blend };
     }
-    this.#form = deed === 'downed' ? 'side' : thrown;
+    this.#form = thrown;
     const act: Partial<Act> = { ...actOf(options), form: this.#form };
     this.#play('fall', { restart: true, blend: BLEND.quick, act });
     const { lasts, lands } = this.#figure.timing('fall', act);
@@ -284,6 +283,8 @@ export class Person implements FoeActor {
 
   /** Gets up from however they lie. */
   #rise(): Timing {
+    // Limp, they may have rolled over.
+    if (this.#figure.limp !== 'no') this.#form = this.#figure.facesUp ? 'back' : 'front';
     const act = { form: this.#form ?? 'back' };
     this.#form = null;
     this.#dead = false;
