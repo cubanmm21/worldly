@@ -3,7 +3,8 @@
  * - ?show=figures: every class, and townsfolk in front of them.
  * - ?show=figure&class=knight&pose=ready: one figure. Any slot can be
  *   changed, for example &head=greatHelm&mainHand=mace, or left empty with
- *   &head=none. &pose=all shows every pose side by side. &culture=, &folk=1 (townsfolk), and &seed= choose who it is.
+ *   &head=none. &pose=all shows every pose side by side. &culture=, &folk=1 (townsfolk), and &seed= choose who it is,
+ *   and &beard=goatee gives them another beard.
  * - ?show=fit&wear=robe,samurai: a base garment or a class's layers in each row, on bodies of every build.
  *   &wear=none shows the bodies in their shirts, and &face= turns everyone.
  * - ?show=walk: one figure of each culture, walking or running on the spot.
@@ -12,6 +13,7 @@
  */
 import { Group } from 'three';
 import {
+  BEARDS,
   emptyOutfit,
   OUTFIT_LAYERS,
   OUTFIT_SLOTS,
@@ -111,7 +113,9 @@ export function showFigure(look: Look): Promise<Shown> {
   const seed = query.get('seed') ?? '';
   const dice = new Dice(seedRng(`gallery folk ${culture} ${seed}`));
   const folk = query.has('folk');
-  const person = folk ? randomAppearance(dice, culture) : someone(id, culture, seed);
+  const found = folk ? randomAppearance(dice, culture) : someone(id, culture, seed);
+  const beard = BEARDS.find((kind) => kind === query.get('beard')) ?? found.beard;
+  const person: Appearance = { ...found, beard };
   const outfit: Outfit = {
     ...(folk ? townsfolkOutfit(dice, culture, person.form) : startingOutfit(id, culture)),
   };

@@ -57,6 +57,24 @@ export interface Ring {
   readonly square?: number;
 }
 
+/** A layer that lies close around a part of the body, such as a sleeve around an arm. */
+export interface Layer {
+  /** The part of the body. */
+  readonly around: string;
+  /** How far it stands off the skin at a height of the space it is sculpted in, in metres. */
+  readonly thick: (y: number) => number;
+}
+
+/** What a point of a layer keeps, to find out later whether something covers it. */
+interface Laid {
+  readonly around: string;
+  readonly y: number;
+  readonly thick: number;
+}
+
+/** How far inside its ends a layer hides what is under it, in metres: one can look into an opening a little. */
+const PEEK = 0.02;
+
 /** Settings shared by all shapes. */
 export interface ShapeOptions {
   readonly hang: Hang;
@@ -65,12 +83,18 @@ export interface ShapeOptions {
   readonly flat?: boolean;
   /** Where each row sits in the picture, 0 to 1, if rows are not evenly spaced. */
   readonly rise?: (v: number) => number;
+  /** The same for columns, to give more of the picture to some of them. */
+  readonly across?: (u: number) => number;
+  /** Leaves out faces that lie wholly where this is true, because something always hides them. */
+  readonly hidden?: (point: Point) => boolean;
+  /** Marks a close layer around a part of the body, so that what is worn over it can `cover` it. */
+  readonly layer?: Layer;
   /** Moves points after the shape is made. */
   readonly warp?: (point: Point, u: number, v: number) => Point;
 }
 
-/** Pixels per metre on the body, on the head, and on things held. */
-export const PIXELS = { body: 46, head: 112, held: 60 } as const;
+/** Pixels per metre on the body, on the face, and on things held. */
+export const PIXELS = { body: 46, head: 208, held: 60 } as const;
 
 /** Makes a patch from a size in pixels. */
 export function patch(width: number, height: number, painter: Painter, finish: Finish = {}): Patch {
@@ -92,7 +116,9 @@ export class Sculpt {
   readonly #patchOf: Patch[] = [];
   readonly #bones: number[] = [];
   readonly #weights: number[] = [];
-  readonly #index: number[] = [];
+  #index: number[] = [];
+  /** For points of layers, by their place in the list of points. */
+  readonly #laid = new Map<number, Laid>();
 
   readonly #share: number;
 
@@ -111,6 +137,26 @@ export class Sculpt {
   get bones(): ReadonlySet<BoneName> {
     const used = new Set(this.#bones.filter((_, i) => (this.#weights[i] ?? 0) > 0));
     return new Set([...used].map((i) => this.#rig.list[i]?.name ?? ''));
+  }
+
+  /**
+   * Takes away the faces of layers already made around a part of the body,
+   * between two heights, where a new layer lies over them. Nobody can see
+   * them, and a well-dressed person has a great many.
+   */
+  cover({ around, thick }: Layer, low: number, high: number): void {
+    const under = new Set<number>();
+    for (const [i, laid] of this.#laid) {
+      const inside = laid.y > low + PEEK && laid.y < high - PEEK;
+      if (laid.around === around && inside && laid.thick < thick(laid.y)) under.add(i);
+    }
+    if (under.size === 0) return;
+    const kept: number[] = [];
+    for (let i = 0; i < this.#index.length; i += 3) {
+      const [a, b, c] = [this.#index[i], this.#index[i + 1], this.#index[i + 2]] as Point;
+      if (!(under.has(a) && under.has(b) && under.has(c))) kept.push(a, b, c);
+    }
+    this.#index = kept;
   }
 
   /** Sculpts inside another space, such as an arm's. Spaces can be nested. */
@@ -135,7 +181,8 @@ export class Sculpt {
       Math.min(full, Math.max(least, Math.round(full * this.#share)));
     const columns = fewer(fullColumns, options.closed ? 5 : 2);
     const rows = fewer(fullRows, 2);
-    const { hang, patch: worn, flat = false, warp, closed = false, rise } = options;
+    const { hang, patch: worn, flat = false, warp, closed = false, rise, across } = options;
+    const { hidden, layer } = options;
     const wide = columns + 1;
     const local: Point[] = [];
     const placed: Vector3[] = [];
@@ -201,9 +248,14 @@ export class Sculpt {
       const p = spot(i);
       this.#positions.push(p.x, p.y, p.z);
       this.#normals.push(normal.x, normal.y, normal.z);
-      this.#uvs.push(u, rise ? rise(v) : v);
+      this.#uvs.push(across ? across(u) : u, rise ? rise(v) : v);
       this.#patchOf.push(worn);
-      this.#hang(hang, local[i] as Point, u, v);
+      const own = local[i] as Point;
+      this.#hang(hang, own, u, v);
+      if (layer) {
+        const laid = { around: layer.around, y: own[1], thick: layer.thick(own[1]) };
+        this.#laid.set(this.#patchOf.length - 1, laid);
+      }
       return this.#patchOf.length - 1;
     };
     const triangle = (i: number, j: number, k: number, from: readonly number[]): void => {
@@ -212,6 +264,7 @@ export class Sculpt {
         spot(from[j] as number),
         spot(from[k] as number),
       ];
+      if (hidden && [i, j, k].every((c) => hidden(local[from[c] as number] as Point))) return;
       // Leave out triangles squeezed flat where rows meet in a point.
       if (a.subVectors(pj, pi).cross(b.subVectors(pk, pi)).lengthSq() < 1e-14) return;
       if (turn > 0)
@@ -310,6 +363,8 @@ export class Sculpt {
       readonly side?: Point | ((at: Vector3, forward: Vector3) => Vector3);
       readonly square?: number;
       readonly capped?: boolean;
+      /** Leaves its start open, for tubes that begin inside something else. */
+      readonly buried?: boolean;
     },
   ): void {
     const {
@@ -318,6 +373,7 @@ export class Sculpt {
       side = [1, 0, 0],
       square = 2,
       capped = true,
+      buried = false,
     } = options;
     const frames = Array.from({ length: rows + 1 }, (_, r) => {
       const v = r / rows;
@@ -340,7 +396,8 @@ export class Sculpt {
         const r = Math.round(v * (all.length - 1));
         const frame = all[r] ?? all[0];
         if (!frame) return [0, 0, 0];
-        const [w, t] = capped && (r === 0 || r === all.length - 1) ? [0, 0] : half(frame.v);
+        const shut = capped && ((r === 0 && !buried) || r === all.length - 1);
+        const [w, t] = shut ? [0, 0] : half(frame.v);
         const angle = (u - 0.5) * Math.PI * 2;
         const [dx, dz] = squircle(angle, square);
         const { p, x, z } = frame;

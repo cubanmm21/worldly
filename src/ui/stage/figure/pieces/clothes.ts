@@ -15,17 +15,7 @@ import {
   torsoAt,
   type Measures,
 } from '../body';
-import {
-  cloth,
-  leather,
-  near,
-  plain,
-  ramp,
-  skinRamp,
-  tone,
-  type Dab,
-  type Painter,
-} from '../paint';
+import { cloth, leather, near, plain, ramp, tone, type Dab, type Painter } from '../paint';
 import { pick, type Piece, type Workshop } from '../piece';
 import { hangArm } from '../body';
 import { patch, ringPoint, type Point, type Sculpt } from '../sculpt';
@@ -136,11 +126,14 @@ export function collar(
   );
 }
 
+/** Returned by a painter over cloth where there is none, as at a neckline: the skin itself shows. */
+export const OPEN = 'open';
+
 /** Folds that gather at the waist and hang from the shoulders, painted on a torso. */
 export function drape(
   hex: string,
   salt: number,
-  over?: (at: Dab, value: number) => ReturnType<Painter>,
+  over?: (at: Dab, value: number) => ReturnType<Painter> | typeof OPEN,
 ): Painter {
   const main = ramp(hex);
   return (at) => {
@@ -153,21 +146,22 @@ export function drape(
     const under = near(a, 0.5, 0.16) * near(y, 1.12, 0.16) * -0.24;
     const value =
       0.54 + creases + pull + chest + under - near(y, 0.955, 0.035) * 0.24 + (y - 1.05) * 0.24;
-    return over?.(at, value) ?? tone(main, value, at);
+    const drawn = over?.(at, value);
+    return drawn === OPEN ? null : (drawn ?? tone(main, value, at));
   };
 }
 
+/** The lowest height at which skin shows above the plain shirt. */
+export const SHIRT_NECK = 1.272;
+
 /** The shirt and braies worn when there is nothing else. */
-export function undershirt({ sculpt: s, body: m, person }: Workshop): void {
-  const flesh = skinRamp(person.skin);
+export function undershirt({ sculpt: s, body: m }: Workshop): void {
   const shirt = '#ddd0b2';
   torso(s, m, {
     grow: 0.006,
-    painter: drape(shirt, 2, (at, value) => {
+    painter: drape(shirt, 2, (at) => {
       const y = torsoY(at);
-      return y > 1.29 + around(at) * 0.05 && around(at) < 0.4
-        ? tone(flesh, value + 0.05, at, 0.2)
-        : null;
+      return y > SHIRT_NECK + 0.015 + around(at) * 0.045 ? OPEN : null;
     }),
   });
   sleeves(s, m, { to: 0.31, grow: 0.01, painter: cloth(shirt, { folds: 3, salt: 3 }) });
@@ -177,12 +171,12 @@ export function undershirt({ sculpt: s, body: m, person }: Workshop): void {
 /** A knee-length tunic with trimmed neck, cuffs, and hem, belted at the waist. */
 const tunic: Piece = {
   colours: ['#a8472f', '#e2c078', '#6e4526'],
+  neckline: 1.235,
   bulk: 0.012,
   flare: 0.15,
   hides: ['arms'],
-  make: ({ sculpt: s, body: m, person, covered }, colours) => {
+  make: ({ sculpt: s, body: m, covered }, colours) => {
     const [main, trim, strap] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#6e4526'];
-    const flesh = skinRamp(person.skin);
     const edge = ramp(trim);
     torso(s, m, {
       grow: 0.012,
@@ -191,7 +185,7 @@ const tunic: Piece = {
         const a = around(at);
         // A round neck with a short slit, bordered with trim.
         const line = 1.305 - near(a, 0, 0.035) * 0.06 + a * 0.05;
-        if (y > line) return tone(flesh, 0.5, at, 0);
+        if (y > line) return OPEN;
         if (y > line - 0.03) return tone(edge, value + 0.1 + (at.x % 2) * 0.12, at, 0);
         return null;
       }),
@@ -218,12 +212,12 @@ const tunic: Piece = {
 /** A long gown: close at the waist, full at the hem, with a laced front and wide cuffs. */
 const dress: Piece = {
   colours: ['#4a6a8c', '#e0d2ac', '#6e4526'],
+  neckline: 1.25,
   bulk: 0.01,
   hides: ['arms'],
   flare: 0.24,
-  make: ({ sculpt: s, body: m, person, covered }, colours) => {
+  make: ({ sculpt: s, body: m, covered }, colours) => {
     const [main, trim] = [pick(colours, 0), pick(colours, 1)];
-    const flesh = skinRamp(person.skin);
     const edge = ramp(trim);
     const linen = ramp('#e8dcc0');
     const lace = ramp(colours[2] ?? '#6e4526');
@@ -233,7 +227,7 @@ const dress: Piece = {
         const y = torsoY(at);
         const a = around(at);
         const line = 1.27 + a * a * 0.35;
-        if (y > line + 0.024) return tone(flesh, 0.62, at, 0.2);
+        if (y > line + 0.024) return OPEN;
         if (y > line) return tone(linen, value + 0.12, at, 0);
         if (y > line - 0.024) return tone(edge, value + 0.12, at, 0);
         // A laced panel down the front.
@@ -280,12 +274,12 @@ const dress: Piece = {
 /** A long loose robe with a contrasting front, wide sleeves, and a sash. */
 const robe: Piece = {
   colours: ['#3f5a5c', '#e2c078', '#a8472f'],
+  neckline: 1.25,
   bulk: 0.018,
   hides: ['arms'],
   flare: 0.15,
-  make: ({ sculpt: s, body: m, person, covered }, colours) => {
+  make: ({ sculpt: s, body: m, covered }, colours) => {
     const [main, trim, sash] = [pick(colours, 0), pick(colours, 1), colours[2] ?? pick(colours, 1)];
-    const flesh = skinRamp(person.skin);
     const edge = ramp(trim);
     const under = ramp('#e6dabc');
     torso(s, m, {
@@ -294,7 +288,7 @@ const robe: Piece = {
         const y = torsoY(at);
         const a = around(at);
         const open = Math.max(0, (y - 1.0) * 0.26);
-        if (a < open - 0.02) return y > 1.27 ? tone(flesh, 0.52, at, 0) : tone(under, value, at);
+        if (a < open - 0.02) return y > 1.27 ? OPEN : tone(under, value, at);
         if (a < open + 0.055) return tone(edge, value + 0.06, at, 0);
         return null;
       }),
@@ -368,7 +362,6 @@ export function tail(s: Sculpt, m: Measures, colour: string, x: number, y: numbe
 /** The hanging sleeve of a kimono: a deep pouch of cloth under the forearm. */
 function kimonoSleeves(s: Sculpt, m: Measures, main: string, trim: string): void {
   sleeves(s, m, {
-    from: -0.036,
     to: 0.2,
     grow: (d) => 0.016 + Math.max(0, d) * 0.06,
     painter: cloth(main, { folds: 3, salt: 12 }),
@@ -427,10 +420,10 @@ function bow(s: Sculpt, m: Measures, colour: string): void {
 /** A wrapped kimono with a wide sash. */
 const kimono: Piece = {
   colours: ['#3f5a80', '#e8dcc0', '#8c3b46'],
+  neckline: 1.18,
   bulk: 0.014,
-  make: ({ sculpt: s, body: m, person, covered }, colours) => {
+  make: ({ sculpt: s, body: m, covered }, colours) => {
     const [main, trim, obi] = [pick(colours, 0), pick(colours, 1), colours[2] ?? pick(colours, 1)];
-    const flesh = skinRamp(person.skin);
     const edge = ramp(trim);
     const inner = ramp('#f0e6d0');
     torso(s, m, {
@@ -440,7 +433,7 @@ const kimono: Piece = {
         const x = (at.u - 0.5) * 2;
         // The left side crosses over the right, leaving a V at the throat.
         const left = (y - 1.06) * 0.36;
-        if (Math.abs(x) < left - 0.055 && y > 1.2) return tone(flesh, 0.6, at, 0.2);
+        if (Math.abs(x) < left - 0.055 && y > 1.2) return OPEN;
         if (Math.abs(x) < left - 0.02 && y > 1.16) return tone(inner, 0.72, at, 0);
         if (x > left - 0.02 && x < left + 0.06 && y > 1.0) return tone(edge, value + 0.08, at, 0);
         if (x < -left + 0.02 && x > -left - 0.06 && y > 1.09)
@@ -709,12 +702,12 @@ const doublet: Piece = {
  */
 const underSuit: Piece = {
   colours: ['#3f4a68', '#e8dcc0', '#33302f'],
+  neckline: 1.17,
   bulk: 0.012,
   hides: ['arms'],
   flare: 0.16,
-  make: ({ sculpt: s, body: m, person, covered }, colours) => {
+  make: ({ sculpt: s, body: m, covered }, colours) => {
     const [main, trim, cord] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#33302f'];
-    const flesh = skinRamp(person.skin);
     const edge = ramp(trim);
     torso(s, m, {
       grow: 0.012,
@@ -722,7 +715,7 @@ const underSuit: Piece = {
         const y = torsoY(at);
         const x = (at.u - 0.5) * 2;
         const left = (y - 1.12) * 0.42;
-        if (Math.abs(x) < left - 0.03) return tone(flesh, 0.6, at, 0.2);
+        if (Math.abs(x) < left - 0.03) return OPEN;
         if (Math.abs(x) < left + 0.03) return tone(edge, value + 0.08, at, 0);
         return null;
       }),

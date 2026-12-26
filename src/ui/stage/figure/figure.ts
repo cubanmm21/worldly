@@ -34,7 +34,13 @@ import { dress, type Look } from '../look';
 import { hash } from '../random';
 import { finishNow, type Work } from '../work';
 import {
+  BARE_NECK,
+  BARE_TOP,
+  bareArms,
+  bareChest,
+  bareFeet,
   bareHands,
+  bareLegs,
   feet,
   hands,
   leggings,
@@ -45,11 +51,10 @@ import {
   PRESSED,
   wearing,
 } from './body';
-import { beard, hair } from './hair';
+import { beard, capped, hair } from './hair';
 import { head } from './head';
-import { skin } from './paint';
 import type { Hold, Piece, Workshop } from './piece';
-import { undershirt } from './pieces/clothes';
+import { SHIRT_NECK, undershirt } from './pieces/clothes';
 import { PIECES } from './pieces';
 import { cadence, ONCE, POSE_WRITERS, type Pose } from './poses';
 import { Sculpt } from './sculpt';
@@ -184,18 +189,33 @@ function* sculptPerson(rig: Rig, person: Appearance, outfit: Outfit, share = 1):
     hook: 0,
   };
 
-  const flesh = skin(person.skin);
-  head(sculpt, person, !hidden.has('ears'));
   if (!hidden.has('face')) {
-    hair(sculpt, person, pieceIn(outfit, 'head')?.piece.hair ?? 'all');
+    const shown = pieceIn(outfit, 'head')?.piece.hair ?? 'all';
+    const ears = !hidden.has('ears');
+    const cover = !ears || capped(person, shown) ? 'hair' : shown === 'all' ? 'none' : 'hat';
+    head(sculpt, person, ears, cover);
+    hair(sculpt, person, shown);
     beard(sculpt, person);
   }
   yield;
-  torso(sculpt, body, { from: 1.24, to: 1.4, painter: flesh });
-  if (!hidden.has('arms')) sleeves(sculpt, body, { from: 0.2, painter: flesh, rows: 5 });
+  // Bare skin reaches as low as the clothes open; whatever closes over them hides the rest.
+  const closed = OUTFIT_LAYERS.slice(1).some((slot) => {
+    const piece = pieceIn(outfit, slot)?.piece;
+    return piece !== undefined && !piece.open;
+  });
+  const base = pieceIn(outfit, 'body')?.piece;
+  const from = closed ? BARE_NECK : base ? (base.neckline ?? BARE_NECK) : SHIRT_NECK;
+  torso(sculpt, body, {
+    from,
+    to: BARE_TOP,
+    painter: bareChest(person.skin, from),
+    bare: true,
+  });
+  if (!hidden.has('arms'))
+    sleeves(sculpt, body, { from: 0.2, painter: bareArms(person.skin), rows: 5 });
   if (!hidden.has('hands')) hands(sculpt, body, bareHands(person.skin));
-  if (!outfit.legs) leggings(sculpt, body, { painter: flesh });
-  if (!outfit.feet) feet(sculpt, flesh, { sole: person.skin, thick: 0 });
+  if (!outfit.legs) leggings(sculpt, body, { painter: bareLegs(person.skin) });
+  if (!outfit.feet) feet(sculpt, bareFeet(person.skin), { sole: person.skin, thick: 0 });
   yield;
   yield* dressUp(shop);
 

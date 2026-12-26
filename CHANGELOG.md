@@ -50,6 +50,8 @@ Rules:
 - The edge of the world no longer shows beside the map (M1-09).
 
 ### Changed
+- People's faces have real relief, finer eyes, and proper beards; hands have
+  fingers; bodies, necks, and joints are better shaped (M1-08).
 - The view from high up is now a flat parchment map instead of a far 3D view.
   Scrolling out rises through clouds to it, and scrolling in goes down again,
   onto any explored land. Away from the hero that land is bare and grey (M1-12).

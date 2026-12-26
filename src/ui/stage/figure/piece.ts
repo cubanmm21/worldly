@@ -44,6 +44,8 @@ export interface Piece {
   readonly bulk?: number;
   /** For layers: how far skirts spread for each metre below the hips. */
   readonly flare?: number;
+  /** For base layers: the lowest height at which bare skin shows at the neck, if it is open. */
+  readonly neckline?: number;
   /** For layers: worn open or narrow, so that what is beneath stays in view. */
   readonly open?: boolean;
   /** Covers these parts completely, so they are not made at all. */

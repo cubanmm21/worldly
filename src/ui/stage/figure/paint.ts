@@ -242,31 +242,64 @@ export function wood(hex: string): Painter {
     );
 }
 
-/** Skin: smooth and warm, with a little shading towards the bottom. */
-export function skin(hex: string, base = 0.62): Painter {
-  const main = skinRamp(hex);
-  return (at) =>
-    tone(
-      main,
-      base + (at.v - 0.5) * 0.18 + (tilingNoise(at.u * 4, at.v * 4, 4, 8) - 0.5) * 0.1,
-      at,
-      0.3,
-    );
+/** How many steps of brightness smooth skin has: enough to model a face, few enough to stay painted. */
+const SKIN_STEPS = 32;
+
+/** Skin at a brightness of 0 to 1: finer steps than `tone`, and no dithering, so it never looks rough. */
+export function fleshTone(shades: Ramp, value: number): Rgb {
+  const last = shades.length - 1;
+  const at = (Math.round(Math.max(0, Math.min(1, value)) * SKIN_STEPS) / SKIN_STEPS) * last;
+  const i = Math.min(last - 1, Math.floor(at));
+  return mix(shades[i] as Rgb, shades[i + 1] as Rgb, at - i);
 }
 
-const SKIN_SHADE: Rgb = [112, 34, 44];
+/** Skin: smooth and warm, with a little shading towards the bottom. `more` adds brightness, or blood below 0. */
+export function skin(hex: string, base = 0.62, more?: (at: Dab) => number): Painter {
+  const main = skinRamp(hex);
+  const blood = bloodOf(hex);
+  return (at) => {
+    const own = more?.(at) ?? 0;
+    const value = base + (at.v - 0.5) * 0.08 + (tilingNoise(at.u * 4, at.v * 4, 4, 8) - 0.5) * 0.1;
+    const shade = fleshTone(main, value + own * 0.4);
+    return own < 0 ? mix(shade, blood, Math.min(0.4, -own)) : shade;
+  };
+}
 
-/** Seven shades of a skin colour, which turns red rather than grey in the shade. */
+/** The shade and the blush of warm, green, and blue skins. */
+const SKIN_SHADE: Rgb = [112, 34, 44];
+const GREEN_SHADE: Rgb = [22, 44, 70];
+const BLUE_SHADE: Rgb = [52, 40, 104];
+const BLOOD: Rgb = [206, 70, 58];
+const GREEN_BLOOD: Rgb = [178, 112, 88];
+const BLUE_BLOOD: Rgb = [138, 92, 168];
+
+/** Picks by the kind of skin: warm, green, or blue. Nearly grey skins count as warm. */
+function bySkin<T>(hex: string, warm: T, green: T, blue: T): T {
+  const [r, g, b] = rgb(hex);
+  if (g > r + 12 && g >= b) return green;
+  return b > r + 12 ? blue : warm;
+}
+
+/** The colour that shows through skin where blood is near: cheeks, nose, ears, knuckles, knees. */
+export function bloodOf(hex: string): Rgb {
+  // On darker skin the blush is deeper, so it never looks painted on.
+  const [r, g, b] = rgb(hex);
+  const light = Math.min(1, (r * 0.35 + g * 0.5 + b * 0.15) / 190);
+  return mix([70, 12, 20], bySkin(hex, BLOOD, GREEN_BLOOD, BLUE_BLOOD), light);
+}
+
+/** Seven shades of a skin colour. Warm skin turns red rather than grey in the shade; other skins keep their own hue. */
 export function skinRamp(hex: string): Ramp {
   const key = `skin ${hex}`;
   let made = RAMPS.get(key);
   if (!made) {
     const base = rgb(hex);
+    const shade = bySkin(hex, SKIN_SHADE, GREEN_SHADE, BLUE_SHADE);
     made = [
-      mix(base, SKIN_SHADE, 0.66),
-      mix(base, SKIN_SHADE, 0.46),
-      mix(base, SKIN_SHADE, 0.28),
-      mix(base, SKIN_SHADE, 0.13),
+      mix(base, shade, 0.66),
+      mix(base, shade, 0.46),
+      mix(base, shade, 0.28),
+      mix(base, shade, 0.13),
       base,
       mix(base, LIGHT, 0.2),
       mix(base, LIGHT, 0.42),

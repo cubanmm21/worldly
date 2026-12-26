@@ -32,6 +32,15 @@ import {
   type Side,
 } from './skeleton';
 
+/** Where the bust is: its height, how far each side is from the middle, and its reach, in metres. */
+export interface BustShape {
+  readonly y: number;
+  readonly x: number;
+  readonly wide: number;
+  readonly above: number;
+  readonly below: number;
+}
+
 /** The size of a body: 1 is usual. */
 export interface Measures {
   readonly chest: number;
@@ -39,8 +48,12 @@ export interface Measures {
   readonly hips: number;
   readonly limbs: number;
   readonly belly: number;
-  /** How far the bust stands out, in metres. */
+  /** How far the bust, or the muscles of a broad chest, stand out, in metres. */
   readonly bust: number;
+  /** Where it is and how it is shaped. */
+  readonly bustShape: BustShape;
+  /** The size of the neck. */
+  readonly neck: number;
   /** The size of the upper legs, on top of `limbs`. */
   readonly thighs: number;
   /** Half the distance between the shoulder joints, in metres. */
@@ -86,13 +99,23 @@ const BARE = { under: 0, spread: 0, pressed: false } as const;
 const BUILD_SIZES: Readonly<
   Record<
     Appearance['build'],
-    Omit<Measures, 'bust' | 'thighs' | 'shoulder' | keyof typeof BARE> & { readonly wide: number }
+    Omit<Measures, 'bust' | 'bustShape' | 'thighs' | 'shoulder' | keyof typeof BARE> & {
+      readonly wide: number;
+    }
   >
 > = {
-  slight: { chest: 0.92, waist: 0.88, hips: 0.92, limbs: 0.88, belly: 0, wide: 0.172 },
-  average: { chest: 1, waist: 1, hips: 1, limbs: 1, belly: 0, wide: 0.184 },
-  sturdy: { chest: 1.1, waist: 1.08, hips: 1.05, limbs: 1.14, belly: 0.008, wide: 0.2 },
-  heavy: { chest: 1.13, waist: 1.3, hips: 1.17, limbs: 1.16, belly: 0.045, wide: 0.198 },
+  slight: { chest: 0.92, waist: 0.88, hips: 0.92, limbs: 0.88, belly: 0, neck: 0.92, wide: 0.172 },
+  average: { chest: 1, waist: 1, hips: 1, limbs: 1, belly: 0, neck: 1, wide: 0.184 },
+  sturdy: { chest: 1.1, waist: 1.08, hips: 1.05, limbs: 1.14, belly: 0.008, neck: 1.1, wide: 0.2 },
+  heavy: {
+    chest: 1.13,
+    waist: 1.3,
+    hips: 1.17,
+    limbs: 1.16,
+    belly: 0.045,
+    neck: 1.15,
+    wide: 0.198,
+  },
 };
 
 /** How a feminine body differs from a masculine one of the same build. */
@@ -103,14 +126,28 @@ const FEMININE = {
   limbs: 0.87,
   thighs: 1.2,
   shoulder: 0.87,
+  neck: 0.85,
   /** Metres, before the build changes it. */
   bust: 0.036,
+} as const;
+
+/** The chest muscles of a broad body: flat, wide, and high. In metres. */
+const PECTORALS = {
+  y: 1.168,
+  x: 0.072,
+  wide: 0.086,
+  above: 0.075,
+  below: 0.05,
+  out: 0.0135,
 } as const;
 
 /** The measures of a person. */
 export function measure({ build, form }: Appearance): Measures {
   const { wide, ...size } = BUILD_SIZES[build];
-  if (form === 'broad') return { ...size, ...BARE, bust: 0, thighs: 1, shoulder: wide };
+  if (form === 'broad') {
+    const bust = PECTORALS.out * size.chest;
+    return { ...size, ...BARE, bust, bustShape: PECTORALS, thighs: 1, shoulder: wide };
+  }
   return {
     ...size,
     ...BARE,
@@ -120,12 +157,14 @@ export function measure({ build, form }: Appearance): Measures {
     limbs: size.limbs * FEMININE.limbs,
     thighs: FEMININE.thighs,
     bust: FEMININE.bust * size.chest * size.chest,
+    bustShape: BUST,
+    neck: size.neck * FEMININE.neck,
     shoulder: wide * FEMININE.shoulder,
   };
 }
 
-/** Where the bust is: its height, and how far each side is from the middle, in metres. */
-const BUST = { y: 1.128, x: 0.066, wide: 0.074, above: 0.105, below: 0.068 } as const;
+/** The bust of a feminine body. */
+const BUST: BustShape = { y: 1.128, x: 0.066, wide: 0.074, above: 0.105, below: 0.068 };
 /** How far from the skin a layer stops following each side and spans both, in metres. */
 const SPANS = { from: 0.012, to: 0.03 } as const;
 
@@ -135,21 +174,55 @@ const SPANS = { from: 0.012, to: 0.03 } as const;
  * which is always at least as far out, so layers never cut through each other.
  */
 export function bustAt(m: Measures, x: number, y: number, grow: number): number {
-  if (m.bust === 0) return 0;
+  const { bustShape: shape } = m;
   const bump = (away: number): number => {
     const t = Math.max(0, 1 - away * away);
     return t * t * (3 - 2 * t);
   };
-  const high = bump((y - BUST.y) / (y > BUST.y ? BUST.above : BUST.below));
-  const side = bump((Math.abs(x) - BUST.x * m.chest) / BUST.wide);
-  const spanned = Math.abs(x) < BUST.x * m.chest ? 1 : side;
+  const high = bump((y - shape.y) / (y > shape.y ? shape.above : shape.below));
+  const side = bump((Math.abs(x) - shape.x * m.chest) / shape.wide);
+  const spanned = Math.abs(x) < shape.x * m.chest ? 1 : side;
   const stiff = slide(SPANS.from, SPANS.to, grow);
   return m.bust * high * (side + (spanned - side) * stiff);
 }
 
+/** 1 in the middle, easing to 0 at a distance of 1. */
+const soft = (squared: number): number => (squared >= 1 ? 0 : (1 - squared) * (1 - squared));
+
+/** The back: a groove along the spine, and the shoulder blades beside it. In metres. */
+const BACK = { spine: 0.007, blade: 0.006, from: 0.03 } as const;
+
+/** How far the back stands out at a place on the torso. Thick layers bridge it. */
+function backAt(x: number, y: number, grow: number): number {
+  const groove = soft((x / 0.034) ** 2) * soft(((y - 1.12) / 0.17) ** 2) * BACK.spine;
+  const blade = soft(((Math.abs(x) - 0.08) / 0.062) ** 2 + ((y - 1.185) / 0.075) ** 2) * BACK.blade;
+  return (blade - groove) * (1 - slide(0.012, BACK.from, grow));
+}
+
+/** Collarbones, the pit of the throat, and the two cords of the neck, in metres off the skin. */
+const THROAT = { bone: 0.0055, hollow: 0.0045, pit: 0.005, cord: 0.0035 } as const;
+
+/** How far collarbones and neck stand out from the skin, `angle` from the front. */
+function throatAt(angle: number, y: number): number {
+  const a = Math.abs(angle);
+  // The bone rises a little towards the shoulder.
+  const bone = 1.281 + a * 0.006;
+  const along = slide(0.1, 0.3, a) * (1 - slide(1.05, 1.4, a));
+  // The cords run from behind the ears down to the pit of the throat.
+  const cord = 0.24 + slide(1.295, 1.375, y) * 0.95;
+  return (
+    soft(((y - bone) / 0.0105) ** 2) * along * THROAT.bone -
+    soft(((y - bone - 0.017) / 0.013) ** 2 + ((a - 0.75) / 0.5) ** 2) * THROAT.hollow -
+    soft((a / 0.26) ** 2 + ((y - 1.293) / 0.018) ** 2) * THROAT.pit +
+    soft(((a - cord) / 0.3) ** 2) * slide(1.29, 1.31, y) * THROAT.cord
+  );
+}
+
 /** The rings of the bare torso, from the crotch to the neck. */
 export function torsoRings(m: Measures): Ring[] {
-  const { chest: c, waist: w, hips: h, belly, bust } = m;
+  const { chest: c, waist: w, hips: h, belly, neck: n } = m;
+  // Muscles add nothing to the ribs beneath; a bust does.
+  const bust = m.bustShape === BUST ? m.bust : 0;
   const wide = m.shoulder / 0.184;
   return [
     { y: 0.74, x: 0.07 * h, z: 0.066 * h, square: 2.3 },
@@ -159,10 +232,11 @@ export function torsoRings(m: Measures): Ring[] {
     { y: 1.06, x: 0.142 * c, z: 0.106 * c + belly * 0.7, back: 0.1 * c, square: 2.4 },
     { y: 1.15, x: 0.164 * c, z: 0.112 * c + bust * 0.12, back: 0.112 * c, square: 2.5 },
     { y: 1.215, x: 0.18 * wide, z: 0.105 * c + bust * 0.08, back: 0.11 * c, square: 2.5 },
-    { y: 1.262, x: 0.178 * wide, z: 0.09, back: 0.098, square: 2.3 },
-    { y: 1.298, x: 0.138 * wide, z: 0.073, back: 0.08, square: 2.1 },
-    { y: 1.328, x: 0.086, z: 0.062, back: 0.068 },
-    { y: 1.352, x: 0.061, z: 0.057, back: 0.061 },
+    { y: 1.262, x: 0.187 * wide, z: 0.09, back: 0.098, square: 2.3 },
+    { y: 1.286, x: 0.171 * wide, z: 0.079, back: 0.086, square: 2.2 },
+    { y: 1.305, x: 0.136 * wide, z: 0.071, back: 0.078, square: 2.1 },
+    { y: 1.328, x: 0.03 + 0.056 * n, z: 0.012 + 0.05 * n, back: 0.018 + 0.05 * n },
+    { y: 1.352, x: 0.061 * n, z: 0.057 * n, back: 0.062 * n },
   ];
 }
 
@@ -205,7 +279,7 @@ export const hangArm =
   (side: Side): Hang =>
   ([, y]) => {
     const down = -y;
-    const fore = slide(UPPER_ARM - 0.045, UPPER_ARM + 0.045, down);
+    const fore = slide(UPPER_ARM - 0.036, UPPER_ARM + 0.036, down);
     const hand = slide(UPPER_ARM + FOREARM - 0.012, UPPER_ARM + FOREARM + 0.02, down);
     return [
       [`upperArm${side}`, 1 - fore],
@@ -218,7 +292,7 @@ export const hangArm =
 export const hangLeg =
   (side: Side): Hang =>
   ([, y]) => {
-    const thigh = slide(JOINT.knee - 0.055, JOINT.knee + 0.055, y);
+    const thigh = slide(JOINT.knee - 0.046, JOINT.knee + 0.046, y);
     const foot = 1 - slide(JOINT.ankle - 0.03, JOINT.ankle + 0.05, y);
     return [
       [`thigh${side}`, thigh],
@@ -255,37 +329,63 @@ export interface TorsoOptions {
   readonly from?: number;
   readonly to?: number;
   readonly warp?: (point: Point, u: number, v: number) => Point;
+  /** Bare skin: shows collarbones and the cords of the neck, painted twice as finely and by height. */
+  readonly bare?: boolean;
 }
 
-/** Heights of the extra rows that shape the bust. */
+/** Heights of the extra rows that shape the bust, and the muscles of a broad chest. */
 const BUST_ROWS = [1.085, 1.11, 1.13, 1.175, 1.195] as const;
+const PECTORAL_ROWS = [1.127, 1.18] as const;
+/** Heights of the extra rows that shape collarbones and neck. */
+const THROAT_ROWS = [1.274, 1.295, 1.316] as const;
+/** Garments lie closer to the skin towards the top of the neck: from this height, to this share. */
+const NECK_FIT = { from: 1.3, to: 1.345, share: 0.3 } as const;
 
 /** Makes a torso, or a garment that follows it. */
 export function torso(s: Sculpt, m: Measures, options: TorsoOptions): void {
-  const { painter, finish, grow = 0, from = 0.74, to = 1.352, warp } = options;
+  const { painter, finish, grow = 0, from = 0.74, to = 1.352, warp, bare } = options;
   const thick = typeof grow === 'number' ? () => grow : grow;
-  const more = (y: number): number => offSkin(m, thick(y));
-  // The bust needs more rows to be round.
-  const shaped = [...torsoRings(m), ...(m.bust > 0 ? BUST_ROWS.map((y) => skinAt(m, y)) : [])];
+  const more = (y: number): number =>
+    offSkin(m, thick(y)) * (1 - (1 - NECK_FIT.share) * slide(NECK_FIT.from, NECK_FIT.to, y));
+  // Chest and throat need more rows to be round.
+  const curved = m.bustShape === BUST;
+  // Thick layers bridge the muscles, so they do without.
+  const close = more(BUST.y) < SPANS.to;
+  const extra = [
+    ...(curved ? BUST_ROWS : close ? PECTORAL_ROWS : []),
+    ...(bare ? THROAT_ROWS : []),
+  ];
+  const shaped = [...torsoRings(m), ...extra.map((y) => skinAt(m, y))];
   const inside = shaped
     .sort((a, b) => a.y - b.y)
     .filter((ring) => ring.y > from + 0.012 && ring.y < to - 0.012);
   const rings = [skinAt(m, from), ...inside, skinAt(m, to)].map((ring) => {
-    const extra = more(ring.y);
+    const off = more(ring.y);
     return {
       ...ring,
-      x: ring.x + extra,
-      z: ring.z + extra,
-      back: (ring.back ?? ring.z) + extra,
+      x: ring.x + off,
+      z: ring.z + off,
+      back: (ring.back ?? ring.z) + off,
     };
   });
+  // Clothes may open at the neck, so they never hide bare skin.
+  const layer = { around: 'torso', thick: more };
+  if (!bare) s.cover(layer, from, to);
   s.loft(rings, {
-    around: m.bust > 0 ? 28 : 20,
+    ...(bare ? {} : { layer }),
+    around: (bare && from < BARE_NECK) || curved ? 28 : 20,
     hang: hangTorso,
-    patch: patch(48, (to - from) * PIXELS.body * 1.1, painter, finish),
+    upright: bare ?? false,
+    patch: patch(bare ? 96 : 48, (to - from) * PIXELS.body * (bare ? 2.2 : 1.1), painter, finish),
     warp: (point, u, v) => {
       const [x, y, z] = point;
-      const out: Point = z > 0 ? [x, y, z + bustAt(m, x, y, more(y))] : point;
+      const stand = z > 0 ? bustAt(m, x, y, more(y)) : -backAt(x, y, more(y));
+      let out: Point = [x, y, z + stand];
+      if (bare && y > 1.25) {
+        const angle = Math.atan2(x, z);
+        const skinned = throatAt(angle, y);
+        out = [x + Math.sin(angle) * skinned, y, out[2] + Math.cos(angle) * skinned];
+      }
       return warp ? warp(out, u, v) : out;
     },
   });
@@ -294,9 +394,9 @@ export function torso(s: Sculpt, m: Measures, options: TorsoOptions): void {
 /** The half width of a bare arm, `down` metres from the shoulder. */
 export function armSize(m: Measures, down: number): number {
   const sizes: readonly (readonly [number, number])[] = [
-    [-0.036, 0.024],
-    [-0.018, 0.043],
-    [0, 0.053],
+    [-0.036, 0.02],
+    [-0.018, 0.037],
+    [0, 0.0505],
     [0.06, 0.057],
     [0.14, 0.049],
     [0.225, 0.041],
@@ -335,6 +435,38 @@ function at(pairs: readonly (readonly [number, number])[], x: number): number {
   return pairs[pairs.length - 1]?.[1] ?? 0;
 }
 
+/** How far the point of the elbow and the kneecap stand out, in metres, and how far they reach. */
+const ELBOW = { out: 0.006, reach: 0.034 } as const;
+const KNEE = { out: 0.007, reach: 0.045 } as const;
+/** How much the calf swells behind, in metres. */
+const CALF = 0.009;
+
+/**
+ * Evenly spaced places from one end of a limb to the other, moved so that
+ * some sit on and beside its joint, where it needs them to keep its shape
+ * when bent. Places are only added where there are too few.
+ */
+function limbRows(from: number, to: number, rows: number, joint: number, reach: number): number[] {
+  const list = Array.from({ length: rows + 1 }, (_, i) => from + (to - from) * (i / rows));
+  const gap = Math.abs(to - from) / rows;
+  const moved = new Set([0, rows]);
+  for (const wanted of [joint, joint - reach, joint + reach]) {
+    if (wanted < Math.min(from, to) + gap / 3 || wanted > Math.max(from, to) - gap / 3) continue;
+    let nearest = -1;
+    for (let i = 0; i <= rows; i++) {
+      const far = Math.abs((list[i] as number) - wanted);
+      if (moved.has(i) || far > gap * 0.7) continue;
+      if (nearest < 0 || far < Math.abs((list[nearest] as number) - wanted)) nearest = i;
+    }
+    if (nearest < 0) list.push(wanted);
+    else {
+      list[nearest] = wanted;
+      moved.add(nearest);
+    }
+  }
+  return list.sort((a, b) => (a - b) * Math.sign(to - from));
+}
+
 /** How to make a sleeve, a bare arm, or armour around an arm. */
 export interface SleeveOptions {
   readonly painter: Painter;
@@ -348,26 +480,39 @@ export interface SleeveOptions {
   readonly around?: number;
 }
 
+/** Where arms and sleeves begin, in metres down from the shoulder joint: just under the slope of the neck. */
+const SLEEVE_TOP = -0.02;
+
 /** Makes something that wraps both arms, such as sleeves. */
 export function sleeves(s: Sculpt, m: Measures, options: SleeveOptions): void {
-  const { painter, finish, from = -0.036, to = 0.445, grow = 0, rows = 9, around = 10 } = options;
+  const {
+    painter,
+    finish,
+    from = SLEEVE_TOP,
+    to = 0.445,
+    grow = 0,
+    rows = 9,
+    around = 10,
+  } = options;
   const thick = typeof grow === 'number' ? () => grow : grow;
   const more = (down: number): number =>
     offArm(m) + (m.pressed ? Math.min(PRESSED_SLEEVE, thick(down)) : thick(down));
   const worn = patch(around * 1.8, (to - from) * PIXELS.body * 1.1, painter, finish);
   const rings: Ring[] = [];
-  for (let i = 0; i <= rows; i++) {
-    const down = to + (from - to) * (i / rows);
+  for (const down of limbRows(to, from, rows, UPPER_ARM, ELBOW.reach)) {
     const size = armSize(m, down) + more(down);
-    rings.push({ y: -down, x: size * 0.96, z: size * 1.06 });
+    const point = soft(((down - UPPER_ARM) / ELBOW.reach) ** 2) * ELBOW.out;
+    rings.push({ y: -down, x: size * 0.96, z: size * 1.06, back: size * 1.06 + point });
   }
   // Closed at the hand end, so nobody can look up a sleeve.
   const lip = rings[0] as Ring;
   rings.unshift({ ...lip, y: lip.y + 0.012, x: lip.x * 0.6, z: lip.z * 0.6 });
   if (from < 0) rings.push({ y: -from + 0.007, x: 0, z: 0 });
   for (const side of SIDES) {
+    const layer = { around: `arm${side}`, thick: (y: number): number => more(-y) };
+    s.cover(layer, -to, -from);
     s.within(armSpace(side, m.shoulder), () => {
-      s.loft(rings, { around, hang: hangArm(side), patch: worn });
+      s.loft(rings, { around, hang: hangArm(side), patch: worn, layer });
     });
   }
 }
@@ -389,19 +534,32 @@ export function leggings(s: Sculpt, m: Measures, options: LeggingOptions): void 
   const more = typeof grow === 'number' ? () => grow : grow;
   const worn = patch(20, (to - from) * PIXELS.body, painter, finish);
   const rings: Ring[] = [];
-  for (let i = 0; i <= rows; i++) {
-    const y = from + (to - from) * (i / rows);
+  for (const y of limbRows(from, to, rows, JOINT.knee, KNEE.reach)) {
     const size = legSize(m, y) + more(y);
+    const cap = soft(((y - JOINT.knee - 0.008) / KNEE.reach) ** 2) * KNEE.out;
+    const calf = soft(((y - 0.3) / 0.13) ** 2) * CALF;
     // The calf sits behind the shin bone, the thigh a little in front.
     const lean = y < JOINT.knee ? -0.012 : 0.004;
-    rings.push({ y, x: size * 0.96, z: size, cz: lean });
+    rings.push({ y, x: size * 0.96, z: size + cap, back: size + calf, cz: lean });
   }
   for (const side of SIDES) {
+    const layer = { around: `leg${side}`, thick: more };
+    s.cover(layer, from, to);
     s.within(legSpace(side), () => {
-      s.loft(rings, { around: 10, hang: hangLeg(side), patch: worn });
+      s.loft(rings, { around: 10, hang: hangLeg(side), patch: worn, layer });
     });
   }
 }
+
+/** The four fingers, from the first to the little one: place across the hand, length, and half thickness, in metres. */
+const FINGERS: readonly (readonly [number, number, number])[] = [
+  [0.0325, 0.076, 0.0116],
+  [0.011, 0.084, 0.012],
+  [-0.0105, 0.079, 0.0116],
+  [-0.031, 0.062, 0.0102],
+];
+/** Where fingers leave the palm, in metres below the wrist. */
+const KNUCKLES = 0.074;
 
 /** Makes both hands, bare or gloved. Fingers can close around things. */
 export function hands(
@@ -411,68 +569,119 @@ export function hands(
   finish: Finish = {},
   grow = 0,
 ): void {
-  const palm = patch(12, 8, painter, finish);
-  // Dark lines between the fingers.
-  const fingers = patch(
-    16,
-    9,
-    (dab) => {
-      const across = Math.abs(((dab.u * 2 + 0.5) % 1) - 0.5) * 2;
-      const line = Math.floor(across * 8) % 2 === 1 && dab.v < 0.86;
-      return painter({ ...dab, v: line ? Math.max(0, dab.v - 0.7) : dab.v });
-    },
-    finish,
-  );
+  const palm = patch(14, 9, painter, finish);
+  const finger = patch(7, 9, painter, finish);
+  // Slighter people have slighter hands, but never so small that a grip looks loose.
+  const k = 0.62 + 0.38 * m.limbs;
+  const g = grow;
   for (const side of SIDES) {
     s.within(handSpace(side, m.shoulder), () => {
-      const g = grow;
+      // The wrist bends between forearm and hand, so no edge shows.
+      const wrist: Hang = ([, y]) => {
+        const arm = slide(-0.022, 0.03, y);
+        return [
+          [`foreArm${side}`, arm],
+          [`hand${side}`, 1 - arm],
+        ];
+      };
       s.loft(
         [
-          { y: -0.082, x: 0.022 + g, z: 0.045 + g, square: 2.8 },
-          { y: -0.045, x: 0.025 + g, z: 0.045 + g, square: 2.8 },
-          { y: -0.012, x: 0.025 + g, z: 0.035 + g, square: 2.4 },
-          { y: 0.02, x: 0.024 + g, z: 0.028 + g },
+          { y: -0.088, x: 0.009 * k + g, z: 0.038 * k + g, square: 2.8 },
+          { y: -0.08, x: 0.0165 * k + g, z: 0.0435 * k + g, square: 2.8 },
+          { y: -0.058, x: 0.0205 * k + g, z: 0.044 * k + g, square: 2.7 },
+          { y: -0.028, x: 0.0225 * k + g, z: 0.038 * k + g, square: 2.4 },
+          { y: -0.006, x: 0.0235 * k + g, z: 0.0295 * k + g },
+          { y: 0.016, x: 0.0262 * m.limbs + g, z: 0.029 * m.limbs + g },
+          { y: 0.034, x: 0.0262 * m.limbs + g, z: 0.029 * m.limbs + g },
         ],
-        { around: 8, hang: `hand${side}`, patch: palm },
+        { around: 8, hang: wrist, patch: palm },
       );
-      s.loft(
-        [
-          { y: -0.162, x: 0, z: 0, cx: -0.004 },
-          { y: -0.158, x: 0.011 + g, z: 0.032 + g, cx: -0.004, square: 2.6 },
-          { y: -0.128, x: 0.018 + g, z: 0.039 + g, square: 2.8 },
-          { y: -0.12, x: 0.018 + g, z: 0.04 + g, square: 2.8 },
-          { y: -0.082, x: 0.022 + g, z: 0.044 + g, square: 2.8 },
-          { y: -0.07, x: 0.018 + g, z: 0.042 + g, square: 2.8 },
-        ],
-        {
-          around: 8,
-          hang: ([, y]) => {
-            const tip = 1 - slide(-0.132, -0.114, y);
-            const base = slide(-0.088, -0.07, y);
-            return [
-              [`tips${side}`, tip],
-              [`fingers${side}`, (1 - tip) * (1 - base)],
-              [`hand${side}`, base],
-            ];
+      const hang: Hang = ([, y]) => {
+        const tip = 1 - slide(-0.132, -0.114, y);
+        const base = slide(-0.088, -0.07, y);
+        return [
+          [`tips${side}`, tip],
+          [`fingers${side}`, (1 - tip) * (1 - base)],
+          [`hand${side}`, base],
+        ];
+      };
+      for (const [z, long, thick] of FINGERS) {
+        const end = KNUCKLES + long;
+        s.tube(
+          [
+            [0.002, -KNUCKLES + 0.008, z * k * 0.95],
+            [0.001, -KNUCKLES - long * 0.34, z * k],
+            [-0.003, -KNUCKLES - long * 0.68, z * k],
+            [-0.0095, -end, z * k * 0.95],
+          ],
+          (v) => {
+            // A little thicker at the joints, and rounded at the tip.
+            const size = thick * k * (1 - v * 0.2) * (v > 0.95 ? 0.72 : 1) + g;
+            return [size, size * 0.94];
           },
-          patch: fingers,
-        },
-      );
+          { hang, patch: finger, rows: 3, around: 5, buried: true },
+        );
+      }
+      // The thumb, from the thick muscle at its root.
       s.tube(
         [
-          [-0.004, -0.018, 0.024],
-          [-0.016, -0.045, 0.054],
-          [-0.03, -0.082, 0.056],
+          [0, -0.014, 0.018 * k],
+          [-0.01, -0.036, 0.043 * k],
+          [-0.018, -0.062, 0.058 * k],
+          [-0.026, -0.088, 0.06 * k],
         ],
-        (v) => [0.017 - v * 0.004 + g, 0.016 - v * 0.004 + g],
-        { hang: `hand${side}`, patch: palm, rows: 3, around: 6 },
+        (v) => {
+          const size = (0.0185 - v * 0.0065) * k * (v > 0.95 ? 0.75 : 1) + g;
+          return [size, size * 0.95];
+        },
+        { hang: `hand${side}`, patch: finger, rows: 3, around: 5, buried: true },
       );
     });
   }
 }
 
-/** The painter for bare hands. */
-export const bareHands = (hex: string): Painter => skin(hex, 0.66);
+/** The painter for bare hands: blood shows at the knuckles and finger tips. */
+export const bareHands = (hex: string): Painter =>
+  skin(hex, 0.66, (at) => (at.v < 0.16 || at.v > 0.86 ? -0.06 : 0));
+
+/** The painter for bare arms, drawn from just above the elbow. */
+export const bareArms = (hex: string): Painter =>
+  skin(hex, 0.64, (at) => (Math.abs(at.u - 0.5) > 0.3 ? -0.2 * slide(0.6, 0.85, at.v) : 0));
+
+/** The painter for bare legs: warm knees, and light along the shin. */
+export const bareLegs = (hex: string): Painter =>
+  skin(hex, 0.64, (at) => {
+    const front = slide(0.3, 0.05, Math.abs(at.u - 0.5));
+    const knee = soft(((at.v - 0.47) / 0.07) ** 2);
+    return knee > 0.1 ? -0.09 * knee * front : front * 0.08;
+  });
+
+/** The painter for bare feet: dark lines between the toes. */
+export const bareFeet = (hex: string): Painter =>
+  skin(hex, 0.64, (at) =>
+    at.v > 0.86 && Math.abs(at.u - 0.5) < 0.26 && at.x % 2 === 0 ? -0.15 : 0,
+  );
+
+/** Where bare skin of the neck ends, inside the head, in metres above the ground. */
+export const BARE_TOP = 1.4;
+/** Where it begins under clothes that close at the neck. */
+export const BARE_NECK = 1.285;
+
+/** The painter for the neck and chest, for a torso that is `bare` from a height up. */
+export const bareChest = (hex: string, from: number): Painter =>
+  skin(hex, 0.62, (at) => {
+    const y = from + at.v * (BARE_TOP - from);
+    const a = Math.abs(at.u - 0.5) * Math.PI * 2;
+    const along = slide(0.1, 0.3, a) * (1 - slide(1.05, 1.4, a));
+    const bone = 1.281 + a * 0.006;
+    // Light on the bones, shade above them, in the pit of the throat, and under the chin.
+    return (
+      soft(((y - bone) / 0.009) ** 2) * along * 0.2 -
+      soft(((y - bone - 0.015) / 0.011) ** 2) * along * 0.24 -
+      soft((a / 0.25) ** 2 + ((y - 1.292) / 0.014) ** 2) * 0.26 -
+      slide(1.345, 1.385, y) * 0.16
+    );
+  });
 
 /** Makes both feet in shoes. `toe` stretches the tip. */
 export function feet(
@@ -570,6 +779,8 @@ export function skirt(s: Sculpt, m: Measures, options: SkirtOptions): void {
     if (y >= 0.87) return from + (wide - from) * slide(top, 0.87, y);
     return wide + flare * ((0.87 - y) / (0.87 - hem || 1));
   };
+  // A skirt that goes all the way round hides the hips.
+  if (!open) s.cover({ around: 'torso', thick: () => Infinity }, hem, top);
   s.surface(
     around,
     rows,

@@ -1,9 +1,9 @@
 /**
  * Hats, hoods, and helmets.
  *
- * Depends on: head.ts, paint.ts, piece.ts, sculpt.ts.
+ * Depends on: skull.ts, paint.ts, piece.ts, sculpt.ts.
  */
-import { headAt } from '../head';
+import { headAt } from '../skull';
 import {
   cloth,
   fur,

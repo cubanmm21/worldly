@@ -4,11 +4,11 @@
  * bones so it swings. Headwear can ask for the crown of the hair to be left
  * out, so nothing pokes through.
  *
- * Depends on: core/appearance.ts, sculpt.ts, head.ts, paint.ts.
+ * Depends on: core/appearance.ts, sculpt.ts, skull.ts, paint.ts.
  */
 import type { Appearance } from '../../../core/appearance';
 import { hash } from '../random';
-import { headAt, onHead } from './head';
+import { faceOf, headAt, onHead } from './skull';
 import { hair as hairPaint, plain } from './paint';
 import { patch, ringPoint, type Hang, type Patch, type Point, type Sculpt } from './sculpt';
 
@@ -66,9 +66,16 @@ const swingBeard: Hang = ([, y]) => {
   ];
 };
 
-/** A cap over the skull. `line` gives the height of the hairline at an angle. */
+/** Hair above this height is under any hat, in metres. */
+const HAT_LINE = 1.69;
+
+/**
+ * A cap over the skull. `line` gives the height of the hairline at an angle.
+ * Unless `all` of it shows, the crown is left out.
+ */
 function cap(
   s: Sculpt,
+  all: boolean,
   worn: Patch,
   line: (angle: number) => number,
   thick: (angle: number, up: number) => number,
@@ -86,7 +93,7 @@ function cap(
       const close = v > 0.99 ? 0 : 1;
       return [point[0] * close, y + grow * v * v, point[2] * close - (1 - close) * 0.012];
     },
-    { hang: 'head', patch: worn, closed: true },
+    { hang: 'head', patch: worn, closed: true, hidden: ([, y]) => !all && y > HAT_LINE },
   );
 }
 
@@ -110,6 +117,7 @@ function lock(
   thick: number,
   hang: Hang = 'head',
   rows = 4,
+  buried = false,
 ): void {
   const [a, b] = [path[0] as Point, path[path.length - 1] as Point];
   const middle: Point = [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2 + 0.01];
@@ -121,7 +129,7 @@ function lock(
       return [wide * full * taper, thick * full * taper];
     },
     // Wide across the head, thin outwards.
-    { hang, patch: worn, rows, around: 5, side: [middle[2], 0, -middle[0]] },
+    { hang, patch: worn, rows, around: 5, side: [middle[2], 0, -middle[0]], buried },
   );
 }
 
@@ -157,7 +165,7 @@ function mop(
       const [x, , z] = onHead(1.44, at, bulge + 0.004);
       return [x, y, z];
     });
-    lock(s, worn, path, wide * (0.85 + hash(i, salt, 3) * 0.35), 0.02, hang);
+    lock(s, worn, path, wide * (0.85 + hash(i, salt, 3) * 0.35), 0.02, hang, 4, true);
   }
 }
 
@@ -193,6 +201,10 @@ function braid(
   );
 }
 
+/** Whether hair covers the whole crown and the back of the head. Shaved sides and bald heads show skin. */
+export const capped = ({ hair: { style } }: Appearance, shown: HairShown): boolean =>
+  shown !== 'none' && style !== 'bald' && style !== 'shavedSides';
+
 /** Makes the hair. `shown` says how much of it headwear leaves. */
 export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
   const { style, colour } = person.hair;
@@ -207,6 +219,7 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
     if (all) {
       cap(
         s,
+        all,
         patch(64, 20, hairPaint(colour, { shine: 2 })),
         hairline(1.665, 1.56, 1.45),
         () => 0.003,
@@ -259,7 +272,7 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
     braid: 0.015,
   } as const;
   const thick = style in full ? full[style as keyof typeof full] : 0.022;
-  cap(s, strands, usual, () => (all ? thick : 0.006));
+  cap(s, all, strands, usual, () => (all ? thick : 0.006));
 
   if (style === 'cropped') return;
 
@@ -466,13 +479,48 @@ export function hair(s: Sculpt, person: Appearance, shown: HairShown): void {
   }
 }
 
+/** How far a beard hangs below the chin, in metres. */
+const BEARD_LONG = { short: 0.024, full: 0.09 } as const;
+/** How far round the face it grows, as an angle from the front, and its columns of points. */
+const BEARD_REACH = 1.5;
+const BEARD_COLUMNS = 20;
+
+/** A goatee: how far round the chin it grows, as an angle, and how far it hangs, in metres. */
+const GOATEE = { reach: 0.44, long: 0.034, columns: 10 } as const;
+
+/** A goatee: one small mass that grows out of the chin and comes to a ragged point. */
+function goatee(s: Sculpt, person: Appearance): void {
+  const onFace = faceOf(person);
+  s.surface(
+    GOATEE.columns,
+    5,
+    (u, v) => {
+      const t = u * 2 - 1;
+      const [column, row] = [Math.round(u * GOATEE.columns), Math.round(v * 5)];
+      const angle = t * GOATEE.reach;
+      const full = 1 - t * t;
+      const out = (0.006 + (column % 2 === 0 ? 0.002 : -0.001)) * full;
+      if (row === 5) return onFace(1.423 - Math.abs(t) * 0.008, angle * 0.75, -0.001);
+      if (row === 4) return onFace(1.414 - Math.abs(t) * 0.008, angle * 0.9, out);
+      if (row === 3) return onFace(1.4, angle, out + 0.002 * full);
+      if (row === 0) return onFace(1.388, angle * 0.8, -0.006);
+      const [x, , z] = onFace(1.396, angle, out);
+      const low = 1.388 - GOATEE.long * full + (column % 2 === 0 ? -0.004 : 0.003) * full;
+      return row === 2 ? [x * 0.85, (low + 1.396) / 2, z] : [x * 0.4, low, z * 0.97];
+    },
+    { hang: 'head', patch: patch(20, 14, hairPaint(person.hair.colour, { shine: 0.5 })) },
+  );
+}
+
 /** Makes the beard. */
 export function beard(s: Sculpt, person: Appearance): void {
   const kind = person.beard;
   if (kind === 'none' || kind === 'stubble') return;
   const { colour } = person.hair;
   const tuft = patch(8, 12, hairPaint(colour, { shine: 0.5 }));
-  const chin = onHead(1.4, 0, 0);
+  const onFace = faceOf(person);
+  const chin = onFace(1.4, 0);
+  const lip = onFace(1.447, 0);
 
   if (kind !== 'goatee') {
     const droop = kind === 'moustache' ? 0.045 : 0.018;
@@ -481,10 +529,10 @@ export function beard(s: Sculpt, person: Appearance): void {
         s,
         tuft,
         [
-          [side * 0.001, 1.449, chin[2] + 0.014],
-          [side * 0.026, 1.45, chin[2] + 0.017],
-          [side * 0.05, 1.438 - droop * 0.4, chin[2] + 0.006],
-          [side * 0.06, 1.428 - droop, chin[2] - 0.008],
+          [side * 0.001, 1.4505, lip[2] + 0.003],
+          [side * 0.022, 1.4515, lip[2] + 0.002],
+          onFace(1.439 - droop * 0.4, side * 0.33, 0.006),
+          onFace(1.43 - droop, side * 0.43, 0.004),
         ],
         0.0115,
         0.011,
@@ -496,46 +544,41 @@ export function beard(s: Sculpt, person: Appearance): void {
   if (kind === 'moustache') return;
 
   if (kind === 'goatee') {
-    lock(
-      s,
-      tuft,
-      [
-        [0, 1.408, chin[2] + 0.004],
-        [0, 1.385, chin[2] + 0.014],
-        [0, 1.35, chin[2] + 0.006],
-      ],
-      0.028,
-      0.02,
-      'head',
-      4,
-    );
+    goatee(s, person);
     return;
   }
 
-  const long = kind === 'short' ? 0.028 : 0.085;
-  const count = 9;
-  for (let i = 0; i < count; i++) {
-    const t = (i / (count - 1)) * 2 - 1;
-    const angle = t * 1.32;
-    const low = 1.392 - long * (1 - Math.abs(t) * 0.75) + (hash(i, 3) - 0.5) * 0.012;
-    const top = 1.415 + Math.pow(Math.abs(t), 1.5) * 0.095;
-    const bulge = kind === 'short' ? 0.006 : 0.013;
-    const [x, , z] = onHead(1.4, angle * 0.9, bulge + 0.008);
-    lock(
-      s,
-      tuft,
-      [
-        onHead(top, angle, 0.002),
-        onHead((top + 1.4) / 2, angle, bulge),
-        onHead(1.4, angle * 0.96, bulge + 0.004),
-        [x * 0.82, low, z * 0.95],
-      ],
-      0.034,
-      0.018,
-      kind === 'short' ? 'head' : swingBeard,
-      4,
-    );
-  }
+  const long = BEARD_LONG[kind === 'short' ? 'short' : 'full'];
+  const bulge = kind === 'short' ? 0.007 : 0.014;
+  s.surface(
+    BEARD_COLUMNS,
+    6,
+    (u, v) => {
+      const t = u * 2 - 1;
+      const [angle, column] = [t * BEARD_REACH, Math.round(u * BEARD_COLUMNS)];
+      const row = Math.round(v * 6);
+      // It thins out towards the ears, and strands stand out in turn.
+      const full = 1 - Math.pow(Math.abs(t), 5);
+      const out = bulge * full + (column % 2 === 0 ? 0.0022 : -0.0012) * full;
+      const top = 1.416 + Math.pow(Math.abs(t), 1.5) * 0.095;
+      if (row === 6) return onFace(top, angle, -0.001);
+      if (row === 5) return onFace(top - 0.008, angle, out * 0.6);
+      if (row === 4) return onFace((top + 1.4) / 2, angle, out);
+      if (row === 3) return onFace(1.4, angle * 0.97, out + 0.004 * full);
+      if (row === 0) return onFace(1.385, angle * 0.9, -0.006);
+      // The hanging edge: longest at the chin, and ragged.
+      const [x, , z] = onFace(1.4, angle * 0.93, out + 0.004);
+      const ragged = (column % 2 === 0 ? -0.007 : 0.006) + (hash(column, 3) - 0.5) * 0.012;
+      const low = 1.394 - long * Math.pow(full, 2) * (1 - Math.abs(t) * 0.7) + ragged * full;
+      return row === 2
+        ? [x * 0.95, (low + 1.4) / 2, z * 0.985]
+        : [x * 0.8, low, z * (kind === 'short' ? 0.93 : 0.9)];
+    },
+    {
+      hang: kind === 'short' ? 'head' : swingBeard,
+      patch: patch(44, 18, hairPaint(colour, { shine: 0.5 })),
+    },
+  );
   if (kind === 'braided') {
     const tie = patch(6, 3, plain(person.cloth.second));
     for (const side of [-1, 1]) {

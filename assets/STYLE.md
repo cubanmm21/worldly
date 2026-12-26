@@ -2,7 +2,8 @@
 
 How Worldly looks. Every image, model, and screen follows this guide. Prompt
 conventions for generated art are in [PROMPTS.md](PROMPTS.md). The owner set
-the direction on 2026-12-25; change it only with the owner.
+the direction on 2026-12-25 and sharpened it on 2026-12-26 ("both worlds",
+below); change it only with the owner.
 
 ## The idea in one line
 
@@ -37,6 +38,32 @@ between views, or cluttered screens.
 Textures and models made by code in `src/ui/stage/` come from the AI
 assistant and are covered by the code assistance line in the README. Image
 files are listed in the manifest as always.
+
+## Both worlds: PlayStation 1 charm, modern detail
+
+The owner's direction, 2026-12-26: keep the look of the first PlayStation,
+which they love, and give it fine textures, real layers, and true 3D detail on
+everything: armour, weapons, clothes, accessories, buildings, objects. If the
+two ever clash, detail may go beyond what that console could do.
+
+| Keep from then | Take from now |
+|---|---|
+| Sharp, visible pixels, never smoothed | Many more of them: the closer a thing can be seen, the finer |
+| Clear, chunky shapes and strong silhouettes | Edges, straps, rims, rivets, and folds that are really there, not painted on |
+| Few, strong colours per material | Light that answers the material: steel glints, leather has a dull shine, wool has none |
+| Painted shading | Relief in the texture, so that stitches, links, and dents catch the moving light |
+
+- **If it sticks out more than about a centimetre, model it. If less, give it
+  relief. Only colour is merely painted.**
+- **Layers are visible as layers:** an edge, a thickness, and a shadow between
+  each and the one beneath.
+- **Every piece has something to find up close:** a maker's stamp, a repair, a
+  worn grip, a knot. Things look used by somebody.
+- **Materials are told apart at a glance**, without colour: steel, iron, brass,
+  leather, wool, linen, silk, fur, wood, bone.
+- Finer by distance: this detail is for the hero, companions, and whoever is
+  near. The crowd and the far side of the street stay cheap.
+- Not: wobbling corners, swimming textures, or low resolution for its own sake.
 
 ## Painted art (portraits and scenes)
 

@@ -46,6 +46,19 @@ Poses are keyframes on the shared skeleton, blended smoothly: stand, walk, run,
 use, talk, sit, sleep, and in M3 ready, strike, shoot, cast, guard, hurt,
 downed. Cloaks, hair, and belt charms swing with movement.
 
+## Faces and bodies
+
+- **Skull and face are one shape** (`skull.ts`) with real relief: brow, sockets,
+  nose, cheeks, lips, jaw. Hair, hats, beards, and face paint all ask it where
+  the skin is, so they fit every face.
+- **Eyes, brows, lips, age, and stubble are painted** over it (`facePaint.ts`).
+- Hands have four fingers and a thumb. Skin hidden by clothes, hair, or hats is
+  left out of the model.
+- `gallery.html?show=figure&folk=1&beard=goatee` tries a beard on somebody.
+- Known to be weak: very dark skin loses its features in shade; the cap of the
+  upper arm shows at the shoulder; bare toes; tunic corners show through some
+  cloaks when sitting.
+
 ## Bodies and layered armour
 
 The owner's direction, 2026-12-26.
@@ -71,3 +84,10 @@ The owner's direction, 2026-12-26.
   than those beneath them.
 - To check a fit: `gallery.html?show=fit&wear=samurai,robe` shows clothes on
   seven bodies, from the smallest to the tallest.
+
+## Detail
+
+Customization is a major part of the game (the owner's word, 2026-12-26): what a
+class, a background, and a player's choices put on a figure must be a pleasure
+to look at. The look is [both worlds](../../assets/STYLE.md#both-worlds-playstation-1-charm-modern-detail).
+The work is roadmap M1-14.
