@@ -12,6 +12,7 @@ import type { CharacterData } from './character';
 import type { Column } from './column';
 import type { Layout } from './layout';
 import type { Companion } from './companions';
+import type { Escort } from './escorts';
 import type { Gear } from './gear';
 import type { Guard } from './guards';
 import type { Counter, Evidence, Paper } from './keepsakes';
@@ -27,6 +28,7 @@ import type { FightContent } from './fight/fight';
 import type { Resident } from './residents';
 import type { SceneLibrary } from './scene';
 import type { Site } from './sites';
+import type { Tableau } from './tableaux';
 import type { PlaceText } from './world';
 
 /** All game data, each kind by ID. */
@@ -66,6 +68,10 @@ export interface GameContent extends CharacterData, FightContent {
   readonly posts: Readonly<Record<string, Post>>;
   /** Soldiers on the march. */
   readonly columns: Readonly<Record<string, Column>>;
+  /** People who walk along with the hero. */
+  readonly escorts: Readonly<Record<string, Escort>>;
+  /** People whom the story puts somewhere, each doing one thing. */
+  readonly tableaux: Readonly<Record<string, Tableau>>;
   /** Animals that are in every world. */
   readonly animals: Readonly<Record<string, Animal>>;
   /** People who are in every world. */

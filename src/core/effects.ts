@@ -149,6 +149,15 @@ export const effectSchema = tagged('an effect', [
       })
       .optional()
       .describe('Where it is seen from. Without it the camera goes slowly around it, from above.'),
+    stays: z
+      .number()
+      .min(1)
+      .max(30)
+      .optional()
+      .describe('Seconds it stays, if longer than it takes to read.'),
+    shows: idSchema
+      .optional()
+      .describe('A tableau for a film (tableaux.json) whose people are in the picture.'),
   }),
   z.strictObject({
     endPrologue: z

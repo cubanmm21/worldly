@@ -22,6 +22,7 @@ import type { Handed } from './followers';
 import { randomRace, type Race } from '../../core/race';
 import type { Look } from './look';
 import type { Quality } from './quality';
+import { isOnFeet, POSE_OF, Prop } from './cast/doings';
 import type { Work } from './work';
 
 /** Townsfolk out and about in each size of settlement. */
@@ -82,6 +83,9 @@ interface Walking extends Person {
   sentTo?: Step;
   /** For residents: where someone has them come for as long as they talk, and which way they face. */
   called?: { readonly to: Step; readonly face: number } | undefined;
+  /** For residents: what they do there, and what they have in their hands for it. */
+  doing?: ResidentPlace['doing'];
+  prop?: Prop;
   /** Seconds since they were last animated. */
   stale: number;
   /** Which frames are theirs, when not all are. */
@@ -97,6 +101,10 @@ export interface CrowdMoment {
   /** The hour of the day, 0 to 24. */
   readonly hour: number;
   readonly residents: readonly ResidentPlace[];
+  /** What a film shows now, if one does. Those there are to be seen, too. */
+  readonly filmed?: Step | undefined;
+  /** Whether nobody walks the lanes of a settlement any more. Its residents may still be there. */
+  readonly isDeserted?: (settlementId: string) => boolean;
   /** Whether a resident is with the party, in a fight, or dead, and so not here. */
   readonly isElsewhere: (id: string) => boolean;
   /** Whoever is in a dialogue, who stays until it is over. */
@@ -162,11 +170,18 @@ export class Crowd {
 
   /** Moves everyone on. */
   update(moment: CrowdMoment): void {
-    const { x, z } = moment;
     const town = this.#land.towns.find((t) => t.settlement.id === this.#townId);
-    if (town && Math.hypot(town.x - x, town.z - z) > town.radius + VANISH) this.#clear();
+    const isEmpty = (id: string): boolean => moment.isDeserted?.(id) ?? false;
+    if (town && (nearest(moment, town) > town.radius + VANISH || isEmpty(town.settlement.id))) {
+      this.#clear();
+    }
     if (this.#townId === undefined) {
-      const near = this.#land.towns.find((t) => Math.hypot(t.x - x, t.z - z) < t.radius + APPEAR);
+      const spots = [moment, ...(moment.filmed ? [moment.filmed] : [])];
+      const near = this.#land.towns.find(
+        (t) =>
+          spots.some((s) => Math.hypot(t.x - s.x, t.z - s.z) < t.radius + APPEAR) &&
+          !isEmpty(t.settlement.id),
+      );
       if (near) this.#gather(near, moment);
     }
     this.#meetResidents(moment);
@@ -184,18 +199,19 @@ export class Crowd {
   }
 
   /** Sees to it that the residents nearby are there, and those who are gone or far off are not. */
-  #meetResidents({ x, z, residents, seenFrom, isElsewhere }: CrowdMoment): void {
+  #meetResidents(moment: CrowdMoment): void {
+    const { residents, seenFrom, isElsewhere } = moment;
     for (const place of residents) {
       const { id } = place.resident;
       if (place.indoors || this.#met.has(id)) continue;
-      if (Math.hypot(place.x - x, place.z - z) > MEET_WITHIN) continue;
+      if (nearest(moment, place) > MEET_WITHIN || isElsewhere(id)) continue;
       this.#met.add(id);
       // Before the townsfolk, who matter less.
       this.#waiting.unshift(this.#makeResident(place));
     }
     for (const person of this.#people) {
       if (!person.resident) continue;
-      const away = Math.hypot(person.x - x, person.z - z);
+      const away = nearest(moment, person);
       const isGone = !residents.some((r) => r.resident === person.resident);
       // Whoever leaves the world does so while nobody looks.
       const unseen = person.indoors || seenFrom(person.x, 0, person.z) === Infinity;
@@ -211,12 +227,14 @@ export class Crowd {
     if (!person || person.indoors) return undefined;
     this.#forget(person);
     const { figure, x, z, facing } = person;
+    person.prop?.hold(undefined);
     return { figure, x, z, facing };
   }
 
   /** Takes in a resident who was somewhere else. They walk to where they belong. */
   adopt(resident: ResidentPlace['resident'], { figure, x, z, facing }: Handed): void {
     figure.setOutfit({ ...emptyOutfit(), ...resident.outfit });
+    figure.manner = resident.manner ?? 'ease';
     figure.play('stand');
     this.#met.add(resident.id);
     const at = { x, z };
@@ -276,6 +294,8 @@ export class Crowd {
     walking.way = [];
     if (this.#seeking?.person === walking) this.#seeking = undefined;
     walking.rest = 5;
+    // Whoever sits by a fire goes on with it.
+    if (walking.doing && !isOnFeet(walking.doing)) return;
     walking.face = Math.atan2(x - walking.x, z - walking.z);
     walking.figure.play('talk', { loop: true });
   }
@@ -367,6 +387,7 @@ export class Crowd {
     const { resident, x, z, faceX, faceZ } = place;
     const outfit = { ...emptyOutfit(), ...resident.outfit };
     const figure = yield* raiseFigure(resident.appearance, outfit, this.#look);
+    figure.manner = resident.manner ?? 'ease';
     const person = this.#make(
       resident.id,
       figure,
@@ -382,6 +403,7 @@ export class Crowd {
       resident,
     );
     person.sentTo = { x, z };
+    if (place.doing) person.doing = place.doing;
     return person;
   }
 
@@ -421,9 +443,18 @@ export class Crowd {
     if (person.resident) {
       const place = residents.find((r) => r.resident === person.resident);
       if (!place) return;
+      const { doing } = place;
       const { x, z } = person.called?.to ?? place;
+      if (person.doing !== doing) {
+        person.doing = doing;
+        person.prop?.hold(undefined);
+        if (!doing) person.figure.play('stand');
+      }
       if (person.sentTo?.x === x && person.sentTo.z === z) {
         person.indoors = place.indoors && !person.called;
+        // Whoever has a part to play turns back to it after a greeting.
+        if (doing && person.rest <= 0 && !person.called)
+          person.face = Math.atan2(place.faceX, place.faceZ);
         return;
       }
       if (this.#seeking) return;
@@ -465,7 +496,7 @@ export class Crowd {
 
   /** Walks someone along their way, and animates them if they are near enough to see. */
   #move(person: Walking, moment: CrowdMoment): void {
-    const { seconds, x, z } = moment;
+    const { seconds } = moment;
     const { figure } = person;
     const next = person.way[0];
     let speed = 0;
@@ -486,14 +517,17 @@ export class Crowd {
       this.#turn(person, person.face, seconds);
     }
 
-    const away = Math.hypot(person.x - x, person.z - z);
+    const away = nearest(moment, person);
     figure.group.visible = !person.indoors && away < DRAW_WITHIN;
     if (!figure.group.visible) return;
     const y = this.#heightAt(person.x, person.z);
     figure.group.position.set(person.x, y, person.z);
     figure.group.rotation.y = person.facing;
     if (speed > 0) figure.play('walk');
+    else if (person.doing && person !== moment.talking) this.#act(person, moment);
     else if (figure.pose === 'walk') figure.play('stand');
+    // Whoever speaks to the hero gets up, and has their hands free.
+    if (speed > 0 || person === moment.talking) person.prop?.hold(undefined);
     figure.speed = speed;
     person.stale += seconds;
     // Nobody out of view is animated; their shadows can wait.
@@ -508,6 +542,18 @@ export class Crowd {
     if (figure.coarse && (this.#frame + person.turn) % COARSE_EVERY !== 0) return;
     figure.update(person.stale);
     person.stale = 0;
+  }
+
+  /** Has a resident do what a tableau says, once they are there and have looked up long enough. */
+  #act(person: Walking, { seconds }: CrowdMoment): void {
+    const { doing, figure } = person;
+    if (!doing) return;
+    person.rest -= seconds;
+    if (person.rest > 0 && isOnFeet(doing)) return;
+    if (figure.pose !== POSE_OF[doing]) figure.play(POSE_OF[doing], { loop: true, blend: 0.3 });
+    person.prop ??= new Prop(figure, this.#look);
+    person.prop.hold(doing);
+    person.prop.update();
   }
 
   #turn(person: Walking, angle: number, seconds: number): void {
@@ -528,6 +574,12 @@ export class Crowd {
       if (this.#land.canStand(spot.x, spot.z)) Object.assign(person, spot);
     }
   }
+}
+
+/** How far a spot is from the player, or from what a film shows, whichever is nearer. */
+function nearest({ x, z, filmed }: CrowdMoment, at: Step): number {
+  const away = Math.hypot(at.x - x, at.z - z);
+  return filmed ? Math.min(away, Math.hypot(at.x - filmed.x, at.z - filmed.z)) : away;
 }
 
 function isNight(hour: number): boolean {

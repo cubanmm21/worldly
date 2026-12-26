@@ -114,8 +114,14 @@ for a frame, 413 draws, 1.69 M triangles. Without its bodies 11.6 ms, 339 draws.
 goats in their pen were 72 meshes, each drawn again for its shadow, and are 4 now; and dead goblins
 were posed anew in every frame, and now rest.
 
+The march, on the north road at 9:00 (median of 200 frames, waited for, window 1482 x 1249, one run each):
+13.6 ms, 270 draws, 0.81 M triangles with Calt and his six around the hero; 10.8 ms, 123 draws, 0.26 M
+on the same spot without them.
+
 Found by measuring, and worth remembering:
 
+- Whatever makes things only in the time left in a frame may never get any in a battle. The cast
+  always has 1.2 ms (`LEAST` in `cast.ts`).
 - Every action once rebuilt the whole 3D world (`WorldView.svelte` now raises
   an alarm if that happens again in development).
 - Ground near a city went through every street and house for every point.

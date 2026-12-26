@@ -22,13 +22,35 @@
         "underbite": true,
         "closedEye": "none",
         "sculpt": "fine",
-        "collar": { "colour": "#b8302c", "bow": "#c8322e" }
+        "collar": {
+          "colour": "#b8302c",
+          "bow": "#c8322e"
+        }
       },
       "temper": "lively",
       "nights": "indoors",
       "people": ["miguel", "angelle"],
-      "haunt": { "at": "house", "aside": 2.4 },
-      "sceneId": "pet-noxus"
+      "haunt": {
+        "at": "house",
+        "aside": 2.4
+      },
+      "sceneId": "pet-noxus",
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "place": {
+            "settlement": "ashfield",
+            "at": [-7.2, -7.4],
+            "faces": [-0.5, -1]
+          },
+          "doing": "sit"
+        }
+      ]
     },
     {
       "id": "nezuko",
@@ -50,13 +72,36 @@
         "underbite": false,
         "closedEye": "none",
         "sculpt": "fine",
-        "collar": { "colour": "#c23a4a", "bow": "#e58aa0", "tag": "#3f78b8" }
+        "collar": {
+          "colour": "#c23a4a",
+          "bow": "#e58aa0",
+          "tag": "#3f78b8"
+        }
       },
       "temper": "watchful",
       "nights": "outdoors",
       "people": ["miguel", "angelle"],
-      "haunt": { "at": "house", "aside": -2.2 },
-      "sceneId": "pet-nezuko"
+      "haunt": {
+        "at": "house",
+        "aside": -2.2
+      },
+      "sceneId": "pet-nezuko",
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "place": {
+            "settlement": "ashfield",
+            "at": [-43.1, 14.1],
+            "faces": [-0.1, 1]
+          },
+          "doing": "lie"
+        }
+      ]
     },
     {
       "id": "toqui",
@@ -83,8 +128,44 @@
       "temper": "wandering",
       "nights": "outdoors",
       "people": [],
-      "haunt": { "at": "inn", "aside": -5 },
-      "sceneId": "pet-toqui"
+      "haunt": {
+        "at": "inn",
+        "aside": -5
+      },
+      "sceneId": "pet-toqui",
+      "stays": [
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            },
+            {
+              "flag": "a5-elder-alive"
+            }
+          ],
+          "place": {
+            "settlement": "ashfield",
+            "at": [2.5, 7.9],
+            "faces": [0.6, -0.8]
+          },
+          "doing": "lie"
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "place": {
+            "settlement": "ashfield",
+            "at": [17.8, 32],
+            "faces": [0.3, -1]
+          },
+          "doing": "sit"
+        }
+      ]
     }
   ]
 }

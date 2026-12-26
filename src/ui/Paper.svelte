@@ -2,10 +2,12 @@
   Something to read, on paper: set in the type of the Crown, with its rule and
   seal, or written by hand. A click beside it, Escape, or E puts it away.
 
-  Depends on: core/keepsakes.ts (type), game.svelte.ts (the session).
+  Depends on: core/keepsakes.ts (type), game.svelte.ts (the session),
+  Slanted.svelte.
 -->
 <script lang="ts">
   import type { GameSession } from './game.svelte';
+  import Slanted from './Slanted.svelte';
 
   /** The game session. */
   let { session }: { session: GameSession } = $props();
@@ -58,13 +60,13 @@
           <tbody>
             {#each rows as row, r (r)}
               <tr>
-                {#each row as cell, i (i)}<td>{cell}</td>{/each}
+                {#each row as cell, i (i)}<td><Slanted text={cell} /></td>{/each}
               </tr>
             {/each}
           </tbody>
         </table>
       {/if}
-      {#each paragraphs as text, i (i)}<p>{text}</p>{/each}
+      {#each paragraphs as text, i (i)}<p><Slanted {text} /></p>{/each}
       {#if paper.signed}<p class="signed">{paper.signed}</p>{/if}
       <button class="link-button" onclick={close}>Put it away</button>
     </div>

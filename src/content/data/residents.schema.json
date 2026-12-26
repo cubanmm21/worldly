@@ -23,7 +23,13 @@
             "maxLength": 80,
             "description": "Name shown to the player."
           },
+          "look": {
+            "description": "How they look, wear, and stand, by its ID in looks.json. Left out, it is the look with their own ID, if there is one.",
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
           "appearance": {
+            "description": "For whoever has no look.",
             "type": "object",
             "properties": {
               "build": {
@@ -233,6 +239,7 @@
             "additionalProperties": false
           },
           "outfit": {
+            "description": "What they wear, for whoever has no look.",
             "type": "object",
             "propertyNames": {
               "type": "string",
@@ -281,8 +288,7 @@
                 "colours"
               ],
               "additionalProperties": false
-            },
-            "description": "What they wear."
+            }
           },
           "stays": {
             "type": "array",
@@ -6890,8 +6896,6 @@
         "required": [
           "id",
           "name",
-          "appearance",
-          "outfit",
           "stays",
           "scenes"
         ],

@@ -106,6 +106,7 @@ and stay out of this public repository, so what matters in them is here:
   `src/core/animals.ts`), with a petting scene each. A `temper` picks how one
   spends its days, and `src/ui/stage/animal/pack.ts` plays it out. Nothing
   they do changes the game.
+- `stays` gives one a place of its own while something holds, where it can `sit` or `lie`, as in the ash.
 - At night Noxus is indoors; Nezuko lies by the door, and Toqui by the inn.
 - Noxus and Toqui are "he", and Nezuko is "she" (the owner's word, 2026-12-26).
 - A tail can have a kink (`looks.tailBend`). It is bent by the tail's own bones, so

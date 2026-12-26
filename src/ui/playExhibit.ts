@@ -27,6 +27,9 @@
  * beaten=a,b guards beaten. measure=1 prints the time that frames take there, crowd=25 with so
  * many goblins around the middle of the site.
  *
+ * A moment of the story: chapter=ash, stage=first-camp (of the main quest), heard=march-calt,
+ * burnt=ashfield, and shows=eight-turn, the picture of a film that shows this tableau.
+ *
  * Depends on: Svelte, App.svelte (for its page-wide styles), PlayScreen.svelte,
  * game.svelte.ts, remarks.svelte.ts, core (column, fight, fights, land, reducer, scene, state), content.
  */
@@ -43,6 +46,7 @@ import { TEMPLATE_SEED } from '../core/handwork';
 import { seedRng } from '../core/rng';
 import { createGame, type GameState } from '../core/state';
 import { animalPlaces } from '../core/animals';
+import { applyEffects } from '../core/applyEffects';
 import { gainXp, PLAYER_ID, xpForLevel } from '../core/character';
 import { decide, problemWith, type FightAction } from '../core/fight';
 import { boutOf } from '../core/fights';
@@ -51,6 +55,7 @@ import { EARLY_CLASSES, newHero } from '../core/fight/robots.testing';
 import { applyAction } from '../core/reducer';
 import { residentPlaces } from '../core/residents';
 import { viewPassage } from '../core/scene';
+import { playTurn } from '../core/turn';
 import { GameSession } from './game.svelte';
 import { remarks, WORD_SIZES } from './remarks.svelte';
 import type { Exhibit } from './stage/gallery';
@@ -87,7 +92,7 @@ export async function showPlay(): Promise<Exhibit> {
   });
   const talk = query.get('talk');
   const hour = Number(query.get('hour') ?? 15);
-  session.game = begin(seed, query, hour, number('off', 0));
+  session.game = atMoment(begin(seed, query, hour, number('off', 0)), query);
 
   // The page-wide styles hang on the root component's own element.
   const { default: App } = await import('./App.svelte');
@@ -243,6 +248,32 @@ export async function showPlay(): Promise<Exhibit> {
     },
   });
   return { group: new Group() };
+}
+
+/** The game at a moment of the story. */
+function atMoment(game: GameState, query: URLSearchParams): GameState {
+  const [chapter, stage, burnt, shows] = ['chapter', 'stage', 'burnt', 'shows'].map(
+    (name) => query.get(name) ?? undefined,
+  );
+  const quest = {
+    ...{ began: { by: 'player', hour: 0 }, reached: {}, tasks: {}, ended: null },
+    stage: stage ?? '',
+  };
+  const heard = query.get('heard')?.split(',') ?? [];
+  const now: GameState = {
+    ...game,
+    ...(chapter !== undefined && { chapter }),
+    ...(stage !== undefined && { quests: { ...game.quests, 'the-silent-village': quest } }),
+    ...(burnt !== undefined && { places: { ...game.places, [burnt]: 'burnt' } }),
+    sceneHistory: { ...game.sceneHistory, ...Object.fromEntries(heard.map((id) => [id, 0])) },
+  };
+  const picture = Object.values(gameData.cues)
+    .flatMap((c) => c.effects ?? [])
+    .find((e) => 'film' in e && e.shows !== undefined && e.shows === shows);
+  if (!picture) return now;
+  return playTurn(now, gameData, (turn) => {
+    applyEffects(turn, [picture]);
+  });
 }
 
 /** Tells the game that these things have happened, as a story would. */

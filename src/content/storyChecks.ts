@@ -10,6 +10,8 @@ import type { GameContent } from '../core/content';
 import type { Effect } from '../core/effects';
 import { flagsOf } from '../core/fight';
 import type { Place } from '../core/places';
+import { spotIdsOf } from '../core/posts';
+import { REMARK_SPEAKERS } from '../core/remarks';
 import { saidKey } from '../core/said';
 import { unknownPlaceholders } from '../core/text';
 
@@ -57,6 +59,17 @@ export function allConditions(data: GameContent): Asked[] {
     ...Object.values(data.posts).flatMap((p) =>
       p.stays.map((s) => ({ where: `Post "${p.id}"`, conditions: s.when ?? [] })),
     ),
+    ...Object.values(data.animals).flatMap((a) =>
+      (a.stays ?? []).map((s) => ({ where: `Animal "${a.id}"`, conditions: s.when })),
+    ),
+    ...Object.values(data.tableaux).map((t) => ({
+      where: `Tableau "${t.id}"`,
+      conditions: t.when ?? [],
+    })),
+    ...Object.values(data.escorts).map((e) => ({
+      where: `Escort "${e.id}"`,
+      conditions: e.when,
+    })),
     ...Object.values(data.columns).map((c) => ({
       where: `Column "${c.id}"`,
       conditions: [...(c.when ?? []), ...(c.halts ?? []), ...(c.disperses ?? [])],
@@ -159,6 +172,24 @@ export function allPlaces(data: GameContent): Named[] {
         .map((place) => ({ where: `Resident "${r.id}"`, place })),
     ),
     ...Object.values(data.points).map((p) => ({ where: `Point "${p.id}"`, place: p.place })),
+    ...Object.values(data.animals).flatMap((a) =>
+      (a.stays ?? []).map(({ place }) => ({ where: `Animal "${a.id}"`, place })),
+    ),
+    ...Object.values(data.tableaux).flatMap((t) =>
+      [...t.people, ...(t.cloaks ?? [])].map(({ place }) => ({
+        where: `Tableau "${t.id}"`,
+        place,
+      })),
+    ),
+    ...Object.values(data.escorts).flatMap(({ id, way }) =>
+      [way.from, way.to].map((place) => ({ where: `Escort "${id}"`, place })),
+    ),
+    ...Object.values(data.columns).flatMap(({ id, way, camp = [] }) =>
+      [...(way ? [way.from, way.to] : []), ...camp].map((place) => ({
+        where: `Column "${id}"`,
+        place,
+      })),
+    ),
     ...Object.values(data.quests).flatMap((q) =>
       q.stages.flatMap(({ id, where }) => {
         if (!where || where.person !== undefined || where.point !== undefined) return [];
@@ -214,11 +245,7 @@ function brokenPlace(data: GameContent, place: Place): string | undefined {
   const camps = [...layout.camps, layout.checkpoint?.camp, layout.hidden?.camp].filter(
     (c) => c !== undefined,
   );
-  const spots = [
-    ...layout.spots,
-    ...camps.flatMap((c) => c.spots),
-    ...layout.buildings.flatMap((b) => b.inside?.spots ?? []),
-  ].map((s) => s.id);
+  const spots = spotIdsOf(layout);
   if (spot !== undefined && !spots.includes(spot)) {
     return `is at the spot "${spot}", which "${settlement}" does not have. It has: ${spots.join(', ')}.`;
   }
@@ -407,6 +434,9 @@ export function storyProblems(data: GameContent): string[] {
       if ('loseEvidence' in e) need(data.evidence, e.loseEvidence, where);
       if ('read' in e) need(data.papers, e.read, where);
       if ('film' in e) {
+        if (e.shows !== undefined && !data.tableaux[e.shows]?.film) {
+          problems.push(`${where} shows "${e.shows}", which is no tableau for a film.`);
+        }
         for (const name of unknownPlaceholders(`${e.film} ${e.title ?? ''}`)) {
           problems.push(`${where} uses the unknown placeholder {${name}}.`);
         }
@@ -490,6 +520,13 @@ export function storyProblems(data: GameContent): string[] {
     }
   }
   for (const r of Object.values(data.remarks)) {
+    const speakers = r.by.filter((by) => !(REMARK_SPEAKERS as readonly string[]).includes(by));
+    for (const id of [...speakers, ...(r.to === undefined ? [] : [r.to])]) {
+      need(data.residents, id, `Remark "${r.id}"`);
+    }
+    if (r.moment === 'chat' && speakers.length > 0 && r.to === undefined) {
+      problems.push(`Remark "${r.id}" needs "to": a resident chats with somebody by name.`);
+    }
     if (r.who?.companion !== undefined) {
       need(data.companions, r.who.companion, `Remark "${r.id}"`);
     }

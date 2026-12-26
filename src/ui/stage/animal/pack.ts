@@ -72,7 +72,7 @@ interface Roaming extends PackAnimal {
   readonly animal: Animal;
   readonly dog: Dog;
   /** Where it belongs. */
-  readonly spot: AnimalPlace;
+  spot: AnimalPlace;
   x: number;
   z: number;
   doing: DogPose;
@@ -172,6 +172,16 @@ export class Pack {
       if (!stays) this.#drop(one);
       return stays;
     });
+    for (const one of this.#pack) {
+      const now = animals.find((each) => each.animal.id === one.id);
+      if (!now || (now.x === one.spot.x && now.z === one.spot.z && now.keeps === one.spot.keeps)) {
+        continue;
+      }
+      // The story has it somewhere else from now on.
+      one.spot = now;
+      one.errands = [];
+      one.rest = 0;
+    }
     if (!this.#coming) {
       const place = animals.find(
         (each) =>
@@ -239,6 +249,11 @@ export class Pack {
     const { spot, animal } = one;
     const home: Step = { x: spot.x, z: spot.z };
     const outward = Math.atan2(spot.faceX, spot.faceZ);
+    if (spot.keeps) {
+      const to = Math.hypot(one.x - home.x, one.z - home.z) < 0.4 ? {} : { to: home };
+      one.indoors = false;
+      return [{ ...to, gait: 'walk', then: spot.keeps, seconds: 12, joy: 0.1, face: outward }];
+    }
     if (asleep) {
       if (Math.hypot(one.x - home.x, one.z - home.z) < 1.5) {
         one.indoors = animal.nights === 'indoors';

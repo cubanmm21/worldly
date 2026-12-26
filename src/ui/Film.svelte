@@ -25,7 +25,8 @@
   $effect(() => {
     if (!picture) return;
     const length = picture.words.length + (picture.title?.length ?? 0) * 2;
-    const timer = setTimeout(goOn, STAYS + length * PER_LETTER);
+    const reading = STAYS + length * PER_LETTER;
+    const timer = setTimeout(goOn, Math.max(reading, (picture.stays ?? 0) * 1000));
     return () => {
       clearTimeout(timer);
     };

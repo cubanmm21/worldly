@@ -183,6 +183,9 @@ Wen beside Calt; Had far out on the east way. Once the hero lets their tags be t
 the oak (`the-seven`). Then, by what was chosen: `a3-squad-buried` seven graves, `a3-squad-cairn` a
 waist-high cairn, `a3-squad-covered` seven red cloaks with stones on the corners.
 
+These are the tableaux `*-fell` and `the-seven`. If Pell outlived the oak (`a3-pell-lived`), he lies near
+Had on the east way.
+
 **Ashfield, from the last hill** (`hill`): deep in the fire, not catching. Its smoke must be seen from
 the wood's edge on: a thin line at `a4-slept`, four at `a4-morning`, one wide column at `a4-midday`. At
 the far western edge eight figures stand still, dark against it, one a little ahead. He turns, they turn
@@ -222,7 +225,8 @@ From the moment the hero tells Calt that they are ready (flag `a1-ready`) the ma
 
 - **The clock.** Day 1 briefing and march, 2 trees and ford, 3 pit and stake, 4 the fight at dawn, 5 the
   way back, 6 the hill at dusk. Every bed sets the hour; cues move it on to dusk, never back.
-- **No italics.** The dialogue shows stars as stars, so stress is left to the words.
+- **Slanted letters.** Words between *stars* are shown slanted, in dialogues, choices, papers, and films.
+  Use them for the one word that carries the weight, and seldom.
 - **The squad goes ahead.** At each stage they already stand where it happens. Mara, Wen: she. Pell,
   Joss, Dorran, Had, Calt: he. Joss's sister is Gwen, his mother is Mum. The Ketches' father is Da.
 - **Calt's bond** is the counter `a1-calt-bond`. The first half may raise it by three; `march` and `wood`

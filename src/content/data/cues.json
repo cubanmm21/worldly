@@ -70,7 +70,45 @@
           "within": 8
         }
       ],
-      "sceneId": "road-rise"
+      "sceneId": "road-rise",
+      "effects": [
+        {
+          "film": "There it is.",
+          "at": {
+            "settlement": "ashfield",
+            "thing": "well"
+          },
+          "view": {
+            "from": {
+              "site": "south-rise",
+              "spot": "first-sight"
+            },
+            "high": 3.2,
+            "aim": 3,
+            "lens": 34,
+            "drift": 0.25
+          },
+          "stays": 5
+        },
+        {
+          "film": "From up here, you can cover all of Ashfield with one hand.",
+          "at": {
+            "settlement": "ashfield",
+            "thing": "well"
+          },
+          "view": {
+            "from": {
+              "site": "south-rise",
+              "spot": "first-sight"
+            },
+            "high": 3.2,
+            "aim": 6,
+            "lens": 17,
+            "drift": 0.2
+          },
+          "stays": 6
+        }
+      ]
     },
     {
       "id": "home-another-way",
@@ -171,9 +209,9 @@
         {
           "near": {
             "settlement": "ashfield",
-            "building": "hall"
+            "spot": "hall-table-front"
           },
-          "within": 14
+          "within": 4
         }
       ],
       "sceneId": "briefing-records"
@@ -829,6 +867,8 @@
             "at": [-105, -9],
             "faces": [1, 0.22]
           },
+          "stays": 7,
+          "shows": "eight-stand",
           "view": {
             "from": {
               "settlement": "ashfield",
@@ -847,6 +887,8 @@
             "at": [-103, -9],
             "faces": [1, 0.22]
           },
+          "stays": 6,
+          "shows": "eight-stand",
           "view": {
             "from": {
               "settlement": "ashfield",
@@ -865,6 +907,8 @@
             "at": [-103, -9],
             "faces": [1, 0.22]
           },
+          "stays": 5,
+          "shows": "eight-turn",
           "view": {
             "from": {
               "settlement": "ashfield",
@@ -873,6 +917,26 @@
             "high": 1.5,
             "aim": 1.6,
             "lens": 13,
+            "drift": 0
+          }
+        },
+        {
+          "film": "They go west, into the dark.",
+          "at": {
+            "settlement": "ashfield",
+            "at": [-112, -11],
+            "faces": [1, 0.22]
+          },
+          "stays": 14,
+          "shows": "eight-leave",
+          "view": {
+            "from": {
+              "settlement": "ashfield",
+              "at": [-97, -7.5]
+            },
+            "high": 1.7,
+            "aim": 2.4,
+            "lens": 24,
             "drift": 0
           }
         }

@@ -96,6 +96,11 @@ Rules:
 - The great fire of Ashfield (M1-22): smoke over the trees on the way home, the burning village
   from behind the grass of the crest, lanes one can walk while it burns, and the ash of the morning
   after, all by the story's state and the same after loading. Films can say where they are seen from.
+- The people of the story are in the picture as its words say: Calt and his six walk with you, talk on
+  the way, and sit at their fires; the company follows; the officers stand around the table in the hall;
+  the fallen lie where they fell; eight figures walk off into the dark; and in the ash, those who are
+  left sit, carry water, and look after each other (M1-22).
+- Words can be slanted in dialogue, papers, and films (M1-22).
 - The second half of the Prologue's story, as data: ten chapters from the briefing in the elder's hall to
   the well in the ash, with 103 scenes, the squad of seven, what the companions say on every night, the
   evidence and the papers of the Hollow, and bare sites from the north road to the dark fields. A test

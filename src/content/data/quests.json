@@ -86,7 +86,7 @@
           "journal": "Three companies march today. Before that the elder is to show his records to the officers, in his own hall. I said that I would be there.",
           "where": {
             "settlement": "ashfield",
-            "building": "hall"
+            "spot": "hall-table-front"
           }
         },
         {

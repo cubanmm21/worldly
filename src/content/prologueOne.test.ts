@@ -75,6 +75,10 @@ class Player {
       if (this.game.reading !== null) {
         this.game = applyAction(this.game, { type: 'read', paperId: null }, gameData);
       }
+      // A film is watched to its end before anyone speaks.
+      while (this.game.film.length > 0) {
+        this.game = applyAction(this.game, { type: 'watched' }, gameData);
+      }
       const before = this.game;
       let after: GameState | undefined;
       for (let rng = 1; rng <= 400 && !after; rng++) {

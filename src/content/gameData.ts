@@ -39,7 +39,9 @@ import { applyHandwork, handworkSchema } from '../core/handwork';
 import { layoutSchema, type Layout } from '../core/layout';
 import { lookSchema } from '../core/looks';
 import { postSchema, spotIdsOf } from '../core/posts';
-import { residentSchema } from '../core/residents';
+import { escortSchema } from '../core/escorts';
+import { tableauProblems, tableauSchema } from '../core/tableaux';
+import { dressed, residentSchema } from '../core/residents';
 import { siteLineId, siteSchema, type Site } from '../core/sites';
 import { z } from '../core/schema';
 import { idSchema } from '../core/ids';
@@ -79,6 +81,8 @@ import races from './data/races.json';
 import region from './data/region.json';
 import remarks from './data/remarks.json';
 import animals from './data/animals.json';
+import escorts from './data/escorts.json';
+import tableaux from './data/tableaux.json';
 import residents from './data/residents.json';
 import sites from './data/sites.json';
 import traits from './data/traits.json';
@@ -138,6 +142,8 @@ export const tables = {
   points: { entry: pointSchema, file: points, mayBeEmpty: true },
   quests: { entry: questSchema, file: quests, mayBeEmpty: true },
   posts: { entry: postSchema, file: posts },
+  escorts: { entry: escortSchema, file: escorts, mayBeEmpty: true },
+  tableaux: { entry: tableauSchema, file: tableaux, mayBeEmpty: true },
   races: { entry: raceSchema, file: races },
   region: { entry: regionSchema, file: region },
   remarks: { entry: remarkSchema, file: remarks },
@@ -192,6 +198,11 @@ export function brokenLinks(data: GameContent): string[] {
   /** Records a problem unless `table` has an entry `id`. */
   const need = (table: Readonly<Record<string, unknown>>, id: string, where: string): void => {
     if (!Object.hasOwn(table, id)) problems.push(`${where} names "${id}", which does not exist.`);
+  };
+  const drawn = Object.values(data.region).flatMap((r) => r.ways.map((w) => w.id));
+  /** Records a problem unless a way with this ID was drawn by hand. */
+  const needWay = (id: string, where: string): void => {
+    if (!drawn.includes(id)) problems.push(`${where} is on the way "${id}", which does not exist.`);
   };
   for (const c of Object.values(data.cultures)) {
     for (const name of Object.values(c.rulerTitles ?? {}).flat()) {
@@ -287,10 +298,17 @@ export function brokenLinks(data: GameContent): string[] {
   }
   for (const c of Object.values(data.columns)) {
     const where = `Column "${c.id}"`;
-    need(data.layouts, c.settlement, where);
+    if (c.settlement !== undefined) need(data.layouts, c.settlement, where);
+    if (c.way) needWay(c.way.along, where);
     for (const id of c.ranks.flatMap((r) => r.looks)) need(data.looks, id, where);
     if (c.until >= c.from) problems.push(`${where} must begin farther out than it halts.`);
   }
+  for (const e of Object.values(data.escorts)) {
+    const where = `Escort "${e.id}"`;
+    needWay(e.way.along, where);
+    for (const { resident } of e.people) need(data.residents, resident, where);
+  }
+  problems.push(...tableauProblems(data));
   for (const a of Object.values(data.animals)) {
     need(data.scenes, a.sceneId, `Animal "${a.id}"`);
     for (const id of a.people) need(data.residents, id, `Animal "${a.id}"`);
@@ -325,22 +343,6 @@ export function brokenLinks(data: GameContent): string[] {
   return [...problems, ...storyProblems(data)];
 }
 
-/** Residents who have a look of the same ID wear it wherever they are met. */
-function dressed(
-  residents: GameContent['residents'],
-  looks: GameContent['looks'],
-): GameContent['residents'] {
-  return Object.fromEntries(
-    Object.entries(residents).map(([id, resident]) => {
-      const look = Object.hasOwn(looks, id) ? looks[id] : undefined;
-      return [
-        id,
-        look ? { ...resident, appearance: look.appearance, outfit: look.outfit } : resident,
-      ];
-    }),
-  );
-}
-
 /** What is wrong with one remark beyond its shape, to follow its name in a sentence. */
 function remarkProblems(r: Remark): string[] {
   const long = [r.text, r.answer ?? ''].some((t) => t.split(/\s+/).length > MOST_WORDS);
@@ -358,6 +360,9 @@ function remarkProblems(r: Remark): string[] {
     ...((r.from === undefined) === (r.until === undefined)
       ? []
       : ['needs both "from" and "until".']),
+    ...(r.to !== undefined && (r.moment !== 'chat' || r.by.includes(r.to))
+      ? ['needs "to" for a chat with somebody else only.']
+      : []),
     ...(r.who && r.by.includes('folk') && r.who.resident === undefined
       ? ['asks who townsfolk are, which nobody knows.']
       : []),
@@ -407,6 +412,7 @@ function placeLines(all: readonly Site[], regions: readonly Region[]): Record<st
 function loadGameData(): GameContent {
   const allSites = finished(drawnSites);
   const regions = loadTable('region', regionSchema, tables.region.file);
+  const allLooks = loadTable('looks', lookSchema, tables.looks.file);
   const data: GameContent = {
     abilities: loadTable('abilities', abilitySchema, tables.abilities.file),
     animals: loadTable('animals', animalSchema, tables.animals.file),
@@ -436,16 +442,20 @@ function loadGameData(): GameContent {
     gear: loadTable('gear', gearSchema, tables.gear.file, true),
     points: loadTable('points', pointSchema, tables.points.file, true),
     quests: loadTable('quests', questSchema, tables.quests.file, true),
-    looks: loadTable('looks', lookSchema, tables.looks.file),
+    looks: allLooks,
     posts: loadTable('posts', postSchema, tables.posts.file),
+    escorts: loadTable('escorts', escortSchema, tables.escorts.file, true),
+    tableaux: loadTable('tableaux', tableauSchema, tables.tableaux.file, true),
     races: loadTable('races', raceSchema, tables.races.file),
     remarks: {
       ...loadTable('remarks', remarkSchema, tables.remarks.file),
       ...placeLines(Object.values(allSites), Object.values(regions)),
     },
-    residents: dressed(
-      loadTable('residents', residentSchema, tables.residents.file),
-      loadTable('looks', lookSchema, tables.looks.file),
+    residents: Object.fromEntries(
+      Object.values(loadTable('residents', residentSchema, tables.residents.file)).map((r) => [
+        r.id,
+        dressed(r, allLooks),
+      ]),
     ),
     traits: loadTable('traits', traitSchema, tables.traits.file),
     weapons: loadTable('weapons', weaponSchema, tables.weapons.file),

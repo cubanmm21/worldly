@@ -231,6 +231,11 @@ The scenario goes on without them.
   Three flags lead one: `column-on-road` puts it there, `column-halted` stops it, and
   `column-dispersed` sends everyone to a tent. With `pace: "hero"` its tail keeps about 9 m ahead of
   the hero; a number is a speed in metres a second. `ui/stage/marching.ts` shows it.
+- **Part of the company marches out behind the squad** (`the-company`): with `pace: "behind"` its head
+  follows about 24 m behind the hero along a drawn `way`, and it sits down at `camp` in the end.
+- **Whose place it no longer is.** Posts stand only while Ashfield is whole, and each camp empties
+  when its company has marched. Who is left in the ash is in `tableaux.json` (`ash-*`), and the dogs'
+  places there are `stays` in `animals.json`.
 - **Not chosen:** drawing soldiers as instances of one mesh (each has their own pose, and the draw calls
   are within budget), and horses to pull the carts (there is no horse yet, so soldiers do).
 

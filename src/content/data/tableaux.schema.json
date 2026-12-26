@@ -1,0 +1,3211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "tableaux": {
+      "minItems": 0,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 48,
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique tableau ID."
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "What it shows, for writers."
+          },
+          "when": {
+            "description": "Only while all of these hold. Always if left out.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "flag": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This flag has been set by an effect."
+                    }
+                  },
+                  "required": [
+                    "flag"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "skill": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "melee",
+                            "archery",
+                            "athletics",
+                            "stealth",
+                            "survival",
+                            "medicine",
+                            "persuasion",
+                            "lore"
+                          ]
+                        },
+                        "min": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "min"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The speaker, or someone with them, has at least this rank."
+                    }
+                  },
+                  "required": [
+                    "skill"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "attribute": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "might",
+                            "grace",
+                            "grit",
+                            "wits",
+                            "will",
+                            "charm"
+                          ]
+                        },
+                        "min": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "min"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The speaker, or someone with them, has at least this much."
+                    }
+                  },
+                  "required": [
+                    "attribute"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "trait": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The speaker has this trait."
+                    }
+                  },
+                  "required": [
+                    "trait"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "class": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The speaker has this class."
+                    }
+                  },
+                  "required": [
+                    "class"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "background": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The speaker has this background."
+                    }
+                  },
+                  "required": [
+                    "background"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "culture": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The speaker comes from this culture."
+                    }
+                  },
+                  "required": [
+                    "culture"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "race": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The speaker is of this race."
+                    }
+                  },
+                  "required": [
+                    "race"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "localCulture": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This is the culture of the country here."
+                    }
+                  },
+                  "required": [
+                    "localCulture"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "placeKind": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "village",
+                          "town",
+                          "city"
+                        ]
+                      },
+                      "description": "The current (or last) settlement is one of these sizes."
+                    }
+                  },
+                  "required": [
+                    "placeKind"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "terrain": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "plains",
+                          "forest",
+                          "hills",
+                          "mountains",
+                          "marsh",
+                          "steppe"
+                        ]
+                      },
+                      "description": "The land here is one of these."
+                    }
+                  },
+                  "required": [
+                    "terrain"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "port": {
+                      "type": "boolean",
+                      "description": "Whether ships sail from this settlement."
+                    }
+                  },
+                  "required": [
+                    "port"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "inRealm": {
+                      "type": "boolean",
+                      "description": "Whether this is the Realm."
+                    }
+                  },
+                  "required": [
+                    "inRealm"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "time": {
+                      "type": "string",
+                      "enum": [
+                        "day",
+                        "night"
+                      ],
+                      "description": "It is day, or it is night."
+                    }
+                  },
+                  "required": [
+                    "time"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "season": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "spring",
+                          "summer",
+                          "autumn",
+                          "winter"
+                        ]
+                      },
+                      "description": "It is one of these."
+                    }
+                  },
+                  "required": [
+                    "season"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "speaker": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This member of the party is speaking; \"player\" is the hero."
+                    }
+                  },
+                  "required": [
+                    "speaker"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "said": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "pattern": "^[a-z0-9-]+\\/[a-z0-9-]+\\/[a-z0-9-]+$",
+                      "description": "Someone made this choice, which is marked \"once\": \"<scene>/<passage>/<choice>\"."
+                    },
+                    "by": {
+                      "description": "Only if it was the one speaking now, or only if it was someone else.",
+                      "type": "string",
+                      "enum": [
+                        "speaker",
+                        "another"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "said"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "heard": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This scene has begun before. Always true inside the scene itself."
+                    }
+                  },
+                  "required": [
+                    "heard"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "used": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Someone has used this point."
+                    }
+                  },
+                  "required": [
+                    "used"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "near": {
+                      "type": "object",
+                      "properties": {
+                        "settlement": {
+                          "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "site": {
+                          "description": "Or the site it is in, by its ID.",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "spot": {
+                          "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "building": {
+                          "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "thing": {
+                          "description": "In front of the first thing of this kind, such as \"well\".",
+                          "type": "string",
+                          "enum": [
+                            "well",
+                            "stall",
+                            "lamp",
+                            "barrels",
+                            "cart",
+                            "woodpile",
+                            "board",
+                            "trough",
+                            "fence",
+                            "gate",
+                            "hedge",
+                            "ditch",
+                            "scarecrow",
+                            "haystack",
+                            "stooks",
+                            "washing-line",
+                            "coop",
+                            "sty",
+                            "beehives",
+                            "garden",
+                            "bench",
+                            "signpost",
+                            "gravestones",
+                            "hides",
+                            "sawhorse",
+                            "vats",
+                            "closed-notice",
+                            "elder-table",
+                            "hearth",
+                            "kitchen-table",
+                            "shelves",
+                            "desk",
+                            "chair",
+                            "bed",
+                            "dresser",
+                            "tent",
+                            "bell-tent",
+                            "pavilion",
+                            "fly",
+                            "standard",
+                            "horse-line",
+                            "cook-fire",
+                            "brazier",
+                            "stores",
+                            "rack",
+                            "pell",
+                            "table",
+                            "map-table",
+                            "barrier",
+                            "stakes",
+                            "seal",
+                            "drystone",
+                            "lean-to",
+                            "bedrolls",
+                            "shelter-frame",
+                            "shelter-hides",
+                            "shelter-canvas",
+                            "shelter-burnt",
+                            "spit-fire",
+                            "fire-high",
+                            "fire-low",
+                            "washing",
+                            "goat-pen",
+                            "goats",
+                            "tree-floor",
+                            "crow-stake",
+                            "scraps",
+                            "midden",
+                            "ash-stain",
+                            "scorch",
+                            "marked-sacks",
+                            "tool-bundle",
+                            "blue-wheel",
+                            "weapon-heap",
+                            "war-drum",
+                            "crow-banner",
+                            "loot-heap",
+                            "spoils",
+                            "timber-deck",
+                            "chief-shelter",
+                            "store-frame",
+                            "store-roof",
+                            "store-fallen",
+                            "mouth-props",
+                            "fat-lamp",
+                            "sleepers",
+                            "tally-stone",
+                            "still-pool",
+                            "blank-door",
+                            "feather-rows",
+                            "cave-shelf",
+                            "seven-graves",
+                            "seven-cairn",
+                            "seven-cloaks",
+                            "bridge-side",
+                            "bare-stall",
+                            "grain-scales",
+                            "boarded",
+                            "pond",
+                            "fish-rack",
+                            "boat",
+                            "goat",
+                            "empty-peg",
+                            "new-turf",
+                            "bucket",
+                            "wagon",
+                            "milestone",
+                            "wayside-shrine",
+                            "standing-stone",
+                            "fallen-stone",
+                            "turnip-lantern",
+                            "barrow-door",
+                            "broken-tower",
+                            "coin-well",
+                            "rowing-boat",
+                            "charcoal-stack",
+                            "drowned-posts",
+                            "plank-walk",
+                            "charred-tree",
+                            "shut-gate",
+                            "barred-way",
+                            "herb-beds",
+                            "cairn",
+                            "blaze",
+                            "turf",
+                            "rope-line",
+                            "tied-branch",
+                            "sacking-scrap",
+                            "prints",
+                            "boot-prints",
+                            "wheel-scrapes",
+                            "hat-fire",
+                            "buried-embers",
+                            "tailboard",
+                            "fallen-giant",
+                            "den",
+                            "flat-stone",
+                            "log-seat",
+                            "brace",
+                            "goat-stake",
+                            "cold-hearth",
+                            "bone-cord",
+                            "rim-grass"
+                          ]
+                        },
+                        "aside": {
+                          "description": "For a building or thing: how far to the side of its front, in metres.",
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 8
+                        },
+                        "at": {
+                          "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -2500,
+                              "maximum": 2500
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -2500,
+                              "maximum": 2500
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "faces": {
+                          "description": "For \"at\": the way they look there, as [east, north].",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -2500,
+                              "maximum": 2500
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -2500,
+                              "maximum": 2500
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "The party is at this place, or anywhere in the settlement or site."
+                    },
+                    "within": {
+                      "description": "How near, in metres. For one spot, 10 if left out.",
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 400
+                    }
+                  },
+                  "required": [
+                    "near"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "hours": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 23
+                        },
+                        "until": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 23
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "until"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The hour of the day is between these. May go past midnight."
+                    }
+                  },
+                  "required": [
+                    "hours"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "beaten": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "These guards were beaten."
+                    }
+                  },
+                  "required": [
+                    "beaten"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "place": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "A settlement or site, by its ID."
+                    },
+                    "is": {
+                      "type": "string",
+                      "enum": [
+                        "whole",
+                        "burning",
+                        "burnt"
+                      ],
+                      "description": "It is like this now."
+                    }
+                  },
+                  "required": [
+                    "place",
+                    "is"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "chapter": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The story is in this chapter."
+                    },
+                    "orLater": {
+                      "description": "Or in any after it.",
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "chapter"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "A counter, with one or both of the two below."
+                    },
+                    "atLeast": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "atMost": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "companion": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "A companion, by their ID."
+                    },
+                    "is": {
+                      "type": "string",
+                      "enum": [
+                        "with",
+                        "away",
+                        "dead"
+                      ],
+                      "description": "They are with the party, were with it and are away, or died with it."
+                    }
+                  },
+                  "required": [
+                    "companion",
+                    "is"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "partyRoom": {
+                      "type": "boolean",
+                      "description": "Whether another companion can join."
+                    }
+                  },
+                  "required": [
+                    "partyRoom"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "dead": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This resident died, in a fight against the party or beside it."
+                    }
+                  },
+                  "required": [
+                    "dead"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "has": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The party has this gear, worn or in the pack."
+                    }
+                  },
+                  "required": [
+                    "has"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "evidence": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This piece of evidence is in the ledger."
+                    }
+                  },
+                  "required": [
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "read": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This paper was read."
+                    }
+                  },
+                  "required": [
+                    "read"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "quest": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "A quest, with one of the three below."
+                    },
+                    "is": {
+                      "description": "\"unknown\" before it began.",
+                      "type": "string",
+                      "enum": [
+                        "unknown",
+                        "under-way",
+                        "done",
+                        "failed"
+                      ]
+                    },
+                    "stage": {
+                      "description": "It is under way and at this stage now.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "reached": {
+                      "description": "It has come to this stage, now or earlier.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    }
+                  },
+                  "required": [
+                    "quest"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "silver": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "The party has at least this much money."
+                    }
+                  },
+                  "required": [
+                    "silver"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "At least this many days have passed."
+                    }
+                  },
+                  "required": [
+                    "day"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "flag": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This flag has been set by an effect."
+                            }
+                          },
+                          "required": [
+                            "flag"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "skill": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "enum": [
+                                    "melee",
+                                    "archery",
+                                    "athletics",
+                                    "stealth",
+                                    "survival",
+                                    "medicine",
+                                    "persuasion",
+                                    "lore"
+                                  ]
+                                },
+                                "min": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "min"
+                              ],
+                              "additionalProperties": false,
+                              "description": "The speaker, or someone with them, has at least this rank."
+                            }
+                          },
+                          "required": [
+                            "skill"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "attribute": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "enum": [
+                                    "might",
+                                    "grace",
+                                    "grit",
+                                    "wits",
+                                    "will",
+                                    "charm"
+                                  ]
+                                },
+                                "min": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "min"
+                              ],
+                              "additionalProperties": false,
+                              "description": "The speaker, or someone with them, has at least this much."
+                            }
+                          },
+                          "required": [
+                            "attribute"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "trait": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The speaker has this trait."
+                            }
+                          },
+                          "required": [
+                            "trait"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "class": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The speaker has this class."
+                            }
+                          },
+                          "required": [
+                            "class"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "background": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The speaker has this background."
+                            }
+                          },
+                          "required": [
+                            "background"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "culture": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The speaker comes from this culture."
+                            }
+                          },
+                          "required": [
+                            "culture"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "race": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The speaker is of this race."
+                            }
+                          },
+                          "required": [
+                            "race"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "localCulture": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This is the culture of the country here."
+                            }
+                          },
+                          "required": [
+                            "localCulture"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "placeKind": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "village",
+                                  "town",
+                                  "city"
+                                ]
+                              },
+                              "description": "The current (or last) settlement is one of these sizes."
+                            }
+                          },
+                          "required": [
+                            "placeKind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "terrain": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "plains",
+                                  "forest",
+                                  "hills",
+                                  "mountains",
+                                  "marsh",
+                                  "steppe"
+                                ]
+                              },
+                              "description": "The land here is one of these."
+                            }
+                          },
+                          "required": [
+                            "terrain"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "port": {
+                              "type": "boolean",
+                              "description": "Whether ships sail from this settlement."
+                            }
+                          },
+                          "required": [
+                            "port"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "inRealm": {
+                              "type": "boolean",
+                              "description": "Whether this is the Realm."
+                            }
+                          },
+                          "required": [
+                            "inRealm"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "time": {
+                              "type": "string",
+                              "enum": [
+                                "day",
+                                "night"
+                              ],
+                              "description": "It is day, or it is night."
+                            }
+                          },
+                          "required": [
+                            "time"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "season": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "spring",
+                                  "summer",
+                                  "autumn",
+                                  "winter"
+                                ]
+                              },
+                              "description": "It is one of these."
+                            }
+                          },
+                          "required": [
+                            "season"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "speaker": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This member of the party is speaking; \"player\" is the hero."
+                            }
+                          },
+                          "required": [
+                            "speaker"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "said": {
+                              "type": "string",
+                              "maxLength": 200,
+                              "pattern": "^[a-z0-9-]+\\/[a-z0-9-]+\\/[a-z0-9-]+$",
+                              "description": "Someone made this choice, which is marked \"once\": \"<scene>/<passage>/<choice>\"."
+                            },
+                            "by": {
+                              "description": "Only if it was the one speaking now, or only if it was someone else.",
+                              "type": "string",
+                              "enum": [
+                                "speaker",
+                                "another"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "said"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "heard": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This scene has begun before. Always true inside the scene itself."
+                            }
+                          },
+                          "required": [
+                            "heard"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "used": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "Someone has used this point."
+                            }
+                          },
+                          "required": [
+                            "used"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "near": {
+                              "type": "object",
+                              "properties": {
+                                "settlement": {
+                                  "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                                  "type": "string",
+                                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "site": {
+                                  "description": "Or the site it is in, by its ID.",
+                                  "type": "string",
+                                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "spot": {
+                                  "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                                  "type": "string",
+                                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "building": {
+                                  "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                                  "type": "string",
+                                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "thing": {
+                                  "description": "In front of the first thing of this kind, such as \"well\".",
+                                  "type": "string",
+                                  "enum": [
+                                    "well",
+                                    "stall",
+                                    "lamp",
+                                    "barrels",
+                                    "cart",
+                                    "woodpile",
+                                    "board",
+                                    "trough",
+                                    "fence",
+                                    "gate",
+                                    "hedge",
+                                    "ditch",
+                                    "scarecrow",
+                                    "haystack",
+                                    "stooks",
+                                    "washing-line",
+                                    "coop",
+                                    "sty",
+                                    "beehives",
+                                    "garden",
+                                    "bench",
+                                    "signpost",
+                                    "gravestones",
+                                    "hides",
+                                    "sawhorse",
+                                    "vats",
+                                    "closed-notice",
+                                    "elder-table",
+                                    "hearth",
+                                    "kitchen-table",
+                                    "shelves",
+                                    "desk",
+                                    "chair",
+                                    "bed",
+                                    "dresser",
+                                    "tent",
+                                    "bell-tent",
+                                    "pavilion",
+                                    "fly",
+                                    "standard",
+                                    "horse-line",
+                                    "cook-fire",
+                                    "brazier",
+                                    "stores",
+                                    "rack",
+                                    "pell",
+                                    "table",
+                                    "map-table",
+                                    "barrier",
+                                    "stakes",
+                                    "seal",
+                                    "drystone",
+                                    "lean-to",
+                                    "bedrolls",
+                                    "shelter-frame",
+                                    "shelter-hides",
+                                    "shelter-canvas",
+                                    "shelter-burnt",
+                                    "spit-fire",
+                                    "fire-high",
+                                    "fire-low",
+                                    "washing",
+                                    "goat-pen",
+                                    "goats",
+                                    "tree-floor",
+                                    "crow-stake",
+                                    "scraps",
+                                    "midden",
+                                    "ash-stain",
+                                    "scorch",
+                                    "marked-sacks",
+                                    "tool-bundle",
+                                    "blue-wheel",
+                                    "weapon-heap",
+                                    "war-drum",
+                                    "crow-banner",
+                                    "loot-heap",
+                                    "spoils",
+                                    "timber-deck",
+                                    "chief-shelter",
+                                    "store-frame",
+                                    "store-roof",
+                                    "store-fallen",
+                                    "mouth-props",
+                                    "fat-lamp",
+                                    "sleepers",
+                                    "tally-stone",
+                                    "still-pool",
+                                    "blank-door",
+                                    "feather-rows",
+                                    "cave-shelf",
+                                    "seven-graves",
+                                    "seven-cairn",
+                                    "seven-cloaks",
+                                    "bridge-side",
+                                    "bare-stall",
+                                    "grain-scales",
+                                    "boarded",
+                                    "pond",
+                                    "fish-rack",
+                                    "boat",
+                                    "goat",
+                                    "empty-peg",
+                                    "new-turf",
+                                    "bucket",
+                                    "wagon",
+                                    "milestone",
+                                    "wayside-shrine",
+                                    "standing-stone",
+                                    "fallen-stone",
+                                    "turnip-lantern",
+                                    "barrow-door",
+                                    "broken-tower",
+                                    "coin-well",
+                                    "rowing-boat",
+                                    "charcoal-stack",
+                                    "drowned-posts",
+                                    "plank-walk",
+                                    "charred-tree",
+                                    "shut-gate",
+                                    "barred-way",
+                                    "herb-beds",
+                                    "cairn",
+                                    "blaze",
+                                    "turf",
+                                    "rope-line",
+                                    "tied-branch",
+                                    "sacking-scrap",
+                                    "prints",
+                                    "boot-prints",
+                                    "wheel-scrapes",
+                                    "hat-fire",
+                                    "buried-embers",
+                                    "tailboard",
+                                    "fallen-giant",
+                                    "den",
+                                    "flat-stone",
+                                    "log-seat",
+                                    "brace",
+                                    "goat-stake",
+                                    "cold-hearth",
+                                    "bone-cord",
+                                    "rim-grass"
+                                  ]
+                                },
+                                "aside": {
+                                  "description": "For a building or thing: how far to the side of its front, in metres.",
+                                  "type": "number",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "at": {
+                                  "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                                  "type": "array",
+                                  "prefixItems": [
+                                    {
+                                      "type": "number",
+                                      "minimum": -2500,
+                                      "maximum": 2500
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": -2500,
+                                      "maximum": 2500
+                                    }
+                                  ],
+                                  "items": false,
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "faces": {
+                                  "description": "For \"at\": the way they look there, as [east, north].",
+                                  "type": "array",
+                                  "prefixItems": [
+                                    {
+                                      "type": "number",
+                                      "minimum": -2500,
+                                      "maximum": 2500
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": -2500,
+                                      "maximum": 2500
+                                    }
+                                  ],
+                                  "items": false,
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                }
+                              },
+                              "additionalProperties": false,
+                              "description": "The party is at this place, or anywhere in the settlement or site."
+                            },
+                            "within": {
+                              "description": "How near, in metres. For one spot, 10 if left out.",
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 400
+                            }
+                          },
+                          "required": [
+                            "near"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "hours": {
+                              "type": "object",
+                              "properties": {
+                                "from": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 23
+                                },
+                                "until": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 23
+                                }
+                              },
+                              "required": [
+                                "from",
+                                "until"
+                              ],
+                              "additionalProperties": false,
+                              "description": "The hour of the day is between these. May go past midnight."
+                            }
+                          },
+                          "required": [
+                            "hours"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "beaten": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "These guards were beaten."
+                            }
+                          },
+                          "required": [
+                            "beaten"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "place": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "A settlement or site, by its ID."
+                            },
+                            "is": {
+                              "type": "string",
+                              "enum": [
+                                "whole",
+                                "burning",
+                                "burnt"
+                              ],
+                              "description": "It is like this now."
+                            }
+                          },
+                          "required": [
+                            "place",
+                            "is"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "chapter": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The story is in this chapter."
+                            },
+                            "orLater": {
+                              "description": "Or in any after it.",
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "chapter"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "A counter, with one or both of the two below."
+                            },
+                            "atLeast": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "atMost": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "count"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "companion": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "A companion, by their ID."
+                            },
+                            "is": {
+                              "type": "string",
+                              "enum": [
+                                "with",
+                                "away",
+                                "dead"
+                              ],
+                              "description": "They are with the party, were with it and are away, or died with it."
+                            }
+                          },
+                          "required": [
+                            "companion",
+                            "is"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "partyRoom": {
+                              "type": "boolean",
+                              "description": "Whether another companion can join."
+                            }
+                          },
+                          "required": [
+                            "partyRoom"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "dead": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This resident died, in a fight against the party or beside it."
+                            }
+                          },
+                          "required": [
+                            "dead"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "has": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The party has this gear, worn or in the pack."
+                            }
+                          },
+                          "required": [
+                            "has"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "evidence": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This piece of evidence is in the ledger."
+                            }
+                          },
+                          "required": [
+                            "evidence"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "read": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This paper was read."
+                            }
+                          },
+                          "required": [
+                            "read"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "quest": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "A quest, with one of the three below."
+                            },
+                            "is": {
+                              "description": "\"unknown\" before it began.",
+                              "type": "string",
+                              "enum": [
+                                "unknown",
+                                "under-way",
+                                "done",
+                                "failed"
+                              ]
+                            },
+                            "stage": {
+                              "description": "It is under way and at this stage now.",
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                            },
+                            "reached": {
+                              "description": "It has come to this stage, now or earlier.",
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "required": [
+                            "quest"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "silver": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991,
+                              "description": "The party has at least this much money."
+                            }
+                          },
+                          "required": [
+                            "silver"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "day": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991,
+                              "description": "At least this many days have passed."
+                            }
+                          },
+                          "required": [
+                            "day"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ],
+                      "description": "The condition inside does not hold."
+                    }
+                  },
+                  "required": [
+                    "not"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "any": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "flag": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This flag has been set by an effect."
+                              }
+                            },
+                            "required": [
+                              "flag"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "skill": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "enum": [
+                                      "melee",
+                                      "archery",
+                                      "athletics",
+                                      "stealth",
+                                      "survival",
+                                      "medicine",
+                                      "persuasion",
+                                      "lore"
+                                    ]
+                                  },
+                                  "min": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "min"
+                                ],
+                                "additionalProperties": false,
+                                "description": "The speaker, or someone with them, has at least this rank."
+                              }
+                            },
+                            "required": [
+                              "skill"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "attribute": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "enum": [
+                                      "might",
+                                      "grace",
+                                      "grit",
+                                      "wits",
+                                      "will",
+                                      "charm"
+                                    ]
+                                  },
+                                  "min": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "min"
+                                ],
+                                "additionalProperties": false,
+                                "description": "The speaker, or someone with them, has at least this much."
+                              }
+                            },
+                            "required": [
+                              "attribute"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "trait": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The speaker has this trait."
+                              }
+                            },
+                            "required": [
+                              "trait"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "class": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The speaker has this class."
+                              }
+                            },
+                            "required": [
+                              "class"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "background": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The speaker has this background."
+                              }
+                            },
+                            "required": [
+                              "background"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "culture": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The speaker comes from this culture."
+                              }
+                            },
+                            "required": [
+                              "culture"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "race": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The speaker is of this race."
+                              }
+                            },
+                            "required": [
+                              "race"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "localCulture": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This is the culture of the country here."
+                              }
+                            },
+                            "required": [
+                              "localCulture"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "placeKind": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "village",
+                                    "town",
+                                    "city"
+                                  ]
+                                },
+                                "description": "The current (or last) settlement is one of these sizes."
+                              }
+                            },
+                            "required": [
+                              "placeKind"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "terrain": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "plains",
+                                    "forest",
+                                    "hills",
+                                    "mountains",
+                                    "marsh",
+                                    "steppe"
+                                  ]
+                                },
+                                "description": "The land here is one of these."
+                              }
+                            },
+                            "required": [
+                              "terrain"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "port": {
+                                "type": "boolean",
+                                "description": "Whether ships sail from this settlement."
+                              }
+                            },
+                            "required": [
+                              "port"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "inRealm": {
+                                "type": "boolean",
+                                "description": "Whether this is the Realm."
+                              }
+                            },
+                            "required": [
+                              "inRealm"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "time": {
+                                "type": "string",
+                                "enum": [
+                                  "day",
+                                  "night"
+                                ],
+                                "description": "It is day, or it is night."
+                              }
+                            },
+                            "required": [
+                              "time"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "season": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "spring",
+                                    "summer",
+                                    "autumn",
+                                    "winter"
+                                  ]
+                                },
+                                "description": "It is one of these."
+                              }
+                            },
+                            "required": [
+                              "season"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "speaker": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This member of the party is speaking; \"player\" is the hero."
+                              }
+                            },
+                            "required": [
+                              "speaker"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "said": {
+                                "type": "string",
+                                "maxLength": 200,
+                                "pattern": "^[a-z0-9-]+\\/[a-z0-9-]+\\/[a-z0-9-]+$",
+                                "description": "Someone made this choice, which is marked \"once\": \"<scene>/<passage>/<choice>\"."
+                              },
+                              "by": {
+                                "description": "Only if it was the one speaking now, or only if it was someone else.",
+                                "type": "string",
+                                "enum": [
+                                  "speaker",
+                                  "another"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "said"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "heard": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This scene has begun before. Always true inside the scene itself."
+                              }
+                            },
+                            "required": [
+                              "heard"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "used": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "Someone has used this point."
+                              }
+                            },
+                            "required": [
+                              "used"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "near": {
+                                "type": "object",
+                                "properties": {
+                                  "settlement": {
+                                    "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "site": {
+                                    "description": "Or the site it is in, by its ID.",
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "spot": {
+                                    "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "building": {
+                                    "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "thing": {
+                                    "description": "In front of the first thing of this kind, such as \"well\".",
+                                    "type": "string",
+                                    "enum": [
+                                      "well",
+                                      "stall",
+                                      "lamp",
+                                      "barrels",
+                                      "cart",
+                                      "woodpile",
+                                      "board",
+                                      "trough",
+                                      "fence",
+                                      "gate",
+                                      "hedge",
+                                      "ditch",
+                                      "scarecrow",
+                                      "haystack",
+                                      "stooks",
+                                      "washing-line",
+                                      "coop",
+                                      "sty",
+                                      "beehives",
+                                      "garden",
+                                      "bench",
+                                      "signpost",
+                                      "gravestones",
+                                      "hides",
+                                      "sawhorse",
+                                      "vats",
+                                      "closed-notice",
+                                      "elder-table",
+                                      "hearth",
+                                      "kitchen-table",
+                                      "shelves",
+                                      "desk",
+                                      "chair",
+                                      "bed",
+                                      "dresser",
+                                      "tent",
+                                      "bell-tent",
+                                      "pavilion",
+                                      "fly",
+                                      "standard",
+                                      "horse-line",
+                                      "cook-fire",
+                                      "brazier",
+                                      "stores",
+                                      "rack",
+                                      "pell",
+                                      "table",
+                                      "map-table",
+                                      "barrier",
+                                      "stakes",
+                                      "seal",
+                                      "drystone",
+                                      "lean-to",
+                                      "bedrolls",
+                                      "shelter-frame",
+                                      "shelter-hides",
+                                      "shelter-canvas",
+                                      "shelter-burnt",
+                                      "spit-fire",
+                                      "fire-high",
+                                      "fire-low",
+                                      "washing",
+                                      "goat-pen",
+                                      "goats",
+                                      "tree-floor",
+                                      "crow-stake",
+                                      "scraps",
+                                      "midden",
+                                      "ash-stain",
+                                      "scorch",
+                                      "marked-sacks",
+                                      "tool-bundle",
+                                      "blue-wheel",
+                                      "weapon-heap",
+                                      "war-drum",
+                                      "crow-banner",
+                                      "loot-heap",
+                                      "spoils",
+                                      "timber-deck",
+                                      "chief-shelter",
+                                      "store-frame",
+                                      "store-roof",
+                                      "store-fallen",
+                                      "mouth-props",
+                                      "fat-lamp",
+                                      "sleepers",
+                                      "tally-stone",
+                                      "still-pool",
+                                      "blank-door",
+                                      "feather-rows",
+                                      "cave-shelf",
+                                      "seven-graves",
+                                      "seven-cairn",
+                                      "seven-cloaks",
+                                      "bridge-side",
+                                      "bare-stall",
+                                      "grain-scales",
+                                      "boarded",
+                                      "pond",
+                                      "fish-rack",
+                                      "boat",
+                                      "goat",
+                                      "empty-peg",
+                                      "new-turf",
+                                      "bucket",
+                                      "wagon",
+                                      "milestone",
+                                      "wayside-shrine",
+                                      "standing-stone",
+                                      "fallen-stone",
+                                      "turnip-lantern",
+                                      "barrow-door",
+                                      "broken-tower",
+                                      "coin-well",
+                                      "rowing-boat",
+                                      "charcoal-stack",
+                                      "drowned-posts",
+                                      "plank-walk",
+                                      "charred-tree",
+                                      "shut-gate",
+                                      "barred-way",
+                                      "herb-beds",
+                                      "cairn",
+                                      "blaze",
+                                      "turf",
+                                      "rope-line",
+                                      "tied-branch",
+                                      "sacking-scrap",
+                                      "prints",
+                                      "boot-prints",
+                                      "wheel-scrapes",
+                                      "hat-fire",
+                                      "buried-embers",
+                                      "tailboard",
+                                      "fallen-giant",
+                                      "den",
+                                      "flat-stone",
+                                      "log-seat",
+                                      "brace",
+                                      "goat-stake",
+                                      "cold-hearth",
+                                      "bone-cord",
+                                      "rim-grass"
+                                    ]
+                                  },
+                                  "aside": {
+                                    "description": "For a building or thing: how far to the side of its front, in metres.",
+                                    "type": "number",
+                                    "minimum": -8,
+                                    "maximum": 8
+                                  },
+                                  "at": {
+                                    "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                                    "type": "array",
+                                    "prefixItems": [
+                                      {
+                                        "type": "number",
+                                        "minimum": -2500,
+                                        "maximum": 2500
+                                      },
+                                      {
+                                        "type": "number",
+                                        "minimum": -2500,
+                                        "maximum": 2500
+                                      }
+                                    ],
+                                    "items": false,
+                                    "minItems": 2,
+                                    "maxItems": 2
+                                  },
+                                  "faces": {
+                                    "description": "For \"at\": the way they look there, as [east, north].",
+                                    "type": "array",
+                                    "prefixItems": [
+                                      {
+                                        "type": "number",
+                                        "minimum": -2500,
+                                        "maximum": 2500
+                                      },
+                                      {
+                                        "type": "number",
+                                        "minimum": -2500,
+                                        "maximum": 2500
+                                      }
+                                    ],
+                                    "items": false,
+                                    "minItems": 2,
+                                    "maxItems": 2
+                                  }
+                                },
+                                "additionalProperties": false,
+                                "description": "The party is at this place, or anywhere in the settlement or site."
+                              },
+                              "within": {
+                                "description": "How near, in metres. For one spot, 10 if left out.",
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 400
+                              }
+                            },
+                            "required": [
+                              "near"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "hours": {
+                                "type": "object",
+                                "properties": {
+                                  "from": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 23
+                                  },
+                                  "until": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 23
+                                  }
+                                },
+                                "required": [
+                                  "from",
+                                  "until"
+                                ],
+                                "additionalProperties": false,
+                                "description": "The hour of the day is between these. May go past midnight."
+                              }
+                            },
+                            "required": [
+                              "hours"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "beaten": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "These guards were beaten."
+                              }
+                            },
+                            "required": [
+                              "beaten"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "place": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "A settlement or site, by its ID."
+                              },
+                              "is": {
+                                "type": "string",
+                                "enum": [
+                                  "whole",
+                                  "burning",
+                                  "burnt"
+                                ],
+                                "description": "It is like this now."
+                              }
+                            },
+                            "required": [
+                              "place",
+                              "is"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "chapter": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The story is in this chapter."
+                              },
+                              "orLater": {
+                                "description": "Or in any after it.",
+                                "type": "boolean",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "chapter"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "count": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "A counter, with one or both of the two below."
+                              },
+                              "atLeast": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "atMost": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "count"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "companion": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "A companion, by their ID."
+                              },
+                              "is": {
+                                "type": "string",
+                                "enum": [
+                                  "with",
+                                  "away",
+                                  "dead"
+                                ],
+                                "description": "They are with the party, were with it and are away, or died with it."
+                              }
+                            },
+                            "required": [
+                              "companion",
+                              "is"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "partyRoom": {
+                                "type": "boolean",
+                                "description": "Whether another companion can join."
+                              }
+                            },
+                            "required": [
+                              "partyRoom"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "dead": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This resident died, in a fight against the party or beside it."
+                              }
+                            },
+                            "required": [
+                              "dead"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "has": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The party has this gear, worn or in the pack."
+                              }
+                            },
+                            "required": [
+                              "has"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "evidence": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This piece of evidence is in the ledger."
+                              }
+                            },
+                            "required": [
+                              "evidence"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "read": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This paper was read."
+                              }
+                            },
+                            "required": [
+                              "read"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "quest": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "A quest, with one of the three below."
+                              },
+                              "is": {
+                                "description": "\"unknown\" before it began.",
+                                "type": "string",
+                                "enum": [
+                                  "unknown",
+                                  "under-way",
+                                  "done",
+                                  "failed"
+                                ]
+                              },
+                              "stage": {
+                                "description": "It is under way and at this stage now.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "reached": {
+                                "description": "It has come to this stage, now or earlier.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              }
+                            },
+                            "required": [
+                              "quest"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "silver": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991,
+                                "description": "The party has at least this much money."
+                              }
+                            },
+                            "required": [
+                              "silver"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "day": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991,
+                                "description": "At least this many days have passed."
+                              }
+                            },
+                            "required": [
+                              "day"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "description": "At least one of these holds."
+                    }
+                  },
+                  "required": [
+                    "any"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "film": {
+            "description": "Only while a film shows it, by the \"shows\" of its picture.",
+            "type": "boolean",
+            "const": true
+          },
+          "people": {
+            "minItems": 1,
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "Who they are, if the same person is in several tableaux. Left out, it is the tableau and a number.",
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "resident": {
+                  "description": "A resident, by their ID.",
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "look": {
+                  "description": "Or somebody without a name, by their look (looks.json).",
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "folk": {
+                  "description": "Or one of the townsfolk, made up from this word: the same word, the same person.",
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "child": {
+                  "description": "For \"folk\": a child.",
+                  "type": "boolean",
+                  "const": true
+                },
+                "place": {
+                  "type": "object",
+                  "properties": {
+                    "settlement": {
+                      "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "site": {
+                      "description": "Or the site it is in, by its ID.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "spot": {
+                      "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "building": {
+                      "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "thing": {
+                      "description": "In front of the first thing of this kind, such as \"well\".",
+                      "type": "string",
+                      "enum": [
+                        "well",
+                        "stall",
+                        "lamp",
+                        "barrels",
+                        "cart",
+                        "woodpile",
+                        "board",
+                        "trough",
+                        "fence",
+                        "gate",
+                        "hedge",
+                        "ditch",
+                        "scarecrow",
+                        "haystack",
+                        "stooks",
+                        "washing-line",
+                        "coop",
+                        "sty",
+                        "beehives",
+                        "garden",
+                        "bench",
+                        "signpost",
+                        "gravestones",
+                        "hides",
+                        "sawhorse",
+                        "vats",
+                        "closed-notice",
+                        "elder-table",
+                        "hearth",
+                        "kitchen-table",
+                        "shelves",
+                        "desk",
+                        "chair",
+                        "bed",
+                        "dresser",
+                        "tent",
+                        "bell-tent",
+                        "pavilion",
+                        "fly",
+                        "standard",
+                        "horse-line",
+                        "cook-fire",
+                        "brazier",
+                        "stores",
+                        "rack",
+                        "pell",
+                        "table",
+                        "map-table",
+                        "barrier",
+                        "stakes",
+                        "seal",
+                        "drystone",
+                        "lean-to",
+                        "bedrolls",
+                        "shelter-frame",
+                        "shelter-hides",
+                        "shelter-canvas",
+                        "shelter-burnt",
+                        "spit-fire",
+                        "fire-high",
+                        "fire-low",
+                        "washing",
+                        "goat-pen",
+                        "goats",
+                        "tree-floor",
+                        "crow-stake",
+                        "scraps",
+                        "midden",
+                        "ash-stain",
+                        "scorch",
+                        "marked-sacks",
+                        "tool-bundle",
+                        "blue-wheel",
+                        "weapon-heap",
+                        "war-drum",
+                        "crow-banner",
+                        "loot-heap",
+                        "spoils",
+                        "timber-deck",
+                        "chief-shelter",
+                        "store-frame",
+                        "store-roof",
+                        "store-fallen",
+                        "mouth-props",
+                        "fat-lamp",
+                        "sleepers",
+                        "tally-stone",
+                        "still-pool",
+                        "blank-door",
+                        "feather-rows",
+                        "cave-shelf",
+                        "seven-graves",
+                        "seven-cairn",
+                        "seven-cloaks",
+                        "bridge-side",
+                        "bare-stall",
+                        "grain-scales",
+                        "boarded",
+                        "pond",
+                        "fish-rack",
+                        "boat",
+                        "goat",
+                        "empty-peg",
+                        "new-turf",
+                        "bucket",
+                        "wagon",
+                        "milestone",
+                        "wayside-shrine",
+                        "standing-stone",
+                        "fallen-stone",
+                        "turnip-lantern",
+                        "barrow-door",
+                        "broken-tower",
+                        "coin-well",
+                        "rowing-boat",
+                        "charcoal-stack",
+                        "drowned-posts",
+                        "plank-walk",
+                        "charred-tree",
+                        "shut-gate",
+                        "barred-way",
+                        "herb-beds",
+                        "cairn",
+                        "blaze",
+                        "turf",
+                        "rope-line",
+                        "tied-branch",
+                        "sacking-scrap",
+                        "prints",
+                        "boot-prints",
+                        "wheel-scrapes",
+                        "hat-fire",
+                        "buried-embers",
+                        "tailboard",
+                        "fallen-giant",
+                        "den",
+                        "flat-stone",
+                        "log-seat",
+                        "brace",
+                        "goat-stake",
+                        "cold-hearth",
+                        "bone-cord",
+                        "rim-grass"
+                      ]
+                    },
+                    "aside": {
+                      "description": "For a building or thing: how far to the side of its front, in metres.",
+                      "type": "number",
+                      "minimum": -8,
+                      "maximum": 8
+                    },
+                    "at": {
+                      "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "faces": {
+                      "description": "For \"at\": the way they look there, as [east, north].",
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "Where they are, and by \"faces\" which way they look."
+                },
+                "doing": {
+                  "description": "What they do there. \"stand\" in their own manner (if left out), \"talk\", \"work\" with their hands. On the ground: \"sit\", \"tend\" a fire, \"eat\", \"mend\" something, \"play\" at dice, \"rest\" against a wall behind them, \"kneel\", \"huddle\" as under a shared cloak, \"sleep\". \"carry\" a bucket. The dead: \"laid\" out on the back, \"slumped\" against a trunk, \"shielding\" on their knees behind a shield.",
+                  "type": "string",
+                  "enum": [
+                    "stand",
+                    "talk",
+                    "work",
+                    "sit",
+                    "tend",
+                    "eat",
+                    "mend",
+                    "play",
+                    "rest",
+                    "kneel",
+                    "huddle",
+                    "carry",
+                    "sleep",
+                    "laid",
+                    "slumped",
+                    "shielding"
+                  ]
+                },
+                "voice": {
+                  "description": "Which remarks they answer a greeting with. Left out, nobody can greet them.",
+                  "type": "string",
+                  "enum": [
+                    "folk",
+                    "soldier",
+                    "scout"
+                  ]
+                },
+                "pace": {
+                  "description": "How fast they walk to a new place, in metres a second. 1.4 if left out.",
+                  "type": "number",
+                  "minimum": 0.4,
+                  "maximum": 3
+                },
+                "after": {
+                  "description": "Seconds until they set out for a new place. At once if left out.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                }
+              },
+              "required": [
+                "place"
+              ],
+              "additionalProperties": false,
+              "description": "Somebody in the picture."
+            },
+            "description": "Everybody in it."
+          },
+          "cloaks": {
+            "description": "Cloaks spread over them.",
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "place": {
+                  "type": "object",
+                  "properties": {
+                    "settlement": {
+                      "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "site": {
+                      "description": "Or the site it is in, by its ID.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "spot": {
+                      "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "building": {
+                      "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "thing": {
+                      "description": "In front of the first thing of this kind, such as \"well\".",
+                      "type": "string",
+                      "enum": [
+                        "well",
+                        "stall",
+                        "lamp",
+                        "barrels",
+                        "cart",
+                        "woodpile",
+                        "board",
+                        "trough",
+                        "fence",
+                        "gate",
+                        "hedge",
+                        "ditch",
+                        "scarecrow",
+                        "haystack",
+                        "stooks",
+                        "washing-line",
+                        "coop",
+                        "sty",
+                        "beehives",
+                        "garden",
+                        "bench",
+                        "signpost",
+                        "gravestones",
+                        "hides",
+                        "sawhorse",
+                        "vats",
+                        "closed-notice",
+                        "elder-table",
+                        "hearth",
+                        "kitchen-table",
+                        "shelves",
+                        "desk",
+                        "chair",
+                        "bed",
+                        "dresser",
+                        "tent",
+                        "bell-tent",
+                        "pavilion",
+                        "fly",
+                        "standard",
+                        "horse-line",
+                        "cook-fire",
+                        "brazier",
+                        "stores",
+                        "rack",
+                        "pell",
+                        "table",
+                        "map-table",
+                        "barrier",
+                        "stakes",
+                        "seal",
+                        "drystone",
+                        "lean-to",
+                        "bedrolls",
+                        "shelter-frame",
+                        "shelter-hides",
+                        "shelter-canvas",
+                        "shelter-burnt",
+                        "spit-fire",
+                        "fire-high",
+                        "fire-low",
+                        "washing",
+                        "goat-pen",
+                        "goats",
+                        "tree-floor",
+                        "crow-stake",
+                        "scraps",
+                        "midden",
+                        "ash-stain",
+                        "scorch",
+                        "marked-sacks",
+                        "tool-bundle",
+                        "blue-wheel",
+                        "weapon-heap",
+                        "war-drum",
+                        "crow-banner",
+                        "loot-heap",
+                        "spoils",
+                        "timber-deck",
+                        "chief-shelter",
+                        "store-frame",
+                        "store-roof",
+                        "store-fallen",
+                        "mouth-props",
+                        "fat-lamp",
+                        "sleepers",
+                        "tally-stone",
+                        "still-pool",
+                        "blank-door",
+                        "feather-rows",
+                        "cave-shelf",
+                        "seven-graves",
+                        "seven-cairn",
+                        "seven-cloaks",
+                        "bridge-side",
+                        "bare-stall",
+                        "grain-scales",
+                        "boarded",
+                        "pond",
+                        "fish-rack",
+                        "boat",
+                        "goat",
+                        "empty-peg",
+                        "new-turf",
+                        "bucket",
+                        "wagon",
+                        "milestone",
+                        "wayside-shrine",
+                        "standing-stone",
+                        "fallen-stone",
+                        "turnip-lantern",
+                        "barrow-door",
+                        "broken-tower",
+                        "coin-well",
+                        "rowing-boat",
+                        "charcoal-stack",
+                        "drowned-posts",
+                        "plank-walk",
+                        "charred-tree",
+                        "shut-gate",
+                        "barred-way",
+                        "herb-beds",
+                        "cairn",
+                        "blaze",
+                        "turf",
+                        "rope-line",
+                        "tied-branch",
+                        "sacking-scrap",
+                        "prints",
+                        "boot-prints",
+                        "wheel-scrapes",
+                        "hat-fire",
+                        "buried-embers",
+                        "tailboard",
+                        "fallen-giant",
+                        "den",
+                        "flat-stone",
+                        "log-seat",
+                        "brace",
+                        "goat-stake",
+                        "cold-hearth",
+                        "bone-cord",
+                        "rim-grass"
+                      ]
+                    },
+                    "aside": {
+                      "description": "For a building or thing: how far to the side of its front, in metres.",
+                      "type": "number",
+                      "minimum": -8,
+                      "maximum": 8
+                    },
+                    "at": {
+                      "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "faces": {
+                      "description": "For \"at\": the way they look there, as [east, north].",
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -2500,
+                          "maximum": 2500
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "The middle of it. It lies along the way that \"faces\" says."
+                },
+                "over": {
+                  "type": "string",
+                  "enum": [
+                    "one",
+                    "row",
+                    "ground"
+                  ],
+                  "description": "\"one\" lying on their back, a \"row\" of people huddled side by side, or the bare \"ground\" for somebody to lie on."
+                },
+                "long": {
+                  "type": "number",
+                  "minimum": 0.8,
+                  "maximum": 12,
+                  "description": "How long it is: along the one, or along the row."
+                },
+                "colour": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-f]{6}$",
+                  "description": "Its colour, such as \"#5a1f24\"."
+                }
+              },
+              "required": [
+                "place",
+                "over",
+                "long",
+                "colour"
+              ],
+              "additionalProperties": false,
+              "description": "A cloak spread over somebody."
+            }
+          }
+        },
+        "required": [
+          "id",
+          "note",
+          "people"
+        ],
+        "additionalProperties": false,
+        "description": "People whom the story puts somewhere, each doing one thing."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "tableaux"
+  ],
+  "additionalProperties": false
+}

@@ -198,6 +198,8 @@ export const gameStateSchema = z
             })
             .optional()
             .describe('Where the camera stands meanwhile, if the story says so.'),
+          stays: z.number().min(1).max(30).optional(),
+          shows: idSchema.optional(),
         }),
       )
       .max(16)

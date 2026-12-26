@@ -227,6 +227,7 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
     [0, -222],
   ] as [number, number][]) {
     go({ settlement: 'ashfield', at });
+    while (modeOf(now) === 'film') act({ type: 'watched' });
     talkOn();
   }
   expect(now.quests[QUEST]?.stage).toBe('clerk');

@@ -1362,6 +1362,65 @@
         }
       },
       "manner": "attention"
+    },
+    {
+      "id": "dark-one",
+      "note": "A figure far off against a fire. Nobody can be known by it.",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 105,
+        "ears": "round",
+        "skin": "#171514",
+        "hair": {
+          "style": "cropped",
+          "colour": "#121110"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 2,
+          "eyeColour": "#171514",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#171516",
+          "second": "#1a1819"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#171516", "#1b191a"]
+        },
+        "armour": {
+          "piece": "scoutCoat",
+          "colours": ["#171516", "#1b191a", "#171516"]
+        },
+        "straps": {
+          "piece": "crossStraps",
+          "colours": ["#171516", "#1b191a"]
+        },
+        "head": {
+          "piece": "scoutHood",
+          "colours": ["#171516", "#1b191a"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#171516"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#171516", "#1b191a", "#171516"]
+        },
+        "hands": {
+          "piece": "gloves",
+          "colours": ["#171516"]
+        }
+      },
+      "manner": "behind"
     }
   ]
 }

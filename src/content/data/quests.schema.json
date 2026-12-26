@@ -4083,6 +4083,17 @@
                               "drift"
                             ],
                             "additionalProperties": false
+                          },
+                          "stays": {
+                            "description": "Seconds it stays, if longer than it takes to read.",
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 30
+                          },
+                          "shows": {
+                            "description": "A tableau for a film (tableaux.json) whose people are in the picture.",
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
                           }
                         },
                         "required": [
@@ -7928,6 +7939,17 @@
                               "drift"
                             ],
                             "additionalProperties": false
+                          },
+                          "stays": {
+                            "description": "Seconds it stays, if longer than it takes to read.",
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 30
+                          },
+                          "shows": {
+                            "description": "A tableau for a film (tableaux.json) whose people are in the picture.",
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
                           }
                         },
                         "required": [
@@ -9165,6 +9187,17 @@
                         "drift"
                       ],
                       "additionalProperties": false
+                    },
+                    "stays": {
+                      "description": "Seconds it stays, if longer than it takes to read.",
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 30
+                    },
+                    "shows": {
+                      "description": "A tableau for a film (tableaux.json) whose people are in the picture.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
                     }
                   },
                   "required": [

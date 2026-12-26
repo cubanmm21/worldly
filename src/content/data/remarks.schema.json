@@ -33,16 +33,29 @@
             "minItems": 1,
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "hero",
-                "companion",
-                "folk",
-                "soldier",
-                "scout"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "hero",
+                    "companion",
+                    "folk",
+                    "soldier",
+                    "scout"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                }
               ]
             },
-            "description": "Who can say it: \"hero\" to themselves, a \"companion\" who is with them, \"folk\", the people of a settlement, a \"soldier\", or a \"scout\"."
+            "description": "Who can say it: \"hero\" to themselves, a \"companion\" who is with them, \"folk\", the people of a settlement, a \"soldier\", a \"scout\", or a resident by their ID, such as \"calt\"."
+          },
+          "to": {
+            "description": "For \"chat\" of a resident: who answers, by the ID of that resident.",
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "moment": {
             "type": "string",
