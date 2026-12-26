@@ -10,6 +10,7 @@
  * Depends on: core schemas; the JSON files in data/; scenes.ts.
  */
 import { backgroundSchema, classSchema, traitSchema } from '../core/character';
+import { bandKindSchema } from '../core/bands';
 import type { GameContent } from '../core/content';
 import type { Condition } from '../core/conditions';
 import { cultureSchema, TERRAINS } from '../core/culture';
@@ -29,6 +30,7 @@ import { unknownPlaceholders } from '../core/text';
 import { SETTLEMENT_KINDS, placeTextSchema } from '../core/world';
 import abilities from './data/abilities.json';
 import armour from './data/armour.json';
+import bands from './data/bands.json';
 import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
 import cultures from './data/cultures.json';
@@ -68,6 +70,7 @@ export const tables = {
   abilities: { entry: abilitySchema, file: abilities },
   animals: { entry: animalSchema, file: animals },
   armour: { entry: armourSchema, file: armour },
+  bands: { entry: bandKindSchema, file: bands },
   backgrounds: { entry: backgroundSchema, file: backgrounds },
   classes: { entry: classSchema, file: classes },
   cultures: { entry: cultureSchema, file: cultures },
@@ -185,6 +188,9 @@ export function brokenLinks(data: GameContent): string[] {
     for (const id of a.people) need(data.residents, id, `Animal "${a.id}"`);
   }
   for (const a of Object.values(data.abilities)) need(data.classes, a.classId, `Ability "${a.id}"`);
+  for (const b of Object.values(data.bands)) {
+    for (const { foeId } of b.foes) need(data.foes, foeId, `Band "${b.id}"`);
+  }
   need(data.weapons, FISTS, 'Whoever has no weapon');
   for (const f of Object.values(data.foes)) {
     const where = `Foe "${f.id}"`;
@@ -247,6 +253,7 @@ function loadGameData(): GameContent {
     abilities: loadTable('abilities', abilitySchema, tables.abilities.file),
     animals: loadTable('animals', animalSchema, tables.animals.file),
     armour: loadTable('armour', armourSchema, tables.armour.file),
+    bands: loadTable('bands', bandKindSchema, tables.bands.file),
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),

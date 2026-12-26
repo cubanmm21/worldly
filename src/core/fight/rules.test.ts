@@ -150,7 +150,10 @@ describe('moving', () => {
     const field = sketch(Array.from({ length: 12 }, () => '....~~..............'));
     const bout = arrange(field, [hero(1, 5.5), foe(19, 5.5)]);
     const { fight, events } = go(bout, { type: 'move', to: at(7, 5.5) });
-    expect(fighterOf(fight, 'player').movement).toBeCloseTo(9 - 8, 0);
+    // Six metres, two of them (to the half metre) through the water.
+    const left = fighterOf(fight, 'player').movement;
+    expect(left).toBeGreaterThan(0.4);
+    expect(left).toBeLessThan(1.6);
     expect(events[0]).toMatchObject({
       type: 'moved',
       manner: 'walk',

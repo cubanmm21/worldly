@@ -6,6 +6,7 @@
  * Depends on: the types of each kind of data.
  */
 import type { Animal } from './animals';
+import type { BandKind } from './bands';
 import type { CharacterData } from './character';
 import type { Layout } from './layout';
 import type { Remark } from './remarks';
@@ -18,6 +19,8 @@ import type { PlaceText } from './world';
 export interface GameContent extends CharacterData, FightContent {
   /** By size and land, e.g. "village-marsh". */
   readonly places: Readonly<Record<string, PlaceText>>;
+  /** Kinds of groups of enemies. */
+  readonly bands: Readonly<Record<string, BandKind>>;
   readonly scenes: SceneLibrary;
   /** Short lines said in a bubble, greetings among them. */
   readonly remarks: Readonly<Record<string, Remark>>;

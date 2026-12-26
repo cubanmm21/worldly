@@ -107,7 +107,7 @@ export function foeFighter(
 ): Fighter {
   const foe = lookup(content.foes, foeId, 'enemy');
   // Slots that are not named are empty.
-  const outfit = { ...emptyOutfit(), ...foe.outfit } as Outfit;
+  const outfit = { ...emptyOutfit(), ...foe.outfit };
   const { armour, weight } = armourWorn(outfit, content);
   // Safe: built from every skill.
   const bonuses = Object.fromEntries(

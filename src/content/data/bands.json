@@ -1,0 +1,58 @@
+{
+  "$schema": "./bands.schema.json",
+  "bands": [
+    {
+      "id": "wolf-pack",
+      "name": "Wolves",
+      "foes": [{ "foeId": "wolf", "least": 1, "most": 4 }],
+      "lands": ["forest", "hills", "mountains", "steppe", "plains"],
+      "weight": 30,
+      "silver": { "least": 0, "most": 0 }
+    },
+    {
+      "id": "old-wolf-pack",
+      "name": "An old wolf and its pack",
+      "foes": [
+        { "foeId": "old-wolf", "least": 1, "most": 1 },
+        { "foeId": "wolf", "least": 0, "most": 4 }
+      ],
+      "lands": ["forest", "hills", "mountains"],
+      "when": "night",
+      "weight": 10,
+      "silver": { "least": 0, "most": 0 }
+    },
+    {
+      "id": "scrattling-gang",
+      "name": "Scrattlings",
+      "foes": [
+        { "foeId": "scrattling", "least": 2, "most": 5 },
+        { "foeId": "scrattling-slinger", "least": 0, "most": 3 }
+      ],
+      "lands": ["hills", "mountains", "marsh", "forest"],
+      "weight": 24,
+      "silver": { "least": 1, "most": 9 }
+    },
+    {
+      "id": "road-bandits",
+      "name": "Bandits",
+      "foes": [
+        { "foeId": "bandit", "least": 1, "most": 3 },
+        { "foeId": "bandit-spearman", "least": 0, "most": 2 },
+        { "foeId": "bandit-archer", "least": 0, "most": 2 }
+      ],
+      "weight": 22,
+      "silver": { "least": 6, "most": 30 }
+    },
+    {
+      "id": "bandit-company",
+      "name": "A bandit captain and company",
+      "foes": [
+        { "foeId": "bandit-captain", "least": 1, "most": 1 },
+        { "foeId": "bandit", "least": 1, "most": 3 },
+        { "foeId": "bandit-archer", "least": 0, "most": 2 }
+      ],
+      "weight": 8,
+      "silver": { "least": 30, "most": 90 }
+    }
+  ]
+}

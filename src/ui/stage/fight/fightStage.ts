@@ -1,0 +1,635 @@
+/**
+ * Fights on the stage: the bands of enemies that stand about in the world, and
+ * the fight with one of them. It puts actors in their places, has `Staging`
+ * play what happened, lets enemies decide, and turns the pointer into aims.
+ *
+ * Rules are in core. What the player sees over the picture is ui/fight.
+ *
+ * Depends on: three.js, core (actions, bands, fight, fights, state), and
+ * actor.ts, aiming.ts, cast.ts, marks.ts, shown.ts, staging.ts of this folder;
+ * labels.ts, look.ts, work.ts; ui/fight/view.ts (types).
+ */
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three'';
+import type { Action } from '../../../core/actions';
+import { noticingBand, STARTING_DISTANCE, type Band } from '../../../core/bands';
+import { PLAYER_ID } from '../../../core/character';
+import type { GameContent } from '../../../core/content';
+import {
+  currentFighter,
+  decide,
+  problemWith,
+  reachOf,
+  type Bout,
+  type Fight,
+  type FightAction,
+  type FightEvent,
+  type Reach,
+  type Spot,
+} from '../../../core/fight';
+import { boutOf, MAX_THINGS, newsOf, type Beginner, type Thing } from '../../../core/fights';
+import type { GameState } from '../../../core/state';
+import type { Aim, FightControls, FightView, Told } from '../../fight/view';
+import { between, type Label } from '../labels';
+import type { Look } from '../look';
+import { finishNow, type Work } from '../work';
+import type { Actor } from './actor';
+import { aimAt, type Aimed, type Pointed } from './aiming';
+import { castFoe } from './cast';
+import { Marks } from './marks';
+import { showEvent } from './shown';
+import { Staging, type Seat, type WordKind } from './staging';
+
+/** How far trees and rocks are noted when a fight begins, in metres. */
+const THINGS_WITHIN = 46;
+/** Milliseconds of each frame for enemies to think, and for making actors. */
+const THINKING = 3;
+const CASTING = 4;
+/** More decisions in one turn than anyone needs: then the turn ends. */
+const TOO_MANY = 14;
+/** How long words rise over a head, in seconds, and how far, in metres. */
+const WORDS = { lasts: 1.25, rise: 0.75 } as const;
+/** How many lines of what happened are kept. */
+const TOLD = 60;
+/** How much faster things go when hurried. */
+const HURRIED = 3;
+/** How near the pointer must be to someone's body, in metres. */
+const TOUCH = 0.55;
+/** Seconds that enemies who live run on when a fight is over, and their speed. */
+const RUNS_OFF = 7;
+const RUNNING = 5.5;
+/** How far the hero goes before the fallen are taken away, in metres. */
+const LEFT_BEHIND = 80;
+/** From how near a band's name shows, in metres of the camera's height. */
+const NAMED = 120;
+
+/** What fights need from the stage. */
+export interface FightHost {
+  readonly content: GameContent;
+  readonly look: Look;
+  /** The hero as an actor. The stage owns the figure. */
+  readonly hero: Actor;
+  readonly heightAt: (x: number, z: number) => number;
+  readonly cultureAt: (x: number, z: number) => string;
+  readonly thingsNear: (x: number, z: number, reach: number) => Thing[];
+  readonly act: (action: Action) => void;
+  readonly onView: (view: FightView | undefined) => void;
+  /** Labels have changed. */
+  readonly onLabels: () => void;
+}
+
+/** Words that rise and fade. */
+interface Rising {
+  readonly label: Label & { readonly at: Vector3 };
+  age: number;
+}
+
+/** Something in the air. */
+interface Flying {
+  readonly mesh: Mesh;
+  readonly from: Vector3;
+  readonly to: Vector3;
+  readonly lasts: number;
+  age: number;
+}
+
+/** Bands and fights in the 3D world. */
+export class FightStage {
+  readonly group = new Group();
+  /** What the camera should follow while a fight goes on. */
+  readonly watched = new Vector3();
+  readonly controls: FightControls;
+  readonly #host: FightHost;
+  readonly #seats = new Map<string, Seat>();
+  /** Actors being made, by fighter. */
+  readonly #coming = new Map<string, Work<Actor>>();
+  readonly #marks = new Marks();
+  readonly #staging: Staging;
+  readonly #rising = new Set<Rising>();
+  readonly #flying = new Set<Flying>();
+  /** Those who run off after a fight, and for how much longer. */
+  readonly #leaving = new Map<Seat, number>();
+  #bandLabels: Label[] = [];
+  #bands: readonly Band[] = [];
+  /** The latest fight in core, and as far as it has been shown. */
+  #bout: Bout | undefined;
+  #shown: Fight | undefined;
+  #reach: Reach | undefined;
+  #aim: Aim = { kind: 'go' };
+  #pointed: Pointed | undefined;
+  #aimed: Aimed | undefined;
+  /** What is still to be done of what someone decided. */
+  #plan: FightAction[] = [];
+  #thinking: ReturnType<typeof decide> | undefined;
+  #decisions = 0;
+  #told: Told[] = [];
+  #count = 0;
+  /** Whether the controls or the marks need to be brought up to date. */
+  #stale = false;
+  readonly #arrow = {
+    shape: new BoxGeometry(0.03, 0.03, 0.75),
+    stone: new BoxGeometry(0.09, 0.09, 0.09),
+    skin: new MeshStandardMaterial({ color: '#6b5238', roughness: 1 }),
+  };
+
+  constructor(host: FightHost) {
+    this.#host = host;
+    this.group.add(this.#marks.mesh);
+    this.#staging = new Staging({
+      shown: () => this.#shown,
+      content: host.content,
+      seat: (id) => this.#seats.get(id),
+      heightAt: host.heightAt,
+      onShown: (event) => {
+        this.#onShown(event);
+      },
+      say: (at, up, words, kind) => {
+        this.#say(at, up, words, kind);
+      },
+      fly: (from, at, seconds, weapon) => {
+        this.#fly(from, at, seconds, weapon);
+      },
+      watch: (spot) => {
+        this.#watch(spot);
+      },
+    });
+    this.controls = {
+      aim: (aim) => {
+        this.#aim = aim;
+        this.#stale = true;
+      },
+      act: (action) => {
+        if (this.isYours) this.#perform([action]);
+      },
+      lookAt: (id) => {
+        const seat = this.#seats.get(id);
+        if (seat) this.#watch(seat);
+      },
+      hurry: (on) => {
+        this.#staging.speed = on ? HURRIED : 1;
+      },
+      leave: () => {
+        if (this.#shown?.ending && !this.#staging.isPlaying) host.act({ type: 'leave-fight' });
+      },
+    };
+  }
+
+  /** Whether a fight is going on, or has ended and not been left yet. */
+  get isOn(): boolean {
+    return this.#bout !== undefined;
+  }
+
+  /** Whether the player decides now. */
+  get isYours(): boolean {
+    if (!this.#bout || this.#bout.fight.ending) return false;
+    if (this.#staging.isPlaying || this.#plan.length > 0) return false;
+    return currentFighter(this.#bout.fight).side === 'party';
+  }
+
+  /** Names of bands, and words over heads. */
+  get labels(): Label[] {
+    return [...(this.isOn ? [] : this.#bandLabels), ...[...this.#rising].map((r) => r.label)];
+  }
+
+  /** Everyone in it but the hero, for grass to bend under. */
+  get walkers(): Iterable<Seat> {
+    return this.#seats.values();
+  }
+
+  /** Reacts to a new game state. */
+  notice(game: GameState): void {
+    if (game.bands !== this.#bands) this.#placeBands(game);
+    const fight = game.fight?.fight;
+    if (fight === this.#bout?.fight) return;
+    if (!fight) {
+      this.#end(game);
+      return;
+    }
+    const before = this.#bout;
+    this.#bout = boutOf(game, this.#host.content);
+    if (!before) this.#begin(game, fight);
+    this.#staging.play(newsOf(fight));
+    // Loaded in the middle, there is nothing to play.
+    if (newsOf(fight).length === 0) this.#shown = structuredClone(fight);
+    this.#reach = undefined;
+    this.#thinking = undefined;
+    this.#stale = true;
+  }
+
+  /** Begins the fight with any band that has noticed the hero. Returns whether one has. */
+  checkNoticed(game: GameState): boolean {
+    const band = noticingBand(game);
+    if (band) this.start(game, band.id, 'them');
+    return band !== undefined;
+  }
+
+  /** The band with a member near a spot, and how far that member is from the hero. */
+  bandAt(spot: Spot, game: GameState): { band: Band; away: number } | undefined {
+    for (const band of game.bands) {
+      const foe = band.foes.find((f) => Math.hypot(f.x - spot.x, f.z - spot.z) < 1.3);
+      if (!foe) continue;
+      const { x, z } = game.position;
+      return { band, away: Math.min(...band.foes.map((f) => Math.hypot(f.x - x, f.z - z))) };
+    }
+    return undefined;
+  }
+
+  /** Begins a fight, if it is near enough. */
+  start(game: GameState, bandId: string, by: Beginner): void {
+    const { x, z } = game.position;
+    const things = this.#host
+      .thingsNear(x, z, THINGS_WITHIN)
+      .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))
+      .slice(0, MAX_THINGS)
+      // Rounded, so that a save is not longer than it needs to be.
+      .map((t) => ({ kind: t.kind, x: round(t.x), z: round(t.z), radius: round(t.radius) }));
+    this.#host.act({ type: 'fight', bandId, by, things });
+  }
+
+  /** How near the hero must be to begin one. */
+  static readonly near = STARTING_DISTANCE - 2;
+
+  /** The pointer is somewhere, or nowhere. */
+  point(
+    at: { readonly x: number; readonly y: number } | undefined,
+    spot: Spot | undefined,
+    ray: { readonly from: Vector3; readonly way: Vector3 } | undefined,
+  ): void {
+    const targetId = ray && this.#touched(ray.from, ray.way);
+    this.#pointed = at && spot ? { at, spot, targetId } : undefined;
+    this.#stale = true;
+  }
+
+  /** Does what the pointer aims at. */
+  click(): void {
+    if (!this.isYours) return;
+    this.#refresh();
+    const actions = this.#aimed?.actions ?? [];
+    if (actions.length === 0) return;
+    this.#aim = { kind: 'go' };
+    this.#perform(actions);
+  }
+
+  /** Moves everything on. `deadline` is when this frame's time for making things is over. */
+  update(seconds: number, hero: Spot, deadline: number): void {
+    this.#cast(Math.min(deadline, performance.now() + CASTING));
+    this.#staging.update(seconds, this.#seats.values());
+    this.#runOff(seconds);
+    this.#raise(seconds);
+    this.#soar(seconds);
+    if (this.#bout) this.#goOn(this.#bout);
+    else this.#clearAway(hero);
+    if (this.#stale) this.#refresh();
+  }
+
+  dispose(): void {
+    for (const id of [...this.#seats.keys()]) this.#remove(id);
+    this.#marks.dispose();
+    this.#arrow.shape.dispose();
+    this.#arrow.stone.dispose();
+    this.#arrow.skin.dispose();
+  }
+
+  // ---- Bands and actors
+
+  /** Has an actor for each member of each band, and none for bands that are gone. */
+  #placeBands(game: GameState): void {
+    this.#bands = game.bands;
+    const wanted = new Set(game.bands.flatMap((b) => b.foes.map((f) => f.id)));
+    const fighting = new Set(game.fight?.fight.fighters.map((f) => f.id));
+    for (const band of game.bands) {
+      for (const foe of band.foes) this.#expect(foe.id, foe.foeId, foe);
+    }
+    for (const id of this.#coming.keys()) {
+      if (!wanted.has(id) && !fighting.has(id)) this.#coming.delete(id);
+    }
+    this.#bandLabels = game.bands.map((band) => ({
+      at: new Vector3(band.x, this.#host.heightAt(band.x, band.z) + 2.6, band.z),
+      text: this.#host.content.bands[band.kindId]?.name ?? '',
+      kind: 'band',
+      rank: 0,
+      shown: between(0, NAMED),
+    }));
+    this.#host.onLabels();
+  }
+
+  /** Begins to make an actor, if there is none yet. */
+  #expect(id: string, foeId: string, { x, z }: Spot): void {
+    if (this.#seats.has(id) || this.#coming.has(id)) return;
+    const { content, look, cultureAt } = this.#host;
+    this.#coming.set(
+      id,
+      this.#raise1(id, castFoe(content, foeId, id, cultureAt(x, z), look), x, z),
+    );
+  }
+
+  *#raise1(id: string, work: Work<Actor>, x: number, z: number): Work<Actor> {
+    const actor = yield* work;
+    // Each looks its own way until there is something to look at.
+    const facing = ((x * 12.9898 + z * 78.233) % 1) * Math.PI * 2;
+    this.#seat(id, actor, { x, z }, facing);
+    this.group.add(actor.group);
+    return actor;
+  }
+
+  #seat(id: string, actor: Actor, { x, z }: Spot, facing: number): Seat {
+    const seat: Seat = { id, actor, x, z, up: 0, facing, busy: 0, doing: undefined };
+    actor.group.rotation.y = facing;
+    actor.group.position.set(x, this.#host.heightAt(x, z), z);
+    actor.do('ready');
+    this.#seats.set(id, seat);
+    return seat;
+  }
+
+  /** Works on the actors that are being made, until some moment. */
+  #cast(deadline: number): void {
+    for (const [id, work] of this.#coming) {
+      while (performance.now() < deadline) {
+        if (!work.next().done) continue;
+        this.#coming.delete(id);
+        break;
+      }
+    }
+  }
+
+  #remove(id: string): void {
+    const seat = this.#seats.get(id);
+    this.#seats.delete(id);
+    if (!seat || id === PLAYER_ID) return;
+    seat.actor.group.removeFromParent();
+    seat.actor.dispose();
+    this.#leaving.delete(seat);
+  }
+
+  /** Takes away those who are left behind: bands that are gone, and the fallen. */
+  #clearAway(hero: Spot): void {
+    if (this.#seats.size === 0) return;
+    const wanted = new Set(this.#bands.flatMap((b) => b.foes.map((f) => f.id)));
+    for (const [id, seat] of this.#seats) {
+      if (wanted.has(id) || this.#leaving.has(seat)) continue;
+      if (Math.hypot(seat.x - hero.x, seat.z - hero.z) > LEFT_BEHIND) this.#remove(id);
+    }
+  }
+
+  // ---- A fight
+
+  #begin(game: GameState, fight: Fight): void {
+    this.#shown = structuredClone(fight);
+    this.#told = [];
+    this.#aim = { kind: 'go' };
+    this.#decisions = 0;
+    const { hero, heightAt } = this.#host;
+    for (const f of fight.fighters) {
+      const facing = Math.atan2(f.faceX, f.faceZ);
+      if (f.id === PLAYER_ID) this.#seat(f.id, hero, f, facing);
+      else if (f.foeId !== null) this.#expect(f.id, f.foeId, f);
+      // Whoever is not ready yet is finished now: everyone must be seen.
+      const coming = this.#coming.get(f.id);
+      if (coming) finishNow(coming);
+      this.#coming.delete(f.id);
+      const seat = this.#seats.get(f.id);
+      if (seat) Object.assign(seat, { x: f.x, z: f.z, facing });
+    }
+    // What the first events change has not been seen yet.
+    const news = newsOf(fight);
+    if (news.length > 0) {
+      for (const f of this.#shown.fighters) f.conditions = [];
+    }
+    this.#marks.lay(fight.centre, heightAt);
+    this.#watch(game.position);
+    this.#host.onLabels();
+  }
+
+  /** The fight has been left. */
+  #end(game: GameState): void {
+    const fight = this.#shown;
+    this.#bout = undefined;
+    this.#shown = undefined;
+    this.#aimed = undefined;
+    this.#plan = [];
+    this.#staging.clear();
+    this.#marks.hide();
+    this.#seats.delete(PLAYER_ID);
+    for (const f of fight?.fighters ?? []) {
+      const seat = this.#seats.get(f.id);
+      if (!seat || f.state === 'dead' || f.state === 'downed') continue;
+      if (f.state === 'escaped') this.#remove(f.id);
+      else this.#sendOff(seat, game.position);
+    }
+    this.#host.onView(undefined);
+    this.#host.onLabels();
+  }
+
+  /** Someone who is still alive runs away from a spot, and is gone. */
+  #sendOff(seat: Seat, from: Spot): void {
+    seat.facing = Math.atan2(seat.x - from.x, seat.z - from.z);
+    seat.actor.do('run');
+    seat.actor.speed = RUNNING;
+    this.#leaving.set(seat, RUNS_OFF);
+  }
+
+  #runOff(seconds: number): void {
+    for (const [seat, left] of this.#leaving) {
+      if (left <= seconds) {
+        this.#remove(seat.id);
+        continue;
+      }
+      this.#leaving.set(seat, left - seconds);
+      seat.x += Math.sin(seat.facing) * RUNNING * seconds;
+      seat.z += Math.cos(seat.facing) * RUNNING * seconds;
+    }
+  }
+
+  /** An event has been played as far as it changes anything. */
+  #onShown(event: FightEvent): void {
+    if (this.#shown) showEvent(this.#shown, event);
+    this.#told = [...this.#told.slice(1 - TOLD), { id: ++this.#count, event }];
+    if (event.type === 'turn') this.#decisions = 0;
+    if (event.type === 'escaped') this.#remove(event.who);
+    this.#stale = true;
+  }
+
+  /** Does the next thing that was decided, or lets an enemy decide. */
+  #goOn({ fight, field, content }: Bout): void {
+    if (fight.ending) {
+      if (!this.#staging.isPlaying) this.#catchUp(fight);
+      return;
+    }
+    const bout = { fight, field, content };
+    const isFoe = currentFighter(fight).side === 'foes';
+    if (isFoe && this.#plan.length === 0) {
+      // They think while what came before is still being shown.
+      this.#thinking ??= decide(bout);
+      const until = performance.now() + THINKING;
+      while (performance.now() < until) {
+        const step = this.#thinking.next();
+        if (!step.done) continue;
+        this.#plan = [...step.value];
+        this.#thinking = undefined;
+        break;
+      }
+    }
+    if (this.#staging.isPlaying) return;
+    this.#catchUp(fight);
+    const [next, ...rest] = this.#plan;
+    if (!next) return;
+    this.#plan = rest;
+    this.#decisions += 1;
+    if (this.#decisions > TOO_MANY && isFoe) this.#act({ type: 'end' });
+    else if (problemWith(bout, next) === undefined) this.#act(next);
+    // Something on the way changed it. Enemies think again; the player decides again.
+    else this.#plan = [];
+  }
+
+  /** All has been played: what is shown is what is. */
+  #catchUp(fight: Fight): void {
+    if (this.#shown === fight) return;
+    this.#shown = fight;
+    this.#stale = true;
+  }
+
+  #perform(actions: readonly FightAction[]): void {
+    this.#plan = [...actions];
+    this.#aimed = undefined;
+    this.#stale = true;
+  }
+
+  #act(action: FightAction): void {
+    this.#host.act({ type: 'fight-on', action });
+  }
+
+  /** Works out what is aimed at, paints the marks, and tells the controls. */
+  #refresh(): void {
+    this.#stale = false;
+    const bout = this.#bout;
+    const fight = this.#shown;
+    if (!bout || !fight) return;
+    const yours = this.isYours;
+    if (yours) this.#reach ??= reachOf(bout, currentFighter(bout.fight));
+    this.#aimed =
+      yours && this.#pointed && this.#reach
+        ? aimAt(bout, this.#aim, this.#pointed, this.#reach)
+        : undefined;
+    const acting = fight.order[fight.turn];
+    const { preview, way = [], sent } = this.#aimed ?? {};
+    this.#marks.show({
+      rings: fight.fighters
+        .filter((f) => f.state === 'standing' || f.state === 'downed')
+        .map((f) => {
+          const { x, z } = this.#seats.get(f.id) ?? f;
+          return {
+            x,
+            z,
+            radius: f.radius,
+            side: f.side,
+            acting: f.id === acting && !fight.ending,
+            aimedAt: preview?.targetId === f.id && !!preview.action,
+            down: f.state === 'downed',
+          };
+        }),
+      reach: yours && this.#aim.kind === 'go' ? this.#reach : undefined,
+      way,
+      possible: preview?.problem === undefined,
+      sent,
+    });
+    this.#host.onView({
+      bout: { ...bout, fight },
+      yours,
+      aim: this.#aim,
+      preview,
+      told: this.#told,
+    });
+  }
+
+  /** Who a line of sight touches: the nearest to the camera. */
+  #touched(from: Vector3, way: Vector3): string | undefined {
+    let best: string | undefined;
+    let least = Infinity;
+    for (const f of this.#shown?.fighters ?? []) {
+      if (f.state !== 'standing' && f.state !== 'downed') continue;
+      const seat = this.#seats.get(f.id);
+      if (!seat) continue;
+      const { position } = seat.actor.group;
+      const height = f.state === 'downed' ? 0.4 : f.height;
+      for (const part of [0.15, 0.4, 0.65, 0.9]) {
+        POINT.copy(position).setY(position.y + height * part);
+        const far = POINT.sub(from).dot(way);
+        const off = Math.sqrt(Math.max(0, POINT.lengthSq() - far * far));
+        if (off > Math.max(TOUCH, f.radius) || far > least) continue;
+        least = far;
+        best = f.id;
+      }
+    }
+    return best;
+  }
+
+  #watch({ x, z }: Spot): void {
+    this.watched.set(x, Math.max(0, this.#host.heightAt(x, z)), z);
+    if (this.#staging.isPlaying) this.#stale = true;
+  }
+
+  // ---- Words and arrows
+
+  #say({ x, z }: Spot, up: number, words: string, kind: WordKind): void {
+    const at = new Vector3(x, this.#host.heightAt(x, z) + up + 0.3, z);
+    const rising: Rising = {
+      age: 0,
+      label: {
+        at,
+        text: words,
+        kind: `blow ${kind}`,
+        rank: 0,
+        shown: () => Math.min(1, (WORDS.lasts - rising.age) * 3),
+      },
+    };
+    this.#rising.add(rising);
+    this.#host.onLabels();
+  }
+
+  #raise(seconds: number): void {
+    for (const rising of this.#rising) {
+      rising.age += seconds;
+      // Quick at first, and then hanging in the air.
+      rising.label.at.y +=
+        (seconds * 2 * WORDS.rise * (1 - rising.age / WORDS.lasts)) / WORDS.lasts;
+      if (rising.age < WORDS.lasts) continue;
+      this.#rising.delete(rising);
+      this.#host.onLabels();
+    }
+  }
+
+  #fly(from: Spot, at: Spot, seconds: number, weapon: string): void {
+    const { heightAt } = this.#host;
+    const isStone = weapon === 'stones';
+    const mesh = new Mesh(isStone ? this.#arrow.stone : this.#arrow.shape, this.#arrow.skin);
+    this.#flying.add({
+      mesh,
+      from: new Vector3(from.x, heightAt(from.x, from.z) + (isStone ? 0.9 : 1.4), from.z),
+      to: new Vector3(at.x, heightAt(at.x, at.z) + 1, at.z),
+      lasts: Math.max(0.05, seconds),
+      age: 0,
+    });
+    this.group.add(mesh);
+  }
+
+  #soar(seconds: number): void {
+    for (const flying of this.#flying) {
+      flying.age += seconds * this.#staging.speed;
+      const { mesh, from, to, lasts, age } = flying;
+      if (age >= lasts) {
+        mesh.removeFromParent();
+        this.#flying.delete(flying);
+        continue;
+      }
+      const place = (part: number, into: Vector3): Vector3 => {
+        into.lerpVectors(from, to, part);
+        into.y += 4 * part * (1 - part) * from.distanceTo(to) * 0.035;
+        return into;
+      };
+      place(age / lasts, mesh.position);
+      mesh.lookAt(place(Math.min(1, age / lasts + 0.05), POINT));
+    }
+  }
+}
+
+const POINT = new Vector3();
+const round = (value: number): number => Math.round(value * 100) / 100;

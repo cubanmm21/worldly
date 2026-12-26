@@ -151,6 +151,11 @@ export const characterSchema = z.strictObject({
   level: z.int().min(1).max(MAX_LEVEL),
   xp: z.int().min(0).describe('Experience toward the next level.'),
   health: z.int().min(0).describe('Current health. At 0 the character is down.'),
+  injuries: z
+    .array(z.strictObject({ id: idSchema, since: z.int().min(0).describe('The hour it was got.') }))
+    .max(40)
+    .default([])
+    .describe('What going down in fights has left.'),
 });
 /** A person: the player, or someone they meet. */
 export type Character = z.infer<typeof characterSchema>;
@@ -358,6 +363,7 @@ export function createCharacter(data: CharacterData, choices: CharacterChoices):
     level: 1,
     xp: 0,
     health: 1,
+    injuries: [],
   };
   character.health = maxHealth(character);
   return character;

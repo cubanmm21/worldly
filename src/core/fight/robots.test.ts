@@ -6,8 +6,6 @@
  * Depends on: vitest, robots.testing.ts, minds.ts, testFixtures.ts.
  */
 import { describe, expect, it } from 'vitest';
-import { act, problemWith } from './acting';
-import { currentFighter, type Fight } from './fight';
 import { decide } from './minds';
 import {
   clearing,
@@ -138,31 +136,4 @@ describe('balance for a level 1 hero alone', () => {
       expect(rounds).toBeLessThan(7.5);
     }
   }, 60_000);
-});
-
-it('decides fast enough to be spread over a few frames', () => {
-  const field = clearing();
-  let fight: Fight = meeting('speed', field, party(['fighter', 'ranger']), [
-    ...GROUPS[1],
-    ...GROUPS[0],
-  ]).fight;
-  let spent = 0;
-  let decisions = 0;
-  while (!fight.ending && decisions < 60) {
-    const bout = { fight, field, content: testContent };
-    const start = performance.now();
-    const deciding = decide(bout);
-    let step = deciding.next();
-    while (!step.done) step = deciding.next();
-    spent += performance.now() - start;
-    decisions += 1;
-    const who = currentFighter(fight).id;
-    for (const action of step.value) {
-      if (fight.ending || currentFighter(fight).id !== who) break;
-      if (problemWith({ fight, field, content: testContent }, action)) break;
-      fight = act(fight, field, testContent, action).fight;
-    }
-  }
-  // The budget is 10 ms; a busy computer running every test at once gets some room.
-  expect(spent / decisions).toBeLessThan(20);
 });

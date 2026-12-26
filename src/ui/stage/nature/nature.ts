@@ -10,6 +10,7 @@
  */
 import { Group, type Color } from 'three';
 import type { Land } from '../../../core/land';
+import type { Thing } from '../../../core/fights';
 import type { Look } from '../look';
 import type { Quality } from '../quality';
 import { Forest, type Reaches } from './forest';
@@ -153,6 +154,18 @@ export class Nature {
   /** Whether a spot is inside a tree trunk or a big rock, give or take `margin` metres. */
   trunkNear(x: number, z: number, margin = 0): boolean {
     return this.#planter.trunkNear(x, z, margin);
+  }
+
+  /** The trunks and big rocks near a spot, for the rules of a fight. */
+  thingsNear(x: number, z: number, reach: number): Thing[] {
+    return this.#planter
+      .solidsNear(x, z, reach)
+      .map((t) => ({
+        kind: this.#planter.rockAmong(t) ?? 'tree',
+        x: t.x,
+        z: t.z,
+        radius: t.solid,
+      }));
   }
 
   /** Keeps trees and bushes out of places, for pictures. Set it before anything there is built. */
