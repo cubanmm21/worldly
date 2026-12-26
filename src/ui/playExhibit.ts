@@ -311,7 +311,7 @@ function onOpenGround(made: GameState, query: URLSearchParams, hour: number): Ga
       gainXp(gameData, one, xpForLevel(l));
     }
   }
-  return {
+  const there = {
     ...made,
     scene: null,
     encounters: [],
@@ -323,6 +323,8 @@ function onOpenGround(made: GameState, query: URLSearchParams, hour: number): Ga
     characters: Object.fromEntries(everyone.map((c) => [c.id, c])),
     party: everyone.map((c) => c.id),
   };
+  // One step, so that the land around has been seen.
+  return applyAction(there, { type: 'walk', x: best.x, z: best.z + 0.5 }, gameData);
 }
 
 /** Where a building or thing of the first village is. */
