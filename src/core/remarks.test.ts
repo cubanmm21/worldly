@@ -330,6 +330,21 @@ describe('greeting', () => {
     expect(again.remarks.latest?.id).toBe('a');
   });
 
+  it('gives residents words of their own, which nobody else says', () => {
+    const data = {
+      ...testContent,
+      remarks: {
+        own: line('own', { by: ['folk'], moment: 'greeted', who: { resident: 'miguel' } }),
+        any: line('any', { by: ['folk'], moment: 'greeted' }),
+      },
+    };
+    const answerOf = (personId: string): string | undefined => {
+      const state = applyAction(quietGame(), { type: 'greet', personId }, data);
+      return state.remarks.latest?.id;
+    };
+    expect([answerOf('miguel'), answerOf('folk-2')]).toEqual(['own', 'any']);
+  });
+
   it('suits whoever greets', () => {
     const { remarks } = testContent;
     let state = quietGame();

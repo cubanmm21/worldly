@@ -2393,11 +2393,16 @@
             }
           },
           "who": {
-            "description": "Only someone like this says it. For the hero and companions.",
+            "description": "Only someone like this says it. For the hero, companions, and residents.",
             "type": "object",
             "properties": {
               "companion": {
                 "description": "Only this companion.",
+                "type": "string",
+                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "resident": {
+                "description": "Only this resident, in answer to a greeting. Whoever has lines of their own that fit says no others.",
                 "type": "string",
                 "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
               },

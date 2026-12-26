@@ -469,6 +469,9 @@ export function storyProblems(data: GameContent): string[] {
     if (r.who?.companion !== undefined) {
       need(data.companions, r.who.companion, `Remark "${r.id}"`);
     }
+    if (r.who?.resident !== undefined) {
+      need(data.residents, r.who.resident, `Remark "${r.id}"`);
+    }
   }
   Object.values(data.chapters).forEach((c, i) => {
     if (i > 0 && !c.when) {
