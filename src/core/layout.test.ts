@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { drawnLayouts } from '../content/gameData';
 import { firstLayout, Land, landOf, roadInto, WAY_IN } from './land';
+import { wallsOf } from './interior';
 import { frameToward, onMap, placeLayout, type Frame } from './layout';
 import { testCharacter, testContent } from './testFixtures';
 import {
@@ -41,7 +42,12 @@ function solidsOf(plan: TownPlan): (Box & { name: string })[] {
     ...plan.camps.flatMap((c) => c.fixtures.map((f) => ({ ...f, where: c.id }))),
   ];
   return [
-    ...plan.buildings.map((b) => ({ ...b, name: b.id })),
+    // What stands in a room may stand under its roof, but not in its walls.
+    ...plan.buildings.flatMap(({ inside, ...b }) =>
+      inside
+        ? wallsOf({ ...b, inside }).map((wall) => ({ ...wall, name: `a wall of ${b.id}` }))
+        : [{ ...b, name: b.id }],
+    ),
     ...fixtures.flatMap((f) => {
       const size = SOLID_SIZES[f.kind];
       if (!size) return [];
@@ -52,16 +58,17 @@ function solidsOf(plan: TownPlan): (Box & { name: string })[] {
   ];
 }
 
+/** What is put together from pieces, or meets at a corner. */
+const JOINED = ['drystone', 'stakes', 'hedge', 'ditch', 'a wall of'];
+
 /** What stands in, or on the edge of, something else. */
 function clashes(plan: TownPlan, roads: readonly (readonly Spot[])[]): string[] {
   const found: string[] = [];
   const solids = solidsOf(plan);
   solids.forEach((a, i) => {
     for (const b of solids.slice(i + 1)) {
-      // Pieces of one wall or one row of stakes may touch.
-      const touching = ['drystone', 'stakes'].some(
-        (kind) => a.name.includes(kind) && b.name.includes(kind),
-      );
+      // Pieces of one wall, or of one row of stakes or hedges, may touch.
+      const touching = JOINED.some((kind) => a.name.includes(kind) && b.name.includes(kind));
       if (!touching && overlap(a, b, 0.1)) found.push(`${a.name} / ${b.name}`);
     }
     for (const way of [...roads, ...plan.streets, ...plan.camps.flatMap((c) => c.lanes)]) {
@@ -221,7 +228,7 @@ describe('Ashfield in the world', () => {
       const roadIn = roadInto(land, game.world.startId).points;
       expect(roadIn).toBe(roads.find(isClear) ?? roads[0]);
       const stop = plan.camps.find((c) => c.id === 'checkpoint') ?? expect.fail('no checkpoint');
-      for (const p of stop.fixtures) expect(apart(p, plan)).toBeLessThan(105);
+      for (const p of stop.fixtures) expect(apart(p, plan)).toBeLessThan(layout.reach);
       expect(apart(start, plan)).toBeGreaterThan(WAY_IN - 1);
 
       expect(clashes(plan, roads)).toEqual([]);

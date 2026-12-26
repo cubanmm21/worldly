@@ -1,6 +1,8 @@
 /**
  * Fields: tilled ground in ridges that follow the land, planted in rows, with
- * a low fence along some sides, and burnt patches where something has been. Each crop is one entry in the table.
+ * a low fence along some sides, and burnt patches where something has been.
+ * Each crop is one entry in the table. Crops that stand in large fields are
+ * laid by crops.ts instead, which takes its plants from here.
  *
  * Depends on: core/townPlan.ts (types), mason.ts, clutter.ts, style.ts.
  */
@@ -11,9 +13,9 @@ import { bush } from './parts';
 import type { Crop, Style } from './style';
 
 /** What planting needs: where the ground is, and dice. */
-interface Bed {
+export interface Bed {
   readonly m: Mason;
-  readonly field: Field;
+  readonly field: Pick<Field, 'width' | 'depth'>;
   readonly ground: (x: number, z: number) => number;
   readonly rand: () => number;
   /** Whether a spot is burnt, so that nothing stands there. */
@@ -24,7 +26,7 @@ interface Bed {
 const GRID = 2;
 
 /** How a crop is laid out: metres between rows, and a row's planting. */
-interface Planting {
+export interface Planting {
   readonly rows: number;
   /** How high the soil is heaped along each row. */
   readonly ridge: number;
@@ -32,7 +34,8 @@ interface Planting {
   readonly plantRow: (bed: Bed, z: number) => void;
 }
 
-const SOIL: Coat = { skin: 'soil', tint: '#f0e0cc' };
+/** Tilled earth. */
+export const SOIL: Coat = { skin: 'soil', tint: '#f0e0cc' };
 
 /** Upright blades in clumps along a row: grain and young rice. */
 const blades =
@@ -91,6 +94,22 @@ const along =
 
 /** How each crop is planted. */
 export const CROPS: Readonly<Record<Crop, Planting>> = {
+  stubble: {
+    rows: 0.9,
+    ridge: 0.08,
+    soil: SOIL,
+    plantRow: blades(0.17, 0.34, '#d8c078', undefined),
+  },
+  fallow: {
+    rows: 0.9,
+    ridge: 0.12,
+    soil: SOIL,
+    // Clods, and a weed here and there.
+    plantRow: along(0.7, ({ m, rand }, x, y, z, i) => {
+      if (rand() < 0.3) bush(m, x, y - 0.06, z, 0.1 + rand() * 0.08, '#7f9450', i);
+      else m.box(x, y - 0.09, z, 0.16, 0.13, 0.13, { skin: 'soil', tint: '#d8c4ac' }, 'noBottom');
+    }),
+  },
   wheat: { rows: 0.9, ridge: 0.1, soil: SOIL, plantRow: blades(1, 0.48, '#d8c078', '#ffe28c') },
   barley: { rows: 0.9, ridge: 0.1, soil: SOIL, plantRow: blades(0.85, 0.48, '#9aa650', '#dcd07c') },
   rice: {
@@ -273,15 +292,7 @@ export function layField(
 
   const rows = Math.floor(field.depth / crop.rows);
   const patches = field.scorched ?? [];
-  /** How burnt a spot is: 1 in the middle of a patch, 0 at its ragged edge, and less outside. */
-  const burn = (x: number, z: number): number =>
-    Math.max(
-      -1,
-      ...patches.map((p) => {
-        const ragged = Math.sin(x * 2.3 + p.x) * 0.12 + Math.sin(z * 2.9 - x * 1.1) * 0.12;
-        return 1 - Math.hypot(x - p.x, z - p.z) / p.radius + ragged;
-      }),
-    );
+  const burn = burnOf(field);
   const burnt = (x: number, z: number): boolean => patches.length > 0 && burn(x, z) > 0;
   const bed: Bed = { m, field, ground: (x, z) => ground(x, z) + 0.1 + crop.ridge, rand, burnt };
   // Burnt ground needs smaller pieces, or its edges would be straight.
@@ -310,16 +321,28 @@ export function layField(
   for (let r = 0; r < rows; r++) crop.plantRow(bed, -d + (r + 0.5) * crop.rows);
   for (const patch of patches) scorch(bed, patch);
 
-  // Fences along the back and perhaps one side; the rest stays open to walk through.
+  fenceField(m, field, style, ground, rand);
+}
+
+/** Fences along the front of a field and perhaps some other sides; the rest stays open to walk through. */
+export function fenceField(
+  m: Mason,
+  field: Field,
+  style: Style,
+  ground: (x: number, z: number) => number,
+  rand: () => number,
+): void {
+  if (field.isOpen) return;
+  const [w, d] = [field.width / 2, field.depth / 2];
   const fence = (x0: number, z0: number, x1: number, z1: number): void => {
-    const count = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 2.1));
+    const count = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 2.6));
     const post = (i: number): readonly [number, number, number] => {
       const [x, z] = [x0 + ((x1 - x0) * i) / count, z0 + ((z1 - z0) * i) / count];
       return [x, ground(x, z), z];
     };
     for (let i = 0; i <= count; i++) {
       const p = post(i);
-      m.box(p[0], p[1] - 0.3, p[2], 0.13, 1.25 + rand() * 0.15, 0.13, style.wood);
+      m.box(p[0], p[1] - 0.3, p[2], 0.13, 1.25 + rand() * 0.15, 0.13, style.wood, 'noBottom');
       if (i === count) break;
       const q = post(i + 1);
       for (const up of [0.38, 0.75]) {
@@ -330,6 +353,7 @@ export function layField(
           0.09,
           style.wood,
           0.06,
+          'sides',
         );
       }
     }
@@ -338,11 +362,23 @@ export function layField(
   fence(-fx, fz, fx, fz);
   if (rand() < 0.6) fence(-fx, -fz, -fx, fz);
   if (rand() < 0.3) fence(fx, -fz, fx, fz);
-  if (rand() < 0.5) scarecrow(m, (rand() - 0.5) * w, ground(0, 0), (rand() - 0.5) * d);
+}
+
+/** How burnt a spot of a field is: 1 in the middle of a patch, 0 at its ragged edge, and less outside. */
+export function burnOf(field: Field): (x: number, z: number) => number {
+  const patches = field.scorched ?? [];
+  return (x, z) =>
+    Math.max(
+      -1,
+      ...patches.map((p) => {
+        const ragged = Math.sin(x * 2.3 + p.x) * 0.12 + Math.sin(z * 2.9 - x * 1.1) * 0.12;
+        return 1 - Math.hypot(x - p.x, z - p.z) / p.radius + ragged;
+      }),
+    );
 }
 
 /** What is left on burnt ground: black stubble, and a line of small, splayed prints. */
-function scorch(
+export function scorch(
   { m, ground, rand, burnt, field }: Bed,
   { x, z, radius }: NonNullable<Field['scorched']>[number],
 ): void {
@@ -379,57 +415,5 @@ function scorch(
         );
       }
     }
-  });
-}
-
-/** Straw arms, an old coat, and a hat. */
-function scarecrow(m: Mason, x: number, y: number, z: number): void {
-  m.at(x, y, z, 0.5, () => {
-    const pole: Coat = { skin: 'timber', tint: '#b09470' };
-    m.box(0, -0.3, 0, 0.09, 2.1, 0.09, pole);
-    m.beam([-0.75, 1.45, 0], [0.75, 1.5, 0], 0.08, pole);
-    m.lathe(
-      [
-        [0.3, 0.75],
-        [0.24, 1.2],
-        [0.14, 1.55],
-      ],
-      6,
-      { skin: 'cloth', tint: '#8a6a4c' },
-      { sharp: true, squash: 0.7 },
-    );
-    for (const way of [-1, 1]) {
-      m.beam([way * 0.15, 1.45, 0], [way * 0.6, 1.47, 0], 0.17, { skin: 'cloth', tint: '#8a6a4c' });
-      m.beam([way * 0.6, 1.47, 0], [way * 0.82, 1.42, 0], 0.12, { skin: 'thatch' });
-    }
-    m.at(0, 1.58, 0, 0, () => {
-      m.lathe(
-        [
-          [0.08, 0],
-          [0.17, 0.12],
-          [0.13, 0.28],
-        ],
-        7,
-        { skin: 'cloth', tint: '#e0c890' },
-      );
-      m.lathe(
-        [
-          [0.36, 0.22],
-          [0.15, 0.3],
-          [0.1, 0.52],
-          [0.001, 0.54],
-        ],
-        8,
-        { skin: 'thatch', tint: '#d8b878' },
-      );
-      m.lathe(
-        [
-          [0.15, 0.26],
-          [0.36, 0.22],
-        ],
-        8,
-        { skin: 'thatch', tint: '#a08050' },
-      );
-    });
   });
 }

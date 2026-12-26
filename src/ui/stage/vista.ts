@@ -435,7 +435,7 @@ export class Vista {
     look.uPlayer.value.copy(this.#middle);
     const start = performance.now();
     this.#ground.update(camera.position, start + BUILDING / 2);
-    this.#settlements.update(seconds, x, z, start + BUILDING);
+    this.#settlements.update(camera, x, z, start + BUILDING);
     this.#nature.update(x, z, 27, start + BUILDING);
     // Townsfolk go about their day behind, seen from the town's side of the spot.
     this.#crowd.update({

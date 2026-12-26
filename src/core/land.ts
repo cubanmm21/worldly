@@ -16,7 +16,7 @@
  */
 import { TERRAINS, type Terrain } from './culture';
 import { distanceSquared, distanceToEdge, isInside, type Point } from './geometry';
-import { frameToward, placeLayout, wayOut, type Frame, type Layout } from './layout';
+import { frameToward, onMap, placeLayout, wayOut, type Frame, type Layout } from './layout';
 import { createNoise, layered, ridged, smoothstep } from './noise';
 import { findRoadPaths, RoadIndex, type RoadHit, type RoadPath } from './roadPaths';
 import { planTown, TOWN_RADIUS, type Spot, type TownPlan } from './townPlan';
@@ -69,7 +69,7 @@ const TOWN_EXTENT = 2.2;
 /** How far a hidden camp keeps from roads, from other settlements, and how level its ground must be. */
 const HIDDEN = { fromRoad: 60, fromTown: 60, level: 1.6, size: 14 } as const;
 /** The last stretch of a road into a settlement, and the room it keeps from others there, in metres. */
-export const WAY_IN = 176;
+export const WAY_IN = 236;
 const WAY_IN_ROOM = 30;
 /** Settlements keep at least this far above the water. */
 const TOWN_MIN_LEVEL = 2.4;
@@ -324,7 +324,18 @@ export class Land {
   #hiddenPlace(): Frame | undefined {
     const home = this.#home;
     if (!home) return undefined;
-    const [near, far] = home.layout.hidden.distance;
+    const { at, distance } = home.layout.hidden;
+    if (at) {
+      // Where the story has it, if this world has room for it there.
+      const spot = onMap(home.frame, at);
+      const [dx, dz] = [spot.x - home.frame.x, spot.z - home.frame.z];
+      const away = Math.sqrt(dx * dx + dz * dz);
+      const way = { x: dx / away, z: dz / away };
+      if (this.#hides(spot.x, spot.z, way, away) > -Infinity) {
+        return frameToward(spot, home.frame);
+      }
+    }
+    const [near, far] = distance;
     let best: Frame | undefined;
     let most = -Infinity;
     for (let i = 0; i < 48; i++) {

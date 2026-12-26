@@ -223,7 +223,7 @@ export class PlaceStage {
     const allowed = this.#began === undefined && !this.#settling ? BUILDING : BUILDING_ANEW;
     this.#ground.update(camera.position, start + allowed * 0.4);
     this.#nature.update(target.x, target.z, distance, start + allowed * 0.7);
-    this.#settlements.update(seconds, target.x, target.z, start + allowed);
+    this.#settlements.update(camera, target.x, target.z, start + allowed);
     if (this.#began !== undefined && !this.#settlements.busy) this.#join(this.#began);
     if (this.#settling && !this.#nature.busy) this.#settling = drop(this.#settling);
 

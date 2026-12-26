@@ -13,7 +13,7 @@
 import { TERRAINS } from '../../../core/culture';
 import type { Ground, Land } from '../../../core/land';
 import { createNoise, layered, smoothstep } from '../../../core/noise';
-import type { HandPlant, TownPlan } from '../../../core/townPlan';
+import type { Box, Field, HandPlant, TownPlan } from '../../../core/townPlan';
 import { hash } from '../random';
 import { HABITATS, HOME_TREES, TREE_LINE, TREE_SLOPE, type Mix } from './habitats';
 import { SPECIES, type ModelSet, type Species, type SpeciesId } from './species';
@@ -78,6 +78,21 @@ interface HandPlanted {
   readonly isScrub: boolean;
 }
 
+/** A spot of the world, in metres. */
+type Spot = Pick<Planted, 'x' | 'z'>;
+
+/** What is near each small square of a settlement, so that a big one is not gone through each time. */
+interface Filed {
+  readonly fields: Map<number, Field[]>;
+  readonly yards: Map<number, Box[]>;
+  readonly ways: Map<number, (readonly [Spot, Spot])[]>;
+}
+/** The side of those squares, and the widest margin anyone asks with, in metres. */
+const FILE_CELL = 16;
+const FILE_ROOM = 4;
+const cellOf = (x: number, z: number): number =>
+  Math.floor(z / FILE_CELL) * 8192 + Math.floor(x / FILE_CELL);
+
 /** Decides what grows where. */
 export class Planter {
   readonly #land: Land;
@@ -88,6 +103,8 @@ export class Planter {
   readonly #farms = createNoise('nature:farms');
   readonly #towns = new Map<string, Town[]>();
   readonly #known = new Map<string, Planted | undefined>();
+  /** The fields, yards, and streets of each plan, by small squares. */
+  readonly #files = new WeakMap<TownPlan, Filed>();
   /** What was planted by hand in each plan that has any. */
   readonly #byHand = new WeakMap<TownPlan, readonly HandPlanted[]>();
 
@@ -134,7 +151,11 @@ export class Planter {
           if ((c.x - x) ** 2 + (c.z - z) ** 2 < c.radius ** 2) return 'used';
         }
       }
-      for (const f of plan.fields) {
+      const filed = this.#filed(plan);
+      const cell = cellOf(x, z);
+      for (const f of filed.fields.get(cell) ?? []) {
+        // Animals graze on a pasture, so nothing but grass grows there.
+        if (f.crop === 'pasture' && margin <= GRASS_MARGIN) continue;
         const dx = x - f.x;
         const dz = z - f.z;
         const deep = Math.abs(dx * f.faceX + dz * f.faceZ);
@@ -155,17 +176,62 @@ export class Planter {
       }
       if (away > Math.max(town.radius * 1.12, town.reach)) continue;
       if (away < town.radius * 1.12) result = 'free';
-      if (away < plan.squareRadius + margin) return 'used';
+      if (away < plan.squareRadius + margin || plan.covers(x, z)) return 'used';
+      for (const y of filed.yards.get(cell) ?? []) {
+        const dx = x - y.x;
+        const dz = z - y.z;
+        const deep = Math.abs(dx * y.faceX + dz * y.faceZ);
+        const wide = Math.abs(dx * y.faceZ - dz * y.faceX);
+        if (deep < y.depth / 2 + margin && wide < y.width / 2 + margin) return 'used';
+      }
       for (let k = 0; k < 9; k++) {
         const r = k === 0 ? 0 : margin;
         const a = (k / 8) * Math.PI * 2;
         if (plan.blocks(x + Math.cos(a) * r, z + Math.sin(a) * r)) return 'used';
       }
-      for (const street of plan.streets) {
-        if (nearLine(x, z, street, 2.4 + margin * 0.5)) return 'used';
+      for (const [a, b] of filed.ways.get(cell) ?? []) {
+        if (distanceToLine(x, z, a, b) < 2.4 + margin * 0.5) return 'used';
       }
     }
     return result;
+  }
+
+  /** What could keep things from growing in each small square of a plan. */
+  #filed(plan: TownPlan): Filed {
+    let found = this.#files.get(plan);
+    if (found) return found;
+    found = { fields: new Map(), yards: new Map(), ways: new Map() };
+    const file = <T>(into: Map<number, T[]>, what: T, box: readonly number[]): void => {
+      const [x0 = 0, z0 = 0, x1 = 0, z1 = 0] = box.map((v) => Math.floor(v / FILE_CELL));
+      for (let i = x0; i <= x1; i++) {
+        for (let j = z0; j <= z1; j++) {
+          const key = j * 8192 + i;
+          const list = into.get(key);
+          if (list) list.push(what);
+          else into.set(key, [what]);
+        }
+      }
+    };
+    const around = (b: Box): number[] => {
+      const reach = (b.width + b.depth) / 2 + FILE_ROOM;
+      return [b.x - reach, b.z - reach, b.x + reach, b.z + reach];
+    };
+    for (const f of plan.fields) file(found.fields, f, around(f));
+    for (const y of plan.yards) file(found.yards, y, around(y));
+    for (const street of plan.streets) {
+      street.forEach((b, i) => {
+        const a = street[i - 1];
+        if (!a) return;
+        file(found.ways, [a, b] as const, [
+          Math.min(a.x, b.x) - FILE_ROOM,
+          Math.min(a.z, b.z) - FILE_ROOM,
+          Math.max(a.x, b.x) + FILE_ROOM,
+          Math.max(a.z, b.z) + FILE_ROOM,
+        ]);
+      });
+    }
+    this.#files.set(plan, found);
+    return found;
   }
 
   /** How wooded a spot is, from 0 (open) to 1 (deep in a wood). */

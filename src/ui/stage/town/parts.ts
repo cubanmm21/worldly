@@ -4,9 +4,10 @@
  * frame; those that go on a wall expect x along it, y up, and z = 0 on its
  * surface (see `Site.side`).
  *
- * Depends on: mason.ts, site.ts, emblems.ts, random.ts.
+ * Depends on: mason.ts, site.ts, emblems.ts, chalk.ts, random.ts.
  */
 import { hash } from '../random';
+import { chalkNumber } from './chalk';
 import { bannerPart, signPart, type BannerPicture, type SignPicture } from './emblems';
 import { darker, type Coat, type Mason, type P3 } from './mason';
 import type { Skin } from './skins';
@@ -133,8 +134,10 @@ export function putWindow(
           () => {
             const middle = wide / 2;
             m.box(middle, 0, 0, wide, height, 0.05, { ...(style.shutters as Coat), upright: true });
-            m.box(middle, height * 0.18, 0.035, wide, 0.09, 0.04, style.frame, 'rail');
-            m.box(middle, height * 0.75, 0.035, wide, 0.09, 0.04, style.frame, 'rail');
+            m.detail(() => {
+              m.box(middle, height * 0.18, 0.035, wide, 0.09, 0.04, style.frame, 'rail');
+              m.box(middle, height * 0.75, 0.035, wide, 0.09, 0.04, style.frame, 'rail');
+            });
           },
         );
       }
@@ -142,7 +145,7 @@ export function putWindow(
     if (style.flowers) {
       const { box, colours } = style.flowers;
       m.box(0, -thick - 0.26, 0.2, width + 0.1, 0.22, 0.26, box);
-      flowerRow(site, -width / 2, width / 2, -thick - 0.06, 0.2, colours);
+      m.detail(() => flowerRow(site, -width / 2, width / 2, -thick - 0.06, 0.2, colours));
     }
   });
   m.shiftU = oldU;
@@ -235,10 +238,18 @@ export function putDoor(site: Site, x: number, style: DoorStyle, y = 0): void {
       for (const at of [0.2, 0.68]) m.box(0, height * at, 0.045, long, 0.09, 0.03, IRON);
     }
     if (style.double) m.box(0, 0, 0.045, 0.05, height * 0.9, 0.03, IRON);
-    m.box(style.double ? 0.13 : width * 0.32, height * 0.44, 0.07, 0.07, 0.13, 0.07, {
-      skin: 'gold',
-      tint: '#c9a860',
-    });
+    m.detail(() =>
+      m.box(style.double ? 0.13 : width * 0.32, height * 0.44, 0.07, 0.07, 0.13, 0.07, {
+        skin: 'gold',
+        tint: '#c9a860',
+      }),
+    );
+    if (site.chalk !== undefined) {
+      // At the height of a man's eyes, above the upper strap.
+      const up = Math.min(height * 0.86, 1.85);
+      chalkNumber(m, site.chalk, style.double ? -width * 0.24 : 0, up, 0.064);
+      site.chalk = undefined;
+    }
   });
 }
 
@@ -474,6 +485,11 @@ export function flag(
 
 /** A climbing plant on the current wall: leaves spreading up from x. */
 export function ivy(site: Site, x: number, width: number, height: number, tint = '#5d7a36'): void {
+  const { mason: m } = site;
+  m.detail(() => leaves(site, x, width, height, tint));
+}
+
+function leaves(site: Site, x: number, width: number, height: number, tint: string): void {
   const { mason: m } = site;
   const count = Math.round(width * height * 3.2);
   for (let i = 0; i < count; i++) {

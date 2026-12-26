@@ -1,19 +1,22 @@
 /**
  * Fixtures: the small things standing about a settlement. Each kind is one
  * entry in the table; they stand at the middle of the current frame, facing
- * +z, with the ground at y = 0. An army's things are in encampment.ts.
+ * +z, with the ground at y = 0. An army's things are in
+ * encampment.ts, those of yards and fields in yards.ts, furniture in indoors.ts.
  *
  * Depends on: the building kit (mason, parts, clutter, roofs, site, style),
- * encampment.ts.
+ * encampment.ts, yards.ts, indoors.ts.
  */
 import type { FixtureKind } from '../../../core/townPlan';
 import { barrel, crate, firewood, GOODS, heap, jar, pot, sack, WOOD } from './clutter';
 import { darker, type Coat, type Mason } from './mason';
 import { ARMY } from './encampment';
+import { FURNITURE } from './indoors';
 import { IRON, lantern } from './parts';
 import { layRoof } from './roofs';
 import type { Site } from './site';
 import type { Style } from './style';
+import { YARD } from './yards';
 
 /** A spoked wheel standing upright, its axle along x. */
 function wheel(m: Mason, x: number, y: number, z: number, radius: number): void {
@@ -371,6 +374,8 @@ function fence(site: Site, style: Style): void {
 
 const KINDS: Readonly<Record<FixtureKind, (site: Site, style: Style) => void>> = {
   ...ARMY,
+  ...YARD,
+  ...FURNITURE,
   well,
   stall,
   lamp,

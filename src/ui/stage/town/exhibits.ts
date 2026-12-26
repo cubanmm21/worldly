@@ -63,9 +63,8 @@ function light(model: TownModel, look: Look, away = new Vector3(), turn = 0): Ex
   });
   return {
     group,
-    update: (seconds) => {
+    update: () => {
       for (const lamp of lights) lamp.intensity = 22 * look.uNight.value;
-      model.update?.(seconds);
     },
   };
 }
@@ -82,6 +81,7 @@ export function planOf(
     radius: 60,
     squareRadius: 9,
     streets: [],
+    yards: [],
     buildings,
     fixtures,
     fields,
@@ -89,6 +89,7 @@ export function planOf(
     camps: [],
     plants: [],
     cleared: [],
+    covers: () => false,
     blocks: () => false,
   };
 }

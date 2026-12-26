@@ -165,7 +165,7 @@ function* showShapes(
   view: Omit<Shown, 'group' | 'lamps'>,
 ): Work<Shown> {
   const mason = new Mason();
-  const marks: Marks = { lamps: [], smoke: [] };
+  const marks: Marks = { lamps: [], smoke: [], sails: [] };
   const small = { use: 'house', width: 1, depth: 1, floors: 1, variety: 1 } as const;
   build(new Site(mason, marks, small, 1, () => 0));
   const { group } = place.own(yield* raiseShapes(mason, place.look));
