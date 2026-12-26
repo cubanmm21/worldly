@@ -33,12 +33,7 @@ function numberOf(seed: string | number): number {
  * Makes an enemy bit by bit. `id` is its name in the fight, and `self` a seed
  * for its looks: two wolves with different ones have different coats.
  */
-export function* raiseFoe(
-  foe: Foe,
-  id: string,
-  self: string | number,
-  look: Look,
-): Work<FoeActor> {
+export function* raiseFoe(foe: Foe, id: string, self: string | number, look: Look): Work<FoeActor> {
   const seed = numberOf(self);
   let actor: FoeActor;
   if (foe.kind === 'beast') {

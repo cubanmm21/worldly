@@ -53,7 +53,11 @@ const KEPT: Timing = { lasts: 0, lands: 0 };
 const SUDDEN = 34;
 
 /** Lays out all four paws: ahead and up, in leg lengths, front pair and hind pair. */
-function paws(s: DogStance, front: readonly [number, number], hind: readonly [number, number]): void {
+function paws(
+  s: DogStance,
+  front: readonly [number, number],
+  hind: readonly [number, number],
+): void {
   s.paws.forEach((paw, i) => {
     [paw.z, paw.y] = i < 2 ? front : hind;
     // Never quite in step.
@@ -381,7 +385,14 @@ const once = (
   lands: number,
   write: WolfDeed['write'],
   more: Partial<WolfDeed> = {},
-): WolfDeed => ({ pose: 'stand', timing: { lasts, lands }, then: 'ready', write, ease: SUDDEN, ...more });
+): WolfDeed => ({
+  pose: 'stand',
+  timing: { lasts, lands },
+  then: 'ready',
+  write,
+  ease: SUDDEN,
+  ...more,
+});
 
 const LUNGE = once(1.05, 0.43, lunge);
 const DODGE = once(0.72, 0.16, dodge);

@@ -61,7 +61,8 @@ export function showFoes(look: Look): Promise<{ group: Group; update: (seconds: 
     group.add(actor.group);
     shown.push({ actor, moment, lasts, age: 0 });
   };
-  for (const foe of kinds) for (const self of seeds) for (const moment of at) make(foe, self, moment);
+  for (const foe of kinds)
+    for (const self of seeds) for (const moment of at) make(foe, self, moment);
   return Promise.resolve({
     group,
     update: (seconds) => {

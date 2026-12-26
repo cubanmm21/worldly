@@ -122,12 +122,7 @@ export function sculptDog(rig: Rig, looks: BeastLooks, d: DogSize): Sculpt {
  * The same as `sculptDog`, but bit by bit, for dogs that appear while someone is playing.
  * A `share` below 1 uses fewer points, for one seen from far away.
  */
-export function* sculptDogSlowly(
-  rig: Rig,
-  looks: BeastLooks,
-  d: DogSize,
-  share = 1,
-): Work<Sculpt> {
+export function* sculptDogSlowly(rig: Rig, looks: BeastLooks, d: DogSize, share = 1): Work<Sculpt> {
   const s = new Sculpt(rig, share);
   if (looks.sculpt === 'fine') {
     yield* sculptFine(s, looks, d);

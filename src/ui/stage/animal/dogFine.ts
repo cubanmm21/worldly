@@ -257,14 +257,7 @@ function ruff(s: Sculpt, coat: Coat, d: DogSize, shape: Form, shaggy = 1): void 
 }
 
 /** The breeches of a long coat: fur that stands out behind the thighs. */
-function breeches(
-  s: Sculpt,
-  coat: Coat,
-  d: DogSize,
-  shape: Form,
-  hang: Hang,
-  shaggy = 1,
-): void {
+function breeches(s: Sculpt, coat: Coat, d: DogSize, shape: Form, hang: Hang, shaggy = 1): void {
   const [from, to] = BREECHES.along;
   for (const [i, aside] of [-0.3, 0.3].entries()) {
     fringe(
@@ -421,9 +414,14 @@ function* legs(s: Sculpt, looks: BeastLooks, coat: Coat, d: DogSize, front: bool
     skin(shape, long ? clumped(fur, { ...SLEEK, toward: 'end' }) : fur, pixelsOf(d)),
     s.far,
   );
-  const horn = patch(3, 4, plain(looks.coat === 'brindle' || looks.wild ? '#231c1c' : '#d8ccb8', 0.5), {
-    metal: 0.3,
-  });
+  const horn = patch(
+    3,
+    4,
+    plain(looks.coat === 'brindle' || looks.wild ? '#231c1c' : '#d8ccb8', 0.5),
+    {
+      metal: 0.3,
+    },
+  );
   const toeSkin = patch(8, 8, (at) =>
     coat({ part: 'paw', high: at.v, along: 1, grain: [at.x * 0.004, at.y * 0.004] }, at),
   );

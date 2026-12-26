@@ -31,14 +31,7 @@ import {
   type Station,
 } from './dogForm';
 import { eyeOf, headAt, type BeastLooks, type DogSize } from './dogRig';
-import {
-  tornAway,
-  WOLF_EARS,
-  WOLF_EYE,
-  WOLF_OPEN,
-  wolfSkull,
-  wolfTeeth,
-} from './wolfFace';
+import { tornAway, WOLF_EARS, WOLF_EYE, WOLF_OPEN, wolfSkull, wolfTeeth } from './wolfFace';
 
 /** Pixels per metre on the head of a small dog (see `fineness`), and how many across an eye. */
 const PIXELS = 380;

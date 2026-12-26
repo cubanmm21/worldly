@@ -275,7 +275,11 @@ export class Dog {
     writePose(this.#goal, this.#pose, moment);
     const act = this.act?.(this.#goal, moment);
     if (this.gaze !== null) this.#goal.headYaw = Math.max(-1.1, Math.min(1.1, this.gaze));
-    easeStance(this.#now, this.#goal, 1 - Math.exp(-seconds * (act?.ease ?? (going ? EASE_MOVING : EASE))));
+    easeStance(
+      this.#now,
+      this.#goal,
+      1 - Math.exp(-seconds * (act?.ease ?? (going ? EASE_MOVING : EASE))),
+    );
     this.#stands +=
       ((act?.planted ?? (STANDING.has(this.#pose) ? 1 : 0)) - this.#stands) *
       (1 - Math.exp(-seconds * Math.max(EASE, act?.ease ?? 0)));
