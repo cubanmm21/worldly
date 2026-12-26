@@ -24,6 +24,7 @@ import { smoothstep } from '../../../core/noise';
 import { regionOf } from '../../../core/world';
 import { generateWorld } from '../../../core/worldgen';
 import type { Exhibit } from '../gallery';
+import { PRESETS } from '../quality';
 import { groundColour } from '../groundColour';
 import { dress, type Look } from '../look';
 import { hash } from '../random';
@@ -117,7 +118,7 @@ export function showNature(look: Look): Promise<Exhibit> {
     return into.lerp(SAND, smoothstep(0.9, 0.2, ground.height));
   };
 
-  const nature = new Nature(land, look, cultureAt, natureColour);
+  const nature = new Nature(land, look, cultureAt, natureColour, PRESETS.high);
   const group = new Group();
   group.position.set(-spot.x, -land.heightAt(spot.x, spot.z), -spot.z);
   const wide = Number(query.get('distance') ?? 12) > 80;
@@ -135,7 +136,7 @@ export function showNature(look: Look): Promise<Exhibit> {
         if (thing instanceof Mesh && thing.geometry instanceof PlaneGeometry) thing.visible = false;
       }
       const start = performance.now();
-      nature.update(spot.x, spot.z, distance);
+      nature.update(spot.x, spot.z, distance, start + 3);
       if (frames++ > 5) stats.slowest = Math.max(stats.slowest, performance.now() - start);
       stats.next();
     },

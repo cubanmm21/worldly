@@ -19,7 +19,7 @@ in progress. See [CLAUDE.md](../CLAUDE.md) for the workflow.
 | M4 | Companions | Generated recruits with stories, party, relationships, permanent death | todo |
 | M5 | Work | Context-aware quests offered by settlements, and the secret questlines of Jake and Christian ([people.md](design/people.md)) | todo |
 | M6 | The Company | Founding a company, hero roster, paid missions, resurrection | todo |
-| M7 | Rebellion | Main story and the decay of civil order | todo |
+| M7 | Rebellion | Main story, from [Ashfield](design/ashfield.md) on, and the decay of civil order | todo |
 | M8 | Release polish | Art pass, settings, accessibility, Steam readiness | todo |
 
 Systems covered by each milestone are described in the
@@ -66,6 +66,7 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-08 | Starting the game: the menu over a living scene, campaigns, making a hero in 3D, the opening descent, and settings (see [starting](design/starting.md)). Go through the four friends' looks with the owner first (see [people](design/people.md)) | M1-07 | todo |
 | M1-09 | Physics and performance: research, measurements, and budgets (`docs/design/performance.md`); optimization and graphics settings; movement of hair, cloth, gear, grass, and small stones | M1-08 | todo |
 | M1-10 | Detail pass over every existing system, one at a time, by the standard in [CLAUDE.md](../CLAUDE.md#quality-bar): land and water, sky and light, plants, towns, figures and animation, animals, crowds, camera and controls, dialogue and scenes, clock and travel, saves, interface, and audio | M1-09 | todo |
+| M1-11 | Ashfield, stage 1: the first village's fixed layout, the Royal Army's camps, uniforms, and soldiers, and the five officers to be seen in it (see [Ashfield](design/ashfield.md)). Goes before M1-10, so that the detail pass covers it | M1-09 | todo |
 
 ## Later (unscheduled)
 

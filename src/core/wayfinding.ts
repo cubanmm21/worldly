@@ -16,6 +16,8 @@ export interface Step {
 
 /** The most grid squares looked at before giving up. */
 const MAX_SEARCHED = 9000;
+/** The grid squares looked at between two pauses of `seekWay`. */
+const AT_ONCE = 60;
 /** Side of a grid square, in metres. */
 const SQUARE = 1;
 
@@ -28,8 +30,24 @@ export function findWay(
   land: Land,
   from: Step,
   to: Step,
-  blocked: (x: number, z: number) => boolean = () => false,
+  blocked?: (x: number, z: number) => boolean,
 ): Step[] {
+  const search = seekWay(land, from, to, blocked);
+  let step = search.next();
+  while (!step.done) step = search.next();
+  return step.value;
+}
+
+/**
+ * The same as `findWay`, but pausing often, for those who can wait a few
+ * frames for an answer. A long search takes many times longer than a frame.
+ */
+export function* seekWay(
+  land: Land,
+  from: Step,
+  to: Step,
+  blocked: (x: number, z: number) => boolean = () => false,
+): Generator<void, Step[], void> {
   const clear = (a: Step, b: Step): boolean => {
     if (!land.canWalk(a.x, a.z, b.x, b.z)) return false;
     const steps = Math.ceil(Math.sqrt((b.x - a.x) ** 2 + (b.z - a.z) ** 2) / 0.4);
@@ -54,6 +72,7 @@ export function findWay(
   let closest = start;
 
   for (let searched = 0; searched < MAX_SEARCHED; searched++) {
+    if (searched % AT_ONCE === AT_ONCE - 1) yield;
     const node = open.pop();
     if (!node) break;
     if (remaining(node.x, node.z) < remaining(closest.x, closest.z)) closest = node;

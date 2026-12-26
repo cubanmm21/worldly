@@ -5,11 +5,12 @@
  *
  * Depends on: three.js, core/land.ts, look.ts, and the other files here:
  * species.ts (what there is), planter.ts (where it stands), forest.ts and
- * grass.ts (drawing it), impostors.ts, materials.ts, work.ts.
+ * grass.ts (drawing it), impostors.ts, materials.ts. Also quality.ts and work.ts.
  */
 import { Group, type Color } from 'three';
 import type { Land } from '../../../core/land';
 import type { Look } from '../look';
+import type { Quality } from '../quality';
 import { Forest, type Reaches } from './forest';
 import { Grass } from './grass';
 import { GRASS_COLUMNS, GRASS_ROWS, paintSmallPlants } from './grassSprites';
@@ -17,15 +18,10 @@ import { bakeImpostors, type ImpostorSet } from './impostors';
 import { grassSkin, impostorSkin, modelSkin, type Ranges, type Skin } from './materials';
 import { Planter } from './planter';
 import { makeModels, type ModelSet } from './species';
-import type { Layer, Work } from './work';
+import type { Layer, Work } from '../work';
 
-/** Milliseconds of building in one frame. */
-const FRAME_BUDGET = 3;
-/** How far things are drawn with the camera low, in metres. */
-const FULL_RANGE = 135;
-const FAR_RANGE = 900;
-const SCRUB_RANGE = 85;
-const GRASS_RANGE = 72;
+/** How far bushes and logs are drawn, as a share of how far whole trees are. */
+const SCRUB_SHARE = 0.63;
 /** Camera distances over which real trees give way to impostors. */
 const FULL_FADE = [30, 220] as const;
 /** The same for bushes and logs, and for grass. */
@@ -43,13 +39,14 @@ let kit: { readonly set: ModelSet; readonly impostors: ImpostorSet } | undefined
 export class Nature {
   readonly group = new Group();
   readonly #ranges: Ranges = {
-    uFull: { value: FULL_RANGE },
-    uFar: { value: FAR_RANGE },
-    uScrub: { value: SCRUB_RANGE },
-    uGrass: { value: GRASS_RANGE },
+    uFull: { value: 1 },
+    uFar: { value: 1 },
+    uScrub: { value: 1 },
+    uGrass: { value: 1 },
     uTreeScale: { value: 1 },
   };
-  readonly #reaches: Reaches = { full: FULL_RANGE, far: FAR_RANGE, scrub: SCRUB_RANGE };
+  readonly #reaches: Reaches = { full: 0, far: 0, scrub: 0 };
+  #quality: Quality;
   readonly #planter: Planter;
   readonly #forest: Forest;
   readonly #grass: Grass;
@@ -74,7 +71,9 @@ export class Nature {
     look: Look,
     cultureAt: (x: number, z: number) => string,
     groundColour: (x: number, z: number, into: Color) => Color,
+    quality: Quality,
   ) {
+    this.#quality = quality;
     if (!kit) {
       const set = makeModels();
       kit = { set, impostors: bakeImpostors(set.models, set.atlas) };
@@ -91,18 +90,34 @@ export class Nature {
 
     this.#planter = new Planter(land, cultureAt, set);
     this.#forest = new Forest(this.#planter, set, impostors, { tree, scrub, far }, this.#reaches);
-    this.#grass = new Grass(land, this.#planter, groundColour, grass, GRASS_RANGE);
+    this.#grass = new Grass(land, this.#planter, groundColour, grass);
+    this.configure(quality);
     this.#layers = [this.#grass, this.#forest];
     this.group.add(this.#forest.group, this.#grass.group);
   }
 
+  /** Whether something in reach is still to be planted. */
+  get busy(): boolean {
+    return !this.#settled && this.#forest.group.visible;
+  }
+
+  /** Takes the settings that concern plants. */
+  configure(quality: Quality): void {
+    this.#quality = quality;
+    this.#grass.density = quality.grass;
+    this.#ranges.uFar.value = quality.farTreeRange;
+    this.#reaches.far = quality.farTreeRange;
+    // Has the ranges set again in the next frame.
+    this.#distance = -1;
+  }
+
   /**
    * Call every frame, with the spot in focus and how far the camera is from
-   * it. Builds what is missing for at most a few milliseconds.
+   * it. Builds what is missing until `deadline` (as `performance.now()` counts).
    */
-  update(focusX: number, focusZ: number, cameraDistance: number): void {
+  update(focusX: number, focusZ: number, cameraDistance: number, deadline: number): void {
     this.#follow(focusX, focusZ, cameraDistance);
-    this.#build(performance.now() + FRAME_BUDGET);
+    this.#build(deadline);
   }
 
   /**
@@ -137,7 +152,7 @@ export class Nature {
   }
 
   #follow(x: number, z: number, distance: number): void {
-    if (Math.abs(distance - this.#distance) > this.#distance * 0.01) {
+    if (this.#distance < 0 || Math.abs(distance - this.#distance) > this.#distance * 0.01) {
       this.#distance = distance;
       this.#setRanges(distance);
       this.#settled = false;
@@ -152,9 +167,10 @@ export class Nature {
 
   #setRanges(distance: number): void {
     const { uFull, uScrub, uGrass, uTreeScale } = this.#ranges;
-    uFull.value = FULL_RANGE * (1 - ramp(FULL_FADE, distance));
-    uScrub.value = SCRUB_RANGE * (1 - ramp(SCRUB_FADE, distance));
-    uGrass.value = GRASS_RANGE * (1 - ramp(GRASS_FADE, distance));
+    const { treeRange, grassRange } = this.#quality;
+    uFull.value = treeRange * (1 - ramp(FULL_FADE, distance));
+    uScrub.value = treeRange * SCRUB_SHARE * (1 - ramp(SCRUB_FADE, distance));
+    uGrass.value = grassRange * (1 - ramp(GRASS_FADE, distance));
     uTreeScale.value = 1 - ramp(TREE_FADE, distance);
     // A range near 0 would still draw a few things around the focus.
     this.#reaches.full = uFull.value > 15 ? uFull.value : 0;
@@ -171,7 +187,7 @@ export class Nature {
 
   #build(deadline: number): void {
     if (this.#settled || !this.#forest.group.visible) return;
-    do {
+    while (performance.now() < deadline) {
       if (!this.#work) {
         // The layers take turns, so trees do not wait for the last of the grass.
         for (let k = 0; k < this.#layers.length && !this.#work; k++) {
@@ -184,7 +200,7 @@ export class Nature {
         }
       }
       if (this.#work.next().done) this.#work = undefined;
-    } while (performance.now() < deadline);
+    }
   }
 }
 

@@ -24,7 +24,7 @@ import { createNoise, smoothstep } from '../../../core/noise';
 import { hash } from '../random';
 import { SMALL_PLANTS, type SmallPlant } from './grassSprites';
 import type { Planter } from './planter';
-import { awayFrom, squaresAround, type Layer, type Work } from './work';
+import { awayFrom, squaresAround, type Layer, type Work } from '../work';
 
 /** The side of a patch of grass that is built at once, in metres. */
 const PATCH = 24;
@@ -34,6 +34,8 @@ const KNOTS = 11;
 const TUFTS = 53;
 /** How much further than it is seen grass is kept ready, in metres. */
 const SPARE = 14;
+/** How far the focus can move before `follow` is called again, and a little more. */
+const SLACK = 8;
 
 /** The tones grass tips take: multiplied into the ground's colour, then mixed toward a colour. */
 interface Tips {
@@ -173,7 +175,9 @@ const HEIGHTS: Readonly<Partial<Record<SmallPlant, number>>> = {
 interface Patch {
   readonly i: number;
   readonly j: number;
-  readonly mesh: Mesh | undefined;
+  readonly mesh: Mesh<InstancedBufferGeometry> | undefined;
+  /** Each tuft's lot, from 1 down to 0. Those with high ones are seen from farther. */
+  readonly lots: Float32Array;
 }
 
 type GroundColour = (x: number, z: number, into: Color) => Color;
@@ -182,7 +186,9 @@ type GroundColour = (x: number, z: number, into: Color) => Color;
 export class Grass implements Layer {
   readonly group = new Group();
   /** Metres to which grass is built. */
-  reach: number;
+  reach = 0;
+  /** The share of tufts that are drawn. Set it before `follow`. */
+  density = 1;
   readonly #land: Land;
   readonly #planter: Planter;
   readonly #colourAt: GroundColour;
@@ -193,24 +199,19 @@ export class Grass implements Layer {
   #x = 0;
   #z = 0;
 
-  constructor(
-    land: Land,
-    planter: Planter,
-    colourAt: GroundColour,
-    material: Material,
-    reach: number,
-  ) {
+  constructor(land: Land, planter: Planter, colourAt: GroundColour, material: Material) {
     this.#land = land;
     this.#planter = planter;
     this.#colourAt = colourAt;
     this.#material = material;
-    this.reach = reach;
   }
 
   follow(x: number, z: number): void {
     this.#x = x;
     this.#z = z;
-    for (const [key, { i, j, mesh }] of this.#patches) {
+    for (const [key, patch] of this.#patches) {
+      const { i, j, mesh } = patch;
+      this.#thin(patch);
       if (awayFrom(x, z, i, j, PATCH) < this.reach + SPARE * 2) continue;
       if (mesh) {
         this.group.remove(mesh);
@@ -231,6 +232,26 @@ export class Grass implements Layer {
   dispose(): void {
     for (const { mesh } of this.#patches.values()) mesh?.geometry.dispose();
     this.#tuft.dispose();
+  }
+
+  /**
+   * Draws only the tufts of a patch that can be seen: the shader shrinks each
+   * to nothing at a distance that depends on its lot, and they are in that order.
+   */
+  #thin({ i, j, mesh, lots }: Patch): void {
+    if (!mesh) return;
+    const near = (awayFrom(this.#x, this.#z, i, j, PATCH) - SLACK) / Math.max(1, this.reach);
+    // The shader's edge is reach * (0.4 + 0.6 * sqrt(lot)), solved for the lot.
+    const least = near <= 0.4 ? 0 : ((near - 0.4) / 0.6) ** 2;
+    let [from, to] = [0, lots.length];
+    while (from < to) {
+      const middle = (from + to) >> 1;
+      if ((lots[middle] as number) >= least) from = middle + 1;
+      else to = middle;
+    }
+    const count = Math.min(from, Math.round(lots.length * this.density));
+    mesh.geometry.instanceCount = count;
+    mesh.visible = count > 0;
   }
 
   *#make(i: number, j: number): Work {
@@ -373,7 +394,13 @@ export class Grass implements Layer {
       }
     }
     yield;
-    let mesh: Mesh | undefined;
+    let mesh: Mesh<InstancedBufferGeometry> | undefined;
+    // From the highest lot to the lowest; see `#thin`.
+    const order = Array.from({ length: spots.length / 4 }, (_, n) => n).sort(
+      (a, b) => (shapes[b * 4 + 3] as number) - (shapes[a * 4 + 3] as number),
+    );
+    const lots = Float32Array.from(order, (n) => shapes[n * 4 + 3] as number);
+    yield;
     if (spots.length > 0) {
       const geometry = new InstancedBufferGeometry();
       for (const name of ['position', 'normal', 'uv']) {
@@ -381,14 +408,17 @@ export class Grass implements Layer {
       }
       geometry.setIndex(this.#tuft.getIndex());
       const add = (name: string, values: number[], size: number): void => {
-        geometry.setAttribute(name, new InstancedBufferAttribute(new Float32Array(values), size));
+        const sorted = new Float32Array(values.length);
+        order.forEach((from, to) => {
+          for (let k = 0; k < size; k++) sorted[to * size + k] = values[from * size + k] as number;
+        });
+        geometry.setAttribute(name, new InstancedBufferAttribute(sorted, size));
       };
       add('aSpot', spots, 4);
       add('aShape', shapes, 4);
       add('aRoot', roots, 3);
       add('aTip', tipColours, 3);
       add('aSlope', slopes, 2);
-      geometry.instanceCount = spots.length / 4;
       geometry.boundingSphere = new Sphere(
         new Vector3(0, (highest + lowest) / 2 + 0.5, 0),
         PATCH * 0.75 + (highest - lowest) / 2 + 1,
@@ -398,7 +428,9 @@ export class Grass implements Layer {
       mesh.receiveShadow = true;
       this.group.add(mesh);
     }
-    this.#patches.set(`${i}:${j}`, { i, j, mesh });
+    const patch = { i, j, mesh, lots };
+    this.#thin(patch);
+    this.#patches.set(`${i}:${j}`, patch);
   }
 }
 

@@ -7,7 +7,17 @@
  * Depends on: three.js, core (state, land, time, world, actions), and the
  * other files in this folder.
  */
-import { ACESFilmicToneMapping, PCFShadowMap, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import {
+  ACESFilmicToneMapping,
+  Frustum,
+  Matrix4,
+  PCFShadowMap,
+  Scene,
+  Sphere,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
 import type { Action } from '../../core/actions';
 import {
   emptyOutfit,
@@ -30,6 +40,7 @@ import { suits } from '../../core/greeting';
 import { seedRng } from '../../core/rng';
 import { exitsFrom } from '../../core/world';
 import { CameraRig, FARTHEST, USUAL_DISTANCE } from './cameraRig';
+import { Gauge } from './gauge';
 import { Pack, type PackAnimal } from './animal/pack';
 import { Crowd, type Person } from './crowd';
 import { Figure } from './figure/figure';
@@ -40,9 +51,11 @@ import { createLook, showExplored } from './look';
 import { Nature } from './nature/nature';
 import { buildMotes } from './particles';
 import { Finish } from './post';
+import type { Quality } from './quality';
 import { buildBridges, buildRoadLines } from './roads';
 import { Settlements } from './settlements';
 import { Sky } from './sky';
+import { Steady } from './steady';
 import { Walker } from './walker';
 
 /** Pixels a press may move and still be a click. */
@@ -62,6 +75,15 @@ const TOWN_VIEW = 2200;
 const REACH = 3.4;
 /** How long a line said in passing stays, in seconds. */
 const SPEECH_SECONDS = 5;
+/** Milliseconds of each frame for building the world, and the shares of it by which each part stops. */
+const BUILDING = 4;
+const GROUND_SHARE = 0.5;
+const TOWN_SHARE = 0.7;
+const NATURE_SHARE = 0.85;
+/** Room left around people when deciding whether they are in view, in metres. */
+const ROOM = 3;
+/** Someone to talk to is looked for every so many frames. */
+const OFFER_EVERY = 6;
 /** From this speed the hero runs, in metres a second. */
 const RUNNING = 4.4;
 /** From this camera distance, dragging moves the view over the map. */
@@ -88,6 +110,8 @@ export interface StageHooks {
   readonly game: () => GameState;
   /** All game data. */
   readonly content: GameContent;
+  /** How finely to draw, at first. `configure` changes it. */
+  readonly quality: Quality;
   /** Applies an action to the game. */
   readonly act: (action: Action) => void;
   /** Shows what E would do now, or nothing. */
@@ -106,6 +130,8 @@ export class Stage {
   readonly #look = createLook();
   readonly #renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   readonly #scene = new Scene();
+  /** Measures every frame. F3 shows it. */
+  readonly gauge: Gauge;
   readonly #rig = new CameraRig();
   readonly #sky: Sky;
   readonly #ground: Ground;
@@ -123,6 +149,12 @@ export class Stage {
   #animals: readonly AnimalPlace[] = [];
   readonly #heroAt = new Vector3();
   readonly #cleanUp = new AbortController();
+  readonly #steady = new Steady();
+  #quality: Quality;
+  readonly #view = new Frustum();
+  readonly #viewMatrix = new Matrix4();
+  readonly #ball = new Sphere(new Vector3(), ROOM);
+  #frame = 0;
   /** Keys held down. */
   readonly #keys = new Set<string>();
   readonly #pointers = new Map<number, Vector2>();
@@ -151,6 +183,7 @@ export class Stage {
   constructor(host: HTMLElement, labelHost: HTMLElement, hooks: StageHooks) {
     this.#host = host;
     this.#hooks = hooks;
+    this.#quality = hooks.quality;
     const game = hooks.game();
     this.#land = landOf(game);
     this.#hour = hourOf(game);
@@ -162,6 +195,7 @@ export class Stage {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
     host.append(renderer.domElement);
+    this.gauge = new Gauge(renderer, labelHost);
 
     this.#sky = new Sky(this.#look);
     this.#ground = new Ground(this.#land, this.#look);
@@ -173,8 +207,9 @@ export class Stage {
       this.#look,
       (x, z) => cultureAt(this.#land, x, z),
       (x, z, into) => groundColour(this.#land.groundAt(x, z), x, z, into),
+      hooks.quality,
     );
-    this.#crowd = new Crowd(this.#land, this.#look, surface, hooks.content.races);
+    this.#crowd = new Crowd(this.#land, this.#look, surface, hooks.content.races, hooks.quality);
     this.#pack = new Pack(this.#land, this.#look, surface);
     const player = playerOf(game);
     this.#hero = new Figure(
@@ -208,10 +243,12 @@ export class Stage {
     this.#rig.jumpTo(this.#heroAt);
     this.#rig.goTo(USUAL_DISTANCE, true);
     this.#listen();
-    this.#resize();
+    this.configure(hooks.quality);
     this.#rig.update(0, this.#heroAt, (x, z) => this.#ground.surfaceAt(x, z));
     this.#ground.settle(this.#rig.camera.position);
+    this.#settlements.settle(this.#heroAt.x, this.#heroAt.z);
     this.#nature.prepare(this.#heroAt.x, this.#heroAt.z, USUAL_DISTANCE);
+    this.#finish.warmUp();
     renderer.setAnimationLoop((now) => {
       try {
         this.draw(now);
@@ -228,6 +265,28 @@ export class Stage {
     return this.#rig;
   }
 
+  /** Changes how finely the world is drawn. */
+  configure(quality: Quality): void {
+    this.#quality = quality;
+    this.#sky.configure(quality);
+    this.#settlements.configure(quality);
+    this.#nature.configure(quality);
+    this.#crowd.configure(quality);
+    this.#finish.configure(quality);
+    this.#steady.share = 1;
+    this.#resize();
+  }
+
+  /** Whether part of the world in reach is still being built. */
+  get busy(): boolean {
+    return [this.#ground, this.#settlements, this.#nature, this.#crowd].some((part) => part.busy);
+  }
+
+  /** What it draws with, for the trials to wait on. */
+  get gl(): WebGLRenderingContext | WebGL2RenderingContext {
+    return this.#renderer.getContext();
+  }
+
   /** Stops drawing and frees everything. */
   dispose(): void {
     this.#walker.settle();
@@ -242,7 +301,10 @@ export class Stage {
     this.#hero.dispose();
     for (const figure of this.#waiting.values()) figure.dispose();
     this.#finish.dispose();
+    this.gauge.dispose();
     this.#renderer.dispose();
+    // Browsers allow only a few of these at once, and free them late by themselves.
+    this.#renderer.forceContextLoss();
     this.#renderer.domElement.remove();
   }
 
@@ -253,7 +315,13 @@ export class Stage {
 
   /** Moves everything on to a moment, in milliseconds, and draws it. Called every frame. */
   draw(now: number): void {
-    const seconds = Math.max(0, Math.min(0.1, (now - this.#last) / 1000 || 0));
+    // A limit leaves out frames of a faster screen; half a frame early still counts.
+    const wanted = 1000 / this.#quality.mostFrames;
+    const since = now - this.#last;
+    if (since >= 0 && since < wanted - 6) return;
+    this.gauge.begin();
+    const began = performance.now();
+    const seconds = Math.max(0, Math.min(0.1, since / 1000 || 0));
     this.#last = now;
     const game = this.#hooks.game();
     const look = this.#look;
@@ -273,10 +341,22 @@ export class Stage {
     look.uPlayer.value.copy(this.#heroAt);
     look.uReveal.value = distance < 140 ? 1 : 0;
     look.uHazeDensity.value = 0.0011 / Math.max(1, distance / 120);
-    this.#ground.update(camera.position);
-    this.#settlements.update(seconds, this.#heroAt.x, this.#heroAt.z);
+    this.#frame += 1;
+    camera.updateMatrixWorld();
+    this.#view.setFromProjectionMatrix(
+      this.#viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    );
+    // One allowance for everything that is built, so that parts of it never add up to a late frame.
+    const start = performance.now();
+    this.#ground.update(camera.position, start + BUILDING * GROUND_SHARE);
+    this.#settlements.update(
+      seconds,
+      this.#heroAt.x,
+      this.#heroAt.z,
+      start + BUILDING * TOWN_SHARE,
+    );
     this.#settlements.group.visible = distance < TOWN_VIEW;
-    this.#nature.update(focus.x, focus.z, distance);
+    this.#nature.update(focus.x, focus.z, distance, start + BUILDING * NATURE_SHARE);
 
     // The clock can jump by hours; the sun then sweeps across instead.
     const target =
@@ -302,6 +382,8 @@ export class Stage {
       z: this.#heroAt.z,
       hour: this.#hour,
       residents: this.#residents,
+      seenFrom: this.#seenFrom,
+      deadline: start + BUILDING,
     });
     this.#pack.update({
       seconds,
@@ -316,7 +398,19 @@ export class Stage {
     this.#finish.tilt = 1 - Math.min(1, Math.max(0, (distance - 60) / 500)) * 0.93;
     this.#finish.render(look.uNight.value, map);
     this.#labels.update(camera, distance, this.#host.clientWidth, this.#host.clientHeight);
+    this.gauge.end();
+    const work = performance.now() - began;
+    if (this.#steady.note(since, work, Math.max(wanted, 1000 / 60), this.#quality.leastSharpness)) {
+      this.#resize();
+    }
   }
+
+  /** How far a spot is from the camera, or infinity if it is out of view. */
+  readonly #seenFrom = (x: number, y: number, z: number): number => {
+    this.#ball.center.set(x, y + 1, z);
+    if (!this.#view.intersectsSphere(this.#ball)) return Infinity;
+    return this.#ball.center.distanceTo(this.#rig.camera.position);
+  };
 
   /** Reacts to a new game state. */
   #notice(game: GameState): void {
@@ -437,8 +531,7 @@ export class Stage {
     this.#heroAt.set(x, y, z);
     this.#hero.group.position.copy(this.#heroAt);
     this.#hero.group.rotation.y = facing;
-
-    this.#offer();
+    if (this.#frame % OFFER_EVERY === 0) this.#offer();
   }
 
   /** Offers to talk to whoever is closest. */
@@ -581,6 +674,7 @@ export class Stage {
   #placeWaiting(game: GameState): void {
     for (const [id, figure] of this.#waiting) {
       if (game.encounters.some((e) => e.id === id)) continue;
+      figure.group.removeFromParent();
       figure.dispose();
       this.#waiting.delete(id);
     }
@@ -637,6 +731,10 @@ export class Stage {
         if (event.repeat) return;
         if (MOVES.has(event.code)) this.#rig.offset.set(0, 0, 0);
         if (event.code === 'KeyE') this.use();
+        if (event.code === 'F3') {
+          event.preventDefault();
+          this.gauge.toggle();
+        }
         if (event.code === 'KeyM') {
           this.#rig.offset.set(0, 0, 0);
           this.#rig.goTo(
@@ -754,10 +852,13 @@ export class Stage {
   #resize(): void {
     const { clientWidth: width, clientHeight: height } = this.#host;
     if (width === 0 || height === 0) return;
-    const ratio = Math.min(window.devicePixelRatio, 1.5);
-    this.#renderer.setPixelRatio(ratio);
+    const { sharpness } = this.#quality;
+    // The canvas keeps the size of the window; only what is drawn for it gets smaller.
+    this.#renderer.setPixelRatio(Math.min(window.devicePixelRatio, Math.max(1, sharpness)));
     this.#renderer.setSize(width, height);
-    this.#finish.resize(width, height, ratio);
+    const ratio = Math.min(window.devicePixelRatio, sharpness) * this.#steady.share;
+    this.#finish.resize(width * ratio, height * ratio);
+    this.#look.uHeight.value = height * ratio;
     this.#rig.camera.aspect = width / height;
     this.#rig.camera.updateProjectionMatrix();
   }

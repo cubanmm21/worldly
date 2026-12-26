@@ -17,6 +17,7 @@ import {
   Vector3,
 } from 'three';
 import type { Look } from './look';
+import type { Quality } from './quality';
 
 /** The light at one time of day. */
 interface Light {
@@ -147,14 +148,21 @@ const DAY_LIGHTS: readonly Light[] = [
 /** The hours at which the sun rises and sets. */
 const SUNRISE = 5.2;
 const SUNSET = 20.4;
-/** Pixels along each side of the shadow map. */
-const SHADOW_PIXELS = 4096;
+/**
+ * The sun moves in steps of this many hours (a quarter of a degree). Between
+ * steps its shadows stay exactly where they are, instead of crawling.
+ */
+const SUN_STEP = 1 / 60;
 
 /** The sky dome and every light that reaches the whole world. */
 export class Sky {
   readonly group = new Group();
   /** Where the sunlight, or by night the moonlight, comes from. */
   readonly direction = new Vector3(0.5, 0.7, 0.4);
+  /** Shadows are drawn anew every so many frames. */
+  #every = 1;
+  #frame = 0;
+  #wide = false;
   readonly #look: Look;
   readonly #sun = new DirectionalLight('#ffffff', 3);
   readonly #fill = new HemisphereLight('#ffffff', '#806040', 1);
@@ -165,7 +173,7 @@ export class Sky {
     this.#look = look;
     const { shadow } = this.#sun;
     this.#sun.castShadow = true;
-    shadow.mapSize.set(SHADOW_PIXELS, SHADOW_PIXELS);
+    shadow.mapSize.set(2048, 2048);
     shadow.radius = 2.2;
     shadow.bias = -0.0004;
     shadow.normalBias = 0.05;
@@ -232,10 +240,12 @@ export class Sky {
     const number = (key: 'sunStrength' | 'fill'): number => a[key] + (b[key] - a[key]) * t;
 
     const day = hour > SUNRISE && hour < SUNSET;
+    const stepped = Math.min(SUNSET, Math.round(hour / SUN_STEP) * SUN_STEP);
+    const moon = Math.round(hour / SUN_STEP) * SUN_STEP;
     // The sun crosses the southern sky; the moon follows the same way by night.
     const across = day
-      ? (hour - SUNRISE) / (SUNSET - SUNRISE)
-      : ((hour + 24 - SUNSET) % 24) / (24 - SUNSET + SUNRISE);
+      ? (Math.max(SUNRISE, stepped) - SUNRISE) / (SUNSET - SUNRISE)
+      : ((moon + 24 - SUNSET) % 24) / (24 - SUNSET + SUNRISE);
     const angle = Math.PI * across;
     // It never climbs high, so shadows are always long enough to give shape.
     this.direction.set(-Math.cos(angle) * 0.95, 0.34 + Math.sin(angle) * 0.66, 0.42).normalize();
@@ -269,25 +279,50 @@ export class Sky {
       camera.far = reach * 4 + 400;
       camera.updateProjectionMatrix();
     }
-    const texel = (2 * reach) / SHADOW_PIXELS;
-    this.#sun.target.position.set(
-      Math.round(focus.x / texel) * texel,
-      focus.y,
-      Math.round(focus.z / texel) * texel,
-    );
+    // Whole pixels as the light sees them: along its own right and up.
+    const texel = (2 * reach) / this.#sun.shadow.mapSize.x;
+    const right = AXES.right.set(this.direction.z, 0, -this.direction.x).normalize();
+    const up = AXES.up.crossVectors(this.direction, right);
+    const snap = (axis: Vector3): number => {
+      const at = focus.dot(axis);
+      return Math.round(at / texel) * texel - at;
+    };
+    this.#sun.target.position
+      .copy(focus)
+      .addScaledVector(right, snap(right))
+      .addScaledVector(up, snap(up));
     this.#sun.position
       .copy(this.direction)
       .multiplyScalar(reach * 2 + 200)
       .add(this.#sun.target.position);
+    this.#frame += 1;
+    const { shadow } = this.#sun;
+    shadow.autoUpdate = !this.#wide && this.#frame % this.#every === 0;
   }
 
-  /** Turns shadows off when the view is so wide that none would show. */
+  /** Takes the settings that concern shadows. */
+  configure({ shadowPixels, shadowEvery }: Quality): void {
+    this.#every = shadowEvery;
+    const { shadow } = this.#sun;
+    if (shadow.mapSize.x === shadowPixels) return;
+    shadow.mapSize.set(shadowPixels, shadowPixels);
+    shadow.map?.dispose();
+    shadow.map = null;
+    shadow.needsUpdate = true;
+  }
+
+  /**
+   * Turns shadows off when the view is so wide that none would show. The light
+   * still counts as casting them, or every material would have to be compiled again.
+   */
   set shadows(on: boolean) {
-    this.#sun.castShadow = on;
+    this.#wide = !on;
+    this.#sun.shadow.intensity = on ? 1 : 0;
   }
 }
 
 const SCRATCH = new Color();
+const AXES = { right: new Vector3(), up: new Vector3() };
 
 /** 0 below `from`, 1 above `to`, and a smooth curve between. */
 function smooth(from: number, to: number, value: number): number {

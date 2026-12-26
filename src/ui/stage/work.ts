@@ -5,8 +5,15 @@
  * Depends on: nothing.
  */
 
-/** Something being built. Each `yield` is a chance to stop until the next frame. */
-export type Work = Generator<void, void, void>;
+/** Something being built, which gives a `T` when done. Each `yield` is a chance to stop until the next frame. */
+export type Work<T = void> = Generator<void, T, void>;
+
+/** Finishes something at once. For loading, when nobody is waiting for a frame. */
+export function finishNow<T>(work: Work<T>): T {
+  let step = work.next();
+  while (!step.done) step = work.next();
+  return step.value;
+}
 
 /** A layer of the world that is built piece by piece around the focus. */
 export interface Layer {

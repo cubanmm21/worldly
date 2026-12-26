@@ -31,6 +31,7 @@ import {
 } from '../../../core/appearance';
 import { dress, type Look } from '../look';
 import { hash } from '../random';
+import { finishNow, type Work } from '../work';
 import {
   bareHands,
   feet,
@@ -98,14 +99,18 @@ export interface PlayOptions {
 
 /** Seconds to blend from one pose to the next, unless told otherwise. */
 const BLEND = 0.15;
-/** How fast people walk and run if nobody sets a speed, in metres a second. */
+/** The share of points along each side of a shape that figures far away have. */
+const COARSE = 0.5;
 /** How thick the shirt is that is worn under everything, in metres. */
 const SHIRT = 0.006;
+/** How fast people walk and run if nobody sets a speed, in metres a second. */
 const USUAL_SPEED = { walk: 1.3, run: 3.6 } as const;
 
 /** A finished mesh and texture, shared by everyone who looks the same. */
 interface Model {
   readonly geometry: BufferGeometry;
+  /** Fewer points, for far away. Made when first needed. */
+  coarse?: BufferGeometry;
   readonly texture: DataTexture;
   readonly material: MeshStandardMaterial;
   users: number;
@@ -139,11 +144,11 @@ function layersOf(outfit: Outfit): { bulk: number; flare: number } {
 }
 
 /** Puts on the layers from the skin outward, each shaped over the ones before. */
-function dressUp(shop: Workshop): void {
+function* dressUp(shop: Workshop): Work {
   let { body } = shop;
-  OUTFIT_LAYERS.forEach((slot, i) => {
+  for (const [i, slot] of OUTFIT_LAYERS.entries()) {
     const found = pieceIn(shop.outfit, slot);
-    if (!found && slot !== 'body') return;
+    if (!found && slot !== 'body') continue;
     const covered = OUTFIT_LAYERS.slice(i + 1).some((above) => {
       const over = pieceIn(shop.outfit, above);
       return over !== null && !over.piece.open;
@@ -152,12 +157,13 @@ function dressUp(shop: Workshop): void {
     if (found) found.piece.make(layer, found.colours);
     else undershirt(layer);
     body = wearing(layer.body, found?.piece ?? { bulk: SHIRT });
-  });
+    yield;
+  }
 }
 
-/** Sculpts a whole person. */
-function sculptPerson(rig: Rig, person: Appearance, outfit: Outfit): Sculpt {
-  const sculpt = new Sculpt(rig);
+/** Sculpts a whole person. A `share` below 1 uses fewer points. */
+function* sculptPerson(rig: Rig, person: Appearance, outfit: Outfit, share = 1): Work<Sculpt> {
+  const sculpt = new Sculpt(rig, share);
   const body = measure(person);
   const worn = OUTFIT_SLOTS.map((slot) => ({ slot, found: pieceIn(outfit, slot) }));
   const hidden = new Set(worn.flatMap(({ found }) => found?.piece.hides ?? []));
@@ -179,12 +185,14 @@ function sculptPerson(rig: Rig, person: Appearance, outfit: Outfit): Sculpt {
     hair(sculpt, person, pieceIn(outfit, 'head')?.piece.hair ?? 'all');
     beard(sculpt, person);
   }
+  yield;
   torso(sculpt, body, { from: 1.24, to: 1.4, painter: flesh });
   if (!hidden.has('arms')) sleeves(sculpt, body, { from: 0.2, painter: flesh, rows: 5 });
   if (!hidden.has('hands')) hands(sculpt, body, bareHands(person.skin));
   if (!outfit.legs) leggings(sculpt, body, { painter: flesh });
   if (!outfit.feet) feet(sculpt, flesh, { sole: person.skin, thick: 0 });
-  dressUp(shop);
+  yield;
+  yield* dressUp(shop);
 
   for (const { slot, found } of worn) {
     if (!found || isLayer(slot)) continue;
@@ -218,6 +226,33 @@ export function figureMaterial(texture: DataTexture, look: Look): MeshStandardMa
   );
 }
 
+/** Which model someone needs. People who look and dress exactly alike share one. */
+const modelKey = (person: Appearance, outfit: Outfit): string => JSON.stringify([person, outfit]);
+
+/** Makes the model for someone, unless there is one. */
+function* makeModel(person: Appearance, outfit: Outfit, look: Look): Work<Model> {
+  const key = modelKey(person, outfit);
+  const shelf = MODELS.get(look) ?? new Map<string, Model>();
+  MODELS.set(look, shelf);
+  const known = shelf.get(key);
+  if (known) return known;
+  const sculpt = yield* sculptPerson(createRig(measure(person).shoulder), person, outfit);
+  yield;
+  const { geometry, texture } = yield* sculpt.finishSlowly();
+  const model = { geometry, texture, material: figureMaterial(texture, look), users: 0 };
+  shelf.set(key, model);
+  return model;
+}
+
+/**
+ * Makes a figure bit by bit, for people who appear while someone is playing.
+ * `new Figure` does it all at once.
+ */
+export function* raiseFigure(person: Appearance, outfit: Outfit, look: Look): Work<Figure> {
+  yield* makeModel(person, outfit, look);
+  return new Figure(person, outfit, look);
+}
+
 /** A person in the 3D world. */
 export class Figure {
   /** Put this in the scene. Its origin is between the feet, and it faces +Z. */
@@ -237,6 +272,8 @@ export class Figure {
   readonly #solver: Solver;
   readonly #self: number;
   #key = '';
+  #outfit: Outfit | undefined;
+  #coarse = false;
   #mesh: SkinnedMesh | null = null;
   #sway: Sway;
   #holds: Readonly<Record<Side, Hold>> = { L: 'empty', R: 'empty' };
@@ -296,6 +333,17 @@ export class Figure {
     return (this.#mesh?.geometry.index?.count ?? 0) / 3;
   }
 
+  /** Whether the figure is drawn with fewer points, for when it is far away. */
+  get coarse(): boolean {
+    return this.#coarse;
+  }
+
+  set coarse(coarse: boolean) {
+    if (coarse === this.#coarse) return;
+    this.#coarse = coarse;
+    this.#shape();
+  }
+
   /** The pose being played. */
   get pose(): Pose {
     return this.#pose;
@@ -303,19 +351,13 @@ export class Figure {
 
   /** Changes everything the person wears and holds. */
   setOutfit(outfit: Outfit): void {
-    const key = JSON.stringify([this.#person, outfit]);
+    const key = modelKey(this.#person, outfit);
     if (key === this.#key) return;
-    const shelf = MODELS.get(this.#look) ?? new Map<string, Model>();
-    MODELS.set(this.#look, shelf);
-    let model = shelf.get(key);
-    if (!model) {
-      const { geometry, texture } = sculptPerson(this.#rig, this.#person, outfit).finish();
-      model = { geometry, texture, material: figureMaterial(texture, this.#look), users: 0 };
-      shelf.set(key, model);
-    }
+    const model = finishNow(makeModel(this.#person, outfit, this.#look));
     model.users++;
     this.#drop();
     this.#key = key;
+    this.#outfit = outfit;
 
     const mesh = new SkinnedMesh(model.geometry, model.material);
     mesh.castShadow = true;
@@ -325,6 +367,7 @@ export class Figure {
     this.group.add(mesh);
     mesh.bind(this.#skeleton, mesh.matrix.clone().identity());
     this.#mesh = mesh;
+    this.#shape();
 
     this.#holds = {
       R: pieceIn(outfit, 'mainHand')?.piece.hold ?? 'empty',
@@ -397,6 +440,18 @@ export class Figure {
     this.#skeleton.dispose();
   }
 
+  /** Gives the mesh the shape for how far away it is. */
+  #shape(): void {
+    const model = MODELS.get(this.#look)?.get(this.#key);
+    if (!model || !this.#mesh || !this.#outfit) return;
+    if (this.#coarse) {
+      model.coarse ??= finishNow(
+        sculptPerson(this.#rig, this.#person, this.#outfit, COARSE),
+      ).shape();
+    }
+    this.#mesh.geometry = this.#coarse && model.coarse ? model.coarse : model.geometry;
+  }
+
   /** How fast the figure is moving, or would be. */
   #moving(): number {
     if (this.#pose !== 'walk' && this.#pose !== 'run') return 0;
@@ -434,6 +489,7 @@ export class Figure {
     const model = shelf?.get(this.#key);
     if (!model || !shelf || --model.users > 0) return;
     model.geometry.dispose();
+    model.coarse?.dispose();
     model.texture.dispose();
     model.material.dispose();
     shelf.delete(this.#key);

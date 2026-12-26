@@ -170,6 +170,9 @@ into GitHub Releases.
 | 2026-12-26 | Armour is worn in layers and shaped from the wearer's body. See [figures.md](figures.md#bodies-and-layered-armour). |
 | 2026-12-26 | Music is made with Suno in the style of the main theme's first draft. Placeholder tracks stay out of the repository, and builds fail while they are present. See [audio.md](audio.md). |
 | 2026-12-26 | Three dogs, Noxus, Nezuko, and Toqui, live in the first village of every world. See [people.md](people.md#the-dogs). |
+| 2026-12-26 | The first village of every world is Ashfield, held by the Royal Army on the evening the game begins, with five officers to be seen from the start. From the owner's campaign guide. See [ashfield.md](ashfield.md). |
+| 2026-12-26 | The Adventurers' Company chapter gets a house of its own beside the inn, since the inn is the officers' mess. |
+| 2026-12-26 | Graphics settings: four presets and a level for each part of the picture; only sharpness ever changes by itself. See [performance.md](performance.md). |
 
 ## Open questions
 

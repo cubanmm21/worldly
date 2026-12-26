@@ -3,12 +3,14 @@
   the clock, a prompt for what E does, and whatever is given as children
   (dialogue, menus). Starts the stage and stops it when it leaves the screen.
 
-  Depends on: stage/stage.ts, game.svelte.ts, core/time.ts.
+  Depends on: stage/stage.ts, game.svelte.ts, graphics.svelte.ts,
+  core/time.ts.
 -->
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte';
   import { clockAt, partOfDay } from '../core/time';
   import type { GameSession } from './game.svelte';
+  import { graphics } from './graphics.svelte';
   import { Stage, type Prompt } from './stage/stage';
 
   let {
@@ -26,6 +28,8 @@
   let labels = $state<HTMLElement | undefined>();
   let prompt = $state<Prompt | undefined>();
   let stage: Stage | undefined;
+  /** How often the stage was made. More than once for one screen is a bug, and a costly one. */
+  let made = 0;
 
   $effect(() => {
     if (!host || !labels) return;
@@ -40,6 +44,7 @@
             return session.game;
           },
           content: session.content,
+          quality: graphics.quality,
           act: (action) => {
             session.act(action);
           },
@@ -52,12 +57,21 @@
           },
         }),
     );
+    if (import.meta.env.DEV && ++made > 1) {
+      session.problem = 'Bug: the 3D world was built again while playing. See WorldView.svelte.';
+    }
     // For looking around from the browser's console while developing.
     if (import.meta.env.DEV) Object.assign(window, { worldly: { stage, session } });
     return () => {
       stage?.dispose();
       stage = undefined;
     };
+  });
+
+  // Changes in the settings show at once.
+  $effect(() => {
+    const { quality } = graphics;
+    untrack(() => stage?.configure(quality));
   });
 
   const clock = $derived(clockAt(session.game?.hour ?? 0));
@@ -95,6 +109,19 @@
   .picture :global(canvas) {
     display: block;
     touch-action: none;
+  }
+
+  .labels :global(.gauge) {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    color: #f4ecd8;
+    background: rgb(20 16 12 / 75%);
+    font:
+      12px/1.4 ui-monospace,
+      monospace;
   }
 
   .labels {

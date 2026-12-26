@@ -43,7 +43,8 @@
     let frame = requestAnimationFrame(function tell(now) {
       shown += ((now - last) / 1000) * PACE;
       last = now;
-      frame = requestAnimationFrame(tell);
+      // Nothing is left to do once everything is said.
+      if (shown < length) frame = requestAnimationFrame(tell);
     });
     return () => {
       cancelAnimationFrame(frame);

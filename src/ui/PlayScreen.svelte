@@ -6,16 +6,16 @@
   To add a panel: add it to `PANELS` and to the {#if} chain below.
 
   Depends on: WorldView (the 3D world), Dialogue, News, PlacePanel,
-  JourneyPanel, CharacterSheet, and game.svelte.ts (the session).
+  JourneyPanel, CharacterSheet, Settings, and game.svelte.ts (the session).
 -->
 <script lang="ts">
   import CharacterSheet from './CharacterSheet.svelte';
   import Dialogue from './Dialogue.svelte';
   import type { GameSession } from './game.svelte';
-  import { music } from './music.svelte';
   import JourneyPanel from './JourneyPanel.svelte';
   import News from './News.svelte';
   import PlacePanel from './PlacePanel.svelte';
+  import Settings from './Settings.svelte';
   import WorldView from './WorldView.svelte';
 
   /** The game session. */
@@ -24,7 +24,7 @@
   /** Panels that open over the world, with the key for each. */
   const PANELS = [{ id: 'character', name: 'Character', key: 'KeyC', shown: 'C' }] as const;
 
-  let panel = $state<(typeof PANELS)[number]['id'] | 'menu' | undefined>();
+  let panel = $state<(typeof PANELS)[number]['id'] | 'menu' | 'settings' | undefined>();
   /** The settlement clicked on the map, if any. */
   let placeId = $state<string | undefined>();
 
@@ -36,7 +36,7 @@
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.code === 'Escape') {
       if (placeId !== undefined) placeId = undefined;
-      else panel = panel === undefined ? 'menu' : undefined;
+      else panel = panel === undefined || panel === 'settings' ? 'menu' : undefined;
       return;
     }
     const wanted = PANELS.find((p) => p.key === event.code)?.id;
@@ -93,21 +93,7 @@
           <button class="link-button" onclick={() => void session.returnToTitle()}>
             Save and leave to the title screen
           </button>
-          {#if music.available}
-            <label class="volume">
-              Music
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={music.volume}
-                oninput={(event) => {
-                  music.setVolume(event.currentTarget.valueAsNumber);
-                }}
-              />
-            </label>
-          {/if}
+          <button class="link-button" onclick={() => (panel = 'settings')}>Settings</button>
           <dl>
             <dt>Walk</dt>
             <dd>W A S D, or click the ground</dd>
@@ -122,6 +108,11 @@
           </dl>
         </section>
       </div>
+    {:else if panel === 'settings'}
+      <!-- No veil: changes should be seen as they will be. -->
+      <section class="panel side" aria-label="Settings">
+        <Settings close={() => (panel = 'menu')} />
+      </section>
     {/if}
 
     <JourneyPanel {session} />
@@ -175,17 +166,6 @@
     bottom: 1.25rem;
     width: min(27rem, calc(100vw - 2.5rem));
     overflow-y: auto;
-  }
-
-  .volume {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-  }
-
-  .volume input {
-    flex: 1;
-    accent-color: var(--rust);
   }
 
   .menu {

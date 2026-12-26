@@ -5,7 +5,7 @@
  * the eye: nothing here changes the game.
  *
  * Depends on: three.js, core (appearance, dice, land, residents, townPlan,
- * wayfinding), figure/figure.ts, look.ts.
+ * wayfinding), figure/figure.ts, look.ts, quality.ts, work.ts.
  */
 import { Group } from 'three';
 import { randomAppearance, townsfolkOutfit, emptyOutfit } from '../../core/appearance';
@@ -14,11 +14,13 @@ import type { Land } from '../../core/land';
 import type { ResidentPlace } from '../../core/residents';
 import { seedRng } from '../../core/rng';
 import { doorOf } from '../../core/townPlan';
-import { findWay, type Step } from '../../core/wayfinding';
+import { seekWay, type Step } from '../../core/wayfinding';
 import { countryOf } from '../../core/world';
-import { Figure } from './figure/figure';
+import { raiseFigure, type Figure } from './figure/figure';
 import { randomRace, type Race } from '../../core/race';
 import type { Look } from './look';
+import type { Quality } from './quality';
+import type { Work } from './work';
 
 /** Townsfolk out and about in each size of settlement. */
 const PEOPLE = { village: 9, town: 18, city: 28 } as const;
@@ -28,6 +30,10 @@ const VANISH = 130;
 /** People farther than this from the player are not animated, and farther still not drawn. */
 const ANIMATE_WITHIN = 75;
 const DRAW_WITHIN = 170;
+/** People in less detail move only every so many frames. */
+const COARSE_EVERY = 3;
+/** Once drawn in less detail, someone must come this share nearer to change back, so nobody flickers. */
+const RETURN = 0.85;
 /** Hours between which most people are out. */
 const MORNING = 6;
 const NIGHT = 21;
@@ -63,6 +69,10 @@ interface Walking extends Person {
   indoors: boolean;
   /** For residents: the spot they were last sent to. */
   sentTo?: Step;
+  /** Seconds since they were last animated. */
+  stale: number;
+  /** Which frames are theirs, when not all are. */
+  readonly turn: number;
 }
 
 /** What the crowd needs to know each frame. */
@@ -74,6 +84,10 @@ export interface CrowdMoment {
   /** The hour of the day, 0 to 24. */
   readonly hour: number;
   readonly residents: readonly ResidentPlace[];
+  /** How far a spot is from the camera, or infinity if it is out of view. */
+  readonly seenFrom: (x: number, y: number, z: number) => number;
+  /** Until when people may be made and ways worked out, as `performance.now()` counts. */
+  readonly deadline: number;
 }
 
 /** The people around the player. */
@@ -86,9 +100,15 @@ export class Crowd {
   #dice = new Dice(seedRng('crowd'));
   #townId: string | undefined;
   #people: Walking[] = [];
-  /** People still to be made, one a frame. */
-  #waiting: (() => Walking)[] = [];
+  /** People still to be made. */
+  #waiting: Work<Walking>[] = [];
+  /** Someone working out a way. Only one does at a time. */
+  #seeking:
+    { readonly person: Walking; readonly work: Work<Step[]>; readonly bed: boolean } | undefined;
   #stops: { at: Step; face: number }[] = [];
+  #out: readonly Person[] = [];
+  #frame = 0;
+  #quality: Quality;
 
   readonly #races: Readonly<Record<string, Race>>;
 
@@ -97,7 +117,9 @@ export class Crowd {
     look: Look,
     heightAt: (x: number, z: number) => number,
     races: Readonly<Record<string, Race>>,
+    quality: Quality,
   ) {
+    this.#quality = quality;
     this.#races = races;
     this.#land = land;
     this.#look = look;
@@ -106,7 +128,17 @@ export class Crowd {
 
   /** Everyone who can be seen now. */
   get people(): readonly Person[] {
-    return this.#people.filter((p) => !p.indoors);
+    return this.#out;
+  }
+
+  /** Whether people are still to be made. */
+  get busy(): boolean {
+    return this.#waiting.length > 0;
+  }
+
+  /** Takes the settings that concern people. How many are about changes in the next settlement. */
+  configure(quality: Quality): void {
+    this.#quality = quality;
   }
 
   /** Moves everyone on. */
@@ -118,15 +150,39 @@ export class Crowd {
       const near = this.#land.towns.find((t) => Math.hypot(t.x - x, t.z - z) < t.radius + APPEAR);
       if (near) this.#gather(near, moment);
     }
-    const next = this.#waiting.shift();
-    if (next) this.#people.push(next());
-
-    let planned = false;
+    this.#makeSome(moment.deadline);
     for (const person of this.#people) {
-      // Working out a way takes a moment, so only one person does it each frame.
-      if (person.way.length === 0 && !planned) planned = this.#decide(person, moment);
+      if (person.way.length === 0 && this.#seeking?.person !== person) this.#decide(person, moment);
       this.#move(person, moment);
     }
+    this.#seek(moment.deadline);
+    this.#frame += 1;
+    // Made anew only when someone comes or goes.
+    const out = this.#people.filter((p) => !p.indoors);
+    if (out.length !== this.#out.length || out.some((p, i) => p !== this.#out[i])) this.#out = out;
+  }
+
+  /** Makes people for as long as there is time. */
+  #makeSome(deadline: number): void {
+    while (this.#waiting[0] && performance.now() < deadline) {
+      const step = this.#waiting[0].next();
+      if (!step.done) continue;
+      this.#people.push(step.value);
+      this.#waiting.shift();
+    }
+  }
+
+  /** Goes on with working out a way, at least a little, and sends whoever asked on it. */
+  #seek(deadline: number): void {
+    if (!this.#seeking) return;
+    const { person, work, bed } = this.#seeking;
+    let step = work.next();
+    while (!step.done && performance.now() < deadline) step = work.next();
+    if (!step.done) return;
+    this.#seeking = undefined;
+    person.way = step.value;
+    // Whoever cannot find the way home still should not stand outside all night.
+    if (bed && person.way.length === 0) person.indoors = true;
   }
 
   /** Turns someone toward a spot and has them stop for a while. */
@@ -134,6 +190,7 @@ export class Crowd {
     const walking = this.#people.find((p) => p === person);
     if (!walking) return;
     walking.way = [];
+    if (this.#seeking?.person === walking) this.#seeking = undefined;
     walking.rest = 5;
     walking.face = Math.atan2(x - walking.x, z - walking.z);
     walking.figure.play('talk', { loop: true });
@@ -149,7 +206,9 @@ export class Crowd {
       person.figure.dispose();
     }
     this.#people = [];
+    this.#out = [];
     this.#waiting = [];
+    this.#seeking = undefined;
     this.#townId = undefined;
   }
 
@@ -187,37 +246,50 @@ export class Crowd {
 
     for (const place of residents) {
       if (place.settlementId === settlement.id) {
-        this.#waiting.push(() => this.#makeResident(place));
+        this.#waiting.push(this.#makeResident(place));
       }
     }
     const night = isNight(hour);
-    for (let i = 0; i < PEOPLE[settlement.kind]; i++) {
-      this.#waiting.push(() => {
-        const race = randomRace(dice, this.#races, cultureId);
-        const appearance = randomAppearance(dice, cultureId, race.looks);
-        const outfit = townsfolkOutfit(dice, cultureId, appearance.form);
-        const home = dice.pick(doors).at;
-        const owl = dice.chance(NIGHT_OWLS * 100);
-        const start = dice.pick(this.#stops);
-        return this.#make(`folk-${i}`, new Figure(appearance, outfit, this.#look), {
-          at: night ? home : start.at,
-          face: start.face,
-          home,
-          owl,
-          indoors: night && !owl,
-          rest: dice.int(0, 12),
-          pace: dice.int(11, 16) / 10,
-        });
-      });
+    for (let i = 0; i < PEOPLE[settlement.kind] * this.#quality.folk; i++) {
+      this.#waiting.push(this.#makeFolk(`folk-${i}`, dice, cultureId, doors, night));
     }
   }
 
-  #makeResident(place: ResidentPlace): Walking {
+  /** Makes one of the townsfolk. */
+  *#makeFolk(
+    id: string,
+    dice: Dice,
+    cultureId: string,
+    doors: readonly { at: Step }[],
+    night: boolean,
+  ): Work<Walking> {
+    const race = randomRace(dice, this.#races, cultureId);
+    const appearance = randomAppearance(dice, cultureId, race.looks);
+    const outfit = townsfolkOutfit(dice, cultureId, appearance.form);
+    const home = dice.pick(doors).at;
+    const owl = dice.chance(NIGHT_OWLS * 100);
+    const start = dice.pick(this.#stops);
+    const rest = dice.int(0, 12);
+    const pace = dice.int(11, 16) / 10;
+    const figure = yield* raiseFigure(appearance, outfit, this.#look);
+    return this.#make(id, figure, {
+      at: night ? home : start.at,
+      face: start.face,
+      home,
+      owl,
+      indoors: night && !owl,
+      rest,
+      pace,
+    });
+  }
+
+  *#makeResident(place: ResidentPlace): Work<Walking> {
     const { resident, x, z, faceX, faceZ } = place;
     const outfit = { ...emptyOutfit(), ...resident.outfit };
+    const figure = yield* raiseFigure(resident.appearance, outfit, this.#look);
     const person = this.#make(
       resident.id,
-      new Figure(resident.appearance, outfit, this.#look),
+      figure,
       {
         at: { x, z },
         face: Math.atan2(faceX, faceZ),
@@ -258,28 +330,31 @@ export class Crowd {
       facing: face,
       face,
       way: [],
+      stale: 0,
+      turn: this.#people.length,
       ...rest,
     };
   }
 
-  /** Gives someone who has arrived a new errand, once rested. Returns whether a way was worked out. */
-  #decide(person: Walking, { seconds, hour, residents }: CrowdMoment): boolean {
+  /** Gives someone who has arrived a new errand, once rested. */
+  #decide(person: Walking, { seconds, hour, residents }: CrowdMoment): void {
     if (person.resident) {
       const place = residents.find((r) => r.resident === person.resident);
-      if (!place) return false;
+      if (!place) return;
       const { x, z } = place;
       if (person.sentTo?.x === x && person.sentTo.z === z) {
         person.indoors = place.indoors;
-        return false;
+        return;
       }
+      if (this.#seeking) return;
       person.indoors = false;
       person.sentTo = { x, z };
       person.face = Math.atan2(place.faceX, place.faceZ);
-      person.way = findWay(this.#land, person, place);
-      return true;
+      this.#seeking = { person, work: seekWay(this.#land, person, place), bed: false };
+      return;
     }
     person.rest -= seconds;
-    if (person.rest > 0) return false;
+    if (person.rest > 0 || this.#seeking) return;
     person.rest = this.#dice.int(...REST);
 
     const bedtime = isNight(hour) && !person.owl;
@@ -287,13 +362,11 @@ export class Crowd {
       const { home } = person;
       if (Math.hypot(home.x - person.x, home.z - person.z) < 1.2) {
         person.indoors = true;
-        return false;
+        return;
       }
       person.face = undefined;
-      person.way = findWay(this.#land, person, home);
-      // Whoever cannot find the way home still should not stand outside all night.
-      if (person.way.length === 0) person.indoors = true;
-      return true;
+      this.#seeking = { person, work: seekWay(this.#land, person, home), bed: true };
+      return;
     }
     person.indoors = false;
     // Safe to pick: people are only made where there are stops.
@@ -303,12 +376,12 @@ export class Crowd {
       z: stop.at.z + this.#dice.int(-8, 8) / 10,
     };
     person.face = stop.face;
-    person.way = findWay(this.#land, person, spot);
-    return true;
+    this.#seeking = { person, work: seekWay(this.#land, person, spot), bed: false };
   }
 
   /** Walks someone along their way, and animates them if they are near enough to see. */
-  #move(person: Walking, { seconds, x, z }: CrowdMoment): void {
+  #move(person: Walking, moment: CrowdMoment): void {
+    const { seconds, x, z } = moment;
     const { figure } = person;
     const next = person.way[0];
     let speed = 0;
@@ -332,12 +405,22 @@ export class Crowd {
     const away = Math.hypot(person.x - x, person.z - z);
     figure.group.visible = !person.indoors && away < DRAW_WITHIN;
     if (!figure.group.visible) return;
-    figure.group.position.set(person.x, this.#heightAt(person.x, person.z), person.z);
+    const y = this.#heightAt(person.x, person.z);
+    figure.group.position.set(person.x, y, person.z);
     figure.group.rotation.y = person.facing;
     if (speed > 0) figure.play('walk');
     else if (figure.pose === 'walk') figure.play('stand');
     figure.speed = speed;
-    if (away < ANIMATE_WITHIN) figure.update(seconds);
+    person.stale += seconds;
+    // Nobody out of view is animated; their shadows can wait.
+    const seen = moment.seenFrom(person.x, y, person.z);
+    if (away > ANIMATE_WITHIN || seen === Infinity) return;
+    const range = this.#quality.figureRange;
+    figure.coarse = seen > (figure.coarse ? range * RETURN : range);
+    // They take turns, so that no frame has them all.
+    if (figure.coarse && (this.#frame + person.turn) % COARSE_EVERY !== 0) return;
+    figure.update(person.stale);
+    person.stale = 0;
   }
 
   #turn(person: Walking, angle: number, seconds: number): void {

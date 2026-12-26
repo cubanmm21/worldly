@@ -30,6 +30,7 @@ import { createLook } from './look';
 import { Nature } from './nature/nature';
 import { buildMotes } from './particles';
 import { Finish } from './post';
+import type { Quality } from './quality';
 import { buildBridges } from './roads';
 import { Settlements } from './settlements';
 import { Sky } from './sky';
@@ -37,6 +38,11 @@ import { cultureAt } from './stage';
 
 /** A narrow lens, as in the game. */
 const LENS = 28;
+/** Milliseconds of each frame for building the world. */
+const BUILDING = 4;
+/** Frames drawn before measuring, while things settle, and frames measured. */
+const WARM_UP = 90;
+const MEASURED = 24;
 /** The hour of the light, low and warm: the sun is in the east or in the west. */
 const HOURS = { east: 7.9, west: 16.7 } as const;
 /** How much sunlight on their faces matters when choosing a spot. */
@@ -101,6 +107,7 @@ interface Shown {
 /** The living picture behind character creation. */
 export class Vista {
   readonly #host: HTMLElement;
+  readonly #quality: Quality;
   readonly #land: Land;
   readonly #look = createLook();
   readonly #renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -130,13 +137,17 @@ export class Vista {
   #frameGoal = { x: 0, y: 0 };
   #size = { width: 1, height: 1 };
   #last = 0;
+  #measuring:
+    { left: number; readonly times: number[]; readonly done: (frame: number) => void } | undefined;
 
   constructor(
     host: HTMLElement,
     land: Land,
     races: Readonly<Record<string, Race>>,
     onError: (error: unknown) => void,
+    quality: Quality,
   ) {
+    this.#quality = quality;
     this.#host = host;
     this.#land = land;
     const renderer = this.#renderer;
@@ -158,10 +169,14 @@ export class Vista {
       look,
       (x, z) => cultureAt(land, x, z),
       (x, z, into) => groundColour(land.groundAt(x, z), x, z, into),
+      quality,
     );
     this.#nature.clearing = (x, z) => this.#inView(x, z);
-    this.#crowd = new Crowd(land, look, surface, races);
+    this.#crowd = new Crowd(land, look, surface, races, quality);
     this.#finish = new Finish(renderer, this.#scene, this.#camera);
+    this.#finish.configure(quality);
+    this.#sky.configure(quality);
+    this.#settlements.configure(quality);
     this.#scene.add(
       this.#sky.group,
       this.#ground.group,
@@ -181,7 +196,9 @@ export class Vista {
     this.#resize();
     renderer.setAnimationLoop((now) => {
       try {
+        const began = performance.now();
         this.#draw(now);
+        this.#time(began);
       } catch (error) {
         renderer.setAnimationLoop(null);
         onError(error);
@@ -197,6 +214,14 @@ export class Vista {
     if (view.cultureId !== this.#hereId) this.#travel(view.cultureId, first);
     if (view.shot !== before) this.#spin = 0;
     this.#cast(view.people);
+  }
+
+  /**
+   * Measures how long this computer takes to draw a frame, once the picture
+   * has settled, and gives the time in milliseconds.
+   */
+  measure(done: (frame: number) => void): void {
+    this.#measuring = { left: WARM_UP + MEASURED, times: [], done };
   }
 
   /** Turns the people around, in radians. */
@@ -220,6 +245,7 @@ export class Vista {
     this.#crowd.dispose();
     this.#finish.dispose();
     this.#renderer.dispose();
+    this.#renderer.forceContextLoss();
     this.#renderer.domElement.remove();
   }
 
@@ -236,6 +262,7 @@ export class Vista {
     const y = this.#ground.surfaceAt(spot.x, spot.z);
     this.#camera.position.set(spot.x, y + 3, spot.z);
     this.#ground.settle(this.#camera.position);
+    this.#settlements.settle(spot.x, spot.z);
     this.#nature.prepare(spot.x, spot.z, 27);
   }
 
@@ -403,24 +430,50 @@ export class Vista {
 
     this.#middle.set(x, y, z);
     look.uPlayer.value.copy(this.#middle);
-    this.#ground.update(camera.position);
-    this.#settlements.update(seconds, x, z);
-    this.#nature.update(x, z, 27);
+    const start = performance.now();
+    this.#ground.update(camera.position, start + BUILDING / 2);
+    this.#settlements.update(seconds, x, z, start + BUILDING);
+    this.#nature.update(x, z, 27, start + BUILDING);
     // Townsfolk go about their day behind, seen from the town's side of the spot.
-    this.#crowd.update({ seconds, x: x - outX * 25, z: z - outZ * 25, hour, residents: [] });
+    this.#crowd.update({
+      seconds,
+      x: x - outX * 25,
+      z: z - outZ * 25,
+      hour,
+      residents: [],
+      seenFrom: (px, _, pz) => Math.hypot(px - x, pz - z) + 15,
+      deadline: start + BUILDING,
+    });
     this.#sky.update(hour, this.#middle, 30);
     this.#finish.tilt = shot.tilt;
     this.#finish.render(look.uNight.value, 0);
+  }
+
+  /** Notes how long a frame took that began at a moment, if anyone asked. */
+  #time(began: number): void {
+    const measuring = this.#measuring;
+    if (!measuring || !this.#view) return;
+    measuring.left -= 1;
+    if (measuring.left >= MEASURED) return;
+    // Reading a pixel waits for the graphics card to be done.
+    const gl = this.#renderer.getContext();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    measuring.times.push(performance.now() - began);
+    if (measuring.left > 0) return;
+    this.#measuring = undefined;
+    measuring.times.sort((a, b) => a - b);
+    measuring.done(measuring.times[Math.floor(MEASURED * 0.75)] ?? 0);
   }
 
   #resize(): void {
     const { clientWidth: width, clientHeight: height } = this.#host;
     if (width === 0 || height === 0) return;
     this.#size = { width, height };
-    const ratio = Math.min(window.devicePixelRatio, 1.5);
-    this.#renderer.setPixelRatio(ratio);
+    const ratio = Math.min(window.devicePixelRatio, this.#quality.sharpness);
+    this.#renderer.setPixelRatio(Math.max(1, ratio));
     this.#renderer.setSize(width, height);
-    this.#finish.resize(width, height, ratio);
+    this.#finish.resize(width * ratio, height * ratio);
+    this.#look.uHeight.value = height * ratio;
     this.#camera.aspect = width / height;
     this.#camera.updateProjectionMatrix();
   }

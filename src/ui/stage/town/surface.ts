@@ -76,8 +76,30 @@ if (vTint.a > 0.01) {
   if (!(dot(normal, normal) > 0.5)) normal = vec3(0.0, 0.0, 1.0);
 }`;
 
+/** The materials of all towns under one look: for closed shapes, and for what is seen from both sides. */
+export interface TownMaterials {
+  readonly solid: MeshStandardMaterial;
+  readonly thin: MeshStandardMaterial;
+}
+
+const MADE = new WeakMap<Look, TownMaterials>();
+
+/**
+ * Gives the materials of towns. They are shared and kept for as long as the
+ * look is: if the last town took them along, the next would have to wait for
+ * its shaders to be compiled again.
+ */
+export function townMaterials(look: Look): TownMaterials {
+  let made = MADE.get(look);
+  if (!made) {
+    made = { solid: townMaterial(look, false), thin: townMaterial(look, true) };
+    MADE.set(look, made);
+  }
+  return made;
+}
+
 /** The material of a town's shapes. `thin` is for what is seen from both sides. */
-export function townMaterial(look: Look, thin: boolean): MeshStandardMaterial {
+function townMaterial(look: Look, thin: boolean): MeshStandardMaterial {
   return dress(
     new MeshStandardMaterial({ roughness: 0.93, side: thin ? DoubleSide : FrontSide }),
     look,

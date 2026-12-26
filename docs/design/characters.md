@@ -60,7 +60,7 @@ craft from history, never a real nation's story.
 
 Nobody starts with a class (the owner's direction, 2026-12-26). Everyone sets
 out as a **Wanderer**: a staff, a knife, a little Survival and Athletics, and
-Grit. The **Adventurers' Company** keeps a chapter at the inn of the first
+Grit. The **Adventurers' Company** keeps a chapter beside the inn of the first
 village; joining is what the first hours lead to, and there a Wanderer takes up
 their **first calling**: Fighter, Ranger, or Scholar. What they learned as a
 Wanderer stays, and the calling adds to it (`takeFirstCalling`). Odile keeps

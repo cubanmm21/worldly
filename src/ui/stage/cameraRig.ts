@@ -3,9 +3,10 @@
  * the whole world. Only its distance changes; the angle and the view follow
  * from that, smoothly, so near and far are one unbroken movement.
  *
- * Depends on: three.js.
+ * Depends on: three.js, ground.ts (how far there is ground).
  */
 import { PerspectiveCamera, Vector3 } from 'three';
+import { GROUND } from './ground';
 
 /** The nearest and farthest the camera goes from what it looks at, in metres. */
 export const NEAREST = 7;
@@ -93,6 +94,7 @@ export class CameraRig {
     this.#follow.z += (target.z - this.#follow.z) * ease(9);
     this.#follow.y += (target.y - this.#follow.y) * ease(5);
     this.focus.copy(this.#follow).add(this.offset);
+    this.#stayInside();
     if (this.offset.lengthSq() > 1)
       this.focus.y = Math.max(0, groundAt(this.focus.x, this.focus.z));
 
@@ -125,6 +127,17 @@ export class CameraRig {
       camera.far = Math.max(6000, this.#distance * 4);
       camera.updateProjectionMatrix();
     }
+  }
+
+  /** Keeps the view of the map off the edge of the sea, beyond which there is nothing. */
+  #stayInside(): void {
+    if (this.#distance < 2000) return;
+    const high = this.#distance * Math.tan((LENS * Math.PI) / 360);
+    const { x, z, size } = GROUND;
+    const within = (at: number, from: number, half: number): number =>
+      half * 2 >= size ? from + size / 2 : Math.min(from + size - half, Math.max(from + half, at));
+    this.focus.x = within(this.focus.x, x, high * this.camera.aspect * 1.05);
+    this.focus.z = within(this.focus.z, z, high * 1.15);
   }
 
   /** The tilt for the current distance, blended between the listed ones. */

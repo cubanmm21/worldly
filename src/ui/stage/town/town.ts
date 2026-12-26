@@ -1,6 +1,7 @@
 /**
- * Towns: turns a town plan into one 3D model. Every building, fixture, and
- * field goes into a single pair of meshes, so even a city is two draw calls.
+ * Towns: turns a town plan into one 3D model. All buildings, fixtures,
+ * and fields are joined, then cut into blocks of ground, so that what is out
+ * of view is not drawn.
  *
  * Depends on: three.js, core/townPlan.ts (the layout), look.ts, and the
  * building kit in this folder.
@@ -9,12 +10,13 @@ import { Group, Mesh, Vector3 } from 'three';
 import type { Building, TownPlan } from '../../../core/townPlan';
 import type { Look } from '../look';
 import { hash } from '../random';
+import type { Work } from '../work';
 import { layField } from './fields';
 import { placeFixture } from './fixtures';
 import { Mason } from './mason';
 import { Site, type Marks } from './site';
 import { styleOf } from './styles';
-import { townMaterial } from './surface';
+import { townMaterials } from './surface';
 import { buildTower, buildWall } from './walls';
 
 /** A settlement, ready to be put in the scene. */
@@ -34,13 +36,13 @@ export interface TownModel {
 /** Any spot that faces a way. */
 type Facing = Pick<Building, 'x' | 'z' | 'faceX' | 'faceZ'>;
 
-/** Builds a settlement in the style of a culture. */
-export function buildTown(
+/** Builds a settlement in the style of a culture, a building at a time. */
+export function* raiseTown(
   plan: TownPlan,
   cultureId: string,
   heightAt: (x: number, z: number) => number,
   look: Look,
-): TownModel {
+): Work<TownModel> {
   const style = styleOf(cultureId);
   const mason = new Mason();
   const marks: Marks = { lamps: [], smoke: [] };
@@ -55,6 +57,7 @@ export function buildTown(
     mason.at(f.x - plan.x, y - level, f.z - plan.z, Math.atan2(f.faceX, f.faceZ), build);
 
   for (const b of plan.buildings) {
+    yield;
     const ground = groundAround(b, 0);
     const [w, d] = [b.width / 2, b.depth / 2];
     const seed = Math.floor(hash(Math.round(b.x * 10), Math.round(b.z * 10)) * 100000);
@@ -76,6 +79,7 @@ export function buildTown(
     inFrame(b, floor, () => (b.use === 'tower' ? buildTower(site, style) : style.build(site)));
   }
 
+  yield;
   for (const f of plan.fixtures) {
     const y = heightAt(f.x, f.z);
     const site = new Site(
@@ -89,17 +93,21 @@ export function buildTown(
     inFrame(f, y, () => placeFixture(site, f.kind, style));
   }
   for (const f of plan.fields) {
+    yield;
     const y = heightAt(f.x, f.z);
     mason.shiftU = 0;
     inFrame(f, y, () => layField(mason, f, style, groundAround(f, y)));
   }
 
-  const { solid, thin, triangles } = mason.finish();
+  const { solid, thin, triangles } = yield* mason.finish();
   const group = new Group();
   group.name = `town-${cultureId}`;
   group.position.set(plan.x, level, plan.z);
-  const materials = [townMaterial(look, false), townMaterial(look, true)] as const;
-  const meshes = [new Mesh(solid, materials[0]), new Mesh(thin, materials[1])];
+  const materials = townMaterials(look);
+  const meshes = [
+    ...solid.map((block) => new Mesh(block, materials.solid)),
+    ...thin.map((block) => new Mesh(block, materials.thin)),
+  ];
   for (const mesh of meshes) {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -112,9 +120,7 @@ export function buildTown(
     smoke: marks.smoke.map(inWorld),
     triangles,
     dispose: () => {
-      solid.dispose();
-      thin.dispose();
-      for (const material of materials) material.dispose();
+      for (const { geometry } of meshes) geometry.dispose();
       group.removeFromParent();
     },
   };

@@ -25,7 +25,8 @@ import { generateWorld } from '../../../core/worldgen';
 import type { Exhibit } from '../gallery';
 import { dress, type Look } from '../look';
 import { skinTexture } from './skins';
-import { buildTown, type TownModel } from './town';
+import { raiseTown, type TownModel } from './town';
+import { finishNow } from '../work';
 
 const query = new URLSearchParams(location.search);
 const culture = query.get('culture') ?? 'aldermark';
@@ -74,7 +75,7 @@ function timed(plan: TownPlan, heightAt: (x: number, z: number) => number, look:
   const before = performance.now();
   skinTexture();
   const start = performance.now();
-  const model = buildTown(plan, culture, heightAt, look);
+  const model = finishNow(raiseTown(plan, culture, heightAt, look));
   const took = (performance.now() - start).toFixed(0);
   const report = `${culture}: ${model.triangles} triangles, ${took} ms (and ${(start - before).toFixed(0)} ms once for textures), ${plan.buildings.length} buildings, ${model.lamps.length} lamps`;
   document.title = report;

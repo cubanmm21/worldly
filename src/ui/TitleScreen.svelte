@@ -4,18 +4,21 @@
   because it cannot be undone. Damaged saves are listed with the reason and
   can only be deleted.
 
-  Depends on: game.svelte.ts (the session) and content/assets.ts (the
+  Depends on: Settings, game.svelte.ts (the session) and content/assets.ts (the
   divider ornament).
 -->
 <script lang="ts">
   import { assetUrl } from '../content/assets';
   import type { GameSession } from './game.svelte';
+  import Settings from './Settings.svelte';
 
   /** The game session. */
   let { session }: { session: GameSession } = $props();
 
   /** The save ID waiting for delete confirmation, if any. */
   let confirming = $state<string | undefined>(undefined);
+
+  let changing = $state(false);
 </script>
 
 <div class="book single">
@@ -30,59 +33,66 @@
       <p class="problem" role="alert">{session.problem}</p>
     {/if}
 
-    <p>
-      <button class="link-button new-game" onclick={() => session.showNewGame()}>New game</button>
-    </p>
+    {#if changing}
+      <Settings close={() => (changing = false)} />
+    {:else}
+      <p>
+        <button class="link-button new-game" onclick={() => session.showNewGame()}>New game</button>
+      </p>
 
-    <section aria-labelledby="characters-heading">
-      <h2 id="characters-heading">Characters</h2>
-      {#if session.loading}
-        <p>Opening the book…</p>
-      {:else if session.characters.length === 0}
-        <p class="quiet">No one has set out yet.</p>
-      {:else}
-        <ul>
-          {#each session.characters as character (character.saveId)}
-            <li>
-              {#if character.ok}
-                <span class="name">{character.name}</span>
-                <span class="quiet">near {character.place}, day {character.day}</span>
-              {:else}
-                <span class="name">{character.saveId}</span>
-                <span class="quiet">Cannot be played. {character.problem}</span>
-              {/if}
-              <span class="actions">
-                {#if confirming === character.saveId}
-                  <span>Delete forever? This cannot be undone.</span>
-                  <button
-                    class="link-button"
-                    onclick={() => {
-                      confirming = undefined;
-                      void session.deleteCharacter(character.saveId);
-                    }}
-                  >
-                    Yes, delete
-                  </button>
-                  <button class="link-button" onclick={() => (confirming = undefined)}>Keep</button>
+      <section aria-labelledby="characters-heading">
+        <h2 id="characters-heading">Characters</h2>
+        {#if session.loading}
+          <p>Opening the book…</p>
+        {:else if session.characters.length === 0}
+          <p class="quiet">No one has set out yet.</p>
+        {:else}
+          <ul>
+            {#each session.characters as character (character.saveId)}
+              <li>
+                {#if character.ok}
+                  <span class="name">{character.name}</span>
+                  <span class="quiet">near {character.place}, day {character.day}</span>
                 {:else}
-                  {#if character.ok}
+                  <span class="name">{character.saveId}</span>
+                  <span class="quiet">Cannot be played. {character.problem}</span>
+                {/if}
+                <span class="actions">
+                  {#if confirming === character.saveId}
+                    <span>Delete forever? This cannot be undone.</span>
                     <button
                       class="link-button"
-                      onclick={() => void session.continueGame(character.saveId)}
+                      onclick={() => {
+                        confirming = undefined;
+                        void session.deleteCharacter(character.saveId);
+                      }}
                     >
-                      Continue
+                      Yes, delete
+                    </button>
+                    <button class="link-button" onclick={() => (confirming = undefined)}>
+                      Keep
+                    </button>
+                  {:else}
+                    {#if character.ok}
+                      <button
+                        class="link-button"
+                        onclick={() => void session.continueGame(character.saveId)}
+                      >
+                        Continue
+                      </button>
+                    {/if}
+                    <button class="link-button" onclick={() => (confirming = character.saveId)}>
+                      Delete
                     </button>
                   {/if}
-                  <button class="link-button" onclick={() => (confirming = character.saveId)}>
-                    Delete
-                  </button>
-                {/if}
-              </span>
-            </li>
-          {/each}
-        </ul>
-      {/if}
-    </section>
+                </span>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </section>
+      <p><button class="link-button" onclick={() => (changing = true)}>Settings</button></p>
+    {/if}
   </article>
 </div>
 

@@ -25,7 +25,7 @@ import type { Impostor, ImpostorSet } from './impostors';
 import type { Skin } from './materials';
 import { SCRUB_CELL, TREE_CELL, type Planted, type Planter } from './planter';
 import type { ModelSet } from './species';
-import { awayFrom, squaresAround, type Layer, type Work } from './work';
+import { awayFrom, squaresAround, type Layer, type Work } from '../work';
 
 /** The side of a quarter, which holds near models, in metres. A multiple of `TREE_CELL`. */
 const QUARTER = 96;

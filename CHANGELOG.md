@@ -45,8 +45,17 @@ Rules:
 ### Fixed
 - The whole 3D world was built anew whenever anything in the game changed:
   every tick of the clock and every few steps. It is now built once (M1-06).
+- Stutters when nearing a town, when many people set out at once, and when new
+  land came into view: that work is now spread over many frames (M1-09).
+- The edge of the world no longer shows beside the map (M1-09).
 
 ### Added
+- Settings, from the main menu and while playing: four graphics presets, a
+  level for each part of the picture, a frame limit, music, and full screen.
+  The first start picks a preset that suits the machine, and F3 shows how fast
+  the game runs (M1-09).
+- The design of Ashfield, the first village, held by the Royal Army on the
+  evening the game begins (docs only; M1-11).
 - Three dogs in the first village of every world: Noxus, Nezuko, and Toqui,
   each with their own looks and habits. They can be petted (M1-08).
 - Clothes and armour in layers that follow the shape of every body (M1-08).

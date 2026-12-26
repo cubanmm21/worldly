@@ -1,15 +1,19 @@
 /**
  * Keeps the settlements around the player built, with their smoke and their
- * lamplight, and drops those far behind. One is built at a time.
+ * lamplight, and drops those far behind. One is built at a time, a little in
+ * each frame.
  *
- * Depends on: three.js, core/land.ts, look.ts, particles.ts, town/town.ts.
+ * Depends on: three.js, core/land.ts, look.ts, particles.ts, quality.ts,
+ * town/town.ts, work.ts.
  */
-import { Group, PointLight, Vector3, type Points, type ShaderMaterial } from 'three';
+import { Group, PointLight, Vector3, type Points } from 'three';
 import type { Land } from '../../core/land';
 import { countryOf } from '../../core/world';
 import type { Look } from './look';
 import { buildSmoke } from './particles';
-import { buildTown, type TownModel } from './town/town';
+import type { Quality } from './quality';
+import { raiseTown, type TownModel } from './town/town';
+import { finishNow, type Work } from './work';
 
 /** Metres from the player at which a settlement is built, and dropped. */
 const BUILD_WITHIN = 700;
@@ -34,6 +38,15 @@ export class Settlements {
   readonly #built = new Map<string, Built>();
   readonly #lights: PointLight[] = [];
   #lamps: Vector3[] = [];
+  /** The settlement being built, if any. */
+  #building: { readonly id: string; readonly work: Work } | undefined;
+  /** How many of the lights are used. */
+  #most = LAMPS;
+  /** The nearest lamps and how far they are, nearest first. Kept, so that no frame makes new lists. */
+  readonly #near: { at: Vector3 | undefined; away: number }[] = Array.from(
+    { length: LAMPS + 1 },
+    () => ({ at: undefined, away: Infinity }),
+  );
 
   constructor(land: Land, look: Look, heightAt: (x: number, z: number) => number) {
     this.#land = land;
@@ -46,17 +59,40 @@ export class Settlements {
     }
   }
 
-  /** Builds and drops what the player's place calls for, and lights the nearest lamps. */
-  update(seconds: number, x: number, z: number): void {
-    let nearest: { town: Land['towns'][number]; away: number } | undefined;
-    for (const town of this.#land.towns) {
-      const { id } = town.settlement;
-      const away = Math.hypot(town.x - x, town.z - z) - town.radius;
-      if (away > DROP_BEYOND) this.#drop(id);
-      if (away > BUILD_WITHIN || this.#built.has(id)) continue;
-      if (!nearest || away < nearest.away) nearest = { town, away };
+  /** Whether a settlement is still being built. */
+  get busy(): boolean {
+    return this.#building !== undefined;
+  }
+
+  /** Takes the settings that concern lamps. */
+  configure({ lamps }: Quality): void {
+    this.#most = Math.min(LAMPS, lamps);
+  }
+
+  /** Builds everything near a spot at once, for the first frame. */
+  settle(x: number, z: number): void {
+    for (let town = this.#missing(x, z); town; town = this.#missing(x, z)) {
+      this.#building = undefined;
+      finishNow(this.#build(town));
     }
-    if (nearest) this.#build(nearest.town);
+  }
+
+  /**
+   * Drops what is far behind, lights the nearest lamps, and builds what is
+   * missing until `deadline` (as `performance.now()` counts).
+   */
+  update(seconds: number, x: number, z: number, deadline: number): void {
+    for (const town of this.#land.towns) {
+      const away = Math.hypot(town.x - x, town.z - z) - town.radius;
+      if (away > DROP_BEYOND) this.#drop(town.settlement.id);
+    }
+    if (!this.#building) {
+      const town = this.#missing(x, z);
+      if (town) this.#building = { id: town.settlement.id, work: this.#build(town) };
+    }
+    while (this.#building && performance.now() < deadline) {
+      if (this.#building.work.next().done) this.#building = undefined;
+    }
     for (const { model } of this.#built.values()) model.update?.(seconds);
     this.#light(x, z);
   }
@@ -65,10 +101,22 @@ export class Settlements {
     for (const id of [...this.#built.keys()]) this.#drop(id);
   }
 
-  #build(town: Land['towns'][number]): void {
+  /** The nearest settlement that should be there and is not. */
+  #missing(x: number, z: number): Land['towns'][number] | undefined {
+    let nearest: Land['towns'][number] | undefined;
+    let best = BUILD_WITHIN;
+    for (const town of this.#land.towns) {
+      const away = Math.hypot(town.x - x, town.z - z) - town.radius;
+      if (away > best || this.#built.has(town.settlement.id)) continue;
+      [best, nearest] = [away, town];
+    }
+    return nearest;
+  }
+
+  *#build(town: Land['towns'][number]): Work {
     const { world } = this.#land;
     const { settlement } = town;
-    const model = buildTown(
+    const model = yield* raiseTown(
       this.#land.planOf(settlement.id),
       countryOf(world, settlement).cultureId,
       this.#heightAt,
@@ -81,12 +129,12 @@ export class Settlements {
   }
 
   #drop(id: string): void {
+    if (this.#building?.id === id) this.#building = undefined;
     const built = this.#built.get(id);
     if (!built) return;
     built.model.dispose();
     built.smoke.removeFromParent();
     built.smoke.geometry.dispose();
-    (built.smoke.material as ShaderMaterial).dispose();
     this.#built.delete(id);
     this.#lamps = [...this.#built.values()].flatMap((b) => b.model.lamps);
   }
@@ -94,15 +142,26 @@ export class Settlements {
   /** Puts the few real lights at the lamps nearest the player, fading at the edge of reach. */
   #light(x: number, z: number): void {
     const night = this.#look.uNight.value;
-    const near = this.#lamps
-      .map((at) => ({ at, away: Math.hypot(at.x - x, at.z - z) }))
-      .sort((a, b) => a.away - b.away)
-      .slice(0, LAMPS + 1);
+    if (night < 0.02) {
+      for (const light of this.#lights) light.intensity = 0;
+      return;
+    }
+    const near = this.#near;
+    for (const one of near) Object.assign(one, { at: undefined, away: Infinity });
+    for (const at of this.#lamps) {
+      const away = Math.hypot(at.x - x, at.z - z);
+      let i = this.#most;
+      if (away >= (near[i]?.away ?? 0)) continue;
+      // Moves farther ones down to make room.
+      for (; i > 0 && away < (near[i - 1]?.away ?? 0); i--)
+        Object.assign(near[i] ?? {}, near[i - 1]);
+      Object.assign(near[i] ?? {}, { at, away });
+    }
     // The first lamp left out sets where the others must have faded away, so none pops.
-    const edge = near[LAMPS]?.away ?? Infinity;
+    const edge = near[this.#most]?.away ?? Infinity;
     this.#lights.forEach((light, i) => {
       const lamp = near[i];
-      if (!lamp || night < 0.02) {
+      if (!lamp?.at || i >= this.#most) {
         light.intensity = 0;
         return;
       }

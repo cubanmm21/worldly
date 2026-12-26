@@ -4,7 +4,7 @@
   them; each step is a file of its own.
 
   Depends on: draft.svelte.ts, the step components, stage/vista.ts, core
-  (worldgen, land), and game.svelte.ts (the session).
+  (worldgen, land), graphics.svelte.ts, and game.svelte.ts (the session).
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
@@ -16,6 +16,7 @@
   import { seedRng } from '../../core/rng';
   import { generateWorld } from '../../core/worldgen';
   import type { GameSession } from '../game.svelte';
+  import { graphics } from '../graphics.svelte';
   import { BLINK, Vista, type Shot, type Standing, type View } from '../stage/vista';
   import BackgroundStep from './BackgroundStep.svelte';
   import { Draft } from './draft.svelte';
@@ -145,7 +146,8 @@
       const made = landOf({ seed, world });
       if (gone || !host) return;
       land = made;
-      vista = new Vista(host, made, session.content.races, failed);
+      vista = new Vista(host, made, session.content.races, failed, graphics.quality);
+      if (!graphics.settled) vista.measure((frame) => graphics.suit(frame));
     }, 60);
     return () => {
       gone = true;

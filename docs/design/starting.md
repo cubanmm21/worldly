@@ -96,6 +96,11 @@ seal, and each is remembered.
 - At the tavern the person waiting is not who the letter said. What happens
   there leads into the **first quest** (M5) and is the first thread of the
   rebellion (M7).
+- The village is **Ashfield**, on the evening before a royal battle group
+  marches ([ashfield.md](ashfield.md)). Soldiers check everyone at the bridge
+  and nobody leaves without a pass, which is why the courier dares not go in.
+  The chapter has a house of its own beside the tavern, and its people are
+  hired as the army's expeditioners.
 - Refusing is allowed. Then the matter finds the hero later, in a worse way.
 
 The opening can be skipped with any key.

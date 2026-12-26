@@ -18,22 +18,22 @@ import {
   Vector3,
 } from 'three';
 import type { Land } from '../../core/land';
+import type { Building } from '../../core/townPlan';
 import { groundColour } from './groundColour';
 import { paintGround, TILE_METRES } from './groundTextures';
 import { dress, type Look } from './look';
+import { finishNow, type Work } from './work';
 
 /** The square that covers the whole world and the sea around it, in metres. */
-const ROOT = { x: -1400, z: -3200, size: 12800 };
+export const GROUND = { x: -1400, z: -3200, size: 12800 };
 /** How many times it is halved for the finest squares. */
 const DEEPEST = 8;
 /** Pieces along each side of a square. */
 const PIECES = 40;
 /** The finest spacing of points, in metres. */
-const FINEST = ROOT.size / 2 ** DEEPEST / PIECES;
+const FINEST = GROUND.size / 2 ** DEEPEST / PIECES;
 /** A square is split when the camera is nearer than this many times its size. */
 const SPLIT = 1.7;
-/** Milliseconds spent building squares in one frame. */
-const BUDGET = 5;
 /** Frames a square may go unused before it is thrown away. */
 const KEEP_FRAMES = 600;
 
@@ -163,10 +163,14 @@ export class Ground {
   readonly #textures = paintGround();
   #frame = 0;
   #shown = new Set<Square>();
+  /** Whether something in view is still to be built. */
+  busy = false;
+  /** The square being built, if any. */
+  #building: { readonly square: Square; readonly work: Work } | undefined;
 
   constructor(land: Land, look: Look) {
     this.#land = land;
-    this.#root = square(0, ROOT.x, ROOT.z, ROOT.size);
+    this.#root = square(0, GROUND.x, GROUND.z, GROUND.size);
     this.#index = triangles();
     this.#groundMaterial = dress(
       new MeshStandardMaterial({ vertexColors: true, roughness: 1 }),
@@ -196,8 +200,11 @@ export class Ground {
     );
   }
 
-  /** Builds and shows the right squares for where the camera is. */
-  update(camera: Vector3): void {
+  /**
+   * Shows the right squares for where the camera is, and builds missing ones
+   * until `deadline` (as `performance.now()` counts).
+   */
+  update(camera: Vector3, deadline: number): void {
     this.#frame += 1;
     const wanted: { square: Square; urgency: number }[] = [];
     const show = new Set<Square>();
@@ -206,38 +213,45 @@ export class Ground {
     for (const now of show) if (now.parts) now.parts.visible = true;
     this.#shown = show;
 
-    wanted.sort((a, b) => a.urgency - b.urgency);
-    const start = performance.now();
-    for (const { square } of wanted) {
-      this.#build(square);
-      if (performance.now() - start > BUDGET) break;
+    if (wanted.length > 1) wanted.sort((a, b) => a.urgency - b.urgency);
+    for (let next = 0; performance.now() < deadline;) {
+      if (!this.#building) {
+        const square = wanted[next++]?.square;
+        if (!square) break;
+        // It may have been finished a moment ago, in this very frame.
+        if (square.parts) continue;
+        this.#building = { square, work: this.#build(square) };
+      }
+      if (this.#building.work.next().done) this.#building = undefined;
     }
+    this.busy = wanted.length > 0;
     if (this.#frame % 120 === 0) this.#forget(this.#root);
   }
 
   /** Builds everything needed for a view at once, for the first frame. */
   settle(camera: Vector3): void {
+    this.#building = undefined;
     for (let round = 0; round <= DEEPEST + 1; round++) {
       const wanted: { square: Square; urgency: number }[] = [];
       this.#choose(this.#root, camera, new Set(), wanted);
       if (wanted.length === 0) break;
-      for (const { square } of wanted) this.#build(square);
+      for (const { square } of wanted) finishNow(this.#build(square));
     }
-    this.update(camera);
+    this.update(camera, 0);
   }
 
   /** The height of the drawn ground at a spot. Walkers stand on this, not on the exact land. */
   surfaceAt(x: number, z: number): number {
     const road = this.#land.roadAt(x, z);
     if (road?.bridge && road.distance < 2.9) return this.#land.heightAt(x, z);
-    const u = (x - ROOT.x) / FINEST;
-    const v = (z - ROOT.z) / FINEST;
+    const u = (x - GROUND.x) / FINEST;
+    const v = (z - GROUND.z) / FINEST;
     const i = Math.floor(u);
     const j = Math.floor(v);
     const fu = u - i;
     const fv = v - j;
     const at = (a: number, b: number): number =>
-      this.#land.bedAt(ROOT.x + a * FINEST, ROOT.z + b * FINEST);
+      this.#land.bedAt(GROUND.x + a * FINEST, GROUND.z + b * FINEST);
     // The same two triangles as in `triangles`.
     if (fu + fv <= 1) {
       const corner = at(i, j);
@@ -281,14 +295,12 @@ export class Ground {
     show.add(node);
   }
 
-  /** Makes the meshes of a square. */
-  #build(node: Square): void {
+  /** Makes the meshes of a square, a row at a time. */
+  *#build(node: Square): Work {
     const land = this.#land;
     const parts = new Group();
     parts.position.set(node.x, 0, node.z);
     parts.visible = false;
-    node.parts = parts;
-    this.group.add(parts);
 
     const side = PIECES + 1;
     const step = node.size / PIECES;
@@ -299,6 +311,7 @@ export class Ground {
       for (let i = 0; i < wide; i++) {
         heights[j * wide + i] = land.bedAt(node.x + (i - 1) * step, node.z + (j - 1) * step);
       }
+      if (j % 4 === 3) yield;
     }
     const count = side * side + side * 4;
     const positions = new Float32Array(count * 3);
@@ -338,6 +351,7 @@ export class Ground {
         places.set([place.path, woods, place.paved, place.soil], n * 4);
         depths[n] = -height;
       }
+      yield;
     }
     // Skirts: the edges hang down a little, hiding gaps beside coarser squares.
     const drop = step * 1.6 + 0.4;
@@ -357,6 +371,7 @@ export class Ground {
         depths[n] = depths[from] as number;
       }
     }
+    yield;
     Object.assign(node.bounds, { low, high });
 
     const geometry = new BufferGeometry();
@@ -388,6 +403,8 @@ export class Ground {
       surface.receiveShadow = true;
       parts.add(surface);
     }
+    node.parts = parts;
+    this.group.add(parts);
   }
 
   /** The settlements whose streets or fields could cross a square. */
@@ -399,11 +416,29 @@ export class Ground {
       const reach = t.radius * 2.2 + middle;
       return Math.abs(t.x - node.x - middle) < reach && Math.abs(t.z - node.z - middle) < reach;
     });
-    return near.map((t) => ({
-      ...t,
-      paved: { village: 0, town: 0.75, city: 1 }[t.settlement.kind],
-      plan: this.#land.planOf(t.settlement.id),
-    }));
+    return near.map((t) => {
+      const plan = this.#land.planOf(t.settlement.id);
+      // Only what can touch this square, or a city would be gone through for every point.
+      const close = (reach: number) => (p: { readonly x: number; readonly z: number }) =>
+        Math.abs(p.x - node.x - middle) < middle + reach &&
+        Math.abs(p.z - node.z - middle) < middle + reach;
+      return {
+        ...t,
+        paved: { village: 0, town: 0.75, city: 1 }[t.settlement.kind],
+        squareRadius: plan.squareRadius,
+        streets: plan.streets.flat().filter(close(STREET_REACH)),
+        doors: plan.buildings
+          .filter((b) => b.use !== 'wall' && b.use !== 'tower')
+          .map((b) => ({
+            x: b.x + b.faceX * (b.depth / 2 + 1),
+            z: b.z + b.faceZ * (b.depth / 2 + 1),
+            faceX: b.faceX,
+            faceZ: b.faceZ,
+          }))
+          .filter(close(DOOR_REACH)),
+        fields: plan.fields.filter(close(FIELD_REACH)),
+      };
+    });
   }
 
   /** Throws away squares that have not been needed for a while. */
@@ -420,6 +455,7 @@ export class Ground {
   /** Frees a square and everything below it. */
   #drop(node: Square): void {
     for (const child of node.children ?? []) this.#drop(child);
+    if (this.#building?.square === node) this.#building = undefined;
     if (!node.parts) return;
     this.group.remove(node.parts);
     node.parts.traverse((part) => {
@@ -440,8 +476,17 @@ interface TownGround {
   readonly z: number;
   readonly radius: number;
   readonly paved: number;
-  readonly plan: ReturnType<Land['planOf']>;
+  readonly squareRadius: number;
+  /** Spots along the streets, the worn ground before doors, and the fields, near the square. */
+  readonly streets: readonly { readonly x: number; readonly z: number }[];
+  readonly doors: readonly Pick<Building, 'x' | 'z' | 'faceX' | 'faceZ'>[];
+  readonly fields: ReturnType<Land['planOf']>['fields'];
 }
+
+/** How far streets, doorsteps, and fields change the ground around them, in metres. */
+const STREET_REACH = 12;
+const DOOR_REACH = 8;
+const FIELD_REACH = 22;
 
 /** Adds the square, streets, yards, and fields of a settlement at a spot. */
 function shapeStreets(
@@ -450,22 +495,18 @@ function shapeStreets(
   z: number,
   place: { path: number; paved: number; soil: number },
 ): void {
-  const { plan } = town;
   const away = Math.hypot(x - town.x, z - town.z);
   if (away < town.radius * 1.1) {
-    place.path = Math.min(place.path, away - plan.squareRadius);
-    for (const street of plan.streets) {
-      for (const p of street) {
-        const d = Math.hypot(p.x - x, p.z - z) - 2.1;
-        if (d < place.path) place.path = d;
-      }
+    place.path = Math.min(place.path, away - town.squareRadius);
+    for (const p of town.streets) {
+      const d = Math.hypot(p.x - x, p.z - z) - 2.1;
+      if (d < place.path) place.path = d;
     }
     // Feet have worn the grass away around the houses.
-    for (const b of plan.buildings) {
-      if (b.use === 'wall' || b.use === 'tower') continue;
-      const dx = x - (b.x + b.faceX * (b.depth / 2 + 1));
-      const dz = z - (b.z + b.faceZ * (b.depth / 2 + 1));
-      if (Math.abs(dx) > 8 || Math.abs(dz) > 8) continue;
+    for (const b of town.doors) {
+      const dx = x - b.x;
+      const dz = z - b.z;
+      if (Math.abs(dx) > DOOR_REACH || Math.abs(dz) > DOOR_REACH) continue;
       const ahead = Math.abs(dx * b.faceX + dz * b.faceZ) - 1.6;
       const aside = Math.abs(dx * b.faceZ - dz * b.faceX) - 1;
       place.path = Math.min(place.path, Math.max(ahead, aside) + 0.2);
@@ -473,10 +514,10 @@ function shapeStreets(
     const inner = Math.max(0, Math.min(1, (town.radius * 1.02 - away) / 6));
     place.paved = town.paved * inner;
   }
-  for (const field of plan.fields) {
+  for (const field of town.fields) {
     const dx = x - field.x;
     const dz = z - field.z;
-    if (Math.abs(dx) > 22 || Math.abs(dz) > 22) continue;
+    if (Math.abs(dx) > FIELD_REACH || Math.abs(dz) > FIELD_REACH) continue;
     const ahead = field.depth / 2 - Math.abs(dx * field.faceX + dz * field.faceZ);
     const aside = field.width / 2 - Math.abs(dx * field.faceZ - dz * field.faceX);
     place.soil = Math.max(place.soil, Math.min(1, Math.max(0, Math.min(ahead, aside) + 0.5)));

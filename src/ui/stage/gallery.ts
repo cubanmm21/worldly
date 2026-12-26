@@ -81,7 +81,7 @@ const resize = (): void => {
   const ratio = Math.min(devicePixelRatio, 2);
   renderer.setPixelRatio(ratio);
   renderer.setSize(innerWidth, innerHeight);
-  finish.resize(innerWidth, innerHeight, ratio);
+  finish.resize(innerWidth * ratio, innerHeight * ratio);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 };

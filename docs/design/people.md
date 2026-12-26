@@ -72,6 +72,13 @@ world, with their own looks, haunts by day and evening, and dialogue. Adding
 one is data only. Story characters (M5, M7) will use the same thing with more
 kinds of home than the first village.
 
+## The Crown's officers
+
+Captain Vane, Lieutenants Hest, Rhys, and Mast, and Squad Leader Calt are in
+the first village and its camps from the start. They are residents like any
+other, with camps and halls as their haunts. Their looks, ways, and secrets are
+in [ashfield.md](ashfield.md).
+
 ## Townsfolk
 
 Everyone else in a settlement is generated from its culture and exists only on

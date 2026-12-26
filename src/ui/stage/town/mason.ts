@@ -9,6 +9,7 @@
  *
  * Depends on: three.js, skins.ts (the texture layers).
  */
+import type { Work } from '../work';
 import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
 import { rgb } from '../pixels';
 import { SKIN_PIXELS, type Skin, skinLayer } from './skins';
@@ -59,6 +60,9 @@ function tintOf(hex: string): readonly number[] {
   }
   return found;
 }
+
+/** The side of a block, in metres. Smaller ones leave out more, but each is another drawing. */
+const BLOCK = 40;
 
 /** Growing lists of the numbers that make up one mesh. */
 class Pile {
@@ -332,11 +336,14 @@ export class Mason {
     }
   }
 
-  /** The finished geometry. `thin` is what must be drawn from both sides. */
-  finish(): { solid: BufferGeometry; thin: BufferGeometry; triangles: number } {
+  /**
+   * The finished geometry, cut into blocks of ground so that only those in
+   * view need drawing. `thin` is what must be drawn from both sides.
+   */
+  *finish(): Work<{ solid: BufferGeometry[]; thin: BufferGeometry[]; triangles: number }> {
     return {
-      solid: toGeometry(this.#solid),
-      thin: toGeometry(this.#thin),
+      solid: yield* toBlocks(this.#solid),
+      thin: yield* toBlocks(this.#thin),
       triangles: (this.#solid.indexCount + this.#thin.indexCount) / 3,
     };
   }
@@ -389,17 +396,65 @@ export class Mason {
   }
 }
 
-/** Turns a pile into geometry, keeping only what was used. */
-function toGeometry(pile: Pile): BufferGeometry {
-  const { count } = pile;
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(pile.place.slice(0, count * 3), 3));
-  geometry.setAttribute('normal', new BufferAttribute(pile.normal.slice(0, count * 4), 4, true));
-  geometry.setAttribute('aSkinUv', new BufferAttribute(pile.skinUv.slice(0, count * 2), 2));
-  geometry.setAttribute('aTint', new BufferAttribute(pile.tint.slice(0, count * 4), 4, true));
-  geometry.setAttribute('aSkin', new BufferAttribute(pile.skin.slice(0, count * 4), 4));
-  geometry.setIndex(new BufferAttribute(pile.index.slice(0, pile.indexCount), 1));
-  return geometry;
+/** Cuts a pile into blocks. Each face goes whole to the block its first corner is in. */
+function* toBlocks(pile: Pile): Work<BufferGeometry[]> {
+  const { place, index, indexCount } = pile;
+  // Which triangles each block has, by where they start in the index.
+  const blocks = new Map<number, number[]>();
+  for (let t = 0; t < indexCount; t += 3) {
+    // Safe: every index is below `count`. Faces list their first corner first.
+    const corner = (index[t] as number) * 3;
+    const column = Math.floor((place[corner] as number) / BLOCK) + 512;
+    const row = Math.floor((place[corner + 2] as number) / BLOCK) + 512;
+    const key = row * 1024 + column;
+    const block = blocks.get(key);
+    if (block) block.push(t);
+    else blocks.set(key, [t]);
+  }
+  yield;
+  const renamed = new Int32Array(pile.count).fill(-1);
+  const found: BufferGeometry[] = [];
+  for (const triangles of blocks.values()) {
+    const corners: number[] = [];
+    const order = new Uint32Array(triangles.length * 3);
+    triangles.forEach((t, n) => {
+      for (let k = 0; k < 3; k++) {
+        const old = index[t + k] as number;
+        if (renamed[old] === -1) renamed[old] = corners.push(old) - 1;
+        order[n * 3 + k] = renamed[old] as number;
+      }
+    });
+    const take = <T extends Float32Array | Int8Array | Uint8Array>(
+      from: T,
+      into: T,
+      n: number,
+    ): T => {
+      corners.forEach((old, i) => {
+        for (let k = 0; k < n; k++) into[i * n + k] = from[old * n + k] as number;
+      });
+      return into;
+    };
+    const many = corners.length;
+    const geometry = new BufferGeometry();
+    const add = (
+      name: string,
+      values: Float32Array | Int8Array | Uint8Array,
+      n: number,
+      unit = false,
+    ): void => {
+      geometry.setAttribute(name, new BufferAttribute(values, n, unit));
+    };
+    add('position', take(place, new Float32Array(many * 3), 3), 3);
+    add('normal', take(pile.normal, new Int8Array(many * 4), 4), 4, true);
+    add('aSkinUv', take(pile.skinUv, new Float32Array(many * 2), 2), 2);
+    add('aTint', take(pile.tint, new Uint8Array(many * 4), 4), 4, true);
+    add('aSkin', take(pile.skin, new Uint8Array(many * 4), 4), 4);
+    geometry.setIndex(new BufferAttribute(many < 65536 ? new Uint16Array(order) : order, 1));
+    geometry.computeBoundingSphere();
+    found.push(geometry);
+    yield;
+  }
+  return found;
 }
 
 /** A colour made darker (below 1) by a share. */

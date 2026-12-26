@@ -15,6 +15,7 @@ import {
   type DataTexture,
 } from 'three';
 import { Painting } from '../pixels';
+import { finishNow, type Work } from '../work';
 import type { Dab, Painter } from './paint';
 import type { BoneName, Rig } from './skeleton';
 import { boneIndex } from './skeleton';
@@ -93,8 +94,12 @@ export class Sculpt {
   readonly #weights: number[] = [];
   readonly #index: number[] = [];
 
-  constructor(rig: Rig) {
+  readonly #share: number;
+
+  /** `share` below 1 makes every shape from fewer points, for figures seen from far away. */
+  constructor(rig: Rig, share = 1) {
     this.#rig = rig;
+    this.#share = share;
   }
 
   /** How many triangles have been made. */
@@ -115,11 +120,15 @@ export class Sculpt {
    * and `v` (up), both 0 to 1. `closed` joins the left edge to the right one.
    */
   surface(
-    columns: number,
-    rows: number,
+    fullColumns: number,
+    fullRows: number,
     at: (u: number, v: number) => Point,
     options: ShapeOptions & { readonly closed?: boolean },
   ): void {
+    const fewer = (full: number, least: number): number =>
+      Math.min(full, Math.max(least, Math.round(full * this.#share)));
+    const columns = fewer(fullColumns, options.closed ? 5 : 2);
+    const rows = fewer(fullRows, 2);
     const { hang, patch: worn, flat = false, warp, closed = false, rise } = options;
     const wide = columns + 1;
     const local: Point[] = [];
@@ -382,7 +391,27 @@ export class Sculpt {
 
   /** Joins everything into one geometry and paints its texture. */
   finish(): { readonly geometry: BufferGeometry; readonly texture: DataTexture } {
-    const { places, painting } = packPatches([...new Set(this.#patchOf)]);
+    return finishNow(this.finishSlowly());
+  }
+
+  /** The same as `finish`, but bit by bit. */
+  *finishSlowly(): Work<{ readonly geometry: BufferGeometry; readonly texture: DataTexture }> {
+    const packed = packPatches([...new Set(this.#patchOf)]);
+    const geometry = this.#toGeometry(packed);
+    yield;
+    const painting = yield* paintPatches(packed);
+    return { geometry, texture: painting.toTexture() };
+  }
+
+  /**
+   * Only the shape, for a coarser version of a figure. It fits the texture of
+   * the full one, because the same patches always get the same places.
+   */
+  shape(): BufferGeometry {
+    return this.#toGeometry(packPatches([...new Set(this.#patchOf)]));
+  }
+
+  #toGeometry({ places, width, height }: Packed): BufferGeometry {
     const uv: number[] = [];
     const finishes: number[] = [];
     this.#patchOf.forEach((worn, i) => {
@@ -393,7 +422,7 @@ export class Sculpt {
         worn.height - 0.02,
         Math.max(0.02, (this.#uvs[i * 2 + 1] ?? 0) * worn.height),
       );
-      uv.push((place.x + u) / painting.width, (place.y + v) / painting.height);
+      uv.push((place.x + u) / width, (place.y + v) / height);
       finishes.push(worn.finish.metal ?? 0, worn.finish.glow ?? 0);
     });
     const geometry = new BufferGeometry();
@@ -404,7 +433,7 @@ export class Sculpt {
     geometry.setAttribute('skinIndex', new Uint16BufferAttribute(this.#bones, 4));
     geometry.setAttribute('skinWeight', new Float32BufferAttribute(this.#weights, 4));
     geometry.setIndex(this.#index);
-    return { geometry, texture: painting.toTexture() };
+    return geometry;
   }
 }
 
@@ -491,11 +520,15 @@ function spread(rings: readonly Ring[], upright: boolean): readonly number[] {
 /** Pixels repeated around each patch, so neighbours do not bleed in from afar. */
 const GUTTER = 2;
 
-/** Packs patches into one picture, tallest first, in rows, and paints them. */
-function packPatches(patches: readonly Patch[]): {
+/** Where each patch goes in a picture, and the size of the picture. */
+interface Packed {
   readonly places: ReadonlyMap<Patch, { readonly x: number; readonly y: number }>;
-  readonly painting: Painting;
-} {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Packs patches into one picture, tallest first, in rows, and paints them. */
+function packPatches(patches: readonly Patch[]): Packed {
   const sorted = [...patches].sort((a, b) => b.height - a.height);
   const area = sorted.reduce((sum, p) => sum + (p.width + GUTTER * 2) * (p.height + GUTTER * 2), 0);
   let width = 128;
@@ -516,6 +549,11 @@ function packPatches(patches: readonly Patch[]): {
   }
   let height = 64;
   while (height < y + row) height *= 2;
+  return { places, width, height };
+}
+
+/** Paints every patch in its place. */
+function* paintPatches({ places, width, height }: Packed): Work<Painting> {
   const painting = new Painting(width, height);
   for (const [p, place] of places) {
     for (let py = -GUTTER; py < p.height + GUTTER; py++) {
@@ -535,6 +573,7 @@ function packPatches(patches: readonly Patch[]): {
         else painting.set(place.x + px, place.y + py, [60, 48, 44], 0);
       }
     }
+    yield;
   }
-  return { places, painting };
+  return painting;
 }

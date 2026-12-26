@@ -1,9 +1,8 @@
 # Performance and motion
 
 How the game stays smooth on ordinary computers, and how loose things move.
-Researched on 2026-12-26. **Not yet measured:** budgets and preset values
-marked "to confirm" are starting points until the overlay (step 1) has been
-run on the fixed scenes.
+Researched and measured on 2026-12-26. **Not yet tried on a laptop:** the
+numbers marked "to confirm" are starting points until someone has.
 
 ## Budgets (to confirm)
 
@@ -23,7 +22,42 @@ programs, and textures (`renderer.info.autoReset = false`, because
 post-processing renders many times a frame). Fixed scenes: town at noon, town
 at night, forest, a run across country, and zoomed all the way out.
 
+## Measured
+
+On an RTX 2070 at 1440 x 900, on High. Milliseconds are the usual and the slowest
+5% of frames; "whole" waits for the graphics card, "work" is the main thread.
+F3 shows the same numbers while playing; `src/ui/stage/trials.ts` runs these
+scenes (its opening comment says how). Run it before and after any change to
+the stage.
+
+| Scene | Before: whole / work | Draws, triangles | After: whole / work | Draws, triangles |
+|---|---|---|---|---|
+| Village, noon | 9.0, 10.7 / 4.0, 5.5 | 236, 0.87 M | 9.2, 12.4 / 4.7, 6.6 | 250, 0.84 M |
+| City, noon | 16.3, 18.4 / 10.2, 11.8 | 111, 0.91 M | 6.6, 9.1 / 2.9, 4.2 | 150, 0.71 M |
+| City, night | 7.2, 15.0 / 3.3, 10.1 | 94, 0.85 M | 6.4, 14.1 / 3.2, 9.3 | 135, 0.65 M |
+| Forest | 10.6, 13.8 / 3.2, 4.8 | 320, 1.69 M | 7.8, 9.9 / 3.1, 4.0 | 325, 1.25 M |
+| Running | 9.8, 11.6 / 3.1, 4.6 | 338, 1.64 M | 7.8, 10.6 / 3.1, 4.6 | 345, 1.22 M |
+| From afar | 6.8, 8.6 / 2.8, 4.1 | 84, 0.37 M | 6.2, 8.8 / 2.5, 3.5 | 104, 0.18 M |
+| The map | 5.2, 7.4 / 2.3, 3.4 | 39, 0.06 M | 4.7, 7.6 / 2.1, 3.2 | 38, 0.06 M |
+
+Low draws the village with 0.48 M triangles and the forest with 0.83 M. Runs
+differ by up to a millisecond or two, so the village has not changed: it is
+bound by its figures and draws, which is where to look next.
+
+Found by measuring, and worth remembering:
+
+- Every action once rebuilt the whole 3D world (`WorldView.svelte` now raises
+  an alarm if that happens again in development).
+- Ground near a city went through every street and house for every point.
+- A long search for a way took 47 ms in one frame; people were sculpted whole
+  in one frame. Both are now spread out (`seekWay`, `raiseFigure`).
+- Shaders were thrown away with the last town in reach, and compiled again at
+  the next. Materials shared by many are now kept as long as the world is.
+
 ## What we do, in order
+
+Done: 1 to 5, 7 to 9, and most of 6 and 11. Left of 6: a simple version of a
+town for far away.
 
 1. A measuring overlay and the fixed scenes.
 2. The scene gets its own multisampled target; the passes after it do not.
@@ -73,12 +107,12 @@ distance, texture atlases, shared shaders, streaming of nature.
 
 | Setting | Low | Medium | High | Ultra |
 |---|---|---|---|---|
-| Internal scale (most pixels per point) | 0.75 (1) | 1 (1) | 1 (1.5) | 1 (2) |
-| Dynamic resolution | 0.5-0.75 | 0.7-1 | 0.8-1 | off |
-| Edges | FXAA | 2 samples | 4 | 4 |
+| Most pixels per point | 0.75 | 1 | 1.5 | 2 |
+| Least share of that when slow | 65% | 70% | 70% | 100% |
+| Edges | 2 samples | 2 | 4 | 4 |
 | Shadows | 1024, every other frame | 2048 | 2048 | 4096 |
 | Lamps | 2 | 4 | 7 | 7 |
-| Grass density / range | 35% / 40 m | 65% / 55 m | 100% / 72 m | 100% / 95 m |
+| Grass density / range | 35% / 45 m | 65% / 58 m | 100% / 72 m | 100% / 95 m |
 | Full trees / far trees | 70 / 500 m | 100 / 700 m | 135 / 900 m | 180 / 1,200 m |
 | Townsfolk | 50% | 75% | 100% | 100% |
 | Character detail | low | medium | high | high |
@@ -88,8 +122,8 @@ distance, texture atlases, shared shaders, streaming of nature.
 
 Also offered: fullscreen, frame cap, brightness, reset, a frame counter, and
 reduced motion (following the system setting at first). Never choose by the
-graphics card's name: WebKit hides it. Draw a fixed scene for two seconds
-while loading and choose by the 95th percentile frame. After that only the
+graphics card's name: WebKit hides it. The first time, the living picture
+behind character creation is measured, and its frames choose the preset. After that only the
 resolution adjusts itself: down after half a second over budget, up after
 three with 15% to spare, 5% at a time. Suggest a lower preset; never switch
 silently.

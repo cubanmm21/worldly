@@ -13,6 +13,7 @@ import {
   DataTexture,
   LinearFilter,
   RedFormat,
+  ShaderChunk,
   Vector2,
   Vector3,
   type Material,
@@ -24,6 +25,8 @@ import { LAND_HEIGHT, LAND_WIDTH } from '../../core/land';
 export interface Look {
   /** Seconds since the stage opened. */
   readonly uTime: { value: number };
+  /** The height of the drawn picture in pixels, for things sized in pixels. */
+  readonly uHeight: { value: number };
   /** Where the player stands. */
   readonly uPlayer: { value: Vector3 };
   /** Which squares have been seen: 1 seen, 0 not, with soft edges. */
@@ -59,6 +62,7 @@ export function createLook(): Look {
   seen.needsUpdate = true;
   return {
     uTime: { value: 0 },
+    uHeight: { value: 900 },
     uPlayer: { value: new Vector3() },
     uSeen: { value: seen },
     uMap: { value: 0 },
@@ -150,6 +154,16 @@ vec3 applyLook(vec3 colour, vec3 world, vec3 eye) {
 }
 `;
 
+/**
+ * The lights of a material, skipping lamps that are out. Their number never
+ * changes, because every material would have to be compiled again; this way
+ * the ones that are out cost next to nothing.
+ */
+const LIGHTS = ShaderChunk.lights_fragment_begin.replace(
+  /(getPointLightInfo\([^;]*;[\s\S]*?)(RE_Direct\([^;]*;)/,
+  '$1if (directLight.visible) { $2 }',
+);
+
 /** How a material differs from the usual look. */
 export interface DressOptions {
   /** How far things sway, in metres, for each metre of height above their base. */
@@ -239,6 +253,7 @@ export function dress<M extends Material>(material: M, look: Look, options: Dres
         '#include <color_fragment>',
         `#include <color_fragment>\n${neverHides ? '' : 'reveal(vWorld, cameraPosition);'}\n${paint}`,
       )
+      .replace('#include <lights_fragment_begin>', LIGHTS)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${normals}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glow}`)
       .replace(
