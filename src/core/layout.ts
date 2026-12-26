@@ -94,8 +94,13 @@ export const plantSchema = z
   .strictObject({
     species: idSchema.describe('A species of `SPECIES` in src/ui/stage/nature/species.ts.'),
     at: atSchema,
-    turn: z.number().min(0).max(360).describe('How far it is turned, in degrees.'),
+    turn: z
+      .number()
+      .min(0)
+      .max(360)
+      .describe('How far it is turned from north, clockwise, in degrees.'),
     size: z.number().min(0.3).max(3).describe('1 is the usual size of its kind.'),
+    variety: varietySchema.optional(),
   })
   .describe('A tree, bush, or rock put in its place by hand.');
 
@@ -368,11 +373,13 @@ export function placeLayout(
     fixtures: things(frame, layout.things),
     spots: spots(frame, layout.spots),
     camps,
-    plants: (layout.plants ?? []).map(({ species, at, turn, size }) => ({
+    plants: (layout.plants ?? []).map(({ species, at, turn, size, variety }) => ({
       species,
       ...onMap(frame, at),
+      ...facing(frame, [0, 1]),
       turn,
       size,
+      variety: variety ?? varietyOf(layout.id, nameAt(species, at)),
     })),
     cleared: (layout.cleared ?? []).map(({ at, radius }) => ({ ...onMap(frame, at), radius })),
   };

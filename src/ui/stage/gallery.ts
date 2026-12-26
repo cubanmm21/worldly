@@ -7,23 +7,11 @@
  *
  * To add models, write a function that returns them and list it in `EXHIBITS`.
  *
- * Depends on: three.js, look.ts, sky.ts, post.ts, and the models shown.
+ * Depends on: three.js, showroom.ts (ground, sky, and light), and the models shown.
  */
-import {
-  ACESFilmicToneMapping,
-  Group,
-  Mesh,
-  MeshStandardMaterial,
-  PCFShadowMap,
-  PerspectiveCamera,
-  PlaneGeometry,
-  Scene,
-  Vector3,
-  WebGLRenderer,
-} from 'three';
-import { createLook, dress, type Look } from './look';
-import { Finish } from './post';
-import { Sky } from './sky';
+import { Group, Vector3 } from 'three';
+import type { Look } from './look';
+import { Showroom } from './showroom';
 
 /** Something to look at. `update` is called every frame with the seconds since the last. */
 export interface Exhibit {
@@ -58,37 +46,14 @@ const number = (name: string, usual: number): number => {
   return Number.isFinite(value) ? value : usual;
 };
 
-const renderer = new WebGLRenderer({ antialias: false });
-renderer.toneMapping = ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.8;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = PCFShadowMap;
+const room = new Showroom();
+const { camera, look, renderer, scene } = room;
 document.body.style.margin = '0';
 document.body.style.overflow = 'hidden';
 document.body.append(renderer.domElement);
-
-const look = createLook();
-look.uShroud.value = 0;
-look.uHazeDensity.value = 0.0005;
-const scene = new Scene();
-const sky = new Sky(look);
-const camera = new PerspectiveCamera(28, 1, 0.2, 3000);
-const ground = new Mesh(
-  new PlaneGeometry(600, 600).rotateX(-Math.PI / 2),
-  dress(new MeshStandardMaterial({ color: '#8d9a58', roughness: 1 }), look),
-);
-ground.receiveShadow = true;
-scene.add(sky.group, ground);
-
-const finish = new Finish(renderer, scene, camera);
-finish.tilt = number('tilt', 0.35);
+room.finish.tilt = number('tilt', 0.35);
 const resize = (): void => {
-  const ratio = Math.min(devicePixelRatio, 2);
-  renderer.setPixelRatio(ratio);
-  renderer.setSize(innerWidth, innerHeight);
-  finish.resize(innerWidth * ratio, innerHeight * ratio);
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
+  room.resize(innerWidth, innerHeight);
 };
 addEventListener('resize', resize);
 resize();
@@ -113,6 +78,5 @@ renderer.setAnimationLoop((now) => {
   last = now;
   look.uTime.value = now / 1000;
   exhibit?.update?.(seconds, now / 1000);
-  sky.update(number('hour', 16), target, Math.max(12, distance * 1.2));
-  finish.render(look.uNight.value);
+  room.render(number('hour', 16), target, Math.max(12, distance * 1.2));
 });

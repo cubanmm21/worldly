@@ -183,9 +183,15 @@ export interface Camp extends Box {
 export interface HandPlant extends Spot {
   /** One of the stage's species. */
   readonly species: string;
-  /** How far it is turned from the way it grows by chance, in degrees. */
+  /** North on the map it was put on, as a unit vector. `turn` is measured from it. */
+  readonly faceX: number;
+  readonly faceZ: number;
+  /** In degrees, clockwise as seen on the map. */
   readonly turn: number;
+  /** 1 is the usual size of its kind. */
   readonly size: number;
+  /** A number from 0 to 999 that chooses its shape and colour. */
+  readonly variety: number;
 }
 
 /** What a settlement with a fixed layout brings with it, already in its place. */
