@@ -89,11 +89,11 @@ name and uses that.
 
 | Where | What must be there | Used by |
 |---|---|---|
-| `[0, -325]` | The hero begins here, on the road, looking north. Stowbridge's last roofs behind | the start |
+| `[0, -316]` | The hero begins here, on the crown of the old bridge, looking north. Stowbridge's last roofs behind | the start |
 | `[-9, -281]` | Room at the roadside for a rider. **Missing:** the horse | `road-rider` |
 | `[1, -262]` | Two soldiers who rest beside the last cart of the halted column | `road-soldiers` |
 | `[2, -246]` | **The halt:** the column (`road-column`) stands on the road from 244 m back, and the Captain and Lieutenant Hest beside its head. It breaks up once the hero has seen home | `road-vane` |
-| `[0, -222]` | **The rise**, the top of the road, 40 m before the checkpoint. It is only 2 m above the road behind it and less than half a metre above Ashfield: **still to be raised**, so that chimneys, the square, the tithe barn, and the scorched north fields are seen from it | `road-rise` |
+| `[0, -222]` | **The rise**, the top of the road, 40 m before the checkpoint. It is only 2 m above the road behind it and less than half a metre above Ashfield: the first sight of home is therefore a film from above it, with chimneys, the square, the tithe barn, and the scorched north fields | `road-rise` |
 
 **Ashfield**
 
