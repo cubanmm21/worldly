@@ -92,7 +92,7 @@ export class Settlements {
    */
   update(seconds: number, x: number, z: number, deadline: number): void {
     for (const town of this.#land.towns) {
-      const away = Math.hypot(town.x - x, town.z - z) - town.radius;
+      const away = this.#land.metresTo(town, x, z);
       if (away > DROP_BEYOND) this.#drop(town.settlement.id);
     }
     if (!this.#building) {
@@ -115,7 +115,7 @@ export class Settlements {
     let nearest: Land['towns'][number] | undefined;
     let best = BUILD_WITHIN;
     for (const town of this.#land.towns) {
-      const away = Math.hypot(town.x - x, town.z - z) - town.radius;
+      const away = this.#land.metresTo(town, x, z);
       if (away > best || this.#built.has(town.settlement.id)) continue;
       [best, nearest] = [away, town];
     }

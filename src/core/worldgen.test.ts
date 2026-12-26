@@ -13,7 +13,9 @@ import { countryOf, exitsFrom, settlementById, worldSchema, type World } from '.
 import { generateWorld } from './worldgen';
 
 const cultures = Object.values(gameData.cultures);
-const worlds = Array.from({ length: 30 }, (_, i) => generateWorld(`seed-${i}`, cultures));
+const worlds = Array.from({ length: 30 }, (_, i) =>
+  generateWorld(`seed-${i}`, cultures, 'Ashfield'),
+);
 
 /** Every settlement that can be reached from `startId`. */
 function reachable(world: World): Set<string> {
@@ -29,7 +31,7 @@ function reachable(world: World): Set<string> {
 
 describe('generateWorld', () => {
   it('gives the same world for the same seed, and others for other seeds', () => {
-    expect(generateWorld('seed-0', cultures)).toEqual(worlds[0]);
+    expect(generateWorld('seed-0', cultures, 'Ashfield')).toEqual(worlds[0]);
     expect(worlds[1]).not.toEqual(worlds[0]);
   });
 

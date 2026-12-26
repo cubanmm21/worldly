@@ -64,7 +64,11 @@ export function runTrials(only?: string): Result[] {
     (t) => game.world.regions.find((r) => r.id === t.settlement.regionId)?.terrain === 'forest',
   );
   const wood = woods ? { x: woods.x + woods.radius + 90, z: woods.z } : start;
+  // The first camp of the first village stands on its road in.
+  const camp = land.planOf(game.world.startId).camps[0] ?? start;
   const trials: Trial[] = [
+    { name: 'camp, noon', x: camp.x, z: camp.z, hour: 12, distance: 27 },
+    { name: 'camp, night', x: camp.x, z: camp.z, hour: 22, distance: 27 },
     { name: 'village, noon', ...start, hour: 12, distance: 27 },
     { name: 'city, noon', ...city, hour: 12, distance: 34 },
     { name: 'city, night', ...city, hour: 23, distance: 34 },

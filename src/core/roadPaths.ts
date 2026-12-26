@@ -14,6 +14,8 @@ const STEP = 20;
 const SLOPE_COST = 90;
 /** The extra cost of a step over water: bridges are worth a detour. */
 const WATER_COST = 5;
+/** The extra cost of a step over ground laid out by hand. */
+const COVERED_COST = 60;
 /** Following an existing road costs only this part of making a new one. */
 const REUSE = 0.55;
 /** Spacing of the finished path's points, in metres. */
@@ -56,10 +58,19 @@ export interface RoadHit {
   readonly dirZ: number;
 }
 
+/** Ground laid out by hand, which roads enter and leave only by its own ways. */
+export interface Approach {
+  readonly settlementId: string;
+  /** The way after its middle until a road is clear of it, toward another settlement. */
+  wayOut(toId: string): readonly Spot[];
+  /** Whether a spot lies on it, so that roads go around. */
+  covers(x: number, z: number): boolean;
+}
+
 type HeightAt = (x: number, z: number) => number;
 
 /** Finds the way of every land road. */
-export function findRoadPaths(world: World, heightAt: HeightAt): RoadPath[] {
+export function findRoadPaths(world: World, heightAt: HeightAt, approach?: Approach): RoadPath[] {
   const heights = new Map<number, number>();
   const used = new Set<number>();
   const key = (cx: number, cz: number): number => cz * 4096 + cx;
@@ -77,16 +88,31 @@ export function findRoadPaths(world: World, heightAt: HeightAt): RoadPath[] {
     if (road.kind === 'sea') return [];
     const a = settlementById(world, road.from);
     const b = settlementById(world, road.to);
+    const out = (at: string, toId: string): readonly Spot[] =>
+      approach?.settlementId === at ? approach.wayOut(toId) : [];
+    // From each middle to where the search begins: only the middle itself, for most.
+    const [first, last] = [
+      [{ x: a.x * METRES, z: a.y * METRES }, ...out(a.id, b.id)],
+      [{ x: b.x * METRES, z: b.y * METRES }, ...out(b.id, a.id)],
+    ];
+    const cell = (way: readonly Spot[]): [number, number] => {
+      // Safe: both ways hold at least the middle.
+      const end = way[way.length - 1] as Spot;
+      return [Math.round(end.x / STEP), Math.round(end.z / STEP)];
+    };
     const cells = search(
-      [Math.round((a.x * METRES) / STEP), Math.round((a.y * METRES) / STEP)],
-      [Math.round((b.x * METRES) / STEP), Math.round((b.y * METRES) / STEP)],
+      cell(first),
+      cell(last),
       height,
       (cx, cz) => used.has(key(cx, cz)),
+      (cx, cz) => approach?.covers(cx * STEP, cz * STEP) ?? false,
     );
     for (const [cx, cz] of cells) used.add(key(cx, cz));
-    const line = cells.map(([cx, cz]) => ({ x: cx * STEP, z: cz * STEP }));
-    line[0] = { x: a.x * METRES, z: a.y * METRES };
-    line[line.length - 1] = { x: b.x * METRES, z: b.y * METRES };
+    const line = [
+      ...first,
+      ...cells.slice(1, -1).map(([cx, cz]) => ({ x: cx * STEP, z: cz * STEP })),
+      ...last.reverse(),
+    ];
     return [
       { from: a.id, to: b.id, kind: road.kind, points: level(evenly(rounded(line)), heightAt) },
     ];
@@ -99,6 +125,7 @@ function search(
   goal: readonly [number, number],
   height: (cx: number, cz: number) => number,
   isUsed: (cx: number, cz: number) => boolean,
+  isCovered: (cx: number, cz: number) => boolean,
 ): [number, number][] {
   interface Node {
     readonly cx: number;
@@ -140,7 +167,10 @@ function search(
         const slope = (Math.max(0, to) - Math.max(0, from)) / (length * STEP);
         const water = to < 0.2 ? WATER_COST : 0;
         const fresh = length * (1 + slope * slope * SLOPE_COST + water);
-        const cost = node.cost + (isUsed(cx, cz) ? length * REUSE : fresh);
+        const cost =
+          node.cost +
+          (isUsed(cx, cz) ? length * REUSE : fresh) +
+          (isCovered(cx, cz) ? COVERED_COST : 0);
         const k = key(cx, cz);
         if (cost >= (best.get(k) ?? Infinity)) continue;
         best.set(k, cost);

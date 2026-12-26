@@ -20,7 +20,13 @@ import {
 } from './clutter';
 import type { SignPicture } from './emblems';
 import type { Coat } from './mason';
-import { awning, flowerRow, hangingSign as putSign, wallLantern as putLantern } from './parts';
+import {
+  awning,
+  banner,
+  flowerRow,
+  hangingSign as putSign,
+  wallLantern as putLantern,
+} from './parts';
 import type { Site } from './site';
 
 /** What trade fittings need to know about the building they go on. */
@@ -93,6 +99,16 @@ export function fitOut(site: Site, shop: Shopfront): void {
       flowerRow(site, x0 + 0.1, x1 - 0.1, y + 0.46, 0.25, ['#a78ac8', '#e8e0d0']);
       flowerRow(site, x0 + 0.1, x1 - 0.1, y + 0.44, 0.48, ['#e0b84a', '#c86a6a', '#8fa0d8']);
       pot(m, -way * (half - 0.35), ground(-way * (half - 0.35), 0.4), 0.4, 1, '#7c9c48');
+    } else if (site.use === 'chapter') {
+      // The Company's colours on both sides of the door, and a bench for whoever waits.
+      for (const x of [doorX - 1.35, doorX + 1.35]) {
+        pole(x, signY + 0.4);
+        banner(m, x, signY + 0.35, 0.72, 1.45, 'company', '#3d5a4a', 0.2);
+      }
+      if (shop.lanterns !== false) wallLantern(site, doorX + way * 2.05, lanternY, 0.28);
+      const x = way * (half - 1.2);
+      bench(m, x, ground(x, 0.35), 0.35, 1.7, wood);
+      crate(m, -way * (half - 0.4), ground(-way * (half - 0.4), 0.45) - 0.03, 0.45, 0.6);
     } else if (site.use === 'store') {
       hangingSign(site, doorX - way * 1.05, signY + 0.35, 'goods', wood);
       if (shop.lanterns !== false) wallLantern(site, doorX + way * 0.85, lanternY);

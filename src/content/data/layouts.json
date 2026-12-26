@@ -1,0 +1,1509 @@
+{
+  "$schema": "./layouts.schema.json",
+  "layouts": [
+    {
+      "id": "ashfield",
+      "name": "Ashfield",
+      "home": "start",
+      "radius": 54,
+      "reach": 114,
+      "squareRadius": 11,
+      "streets": [
+        {
+          "id": "south",
+          "points": [
+            [0, 0],
+            [0.4, -12],
+            [0.2, -30],
+            [-0.6, -48],
+            [0, -54],
+            [0, -76],
+            [0, -106]
+          ],
+          "onward": [
+            [0, -120],
+            [0, -136]
+          ]
+        },
+        {
+          "id": "north",
+          "points": [
+            [0, 0],
+            [-6, 8],
+            [-11.6, 14.5],
+            [-12.4, 24],
+            [-12, 36],
+            [-7.5, 48],
+            [-3.5, 60],
+            [-3.5, 82],
+            [-5, 100]
+          ],
+          "onward": [
+            [-8, 114],
+            [-13, 136]
+          ]
+        },
+        {
+          "id": "east",
+          "points": [
+            [0, 0],
+            [12, 0.4],
+            [30, 0.2],
+            [48, 0.2],
+            [60, 2],
+            [76, 5]
+          ],
+          "onward": [
+            [102, 9],
+            [120, 13],
+            [136, 18]
+          ]
+        },
+        {
+          "id": "west",
+          "points": [
+            [0, 0],
+            [-12, 0],
+            [-30, -0.2],
+            [-46, -1],
+            [-60, -3.5],
+            [-82, -6.5]
+          ],
+          "onward": [
+            [-104, -9],
+            [-120, -12],
+            [-136, -16]
+          ]
+        }
+      ],
+      "buildings": [
+        {
+          "id": "hall",
+          "use": "hall",
+          "at": [0, 19.2],
+          "faces": [0, -1],
+          "size": [14, 10],
+          "floors": 2
+        },
+        {
+          "id": "inn",
+          "use": "inn",
+          "at": [-17.4, -8.6],
+          "faces": [0.5, 10],
+          "size": [12, 9],
+          "floors": 2
+        },
+        {
+          "id": "chapter",
+          "use": "chapter",
+          "at": [-30.2, -8],
+          "faces": [-0.3, 10],
+          "size": [10, 8],
+          "floors": 2
+        },
+        {
+          "id": "shrine",
+          "use": "shrine",
+          "at": [-24.6, 13.6],
+          "faces": [0.6, -10],
+          "size": [7, 11],
+          "floors": 1
+        },
+        {
+          "id": "tithe-barn",
+          "use": "barn",
+          "at": [36.5, 14.6],
+          "faces": [-0.4, -10],
+          "size": [10, 16],
+          "floors": 1
+        },
+        {
+          "id": "store",
+          "use": "store",
+          "at": [17.8, 8.6],
+          "faces": [-0.6, -10],
+          "size": [9, 8],
+          "floors": 2
+        },
+        {
+          "id": "healer",
+          "use": "healer",
+          "at": [16.8, -7.6],
+          "faces": [-0.5, 10],
+          "size": [8, 7],
+          "floors": 2
+        },
+        {
+          "id": "alchemist",
+          "use": "alchemist",
+          "at": [26.6, -7.4],
+          "faces": [0.3, 10],
+          "size": [8, 7],
+          "floors": 2
+        },
+        {
+          "id": "smithy",
+          "use": "smith",
+          "at": [7.6, -39],
+          "faces": [-10, 0.4],
+          "size": [9, 7],
+          "floors": 1
+        },
+        {
+          "id": "stables",
+          "use": "stable",
+          "at": [-8.4, -39.4],
+          "faces": [10, 0.3],
+          "size": [14, 7],
+          "floors": 1
+        },
+        {
+          "id": "house-1",
+          "use": "house",
+          "at": [7.6, -17],
+          "faces": [-10, -0.3],
+          "size": [7.5, 6.6],
+          "floors": 1
+        },
+        {
+          "id": "house-2",
+          "use": "house",
+          "at": [-7, -19],
+          "faces": [10, -0.4],
+          "size": [7, 6.4],
+          "floors": 1
+        },
+        {
+          "id": "house-3",
+          "use": "house",
+          "at": [-7.2, -27.6],
+          "faces": [10, 0.6],
+          "size": [6.6, 6],
+          "floors": 1
+        },
+        {
+          "id": "house-4",
+          "use": "house",
+          "at": [7.6, -28],
+          "faces": [-10, 0.7],
+          "size": [6.6, 6.2],
+          "floors": 1
+        },
+        {
+          "id": "house-5",
+          "use": "house",
+          "at": [-5.6, 32.6],
+          "faces": [-10, 0.5],
+          "size": [7, 6.2],
+          "floors": 1
+        },
+        {
+          "id": "house-6",
+          "use": "house",
+          "at": [-19.4, 25.4],
+          "faces": [10, 0.8],
+          "size": [6.8, 6.6],
+          "floors": 1
+        },
+        {
+          "id": "house-7",
+          "use": "house",
+          "at": [-18.8, 35],
+          "faces": [10, -1.2],
+          "size": [7, 6.2],
+          "floors": 1
+        },
+        {
+          "id": "house-8",
+          "use": "house",
+          "at": [-38, 6.8],
+          "faces": [0.8, -10],
+          "size": [7.2, 6],
+          "floors": 1
+        },
+        {
+          "id": "house-9",
+          "use": "house",
+          "at": [-41, -8],
+          "faces": [-0.9, 10],
+          "size": [7, 6.2],
+          "floors": 1
+        },
+        {
+          "id": "house-10",
+          "use": "house",
+          "at": [36, -7.2],
+          "faces": [0.3, 10],
+          "size": [7, 6.4],
+          "floors": 1
+        },
+        {
+          "id": "house-11",
+          "use": "house",
+          "at": [47.4, 7.6],
+          "faces": [0.8, -10],
+          "size": [7, 6.2],
+          "floors": 1
+        },
+        {
+          "id": "house-12",
+          "use": "house",
+          "at": [45.6, -7],
+          "faces": [-0.4, 10],
+          "size": [7, 6.4],
+          "floors": 1
+        }
+      ],
+      "fields": [
+        {
+          "at": [-32, 66],
+          "faces": [0.6, -10],
+          "size": [26, 18],
+          "scorched": [
+            [-6, 3, 4.6],
+            [1.5, -1, 3.6],
+            [9, -5, 3.2]
+          ]
+        },
+        {
+          "at": [-28, 90],
+          "faces": [-0.8, -10],
+          "size": [24, 16],
+          "scorched": [
+            [5, -2, 5],
+            [-7, 3, 3.4]
+          ]
+        },
+        {
+          "at": [44, 46],
+          "faces": [-1, -10],
+          "size": [22, 15],
+          "scorched": [
+            [-4, 2, 4.2],
+            [6, -3, 3]
+          ]
+        },
+        {
+          "at": [-60, 54],
+          "faces": [2, -10],
+          "size": [20, 16],
+          "scorched": [[3, 3, 4]]
+        },
+        {
+          "at": [71, 37],
+          "faces": [0.4, -10],
+          "size": [24, 17]
+        },
+        {
+          "at": [49, -36],
+          "faces": [-1, 10],
+          "size": [20, 17]
+        },
+        {
+          "at": [58, -66],
+          "faces": [-1.4, 10],
+          "size": [22, 16]
+        },
+        {
+          "at": [-41, -33],
+          "faces": [1, 10],
+          "size": [24, 17]
+        },
+        {
+          "at": [-56, -62],
+          "faces": [1.6, 10],
+          "size": [24, 17]
+        },
+        {
+          "at": [-76, -36],
+          "faces": [0.8, 10],
+          "size": [22, 16]
+        }
+      ],
+      "things": [
+        {
+          "kind": "well",
+          "at": [5, 5],
+          "faces": [-1, -1]
+        },
+        {
+          "kind": "board",
+          "at": [-6.6, -5.8],
+          "faces": [1, 1]
+        },
+        {
+          "kind": "table",
+          "at": [-7.8, 4.4],
+          "faces": [1, -0.8]
+        },
+        {
+          "kind": "stall",
+          "at": [7, -5.6],
+          "faces": [-1, 0.9]
+        },
+        {
+          "kind": "standard",
+          "at": [-5.4, 11.4],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "standard",
+          "at": [5.4, 11.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "seal",
+          "at": [36.18, 6.36],
+          "faces": [-0.4, -10]
+        },
+        {
+          "kind": "cart",
+          "at": [44.6, 16],
+          "faces": [0.2, -1]
+        },
+        {
+          "kind": "brazier",
+          "at": [29.8, 4.4],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "trough",
+          "at": [-3.7, -49.4],
+          "faces": [1, 0]
+        },
+        {
+          "kind": "horse-line",
+          "at": [-15.4, -48.6],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "fence",
+          "at": [-29.8, 20],
+          "faces": [-1, 0],
+          "count": 3,
+          "step": [0, -2.3]
+        }
+      ],
+      "spots": [
+        {
+          "id": "hall-door",
+          "at": [0, 9.6],
+          "faces": [0, -1],
+          "note": "An officer quartered in the hall."
+        },
+        {
+          "id": "hall-guard-west",
+          "at": [-3.2, 11],
+          "faces": [0, -1],
+          "note": "One of two guards at the door of the hall."
+        },
+        {
+          "id": "hall-guard-east",
+          "at": [3.2, 11],
+          "faces": [0, -1],
+          "note": "One of two guards at the door of the hall."
+        },
+        {
+          "id": "well-sentry-east",
+          "at": [7.4, 3.6],
+          "faces": [-1, -0.4],
+          "note": "A sentry at the well."
+        },
+        {
+          "id": "well-sentry-north",
+          "at": [2.4, 6.6],
+          "faces": [0.2, -1],
+          "note": "A sentry at the well."
+        },
+        {
+          "id": "requisition-clerk",
+          "at": [-8.8, 5.7],
+          "faces": [1, -0.8],
+          "note": "The clerk behind the requisition table."
+        },
+        {
+          "id": "barn-sentry-west",
+          "at": [33.4, 5],
+          "faces": [0, -1],
+          "note": "A sentry before the sealed barn."
+        },
+        {
+          "id": "barn-sentry-east",
+          "at": [39.6, 5],
+          "faces": [0, -1],
+          "note": "A sentry before the sealed barn."
+        },
+        {
+          "id": "shrine-watcher-1",
+          "at": [-26.4, 5.6],
+          "faces": [0.1, 1],
+          "note": "Villagers who gather by the shrine and watch."
+        },
+        {
+          "id": "shrine-watcher-2",
+          "at": [-22.6, 5.2],
+          "faces": [-0.1, 1],
+          "note": "Villagers who gather by the shrine and watch."
+        },
+        {
+          "id": "chapter-door",
+          "at": [-26, -2.6],
+          "faces": [0, 1],
+          "note": "Someone of the Company, at the door of its house."
+        },
+        {
+          "id": "mess-door",
+          "at": [-13, -2.8],
+          "faces": [0, 1],
+          "note": "An officer on the way in or out of the mess."
+        }
+      ],
+      "camps": [
+        {
+          "id": "staging-field",
+          "at": [0, -75],
+          "faces": [0, 1],
+          "size": [68, 42],
+          "lanes": [
+            [
+              [0, 21],
+              [0, 0],
+              [0, -21]
+            ],
+            [
+              [-32, 14.4],
+              [-16, 14.6],
+              [0, 14.4]
+            ],
+            [
+              [-32, 2],
+              [-16, 2.2],
+              [0, 2]
+            ],
+            [
+              [0, -14.4],
+              [14, -14.2],
+              [31, -14.6]
+            ],
+            [
+              [0, 13],
+              [8, 12],
+              [16, 11]
+            ],
+            [
+              [-30, -9],
+              [-14, -9],
+              [0, -9.4]
+            ]
+          ],
+          "yards": [
+            {
+              "at": [8.4, 1],
+              "faces": [-1, 0],
+              "size": [13, 8]
+            },
+            {
+              "at": [20, 14.4],
+              "faces": [0, -1],
+              "size": [20, 6]
+            },
+            {
+              "at": [-21, -11],
+              "faces": [0, 1],
+              "size": [20, 5]
+            }
+          ],
+          "things": [
+            {
+              "kind": "tent",
+              "at": [-31, 18.8],
+              "faces": [0, -1],
+              "count": 5,
+              "step": [4.6, 0]
+            },
+            {
+              "kind": "tent",
+              "at": [-31, 10],
+              "faces": [0, 1],
+              "count": 5,
+              "step": [4.6, 0]
+            },
+            {
+              "kind": "tent",
+              "at": [-31, 6.3],
+              "faces": [0, -1],
+              "count": 5,
+              "step": [4.6, 0]
+            },
+            {
+              "kind": "tent",
+              "at": [-31, -2.4],
+              "faces": [0, 1],
+              "count": 5,
+              "step": [4.6, 0]
+            },
+            {
+              "kind": "tent",
+              "at": [10, -10.2],
+              "faces": [0, -1],
+              "count": 5,
+              "step": [4.6, 0]
+            },
+            {
+              "kind": "tent",
+              "at": [10, -18.8],
+              "faces": [0, 1],
+              "count": 5,
+              "step": [4.6, 0]
+            },
+            {
+              "kind": "cook-fire",
+              "at": [-7.6, 17],
+              "faces": [1, 0]
+            },
+            {
+              "kind": "cook-fire",
+              "at": [-7.6, 4.6],
+              "faces": [1, 0]
+            },
+            {
+              "kind": "cook-fire",
+              "at": [5.8, -11.4],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "woodpile",
+              "at": [-5.2, 19.8],
+              "faces": [1, 0]
+            },
+            {
+              "kind": "woodpile",
+              "at": [-5, -3],
+              "faces": [1, 0]
+            },
+            {
+              "kind": "pavilion",
+              "at": [19, 1],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "map-table",
+              "at": [13.6, 1],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "standard",
+              "at": [10.4, 7.4],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "standard",
+              "at": [10.4, -5.4],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "standard",
+              "at": [3.6, 20],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "standard",
+              "at": [-3.6, 20],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "brazier",
+              "at": [6.4, 5.2],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "brazier",
+              "at": [6.4, -3.2],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "bell-tent",
+              "at": [28.6, 7],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "bell-tent",
+              "at": [28.6, -4],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "fly",
+              "at": [24, 16.8],
+              "faces": [0, -1]
+            },
+            {
+              "kind": "stores",
+              "at": [16.6, 18],
+              "faces": [0, -1]
+            },
+            {
+              "kind": "stores",
+              "at": [31, 17],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "table",
+              "at": [23.6, 13.2],
+              "faces": [0, -1]
+            },
+            {
+              "kind": "cart",
+              "at": [10.6, 17.6],
+              "faces": [1, 0.2]
+            },
+            {
+              "kind": "barrels",
+              "at": [13, 14.4],
+              "faces": [0, -1]
+            },
+            {
+              "kind": "lamp",
+              "at": [20.4, 13.4],
+              "faces": [0, -1]
+            },
+            {
+              "kind": "horse-line",
+              "at": [-27, -13],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "horse-line",
+              "at": [-17.6, -13],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "trough",
+              "at": [-10.8, -13.4],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "cart",
+              "at": [-29, -18],
+              "faces": [1, 0.1]
+            },
+            {
+              "kind": "woodpile",
+              "at": [-22, -18.4],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "stores",
+              "at": [-15, -18],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "rack",
+              "at": [-3.9, 8.4],
+              "faces": [1, 0]
+            },
+            {
+              "kind": "rack",
+              "at": [4.4, -7.4],
+              "faces": [-1, 0]
+            }
+          ],
+          "spots": [
+            {
+              "id": "pavilion-front",
+              "at": [11.4, 2.6],
+              "faces": [-1, 0],
+              "note": "The commander, by the map table."
+            },
+            {
+              "id": "pavilion-guard-north",
+              "at": [14.6, 7],
+              "faces": [-1, 0],
+              "note": "A guard at the pavilion."
+            },
+            {
+              "id": "pavilion-guard-south",
+              "at": [14.6, -5],
+              "faces": [-1, 0],
+              "note": "A guard at the pavilion."
+            },
+            {
+              "id": "pavilion-staff-1",
+              "at": [24, -1],
+              "faces": [-1, 0],
+              "note": "Plainly dressed staff who keep to themselves."
+            },
+            {
+              "id": "pavilion-staff-2",
+              "at": [24.4, 3.6],
+              "faces": [-1, 0],
+              "note": "Plainly dressed staff who keep to themselves."
+            },
+            {
+              "id": "quartermaster",
+              "at": [24, 14.8],
+              "faces": [0, -1],
+              "note": "The quartermaster, behind the table."
+            },
+            {
+              "id": "staging-cook-1",
+              "at": [-9.8, 15.6],
+              "faces": [1, 0.6],
+              "note": "Someone by the cook fire."
+            },
+            {
+              "id": "staging-cook-2",
+              "at": [-9.8, 2.8],
+              "faces": [1, 0.6],
+              "note": "Someone by the cook fire."
+            },
+            {
+              "id": "staging-farrier",
+              "at": [-22, -10.4],
+              "faces": [0, -1],
+              "note": "Someone who sees to the horses."
+            },
+            {
+              "id": "staging-sentry-north",
+              "at": [2.8, 18.4],
+              "faces": [0, 1],
+              "note": "A sentry at the way into the village."
+            },
+            {
+              "id": "staging-sentry-south",
+              "at": [-2.8, -18.4],
+              "faces": [0, -1],
+              "note": "A sentry at the way out."
+            }
+          ]
+        },
+        {
+          "id": "north-camp",
+          "at": [26, 82],
+          "faces": [-1, 0],
+          "size": [40, 44],
+          "lanes": [
+            [
+              [0, 27],
+              [0.3, 10],
+              [0, -13]
+            ],
+            [
+              [0, -10],
+              [7, -13],
+              [11, -14.6]
+            ]
+          ],
+          "yards": [
+            {
+              "at": [14, 11],
+              "faces": [0, -1],
+              "size": [11, 16]
+            },
+            {
+              "at": [0, -14.6],
+              "faces": [0, 1],
+              "size": [6, 5]
+            }
+          ],
+          "things": [
+            {
+              "kind": "tent",
+              "at": [-5.3, 12.6],
+              "faces": [1, 0],
+              "count": 5,
+              "step": [0, -4.6]
+            },
+            {
+              "kind": "tent",
+              "at": [5.3, -0.6],
+              "faces": [-1, 0],
+              "count": 2,
+              "step": [0, -4.6]
+            },
+            {
+              "kind": "tent",
+              "at": [-13.6, 8],
+              "faces": [1, 0],
+              "count": 3,
+              "step": [0, -4.6]
+            },
+            {
+              "kind": "bell-tent",
+              "at": [-13, 17.4],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "standard",
+              "at": [-3.2, 19.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "standard",
+              "at": [3.2, 19.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "cook-fire",
+              "at": [0, -15.4],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "woodpile",
+              "at": [-3.4, -18.4],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "horse-line",
+              "at": [-12.6, -16.4],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "trough",
+              "at": [-14.4, -19.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "pell",
+              "at": [11, 16],
+              "faces": [0, -1],
+              "count": 3,
+              "step": [3, 0]
+            },
+            {
+              "kind": "rack",
+              "at": [18.4, 8],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "tent",
+              "at": [8.4, -19.4],
+              "faces": [0, 1],
+              "count": 3,
+              "step": [4.4, 0]
+            },
+            {
+              "kind": "cook-fire",
+              "at": [13, -12.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "barrels",
+              "at": [17.6, -13.4],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "brazier",
+              "at": [4.6, 16.4],
+              "faces": [0, 1]
+            }
+          ],
+          "spots": [
+            {
+              "id": "north-officer",
+              "at": [-8.6, 20.2],
+              "faces": [0, 1],
+              "note": "The lieutenant of the northern company, facing the road."
+            },
+            {
+              "id": "north-squad-leader",
+              "at": [10.8, -10.6],
+              "faces": [0.6, -1],
+              "note": "The squad leader at the outer edge."
+            },
+            {
+              "id": "north-squad-1",
+              "at": [15.4, -10.8],
+              "faces": [-0.8, -1],
+              "note": "The squad at the outer edge."
+            },
+            {
+              "id": "north-squad-2",
+              "at": [15.6, -14.8],
+              "faces": [-1, 0.6],
+              "note": "The squad at the outer edge."
+            },
+            {
+              "id": "north-cook",
+              "at": [-2, -13.4],
+              "faces": [0.7, -0.7],
+              "note": "Someone by the cook fire."
+            },
+            {
+              "id": "north-drill-1",
+              "at": [11, 13.6],
+              "faces": [0, 1],
+              "note": "Soldiers at drill."
+            },
+            {
+              "id": "north-drill-2",
+              "at": [14, 13.6],
+              "faces": [0, 1],
+              "note": "Soldiers at drill."
+            },
+            {
+              "id": "north-drill-3",
+              "at": [17, 13.6],
+              "faces": [0, 1],
+              "note": "Soldiers at drill."
+            },
+            {
+              "id": "north-sentry-1",
+              "at": [18.6, 20.4],
+              "faces": [1, 1],
+              "note": "A corner sentry."
+            },
+            {
+              "id": "north-sentry-2",
+              "at": [-18.6, 20.4],
+              "faces": [-1, 1],
+              "note": "A corner sentry."
+            },
+            {
+              "id": "north-sentry-3",
+              "at": [18.8, -8],
+              "faces": [1, 0],
+              "note": "A corner sentry."
+            },
+            {
+              "id": "north-sentry-4",
+              "at": [-18.8, -20],
+              "faces": [-1, -1],
+              "note": "A corner sentry."
+            }
+          ]
+        },
+        {
+          "id": "east-camp",
+          "at": [84, -20],
+          "faces": [0, 1],
+          "size": [40, 40],
+          "lanes": [
+            [
+              [-1, 26],
+              [0, 18],
+              [0, 0],
+              [0, -11]
+            ],
+            [
+              [0, -10],
+              [-6, -11],
+              [-10.4, -11]
+            ]
+          ],
+          "yards": [
+            {
+              "at": [13.6, 6],
+              "faces": [-1, 0],
+              "size": [21, 10]
+            },
+            {
+              "at": [0, -10],
+              "faces": [0, 1],
+              "size": [12, 5]
+            }
+          ],
+          "things": [
+            {
+              "kind": "tent",
+              "at": [-5.2, 14],
+              "faces": [1, 0],
+              "count": 5,
+              "step": [0, -4.4]
+            },
+            {
+              "kind": "tent",
+              "at": [5.2, 14],
+              "faces": [-1, 0],
+              "count": 5,
+              "step": [0, -4.4]
+            },
+            {
+              "kind": "tent",
+              "at": [-14, 14],
+              "faces": [1, 0],
+              "count": 4,
+              "step": [0, -4.4]
+            },
+            {
+              "kind": "bell-tent",
+              "at": [0, -15.4],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "standard",
+              "at": [-3.6, -12.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "standard",
+              "at": [3.6, -12.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "standard",
+              "at": [-3, 18.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "standard",
+              "at": [3, 18.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "lamp",
+              "at": [-9.6, -5.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "lamp",
+              "at": [7.6, -7.2],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "cook-fire",
+              "at": [-13.6, -11],
+              "faces": [1, 0]
+            },
+            {
+              "kind": "woodpile",
+              "at": [-17.6, -7.6],
+              "faces": [1, 0]
+            },
+            {
+              "kind": "horse-line",
+              "at": [13.4, -16.4],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "trough",
+              "at": [13.4, -13],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "pell",
+              "at": [10.8, 1],
+              "faces": [0, 1],
+              "count": 3,
+              "step": [2.9, 0]
+            },
+            {
+              "kind": "rack",
+              "at": [13.6, -6.8],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "rack",
+              "at": [18.6, 12],
+              "faces": [-1, 0]
+            }
+          ],
+          "spots": [
+            {
+              "id": "east-officer",
+              "at": [1.4, -11],
+              "faces": [0, 1],
+              "note": "The lieutenant of the eastern company."
+            },
+            {
+              "id": "east-cook",
+              "at": [-11.4, -9.2],
+              "faces": [-1, -0.8],
+              "note": "Someone by the cook fire."
+            },
+            {
+              "id": "east-drill-1",
+              "at": [10.8, 3.6],
+              "faces": [0, -1],
+              "note": "Soldiers at drill."
+            },
+            {
+              "id": "east-drill-2",
+              "at": [13.7, 3.6],
+              "faces": [0, -1],
+              "note": "Soldiers at drill."
+            },
+            {
+              "id": "east-drill-3",
+              "at": [16.6, 3.6],
+              "faces": [0, -1],
+              "note": "Soldiers at drill."
+            },
+            {
+              "id": "east-sentry-1",
+              "at": [18.6, 18.6],
+              "faces": [1, 1],
+              "note": "A corner sentry."
+            },
+            {
+              "id": "east-sentry-2",
+              "at": [-18.6, 18.6],
+              "faces": [-1, 1],
+              "note": "A corner sentry."
+            },
+            {
+              "id": "east-sentry-3",
+              "at": [18.8, -18.8],
+              "faces": [1, -1],
+              "note": "A corner sentry."
+            },
+            {
+              "id": "east-sentry-4",
+              "at": [-18.6, -18.6],
+              "faces": [-1, -1],
+              "note": "A corner sentry."
+            }
+          ]
+        },
+        {
+          "id": "west-camp",
+          "at": [-84, 16],
+          "faces": [0, -1],
+          "size": [38, 38],
+          "lanes": [
+            [
+              [0.6, 23],
+              [0, 12],
+              [0.4, -8]
+            ],
+            [
+              [0.4, -6],
+              [8, -7],
+              [16, -8]
+            ]
+          ],
+          "yards": [
+            {
+              "at": [-12.6, -10],
+              "faces": [1, 0],
+              "size": [13, 9]
+            },
+            {
+              "at": [2, -9],
+              "faces": [0, 1],
+              "size": [6, 5]
+            }
+          ],
+          "things": [
+            {
+              "kind": "tent",
+              "at": [-6, 12.4],
+              "faces": [1, 0],
+              "count": 4,
+              "step": [0, -5]
+            },
+            {
+              "kind": "tent",
+              "at": [6, 12.4],
+              "faces": [-1, 0],
+              "count": 3,
+              "step": [0, -5]
+            },
+            {
+              "kind": "tent",
+              "at": [-14, 10],
+              "faces": [1, 0],
+              "count": 2,
+              "step": [0, -5]
+            },
+            {
+              "kind": "bell-tent",
+              "at": [13.4, 1],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "standard",
+              "at": [3.2, 16.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "cook-fire",
+              "at": [2.6, -10.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "woodpile",
+              "at": [6.6, -14.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "horse-line",
+              "at": [-3, -16.6],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "trough",
+              "at": [-9.4, -16.8],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "pell",
+              "at": [-15.4, -8],
+              "faces": [0, 1],
+              "count": 2,
+              "step": [3.4, 0]
+            },
+            {
+              "kind": "rack",
+              "at": [-10, -4.4],
+              "faces": [0, -1]
+            },
+            {
+              "kind": "stakes",
+              "at": [18, 14],
+              "faces": [1, 0],
+              "count": 4,
+              "step": [0, -3.6]
+            },
+            {
+              "kind": "stakes",
+              "at": [18, -7],
+              "faces": [1, 0],
+              "count": 3,
+              "step": [0, -3.6]
+            },
+            {
+              "kind": "brazier",
+              "at": [14.4, -10],
+              "faces": [1, 0]
+            }
+          ],
+          "spots": [
+            {
+              "id": "west-officer",
+              "at": [16, 3.6],
+              "faces": [1, 0],
+              "note": "The lieutenant of the western company, by the picket line."
+            },
+            {
+              "id": "west-picket-north",
+              "at": [16, -15],
+              "faces": [1, 0],
+              "note": "Where the round along the picket line turns."
+            },
+            {
+              "id": "west-picket-south",
+              "at": [16, 15],
+              "faces": [1, 0],
+              "note": "Where the round along the picket line turns."
+            },
+            {
+              "id": "west-cook",
+              "at": [0.4, -9],
+              "faces": [1, -0.6],
+              "note": "Someone by the cook fire."
+            },
+            {
+              "id": "west-drill-1",
+              "at": [-15.4, -10.6],
+              "faces": [0, 1],
+              "note": "Soldiers at drill."
+            },
+            {
+              "id": "west-drill-2",
+              "at": [-12, -10.6],
+              "faces": [0, 1],
+              "note": "Soldiers at drill."
+            },
+            {
+              "id": "west-sentry-1",
+              "at": [17, 17.6],
+              "faces": [1, 1],
+              "note": "A corner sentry."
+            },
+            {
+              "id": "west-sentry-2",
+              "at": [-17.6, 17.6],
+              "faces": [-1, 1],
+              "note": "A corner sentry."
+            },
+            {
+              "id": "west-sentry-3",
+              "at": [-17.6, -17.6],
+              "faces": [-1, -1],
+              "note": "A corner sentry."
+            }
+          ]
+        }
+      ],
+      "checkpoint": {
+        "along": 101,
+        "camp": {
+          "id": "checkpoint",
+          "size": [22, 9.6],
+          "lanes": [
+            [
+              [0, 4.6],
+              [0, -4.6]
+            ]
+          ],
+          "yards": [],
+          "things": [
+            {
+              "kind": "barrier",
+              "at": [-3, -1.4],
+              "faces": [0, -1]
+            },
+            {
+              "kind": "barrier",
+              "at": [3, -1.4],
+              "faces": [0, -1]
+            },
+            {
+              "kind": "stakes",
+              "at": [-6.2, -1.6],
+              "faces": [0, -1]
+            },
+            {
+              "kind": "stakes",
+              "at": [6.2, -1.6],
+              "faces": [0, -1]
+            },
+            {
+              "kind": "standard",
+              "at": [-4.6, 1.2],
+              "faces": [0, -1]
+            },
+            {
+              "kind": "brazier",
+              "at": [4.4, 1.6],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "tent",
+              "at": [8.6, 1.6],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "lamp",
+              "at": [-3.4, 3],
+              "faces": [0, -1]
+            },
+            {
+              "kind": "barrels",
+              "at": [-6.6, 3.6],
+              "faces": [1, 0]
+            }
+          ],
+          "spots": [
+            {
+              "id": "checkpoint-sentry-west",
+              "at": [-2.4, 0.4],
+              "faces": [0, -1],
+              "note": "A sentry who asks for passes."
+            },
+            {
+              "id": "checkpoint-sentry-east",
+              "at": [2.6, 0.4],
+              "faces": [0, -1],
+              "note": "A sentry who asks for passes."
+            },
+            {
+              "id": "checkpoint-sergeant",
+              "at": [3.4, 3.4],
+              "faces": [-1, -0.4],
+              "note": "Whoever is in charge of the checkpoint."
+            }
+          ]
+        }
+      },
+      "hidden": {
+        "distance": [620, 800],
+        "camp": {
+          "id": "cold-camp",
+          "size": [20, 20],
+          "lanes": [],
+          "yards": [
+            {
+              "at": [0, 0],
+              "faces": [0, 1],
+              "size": [7, 7]
+            }
+          ],
+          "things": [
+            {
+              "kind": "drystone",
+              "at": [-6.6, 8.2],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "drystone",
+              "at": [6.6, 8.2],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "drystone",
+              "at": [-3.4, 8.8],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "drystone",
+              "at": [-9, 5.6],
+              "faces": [-1, 0],
+              "count": 4,
+              "step": [0, -3.4]
+            },
+            {
+              "kind": "drystone",
+              "at": [9, 5.6],
+              "faces": [1, 0],
+              "count": 4,
+              "step": [0, -3.4]
+            },
+            {
+              "kind": "drystone",
+              "at": [-6.8, -7.6],
+              "faces": [0, -1],
+              "count": 5,
+              "step": [3.4, 0]
+            },
+            {
+              "kind": "lean-to",
+              "at": [-6.4, 0],
+              "faces": [1, 0]
+            },
+            {
+              "kind": "lean-to",
+              "at": [6.4, 1.4],
+              "faces": [-1, 0]
+            },
+            {
+              "kind": "lean-to",
+              "at": [0.4, -5.4],
+              "faces": [0, 1]
+            },
+            {
+              "kind": "bedrolls",
+              "at": [-2.6, -3.4],
+              "faces": [1, 1]
+            },
+            {
+              "kind": "bedrolls",
+              "at": [3.6, -2.4],
+              "faces": [-1, 0.4]
+            }
+          ],
+          "spots": [
+            {
+              "id": "cold-1",
+              "at": [-3.4, 1],
+              "faces": [1, 0],
+              "note": "Someone who does not want company."
+            },
+            {
+              "id": "cold-2",
+              "at": [3, 3],
+              "faces": [-1, -0.4],
+              "note": "Someone who does not want company."
+            },
+            {
+              "id": "cold-3",
+              "at": [5, 10.6],
+              "faces": [0, 1],
+              "note": "Someone who keeps watch."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

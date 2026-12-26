@@ -89,7 +89,10 @@ const SIGNS = {
 /** The pictures signs can carry. */
 export type SignPicture = keyof typeof SIGNS;
 
-/** Banner pictures, 12 letters wide, one for each culture. */
+/**
+ * Banner pictures, 12 letters wide: one for each culture, the royal army's sun,
+ * and the Adventurers' Company's lantern on the road. They fill the skin.
+ */
 const BANNERS = {
   aldermark: [
     '.....yy.....',
@@ -187,9 +190,41 @@ const BANNERS = {
     '..yyyyyyyy..',
     '....yyyy....',
   ],
+  army: [
+    '.....yy.....',
+    '.y...yy...y.',
+    '..y.yyyy.y..',
+    '...yyyyyy...',
+    '..yyyyyyyy..',
+    'yyyyyyyyyyyy',
+    'yyyyyyyyyyyy',
+    '..yyyyyyyy..',
+    '...yyyyyy...',
+    '..y.yyyy.y..',
+    '.y...yy...y.',
+    '.....yy.....',
+    '............',
+    'yyyyyyyyyyyy',
+  ],
+  company: [
+    '.....ww.....',
+    '....w..w....',
+    '....wwww....',
+    '...wwwwww...',
+    '...wyyyyw...',
+    '...wyyyyw...',
+    '...wyyyyw...',
+    '...wyyyyw...',
+    '...wwwwww...',
+    '....wwww....',
+    '............',
+    '.....ww.....',
+    '...www......',
+    '.....wwww...',
+  ],
 } as const;
 
-/** The cultures that have a banner of their own. */
+/** Everyone who has a banner of their own. */
 export type BannerPicture = keyof typeof BANNERS;
 
 const INKS: Readonly<Record<string, Rgb>> = {
@@ -260,7 +295,7 @@ export function paintBanners(p: Painting): void {
   });
 }
 
-/** Where a culture's banner is in the `banners` skin. */
+/** Where a banner's picture is in the `banners` skin. */
 export function bannerPart(name: BannerPicture): readonly [number, number, number, number] {
   const i = BANNER_NAMES.indexOf(name);
   return [(i % 4) * 16, Math.floor(i / 4) * 32, 16, 32];

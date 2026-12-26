@@ -7,6 +7,7 @@
  */
 import type { Animal } from './animals';
 import type { CharacterData } from './character';
+import type { Layout } from './layout';
 import type { Remark } from './remarks';
 import type { Resident } from './residents';
 import type { SceneLibrary } from './scene';
@@ -19,6 +20,8 @@ export interface GameContent extends CharacterData {
   readonly scenes: SceneLibrary;
   /** Short lines said in a bubble, greetings among them. */
   readonly remarks: Readonly<Record<string, Remark>>;
+  /** Settlements that are laid out the same in every world. */
+  readonly layouts: Readonly<Record<string, Layout>>;
   /** Animals that are in every world. */
   readonly animals: Readonly<Record<string, Animal>>;
   /** People who are in every world. */

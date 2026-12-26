@@ -11,7 +11,7 @@
   import { randomAppearance, startingOutfit, townsfolkOutfit } from '../../core/appearance';
   import { TRAIT_COUNT } from '../../core/character';
   import { Dice } from '../../core/dice';
-  import { landOf, type Land } from '../../core/land';
+  import { firstLayout, landOf, type Land } from '../../core/land';
   import { racesOf } from '../../core/race';
   import { seedRng } from '../../core/rng';
   import { generateWorld } from '../../core/worldgen';
@@ -142,7 +142,11 @@
     // Let the first words appear before the world is worked out, which takes a moment.
     const timer = setTimeout(() => {
       const seed = draft.shownSeed;
-      const world = generateWorld(seed, Object.values(session.content.cultures));
+      const world = generateWorld(
+        seed,
+        Object.values(session.content.cultures),
+        firstLayout(session.content.layouts).name,
+      );
       const made = landOf({ seed, world });
       if (gone || !host) return;
       land = made;

@@ -16,6 +16,8 @@ import { cultureSchema, TERRAINS } from '../core/culture';
 import { remarkSchema, type Remark } from '../core/remarks';
 import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
+import { firstLayout, useLayouts } from '../core/land';
+import { layoutSchema } from '../core/layout';
 import { residentSchema } from '../core/residents';
 import { z } from '../core/schema';
 import { idSchema } from '../core/ids';
@@ -26,6 +28,7 @@ import classes from './data/classes.json';
 import cultures from './data/cultures.json';
 import hints from './data/hints.json';
 import opening from './data/opening.json';
+import layouts from './data/layouts.json';
 import places from './data/places.json';
 import races from './data/races.json';
 import remarks from './data/remarks.json';
@@ -59,6 +62,7 @@ export const tables = {
   cultures: { entry: cultureSchema, file: cultures },
   hints: { entry: lineSchema, file: hints },
   opening: { entry: lineSchema, file: opening },
+  layouts: { entry: layoutSchema, file: layouts },
   places: { entry: placeTextSchema, file: places },
   races: { entry: raceSchema, file: races },
   remarks: { entry: remarkSchema, file: remarks },
@@ -222,6 +226,7 @@ function loadGameData(): GameContent {
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
+    layouts: loadTable('layouts', layoutSchema, tables.layouts.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
     races: loadTable('races', raceSchema, tables.races.file),
     remarks: loadTable('remarks', remarkSchema, tables.remarks.file),
@@ -233,6 +238,9 @@ function loadGameData(): GameContent {
   if (problems.length > 0) {
     throw new Error(`Game data has broken links:\n- ${problems.join('\n- ')}`);
   }
+  // Throws if there is none.
+  firstLayout(data.layouts);
+  useLayouts(data.layouts);
   return data;
 }
 

@@ -22,7 +22,7 @@ import type { GameContent } from './content';
 import { encountersSchema } from './encounters';
 import { clearFog, exploredSchema, unexplored } from './fog';
 import { idSchema } from './ids';
-import { landOf } from './land';
+import { firstLayout, landOf, outwardFrom, roadInto, WAY_IN } from './land';
 import { noRemarks, remarksStateSchema } from './remarks';
 import { seedRng } from './rng';
 import { z } from './schema';
@@ -50,10 +50,8 @@ const KNOWN_HOME = 2;
 
 /** The scene of the first person met in every new game: the courier with the letter. */
 export const OPENING_SCENE_ID = 'courier';
-/** How far outside the first village the hero begins, and the courier waits, in metres. */
-const OPENING_ROAD = { hero: 130, courier: 92 } as const;
-/** How far the opening's road keeps from other settlements, in metres. */
-const CLEAR_OF_OTHERS = 30;
+/** How far ahead of the hero, on the road into the first village, the courier waits, in metres. */
+const COURIER_AHEAD = 38;
 /** How far from the middle of the road the courier stands, in metres. */
 const ROADSIDE = 3.2;
 /** How close the hero comes before the courier calls out, in metres. */
@@ -147,7 +145,11 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     throw new RangeError(`Seeds may be at most ${MAX_SEED_LENGTH} characters long.`);
   }
   const player = createCharacter(content, { ...character, id: PLAYER_ID });
-  const world = generateWorld(seed, Object.values(content.cultures));
+  const world = generateWorld(
+    seed,
+    Object.values(content.cultures),
+    firstLayout(content.layouts).name,
+  );
   const state: GameState = {
     saveFormatVersion: SAVE_FORMAT_VERSION,
     seed,
@@ -188,15 +190,15 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
   });
 }
 
-/** Where the story begins: on the road into the first village. */
+/** Where the story begins: on the road into the first village, outside its checkpoint. */
 function startingSpot(seed: string, world: World): { x: number; z: number } {
-  return roadIn(seed, world, OPENING_ROAD.hero);
+  return roadIn(seed, world, WAY_IN);
 }
 
 /** Where the courier waits: at the side of that road, on the hero's way in. */
 function courierSpot(seed: string, world: World): { x: number; z: number } {
   const land = landOf({ seed, world });
-  const middle = roadIn(seed, world, OPENING_ROAD.courier);
+  const middle = roadIn(seed, world, WAY_IN - COURIER_AHEAD);
   const road = land.roadAt(middle.x, middle.z);
   if (!road) return middle;
   const sides = [ROADSIDE, -ROADSIDE].map((side) => ({
@@ -206,29 +208,14 @@ function courierSpot(seed: string, world: World): { x: number; z: number } {
   return sides.find((s) => land.canWalk(middle.x, middle.z, s.x, s.z)) ?? middle;
 }
 
-/** The spot on the road into the first village that is some metres outside it. */
-function roadIn(seed: string, world: World, outside: number): { x: number; z: number } {
+/** The spot on the road into the first village that is some metres from its middle. */
+function roadIn(seed: string, world: World, out: number): { x: number; z: number } {
   const land = landOf({ seed, world });
   const home = land.towns.find((t) => t.settlement.id === world.startId);
   if (!home) throw new Error('The first village is missing.');
-  const away = (p: { x: number; z: number }, from: { x: number; z: number }) =>
-    Math.sqrt((p.x - from.x) ** 2 + (p.z - from.z) ** 2);
-  // Each road out of the village, as far as the hero begins.
-  const roads = land.roads
-    .filter((r) => r.from === world.startId || r.to === world.startId)
-    .map((r) => (r.from === world.startId ? r.points : [...r.points].reverse()))
-    .map((points) => {
-      const end = points.findIndex((p) => away(p, home) > home.radius + OPENING_ROAD.hero);
-      return end < 0 ? points : points.slice(0, end + 1);
-    });
-  // The first with no other settlement on it, so that the way on is plain.
-  const others = land.towns.filter((t) => t !== home);
-  const clear = roads.find((points) =>
-    points.every((p) => others.every((t) => away(p, t) > t.radius + CLEAR_OF_OTHERS)),
-  );
-  const points = clear ?? roads[0];
-  if (!points) throw new Error('The first village is missing its road.');
-  const spot = points.find((p) => away(p, home) > home.radius + outside) ?? points.at(-1);
+  const points = outwardFrom(roadInto(land, world.startId), world.startId);
+  const spot =
+    points.find((p) => (p.x - home.x) ** 2 + (p.z - home.z) ** 2 >= out ** 2) ?? points.at(-1);
   return spot ? { x: spot.x, z: spot.z } : { x: home.x, z: home.z };
 }
 

@@ -1,7 +1,9 @@
 /**
  * Town plans: how a settlement is laid out. A square in the middle, streets
  * toward every road, houses facing them, buildings that offer something near
- * the square, walls around cities, and fields around villages.
+ * the square, walls around cities, and fields around villages. A settlement
+ * with a fixed layout (layout.ts) brings its own streets, buildings, and
+ * camps; the rest is done for it here as for any other.
  *
  * A plan is worked out from the seed whenever it is needed and never saved.
  * How a building looks is up to the stage; this file knows only its place,
@@ -46,6 +48,9 @@ export const BUILDING_USES = [
   'hall',
   'store',
   'alchemist',
+  'chapter',
+  'barn',
+  'stable',
   'wall',
   'tower',
 ] as const;
@@ -58,22 +63,12 @@ const PUBLIC: Readonly<Record<SettlementKind, readonly BuildingUse[]>> = {
   town: ['inn', 'hall', 'shrine', 'smith', 'healer', 'store'],
   city: ['hall', 'inn', 'shrine', 'smith', 'healer', 'store', 'inn', 'store'],
 };
-/**
- * The first village is small but has every trade a new adventurer needs, in
- * every world: the friends' workshops, and others beside them
- * (docs/design/people.md).
- */
-const PUBLIC_AT_START: readonly BuildingUse[] = [
-  'inn',
-  'smith',
-  'alchemist',
-  'store',
-  'healer',
-  'shrine',
-];
 /** The size of each kind of building: width along the street, depth, and floors. */
 const SIZES: Readonly<
-  Record<Exclude<BuildingUse, 'wall' | 'tower' | 'house'>, readonly [number, number, number]>
+  Record<
+    Exclude<BuildingUse, 'wall' | 'tower' | 'house' | 'chapter' | 'barn' | 'stable'>,
+    readonly [number, number, number]
+  >
 > = {
   inn: [12, 9, 2],
   smith: [9, 7, 1],
@@ -104,8 +99,40 @@ export interface Building {
 }
 
 /** The kinds of small things standing about. */
-export type FixtureKind =
-  'well' | 'stall' | 'lamp' | 'barrels' | 'cart' | 'woodpile' | 'board' | 'trough' | 'fence';
+export const FIXTURE_KINDS = [
+  'well',
+  'stall',
+  'lamp',
+  'barrels',
+  'cart',
+  'woodpile',
+  'board',
+  'trough',
+  'fence',
+  // An army's things.
+  'tent',
+  'bell-tent',
+  'pavilion',
+  'fly',
+  'standard',
+  'horse-line',
+  'cook-fire',
+  'brazier',
+  'stores',
+  'rack',
+  'pell',
+  'table',
+  'map-table',
+  'barrier',
+  'stakes',
+  'seal',
+  // Of a hidden camp.
+  'drystone',
+  'lean-to',
+  'bedrolls',
+] as const;
+/** The kinds of small things standing about. */
+export type FixtureKind = (typeof FIXTURE_KINDS)[number];
 
 /** A small thing standing in a settlement. */
 export interface Fixture {
@@ -126,6 +153,41 @@ export interface Field {
   readonly width: number;
   readonly depth: number;
   readonly variety: number;
+  /** Burnt patches, in the field's own frame: x along its front, z toward it. */
+  readonly scorched?: readonly (Spot & { readonly radius: number })[];
+}
+
+/** A free spot kept for someone who stands there, and the way they face. */
+export interface NamedSpot extends Spot {
+  readonly id: string;
+  readonly faceX: number;
+  readonly faceZ: number;
+}
+
+/** A camp by a settlement: tents and what belongs to them, on ground of its own. */
+export interface Camp extends Box {
+  readonly id: string;
+  /** Whether it lies far off, where nobody is meant to find it. */
+  readonly isHidden: boolean;
+  /** Trodden ways, as lines of points. */
+  readonly lanes: readonly (readonly Spot[])[];
+  /** Ground trodden bare. */
+  readonly yards: readonly Box[];
+  readonly fixtures: readonly Fixture[];
+  readonly spots: readonly NamedSpot[];
+}
+
+/** What a settlement with a fixed layout brings with it, already in its place. */
+export interface FixedPlan {
+  readonly id: string;
+  readonly radius: number;
+  readonly squareRadius: number;
+  readonly streets: readonly (readonly Spot[])[];
+  readonly buildings: readonly Building[];
+  readonly fixtures: readonly Fixture[];
+  readonly fields: readonly Field[];
+  readonly spots: readonly NamedSpot[];
+  readonly camps: readonly Camp[];
 }
 
 /** The layout of one settlement. */
@@ -139,12 +201,15 @@ export interface TownPlan {
   readonly buildings: readonly Building[];
   readonly fixtures: readonly Fixture[];
   readonly fields: readonly Field[];
+  /** Spots kept for people who belong to a fixed layout. */
+  readonly spots: readonly NamedSpot[];
+  readonly camps: readonly Camp[];
   /** Whether a wall or a solid thing stands at a spot. */
   blocks(x: number, z: number): boolean;
 }
 
 /** A point in metres. */
-interface Spot {
+export interface Spot {
   readonly x: number;
   readonly z: number;
 }
@@ -155,8 +220,9 @@ export function planTown(
   settlement: Settlement,
   roads: readonly RoadPath[],
   heightAt: (x: number, z: number) => number,
-  isStart = false,
+  fixed?: FixedPlan,
 ): TownPlan {
+  if (fixed) return planFixed(settlement, roads, fixed);
   const { kind, id } = settlement;
   const dice = new Dice(seedRng(`town:${seed}:${id}`));
   const x = settlement.x * 10;
@@ -255,7 +321,7 @@ export function planTown(
     return false;
   };
 
-  for (const use of isStart ? PUBLIC_AT_START : PUBLIC[kind]) {
+  for (const use of PUBLIC[kind]) {
     // Safe: PUBLIC never lists houses or walls, which have no fixed size.
     const size = SIZES[use as keyof typeof SIZES];
     place(use, size, [...dice.shuffle(squarePlots), ...plots]);
@@ -277,9 +343,38 @@ export function planTown(
   const fixtures = addFixtures(dice, settlement, middle, squareRadius, mainStreets, buildings);
   const fields = kind === 'city' ? [] : addFields(dice, middle, radius, kind, roads, heightAt);
 
+  return finished({
+    x,
+    z,
+    radius,
+    squareRadius,
+    streets,
+    buildings,
+    fixtures,
+    fields,
+    spots: [],
+    camps: [],
+  });
+}
+
+/** The plan of a settlement with a fixed layout: what it brings, and clutter by its walls. */
+function planFixed(settlement: Settlement, roads: readonly RoadPath[], fixed: FixedPlan): TownPlan {
+  const { id, streets, buildings, spots, ...rest } = fixed;
+  const middle: Spot = { x: settlement.x * 10, z: settlement.y * 10 };
+  const nearRoads = roads
+    .filter((r) => r.from === settlement.id || r.to === settlement.id)
+    .map((r) => r.points.filter((p) => apart(p, middle) < fixed.radius * 1.5));
+  const fixtures = [...fixed.fixtures];
+  const dice = new Dice(seedRng(`clutter:${id}`));
+  addClutter(dice, [...nearRoads, ...streets], buildings, fixtures, spots);
+  return finished({ ...rest, ...middle, streets, buildings, spots, fixtures });
+}
+
+/** Completes a plan with the answer to what stands in the way. */
+function finished(plan: Omit<TownPlan, 'blocks'>): TownPlan {
   const solids = [
-    ...buildings.map((b) => ({ ...b, width: b.width + 0.5, depth: b.depth + 0.5 })),
-    ...fixtures.flatMap((f) => {
+    ...plan.buildings.map((b) => ({ ...b, width: b.width + 0.5, depth: b.depth + 0.5 })),
+    ...[...plan.fixtures, ...plan.camps.flatMap((c) => c.fixtures)].flatMap((f) => {
       const size = SOLID_SIZES[f.kind];
       return size ? [{ ...f, width: size[0], depth: size[1] }] : [];
     }),
@@ -298,14 +393,7 @@ export function planTown(
     }
   }
   return {
-    x,
-    z,
-    radius,
-    squareRadius,
-    streets,
-    buildings,
-    fixtures,
-    fields,
+    ...plan,
     blocks: (px, pz) =>
       squares
         .get(`${Math.floor(px / 16)}:${Math.floor(pz / 16)}`)
@@ -314,7 +402,7 @@ export function planTown(
 }
 
 /** The ground each solid fixture covers: width and depth. The rest can be walked past. */
-const SOLID_SIZES: Readonly<Partial<Record<FixtureKind, readonly [number, number]>>> = {
+export const SOLID_SIZES: Readonly<Partial<Record<FixtureKind, readonly [number, number]>>> = {
   well: [2.4, 2.4],
   stall: [3.2, 2],
   cart: [2, 3],
@@ -322,10 +410,26 @@ const SOLID_SIZES: Readonly<Partial<Record<FixtureKind, readonly [number, number
   board: [1.8, 0.5],
   trough: [2.2, 0.9],
   barrels: [1.4, 1.2],
+  tent: [2.7, 3.5],
+  'bell-tent': [4.6, 4.6],
+  pavilion: [9.4, 6.4],
+  standard: [0.4, 0.4],
+  'horse-line': [6.4, 1.3],
+  'cook-fire': [1.8, 1.8],
+  brazier: [0.8, 0.8],
+  stores: [4.2, 2.4],
+  rack: [2.2, 0.8],
+  pell: [0.6, 0.6],
+  table: [2.2, 1],
+  'map-table': [2.4, 1.4],
+  barrier: [2.3, 0.7],
+  stakes: [3, 0.9],
+  drystone: [3.4, 0.8],
+  'lean-to': [2.8, 2.1],
 };
 
 /** A rectangle on the ground, turned to face a direction. */
-interface Box extends Spot {
+export interface Box extends Spot {
   readonly faceX: number;
   readonly faceZ: number;
   readonly width: number;
@@ -358,7 +462,7 @@ function ring(count: number): Spot[] {
 }
 
 /** Whether a spot lies on a box, or within `margin` of it. */
-function reaches(box: Box, spot: Spot, margin: number): boolean {
+export function reaches(box: Box, spot: Spot, margin: number): boolean {
   const dx = spot.x - box.x;
   const dz = spot.z - box.z;
   const forward = dx * box.faceX + dz * box.faceZ;
@@ -369,7 +473,7 @@ function reaches(box: Box, spot: Spot, margin: number): boolean {
 }
 
 /** The corners of a box, moved out by `margin`. */
-function corners(box: Box, margin: number): Spot[] {
+export function corners(box: Box, margin: number): Spot[] {
   const w = box.width / 2 + margin;
   const d = box.depth / 2 + margin;
   return (
@@ -401,11 +505,11 @@ export function doorOf(building: Box): Spot {
   return { x: building.x + building.faceX * reach, z: building.z + building.faceZ * reach };
 }
 
-/** Whether two boxes come closer than `GAP` (the separating axis test). */
-function overlap(a: Box, b: Box): boolean {
-  if (apart(a, b) > (a.width + a.depth + b.width + b.depth) / 2 + GAP) return false;
-  const ca = corners(a, GAP / 2);
-  const cb = corners(b, GAP / 2);
+/** Whether two boxes come closer than `gap` (the separating axis test). */
+export function overlap(a: Box, b: Box, gap = GAP): boolean {
+  if (apart(a, b) > (a.width + a.depth + b.width + b.depth) / 2 + gap) return false;
+  const ca = corners(a, gap / 2);
+  const cb = corners(b, gap / 2);
   return [a, b].every((box) =>
     [
       [box.faceX, box.faceZ],
@@ -527,13 +631,11 @@ function addFixtures(
   buildings: readonly Building[],
 ): Fixture[] {
   const fixtures: Fixture[] = [];
-  const free = (p: Spot, margin: number): boolean =>
-    buildings.every((b) => !reaches(b, p, margin) && apart(doorOf(b), p) > margin + 2.4) &&
-    fixtures.every((f) => apart(f, p) > margin + 1.8);
+  const free = (p: Spot, margin: number): boolean => isFree(p, margin, buildings, fixtures);
   const add = (kind: FixtureKind, p: Spot, faceX: number, faceZ: number): void => {
     fixtures.push({ kind, x: p.x, z: p.z, faceX, faceZ, variety: dice.int(0, 999) });
   };
-  const onStreet = (p: Spot): boolean => mainStreets.some((s) => s.some((q) => apart(p, q) < 3.4));
+  const onStreet = (p: Spot): boolean => isOnStreet(p, mainStreets);
 
   // The well stands beside the middle, clear of the roads that cross there.
   const around = dice.shuffle(ring(12));
@@ -578,6 +680,20 @@ function addFixtures(
     }
   }
 
+  addClutter(dice, mainStreets, buildings, fixtures);
+  return fixtures;
+}
+
+/** Barrels, wood, and carts beside the walls, clear of streets, doors, and `keptFree`. */
+function addClutter(
+  dice: Dice,
+  streets: readonly (readonly Spot[])[],
+  buildings: readonly Building[],
+  fixtures: Fixture[],
+  keptFree: readonly Spot[] = [],
+): void {
+  const free = (p: Spot, margin: number): boolean =>
+    isFree(p, margin, buildings, fixtures) && keptFree.every((k) => apart(k, p) > margin + 1.8);
   const clutter: readonly FixtureKind[] = ['barrels', 'woodpile', 'cart', 'trough', 'barrels'];
   for (const b of buildings) {
     if (b.use === 'wall' || b.use === 'tower' || !dice.chance(45)) continue;
@@ -587,11 +703,34 @@ function addFixtures(
       x: b.x - b.faceZ * reach * side + b.faceX * b.depth * 0.2,
       z: b.z + b.faceX * reach * side + b.faceZ * b.depth * 0.2,
     };
-    if (free(at, 0.7) && !onStreet(at)) {
-      add(dice.pick(clutter), at, -b.faceZ * side, b.faceX * side);
+    if (free(at, 0.7) && !isOnStreet(at, streets)) {
+      fixtures.push({
+        kind: dice.pick(clutter),
+        ...at,
+        faceX: -b.faceZ * side,
+        faceZ: b.faceX * side,
+        variety: dice.int(0, 999),
+      });
     }
   }
-  return fixtures;
+}
+
+/** Whether a small thing can stand somewhere, clear of walls, doors, and other things. */
+function isFree(
+  p: Spot,
+  margin: number,
+  buildings: readonly Building[],
+  fixtures: readonly Fixture[],
+): boolean {
+  return (
+    buildings.every((b) => !reaches(b, p, margin) && apart(doorOf(b), p) > margin + 2.4) &&
+    fixtures.every((f) => apart(f, p) > margin + 1.8)
+  );
+}
+
+/** Whether a spot is on or beside a street. */
+function isOnStreet(p: Spot, streets: readonly (readonly Spot[])[]): boolean {
+  return streets.some((s) => s.some((q) => apart(p, q) < 3.4));
 }
 
 /** Tilled fields just outside a village or town, clear of roads and water. */
