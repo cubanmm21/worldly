@@ -90,7 +90,7 @@ const waiting = [...tiles];
 await Promise.all(
   Array.from({ length: AT_ONCE }, async (_, slot) => {
     for (let tile = waiting.shift(); tile; tile = waiting.shift()) {
-      await shoot(slot, `${base}gallery.html?hour=15&tilt=0&${tile.query}`, tile.file, SIZE);
+      await shoot(slot, `${base}gallery.html?${tile.query}&hour=15&tilt=0`, tile.file, SIZE);
     }
   }),
 );
