@@ -588,7 +588,8 @@
           ],
           "day": {
             "site": "crest",
-            "spot": "overlook"
+            "at": [1.8, -6],
+            "faces": [0, -1]
           }
         },
         {
@@ -786,6 +787,18 @@
             "site": "rooks-hollow",
             "at": [0, 10.6],
             "faces": [0, 1]
+          }
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "march-out"
+            }
+          ],
+          "day": {
+            "site": "crest",
+            "spot": "overlook"
           }
         },
         {

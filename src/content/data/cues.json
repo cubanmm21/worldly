@@ -68,7 +68,16 @@
           "within": 14
         }
       ],
-      "sceneId": "march-crest"
+      "sceneId": "march-crest",
+      "effects": [
+        {
+          "film": "Ashfield, from the last hill.",
+          "at": {
+            "settlement": "ashfield",
+            "thing": "well"
+          }
+        }
+      ]
     },
     {
       "id": "dusk-at-the-wood",
