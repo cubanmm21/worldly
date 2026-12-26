@@ -15,7 +15,7 @@ import type { Look } from '../look';
 import { sequence } from '../random';
 import type { Work } from '../work';
 import { burnOf, CROPS, fenceField, scorch, SOIL } from './fields';
-import { darker, Mason, type Coat } from './mason';
+import { darker, Mason, type Coat, type P3 } from './mason';
 import type { Crop, Style } from './style';
 import { townMaterials } from './surface';
 
@@ -33,6 +33,8 @@ const TURNS = 0.985;
 const SPARE = 4;
 /** What lies outside this cone around the way the camera looks is left out, as a cosine. */
 const CONE = 0.6;
+/** How many pieces the stalks of one piece of a row are cut in, so that they are not a box. */
+const STALKS = 5;
 /** The most pieces of one shape at once. */
 const MOST = 2600;
 
@@ -49,8 +51,20 @@ interface FarRow {
 
 /** The crops that are laid this way. */
 const FAR: Readonly<Partial<Record<Crop, FarRow>>> = {
-  wheat: { high: 0.86, wide: 0.66, coat: { skin: 'thatch', tint: '#f0d587' }, stalks: '#d6ba70', ends: 0.6 },
-  barley: { high: 0.72, wide: 0.66, coat: { skin: 'thatch', tint: '#c6c26c' }, stalks: '#b4b060', ends: 0.6 },
+  wheat: {
+    high: 0.86,
+    wide: 0.66,
+    coat: { skin: 'thatch', tint: '#f0d587' },
+    stalks: '#d6ba70',
+    ends: 0.6,
+  },
+  barley: {
+    high: 0.72,
+    wide: 0.66,
+    coat: { skin: 'thatch', tint: '#c6c26c' },
+    stalks: '#b4b060',
+    ends: 0.6,
+  },
   stubble: { high: 0.1, wide: 0.34, coat: { skin: 'thatch', tint: '#d9c486' }, ends: 0.6 },
   cabbage: { high: 0.3, wide: 0.6, coat: { skin: 'leaves', tint: '#8fb068' }, ends: 1 },
   beans: { high: 1.25, wide: 0.62, coat: { skin: 'leaves', tint: '#6d8d42' }, ends: 1 },
@@ -262,11 +276,29 @@ export class NearCrops {
             });
             m.quad([-1, up, 0], [1, up, 0], [1, -0.03, -half], [-1, -0.03, -half], SOIL);
             if (stalks) {
-              const [foot, top, height] = [wide / 2, wide * 0.3, up + high * 0.72];
-              const coat: Coat = { skin: 'thatch', tint: stalks, low: 0.6, upright: true };
-              m.quad([-1, 0, foot], [1, 0, foot], [1, height, top], [-1, height, top], coat);
-              m.quad([1, 0, -foot], [-1, 0, -foot], [-1, height, -top], [1, height, -top], coat);
-              m.quad([-1, height, top], [1, height, top], [1, height, -top], [-1, height, -top], far);
+              // Uneven along the way, and alike at both ends, where the next piece begins.
+              const coat: Coat = { skin: 'thatch', tint: stalks, low: 0.6 };
+              const cuts = Array.from({ length: STALKS + 1 }, (_, i) => {
+                const end = i === 0 || i === STALKS;
+                const height = up + high * (end ? 0.6 : 0.5 + rand() * 0.26);
+                const foot = (wide / 2) * (end ? 1 : 0.86 + rand() * 0.3);
+                return { x: -1 + (2 * i) / STALKS, height, foot, top: foot * 0.62 };
+              });
+              for (let i = 0; i < STALKS; i++) {
+                // Safe: there is one more cut than there are pieces between them.
+                const [a, b] = [cuts[i] as (typeof cuts)[0], cuts[i + 1] as (typeof cuts)[0]];
+                const [an, bn]: [P3, P3] = [
+                  [a.x, a.height, a.top],
+                  [b.x, b.height, b.top],
+                ];
+                const [af, bf]: [P3, P3] = [
+                  [a.x, a.height, -a.top],
+                  [b.x, b.height, -b.top],
+                ];
+                m.quad([a.x, 0, a.foot], [b.x, 0, b.foot], bn, an, coat);
+                m.quad([b.x, 0, -b.foot], [a.x, 0, -a.foot], af, bf, coat);
+                m.quad(an, bn, bf, af, far);
+              }
             }
             planting.plantRow(
               {
