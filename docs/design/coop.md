@@ -71,6 +71,8 @@ given that you can do things in the world and have a bounty and story line to cl
   will only deal with someone else of the party.
 - Each can be **cleared by a story**, never only by a fee: find the witness, make it good, catch who
   really did it, win a pardon, or live with it.
+- Until then it can be **eluded**: by covering the face, or by changing hair and beard. See
+  [hiding from the bounty](ashfield.md#hiding-from-the-bounty).
 - Friends can help with that story, take the blame, or make it worse.
 - **The main story puts the first and greatest bounty on the main player's head** (the owner,
   2026-12-26): the warrant after the Prologue. It works by the same rules, is part of the fugitive's
