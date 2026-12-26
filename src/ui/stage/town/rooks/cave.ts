@@ -39,6 +39,37 @@ const mouthProps: Maker = (site) => {
   }
   pole(site, [-half - 0.5, high, 0], [half + 0.55, high + 0.08, 0], 0.26);
   skull(m, 0, high + 0.14, 0.1, 2.3);
+  // Blocks that came down long ago lean on each other over the trunks and beside them.
+  for (const [x, y, z, size, turn] of [
+    [-2.7, -0.4, 0.3, 1.25, 0.3],
+    [-3.1, 1.1, -0.2, 1.1, 1.4],
+    [-2.5, 2.1, -0.3, 0.95, 2.2],
+    [-1.5, 2.9, -0.35, 0.9, 0.7],
+    [-0.4, 3.15, -0.45, 0.95, 1.9],
+    [0.75, 3.05, -0.4, 0.9, 2.8],
+    [1.8, 2.75, -0.35, 1, 0.2],
+    [2.7, 1.9, -0.25, 1.05, 1.1],
+    [3.1, 0.8, -0.1, 1.15, 2.5],
+    [2.8, -0.4, 0.4, 1.2, 1.7],
+    [-1.9, 3.9, -0.8, 1.05, 1.2],
+    [0.2, 4.2, -0.9, 1.2, 0.4],
+    [2, 3.8, -0.8, 1.05, 2],
+  ] as const) {
+    m.at(x, y, z, turn, () =>
+      m.lathe(
+        [
+          [size * 0.7, 0],
+          [size, size * 0.4],
+          [size * 0.85, size * 0.95],
+          [size * 0.4, size * 1.25],
+          [0.001, size * 1.28],
+        ],
+        6,
+        { skin: 'boulders', tint: site.pick(['#a09c92', '#8e8b84', '#aba698']), low: 0.7 },
+        { squash: 0.78, sharp: true },
+      ),
+    );
+  }
   sheet(
     site,
     [
@@ -153,12 +184,10 @@ const stillPool: Maker = (site) => {
     const reach = out * (1 + 0.1 * Math.sin(turn * 3 + 1) + 0.05 * Math.sin(turn * 5));
     return [Math.sin(turn) * reach, 0.3, Math.cos(turn) * reach];
   };
-  for (let i = 0; i < sides; i++) {
-    m.quad(edge(i, 3.2), edge(i + 1, 3.2), [0, 0.3, 0], [0, 0.3, 0], {
-      skin: 'water',
-      tint: '#6f8f96',
-    });
-  }
+  m.polygon(
+    Array.from({ length: sides }, (_, i) => edge(i, 3.2)),
+    { skin: 'water', tint: '#6f8f96' },
+  );
 };
 
 /**

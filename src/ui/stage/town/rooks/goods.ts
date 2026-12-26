@@ -73,7 +73,18 @@ const markedSacks: Maker = (site) => {
   markedSack(site, -0.15, at(0, -0.55) + 0.02, -0.55, 0.1, 0.12);
   markedSack(site, 0.55, at(0.5, -0.6) + 0.02, -0.6, -0.2, 0.18);
   markedSack(site, 0.2, at(0.2, -0.4) + 0.72, -0.42, 0.1, 1.1);
-  heap(site.mason, 1.25, at(1.25, 0.5), 0.5, 0.26, 0.12, '#d8bd72');
+  site.mason.at(1.2, at(1.2, 0.55), 0.55, 0.4, () =>
+    site.mason.lathe(
+      [
+        [0.42, 0],
+        [0.22, 0.09],
+        [0.001, 0.13],
+      ],
+      9,
+      { skin: 'soil', tint: '#e8c878' },
+      { squash: 0.7 },
+    ),
+  );
 };
 
 /** Tools of farmers, tied in a bundle and never used. */
