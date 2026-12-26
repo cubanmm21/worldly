@@ -22,6 +22,7 @@ import { landOf } from './land';
 import { SECONDS_PER_HOUR } from './passTime';
 import { applyAction, modeOf } from './reducer';
 import { DOINGS, isRemarkDue, nextRemark, type Around, type Pace } from './remarks';
+import { partyMembers } from './party';
 import { seedRng } from './rng';
 import { parseSave, serializeSave } from './save';
 import { viewPassage } from './scene';
@@ -51,6 +52,7 @@ export function possibleActions(state: GameState): Action[] {
       return [
         ...stepsFrom(state),
         ...remarksIn(state),
+        ...treatmentsIn(state),
         { type: 'pass-time', minutes: 30 },
         { type: 'sleep' },
       ];
@@ -58,6 +60,7 @@ export function possibleActions(state: GameState): Action[] {
       return [
         ...stepsFrom(state),
         ...remarksIn(state),
+        ...treatmentsIn(state),
         { type: 'greet', personId: 'folk-1' },
         { type: 'pass-time', minutes: 30 },
         { type: 'sleep' },
@@ -66,6 +69,16 @@ export function possibleActions(state: GameState): Action[] {
           .map((e): Action => ({ type: 'set-out', to: e.to.id })),
       ];
   }
+}
+
+/** The injuries that could be bound now. */
+function treatmentsIn(state: GameState): Action[] {
+  if (state.supplies.bandages < 1) return [];
+  return partyMembers(state).flatMap((member) =>
+    member.injuries
+      .filter((injury) => !injury.treated)
+      .map((injury): Action => ({ type: 'treat', characterId: member.id, injuryId: injury.id })),
+  );
 }
 
 /** What a mind would do in the fight now, for either side. */

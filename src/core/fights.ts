@@ -7,7 +7,7 @@
  * whoever loads a game sees the fight as it stands.
  *
  * Depends on: fight/ (the rules), appearance.ts (what people wear), bands.ts,
- * effects.ts (experience), ids.ts, land.ts, party.ts, schema.ts, time.ts, turn.ts;
+ * effects.ts (experience), ids.ts, land.ts, medicine.ts, party.ts, passTime.ts, schema.ts, time.ts, turn.ts;
  * state.ts and content.ts (types).
  */
 import { startingOutfit } from './appearance';
@@ -34,7 +34,9 @@ import {
 } from './fight';
 import { idSchema } from './ids';
 import { landOf } from './land';
+import { injure } from './medicine';
 import { partyMembers, playerOf } from './party';
+import { passTime } from './passTime';
 import { z } from './schema';
 import type { GameState } from './state';
 import { clockAt } from './time';
@@ -221,7 +223,7 @@ export function leaveFight(turn: Turn): void {
     if (!member) continue;
     member.health = health;
     if (injuryId !== null) {
-      member.injuries.push({ id: injuryId, since: state.hour });
+      injure(content, member, injuryId);
       const name = content.injuries[injuryId]?.name ?? 'an injury';
       notice(turn, `${member.name} lives, but not unhurt: ${name.toLowerCase()}.`);
     }
@@ -253,7 +255,7 @@ export function leaveFight(turn: Turn): void {
     }
   } else if (after.robbed) {
     lose(LEFT_BY_ROBBERS, (silver) => `You wake hours later. ${silver} silver is gone.`);
-    state.hour += HOURS_OUT_COLD;
+    passTime(turn, HOURS_OUT_COLD);
   } else if (kind === 'yielded') {
     lose(KEPT_BY_YIELDING, (silver) => `They let you go, and keep ${silver} silver.`);
   }

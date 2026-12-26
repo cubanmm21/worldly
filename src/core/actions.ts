@@ -44,6 +44,8 @@ export type Action =
   | { readonly type: 'fight-on'; readonly action: FightAction }
   /** Leave the battlefield once the fight has ended. */
   | { readonly type: 'leave-fight' }
+  /** Dress someone's injury with a bandage. */
+  | { readonly type: 'treat'; readonly characterId: string; readonly injuryId: string }
   /** On a journey: keep going. */
   | { readonly type: 'travel-on' }
   /** On a journey by land: go back the way you came. */

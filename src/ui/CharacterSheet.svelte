@@ -2,7 +2,7 @@
   The character sheet: who the player is, their attributes, skills, and
   progress.
 
-  Depends on: core (state, party, character, content, text).
+  Depends on: core (state, party, character, content, medicine, text).
 -->
 <script lang="ts">
   import {
@@ -14,13 +14,32 @@
     SKILLS,
     skillBonus,
     xpForLevel,
+    type Skill,
   } from '../core/character';
   import type { GameContent } from '../core/content';
+  import type { Action } from '../core/actions';
+  import { treatmentChance } from '../core/medicine';
+  import { DAY } from '../core/time';
   import { playerOf } from '../core/party';
   import type { GameState } from '../core/state';
   import { fillText } from '../core/text';
 
-  let { game, content }: { game: GameState; content: GameContent } = $props();
+  let {
+    game,
+    content,
+    act,
+  }: {
+    game: GameState;
+    content: GameContent;
+    /** Performs an action. */
+    act: (action: Action) => void;
+  } = $props();
+
+  /** How long it takes to heal, in words. */
+  function daysLeft(hours: number): string {
+    const days = Math.ceil(hours / DAY);
+    return days === 1 ? 'a day left' : `${days} days left`;
+  }
 
   const player = $derived(playerOf(game));
   const characterClass = $derived(content.classes[player.classId]);
@@ -61,6 +80,35 @@
     <dd>{player.xp} of {xpForLevel(player.level)}</dd>
   </div>
 </dl>
+
+{#if player.injuries.length > 0}
+  <h2>Injuries</h2>
+  <ul class="injuries">
+    {#each player.injuries as { id, hoursLeft, treated } (id)}
+      {@const injury = content.injuries[id]}
+      <li>
+        <strong>{injury?.name}</strong>
+        <span class="quiet">
+          {treated ? 'bound' : 'untreated'}, {daysLeft(hoursLeft / (treated ? 3 : 1))}
+        </span>
+        <p class="quiet">
+          {injury?.description}
+          {Object.entries(injury?.skills ?? {})
+            .map(([skill, amount]) => `${SKILL_INFO[skill as Skill].name} −${-(amount ?? 0)}`)
+            .join(', ')}.
+        </p>
+        {#if !treated}
+          <button
+            disabled={game.supplies.bandages < 1 || game.fight !== null}
+            onclick={() => act({ type: 'treat', characterId: player.id, injuryId: id })}
+          >
+            Bind it ({treatmentChance(game, content, id)}%, one of {game.supplies.bandages} bandages)
+          </button>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+{/if}
 
 <h2>Attributes</h2>
 <dl class="attributes">
@@ -115,6 +163,20 @@
     color: var(--parchment);
     background: var(--leather);
     border-radius: 1rem 0.8rem 1.1rem 0.7rem;
+  }
+
+  .injuries {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .injuries li {
+    margin-bottom: 0.75rem;
+  }
+
+  .injuries p {
+    margin: 0 0 0.35rem;
   }
 
   dl {

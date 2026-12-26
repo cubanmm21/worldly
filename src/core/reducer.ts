@@ -13,6 +13,7 @@ import type { Action } from './actions';
 import type { GameContent } from './content';
 import { meet } from './encounters';
 import { fightOn, isOver, leaveFight, startFight } from './fights';
+import { treat } from './medicine';
 import { passMinutes } from './passTime';
 import { pet } from './animals';
 import { greet, remark } from './remarks';
@@ -48,6 +49,7 @@ const ALLOWED: Readonly<Record<Action['type'], readonly Mode[]>> = {
   fight: ['town', 'wild', 'journey'],
   'fight-on': ['fight'],
   'leave-fight': ['fight'],
+  treat: ['town', 'wild', 'journey'],
   'set-out': ['town'],
   'travel-on': ['journey'],
   'turn-back': ['journey'],
@@ -95,6 +97,8 @@ function perform(turn: Turn, action: Action): void {
       return fightOn(turn, action.action);
     case 'leave-fight':
       return leaveFight(turn);
+    case 'treat':
+      return treat(turn, action.characterId, action.injuryId);
     case 'travel-on':
       return travelOn(turn);
     case 'turn-back':

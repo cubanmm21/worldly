@@ -5,12 +5,14 @@
 
   To add a panel: add it to `PANELS` and to the {#if} chain below.
 
-  Depends on: WorldView (the 3D world), Dialogue, News, PlacePanel,
+  Depends on: WorldView (the 3D world), Dialogue, Fallen, News, PlacePanel,
   JourneyPanel, CharacterSheet, Settings, and game.svelte.ts (the session).
 -->
 <script lang="ts">
   import CharacterSheet from './CharacterSheet.svelte';
   import Dialogue from './Dialogue.svelte';
+  import type { Action } from '../core/actions';
+  import Fallen from './Fallen.svelte';
   import type { GameSession } from './game.svelte';
   import JourneyPanel from './JourneyPanel.svelte';
   import News from './News.svelte';
@@ -33,6 +35,7 @@
   }
 
   function onkeydown(event: KeyboardEvent): void {
+    if (session.mode === 'over') return;
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.code === 'Escape') {
       if (placeId !== undefined) placeId = undefined;
@@ -71,7 +74,11 @@
 
     {#if panel === 'character'}
       <section class="panel side" aria-label="Character">
-        <CharacterSheet game={session.game} content={session.content} />
+        <CharacterSheet
+          game={session.game}
+          content={session.content}
+          act={(action: Action) => session.act(action)}
+        />
       </section>
     {:else if panel === 'menu'}
       <div class="veil">
@@ -79,7 +86,7 @@
           <h1>Worldly</h1>
           <button class="link-button" onclick={() => (panel = undefined)}>Resume</button>
           <button class="link-button" onclick={() => (panel = 'character')}>Character</button>
-          {#if !session.game.scene && !session.game.journey}
+          {#if !session.game.scene && !session.game.journey && !session.game.fight}
             <button
               class="link-button"
               onclick={() => {
@@ -117,6 +124,9 @@
 
     <JourneyPanel {session} />
     <Dialogue {session} />
+    {#if session.mode === 'over'}
+      <Fallen {session} />
+    {/if}
   </WorldView>
 {/if}
 

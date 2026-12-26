@@ -79,7 +79,7 @@ function playFight(seed: string): { rounds: number; seconds: number; deeds: Set<
     shown: () => shown,
     content: gameData,
     seat: (id) => seats.get(id),
-    heightAt: FIELD.heightAt,
+    heightAt: (x, z) => FIELD.heightAt(x, z),
     onShown: (event) => {
       showEvent(shown, event);
     },

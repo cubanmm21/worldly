@@ -35,6 +35,8 @@ export type CharacterEntry =
       readonly name: string;
       /** The settlement the character is in or near. */
       readonly place: string;
+      /** Whether their story is over: it can be read, and not played on. */
+      readonly fallen: boolean;
       /** The day of their story, counting from 1. */
       readonly day: number;
     }
@@ -255,6 +257,7 @@ export class GameSession {
       name: playerOf(game).name,
       place: settlementById(game.world, game.placeId).name,
       day: clockAt(game.hour).day,
+      fallen: game.fallen !== null,
     };
   }
 }

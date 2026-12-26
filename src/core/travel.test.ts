@@ -69,13 +69,13 @@ describe('journeys', () => {
 });
 
 describe('sleep', () => {
-  it('takes 8 hours and heals a quarter of full health', () => {
+  it('takes 8 hours and heals a quarter of full health, besides what the hours heal', () => {
     const game = structuredClone(newTestGame('sleep'));
     const player = game.characters['player'];
     if (!player) throw new Error('No player.');
     player.health = 1; // of 40: Grit 6
     const rested = act(game, { type: 'sleep' });
     expect(rested.hour).toBe(8);
-    expect(rested.characters['player']?.health).toBe(11);
+    expect(rested.characters['player']?.health).toBe(1 + 10 + 4);
   });
 });
