@@ -74,6 +74,9 @@ function hurt({ from, force, variant }: Act): Movement {
   const out = Math.abs(side) > 0.7 ? step : 0;
   const to: Triple = [out, 0, Math.abs(side) > 0.7 ? 0 : -front * step];
   const up: Triple = [out * 0.5, step > 0 ? 0.06 : 0, (to[2] ?? 0) * 0.5];
+  // Whoever folds holds the hands further out, or a weapon would be pressed into the belly.
+  const ahead = 0.03 + Math.max(0, front) * (0.05 + 0.04 * force);
+  const sink = front > 0 ? 0.06 * force : -0.045 * force;
   const bent: Key = {
     at: peak,
     hips: [-side * push, -0.055 - 0.07 * force, -front * push],
@@ -84,8 +87,8 @@ function hurt({ from, force, variant }: Act): Movement {
     gaze: 0.4,
     lids: 1,
     mouth: 1,
-    R: { shift: [0.06 * force, -0.05 * force, 0.02] },
-    L: { shift: [0.08 * force, -0.04 * force, 0.02] },
+    R: { shift: [0.06 * force, sink, ahead] },
+    L: { shift: [0.08 * force, sink, ahead] },
     [foot]: { step: up },
   };
   return movement(lasts, 0, [

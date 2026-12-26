@@ -93,6 +93,40 @@ leave a scar.
   that show the player their odds. Enemies never know more than they can see.
 - Beasts are simpler, and fear fire.
 
+## Fighting movements
+
+People's part of a fight on the stage (M3-04). The stage says what someone does (`Deed`, in
+`src/ui/stage/fight/actor.ts`); `Person` (`fight/person.ts`) makes their figure do it, and answers
+when it lands and how long it lasts.
+
+**Chosen: keys as data, solved by the figure's own joints.** A movement is a short list of moments
+(`figure/keys.ts`): where the hips, chest, hands, and feet are, with smooth curves between them that
+never overshoot. Hands and feet are then put in place by the solver every figure already has, so one
+blow fits every body, and both palms stay on a long handle. Not chosen: recorded animations (they
+would need a skeleton like the recording's, a tool, and licences, and would not fit our short arms),
+and movement by physics alone (weight comes free, but nobody can say when a blow lands).
+
+**What gives weight.** The step comes first, then the hips, the chest, and the arm last. The blow is
+the fastest part; it runs on past its mark, hangs there, and only then does the body gather itself.
+
+**Blows** are in `figure/blows.ts`, three for each way of fighting (`Style`): sword, curved, fence,
+chop, knife, great, katana, spear, pike, staff, fists. A weapon names its style in
+`figure/pieces/weapons.ts`, and `bothHands` if it is held differently when the other hand is empty.
+To add a blow, add an entry with its four times (wound up, lands, swung through, over), how far the
+body turns, and the hands at the first three. The body turns by itself so that it lands straight ahead.
+
+**When it lands.** `lands` is the moment the blow arrives. For a block, parry, or dodge it is the
+moment they meet the blow, so start them that much before it.
+
+**Lying** (`figure/lying.ts`, `figure/rest.ts`): the lowest point of the body, with what is worn on
+the head, is measured each frame and rests on the ground.
+
+**Looking at it.** The gallery shows any deed as a strip of moments, with a dark tile where it lands:
+`gallery.html?show=deed&class=knight&deed=strike&variant=1&face=45`. `deed`, `variant`, `mainHand`,
+`offHand`, `from` (degrees), `force`, and `after` (a deed before it) can be set; see
+`figure/exhibits.ts`. `person.test.ts` plays every blow of every style and measures weapons in the
+body, palms off handles, feet that slide, and anything in the ground.
+
 ## How it is built
 
 | Part | Job |

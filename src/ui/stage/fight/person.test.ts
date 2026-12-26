@@ -73,7 +73,7 @@ function someone(kind: Kind, form: 'broad' | 'curved' = 'broad'): Person {
 }
 function wind(actor: Person, seconds: number, each?: (at: number) => void): void {
   // The last step is as long as what is left, so that a movement is seen exactly when it lands.
-  for (let t = 0; t < seconds - 1e-6; ) {
+  for (let t = 0; t < seconds - 1e-6;) {
     const step = Math.min(FRAME, seconds - t);
     t += step;
     actor.update(step);
@@ -149,7 +149,6 @@ describe('Person', () => {
         if (held < -SUNK) note('weapon in the ground', -held);
       });
     }
-    if (wrong.length > 0) console.log(wrong.map((line) => `${kind} ${line}`).join('\n'));
     expect(wrong).toEqual([]);
   });
 
