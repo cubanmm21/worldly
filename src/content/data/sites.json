@@ -4270,6 +4270,93 @@
       "seenFrom": 30,
       "says": ["There’s a gate. It’s shut."],
       "marked": "seen"
+    },
+    {
+      "id": "old-bridge",
+      "name": "the Old Bridge",
+      "kind": "crossing",
+      "at": [0, -294],
+      "faces": [0, 1],
+      "reach": 11,
+      "onRoad": true,
+      "ground": [
+        {
+          "do": "cut",
+          "height": [-0.2, -0.8, -1.1, -2.4, -2.4, -1.2, -1.3, -2.2],
+          "bank": 6,
+          "rough": 1.1,
+          "line": [
+            [-66, -282],
+            [-38, -297],
+            [-8.5, -294.5],
+            [-4, -294],
+            [4, -294],
+            [8.5, -293.5],
+            [22, -289],
+            [30, -284]
+          ],
+          "width": 4
+        },
+        {
+          "do": "fill",
+          "height": [0.8, 1.05, 1.7, 2, 1.85, 1.4, 1.25, 0.9],
+          "bank": 0.35,
+          "line": [
+            [0, -303],
+            [0, -300.5],
+            [0, -297],
+            [0, -294],
+            [0, -291],
+            [0, -287.5],
+            [0, -285],
+            [0, -282]
+          ],
+          "width": 3.7
+        }
+      ],
+      "lanes": [],
+      "yards": [],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "bridge-side",
+          "at": [2.75, -294],
+          "faces": [1, 0],
+          "variety": 11
+        },
+        {
+          "kind": "bridge-side",
+          "at": [-2.75, -294],
+          "faces": [-1, 0],
+          "variety": 12
+        }
+      ],
+      "spots": [
+        {
+          "id": "bridge-crown",
+          "at": [1.4, -294],
+          "faces": [1, 0],
+          "note": "Whoever leans on the parapet and looks down at the grass."
+        },
+        {
+          "id": "bridge-south",
+          "at": [-1.2, -304.4],
+          "faces": [0, 1],
+          "note": "Whoever comes out of the town."
+        }
+      ],
+      "plants": [],
+      "cleared": [
+        {
+          "at": [0, -294],
+          "radius": 16
+        }
+      ],
+      "seenFrom": 26,
+      "says": ["A bridge, and no river. They paid for both."],
+      "view": "glance",
+      "marked": "start"
     }
   ]
 }

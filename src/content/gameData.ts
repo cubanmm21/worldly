@@ -310,7 +310,12 @@ function remarkProblems(r: Remark): string[] {
     ...((r.from === undefined) === (r.until === undefined)
       ? []
       : ['needs both "from" and "until".']),
-    ...(r.who && r.by.includes('folk') ? ['asks who townsfolk are, which nobody knows.'] : []),
+    ...(r.who && r.by.includes('folk') && r.who.resident === undefined
+      ? ['asks who townsfolk are, which nobody knows.']
+      : []),
+    ...(r.who?.resident !== undefined && (r.moment !== 'greeted' || r.by.join() !== 'folk')
+      ? ['names a resident, who only answers greetings: it needs "by": ["folk"].']
+      : []),
   ];
 }
 

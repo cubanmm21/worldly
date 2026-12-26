@@ -521,7 +521,18 @@
                                   "cave-shelf",
                                   "seven-graves",
                                   "seven-cairn",
-                                  "seven-cloaks"
+                                  "seven-cloaks",
+                                  "bridge-side",
+                                  "bare-stall",
+                                  "grain-scales",
+                                  "boarded",
+                                  "pond",
+                                  "fish-rack",
+                                  "boat",
+                                  "goat",
+                                  "empty-peg",
+                                  "new-turf",
+                                  "bucket"
                                 ]
                               },
                               "aside": {
@@ -1330,7 +1341,18 @@
                                           "cave-shelf",
                                           "seven-graves",
                                           "seven-cairn",
-                                          "seven-cloaks"
+                                          "seven-cloaks",
+                                          "bridge-side",
+                                          "bare-stall",
+                                          "grain-scales",
+                                          "boarded",
+                                          "pond",
+                                          "fish-rack",
+                                          "boat",
+                                          "goat",
+                                          "empty-peg",
+                                          "new-turf",
+                                          "bucket"
                                         ]
                                       },
                                       "aside": {
@@ -2151,7 +2173,18 @@
                                             "cave-shelf",
                                             "seven-graves",
                                             "seven-cairn",
-                                            "seven-cloaks"
+                                            "seven-cloaks",
+                                            "bridge-side",
+                                            "bare-stall",
+                                            "grain-scales",
+                                            "boarded",
+                                            "pond",
+                                            "fish-rack",
+                                            "boat",
+                                            "goat",
+                                            "empty-peg",
+                                            "new-turf",
+                                            "bucket"
                                           ]
                                         },
                                         "aside": {
@@ -2649,7 +2682,18 @@
                         "cave-shelf",
                         "seven-graves",
                         "seven-cairn",
-                        "seven-cloaks"
+                        "seven-cloaks",
+                        "bridge-side",
+                        "bare-stall",
+                        "grain-scales",
+                        "boarded",
+                        "pond",
+                        "fish-rack",
+                        "boat",
+                        "goat",
+                        "empty-peg",
+                        "new-turf",
+                        "bucket"
                       ]
                     },
                     "off": {
@@ -2836,7 +2880,18 @@
                         "cave-shelf",
                         "seven-graves",
                         "seven-cairn",
-                        "seven-cloaks"
+                        "seven-cloaks",
+                        "bridge-side",
+                        "bare-stall",
+                        "grain-scales",
+                        "boarded",
+                        "pond",
+                        "fish-rack",
+                        "boat",
+                        "goat",
+                        "empty-peg",
+                        "new-turf",
+                        "bucket"
                       ]
                     },
                     "off": {
@@ -3022,7 +3077,18 @@
                         "cave-shelf",
                         "seven-graves",
                         "seven-cairn",
-                        "seven-cloaks"
+                        "seven-cloaks",
+                        "bridge-side",
+                        "bare-stall",
+                        "grain-scales",
+                        "boarded",
+                        "pond",
+                        "fish-rack",
+                        "boat",
+                        "goat",
+                        "empty-peg",
+                        "new-turf",
+                        "bucket"
                       ]
                     },
                     "off": {

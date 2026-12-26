@@ -360,6 +360,27 @@ shown like that of a settlement; others get a glance.
 (1.4 to 1.8 microseconds); on the crest 1.8, in a cave 3.0. The fine ground of the Hollow's cave
 takes 0.7 seconds to build and its roof 0.2, spread over frames as one comes near.
 
+### Stowbridge and Kingstead
+
+The two neighbours of Ashfield are laid out by hand from the same wood and stone, and each shows in
+its plan what its people do not say. The words are in [the story](story.md).
+
+- **Stowbridge** lived from Ashfield's grain and now sees little of it. Its square has as many bare
+  stalls as full ones, the great scales are level and empty, the granary's door is nailed up, and three houses are shut.
+  The town wall is whole at the north gate and falls to a line of field stones on both sides. Fields
+  lie fallow or in stubble. North of the gate the **Old Bridge** (a site, on the road) stands over a
+  bed with no river in it. All water lies level with the sea, so a real one was not to be had there;
+  a pond is what is left of it.
+- **Kingstead** is small, even, and far too neat: houses at equal distances with equal gardens, ricks
+  in a row, and nowhere anything burnt. What is wrong has to be looked for: turf laid new and square
+  where a fourth rick stood, forty pegs in the goat pen and thirty-one goats, and boards over the
+  windows toward the hills, and only those.
+- **The lodge** in Stowbridge can be walked into, like the elder's hall. Any dwelling of Aldermark
+  can now be given an `inside`.
+- What only these two have is drawn in `src/ui/stage/town/neighbours.ts`.
+- `neighbours.test.ts` asks of both what `layout.test.ts` asks of Ashfield (the questions are in
+  `plans.testing.ts`), and walks the roads between the three. The number of goats is a test too.
+
 ### Keeping the world large
 
 - The far map must not give the world away. Beyond what the party has seen or

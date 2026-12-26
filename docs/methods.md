@@ -179,3 +179,10 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
 - Where a near and a far shape swap, light both the same way: the seam came from the light, not the
   shapes. Fill dense planting with a low, uneven body and put a few real blades on top.
 - After a merge that changes modules, restart Vite before believing an error in the page.
+- Before placing anything on a road, look up where the story's people stand, and run the story's tests:
+  one bridge parapet on one person's spot broke 17 of them.
+- The drawn ground is coarser than `heightAt`. Beside a steep bank take heights from the middle of the
+  road and cover the edge with a kerb. A thing's y = 0 is the ground under its own middle.
+- Look at caves from inside every passage, not only the rooms: that is where rock hid the hero.
+- Joining tables that several branches added to: by ID, with base, ours, and theirs, never by text. Take
+  either side of a generated schema and run `npm run generate`.

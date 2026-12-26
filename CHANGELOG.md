@@ -96,6 +96,10 @@ Rules:
   the well in the ash, with 103 scenes, the squad of seven, what the companions say on every night, the
   evidence and the papers of the Hollow, and bare sites from the north road to the dark fields. A test
   walks it to its end alone, with companions, down to the village, into the dark, and both (M1-22).
+- Two neighbours of Ashfield, laid out by hand: Stowbridge, a market town with half its stalls bare
+  and an old bridge over no river, and Kingstead, a village by the sea where everything is a little
+  too neat. The lodge of the Adventurers' Company can be walked into. Fifteen people live there with words of their own, and
+  seven things are worth a closer look (M1-22).
 - Quests, with the task at hand on screen, a journal (J), and a mark that shows the way in the
   world, at the edge of the picture, and on the map (M1-20).
 - People and things to use anywhere, in settlements and at sites, that change as the story goes on.
