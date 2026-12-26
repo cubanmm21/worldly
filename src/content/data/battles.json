@@ -574,6 +574,20 @@
               ]
             },
             {
+              "kind": "goblin-warrior",
+              "count": 3,
+              "at": {
+                "from": "fire-pit",
+                "x": -5,
+                "z": 1
+              },
+              "when": [
+                {
+                  "way": "infiltration"
+                }
+              ]
+            },
+            {
               "kind": "goblin-archer",
               "at": {
                 "from": "east-entry",
@@ -828,6 +842,13 @@
               "when": [
                 {
                   "round": 3
+                }
+              ],
+              "only": [
+                {
+                  "not": {
+                    "way": "lure"
+                  }
                 }
               ],
               "sure": true,

@@ -14,7 +14,7 @@
 import { idSchema } from '../ids';
 import { z } from '../schema';
 import { apart, toward, type Battlefield, type Spot, type Standing } from './field';
-import type { Fight, Fighter, Fray } from './fight';
+import type { Fighter, Fray } from './fight';
 import type { PropKind } from './props';
 
 /** Damage from ending a turn in a fire, and from going through one. */
