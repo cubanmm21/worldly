@@ -20,19 +20,17 @@ import {
   WebGLRenderer,
 } from 'three';
 import type { Action } from '../../core/actions';
-import {
-  emptyOutfit,
-  randomAppearance,
-  startingOutfit,
-  townsfolkOutfit,
-} from '../../core/appearance';
+import { emptyOutfit, randomAppearance, townsfolkOutfit } from '../../core/appearance';
+import { outfitOf } from '../../core/gear';
+import { isElsewhere } from '../../core/guardLog';
+import { modeOf } from '../../core/reducer';
 import type { GameContent } from '../../core/content';
 import { Dice } from '../../core/dice';
 import { FOG_CELL, isSeen } from '../../core/fog';
 import { squareOf } from '../../core/walking';
 import { landOf, METRES, type Land } from '../../core/land';
 import { PLAYER_ID } from '../../core/character';
-import { playerOf } from '../../core/party';
+import { partyMembers, playerOf } from '../../core/party';
 import { SECONDS_PER_HOUR } from '../../core/passTime';
 import { randomRace } from '../../core/race';
 import { animalPlaces, type AnimalPlace } from '../../core/animals';
@@ -48,6 +46,7 @@ import { countryOf, exitsFrom } from '../../core/world';
 import { CameraRig, MAP_HEIGHT, USUAL_DISTANCE, type Sight } from './cameraRig';
 import { Chart, SIGN_PIXELS } from './chart/chart';
 import { Clouds } from './clouds';
+import { Followers, type Handed } from './followers';
 import { Gauge } from './gauge';
 import { Pack, type PackAnimal } from './animal/pack';
 import { Crowd, type Person } from './crowd';
@@ -132,6 +131,8 @@ interface Target {
   /** What E would do. */
   readonly text: string;
   readonly use: () => void;
+  /** Not offered with a prompt, only by clicking: companions are always near. */
+  readonly isQuiet?: true;
 }
 
 /** Something near the player that can be used, for the prompt on screen. */
@@ -209,6 +210,7 @@ export class Stage {
   readonly #labels: Labels;
   readonly #walker: Walker;
   readonly #crowd: Crowd;
+  readonly #followers: Followers;
   /** Where everyone on foot was in the last frame. */
   readonly #stood = new WeakMap<object, { x: number; z: number }>();
   readonly #pack: Pack;
@@ -298,16 +300,15 @@ export class Stage {
       hooks.quality,
     );
     this.#crowd = new Crowd(this.#land, this.#look, surface, hooks.content.races, hooks.quality);
+    this.#followers = new Followers(this.#land, this.#look, hooks.content, surface, (x, z) =>
+      this.#nature.trunkNear(x, z, BODY),
+    );
     this.#pack = new Pack(this.#land, this.#look, surface);
     this.#talk = new TalkStage(this.#land, surface, (x, z, reach) =>
       this.#nature.thingsNear(x, z, reach),
     );
     const player = playerOf(game);
-    this.#hero = new Figure(
-      player.appearance,
-      startingOutfit(player.classId, player.cultureId, player.appearance.cloth),
-      this.#look,
-    );
+    this.#hero = new Figure(player.appearance, outfitOf(hooks.content, player), this.#look);
     this.#hero.heightAt = surface;
     // `heroAt` is moved every frame, so this always says where the hero is.
     this.#heroSpeaks = new HeroSpeaker(this.#hero, this.#heroAt);
@@ -317,6 +318,20 @@ export class Stage {
       hero: new PersonActor(this.#hero),
       heightAt: surface,
       thingsNear: (x, z, reach) => this.#nature.thingsNear(x, z, reach),
+      memberOf: (id) => {
+        const person = this.#followers.need(id);
+        return person && new PersonActor(person.figure, { owned: true });
+      },
+      places: () =>
+        Object.fromEntries(this.#followers.people.map(({ id, x, z }) => [id, { x, z }])),
+      take: (id) => this.#crowd.release(id),
+      giveBack: (id, handed) => {
+        this.#giveBack(id, handed);
+      },
+      settle: (id, seat) => {
+        if (seat) this.#followers.settle(id, seat, seat.facing);
+        else this.#followers.release(id);
+      },
       act: hooks.act,
       onView: hooks.onFight,
       onLabels: () => {
@@ -332,6 +347,7 @@ export class Stage {
       buildMotes(this.#look),
       this.#nature.group,
       this.#crowd.group,
+      this.#followers.group,
       this.#pack.group,
       this.#fights.group,
       this.#hero.group,
@@ -423,6 +439,7 @@ export class Stage {
     this.#settlements.dispose();
     this.#nature.dispose();
     this.#crowd.dispose();
+    this.#followers.dispose();
     this.#pack.dispose();
     this.#fights.dispose();
     this.#hero.dispose();
@@ -458,15 +475,20 @@ export class Stage {
 
     if (game !== this.#seen) this.#notice(game);
     // The camera looks for as long as the words last, unless the player takes it back sooner.
-    if (this.#rig.looking && !this.#speech.label) this.#rig.look(undefined);
+    const filming = game.film.length > 0;
+    if (this.#rig.looking && !this.#speech.label && !filming) this.#rig.look(undefined);
     if (this.#cinema && !this.#rig.looking) this.#show(undefined);
     // Dialogue holds the world still; everything else lets it run.
     const fighting = this.#fights.isOn;
-    const free = game.scene === null && !this.#hooks.waits() && !fighting;
+    const isOut = ['town', 'wild', 'journey'].includes(modeOf(game));
+    const free = isOut && !this.#hooks.waits() && !fighting;
     this.#walker.update(seconds, free ? this.#steering() : STILL, this.#rig.heading);
     if (free) {
       this.#runClock(seconds);
       if (this.#fights.checkNoticed(game)) this.#walker.stop();
+    } else if (game.call !== null && modeOf(game) === 'called' && !this.#hooks.waits()) {
+      this.#walker.settle();
+      this.#fights.start(this.#hooks.game(), game.call, 'them');
     }
     this.#placeHero();
 
@@ -517,10 +539,23 @@ export class Stage {
       z: this.#heroAt.z,
       hour: this.#hour,
       residents: this.#residents,
-      talking: game.scene ? this.#partner : undefined,
+      isElsewhere: this.#isElsewhere,
+      talking: isTalking(game) ? this.#partner : undefined,
       seenFrom: this.#seenFrom,
       deadline: start + allowed,
     });
+    this.#followers.work(start + allowed);
+    if (!fighting) {
+      this.#followers.update({
+        seconds,
+        x: this.#heroAt.x,
+        z: this.#heroAt.z,
+        facing: this.#walker.facing,
+        speed: this.#walker.speed,
+        talking: isTalking(game) ? (this.#partner ?? {}) : undefined,
+        seenFrom: this.#seenFrom,
+      });
+    }
     this.#pack.update({
       seconds,
       x: this.#heroAt.x,
@@ -528,7 +563,7 @@ export class Stage {
       hour: this.#hour,
       animals: this.#animals,
       people: this.#crowd.people,
-      talking: this.#hooks.game().scene !== null,
+      talking: isTalking(this.#hooks.game()),
       deadline: start + allowed,
     });
     if (near) this.#tread(seconds);
@@ -598,13 +633,25 @@ export class Stage {
     const { x, z } = game.position;
     // Core moved the party farther than a walk would: a journey, for example.
     const moved = Math.hypot(x - this.#walker.x, z - this.#walker.z);
-    if (moved > 14) this.#walker.placeAt({ x, z });
+    if (moved > 14) {
+      this.#walker.placeAt({ x, z });
+      this.#followers.gather({ x, z });
+    }
     if (before && moved > JOURNEY) {
       this.#rig.cutTo(new Vector3(x, Math.max(0, this.#ground.surfaceAt(x, z)), z));
     }
     // Something wants the hero's attention, or they have arrived.
-    if (before && ((game.scene && !before.scene) || (!game.journey && before.journey))) {
+    if (before && ((isTalking(game) && !before.scene) || (!game.journey && before.journey))) {
       this.#rig.comeHome();
+    }
+    const [picture] = game.film;
+    if (picture && picture !== before?.film[0]) {
+      const { x: east, z: south } = picture;
+      this.#rig.comeHome();
+      this.#rig.look(
+        east === undefined || south === undefined ? undefined : { x: east, z: south },
+        'grand',
+      );
     }
     if (
       !before ||
@@ -630,13 +677,18 @@ export class Stage {
       }));
     }
     const player = playerOf(game);
-    this.#hero.setOutfit(startingOutfit(player.classId, player.cultureId, player.appearance.cloth));
+    this.#hero.setOutfit(outfitOf(this.#hooks.content, player));
+    this.#attend(game);
     this.#residents = residentPlaces(game, this.#hooks.content);
     this.#animals = animalPlaces(game, this.#hooks.content);
     this.#points = pointPlaces(game, this.#hooks.content);
     this.#markQuests(game);
     this.#placeWaiting(game, before);
     if (!game.scene) this.#partner = undefined;
+    // Whoever joins in the middle of a dialogue goes from the crowd to the followers.
+    else if (game.party.length !== before?.party.length) {
+      this.#partner = this.#partnerIn(game) ?? this.#partner;
+    }
     this.#passage = {
       id: game.scene ? `${game.scene.sceneId}/${game.scene.passageId}` : '',
       text: viewPassage(game, this.#hooks.content)?.text ?? '',
@@ -648,14 +700,10 @@ export class Stage {
 
   /** Shows the conversation of the hero, if there is one. */
   #converse(seconds: number, game: GameState): void {
+    const talking = isTalking(game);
     // A game that was saved in the middle of a dialogue goes on with it.
-    if (game.scene) {
-      const whom = game.scene.with;
-      this.#partner ??= this.#crowd.people.find(
-        (p) => whom?.kind === 'person' && p.resident?.id === whom.id,
-      );
-    }
-    const them = game.scene ? this.#partner : undefined;
+    if (talking) this.#partner ??= this.#partnerIn(game);
+    const them = talking ? this.#partner : undefined;
     this.#rig.converse(them);
     if (!them) {
       this.#talk.end(this.#speech);
@@ -673,7 +721,11 @@ export class Stage {
         covered: this.#hooks.covered(),
         light: this.#lightAt(them.x, them.z),
         isLively: this.#hooks.cinematic(),
-        others: [...this.#crowd.people.filter(isElse), ...this.#pack.near.filter(isElse)],
+        others: [
+          ...this.#crowd.people.filter(isElse),
+          ...this.#followers.people.filter(isElse),
+          ...this.#pack.near.filter(isElse),
+        ],
       },
       this.#rig,
       this.#speech,
@@ -682,6 +734,62 @@ export class Stage {
     uFaces.value[0].set(this.#heroAt.x, this.#heroAt.y + 1.5, this.#heroAt.z);
     const ground = this.#ground.surfaceAt(them.x, them.z);
     uFaces.value[1].set(them.x, ground + (them.figure ? 1.5 : (them.tall ?? 0.5)), them.z);
+  }
+
+  /** Whom the dialogue under way is with, if they are on the stage. */
+  #partnerIn({ scene, bands }: GameState): Partner | undefined {
+    const whom = scene?.with;
+    switch (whom?.kind) {
+      case 'person':
+        return [...this.#followers.people, ...this.#crowd.people].find(
+          (p) => p.resident?.id === whom.id,
+        );
+      case 'point': {
+        const at = this.#points.find((p) => p.point.id === whom.id);
+        return at && { x: at.x, z: at.z };
+      }
+      case 'guard': {
+        const first = bands.find((b) => b.kindId === whom.id)?.foes[0];
+        return first && this.#fights.partner(first.id);
+      }
+      default:
+        return undefined;
+    }
+  }
+
+  readonly #isElsewhere = (id: string): boolean =>
+    isElsewhere(this.#hooks.game(), this.#hooks.content, id);
+
+  /** Has the companions of the party there, and lets those go who left it. */
+  #attend(game: GameState): void {
+    // In a fight they are where the fight has them.
+    if (game.fight) return;
+    this.#followers.attend(
+      partyMembers(game).filter((m) => m.id !== PLAYER_ID),
+      this.#walker,
+      (id) => this.#crowd.release(id),
+      (id, handed) => this.#giveBack(id, handed),
+    );
+  }
+
+  /** Gives the crowd a resident who is no longer elsewhere. Returns whether there is one. */
+  #giveBack(id: string, handed: Handed): boolean {
+    const resident = this.#hooks.content.residents[id];
+    if (!resident || this.#isElsewhere(id)) return false;
+    this.#crowd.adopt(resident, handed);
+    return true;
+  }
+
+  /** Talks to a companion, wherever they are. */
+  talkTo(id: string): void {
+    const person = this.#followers.people.find((p) => p.id === id);
+    if (!person || !this.#hasWords(person)) return;
+    this.#walker.settle();
+    this.#walker.stop();
+    this.#walker.facing = Math.atan2(person.x - this.#walker.x, person.z - this.#walker.z);
+    this.#followers.turnTo(id, this.#walker);
+    this.#partner = person;
+    this.#hooks.act({ type: 'talk', residentId: id });
   }
 
   /** The way to what lights a face: the sun, the nearest lamp by night, or else the moon. */
@@ -838,7 +946,7 @@ export class Stage {
   /** The figure of someone who speaks, and where they are from now on. */
   #speakerOf(id: string): Speaker | undefined {
     if (id === PLAYER_ID) return this.#heroSpeaks;
-    return this.#crowd.people.find((p) => p.id === id);
+    return [...this.#followers.people, ...this.#crowd.people].find((p) => p.id === id);
   }
 
   #placeHero(): void {
@@ -927,8 +1035,9 @@ export class Stage {
   #offer(): void {
     let nearest: Target | undefined;
     let best = REACH;
-    const away = this.#sight !== 'hero' || this.#hooks.game().scene !== null || this.#fights.isOn;
-    for (const target of away ? [] : this.#targets()) {
+    const away =
+      this.#sight !== 'hero' || modeOf(this.#hooks.game()) === 'scene' || this.#fights.isOn;
+    for (const target of away ? [] : this.#targets().filter((t) => !t.isQuiet)) {
       const far = Math.hypot(target.x - this.#walker.x, target.z - this.#walker.z);
       if (far < best) [best, nearest] = [far, target];
     }
@@ -972,6 +1081,18 @@ export class Stage {
           this.#speakTo(person);
         },
       })),
+      ...this.#followers.people
+        .filter((person) => this.#hasWords(person))
+        .map((person) => ({
+          id: `member:${person.id}`,
+          x: person.x,
+          z: person.z,
+          text: `Talk to ${person.resident?.name ?? ''}`,
+          use: () => {
+            this.talkTo(person.id);
+          },
+          isQuiet: true as const,
+        })),
       ...this.#pack.near.map((animal) => ({
         id: `animal:${animal.id}`,
         x: animal.x,
@@ -987,7 +1108,10 @@ export class Stage {
   /** Whether someone has a dialogue for the hero now. */
   #hasWords({ resident }: Person): boolean {
     if (!resident) return false;
-    if (!this.#residents.some((r) => r.resident === resident && !r.indoors)) return false;
+    const isHere =
+      this.#hooks.game().party.includes(resident.id) ||
+      this.#residents.some((r) => r.resident === resident && !r.indoors);
+    if (!isHere) return false;
     return sceneWith(this.#hooks.game(), this.#hooks.content, resident) !== undefined;
   }
 
@@ -1094,6 +1218,7 @@ export class Stage {
     };
     add(this.#hero, this.#heroAt, 1);
     for (const person of this.#crowd.people) add(person, person, 1);
+    if (!this.#fights.isOn) for (const person of this.#followers.people) add(person, person, 1);
     for (const seat of this.#fights.walkers) add(seat, seat, 1);
     for (const animal of this.#pack.near) add(animal, animal, 0.6);
     this.#nature.tread(seconds, x, z, list);
@@ -1124,7 +1249,7 @@ export class Stage {
       const { x, z } = figure.group.position;
       const [dx, dz] = [this.#walker.x - x, this.#walker.z - z];
       if (dx * dx + dz * dz < LEFT_BEHIND ** 2) {
-        if (!game.scene) {
+        if (!isTalking(game)) {
           figure.speed = 0;
           figure.play('stand');
           this.#talking = undefined;
@@ -1196,7 +1321,7 @@ export class Stage {
         if (event.code.startsWith('Arrow')) event.preventDefault();
         this.#keys.add(event.code);
         if (event.repeat || this.#hooks.waits()) return;
-        if (MOVES.has(event.code) && !this.#hooks.game().scene) this.#rig.comeHome();
+        if (MOVES.has(event.code) && !isTalking(this.#hooks.game())) this.#rig.comeHome();
         if (event.code === 'KeyE') this.use();
         if (event.code === 'F3') {
           event.preventDefault();
@@ -1303,7 +1428,7 @@ export class Stage {
       const place = this.#chart.signAt(focus.x + x * half * camera.aspect, focus.z - y * half);
       if (place !== undefined) this.#hooks.onPlace(place);
     }
-    if (game.scene || sight !== 'hero') return;
+    if (isTalking(game) || sight !== 'hero') return;
     if (this.#fights.isOn) {
       this.#aim(event);
       this.#fights.click();
@@ -1418,6 +1543,9 @@ const MOVES = new Set([
   'ArrowDown',
   'ArrowRight',
 ]);
+/** Whether a dialogue is on the screen. A scene also waits while a fight it led to goes on. */
+const isTalking = (game: GameState): boolean => modeOf(game) === 'scene';
+
 const STILL = { right: 0, up: 0, running: false } as const;
 
 /** The time of day, 0 to 24, with minutes as a fraction. */

@@ -79,7 +79,7 @@
   const yours = $derived(view.yours);
   const { fight } = $derived(bout);
   const ended = $derived(fight.ending !== null);
-  const names = $derived(namesOf(fight));
+  const names = $derived(namesOf(fight, content.foes));
   const who = $derived(currentFighter(fight));
   const whoId = $derived(who.id);
   const title = $derived(names.get(who.id)?.title ?? who.name);
