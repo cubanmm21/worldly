@@ -3,7 +3,7 @@
  * around the focus. Tufts take the colour and slope of the ground they stand
  * on, so grass and ground read as one.
  *
- * Depends on: three.js, core/land.ts, core/noise.ts, planter.ts,
+ * Depends on: three.js, core/land.ts, core/noise.ts, habitats.ts, planter.ts,
  * grassSprites.ts, work.ts, random.ts.
  */
 import {
@@ -18,11 +18,11 @@ import {
   Vector3,
   type Material,
 } from 'three';
-import { TERRAINS, type Terrain } from '../../../core/culture';
-import type { Land } from '../../../core/land';
+import type { Ground, Land } from '../../../core/land';
 import { createNoise, smoothstep } from '../../../core/noise';
 import { hash } from '../random';
 import { SMALL_PLANTS, type SmallPlant } from './grassSprites';
+import { pickGrowth, type Growth } from './habitats';
 import type { Planter } from './planter';
 import { awayFrom, squaresAround, type Layer, type Work } from '../work';
 
@@ -63,8 +63,8 @@ const tips = (light: number, toward: string, share: number): Tips => ({
   share,
 });
 
-/** The grass of each kind of land. */
-const SWARDS: Readonly<Record<Terrain, Sward>> = {
+/** The grass of each kind of land, and of the growths chosen by hand. */
+const SWARDS: Readonly<Record<Growth, Sward>> = {
   plains: {
     cover: 0.92,
     height: 0.5,
@@ -148,6 +148,120 @@ const SWARDS: Readonly<Record<Terrain, Sward>> = {
     ],
     flowers: ['poppy', 'lavender', 'buttercup'],
     drifts: 0.12,
+  },
+  pasture: {
+    cover: 0.93,
+    height: 0.4,
+    tips: tips(1.3, '#a9b355', 0.2),
+    plants: [
+      ['grassA', 6],
+      ['grassB', 4],
+      ['grassC', 6],
+      ['clover', 2],
+      ['meadow', 1.4],
+    ],
+    flowers: ['daisy', 'buttercup', 'poppy', 'cornflower'],
+    drifts: 0.3,
+  },
+  'dry-hill': {
+    cover: 0.97,
+    height: 0.62,
+    tips: tips(1.32, '#d2b262', 0.36),
+    plants: [
+      ['steppeA', 3],
+      ['steppeB', 2.4],
+      ['grassB', 6],
+      ['grassA', 4],
+    ],
+    flowers: ['heather', 'poppy'],
+    drifts: 0.05,
+  },
+  'light-wood': {
+    cover: 0.84,
+    height: 0.44,
+    tips: tips(1.32, '#a0ac50', 0.2),
+    plants: [
+      ['grassA', 6],
+      ['grassC', 5],
+      ['fern', 1.4],
+      ['fernB', 0.8],
+      ['clover', 2],
+      ['meadow', 1],
+    ],
+    flowers: ['foxglove', 'daisy', 'buttercup', 'cotton'],
+    drifts: 0.24,
+  },
+  'high-wood': {
+    cover: 0.68,
+    height: 0.38,
+    tips: tips(1.28, '#84964a', 0.18),
+    plants: [
+      ['grassA', 4],
+      ['grassC', 4],
+      ['fern', 3],
+      ['fernB', 2.6],
+      ['clover', 1.6],
+      ['litter', 1.6],
+      ['brownCap', 0.12],
+    ],
+    flowers: ['foxglove', 'cotton'],
+    drifts: 0.08,
+  },
+  'old-wood': {
+    cover: 0.58,
+    height: 0.34,
+    tips: tips(1.2, '#6c7e44', 0.18),
+    plants: [
+      ['grassC', 4],
+      ['fern', 4.4],
+      ['fernB', 4.4],
+      ['litter', 3],
+      ['clover', 0.8],
+      ['brownCap', 0.2],
+      ['redCap', 0.08],
+    ],
+    flowers: ['foxglove'],
+    drifts: 0,
+  },
+  'dark-wood': {
+    cover: 0.34,
+    height: 0.28,
+    tips: tips(1.1, '#5c6a42', 0.2),
+    plants: [
+      ['grassC', 3],
+      ['fernB', 2.4],
+      ['litter', 5],
+      ['brownCap', 0.4],
+    ],
+    flowers: [],
+    drifts: 0,
+  },
+  creek: {
+    cover: 0.66,
+    height: 0.5,
+    tips: tips(1.25, '#7f9448', 0.2),
+    plants: [
+      ['fern', 6],
+      ['fernB', 6],
+      ['sedge', 3.4],
+      ['grassB', 2],
+      ['grassC', 2],
+      ['clover', 1],
+    ],
+    flowers: ['buttercup'],
+    drifts: 0.06,
+  },
+  scorched: {
+    cover: 0.3,
+    height: 0.3,
+    tips: tips(1.05, '#8a7a4a', 0.3),
+    plants: [
+      ['grassC', 5],
+      ['steppeA', 1],
+      ['litter', 1],
+    ],
+    flowers: [],
+    drifts: 0,
   },
 };
 
@@ -276,7 +390,7 @@ export class Grass implements Layer {
     const roads = new Float32Array(KNOTS * KNOTS);
     const wooded = new Float32Array(KNOTS * KNOTS);
     const colours = new Float32Array(KNOTS * KNOTS * 3);
-    const terrains: (readonly number[])[] = [];
+    const grounds: Ground[] = [];
     const colour = new Color();
     for (let b = 0; b < KNOTS; b++) {
       for (let a = 0; a < KNOTS; a++) {
@@ -287,7 +401,7 @@ export class Grass implements Layer {
         heights[k] = ground.height;
         roads[k] = Math.min(20, ground.road);
         wooded[k] = this.#planter.woodedAt(x, z, ground);
-        terrains.push(ground.terrain);
+        grounds.push(ground);
         this.#colourAt(x, z, colour).toArray(colours, k * 3);
       }
       yield;
@@ -334,10 +448,12 @@ export class Grass implements Layer {
         if (road < worn) continue;
         const height = blend(heights, x, z);
         const knot = Math.round((z - z0) / gap) * KNOTS + Math.round((x - x0) / gap);
-        const terrain = pickTerrain(terrains[knot] ?? [], hash(m, n, 104));
+        // Safe: there is a ground for each knot, and this is one.
+        const terrain = pickGrowth(grounds[knot] as Ground, hash(m, n, 104));
         const sward = SWARDS[terrain];
         const wet = terrain === 'marsh' && height < 1;
-        if (height < (wet ? -0.22 : 0.45)) continue;
+        const low = terrain === 'creek' ? 0.4 : 0;
+        if (height < (wet ? -0.22 : 0.45 - low)) continue;
         const dx =
           (blend(heights, Math.min(x + 1, x0 + PATCH), z) -
             blend(heights, Math.max(x - 1, x0), z)) /
@@ -354,7 +470,7 @@ export class Grass implements Layer {
           sward.cover *
           smoothstep(-0.95, -0.25, patchy) *
           smoothstep(1, 0.55, slope) *
-          smoothstep(0.4, 1.3, height + (wet ? 1.2 : 0)) *
+          smoothstep(0.4, 1.3, height + (wet ? 1.2 : low)) *
           (terrain === 'mountains' ? smoothstep(80, 45, height) : 1);
         if (hash(m, n, 105) > cover) continue;
         if (settled && this.#planter.townUse(x, z, 0.4) === 'used') continue;
@@ -362,7 +478,7 @@ export class Grass implements Layer {
         let plant = pick(sward.plants, hash(m, n, 106));
         if (wet && height < 0.75 && hash(m, n, 107) < 0.5) {
           plant = hash(m, n, 108) < 0.35 ? 'cattail' : 'reeds';
-        } else if (height < 0.4) {
+        } else if (height < 0.4 - low) {
           continue;
         } else {
           // Each flower has its own drifts. They like the sun.
@@ -376,8 +492,8 @@ export class Grass implements Layer {
             plant = flower;
         }
         // Ferns keep to the woods; outside them there is more grass.
-        if ((plant === 'fern' || plant === 'fernB' || plant === 'litter') && shade < 0.3)
-          plant = 'grassA';
+        const isShady = plant === 'fern' || plant === 'fernB' || plant === 'litter';
+        if (isShady && shade < 0.3 && terrain !== 'creek') plant = 'grassA';
 
         const own = HEIGHTS[plant];
         const lush = 0.72 + smoothstep(-0.6, 0.6, patchy) * 0.55;
@@ -479,12 +595,6 @@ function crossedCards(): BufferGeometry {
   geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
   geometry.setIndex(index);
   return geometry;
-}
-
-/** Picks a kind of land by how much each shapes the spot. */
-function pickTerrain(weights: readonly number[], roll: number): Terrain {
-  let left = roll;
-  return TERRAINS.find((_, t) => (left -= weights[t] ?? 0) <= 0) ?? 'plains';
 }
 
 /** Picks a plant by a number from 0 to 1. */

@@ -7,16 +7,23 @@
  * What was put in its place by hand (`TownPlan.plants`) comes on top of that,
  * and nothing grows by chance where the ground was cleared (`cleared`).
  *
- * Depends on: core/land.ts, core/noise.ts, core/culture.ts, core/townPlan.ts
+ * Depends on: core/land.ts, core/noise.ts, core/townPlan.ts
  * (types), places.ts, habitats.ts, species.ts, random.ts.
  */
-import { TERRAINS } from '../../../core/culture';
 import type { Ground, Land } from '../../../core/land';
 import { createNoise, layered, smoothstep } from '../../../core/noise';
 import type { HandPlant, TownPlan } from '../../../core/townPlan';
 import { placesOf, type Place } from '../places';
 import { hash } from '../random';
-import { HABITATS, HOME_TREES, TREE_LINE, TREE_SLOPE, type Mix } from './habitats';
+import {
+  eachGrowth,
+  HABITATS,
+  HOME_TREES,
+  pickGrowth,
+  TREE_LINE,
+  TREE_SLOPE,
+  type Mix,
+} from './habitats';
 import { SPECIES, type ModelSet, type Species, type SpeciesId } from './species';
 
 /** The side of a square that may hold a tree or a big rock, in metres. */
@@ -57,7 +64,13 @@ const REMEMBERED = 4000;
 const VARIETIES = 999;
 const SAME_TINT = 0.02;
 /** What is put down by hand among the undergrowth. All other species count as trees. */
-const UNDERGROWTH: ReadonlySet<string> = new Set<SpeciesId>(['bush', 'bramble', 'stones', 'log']);
+const UNDERGROWTH: ReadonlySet<string> = new Set<SpeciesId>([
+  'bush',
+  'bramble',
+  'stones',
+  'log',
+  'holly',
+]);
 
 /** One thing planted in the land. */
 export interface Planted {
@@ -173,14 +186,13 @@ export class Planter {
   }
 
   /** How wooded a spot is, from 0 (open) to 1 (deep in a wood). */
-  woodedAt(x: number, z: number, { terrain }: Ground): number {
+  woodedAt(x: number, z: number, ground: Ground): number {
     const value =
       layered(this.#woods, x / 110, z / 110, 2) * 0.9 + this.#woods(x / 31, z / 31) * 0.1;
     let wooded = 0;
-    terrain.forEach((weight, t) => {
+    eachGrowth(ground, (growth, weight) => {
       if (weight < 0.02) return;
-      // Safe: there is one weight for each terrain.
-      const share = HABITATS[TERRAINS[t] as keyof typeof HABITATS].wooded;
+      const share = HABITATS[growth].wooded;
       // The noise lies between about -0.5 and 0.5, mostly near 0.
       const level = (0.5 - share) * 0.72;
       wooded += weight * smoothstep(level - 0.05, level + 0.07, value);
@@ -197,7 +209,7 @@ export class Planter {
     if (ground.height < WATER_EDGE || ground.road < TREE_ROAD_MARGIN) return undefined;
 
     const roll = hash(i, j, 21);
-    const terrain = pickTerrain(ground.terrain, hash(i, j, 22));
+    const terrain = pickGrowth(ground, hash(i, j, 22));
     const habitat = HABITATS[terrain];
     const wooded = this.woodedAt(x, z, ground);
     let chance = habitat.open + (habitat.wood - habitat.open) * wooded;
@@ -238,7 +250,7 @@ export class Planter {
         smoothstep(TREE_SLOPE[1], TREE_SLOPE[0], slope);
       if (roll > chance * thin) return undefined;
       const home = HOME_TREES[this.#cultureAt(x, z)];
-      const own = home?.lands.includes(terrain) && hash(i, j, 26) < home.share;
+      const own = home?.lands.some((land) => land === terrain) && hash(i, j, 26) < home.share;
       const mix =
         terrain === 'marsh' && ground.height < 1.5
           ? habitat.trees.filter(([id]) => id !== 'birch')
@@ -258,7 +270,7 @@ export class Planter {
     const ground = land.groundAt(x, z);
     if (ground.height < WATER_EDGE || ground.road < SCRUB_ROAD_MARGIN) return undefined;
     const roll = hash(i, j, 61);
-    const terrain = pickTerrain(ground.terrain, hash(i, j, 62));
+    const terrain = pickGrowth(ground, hash(i, j, 62));
     const habitat = HABITATS[terrain];
 
     if (terrain === 'plains') {
@@ -510,13 +522,6 @@ function spotIn(i: number, j: number, cell: number, salt: number): [number, numb
     // Every second column is shifted, which hides the squares.
     (j + 0.5 + (i & 1) * 0.5 + (hash(i, j, salt + 1) - 0.5) * JITTER) * cell,
   ];
-}
-
-/** Picks a kind of land by how much each shapes the spot. */
-function pickTerrain(weights: readonly number[], roll: number): keyof typeof HABITATS {
-  let left = roll;
-  const found = TERRAINS.find((_, t) => (left -= weights[t] ?? 0) <= 0);
-  return found ?? 'plains';
 }
 
 /** Picks one of a species' colours by a number from 0 to 1. */

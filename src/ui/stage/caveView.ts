@@ -28,7 +28,7 @@ import { ceilingOf, type Hollow } from '../../core/caves';
 import type { Land } from '../../core/land';
 import type { PlacedSite } from '../../core/sites';
 import { GROUND, ROCK_STEP, type Ground } from './ground';
-import { groundColour } from './groundColour';
+import { groundColour, litterAt } from './groundColour';
 import type { Look } from './look';
 import type { Work } from './work';
 
@@ -225,7 +225,7 @@ export class CaveView {
         normals.push(dx / length, 0.8 / length, dz / length, 0, -1, 0);
         for (let k = 0; k < 2; k++) {
           colours.push(colour.r, colour.g, colour.b);
-          places.push(9, ground.terrain[1] ?? 0, 0, 0);
+          places.push(9, litterAt(ground), 0, 0);
         }
       }
       if (j % 2 === 1) yield;

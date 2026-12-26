@@ -109,6 +109,85 @@
               "additionalProperties": false,
               "description": "A way drawn by hand. It has no bridges: where it meets water, it fords it."
             }
+          },
+          "stretches": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "Unique ID of the stretch."
+                },
+                "growth": {
+                  "type": "string",
+                  "enum": [
+                    "pasture",
+                    "dry-hill",
+                    "light-wood",
+                    "high-wood",
+                    "old-wood",
+                    "dark-wood",
+                    "creek",
+                    "scorched"
+                  ],
+                  "description": "What grows on it."
+                },
+                "within": {
+                  "minItems": 3,
+                  "maxItems": 60,
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -2500,
+                        "maximum": 2500
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -2500,
+                        "maximum": 2500
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "description": "Its outline: corners in order, as [east, north] of the first village."
+                },
+                "bank": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 120,
+                  "description": "Metres inside the outline over which it takes over from what lies around it."
+                },
+                "rough": {
+                  "description": "How far its edge strays from the outline, in metres. 0 if left out.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 12
+                },
+                "gloom": {
+                  "description": "How dim and misty it is under its trees, from 0, as outside, to 1. 0 if left out.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "id",
+                "growth",
+                "within",
+                "bank"
+              ],
+              "additionalProperties": false,
+              "description": "A part of the land whose growth was chosen by hand. Later ones lie on earlier ones."
+            },
+            "description": "Parts of the land whose growth was chosen by hand, one over another."
           }
         },
         "required": [
@@ -116,7 +195,8 @@
           "ring",
           "liftedBy",
           "lines",
-          "ways"
+          "ways",
+          "stretches"
         ],
         "additionalProperties": false,
         "description": "A part of the template world made by hand, and how far the hero can go in it."
