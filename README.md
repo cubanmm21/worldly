@@ -146,6 +146,13 @@ list appears in the game's credits.
 | `model.armingsword` | A one-handed sword with a fullered, tapering blade, a brass guard, a grip wound in leather cord, and a wheel pommel. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py) |
 | `model.mace` | A mace with seven pierced steel flanges, a wooden haft held by riveted straps, a leather grip, and brass fittings. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/mace.py) |
 | `model.kettlehelm` | A wide-brimmed kettle helm with a comb, a riveted band, and a rolled edge. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kettlehelm.py) |
+| `model.dagger` | A dagger with a fullered blade, a brass guard, a grip wound in leather cord, and a wheel pommel. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py) |
+| `model.rapier` | A rapier with a narrow blade, a swept hilt of rings and bars with a knuckle guard, and a grip wound in wire. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/rapier.py) |
+| `model.buckler` | A small round shield of beaten steel with a riveted boss, a gilt band, flutes, and a leather-wound bar behind. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/buckler.py) |
+| `model.bow` | One limb of a wooden recurve bow with cord bindings and a tip of horn, and its leather grip. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/bow.py) |
+| `model.staff` | A gnarled wooden staff with a curled head of twisted roots, metal fittings, and a leather grip. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/staff.py) |
+| `model.spear` | A spear with a leaf blade and midrib on a riveted socket, a tassel of ribbons, a leather-bound haft, and an iron butt. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/spear.py) |
+| `model.torch` | An unlit torch: rags tied with cord and charred at the top, an iron collar, and a rough branch. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/torch.py) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License

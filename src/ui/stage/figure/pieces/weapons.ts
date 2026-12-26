@@ -7,7 +7,7 @@
  * made in Blender.
  */
 import { partNames, partsOf } from '../models';
-import { cloth, leather, metal, near, plain, ramp, tone, wood, type Painter } from '../paint';
+import { leather, metal, near, plain, ramp, tone, wood, type Painter } from '../paint';
 import { inHand, moved, pick, turned, type Piece, type Workshop } from '../piece';
 import { patch, PIXELS, type Hang, type Patch, type Point, type Sculpt } from '../sculpt';
 
@@ -92,60 +92,6 @@ function fromModel(shop: Workshop, id: string, colours: readonly string[]): void
   });
 }
 
-/** Makes a straight sword with a cross guard. */
-function sword(
-  shop: Workshop,
-  colours: readonly string[],
-  size: {
-    readonly long: number;
-    readonly wide: number;
-    readonly guard: number;
-    readonly grip: number;
-  },
-): void {
-  const [steel, brass, hide] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#5a3a24'];
-  const { sculpt: s, side } = shop;
-  const hang = `grip${side}`;
-  const { long, wide, guard, grip } = size;
-  inHand(shop, () => {
-    handle(s, hang, -grip, 0.05, 0.0135, wrapped(hide));
-    s.ball([0, -grip - 0.014, 0], [0.018, 0.022, 0.022], {
-      hang,
-      patch: knob(brass),
-      around: 7,
-      rows: 4,
-    });
-    s.tube(
-      [
-        [0, 0.07, -guard],
-        [0, 0.056, 0],
-        [0, 0.07, guard],
-      ],
-      (v) => [0.011 + Math.abs(v - 0.5) * 0.008, 0.011],
-      {
-        hang,
-        patch: patch(6, 14, metal(brass, { base: 0.6 }), STEEL),
-        rows: 4,
-        around: 5,
-        side: [1, 0, 0],
-      },
-    );
-    blade(
-      s,
-      hang,
-      [
-        [0, 0.06, 0],
-        [0, 0.06 + long / 2, 0],
-        [0, 0.06 + long, 0],
-      ],
-      (v) => wide * (v > 0.82 ? 1 - (v - 0.82) / 0.19 : 1 - v * 0.24),
-      0.009,
-      bladePaint(steel, { fuller: true }),
-      6,
-    );
-  });
-}
-
 const armingSword: Piece = {
   colours: ['#c4ccd4', '#d0a044', '#5a3a24'],
   hold: 'blade',
@@ -166,7 +112,7 @@ const dagger: Piece = {
   colours: ['#c4ccd4', '#d0a044', '#453024'],
   hold: 'blade',
   make: (shop, colours) => {
-    sword(shop, colours, { long: 0.27, wide: 0.024, guard: 0.05, grip: 0.055 });
+    fromModel(shop, 'model.dagger', colours);
   },
 };
 
@@ -262,82 +208,13 @@ const katana: Piece = {
   },
 };
 
-/** A slender thrusting sword with a swept guard. */
+/** A slender thrusting sword with a swept hilt: rings beside the blade and a guard for the knuckles. */
 const rapier: Piece = {
+  // Its blade and the wire of its grip, its hilt, and the leather under the wire.
   colours: ['#c4ccd4', '#d0a044', '#453024'],
   hold: 'blade',
   make: (shop, colours) => {
-    const [steel, brass, hide] = [pick(colours, 0), pick(colours, 1), pick(colours, 2)];
-    const { sculpt: s, side } = shop;
-    const hang = `grip${side}`;
-    const gold = patch(5, 16, metal(brass, { base: 0.62 }), STEEL);
-    inHand(shop, () => {
-      handle(s, hang, -0.06, 0.05, 0.012, wrapped(hide));
-      s.ball([0, -0.075, 0], [0.018, 0.021, 0.018], {
-        hang,
-        patch: knob(brass),
-        around: 7,
-        rows: 4,
-      });
-      s.tube(
-        [
-          [0, 0.055, -0.1],
-          [0, 0.058, 0],
-          [0, 0.055, 0.1],
-        ],
-        () => [0.0065, 0.0065],
-        { hang, patch: gold, rows: 4, around: 5, side: [1, 0, 0] },
-      );
-      // A knuckle bow, and rings beside the blade.
-      s.tube(
-        [
-          [0, 0.056, 0.03],
-          [0, 0.03, 0.062],
-          [0, -0.03, 0.062],
-          [0, -0.07, 0.014],
-        ],
-        () => [0.0055, 0.0055],
-        { hang, patch: gold, rows: 7, around: 5, side: [1, 0, 0] },
-      );
-      for (const x of [-1, 1]) {
-        s.tube(
-          [
-            [0, 0.06, 0.045],
-            [x * 0.045, 0.074, 0.02],
-            [x * 0.045, 0.074, -0.02],
-            [0, 0.06, -0.045],
-          ],
-          () => [0.005, 0.005],
-          { hang, patch: gold, rows: 6, around: 4, side: [0, 1, 0] },
-        );
-      }
-      s.surface(
-        10,
-        2,
-        (u, v) => {
-          const a = u * Math.PI * 2;
-          return [
-            Math.sin(a) * 0.045 * (1 - v * 0.7),
-            0.06 + v * 0.02,
-            Math.cos(a) * 0.045 * (1 - v * 0.7),
-          ];
-        },
-        { hang, closed: true, patch: patch(12, 4, metal(brass, { base: 0.55 }), STEEL) },
-      );
-      blade(
-        s,
-        hang,
-        [
-          [0, 0.06, 0],
-          [0, 0.5, 0],
-          [0, 0.94, 0],
-        ],
-        (v) => 0.0145 * (1 - v * 0.75),
-        0.008,
-        bladePaint(steel),
-        4,
-      );
-    });
+    fromModel(shop, 'model.rapier', colours);
   },
 };
 
@@ -406,57 +283,11 @@ const axe: Piece = {
 
 /** A long spear with a leaf blade and a tassel. */
 const spear: Piece = {
-  colours: ['#85592f', '#c4ccd4', '#a8472f'],
+  // Its haft, its steel, the ribbons, and the leather around the grip.
+  colours: ['#85592f', '#c4ccd4', '#a8472f', '#5a3a24'],
   hold: 'pole',
   make: (shop, colours) => {
-    const [haft, steel, ribbon] = [
-      pick(colours, 0),
-      pick(colours, 1),
-      colours[2] ?? shop.person.cloth.main,
-    ];
-    const { sculpt: s, side } = shop;
-    const hang = `grip${side}`;
-    inHand(shop, () => {
-      handle(s, hang, -0.98, 0.84, 0.0145, wood(haft), 2);
-      s.tube(
-        [
-          [0, 0.78, 0],
-          [0, 0.9, 0],
-        ],
-        (v) => [0.021 - v * 0.007, 0.021 - v * 0.007],
-        { hang, patch: knob(steel), rows: 2, around: 6 },
-      );
-      blade(
-        s,
-        hang,
-        [
-          [0, 0.88, 0],
-          [0, 1.0, 0],
-          [0, 1.12, 0],
-        ],
-        (v) => 0.05 * Math.sin(Math.pow(1 - v, 0.72) * Math.PI * 0.93 + 0.12),
-        0.012,
-        bladePaint(steel),
-        6,
-      );
-      s.tube(
-        [
-          [0, 0.79, 0],
-          [0, 0.75, 0],
-          [0, 0.68, 0],
-        ],
-        (v) => [0.02 + v * 0.026, 0.02 + v * 0.026],
-        { hang, patch: patch(12, 8, cloth(ribbon, { folds: 6, depth: 1 })), rows: 3, around: 7 },
-      );
-      s.tube(
-        [
-          [0, -1.0, 0],
-          [0, -0.94, 0],
-        ],
-        (v) => [0.008 + v * 0.012, 0.008 + v * 0.012],
-        { hang, patch: knob(steel), rows: 2, around: 6 },
-      );
-    });
+    fromModel(shop, 'model.spear', colours);
   },
 };
 
@@ -472,45 +303,19 @@ const mace: Piece = {
 
 /** A curved bow with a string that draws, and an arrow that appears when shooting. */
 const bow: Piece = {
-  colours: ['#85592f', '#d8c8a0'],
+  // Its wood, the cord wound around it, the leather of the grip, and the horn of its tips.
+  colours: ['#85592f', '#d8c8a0', '#5a3a24', '#5c5046'],
   hold: 'bow',
   make: (shop, colours) => {
-    const [limb, wrap] = [pick(colours, 0), pick(colours, 1)];
     const { sculpt: s, side } = shop;
     const hang = `grip${side}`;
-    const grain = wood(limb);
-    const bound = ramp(wrap);
+    const put = partsOf(s, 'model.bow', colours);
     const tip: Point = [0, 0.6, -0.12];
     inHand(shop, () => {
-      s.tube(
-        [
-          [0, -0.62, -0.085],
-          [0, -0.58, -0.125],
-          [0, -0.42, -0.1],
-          [0, -0.2, -0.02],
-          [0, 0, 0],
-          [0, 0.2, -0.02],
-          [0, 0.42, -0.1],
-          [0, 0.58, -0.125],
-          [0, 0.62, -0.085],
-        ],
-        (v) => {
-          const out = Math.abs(v - 0.5) * 2;
-          return [0.0165 * (1 - out * 0.55), 0.0125 * (1 - out * 0.4)];
-        },
-        {
-          hang,
-          patch: patch(6, 72, (at) => {
-            const out = Math.abs(at.v - 0.5) * 2;
-            if (out < 0.09) return wrapped('#5a3a24')(at);
-            return out < 0.12 || Math.abs(out - 0.55) < 0.025 || out > 0.94
-              ? tone(bound, 0.66, at, 0)
-              : grain(at);
-          }),
-          rows: 18,
-          around: 6,
-        },
-      );
+      put('grip', hang);
+      put('limb', hang);
+      // The lower limb is the upper one turned about.
+      s.within(turned(0, 0, Math.PI), () => put('limb', hang));
       // The string bends at its middle, which has its own bone.
       const string = patch(2, 20, plain('#efe6cc', 0.75));
       for (const up of [-1, 1]) {
@@ -551,73 +356,28 @@ const bow: Piece = {
   },
 };
 
-/** A tall staff with a gnarled head bound in metal. */
+/** A tall staff with a head of twisted roots, bound in metal. */
 const staff: Piece = {
-  colours: ['#85592f', '#d0a044'],
+  // Its wood, its fittings, and the leather around the grip.
+  colours: ['#85592f', '#d0a044', '#5a3a24'],
   hold: 'pole',
   make: (shop, colours) => {
-    const [stick, band] = [pick(colours, 0), pick(colours, 1)];
-    const { sculpt: s, side } = shop;
-    const hang = `grip${side}`;
-    const grain = patch(7, 90, (at) =>
-      Math.abs(at.v - 0.88) < 0.012 || Math.abs(at.v - 0.52) < 0.045
-        ? tone(ramp(band), 0.62, at, 0)
-        : wood(stick)(at),
-    );
-    inHand(shop, () => {
-      s.tube(
-        [
-          [0.004, -0.98, 0],
-          [-0.006, -0.5, 0.004],
-          [0, 0, 0],
-          [0.006, 0.36, -0.004],
-          [0, 0.6, 0],
-        ],
-        (v) => [0.0135 + v * 0.005 + Math.sin(v * 31) * 0.0012, 0.0135 + v * 0.005],
-        { hang, patch: grain, rows: 9, around: 6 },
-      );
-      // The head curls over like a fern.
-      s.tube(
-        [
-          [0, 0.58, 0],
-          [0, 0.7, 0.012],
-          [0, 0.785, 0.055],
-          [0, 0.775, 0.115],
-          [0, 0.715, 0.12],
-          [0, 0.7, 0.078],
-        ],
-        (v) => [0.0195 - v * 0.009, 0.0195 - v * 0.009],
-        { hang, patch: patch(6, 22, wood(stick)), rows: 12, around: 6 },
-      );
-      s.ball([0, 0.735, 0.082], [0.012, 0.014, 0.012], {
-        hang,
-        patch: knob(band),
-        around: 6,
-        rows: 4,
-      });
-    });
+    fromModel(shop, 'model.staff', colours);
   },
 };
 
 /** A burning torch. Its flame shines by itself; the stage adds real light. */
 const torch: Piece = {
-  colours: ['#85592f', '#ff9a3c'],
+  // Its wood, the flame, the iron collar, the rags, and the cord around them.
+  colours: ['#85592f', '#ff9a3c', '#6e6a66', '#5a4632', '#a8895a'],
   hold: 'torch',
   make: (shop, colours) => {
     const { sculpt: s, side } = shop;
     const hang = `grip${side}`;
     const flame = ramp(pick(colours, 1));
+    const [wood, , ...bindings] = colours;
+    fromModel(shop, 'model.torch', [wood ?? '#85592f', ...bindings]);
     inHand(shop, () => {
-      handle(s, hang, -0.16, 0.24, 0.015, wood(pick(colours, 0)));
-      s.tube(
-        [
-          [0, 0.2, 0],
-          [0, 0.27, 0],
-          [0, 0.31, 0],
-        ],
-        (v) => [0.026 + Math.sin(v * 2.6) * 0.016, 0.026 + Math.sin(v * 2.6) * 0.016],
-        { hang, patch: patch(10, 6, cloth('#4a3626', { folds: 4, depth: 1 })), rows: 4, around: 7 },
-      );
       for (const [turn, size] of [
         [0, 1],
         [1.2, 0.8],
@@ -774,44 +534,11 @@ const heaterShield: Piece = {
 
 /** A small round fist shield of steel. */
 const buckler: Piece = {
-  colours: ['#aab2ba', '#d0a044'],
+  // Its steel, its gilt band and rivets, and the leather around the bar behind it.
+  colours: ['#aab2ba', '#d0a044', '#5a3a24'],
   hold: 'shield',
   make: (shop, colours) => {
-    const [steel, brass] = [pick(colours, 0), ramp(pick(colours, 1))];
-    const { sculpt: s, side } = shop;
-    const hang = `grip${side}`;
-    const shiny = metal(steel, { base: 0.58 });
-    inHand(shop, () => {
-      s.within(moved(0, 0, 0.03).multiply(turned(Math.PI / 2, 0, 0)), () => {
-        s.loft(
-          [
-            { y: 0.004, x: 0.05, z: 0.05 },
-            { y: -0.012, x: 0.155, z: 0.155 },
-            { y: -0.002, x: 0.165, z: 0.165 },
-            { y: 0.014, x: 0.15, z: 0.15 },
-            { y: 0.02, x: 0.066, z: 0.066 },
-            { y: 0.056, x: 0.046, z: 0.046 },
-            { y: 0.074, x: 0, z: 0 },
-          ],
-          {
-            around: 20,
-            hang,
-            patch: patch(
-              48,
-              20,
-              (at) =>
-                Math.abs(at.v - 0.5) < 0.05
-                  ? tone(brass, 0.7, at, 0)
-                  : at.v > 0.52 && at.v < 0.72 && at.x % 8 === 0
-                    ? tone(brass, 0.85, at, 0)
-                    : shiny(at),
-              STEEL,
-            ),
-          },
-        );
-      });
-      shieldGrip(s, hang, 0.05);
-    });
+    fromModel(shop, 'model.buckler', colours);
   },
 };
 

@@ -300,6 +300,76 @@
         "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kettlehelm.py)",
         "prompt": "A soldier's kettle helm, beaten by hand, at the level of detail of the great helm, baked onto few triangles in sharp pixels."
       }
+    },
+    {
+      "id": "model.dagger",
+      "path": "models/dagger.json",
+      "description": "A dagger with a fullered blade, a brass guard, a grip wound in leather cord, and a wheel pommel.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py)",
+        "prompt": "The longsword's smallest sister, at the same level of detail and in the same style."
+      }
+    },
+    {
+      "id": "model.rapier",
+      "path": "models/rapier.json",
+      "description": "A rapier with a narrow blade, a swept hilt of rings and bars with a knuckle guard, and a grip wound in wire.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/rapier.py)",
+        "prompt": "A duellist's rapier at the level of detail of the longsword: a swept hilt with real rings and a knuckle guard, a narrow blade, and a wire-wound grip, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.buckler",
+      "path": "models/buckler.json",
+      "description": "A small round shield of beaten steel with a riveted boss, a gilt band, flutes, and a leather-wound bar behind.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/buckler.py)",
+        "prompt": "A small round steel shield at the level of detail of the heater shield: a boss, rings of rivets, and a grip behind that leaves room for the fist, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.bow",
+      "path": "models/bow.json",
+      "description": "One limb of a wooden recurve bow with cord bindings and a tip of horn, and its leather grip.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/bow.py)",
+        "prompt": "The game's recurve bow again, with the same sizes: horn tips, a wrapped grip, cord bindings, and grain, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.staff",
+      "path": "models/staff.json",
+      "description": "A gnarled wooden staff with a curled head of twisted roots, metal fittings, and a leather grip.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/staff.py)",
+        "prompt": "The game's staff again, with the same sizes: a gnarled stick with knots, a head that curls like a fern around a metal ball, and turned fittings, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.spear",
+      "path": "models/spear.json",
+      "description": "A spear with a leaf blade and midrib on a riveted socket, a tassel of ribbons, a leather-bound haft, and an iron butt.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/spear.py)",
+        "prompt": "The game's spear again, with the same sizes: a leaf blade with a midrib, a socket, a bound haft, and a tassel of ribbons, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.torch",
+      "path": "models/torch.json",
+      "description": "An unlit torch: rags tied with cord and charred at the top, an iron collar, and a rough branch.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/torch.py)",
+        "prompt": "A torch at the level of detail of the mace: a bound head on a rough haft, without its flame, baked onto few triangles in sharp pixels."
+      }
     }
   ]
 }
