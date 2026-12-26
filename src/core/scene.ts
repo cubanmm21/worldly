@@ -5,17 +5,29 @@
  * Scenes are data, loaded and checked by the content layer
  * (src/content/scenes.ts) and passed in.
  *
+ * Whoever begins a scene leads it: conditions, tests, effects, and names ask
+ * them, not the hero (docs/design/coop.md).
+ *
  * Depends on: schema.ts (Zod), ids.ts, character.ts (tests), conditions.ts,
- * effects.ts, party.ts, passTime.ts, text.ts, time.ts, turn.ts; state.ts and
- * content.ts (types).
+ * effects.ts, partner.ts, party.ts, passTime.ts, said.ts, text.ts, time.ts,
+ * turn.ts; state.ts and content.ts (types).
  */
-import { chanceOfSuccess, practise, rollTest, SKILL_INFO, skillSchema } from './character';
+import {
+  chanceOfSuccess,
+  PLAYER_ID,
+  practise,
+  rollTest,
+  SKILL_INFO,
+  skillSchema,
+} from './character';
 import { allHold, conditionLabels, conditionSchema } from './conditions';
 import type { GameContent } from './content';
 import { applyEffects, effectSchema } from './effects';
 import { idSchema } from './ids';
-import { bestAt } from './party';
+import { bestAt, memberOf, speakerOf } from './party';
+import { named, partnerOf, partnerSchema, type Partner, type Voice } from './partner';
 import { passTime } from './passTime';
+import { saidKey, whoSaid } from './said';
 import { z } from './schema';
 import type { GameState } from './state';
 import { fillText } from './text';
@@ -30,6 +42,12 @@ const choiceFields = {
   id: idSchema.describe('Identifies the choice within its passage, e.g. "ask-the-price".'),
   text: z.string().min(1).max(200).describe('What the player reads, e.g. "Ask what it pays".'),
   when: when.describe('The choice is only shown if all of these hold.'),
+  once: z
+    .literal(true)
+    .optional()
+    .describe(
+      'Once anyone has chosen it, it is offered to nobody again, and the condition "said" knows who it was.',
+    ),
   hours: z.int().min(1).max(48).optional().describe('Hours it takes. None by default.'),
   effects: effects.describe('What happens when it is chosen, before moving on.'),
 };
@@ -61,7 +79,7 @@ const choiceSchema = z.union([
         success: idSchema.describe('The passage on success.'),
         failure: idSchema.describe('The passage on failure.'),
       })
-      .describe('A skill test, rolled by the best in the party.'),
+      .describe('A skill test, rolled by the best of the speaker and those with them.'),
   }),
   z.strictObject({
     ...choiceFields,
@@ -77,6 +95,19 @@ const passageSchema = z
       .min(1)
       .max(5000)
       .describe('The story text. Separate paragraphs with a blank line. May use {placeholders}.'),
+    versions: z
+      .array(
+        z.strictObject({
+          when: z.array(conditionSchema).min(1).describe('Every condition must hold.'),
+          text: z.string().min(1).max(5000).describe('The story text in that case.'),
+        }),
+      )
+      .min(1)
+      .optional()
+      .describe('Other words for the same passage. The first that fits replaces the text.'),
+    voice: idSchema
+      .optional()
+      .describe('Who says it, when it is not the one talked to: the ID of a resident.'),
     effects: effects.describe('What happens when the player reaches this passage.'),
     choices: z.array(choiceSchema).min(1).max(9).describe('The choices offered: 1 to 9.'),
   })
@@ -115,7 +146,22 @@ export const sceneSchema = z
       })
       .optional()
       .describe('When the world can draw this scene. Without it, only other code starts it.'),
+    with: idSchema
+      .optional()
+      .describe(
+        'The resident it is with. Only needed where nobody was talked to, such as in a scene begun by a cue.',
+      ),
     start: idSchema.describe('The passage the scene begins at.'),
+    starts: z
+      .array(
+        z.strictObject({
+          when: z.array(conditionSchema).min(1).describe('Every condition must hold.'),
+          passage: idSchema.describe('The passage it begins at in that case.'),
+        }),
+      )
+      .min(1)
+      .optional()
+      .describe('Other beginnings. The first that fits is taken instead of "start".'),
     passages: z.record(idSchema, passageSchema).describe('Every passage in the scene, by ID.'),
   })
   .describe('A Worldly scene: passages of story text linked by choices.');
@@ -129,10 +175,24 @@ export type Choice = Passage['choices'][number];
 /** All scenes the game knows, by scene ID. */
 export type SceneLibrary = Readonly<Record<string, Scene>>;
 
+/** Schema for the scene under way, as stored in a save. */
+export const sceneStateSchema = z.strictObject({
+  sceneId: idSchema,
+  passageId: idSchema,
+  speakerId: idSchema
+    .default(PLAYER_ID)
+    .describe('The member of the party who leads the conversation.'),
+  with: partnerSchema.nullable().default(null).describe('Whom it is with, if anyone.'),
+});
+
 /** The current passage, ready to show. */
 export interface PassageView {
   readonly title: string;
   readonly text: string;
+  /** Who leads the conversation for the party. */
+  readonly speaker: { readonly id: string; readonly name: string };
+  /** Who has the word: whom one talks to, or someone else who is there. */
+  readonly voice?: Voice;
   readonly choices: readonly ChoiceView[];
 }
 
@@ -154,16 +214,31 @@ export function currentPassage(state: GameState, content: GameContent): Passage 
   return content.scenes[state.scene.sceneId]?.passages[state.scene.passageId];
 }
 
+/** Whether a choice of a passage of the scene under way is open to the one who speaks. */
+function isOffered(choice: Choice, state: GameState, content: GameContent): boolean {
+  const { sceneId = '', passageId = '' } = state.scene ?? {};
+  if (choice.once && whoSaid(state, saidKey(sceneId, passageId, choice.id))) return false;
+  return allHold(choice.when, state, content);
+}
+
 /** The current passage as the player sees it: text filled in, closed choices left out. */
 export function viewPassage(state: GameState, content: GameContent): PassageView | undefined {
   const passage = currentPassage(state, content);
   const scene = state.scene && content.scenes[state.scene.sceneId];
   if (!passage || !scene) return undefined;
+  const { text } = passage.versions?.find((v) => allHold(v.when, state, content)) ?? passage;
+  const { id, givenName } = speakerOf(state);
+  const voice =
+    passage.voice === undefined
+      ? partnerOf(state, content)
+      : named({ kind: 'person', id: passage.voice }, content);
   return {
     title: fillText(scene.title, state, content),
-    text: fillText(passage.text, state, content),
+    text: fillText(text, state, content),
+    speaker: { id, name: givenName },
+    ...(voice && { voice }),
     choices: passage.choices
-      .filter((choice) => allHold(choice.when, state, content))
+      .filter((choice) => isOffered(choice, state, content))
       .map((choice) => viewChoice(choice, state, content)),
   };
 }
@@ -188,12 +263,29 @@ function viewChoice(choice: Choice, state: GameState, content: GameContent): Cho
   };
 }
 
-/** Starts a scene at its first passage. */
-export function startScene(turn: Turn, sceneId: string): void {
-  const scene = turn.content.scenes[sceneId];
+/** How a scene begins: which member of the party leads it, and whom it is with. */
+export interface Opening {
+  /** The main player if left out. */
+  readonly by?: string | undefined;
+  readonly with?: Partner | undefined;
+}
+
+/** Starts a scene at its first passage. Throws if whoever leads it is not in the party. */
+export function startScene(turn: Turn, sceneId: string, opening: Opening = {}): void {
+  const { state, content } = turn;
+  const scene = content.scenes[sceneId];
   if (!scene) throw new Error(`Unknown scene "${sceneId}".`);
-  turn.state.sceneHistory[sceneId] = turn.state.hour;
-  turn.state.scene = { sceneId, passageId: scene.start };
+  const speaker = memberOf(state, opening.by);
+  // Asked before the scene is noted, so that "heard" tells a first meeting from a second.
+  const start = scene.starts?.find((s) => allHold(s.when, state, content, speaker));
+  const own = scene.with === undefined ? null : { kind: 'person' as const, id: scene.with };
+  state.scene = {
+    sceneId,
+    passageId: start?.passage ?? scene.start,
+    speakerId: speaker.id,
+    with: opening.with ?? own,
+  };
+  state.sceneHistory[sceneId] = state.hour;
   enterPassage(turn);
 }
 
@@ -208,12 +300,16 @@ export function choose(turn: Turn, choiceId: string): void {
   const passage = currentPassage(state, content);
   if (!passage || !state.scene) throw new Error('No scene is being read.');
   const choice = passage.choices.find((c) => c.id === choiceId);
-  if (!choice || !allHold(choice.when, state, content)) {
+  if (!choice || !isOffered(choice, state, content)) {
     throw new Error(`The current passage offers no choice "${choiceId}".`);
   }
 
   // The test uses the state the player saw, before time passes.
   const next = outcome(turn, choice);
+  if (choice.once) {
+    const { sceneId, passageId, speakerId } = state.scene;
+    state.said[saidKey(sceneId, passageId, choiceId)] = { by: speakerId, hour: state.hour };
+  }
   if (choice.hours !== undefined) passTime(turn, choice.hours);
   applyEffects(turn, choice.effects);
   if (next === undefined) {

@@ -28,6 +28,8 @@ import { idSchema, nameSchema } from './ids';
 import { firstLayout, landOf, outwardFrom, roadInto, WAY_IN } from './land';
 import { noRemarks, remarksStateSchema } from './remarks';
 import { seedRng } from './rng';
+import { saidSchema } from './said';
+import { sceneStateSchema } from './scene';
 import { z } from './schema';
 import { fillText } from './text';
 import { MAX_NOTICES, notice, playTurn } from './turn';
@@ -122,16 +124,16 @@ export const gameStateSchema = z
       })
       .nullable()
       .describe('The journey under way, if any. It began at placeId.'),
-    scene: z
-      .strictObject({ sceneId: idSchema, passageId: idSchema })
-      .nullable()
-      .describe('The scene being read, if any.'),
+    scene: sceneStateSchema.nullable().describe('The scene being read, if any.'),
     sceneHistory: z
       .record(idSchema, hour)
       .describe('The hour each scene last began, so scenes do not repeat too soon.'),
     flags: z
       .record(idSchema, hour)
       .describe('What scenes remember: each flag, with the hour it was set.'),
+    said: saidSchema
+      .default({})
+      .describe('Choices that can be made only once and were, with who made them.'),
     // Saves from before there were remarks begin with none said.
     remarks: remarksStateSchema.default(noRemarks),
     notices: z
@@ -193,6 +195,7 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     scene: null,
     sceneHistory: {},
     flags: {},
+    said: {},
     remarks: noRemarks(),
     notices: [],
   };

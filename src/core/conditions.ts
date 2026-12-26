@@ -3,18 +3,29 @@
  * offered. They are data, written in scene files. A list of conditions holds
  * when every one of them does.
  *
+ * They are asked about whoever is acting: the one who leads the conversation,
+ * who may be any member of the party (docs/design/coop.md).
+ *
  * To add a condition: add it to `simpleConditions`, then handle it in `holds`
  * (TypeScript reports an error until it is handled).
  *
  * Depends on: schema.ts (Zod), ids.ts, character.ts, culture.ts, world.ts,
- * time.ts, party.ts; state.ts and content.ts (types).
+ * time.ts, party.ts, said.ts; state.ts and content.ts (types).
  */
-import { attributeSchema, ATTRIBUTE_INFO, lookup, SKILL_INFO, skillSchema } from './character';
+import {
+  attributeSchema,
+  ATTRIBUTE_INFO,
+  lookup,
+  SKILL_INFO,
+  skillSchema,
+  type Character,
+} from './character';
 import type { GameContent } from './content';
 import { terrainSchema } from './culture';
 import { idSchema } from './ids';
-import { bestAt, partyMembers, playerOf } from './party';
-import { z } from './schema';
+import { bestAt, speakerOf, thoseWith } from './party';
+import { saidKeySchema, whoSaid } from './said';
+import { tagged, z } from './schema';
 import type { GameState } from './state';
 import { clockAt, SEASONS } from './time';
 import { countryOf, regionOf, settlementById, SETTLEMENT_KINDS } from './world';
@@ -25,18 +36,18 @@ const simpleConditions = [
   z.strictObject({
     skill: z
       .strictObject({ id: skillSchema, min: z.int().min(1).max(10) })
-      .describe('Someone in the party has at least this rank.'),
+      .describe('The speaker, or someone with them, has at least this rank.'),
   }),
   z.strictObject({
     attribute: z
       .strictObject({ id: attributeSchema, min: z.int().min(1).max(10) })
-      .describe('Someone in the party has at least this much.'),
+      .describe('The speaker, or someone with them, has at least this much.'),
   }),
-  z.strictObject({ trait: idSchema.describe('The player has this trait.') }),
-  z.strictObject({ class: idSchema.describe('Someone in the party has this class.') }),
-  z.strictObject({ background: idSchema.describe('The player has this background.') }),
-  z.strictObject({ culture: idSchema.describe('The player comes from this culture.') }),
-  z.strictObject({ race: idSchema.describe('The player is of this race.') }),
+  z.strictObject({ trait: idSchema.describe('The speaker has this trait.') }),
+  z.strictObject({ class: idSchema.describe('The speaker has this class.') }),
+  z.strictObject({ background: idSchema.describe('The speaker has this background.') }),
+  z.strictObject({ culture: idSchema.describe('The speaker comes from this culture.') }),
+  z.strictObject({ race: idSchema.describe('The speaker is of this race.') }),
   z.strictObject({ localCulture: idSchema.describe('This is the culture of the country here.') }),
   z.strictObject({
     placeKind: z
@@ -51,14 +62,29 @@ const simpleConditions = [
   z.strictObject({ inRealm: z.boolean().describe('Whether this is the Realm.') }),
   z.strictObject({ time: z.enum(['day', 'night']).describe('It is day, or it is night.') }),
   z.strictObject({ season: z.array(z.enum(SEASONS)).min(1).describe('It is one of these.') }),
-  z.strictObject({ silver: z.int().min(1).describe('The player has at least this much money.') }),
+  z.strictObject({
+    speaker: idSchema.describe('This member of the party is speaking; "player" is the hero.'),
+  }),
+  z.strictObject({
+    said: saidKeySchema.describe(
+      'Someone made this choice, which is marked "once": "<scene>/<passage>/<choice>".',
+    ),
+    by: z
+      .enum(['speaker', 'another'])
+      .optional()
+      .describe('Only if it was the one speaking now, or only if it was someone else.'),
+  }),
+  z.strictObject({
+    heard: idSchema.describe('This scene has begun before. Always true inside the scene itself.'),
+  }),
+  z.strictObject({ silver: z.int().min(1).describe('The party has at least this much money.') }),
   z.strictObject({ day: z.int().min(1).describe('At least this many days have passed.') }),
 ] as const;
 
-const simpleCondition = z.union(simpleConditions);
+const simpleCondition = tagged('a condition', simpleConditions);
 
 /** Schema for one condition. */
-export const conditionSchema = z.union([
+export const conditionSchema = tagged('a condition', [
   ...simpleConditions,
   z.strictObject({ not: simpleCondition.describe('The condition inside does not hold.') }),
   z.strictObject({ any: z.array(simpleCondition).min(2).describe('At least one of these holds.') }),
@@ -67,23 +93,36 @@ export const conditionSchema = z.union([
 /** One condition. */
 export type Condition = z.infer<typeof conditionSchema>;
 
-/** True if a condition holds in the current state of the game. */
-export function holds(condition: Condition, state: GameState, content: GameContent): boolean {
-  if ('not' in condition) return !holds(condition.not, state, content);
-  if ('any' in condition) return condition.any.some((c) => holds(c, state, content));
+/** True if a condition holds in the current state of the game, for whoever is acting. */
+export function holds(
+  condition: Condition,
+  state: GameState,
+  content: GameContent,
+  who: Character = speakerOf(state),
+): boolean {
+  if ('not' in condition) return !holds(condition.not, state, content, who);
+  if ('any' in condition) return condition.any.some((c) => holds(c, state, content, who));
   if ('flag' in condition) return Object.hasOwn(state.flags, condition.flag);
   if ('skill' in condition) {
-    return bestAt(state, content, condition.skill.id).rank >= condition.skill.min;
+    return bestAt(state, content, condition.skill.id, who).rank >= condition.skill.min;
   }
   if ('attribute' in condition) {
     const { id, min } = condition.attribute;
-    return partyMembers(state).some((c) => c.attributes[id] >= min);
+    return thoseWith(state, who).some((c) => c.attributes[id] >= min);
   }
-  if ('trait' in condition) return playerOf(state).traits.includes(condition.trait);
-  if ('class' in condition) return partyMembers(state).some((c) => c.classId === condition.class);
-  if ('background' in condition) return playerOf(state).backgroundId === condition.background;
-  if ('culture' in condition) return playerOf(state).cultureId === condition.culture;
-  if ('race' in condition) return playerOf(state).raceId === condition.race;
+  if ('trait' in condition) return who.traits.includes(condition.trait);
+  if ('class' in condition) return who.classId === condition.class;
+  if ('background' in condition) return who.backgroundId === condition.background;
+  if ('culture' in condition) return who.cultureId === condition.culture;
+  if ('race' in condition) return who.raceId === condition.race;
+  if ('speaker' in condition) return who.id === condition.speaker;
+  if ('said' in condition) {
+    const said = whoSaid(state, condition.said);
+    return (
+      said !== undefined && (!condition.by || (condition.by === 'speaker') === (said.by === who.id))
+    );
+  }
+  if ('heard' in condition) return Object.hasOwn(state.sceneHistory, condition.heard);
   if ('silver' in condition) return state.silver >= condition.silver;
   if ('day' in condition) return clockAt(state.hour).day >= condition.day;
   if ('season' in condition) return condition.season.includes(clockAt(state.hour).season);
@@ -106,8 +145,9 @@ export function allHold(
   conditions: readonly Condition[] | undefined,
   state: GameState,
   content: GameContent,
+  who: Character = speakerOf(state),
 ): boolean {
-  return (conditions ?? []).every((c) => holds(c, state, content));
+  return (conditions ?? []).every((c) => holds(c, state, content, who));
 }
 
 /**

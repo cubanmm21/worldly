@@ -16,3 +16,34 @@ import { z } from 'zod';
 z.config({ jitless: true });
 
 export { z };
+
+/**
+ * A choice between objects that are each told apart by their first field, such
+ * as `{ "flag": ... }` or `{ "silver": ... }`. When the data fits none, the
+ * message says which name is unknown, or what is wrong inside the one meant.
+ * Zod by itself would only say "Invalid input". `what` names one, with its article.
+ */
+export function tagged<const T extends readonly [z.ZodObject, ...z.ZodObject[]]>(
+  what: string,
+  options: T,
+): z.ZodUnion<T> {
+  const tags = options.map((option) => Object.keys(option.shape)[0] ?? '');
+  return z.union(options, {
+    error: (issue) => {
+      const { input } = issue;
+      if (typeof input !== 'object' || input === null || Array.isArray(input)) {
+        return `This should be ${what}, written as { "${tags[0]}": ... }.`;
+      }
+      const keys = Object.keys(input);
+      const meant = tags.findIndex((tag) => keys.includes(tag));
+      if (meant < 0) {
+        return `"${keys.join('", "')}" is not ${what}. There are: ${tags.join(', ')}.`;
+      }
+      // Safe: a union's issue lists the problems of each option, in their order.
+      const problems = (issue as unknown as { errors: z.core.$ZodIssue[][] }).errors[meant] ?? [];
+      return problems
+        .map(({ path, message }) => `${path.length > 0 ? path.join('.') : 'here'}: ${message}`)
+        .join('; ');
+    },
+  });
+}

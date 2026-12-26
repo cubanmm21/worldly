@@ -185,7 +185,7 @@
                         "min"
                       ],
                       "additionalProperties": false,
-                      "description": "Someone in the party has at least this rank."
+                      "description": "The speaker, or someone with them, has at least this rank."
                     }
                   },
                   "required": [
@@ -221,7 +221,7 @@
                         "min"
                       ],
                       "additionalProperties": false,
-                      "description": "Someone in the party has at least this much."
+                      "description": "The speaker, or someone with them, has at least this much."
                     }
                   },
                   "required": [
@@ -235,7 +235,7 @@
                     "trait": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                      "description": "The player has this trait."
+                      "description": "The speaker has this trait."
                     }
                   },
                   "required": [
@@ -249,7 +249,7 @@
                     "class": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                      "description": "Someone in the party has this class."
+                      "description": "The speaker has this class."
                     }
                   },
                   "required": [
@@ -263,7 +263,7 @@
                     "background": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                      "description": "The player has this background."
+                      "description": "The speaker has this background."
                     }
                   },
                   "required": [
@@ -277,7 +277,7 @@
                     "culture": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                      "description": "The player comes from this culture."
+                      "description": "The speaker comes from this culture."
                     }
                   },
                   "required": [
@@ -291,7 +291,7 @@
                     "race": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                      "description": "The player is of this race."
+                      "description": "The speaker is of this race."
                     }
                   },
                   "required": [
@@ -429,11 +429,62 @@
                 {
                   "type": "object",
                   "properties": {
+                    "speaker": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This member of the party is speaking; \"player\" is the hero."
+                    }
+                  },
+                  "required": [
+                    "speaker"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "said": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "pattern": "^[a-z0-9-]+\\/[a-z0-9-]+\\/[a-z0-9-]+$",
+                      "description": "Someone made this choice, which is marked \"once\": \"<scene>/<passage>/<choice>\"."
+                    },
+                    "by": {
+                      "description": "Only if it was the one speaking now, or only if it was someone else.",
+                      "type": "string",
+                      "enum": [
+                        "speaker",
+                        "another"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "said"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "heard": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This scene has begun before. Always true inside the scene itself."
+                    }
+                  },
+                  "required": [
+                    "heard"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
                     "silver": {
                       "type": "integer",
                       "minimum": 1,
                       "maximum": 9007199254740991,
-                      "description": "The player has at least this much money."
+                      "description": "The party has at least this much money."
                     }
                   },
                   "required": [
@@ -505,7 +556,7 @@
                                 "min"
                               ],
                               "additionalProperties": false,
-                              "description": "Someone in the party has at least this rank."
+                              "description": "The speaker, or someone with them, has at least this rank."
                             }
                           },
                           "required": [
@@ -541,7 +592,7 @@
                                 "min"
                               ],
                               "additionalProperties": false,
-                              "description": "Someone in the party has at least this much."
+                              "description": "The speaker, or someone with them, has at least this much."
                             }
                           },
                           "required": [
@@ -555,7 +606,7 @@
                             "trait": {
                               "type": "string",
                               "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                              "description": "The player has this trait."
+                              "description": "The speaker has this trait."
                             }
                           },
                           "required": [
@@ -569,7 +620,7 @@
                             "class": {
                               "type": "string",
                               "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                              "description": "Someone in the party has this class."
+                              "description": "The speaker has this class."
                             }
                           },
                           "required": [
@@ -583,7 +634,7 @@
                             "background": {
                               "type": "string",
                               "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                              "description": "The player has this background."
+                              "description": "The speaker has this background."
                             }
                           },
                           "required": [
@@ -597,7 +648,7 @@
                             "culture": {
                               "type": "string",
                               "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                              "description": "The player comes from this culture."
+                              "description": "The speaker comes from this culture."
                             }
                           },
                           "required": [
@@ -611,7 +662,7 @@
                             "race": {
                               "type": "string",
                               "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                              "description": "The player is of this race."
+                              "description": "The speaker is of this race."
                             }
                           },
                           "required": [
@@ -749,11 +800,62 @@
                         {
                           "type": "object",
                           "properties": {
+                            "speaker": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This member of the party is speaking; \"player\" is the hero."
+                            }
+                          },
+                          "required": [
+                            "speaker"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "said": {
+                              "type": "string",
+                              "maxLength": 200,
+                              "pattern": "^[a-z0-9-]+\\/[a-z0-9-]+\\/[a-z0-9-]+$",
+                              "description": "Someone made this choice, which is marked \"once\": \"<scene>/<passage>/<choice>\"."
+                            },
+                            "by": {
+                              "description": "Only if it was the one speaking now, or only if it was someone else.",
+                              "type": "string",
+                              "enum": [
+                                "speaker",
+                                "another"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "said"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "heard": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This scene has begun before. Always true inside the scene itself."
+                            }
+                          },
+                          "required": [
+                            "heard"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
                             "silver": {
                               "type": "integer",
                               "minimum": 1,
                               "maximum": 9007199254740991,
-                              "description": "The player has at least this much money."
+                              "description": "The party has at least this much money."
                             }
                           },
                           "required": [
@@ -837,7 +939,7 @@
                                   "min"
                                 ],
                                 "additionalProperties": false,
-                                "description": "Someone in the party has at least this rank."
+                                "description": "The speaker, or someone with them, has at least this rank."
                               }
                             },
                             "required": [
@@ -873,7 +975,7 @@
                                   "min"
                                 ],
                                 "additionalProperties": false,
-                                "description": "Someone in the party has at least this much."
+                                "description": "The speaker, or someone with them, has at least this much."
                               }
                             },
                             "required": [
@@ -887,7 +989,7 @@
                               "trait": {
                                 "type": "string",
                                 "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                "description": "The player has this trait."
+                                "description": "The speaker has this trait."
                               }
                             },
                             "required": [
@@ -901,7 +1003,7 @@
                               "class": {
                                 "type": "string",
                                 "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                "description": "Someone in the party has this class."
+                                "description": "The speaker has this class."
                               }
                             },
                             "required": [
@@ -915,7 +1017,7 @@
                               "background": {
                                 "type": "string",
                                 "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                "description": "The player has this background."
+                                "description": "The speaker has this background."
                               }
                             },
                             "required": [
@@ -929,7 +1031,7 @@
                               "culture": {
                                 "type": "string",
                                 "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                "description": "The player comes from this culture."
+                                "description": "The speaker comes from this culture."
                               }
                             },
                             "required": [
@@ -943,7 +1045,7 @@
                               "race": {
                                 "type": "string",
                                 "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                "description": "The player is of this race."
+                                "description": "The speaker is of this race."
                               }
                             },
                             "required": [
@@ -1081,11 +1183,62 @@
                           {
                             "type": "object",
                             "properties": {
+                              "speaker": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This member of the party is speaking; \"player\" is the hero."
+                              }
+                            },
+                            "required": [
+                              "speaker"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "said": {
+                                "type": "string",
+                                "maxLength": 200,
+                                "pattern": "^[a-z0-9-]+\\/[a-z0-9-]+\\/[a-z0-9-]+$",
+                                "description": "Someone made this choice, which is marked \"once\": \"<scene>/<passage>/<choice>\"."
+                              },
+                              "by": {
+                                "description": "Only if it was the one speaking now, or only if it was someone else.",
+                                "type": "string",
+                                "enum": [
+                                  "speaker",
+                                  "another"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "said"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "heard": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This scene has begun before. Always true inside the scene itself."
+                              }
+                            },
+                            "required": [
+                              "heard"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
                               "silver": {
                                 "type": "integer",
                                 "minimum": 1,
                                 "maximum": 9007199254740991,
-                                "description": "The player has at least this much money."
+                                "description": "The party has at least this much money."
                               }
                             },
                             "required": [

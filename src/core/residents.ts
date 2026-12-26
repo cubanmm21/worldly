@@ -91,13 +91,13 @@ export function residentPlaces(state: GameState, content: GameContent): Resident
 }
 
 /** Begins the dialogue of a resident of the settlement the player is in. */
-export function talk(turn: Turn, residentId: string): void {
+export function talk(turn: Turn, residentId: string, by?: string): void {
   const { state, content } = turn;
   const place = residentPlaces(state, content).find((p) => p.resident.id === residentId);
   if (!place || place.indoors || !state.inTown || state.placeId !== place.settlementId) {
     throw new Error(`"${residentId}" is not here.`);
   }
-  startScene(turn, place.resident.sceneId);
+  startScene(turn, place.resident.sceneId, { by, with: { kind: 'person', id: residentId } });
 }
 
 /** The spot beside a building or thing of a settlement, on ground where one can stand. */

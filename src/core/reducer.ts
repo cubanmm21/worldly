@@ -82,11 +82,11 @@ function perform(turn: Turn, action: Action): void {
     case 'pass-time':
       return passMinutes(turn, action.minutes);
     case 'meet':
-      return meet(turn, action.encounterId);
+      return meet(turn, action.encounterId, action.by);
     case 'talk':
-      return talk(turn, action.residentId);
+      return talk(turn, action.residentId, action.by);
     case 'pet':
-      return pet(turn, action.animalId);
+      return pet(turn, action.animalId, action.by);
     case 'greet':
       return greet(turn, action.personId);
     case 'remark':

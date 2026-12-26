@@ -40,16 +40,24 @@ export function checkScene(data: unknown, fileId: string): SceneCheck {
   if (id !== fileId) {
     problems.push(`${where} has the ID "${id}"; it must match the file name.`);
   }
-  if (!(start in passages)) {
-    problems.push(`${where} starts at "${start}", which is not a passage.`);
+  for (const first of [start, ...(scene.starts ?? []).map((s) => s.passage)]) {
+    if (!(first in passages)) {
+      problems.push(`${where} starts at "${first}", which is not a passage.`);
+    }
   }
   const texts = [title];
 
   for (const [passageId, passage] of Object.entries(passages)) {
     const inPassage = `${where}: passage "${passageId}"`;
-    texts.push(passage.text, ...passage.choices.map((c) => c.text));
-    if (passage.choices.every((c) => c.when !== undefined)) {
-      problems.push(`${inPassage} needs a choice with no conditions, or the player can be stuck.`);
+    texts.push(
+      passage.text,
+      ...(passage.versions ?? []).map((v) => v.text),
+      ...passage.choices.map((c) => c.text),
+    );
+    if (passage.choices.every((c) => c.when !== undefined || c.once)) {
+      problems.push(
+        `${inPassage} needs a choice with no conditions and without "once", or the player can be stuck.`,
+      );
     }
     const seenChoices = new Set<string>();
     for (const choice of passage.choices) {
@@ -90,7 +98,7 @@ export function targetsOf(choice: Choice): string[] {
 /** Passages that no chain of choices from the start can reach. */
 function unreachable(scene: Scene): string[] {
   const reached = new Set<string>();
-  const toVisit = [scene.start];
+  const toVisit = [scene.start, ...(scene.starts ?? []).map((s) => s.passage)];
   for (let next = toVisit.pop(); next !== undefined; next = toVisit.pop()) {
     const passage = scene.passages[next];
     if (reached.has(next) || !passage) continue;

@@ -6,6 +6,7 @@
  * (reducer, scene, testFixtures).
  */
 import { describe, expect, it } from 'vitest';
+import { PLAYER_ID } from '../core/character';
 import { applyAction } from '../core/reducer';
 import { viewPassage } from '../core/scene';
 import { newTestGame } from '../core/testFixtures';
@@ -18,7 +19,10 @@ describe('the real scenes', () => {
 
   it.each(Object.values(scenes))('$id: every offered choice works', (scene) => {
     for (const passageId of Object.keys(scene.passages)) {
-      const at = { ...game, scene: { sceneId: scene.id, passageId } };
+      const at = {
+        ...game,
+        scene: { sceneId: scene.id, passageId, speakerId: PLAYER_ID, with: null },
+      };
       const view = viewPassage(at, gameData);
       expect(view?.choices.length).toBeGreaterThan(0);
       for (const choice of view?.choices ?? []) {

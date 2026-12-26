@@ -114,11 +114,11 @@ export function animalPlaces(state: GameState, content: GameContent): AnimalPlac
 }
 
 /** Pets an animal of the settlement the player is in. */
-export function pet(turn: Turn, animalId: string): void {
+export function pet(turn: Turn, animalId: string, by?: string): void {
   const { state, content } = turn;
   const animal = Object.hasOwn(content.animals, animalId) ? content.animals[animalId] : undefined;
   if (!animal || !state.inTown || state.placeId !== state.world.startId) {
     throw new Error(`"${animalId}" is not here.`);
   }
-  startScene(turn, animal.sceneId);
+  startScene(turn, animal.sceneId, { by, with: { kind: 'animal', id: animalId } });
 }

@@ -9,6 +9,7 @@
   Depends on: game.svelte.ts (the session).
 -->
 <script lang="ts">
+  import { PLAYER_ID } from '../core/character';
   import type { GameSession } from './game.svelte';
 
   /** The game session. */
@@ -71,7 +72,10 @@
 
 {#if passage}
   <section class="dialogue panel" aria-label={passage.title}>
-    <h1>{passage.title}</h1>
+    <h1>
+      {passage.title}
+      {#if passage.speaker.id !== PLAYER_ID}<small>with {passage.speaker.name}</small>{/if}
+    </h1>
     <!-- Reading on by clicking is a shortcut; keys do the same. -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="text" onclick={() => (shown = Infinity)}>

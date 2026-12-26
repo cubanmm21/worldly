@@ -4,6 +4,9 @@
  * game state. Actions are data only, so they can be logged, replayed, and
  * tested.
  *
+ * `by` is the member of the party who does it, or the main player if left out,
+ * so that any member can belong to any player (docs/design/coop.md).
+ *
  * To add an action: add it to the `Action` union below, then handle it in
  * reducer.ts (TypeScript reports an error until it is handled).
  *
@@ -24,11 +27,11 @@ export type Action =
   /** Real time has gone by. `minutes` are of the game's clock. */
   | { readonly type: 'pass-time'; readonly minutes: number }
   /** Begin an encounter the player is standing beside. */
-  | { readonly type: 'meet'; readonly encounterId: string }
+  | { readonly type: 'meet'; readonly encounterId: string; readonly by?: string }
   /** In a settlement: talk to someone who lives there. */
-  | { readonly type: 'talk'; readonly residentId: string }
+  | { readonly type: 'talk'; readonly residentId: string; readonly by?: string }
   /** In a settlement: pet an animal that lives there. */
-  | { readonly type: 'pet'; readonly animalId: string }
+  | { readonly type: 'pet'; readonly animalId: string; readonly by?: string }
   /** Greet one of the townsfolk, who exist only on the stage. */
   | { readonly type: 'greet'; readonly personId: string }
   /** Let someone near the hero say what they would say now, if anything (remarks.ts). */

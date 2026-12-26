@@ -1,6 +1,7 @@
 /**
  * Effects: what a choice or passage changes in the game. They are data,
- * written in scene files, and applied in order.
+ * written in scene files, and applied in order. What touches one person, such as
+ * a wound, touches whoever is acting: the one who leads the conversation.
  *
  * To add an effect: add it to `effectSchema`, then handle it in `applyEffect`
  * (TypeScript reports an error until it is handled).
@@ -10,20 +11,23 @@
  */
 import {
   gainXp,
+  lookup,
   maxHealth,
+  PLAYER_ID,
   practise,
   SKILL_INFO,
   skillSchema,
   takeFirstCalling,
+  type Character,
 } from './character';
 import { idSchema } from './ids';
-import { partyMembers, playerOf } from './party';
+import { partyMembers, speakerOf } from './party';
 import { passTime } from './passTime';
-import { z } from './schema';
+import { tagged, z } from './schema';
 import { notice, type Turn } from './turn';
 
 /** Schema for one effect. */
-export const effectSchema = z.union([
+export const effectSchema = tagged('an effect', [
   z.strictObject({ setFlag: idSchema.describe('Remember something, for conditions to check.') }),
   z.strictObject({ clearFlag: idSchema.describe('Forget a flag.') }),
   z.strictObject({
@@ -35,17 +39,17 @@ export const effectSchema = z.union([
   z.strictObject({
     practise: z
       .strictObject({ skill: skillSchema, amount: z.int().min(1).max(20) })
-      .describe('Progress in a skill for the player.'),
+      .describe('Progress in a skill for the speaker.'),
   }),
   z.strictObject({
     health: z
       .int()
       .min(-100)
       .max(100)
-      .describe('Heal or hurt the player. A scene can never kill: health stops at 1.'),
+      .describe('Heal or hurt the speaker. A scene can never kill: health stops at 1.'),
   }),
   z.strictObject({
-    becomeClass: idSchema.describe('The player, still a Wanderer, takes up this base class.'),
+    becomeClass: idSchema.describe('The speaker, still a Wanderer, takes up this base class.'),
   }),
   z.strictObject({ hours: z.int().min(1).max(200).describe('Let time pass.') }),
 ]);
@@ -53,13 +57,21 @@ export const effectSchema = z.union([
 /** One effect. */
 export type Effect = z.infer<typeof effectSchema>;
 
-/** Applies a list of effects in order. A missing list does nothing. */
-export function applyEffects(turn: Turn, effects: readonly Effect[] | undefined): void {
-  for (const effect of effects ?? []) applyEffect(turn, effect);
+/** Applies a list of effects in order, for whoever is acting. A missing list does nothing. */
+export function applyEffects(
+  turn: Turn,
+  effects: readonly Effect[] | undefined,
+  who: Character = speakerOf(turn.state),
+): void {
+  for (const effect of effects ?? []) applyEffect(turn, effect, who);
 }
 
+/** How a notice names someone: the hero is "you". */
+const tell = ({ id, givenName }: Character, you: string, they: string): string =>
+  id === PLAYER_ID ? `You ${you}` : `${givenName} ${they}`;
+
 /** Applies one effect to the turn's draft state. */
-function applyEffect(turn: Turn, effect: Effect): void {
+function applyEffect(turn: Turn, effect: Effect, who: Character): void {
   const { state } = turn;
   if ('setFlag' in effect) {
     state.flags[effect.setFlag] = state.hour;
@@ -76,23 +88,21 @@ function applyEffect(turn: Turn, effect: Effect): void {
   } else if ('xp' in effect) {
     awardXp(turn, effect.xp);
   } else if ('practise' in effect) {
-    const player = playerOf(state);
     const { skill, amount } = effect.practise;
-    if (practise(player, skill, amount)) {
-      notice(turn, `Your ${SKILL_INFO[skill].name} is now ${player.skills[skill].rank}.`);
+    if (practise(who, skill, amount)) {
+      const whose = who.id === PLAYER_ID ? 'Your' : `${who.givenName}'s`;
+      notice(turn, `${whose} ${SKILL_INFO[skill].name} is now ${who.skills[skill].rank}.`);
     }
   } else if ('health' in effect) {
-    const player = playerOf(state);
-    const before = player.health;
-    player.health = Math.max(
-      Math.min(1, before),
-      Math.min(maxHealth(player), before + effect.health),
-    );
-    if (player.health > before) notice(turn, `You recover ${player.health - before} health.`);
-    if (player.health < before) notice(turn, `You lose ${before - player.health} health.`);
+    const before = who.health;
+    who.health = Math.max(Math.min(1, before), Math.min(maxHealth(who), before + effect.health));
+    const change = who.health - before;
+    if (change > 0) notice(turn, `${tell(who, 'recover', 'recovers')} ${change} health.`);
+    if (change < 0) notice(turn, `${tell(who, 'lose', 'loses')} ${-change} health.`);
   } else if ('becomeClass' in effect) {
-    takeFirstCalling(turn.content, playerOf(state), effect.becomeClass);
-    notice(turn, `You are now a ${turn.content.classes[effect.becomeClass]?.name}.`);
+    takeFirstCalling(turn.content, who, effect.becomeClass);
+    const { name } = lookup(turn.content.classes, effect.becomeClass, 'class');
+    notice(turn, `${tell(who, 'are', 'is')} now a ${name}.`);
   } else if ('hours' in effect) {
     passTime(turn, effect.hours);
   } else {

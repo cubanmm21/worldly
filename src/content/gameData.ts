@@ -7,12 +7,11 @@
  * To add a kind of data: write its schema in core, add it to `tables`, and
  * run `npm run generate` to make its JSON Schema.
  *
- * Depends on: core schemas; the JSON files in data/; scenes.ts.
+ * Depends on: core schemas; the JSON files in data/; scenes.ts, storyChecks.ts.
  */
 import { backgroundSchema, classSchema, traitSchema } from '../core/character';
 import { bandKindSchema } from '../core/bands';
 import type { GameContent } from '../core/content';
-import type { Condition } from '../core/conditions';
 import { cultureSchema, TERRAINS } from '../core/culture';
 import { remarkSchema, type Remark } from '../core/remarks';
 import { abilitySchema } from '../core/fight/abilities';
@@ -49,6 +48,7 @@ import residents from './data/residents.json';
 import traits from './data/traits.json';
 import weapons from './data/weapons.json';
 import { scenes } from './scenes';
+import { storyProblems } from './storyChecks';
 
 /** Schema for a line that the interface shows by itself. */
 const lineSchema = z
@@ -162,20 +162,8 @@ export function brokenLinks(data: GameContent): string[] {
   for (const r of Object.values(data.races)) {
     if (r.cultureId !== undefined) need(data.cultures, r.cultureId, `Race "${r.id}"`);
   }
-  /** Records problems with what conditions name. */
-  const checkConditions = (conditions: readonly Condition[], where: string): void => {
-    for (const c of conditions.flatMap(simpleOnes)) {
-      if ('trait' in c) need(data.traits, c.trait, where);
-      if ('class' in c) need(data.classes, c.class, where);
-      if ('background' in c) need(data.backgrounds, c.background, where);
-      if ('culture' in c) need(data.cultures, c.culture, where);
-      if ('race' in c) need(data.races, c.race, where);
-      if ('localCulture' in c) need(data.cultures, c.localCulture, where);
-    }
-  };
   for (const r of Object.values(data.remarks)) {
     const where = `Remark "${r.id}"`;
-    checkConditions(r.when ?? [], where);
     if (r.who?.trait !== undefined) need(data.traits, r.who.trait, where);
     if (r.who?.class !== undefined) need(data.classes, r.who.class, where);
     if (r.who?.background !== undefined) need(data.backgrounds, r.who.background, where);
@@ -204,17 +192,7 @@ export function brokenLinks(data: GameContent): string[] {
   for (const kind of SETTLEMENT_KINDS) {
     for (const terrain of TERRAINS) need(data.places, `${kind}-${terrain}`, 'The place list');
   }
-  for (const scene of Object.values(data.scenes)) {
-    const where = `Scene "${scene.id}"`;
-    checkConditions(
-      [
-        ...(scene.event?.when ?? []),
-        ...Object.values(scene.passages).flatMap((p) => p.choices.flatMap((c) => c.when ?? [])),
-      ],
-      where,
-    );
-  }
-  return problems;
+  return [...problems, ...storyProblems(data)];
 }
 
 /** What is wrong with one remark beyond its shape, to follow its name in a sentence. */
@@ -236,13 +214,6 @@ function remarkProblems(r: Remark): string[] {
       : ['needs both "from" and "until".']),
     ...(r.who && r.by.includes('folk') ? ['asks who townsfolk are, which nobody knows.'] : []),
   ];
-}
-
-/** The conditions inside a condition that combines others, or just itself. */
-function simpleOnes(condition: Condition): Condition[] {
-  if ('not' in condition) return [condition.not];
-  if ('any' in condition) return condition.any;
-  return [condition];
 }
 
 /** The lines told over the map as a campaign begins, in order. */
