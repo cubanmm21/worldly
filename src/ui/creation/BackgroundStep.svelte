@@ -14,7 +14,7 @@
 </script>
 
 <section class="words">
-  <p class="lead">Before the road, you were</p>
+  <p class="lead">In Ashfield, you were</p>
   <h1>{chosen?.name ?? 'Someone else'}</h1>
   <div class="options" role="group" aria-label="Background">
     {#each backgrounds as background (background.id)}
@@ -39,7 +39,7 @@
       {/each}
     </ul>
     <h2>It left you</h2>
-    <p>{chosen.silver} silver, and people who may remember you.</p>
+    <p>{chosen.silver} silver, and a village where everybody knows you by it.</p>
   {:else}
     <p class="dim">
       The work you did for years. It taught you skills, left you some silver, and will come up in

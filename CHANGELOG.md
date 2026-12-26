@@ -92,10 +92,18 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+
+- The great fire of Ashfield (M1-22): smoke over the trees on the way home, the burning village
+  from behind the grass of the crest, lanes one can walk while it burns, and the ash of the morning
+  after, all by the story's state and the same after loading. Films can say where they are seen from.
 - The second half of the Prologue's story, as data: ten chapters from the briefing in the elder's hall to
   the well in the ash, with 103 scenes, the squad of seven, what the companions say on every night, the
   evidence and the papers of the Hollow, and bare sites from the north road to the dark fields. A test
   walks it to its end alone, with companions, down to the village, into the dark, and both (M1-22).
+- Two neighbours of Ashfield, laid out by hand: Stowbridge, a market town with half its stalls bare
+  and an old bridge over no river, and Kingstead, a village by the sea where everything is a little
+  too neat. The lodge of the Adventurers' Company can be walked into. Fifteen people live there with words of their own, and
+  seven things are worth a closer look (M1-22).
 - Quests, with the task at hand on screen, a journal (J), and a mark that shows the way in the
   world, at the edge of the picture, and on the map (M1-20).
 - People and things to use anywhere, in settlements and at sites, that change as the story goes on.
@@ -106,6 +114,21 @@ Rules:
   themselves (M1-20).
 - Chapters, films between black bars, papers to read, a ledger of evidence, marks that count, and
   the end of the Prologue (M1-20).
+- The battle for the Rooks' Hollow, in stages: begun at dawn from two sides, by taking the lookouts, by
+  luring a patrol out, or with no surprise left. The squad fights beside the party by itself, sacks can
+  be dragged from the flames, the goats let out, and the drum silenced. Not everyone comes back (M1-22).
+- Goblins of the Rooks in ranks, each with its own look, gear, and way of fighting: warriors, crossbows,
+  fire-throwers, commandos, the Warchief Skreel, and Nib the Drum (M1-22).
+- Fire on battlefields: it spreads, burns out, and frightens beasts (M1-22).
+- The Rooks' Hollow is a camp that has been lived in: shelters of hides and stolen canvas, a floor in
+  a tree, goats in a pen, a command platform with its map, and goods marked ASHFIELD. Behind it a
+  cave of three rooms, lit by the goblins' lamps. Fires, roofs, and graves change with the story, and
+  caves have proper walls of rock (M1-22).
+- The wild land around Ashfield: the rise on the south road from which home is first seen, the long
+  golden hill to the north, and a North Wood that grows heavier, darker, and mistier toward the
+  Hollow, with every place of the march as the story tells it. Sixteen places to find off the
+  roads, some with a small thing to take, and barred lanes where the land ends for now. Bands met
+  by chance keep to their own parts of it, and out of the story's way (M1-22).
 - The land around Ashfield can be made by hand: settlements with layouts of their own, sites with
   shaped ground, caves whose roof opens around the hero, drawn roads and paths, and an edge at which
   the hero turns back. First in it, roughly: the crest north of Ashfield with the north road over
@@ -151,8 +174,13 @@ Rules:
 - A new campaign opens over the painted map, with a few lines about the land and whoever rules it,
   and then comes down through the clouds to your character. Any key goes on. New players are shown
   how to walk, look around, run, and open the map, once each (M1-08).
-- A new beginning: the hero is on the road to the first village at the end of the day, for a
-  reason that comes from their past, and a courier who knows their name brings a letter (M1-08).
+- The first half of the Prologue: the road home from Stowbridge behind the battle group, Captain
+  Vane at the halt, and Ashfield under occupation, with its people, the officers, and Sergeant
+  Calt's squad to get to know for as long as you like before the march (M1-22).
+- Four companions, Idony, Nell, Garrick, and Sela, each of whom can be asked along, sent home,
+  and asked again; and nine side quests, each with more than one way through (M1-22).
+- Everybody has lived in Ashfield all their life. Homeland is now the family's lineage, and every
+  background is a life led in the village, with its own reason to fetch help (M1-18).
 - Ashfield, the first village, is laid out by hand and is the same in every world, with the Royal
   Army around it: a checkpoint, a staging field, three company camps, a tithe barn, and a cold
   camp to find in the woods (M1-11).

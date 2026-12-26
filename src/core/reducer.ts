@@ -12,7 +12,15 @@
 import type { Action } from './actions';
 import type { GameContent } from './content';
 import { meet } from './encounters';
-import { fightOn, isOver, leaveFight, startFight } from './fights';
+import {
+  endFightScene,
+  fightOn,
+  isOver,
+  isTalkingInFight,
+  leaveFight,
+  startBattle,
+  startFight,
+} from './fights';
 import { takeOff, wear } from './gear';
 import { treat } from './medicine';
 import { passMinutes } from './passTime';
@@ -48,11 +56,12 @@ export type Mode =
 /** What the player is doing now. Death, a fight, and a scene come before everything else. */
 export function modeOf(state: GameState): Mode {
   if (isOver(state)) return 'over';
-  if (state.fight) return 'fight';
+  // Someone may speak in the middle of a battle, which waits for the answer.
+  if (state.fight) return isTalkingInFight(state) ? 'scene' : 'fight';
   // Whoever opens a paper reads it before the film that it leads to.
   if (state.reading !== null) return 'reading';
   if (state.film.length > 0) return 'film';
-  if (state.call !== null) return 'called';
+  if (state.call !== null || state.battle !== null) return 'called';
   if (state.scene) return 'scene';
   if (state.ending) return 'ending';
   if (state.journey) return 'journey';
@@ -72,6 +81,7 @@ const ALLOWED: Readonly<Record<Action['type'], readonly Mode[]>> = {
   greet: ['town', 'wild', 'journey'],
   remark: ['town', 'wild'],
   fight: ['town', 'wild', 'journey', 'called'],
+  battle: ['town', 'wild', 'called'],
   watched: ['film'],
   read: ['reading', 'town', 'wild', 'journey'],
   'walk-on': ['ending'],
@@ -115,7 +125,8 @@ function readAgain({ state }: Turn, paperId: string | null): void {
 function perform(turn: Turn, action: Action): void {
   switch (action.type) {
     case 'choose':
-      return choose(turn, action.choiceId);
+      choose(turn, action.choiceId);
+      return endFightScene(turn);
     case 'set-out':
       return setOut(turn, action.to);
     case 'walk':
@@ -150,6 +161,8 @@ function perform(turn: Turn, action: Action): void {
       return remark(turn, action.around, action.pace);
     case 'fight':
       return startFight(turn, action.bandId, action.by, action.things, action.places);
+    case 'battle':
+      return startBattle(turn, action);
     case 'fight-on':
       return fightOn(turn, action.action);
     case 'leave-fight':

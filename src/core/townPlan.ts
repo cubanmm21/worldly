@@ -182,6 +182,99 @@ export const FIXTURE_KINDS = [
   'drystone',
   'lean-to',
   'bedrolls',
+  // Of the Rooks' Hollow.
+  'shelter-frame',
+  'shelter-hides',
+  'shelter-canvas',
+  'shelter-burnt',
+  'spit-fire',
+  'fire-high',
+  'fire-low',
+  'washing',
+  'goat-pen',
+  'goats',
+  'tree-floor',
+  'crow-stake',
+  'scraps',
+  'midden',
+  'ash-stain',
+  'scorch',
+  'marked-sacks',
+  'tool-bundle',
+  'blue-wheel',
+  'weapon-heap',
+  'war-drum',
+  'crow-banner',
+  'loot-heap',
+  'spoils',
+  'timber-deck',
+  'chief-shelter',
+  'store-frame',
+  'store-roof',
+  'store-fallen',
+  'mouth-props',
+  'fat-lamp',
+  'sleepers',
+  'tally-stone',
+  'still-pool',
+  'blank-door',
+  'feather-rows',
+  'cave-shelf',
+  'seven-graves',
+  'seven-cairn',
+  'seven-cloaks',
+  // Of Stowbridge and Kingstead.
+  'bridge-side',
+  'bare-stall',
+  'grain-scales',
+  'boarded',
+  'pond',
+  'fish-rack',
+  'boat',
+  'goat',
+  'empty-peg',
+  'new-turf',
+  'bucket',
+  // Of the open land and its roads.
+  'wagon',
+  'milestone',
+  'wayside-shrine',
+  'standing-stone',
+  'fallen-stone',
+  'turnip-lantern',
+  'barrow-door',
+  'broken-tower',
+  'coin-well',
+  'rowing-boat',
+  'charcoal-stack',
+  'drowned-posts',
+  'plank-walk',
+  'charred-tree',
+  'shut-gate',
+  'barred-way',
+  'herb-beds',
+  // Of the wood.
+  'cairn',
+  'blaze',
+  'turf',
+  'rope-line',
+  'tied-branch',
+  'sacking-scrap',
+  'prints',
+  'boot-prints',
+  'wheel-scrapes',
+  'hat-fire',
+  'buried-embers',
+  'tailboard',
+  'fallen-giant',
+  'den',
+  'flat-stone',
+  'log-seat',
+  'brace',
+  'goat-stake',
+  'cold-hearth',
+  'bone-cord',
+  'rim-grass',
 ] as const;
 /** The kinds of small things standing about. */
 export type FixtureKind = (typeof FIXTURE_KINDS)[number];
@@ -314,6 +407,8 @@ export interface TownPlan {
   readonly cleared: readonly (Spot & { readonly radius: number })[];
   /** Whether a wall or a solid thing stands at a spot. */
   blocks(x: number, z: number): boolean;
+  /** The same once its camps are gone. Undefined if it has none. */
+  readonly blocksOnceStruck?: ((x: number, z: number) => boolean) | undefined;
   /** Whether a spot lies under a roof: on the footprint of a building, walls or not. */
   covers(x: number, z: number): boolean;
 }
@@ -559,19 +654,26 @@ function filed(boxes: readonly Box[]): (x: number, z: number) => boolean {
 }
 
 /** Completes a plan with the answers to what stands in the way, and what is under a roof. */
-export function finished(plan: Omit<TownPlan, 'blocks' | 'covers'>): TownPlan {
-  const solids = [
+export function finished(plan: Omit<TownPlan, 'blocks' | 'blocksOnceStruck' | 'covers'>): TownPlan {
+  const solids = (withCamps: boolean): Box[] => [
     ...plan.buildings.flatMap((b): Box[] =>
       b.inside
         ? wallsOf({ ...b, inside: b.inside })
         : [{ ...b, width: b.width + 0.5, depth: b.depth + 0.5 }],
     ),
-    ...[...plan.fixtures, ...plan.camps.flatMap((c) => c.fixtures)].flatMap((f) => {
-      const size = SOLID_SIZES[f.kind];
-      return size ? [{ ...f, width: size[0], depth: size[1] }] : [];
-    }),
+    ...[...plan.fixtures, ...(withCamps ? plan.camps.flatMap((c) => c.fixtures) : [])].flatMap(
+      (f) => {
+        const size = SOLID_SIZES[f.kind];
+        return size ? [{ ...f, width: size[0], depth: size[1] }] : [];
+      },
+    ),
   ];
-  return { ...plan, blocks: filed(solids), covers: filed(plan.buildings) };
+  return {
+    ...plan,
+    blocks: filed(solids(true)),
+    blocksOnceStruck: plan.camps.length > 0 ? filed(solids(false)) : undefined,
+    covers: filed(plan.buildings),
+  };
 }
 
 /** Whether a small thing stands within a building. */
@@ -621,6 +723,50 @@ export const SOLID_SIZES: Readonly<Partial<Record<FixtureKind, readonly [number,
   stakes: [3, 0.9],
   drystone: [3.4, 0.8],
   'lean-to': [2.8, 2.1],
+  'shelter-frame': [4, 3.2],
+  'spit-fire': [2.6, 2.4],
+  'goat-pen': [5.6, 4.8],
+  'marked-sacks': [2.2, 1.6],
+  'blue-wheel': [1.3, 0.7],
+  'weapon-heap': [2.2, 1],
+  'war-drum': [1.2, 1.2],
+  'crow-banner': [0.4, 0.4],
+  'loot-heap': [3.8, 2],
+  spoils: [1.9, 1.1],
+  'chief-shelter': [8.2, 3.1],
+  'store-frame': [3.1, 2.4],
+  'fat-lamp': [0.5, 0.5],
+  'tally-stone': [1.7, 0.4],
+  'blank-door': [2.7, 0.8],
+  'cave-shelf': [2.7, 0.8],
+  midden: [2.2, 1.8],
+  'bridge-side': [13.4, 0.8],
+  'bare-stall': [3.2, 2],
+  'grain-scales': [3.4, 1.6],
+  pond: [8, 5.8],
+  'fish-rack': [3.6, 1.4],
+  boat: [4, 1.7],
+  goat: [0.5, 1.1],
+  wagon: [2.4, 4],
+  milestone: [0.8, 0.6],
+  'wayside-shrine': [1.2, 1],
+  'standing-stone': [1.2, 0.9],
+  'fallen-stone': [2.6, 1.1],
+  'barrow-door': [2.6, 1],
+  'broken-tower': [5.6, 5.6],
+  'coin-well': [2.3, 2.3],
+  'rowing-boat': [1.8, 4.6],
+  'charcoal-stack': [3.6, 3.6],
+  'charred-tree': [0.6, 0.6],
+  'shut-gate': [5.4, 0.7],
+  'barred-way': [5.4, 0.7],
+  'herb-beds': [4, 3.4],
+  cairn: [1.5, 1.5],
+  blaze: [1, 1],
+  'fallen-giant': [11.4, 2.4],
+  'flat-stone': [1.7, 1.2],
+  'log-seat': [2.2, 0.6],
+  brace: [2, 0.4],
 };
 
 /** A rectangle on the ground, turned to face a direction. */

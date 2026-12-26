@@ -112,6 +112,16 @@ function dressCards<M extends Material>(
   return material;
 }
 
+/** GLSL: trees and bushes in a village that burns lose their leaves, and what is left is black. Needs `leaf`. */
+const SINGED_GLSL = /* glsl */ `{
+  float much = scorchAt(vWorld.xz);
+  if (much > 0.02) {
+    float bit = lookHash(floor(vMapUv * vec2(textureSize(map, 0)) / 3.0) + 5.0);
+    if (bit < much * 0.6 * leaf) discard;
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.032, 0.026, 0.022) * (0.6 + bit), min(1.0, much * 1.3) * 0.88);
+  }
+}`;
+
 /** Makes a lit material for cut-out cards, and its shadow material. */
 function cutOut(map: Texture, vertexColors: boolean): [MeshLambertMaterial, MeshDepthMaterial] {
   const shared = { map, side: DoubleSide, alphaTest: 0.42 };
@@ -172,7 +182,9 @@ export function modelSkin(look: Look, ranges: Ranges, map: Texture, scrub: boole
         float mossy = smoothstep(0.42, 0.5, vUpward * vMoss * 0.7 + ragged * 0.6 - 0.36);
         vec3 moss = mix(vec3(0.055, 0.085, 0.018), vec3(0.16, 0.2, 0.05), lookHash(grain + 7.0));
         diffuseColor.rgb = mix(diffuseColor.rgb, moss, mossy * 0.88);
-      }`,
+      }
+      float leaf = max(vLeaf, 0.0);
+      ${SINGED_GLSL}`,
     glow: `float leafy = max(vLeaf, 0.0); ${THROUGH_GLSL}`,
   });
   dress(depth, look, {
@@ -226,7 +238,9 @@ export function impostorSkin(look: Look, ranges: Ranges, set: ImpostorSet): Skin
         vec4 facing = texture2D(uNormals, vMapUv);
         float leafy = smoothstep(0.3, 0.9, facing.a);
         diffuseColor.rgb *= mix(vec3(1.0), vTint.rgb, leafy);
-        vec3 bent = facing.rgb * 2.0 - 1.0;`,
+        vec3 bent = facing.rgb * 2.0 - 1.0;
+        float leaf = leafy;
+        ${SINGED_GLSL}`,
       glow: THROUGH_GLSL,
     },
     'normalize(mat3(viewMatrix) * (vAcross * bent.x * vTint.w + vUpright * bent.y + vToward * bent.z))',
@@ -310,6 +324,9 @@ export function grassSkin(
         float own = smoothstep(0.12, 0.26, (most - least) / max(most, 0.02));
         vec3 grown = mix(vRoot, vTip, smoothstep(0.0, 0.75, vHigh)) * mix(1.0, most * 1.5, smoothstep(0.0, 0.45, vHigh));
         diffuseColor.rgb = mix(grown, diffuseColor.rgb, own);
+        float much = scorchAt(vWorld.xz);
+        if (much > 0.3 + 0.5 * lookHash(floor(vWorld.xz * 3.0))) discard;
+        diffuseColor.rgb = scorched(diffuseColor.rgb, vWorld, much);
       }`,
     glow: `float leafy = 0.25 * vHigh; ${THROUGH_GLSL}`,
   });

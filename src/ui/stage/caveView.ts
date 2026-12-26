@@ -9,7 +9,7 @@
  * the cave nearest the hero has its roof and its picture.
  *
  * Depends on: three.js, core/land.ts, core/caves.ts, core/sites.ts (types),
- * ground.ts, groundColour.ts, look.ts, work.ts.
+ * ground.ts, groundColour.ts, look.ts, random.ts, work.ts.
  */
 import {
   BufferAttribute,
@@ -28,8 +28,9 @@ import { ceilingOf, type Hollow } from '../../core/caves';
 import type { Land } from '../../core/land';
 import type { PlacedSite } from '../../core/sites';
 import { GROUND, ROCK_STEP, type Ground } from './ground';
-import { groundColour } from './groundColour';
+import { groundColour, litterAt } from './groundColour';
 import type { Look } from './look';
+import { hash } from './random';
 import type { Work } from './work';
 
 /** How near its middle the hero must be for a cave to get its roof, in metres. */
@@ -54,9 +55,18 @@ const THINNEST = 0.5;
 /** Within this many metres of the rooms the roof has an underside. */
 const HOLLOW = 0.9;
 
+/**
+ * The rock face that is drawn before the walls stands this far past the edge of a room: a little
+ * inside it, since the ground's own squares begin to rise there.
+ */
+const FACE_AT = -0.2;
+/** Metres between two samples of it, rows of stone up it, and how far stones stand out. */
+const FACE = { step: 0.5, rows: 5, out: 0.2 } as const;
+
 interface Shown {
   readonly placed: PlacedSite;
   roof: Mesh | undefined;
+  face: Mesh | undefined;
   picture: DataTexture | undefined;
 }
 
@@ -90,7 +100,7 @@ export class CaveView {
     if (nearest !== this.#shown?.placed) {
       this.#drop();
       if (nearest) {
-        this.#shown = { placed: nearest, roof: undefined, picture: undefined };
+        this.#shown = { placed: nearest, roof: undefined, face: undefined, picture: undefined };
         this.#work = this.#build(this.#shown);
       }
     }
@@ -139,9 +149,11 @@ export class CaveView {
     this.#look.uCaveBox.value.set(0, 0, 0, 0);
     this.#look.uCaveOpen.value = 0;
     if (!this.#shown) return;
-    const { roof, picture } = this.#shown;
-    roof?.removeFromParent();
-    roof?.geometry.dispose();
+    const { roof, face, picture } = this.#shown;
+    for (const mesh of [roof, face]) {
+      mesh?.removeFromParent();
+      mesh?.geometry.dispose();
+    }
     picture?.dispose();
     this.#shown = undefined;
   }
@@ -154,6 +166,8 @@ export class CaveView {
     const [left, top] = [middle.x - reach, middle.z - reach];
     shown.roof = yield* this.#roof(left, top, reach * 2);
     this.group.add(shown.roof);
+    shown.face = yield* this.#face(left, top, reach * 2);
+    this.group.add(shown.face);
     yield* this.#picture(shown, left, top, reach * 2);
   }
 
@@ -184,6 +198,98 @@ export class CaveView {
     shown.picture = picture;
     this.#look.uCave.value = picture;
     this.#look.uCaveBox.value.set(left, top, 1 / side, level);
+  }
+
+  /**
+   * The rock face inside: the ground's own squares are too coarse to stand
+   * upright, and make teeth of a wall. This one follows the edge of the rooms
+   * exactly, with stones that stand out of it.
+   */
+  *#face(left: number, top: number, side: number): Work<Mesh> {
+    const land = this.#land;
+    const count = Math.ceil(side / FACE.step) + 1;
+    /** How far past the edge a spot is, or far beyond it where there is no wall to draw. */
+    const past = new Float32Array(count * count);
+    for (let j = 0; j < count; j++) {
+      for (let i = 0; i < count; i++) {
+        const found = land.sites.caveAt(left + i * FACE.step, top + j * FACE.step)?.hollow;
+        past[j * count + i] = (found?.roofed ?? 9) - FACE_AT;
+      }
+      if (j % 8 === 7) yield;
+    }
+    const positions: number[] = [];
+    const normals: number[] = [];
+    const colours: number[] = [];
+    const places: number[] = [];
+    const index: number[] = [];
+    const colour = new Color();
+    /** Stones of the face: the same bulge wherever two pieces of it meet. */
+    const bulge = (x: number, z: number, row: number): number =>
+      row === 0 ? 0 : (hash(Math.round(x * 1.7), Math.round(z * 1.7), row) - 0.35) * FACE.out;
+    /** The way into the room from a spot on its edge. Neighbours agree on it, so no crack opens. */
+    const inward = (x: number, z: number): Edge => {
+      const away = (px: number, pz: number): number =>
+        land.sites.caveAt(px, pz)?.hollow.roofed ?? 0;
+      const dx = away(x - FACE.step, z) - away(x + FACE.step, z);
+      const dz = away(x, z - FACE.step) - away(x, z + FACE.step);
+      const long = Math.hypot(dx, dz) || 1;
+      return [dx / long, dz / long];
+    };
+    const wall = (a: Edge, b: Edge): void => {
+      const [dx, dz] = [b[0] - a[0], b[1] - a[1]];
+      const long = Math.hypot(dx, dz);
+      if (long < 0.01) return;
+      // Where a cutting meets the rooms there is the way in, and no wall.
+      const middle = land.sites.caveAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)?.hollow;
+      if (!middle || middle.open < 0.5) return;
+      const first = positions.length / 3;
+      for (let row = 0; row <= FACE.rows; row++) {
+        for (const [x, z] of [a, b]) {
+          const hollow = land.sites.caveAt(x, z)?.hollow;
+          const floor = hollow?.floor ?? 0;
+          const [nx, nz] = inward(x, z);
+          const out = bulge(x, z, row);
+          const y = floor - 0.15 + ((CUT + 0.4) * row) / FACE.rows;
+          positions.push(x + nx * out - left, y, z + nz * out - top);
+          const lift = (hash(Math.round(x * 1.7), Math.round(z * 1.7), row + 9) - 0.5) * 0.9;
+          const size = Math.hypot(1, lift);
+          normals.push(nx / size, lift / size, nz / size);
+          const ground = land.groundAt(x, z);
+          groundColour(ground, x, z, colour);
+          colours.push(colour.r, colour.g, colour.b);
+          places.push(9, ground.terrain[1] ?? 0, 0, 0);
+        }
+        if (row === 0) continue;
+        const n = first + row * 2;
+        index.push(n - 2, n - 1, n, n - 1, n + 1, n);
+      }
+    };
+    for (let j = 0; j < count - 1; j++) {
+      for (let i = 0; i < count - 1; i++) {
+        const [x, z] = [left + i * FACE.step, top + j * FACE.step];
+        const corner = (di: number, dj: number): readonly [number, number, number] => [
+          x + di * FACE.step,
+          z + dj * FACE.step,
+          past[(j + dj) * count + i + di] ?? 9,
+        ];
+        const [a, b, c, d] = [corner(0, 0), corner(1, 0), corner(0, 1), corner(1, 1)];
+        if ([a, b, c, d].every((p) => p[2] > 0) || [a, b, c, d].every((p) => p[2] <= 0)) continue;
+        crossTriangle(a, b, d, wall);
+        crossTriangle(a, d, c, wall);
+      }
+      if (j % 4 === 3) yield;
+    }
+    const geometry = new BufferGeometry();
+    geometry.setIndex(index);
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+    geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normals), 3));
+    geometry.setAttribute('color', new BufferAttribute(new Float32Array(colours), 3));
+    geometry.setAttribute('aPlace', new BufferAttribute(new Float32Array(places), 4));
+    geometry.computeBoundingSphere();
+    const face = new Mesh(geometry, this.#ground.material);
+    face.position.set(left, 0, top);
+    face.receiveShadow = true;
+    return face;
   }
 
   /** The roof: its top like the ground around it, its underside, and the edge over the mouth. */
@@ -225,7 +331,7 @@ export class CaveView {
         normals.push(dx / length, 0.8 / length, dz / length, 0, -1, 0);
         for (let k = 0; k < 2; k++) {
           colours.push(colour.r, colour.g, colour.b);
-          places.push(9, ground.terrain[1] ?? 0, 0, 0);
+          places.push(9, litterAt(ground), 0, 0);
         }
       }
       if (j % 2 === 1) yield;
@@ -284,4 +390,38 @@ export class CaveView {
 function cutOver(hollow: Hollow): number {
   if (hollow.roofed > CUT_REACH) return NO_CUT;
   return hollow.floor + CUT + Math.max(0, hollow.roofed - CUT_RISES.from) ** 2 * CUT_RISES.by;
+}
+
+/** A spot on the edge of a room. */
+type Edge = readonly [x: number, z: number];
+
+/**
+ * Finds where the edge of the rooms crosses a triangle, whose corners know how
+ * far past it they are, and lays a piece of wall there with the room on its
+ * right hand.
+ */
+function crossTriangle(
+  a: readonly [number, number, number],
+  b: readonly [number, number, number],
+  c: readonly [number, number, number],
+  wall: (from: Edge, to: Edge) => void,
+): void {
+  const cuts: Edge[] = [];
+  const all = [a, b, c] as const;
+  for (const [p, q] of [
+    [a, b],
+    [b, c],
+    [c, a],
+  ] as const) {
+    if (p[2] > 0 === q[2] > 0) continue;
+    const t = p[2] / (p[2] - q[2]);
+    cuts.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+  }
+  const [from, to] = cuts;
+  const inside = all.find((p) => p[2] <= 0);
+  if (!from || !to || !inside) return;
+  const right =
+    (inside[0] - from[0]) * -(to[1] - from[1]) + (inside[1] - from[1]) * (to[0] - from[0]) > 0;
+  if (right) wall(from, to);
+  else wall(to, from);
 }

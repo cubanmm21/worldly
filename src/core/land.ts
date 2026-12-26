@@ -14,7 +14,7 @@
  * over once with `useHandmade`.
  *
  * Depends on: noise.ts, geometry.ts, world.ts, culture.ts, roadPaths.ts,
- * townPlan.ts, layout.ts, region.ts (types), sites.ts, caves.ts, handwork.ts (the seed),
+ * townPlan.ts, layout.ts, region.ts (types), sites.ts, stretches.ts, caves.ts, handwork.ts (the seed),
  * worldgen.ts.
  */
 import { ceilingOf, isRoofed } from './caves';
@@ -33,6 +33,7 @@ import {
   type Way,
 } from './roadPaths';
 import { Sites, type PlacedSite, type Site } from './sites';
+import { Stretches, type Share } from './stretches';
 import { planTown, TOWN_RADIUS, type Spot, type TownPlan } from './townPlan';
 import { MAP_HEIGHT, MAP_WIDTH, settlementById, type Settlement, type World } from './world';
 import { generateWorld } from './worldgen';
@@ -117,6 +118,8 @@ export interface Ground {
   road: number;
   /** How much each kind of land shapes this spot, in the order of `TERRAINS`. Adds up to 1. */
   terrain: number[];
+  /** What was chosen to grow here by hand instead, and how much of the spot it has. Mostly empty. */
+  wild: readonly Share[];
 }
 
 /** What was made by hand in the template world, besides the first village. */
@@ -124,7 +127,7 @@ export interface Handmade {
   /** Layouts of settlements, by ID. That of the first village may be among them. */
   readonly layouts: Readonly<Record<string, Layout>>;
   readonly sites: Readonly<Record<string, Site>>;
-  /** For the ways in them. */
+  /** For the ways and stretches in them. */
   readonly region: Readonly<Record<string, Region>>;
 }
 
@@ -173,6 +176,8 @@ export class Land {
   readonly home: Frame;
   /** Everything about the places made by hand outside the settlements. */
   readonly sites: Sites;
+  /** The parts of the land whose growth was chosen by hand. */
+  readonly #stretches: Stretches;
 
   readonly #seed: string;
   readonly #hills;
@@ -189,6 +194,9 @@ export class Land {
   readonly #plans = new Map<string, TownPlan>();
   /** The settlements laid out by hand, by ID. */
   readonly #fixed = new Map<string, Fixed>();
+  /** Settlements whose camps are gone, and the state that this was read from. */
+  readonly #struck = new Set<string>();
+  #noted: Readonly<Record<string, string>> | undefined;
 
   /**
    * `layout` is that of the first village; without one it is laid out by
@@ -239,6 +247,10 @@ export class Land {
       wayOut: (fromId, toId) => this.#wayOut(fromId, toId),
       covers: (x, z) => this.#covers(x, z),
     });
+    this.#stretches = new Stretches(
+      Object.values(made?.region ?? {}).flatMap((r) => r.stretches),
+      this.home,
+    );
     const drawn = Object.values(made?.region ?? {}).flatMap((r) => r.ways);
     this.ways = drawn.map(({ id, kind, line }) => {
       const spots = line.map((at) => this.onMap(at));
@@ -319,7 +331,13 @@ export class Land {
       height: this.#withCave(x, z, this.#withRoad(x, z, hit)),
       road: hit ? hit.distance - ROAD_HALF_WIDTH[hit.kind] : Infinity,
       terrain: this.#terrain.map((field) => sample(field, x, z)),
+      wild: this.#stretches.at(x, z),
     };
+  }
+
+  /** How dim and misty it is under the trees at a spot, from 0, as in the open, to 1. */
+  gloomAt(x: number, z: number): number {
+    return this.#stretches.gloomAt(x, z);
   }
 
   /** The kind of land that shapes a spot the most. */
@@ -381,13 +399,29 @@ export class Land {
     return plan;
   }
 
+  /**
+   * Takes the camps of settlements that burn, or have burnt, off the land: the army left
+   * with everything it had. Called by `landOf`, so that a land is always that of the game
+   * asked about.
+   */
+  noteFires(places: Readonly<Record<string, string>>): void {
+    if (places === this.#noted) return;
+    this.#noted = places;
+    this.#struck.clear();
+    for (const [id, { layout }] of this.#fixed) {
+      if ((places[layout.id] ?? 'whole') !== 'whole') this.#struck.add(id);
+    }
+  }
+
   /** Whether someone can stand at a spot: inside the world, not in deep water or a wall. */
   canStand(x: number, z: number): boolean {
     if (x < 0 || z < 0 || x > LAND_WIDTH || z > LAND_HEIGHT) return false;
     if (this.heightAt(x, z) < -WADING_DEPTH) return false;
     for (const town of this.towns) {
       if (Math.abs(town.x - x) < town.extent && Math.abs(town.z - z) < town.extent) {
-        if (this.planOf(town.settlement.id).blocks(x, z)) return false;
+        const plan = this.planOf(town.settlement.id);
+        const isStruck = plan.blocksOnceStruck && this.#struck.has(town.settlement.id);
+        if (isStruck ? plan.blocksOnceStruck(x, z) : plan.blocks(x, z)) return false;
       }
     }
     return !this.sites.blocks(x, z);
@@ -798,7 +832,11 @@ export function worldFor(
 const lands = new WeakMap<World, Land>();
 
 /** The land of a game. Takes a moment the first time for each world. */
-export function landOf(game: { readonly seed: string; readonly world: World }): Land {
+export function landOf(game: {
+  readonly seed: string;
+  readonly world: World;
+  readonly places?: Readonly<Record<string, string>>;
+}): Land {
   let land = lands.get(game.world);
   if (!land) {
     // Without this check, a forgotten layout would quietly give another village.
@@ -807,5 +845,6 @@ export function landOf(game: { readonly seed: string; readonly world: World }): 
     land = new Land(game.seed, game.world, firstLayout(handmade.layouts), made);
     lands.set(game.world, land);
   }
+  if (game.places) land.noteFires(game.places);
   return land;
 }

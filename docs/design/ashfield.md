@@ -197,8 +197,8 @@ named place can be walked to from the road in, and clicking finds the way.
 ## The scenario
 
 1. **Dusk before the march** (the opening). See
-   [starting.md](starting.md#the-hook): the checkpoint is why the courier
-   cannot bring the letter in, and why the hero, once in, cannot simply leave.
+   [starting.md](starting.md#the-hook): the hero comes home past the
+   checkpoint, and has a writ from the lodge for the clerk in the square.
 2. **The evening.** The tavern, the letter, and the Company chapter, where the
    Wanderer gets a first calling, and with it a place among the expeditioners.
    The camps and officers can be visited freely.
@@ -235,6 +235,8 @@ The scenario goes on without them.
   are within budget), and horses to pull the carts (there is no horse yet, so soldiers do).
 
 ## The night Ashfield burns
+
+How the fire is made, and what it costs: [fire.md](fire.md).
 
 **The owner's word (2026-12-26):** Ashfield burns in every campaign, no matter
 what. The player cannot prevent it. It is the campaign's introduction and the

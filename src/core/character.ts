@@ -102,10 +102,7 @@ export const backgroundSchema = z
       .describe('Skill ranks added to those from the class.'),
     silver: z.int().min(0).max(500).describe('Money the character starts with.'),
     errand: text.describe(
-      'Why they are on the road to the first village, said as the game starts. Written to the player; may use {placeholders}.',
-    ),
-    seal: text.describe(
-      "What the seal on the courier's letter means to them, as a sentence or two in the courier scene. May use {placeholders}.",
+      'Why they walked to the lodge in the next town to ask for help, said as the game starts. Written to the player; may use {placeholders}.',
     ),
   })
   .describe('What a character did before the story began.');
@@ -132,10 +129,10 @@ export type Trait = z.infer<typeof traitSchema>;
 /** Schema for a character, as stored in a save. */
 export const characterSchema = z.strictObject({
   id: idSchema,
-  name: nameSchema.describe('The full name, in the order of the homeland.'),
+  name: nameSchema.describe('The full name, in the order of the lineage.'),
   givenName: nameSchema,
   familyName: nameSchema,
-  cultureId: idSchema.describe('The homeland.'),
+  cultureId: idSchema.describe('The lineage: the land their family came from.'),
   raceId: idSchema,
   classId: idSchema,
   backgroundId: idSchema,
@@ -289,7 +286,7 @@ export function problemWithChoices(
   if (ATTRIBUTES.some((a) => choices.points[a] < 0)) return 'Attributes cannot be lowered.';
   const race = lookup(data.races, choices.raceId, 'race');
   if (race.cultureId !== undefined && race.cultureId !== choices.cultureId) {
-    return `The ${race.name} do not live in that homeland.`;
+    return `The ${race.name} are not of that lineage.`;
   }
   const points = creationPoints(race);
   if (spent !== points) return `Spend exactly ${points} attribute points.`;

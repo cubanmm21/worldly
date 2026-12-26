@@ -7,13 +7,14 @@
  *
  * Lengths are those of a figure 1.75 m tall; the goblin is made small.
  *
- * Depends on: actor.ts, figure (poses: how long steps are; skeleton, stance), random.ts.
+ * Depends on: actor.ts, goblinGear.ts (type), figure (poses: how long steps are; skeleton, stance), random.ts.
  */
 import { groundShare, strideLength } from '../figure/poses';
 import { HIP_WIDE, JOINT, SIDES, sign, type Side } from '../figure/skeleton';
 import type { ArmStance, Stance } from '../figure/stance';
 import { hash } from '../random';
 import type { Deed, DeedOptions, Timing } from './actor';
+import type { Rank } from './goblinGear';
 
 /** What a deed needs to know. */
 export interface Scuttle {
@@ -24,7 +25,7 @@ export interface Scuttle {
   readonly speed: number;
   /** A number of its own, 0 to 1. */
   readonly self: number;
-  readonly slinger: boolean;
+  readonly rank: Rank;
   readonly variant: number;
   readonly from: number;
   readonly force: number;
@@ -159,7 +160,7 @@ function handsUp(out: Stance, more: Extra, now: Scuttle): void {
   const t = now.time + now.self * 40;
   const work = Math.sin(t * 7);
   put(out, 'L', [0.12, -0.12 + work * 0.012, 0.25], [-0.2, 0.75, 0.6], 0.32 + work * 0.12);
-  if (now.slinger) {
+  if (now.rank === 'slinger') {
     const swing = Math.sin(t * 3.4);
     put(out, 'R', [0.17, -0.1, 0.2], [0.1, 0.5, 0.85], 1);
     more.slingZ = swing * 0.32;
@@ -167,7 +168,51 @@ function handsUp(out: Stance, more: Extra, now: Scuttle): void {
   } else {
     put(out, 'R', [0.12, -0.1 - work * 0.012, 0.25], [-0.2, 0.75, 0.6], 0.32 - work * 0.12);
   }
+  armedHands(out, now, work);
 }
+
+/** Where the hands of each rank are with what they hold. */
+function armedHands(out: Stance, now: Scuttle, work: number): void {
+  const t = now.time + now.self * 40;
+  switch (now.rank) {
+    case 'sickle':
+      put(out, 'R', [0.18, -0.06 - work * 0.012, 0.2], [0.05, 0.85, 0.5], 1);
+      return;
+    case 'fork':
+      put(out, 'R', [0.1, -0.24, 0.06], [-0.22, 0.2 + work * 0.02, 1], 1, [1, 0.1, -0.8]);
+      out.join = 1;
+      out.joinAt = 0.36;
+      return;
+    case 'bow':
+      put(out, 'R', [-0.04, -0.17, 0.27], [-0.05, 0.02, 1], 1, [0.8, -0.8, -0.1]);
+      out.join = 1;
+      out.joinAt = 0.2;
+      return;
+    case 'pots':
+      // Tossed from the palm, and caught.
+      put(out, 'R', [0.18, -0.02 + Math.abs(Math.sin(t * 3)) * 0.03, 0.22], [0, 1, 0.1], 1);
+      return;
+    case 'cleavers':
+      for (const s of SIDES) put(out, s, [0.17, -0.1, 0.2], [0.12, 0.8, 0.55], 1);
+      return;
+    case 'chief':
+      // The blade rests on her shoulder. She does not fidget with it.
+      put(out, 'R', [0.02, -0.16, 0.26], [0.25, 0.85, -0.35], 1, [1, -0.3, -0.2]);
+      out.join = 1;
+      out.joinAt = -0.2;
+      return;
+    case 'drum':
+      for (const s of SIDES) {
+        const tap = Math.max(0, Math.sin(t * 7 + (s === 'L' ? Math.PI : 0)));
+        put(out, s, [0.06, 0.0 + tap * 0.05, 0.27], [-0.35, 0.1 + tap * 0.4, 0.9], 1);
+      }
+      return;
+    default:
+  }
+}
+
+/** Whether its hands are full, so that it cannot run on all fours. */
+const isArmed = ({ rank }: Scuttle): boolean => rank !== 'digger' && rank !== 'slinger';
 
 function ready(out: Stance, more: Extra, now: Scuttle): void {
   crouch(out, now);
@@ -231,11 +276,32 @@ function walk(out: Stance, more: Extra, now: Scuttle): void {
       0.45,
     );
   }
-  if (now.slinger) more.slingZ = Math.sin(wave) * 0.3;
+  if (isArmed(now)) handsUp(out, more, now);
+  if (now.rank === 'slinger') more.slingZ = Math.sin(wave) * 0.3;
+}
+
+/** With its hands full it runs on two legs, bent low, with great splashing steps. */
+function dash(out: Stance, more: Extra, now: Scuttle): void {
+  crouch(out, now, 1.15);
+  steps(out, now, 0.055, 0.2);
+  const wave = now.stride * Math.PI * 2;
+  out.hips.x = Math.sin(wave + 0.9) * 0.03;
+  out.hips.y += Math.abs(Math.sin(wave)) * 0.05;
+  out.tilt.x = 0.62;
+  out.tilt.z = Math.sin(wave + 0.9) * 0.08;
+  out.twist.y = Math.cos(wave) * 0.2;
+  out.look.x = -0.95;
+  handsUp(out, more, now);
+  more.jaw = 0.25;
+  more.ears = 0.75;
 }
 
 /** On all fours: hands and feet by turns, the back bending and stretching. */
 function run(out: Stance, more: Extra, now: Scuttle): void {
+  if (isArmed(now)) {
+    dash(out, more, now);
+    return;
+  }
   crouch(out, now);
   steps(out, now, 0.05, 0.15);
   const wave = now.stride * Math.PI * 2;
@@ -266,8 +332,10 @@ function rake(out: Stance, more: Extra, now: Scuttle): void {
   crouch(out, now);
   handsUp(out, more, now);
   const t = now.age;
-  const both = now.variant % 3 === 2;
-  const main: Side = now.variant % 3 === 1 ? 'L' : 'R';
+  // Whoever has one blade strikes with that; two blades and claws, by turns.
+  const single = now.rank === 'sickle' || now.rank === 'pots';
+  const both = !single && now.variant % 3 === 2;
+  const main: Side = !single && now.variant % 3 === 1 ? 'L' : 'R';
   const s = sign(main);
   const wind = swell(t, 0, 0.2, 0.24, 0.34);
   const there = ease(t, 0.22, 0.38) - ease(t, 0.56, 0.84);
@@ -302,6 +370,118 @@ function rake(out: Stance, more: Extra, now: Scuttle): void {
   }
   more.jaw = 0.12 + swell(t, 0.15, 0.3, 0.5, 0.7) * 0.6;
   more.ears = Math.max(wind, there);
+}
+
+/** A thrust with a long shaft: back to the hip, then out as far as it goes. */
+function thrust(out: Stance, more: Extra, now: Scuttle): void {
+  crouch(out, now);
+  handsUp(out, more, now);
+  const t = now.age;
+  const wind = swell(t, 0, 0.22, 0.26, 0.36);
+  const out2 = ease(t, 0.28, 0.39) - ease(t, 0.55, 0.84);
+  // Low for the belly, or high for the face.
+  const high = now.variant % 2 === 1 ? 0.22 : 0;
+  put(out, 'R', [0.12, -0.24, -0.16], [-0.24, 0.12 + high, 1], 1, [1, 0.2, -1], wind);
+  put(out, 'R', [-0.02, -0.16 + high * 0.4, 0.36], [-0.16, 0.1 + high, 1], 1, [1, 0, -0.6], out2);
+  more.leap = out2 * 0.42 - wind * 0.08;
+  out.twist.y = -wind * 0.55 + out2 * 0.4;
+  out.hips.z += out2 * 0.08;
+  out.legs.L.foot.z += out2 * 0.2;
+  more.jaw = 0.12 + out2 * 0.5;
+  more.ears = Math.max(wind, out2);
+}
+
+/** The ploughblade: up over the head with her whole back, and down; or round at the height of a knee. */
+function cleave(out: Stance, more: Extra, now: Scuttle): void {
+  crouch(out, now, 0.9);
+  handsUp(out, more, now);
+  const t = now.age;
+  const wind = swell(t, 0, 0.34, 0.42, 0.54);
+  const cut = ease(t, 0.44, 0.56) - ease(t, 0.86, 1.18);
+  const fly = arc(t, 0.4, 0.58);
+  const flat = now.variant % 3 === 1;
+  if (flat) {
+    put(out, 'R', [0.32, -0.02, 0.0], [0.7, 0.35, -0.6], 1, [1, 0.2, -0.6], wind);
+    put(out, 'R', [-0.12, -0.14, 0.34], [-0.75, -0.05, 0.65], 1, [1, 0.1, -0.2], cut);
+    out.twist.y = -wind * 0.8 + cut * 0.8;
+  } else {
+    put(out, 'R', [0.0, 0.3, 0.06], [0, 0.5, -0.85], 1, [1, 0.4, 0], wind);
+    put(out, 'R', [-0.08, -0.2, 0.36], [-0.05, 0.02, 1], 1, [1, 0.2, -0.3], cut);
+    out.tilt.x += -wind * 0.3 + cut * 0.16;
+  }
+  out.hips.y += wind * 0.06 - cut * 0.1;
+  more.leap = cut * 0.5;
+  more.lift = fly * 0.12;
+  out.legs.L.foot.z += cut * 0.16;
+  more.jaw = 0.1 + swell(t, 0.3, 0.45, 0.6, 0.8) * 0.5;
+  more.ears = Math.max(wind, cut);
+}
+
+/** Squints along the crossbow, lets go, and hauls the string back with both feet on the bow. */
+function loose(out: Stance, more: Extra, now: Scuttle): void {
+  crouch(out, now, 0.85);
+  handsUp(out, more, now);
+  const t = now.age;
+  const aim = swell(t, 0, 0.3, 0.78, 0.95);
+  const kick = swell(t, 0.7, 0.73, 0.76, 0.98);
+  const load = swell(t, 1.0, 1.2, 1.5, 1.75);
+  put(out, 'R', [-0.1, -0.02, 0.25], [-0.02, 0.02 + kick * 0.3, 1], 1, [0.9, -0.7, -0.1], aim);
+  put(out, 'R', [-0.06, -0.3, 0.26], [-0.1, -1, 0.35], 1, [1, 0, -0.4], load);
+  out.look.z -= aim * 0.22;
+  out.look.x += aim * 0.1 + load * 0.4;
+  more.leap = -kick * 0.1;
+  out.tilt.x += load * 0.2 - kick * 0.12;
+  out.hips.y += Math.sin(load * Math.PI) * 0.04 - load * 0.06;
+  more.jaw = 0.06 + load * 0.4;
+  more.ears = aim;
+}
+
+/** Winds up with its whole body, throws a pot of fire, and hops to see where it lands. */
+function hurl(out: Stance, more: Extra, now: Scuttle): void {
+  crouch(out, now, 0.9);
+  handsUp(out, more, now);
+  const t = now.age;
+  const wind = swell(t, 0, 0.36, 0.44, 0.54);
+  const go = ease(t, 0.44, 0.56) - ease(t, 0.8, 1.1);
+  put(out, 'R', [0.2, 0.2, -0.24], [0.1, 0.8, -0.5], 1, [1, 0.6, -0.3], wind);
+  put(out, 'R', [-0.05, 0.12, 0.4], [-0.2, 0.3, 0.9], 0.15, [1, 0.2, -0.2], go);
+  put(out, 'L', [0.2, 0.05, 0.3], [0, 0.6, 0.8], 0.2, [1, 0, -0.4], wind);
+  out.twist.y = -wind * 0.7 + go * 0.6;
+  out.tilt.x += go * 0.2 - wind * 0.2;
+  // Gone from its hand, until it takes the next from its belt.
+  out.stowed = t > 0.53 && t < 1.2 ? 1 : 0;
+  put(out, 'R', [0.1, -0.4, 0.05], [0, 0.6, 0.8], 0.6, [1, 0, -0.6], swell(t, 1.0, 1.15, 1.2, 1.4));
+  const glee = swell(t, 0.7, 0.8, 1.2, 1.4);
+  more.lift = Math.abs(Math.sin((t - 0.7) * 14)) * glee * 0.08;
+  more.jaw = 0.1 + glee * 0.5 + wind * 0.2;
+  more.ears = wind - glee * 0.3;
+}
+
+/** Beats the drum with all it has: four great blows, each arm in turn, and its feet going too. */
+function beat(out: Stance, more: Extra, now: Scuttle): void {
+  crouch(out, now, 0.9);
+  handsUp(out, more, now);
+  const t = now.age;
+  const on = swell(t, 0, 0.12, 1.45, 1.65);
+  const wave = t * Math.PI * 2 * 1.5;
+  for (const s of SIDES) {
+    const up = Math.max(0, Math.sin(wave + (s === 'L' ? Math.PI : 0)));
+    put(
+      out,
+      s,
+      [0.08 + up * 0.1, -0.03 + up * 0.3, 0.27 - up * 0.08],
+      [-0.35, -0.1 + up * 1.2, 0.9 - up * 0.6],
+      1,
+      [1, 0.3, -0.3],
+      on,
+    );
+    out.legs[s].foot.y += up * 0.07 * on;
+  }
+  out.look.x -= on * 0.16;
+  out.look.z += Math.sin(wave) * 0.16 * on;
+  out.tilt.z = Math.sin(wave) * 0.07 * on;
+  more.jaw = 0.1 + on * (0.4 + Math.max(0, Math.sin(wave * 2)) * 0.3);
+  more.ears = -on * 0.3;
 }
 
 /** Spits a pebble into its palm, lays it in the sling, whirls it overhead, and lets it go. */
@@ -430,7 +610,7 @@ function guard(out: Stance, more: Extra, now: Scuttle): void {
     );
   }
   more.ears = 0.9;
-  if (now.slinger) more.slingZ = 0.2;
+  if (now.rank === 'slinger') more.slingZ = 0.2;
 }
 function block(out: Stance, more: Extra, now: Scuttle): void {
   guard(out, more, now);
@@ -673,8 +853,18 @@ const DEEDS_OF: Readonly<Record<Deed, GoblinDeed>> = {
   fall: once(0.8, 0.36, fall, 'prone'),
 };
 
-/** How a goblin does something. */
-export const goblinDeed = (deed: Deed): GoblinDeed => DEEDS_OF[deed];
+/** What a rank does its own way, because of what it holds. */
+const OWN: Readonly<Partial<Record<Rank, Partial<Record<Deed, GoblinDeed>>>>> = {
+  fork: { strike: once(0.9, 0.38, thrust), 'strike-off': once(0.9, 0.38, thrust) },
+  chief: { strike: once(1.25, 0.55, cleave), 'strike-off': once(1.25, 0.55, cleave) },
+  bow: { shoot: once(1.8, 0.71, loose) },
+  pots: { shoot: once(1.45, 0.53, hurl), cast: once(1.45, 0.53, hurl) },
+  drum: { cast: once(1.7, 0.85, beat) },
+};
+
+/** How a goblin of a rank does something. */
+export const goblinDeed = (deed: Deed, rank: Rank): GoblinDeed =>
+  OWN[rank]?.[deed] ?? DEEDS_OF[deed];
 
 /** Three blows in a row differ; one with the other hand is that. */
 export const variantOf = (deed: Deed, { variant = 0 }: DeedOptions): number =>

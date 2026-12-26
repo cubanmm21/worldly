@@ -10,9 +10,11 @@ import { boutOf, newsOf } from './fights';
 import { applyAction, modeOf } from './reducer';
 import { landOf, outwardFrom, roadInto } from './land';
 import { seedRng } from './rng';
+import { viewPassage } from './scene';
 import { parseSave, serializeSave } from './save';
 import type { GameState } from './state';
 import { newTestGame, testContent } from './testFixtures';
+import type { GameContent } from './content';
 import { playTurn } from './turn';
 import { moveTo } from './walking';
 
@@ -36,12 +38,22 @@ function nearBand(seed: string, kindId: string): { state: GameState; band: Band 
   throw new Error('No room for a band beside the road.');
 }
 
+/** Takes the last choice of a scene, which leads on. */
+function talk(state: GameState): GameState {
+  const choiceId = viewPassage(state, testContent)?.choices.at(-1)?.id ?? '';
+  return applyAction(state, { type: 'choose', choiceId }, testContent);
+}
+
 /** Plays a fight to its end with the minds of enemies on both sides. */
 function fightItOut(state: GameState): { state: GameState; steps: number } {
   let now = state;
   for (let steps = 0; steps < 2000; steps++) {
     const bout = boutOf(now, testContent);
     if (!bout) throw new Error('There is no fight.');
+    if (now.scene) {
+      now = talk(now);
+      continue;
+    }
     if (bout.fight.ending) return { state: now, steps };
     const thinking = decide(bout);
     let next = thinking.next();
@@ -153,4 +165,91 @@ describe('a fight in a game', () => {
     expect(ends.get('won') ?? 0).toBeGreaterThan(5);
     console.info('How 40 fights of a wanderer alone ended:', Object.fromEntries(ends));
   }, 60_000);
+});
+
+describe('a battle of the story in a game', () => {
+  const begin = (content: GameContent = testContent, way = 'dawn'): GameState => {
+    const { state } = nearBand(WORLDS[0]!, 'wolf-pack');
+    const { position: at } = state;
+    return applyAction(
+      state,
+      { type: 'battle', battleId: 'rooks-camp', way, at, things: [] },
+      content,
+    );
+  };
+  /** Goes on until something is so. */
+  const until = (
+    state: GameState,
+    isSo: (now: GameState) => boolean,
+    content: GameContent,
+  ): GameState => {
+    let now = state;
+    for (let steps = 0; steps < 4000 && !isSo(now); steps++) {
+      const bout = boutOf(now, content);
+      if (!bout || bout.fight.ending) throw new Error('It ended before that.');
+      const thinking = decide(bout);
+      let next = thinking.next();
+      while (!next.done) next = thinking.next();
+      const action = next.value.find((a) => problemWith(bout, a) === undefined) ?? { type: 'end' };
+      now = applyAction(now, { type: 'fight-on', action }, content);
+    }
+    return now;
+  };
+
+  it('tells the story by flags what happened, and goes on the same after a save', () => {
+    const begun = begin();
+    expect(modeOf(begun)).toBe('fight');
+    const died = until(begun, ({ flags }) => 'a3-pell-dead' in flags, testContent);
+    expect(died.flags['a3-camp-taken']).toBeUndefined();
+    const loaded = parseSave(serializeSave(died), testContent);
+    if (!loaded.ok) throw new Error(loaded.error.message);
+    const ended = fightItOut(loaded.state).state;
+    expect(serializeSave(ended)).toBe(serializeSave(fightItOut(died).state));
+    if (ended.fight!.fight.ending!.kind === 'won') {
+      expect(ended.flags['a3-camp-taken']).toBeDefined();
+    }
+    expect(applyAction(ended, { type: 'leave-fight' }, testContent).fight).toBeNull();
+  }, 60_000);
+
+  it('does not begin twice, nor in a way it does not have', () => {
+    expect(() => begin(testContent, 'by-boat')).toThrow();
+    const begun = begin();
+    expect(() =>
+      applyAction(
+        begun,
+        { type: 'battle', battleId: 'rooks-camp', way: 'dawn', at: begun.position, things: [] },
+        testContent,
+      ),
+    ).toThrow();
+  });
+
+  it('waits for a conversation, and goes on after it', () => {
+    let now = until(begin(), ({ scene }) => scene !== null, testContent);
+    expect(now.scene?.sceneId).toBe('hollow-pell');
+    expect(modeOf(now)).toBe('scene');
+    expect(now.fight!.fight.ending).toBeNull();
+    expect(() =>
+      applyAction(now, { type: 'fight-on', action: { type: 'end' } }, testContent),
+    ).toThrow();
+    while (now.scene) now = talk(now);
+    expect(modeOf(now)).toBe('fight');
+    expect(now.fight!.fight.battle!.scene).toBeNull();
+    fightItOut(now);
+  }, 60_000);
+
+  it('can be tried again when it was not won, from the place to which the party drew back', () => {
+    const cue = 'battle-dawn';
+    // The usual content for tests has no cues, so that the story does not begin in them.
+    const battle = { battle: 'rooks-camp', way: 'dawn', site: 'rooks-hollow' };
+    const calling = { id: cue, when: [{ flag: 'never' }], effects: [battle] };
+    const content = { ...testContent, cues: { [cue]: calling } };
+    const begun = begin();
+    const lost = structuredClone(begun);
+    lost.fight!.fight.ending = { kind: 'fled', robbed: false };
+    lost.cues = { [cue]: 1, 'the-rim': 1 };
+    const after = applyAction(lost, { type: 'leave-fight' }, content);
+    expect(after.cues).toEqual({ 'the-rim': 1 });
+    const { x, z } = begun.fight!.fight.battle!.points['south-way']!;
+    expect(Math.abs(after.position.x - x) + Math.abs(after.position.z - z)).toBeGreaterThan(8);
+  });
 });

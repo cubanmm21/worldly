@@ -23,14 +23,12 @@ describe('the real game data', () => {
     }
   });
 
-  it('gives every past its own reason to come, with placeholders that exist', () => {
+  it('gives every past its own reason to ask for help, with placeholders that exist', () => {
     const pasts = Object.values(gameData.backgrounds);
     expect(new Set(pasts.map((b) => b.errand)).size).toBe(pasts.length);
-    expect(new Set(pasts.map((b) => b.seal)).size).toBe(pasts.length);
-    for (const { id, errand, seal } of pasts) {
+    for (const { id, errand } of pasts) {
       expect(errand, id).toContain('{place}');
-      expect(unknownPlaceholders(errand + seal), id).toEqual([]);
-      expect(errand + seal, id).not.toMatch(/\{(errand|seal)\}/);
+      expect(unknownPlaceholders(errand), id).toEqual([]);
     }
   });
 
@@ -108,7 +106,6 @@ describe('checks', () => {
     skills: {},
     silver: 1,
     errand: 'E.',
-    seal: 'S.',
   };
 
   it('refuses entries that do not match, and repeated IDs', () => {

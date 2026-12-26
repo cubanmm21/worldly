@@ -10,7 +10,7 @@ import type { GameContent } from '../core/content';
 import { effectSchema } from '../core/effects';
 import { questSchema } from '../core/quests';
 import { storyContent } from '../core/storyFixtures';
-import { brokenLinks } from './gameData';
+import { brokenLinks, gameData } from './gameData';
 
 const quest = storyContent.quests['lost-satchel']!;
 const point = storyContent.points['satchel']!;
@@ -85,5 +85,41 @@ describe('the schemas', () => {
   it('refuse an ID used twice in one quest', () => {
     const twice = { ...quest, stages: [quest.stages[0], quest.stages[0]] };
     expect(questSchema.safeParse(twice).error?.issues[0]?.message).toContain('used twice');
+  });
+});
+
+describe('the people of the game', () => {
+  it('can all be told apart, and look the same in talk as in the ranks', () => {
+    const seen = new Map<string, string>();
+    for (const { id, appearance, outfit } of Object.values(gameData.residents)) {
+      const look = JSON.stringify([appearance, outfit]);
+      expect(seen.get(look), id).toBeUndefined();
+      seen.set(look, id);
+      const ranks = gameData.looks[id];
+      if (ranks)
+        expect({ appearance, outfit }, id).toEqual({
+          appearance: ranks.appearance,
+          outfit: ranks.outfit,
+        });
+    }
+  });
+
+  it('have no place and nothing to say that something above it always hides', () => {
+    const asked = (when: readonly unknown[] = []): string[] => when.map((c) => JSON.stringify(c));
+    const lists = [
+      ...Object.values(gameData.residents).flatMap((r) => [
+        [`${r.id}, stays`, r.stays] as const,
+        [`${r.id}, scenes`, r.scenes] as const,
+      ]),
+      ...Object.values(gameData.companions).map((c) => [`${c.id}, scenes`, c.scenes] as const),
+      ...Object.values(gameData.posts).map((p) => [`${p.id}, stays`, p.stays] as const),
+    ];
+    for (const [where, list] of lists) {
+      list.forEach(({ when }, i) => {
+        const mine = asked(when);
+        const hidden = list.slice(0, i).some((o) => asked(o.when).every((c) => mine.includes(c)));
+        expect(hidden, `${where}, number ${i + 1}`).toBe(false);
+      });
+    }
   });
 });

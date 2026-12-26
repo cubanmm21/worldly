@@ -1,0 +1,55 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-vane",
+  "title": "Captain Vane by Day",
+  "start": "hail",
+  "passages": {
+    "hail": {
+      "text": "\"{name}. They tell me you've been everywhere. I'm glad somebody has. Come and see me when the lamps are lit, if you've an hour. The pavilion, south of here. Bring your village.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a1-vane-names-learned"
+            }
+          ],
+          "text": "\"{name}! I met your Jory Ketch. He didn't care for me.\" The Captain seems to think the better of him for it. \"I asked after his father, as you told me to. He looked at me as if I'd pulled a coin out of his ear.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "come",
+          "text": "\"I'll come.\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-vane-evening"
+              }
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "elder",
+          "text": "\"Have you spoken to Elder Wend?\"",
+          "goto": "elder"
+        },
+        {
+          "id": "go",
+          "text": "\"Sir.\"",
+          "end": true
+        }
+      ]
+    },
+    "elder": {
+      "text": "\"Tomorrow, properly, with the lieutenants there to hear it. I want him to say it to all of us at once. One ought not to have to be patient six times over.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"He'll like that.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}

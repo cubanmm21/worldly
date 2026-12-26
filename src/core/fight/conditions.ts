@@ -20,6 +20,7 @@ export const CONDITIONS = [
   'blinded',
   'pinned',
   'nimble',
+  'drumming',
 ] as const;
 /** The ID of a condition. */
 export type ConditionId = (typeof CONDITIONS)[number];
@@ -50,4 +51,8 @@ export const CONDITION_INFO: Readonly<Record<ConditionId, { name: string; about:
   },
   pinned: { name: 'Pinned', about: 'Cannot walk, run, or jump on their next turn.' },
   nimble: { name: 'Light on their feet', about: 'Nobody gets to strike as they walk away.' },
+  drumming: {
+    name: 'Drumming',
+    about: 'None of their side runs while the drum beats. Stunning or felling them stops it.',
+  },
 };

@@ -17,7 +17,7 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte';
   import type { GameContent } from '../../core/content';
-  import { aimedAt, currentFighter } from '../../core/fight';
+  import { aimedAt, currentFighter, isPlayed } from '../../core/fight';
   import Acting from './Acting.svelte';
   import { itemsOf, type ActionItem, type Hint } from './actions';
   import Actions from './Actions.svelte';
@@ -84,7 +84,7 @@
   const whoId = $derived(who.id);
   const title = $derived(names.get(who.id)?.title ?? who.name);
   /** The bar stays while the party's own blows are still being played. */
-  const ours = $derived(who.side === 'party' && !fight.ending);
+  const ours = $derived(isPlayed(who) && !fight.ending);
   const bar = $derived(ours ? itemsOf(bout) : undefined);
   const lines = $derived(
     told.flatMap(({ id, event }) => {
@@ -292,7 +292,7 @@
     <div class="middle">
       <FightEnd
         ending={fight.ending}
-        hurt={fight.fighters.some((f) => f.side === 'party' && f.state === 'downed')}
+        hurt={fight.fighters.some((f) => isPlayed(f) && f.state === 'downed')}
         {aftermath}
         leave={() => controls.leave()}
       />
@@ -300,6 +300,9 @@
   {:else}
     <div class="top">
       <TurnOrder {fight} {names} pointed={view.preview?.targetId} {lookAt} />
+      {#if view.goal !== undefined}
+        <p class="goal" role="status">{view.goal}</p>
+      {/if}
     </div>
   {/if}
 
@@ -362,7 +365,11 @@
     {:else if !fight.ending}
       <div class="theirs">
         <span class="emblem">
-          <Emblem initials={names.get(who.id)?.initials ?? '?'} side={who.side} />
+          <Emblem
+            initials={names.get(who.id)?.initials ?? '?'}
+            side={who.side}
+            isFriend={who.ally}
+          />
         </span>
         <span>{possessive(title)} turn</span>
         <button
@@ -402,10 +409,20 @@
     top: 0.75rem;
     left: 50%;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
     width: max-content;
     max-width: calc(100% - 34rem);
     transform: translateX(-50%);
+  }
+
+  .goal {
+    margin: 0;
+    padding: 0.15rem 0.8rem 0.2rem;
+    text-align: center;
+    color: #f4e6bf;
+    background: rgb(43 33 24 / 0.72);
+    border-radius: 0.25rem;
   }
 
   .middle {

@@ -8,6 +8,7 @@
 import type { Condition } from '../core/conditions';
 import type { GameContent } from '../core/content';
 import type { Effect } from '../core/effects';
+import { flagsOf } from '../core/fight';
 import type { Place } from '../core/places';
 import { saidKey } from '../core/said';
 import { unknownPlaceholders } from '../core/text';
@@ -79,6 +80,10 @@ export function allConditions(data: GameContent): Asked[] {
       conditions: c.when ?? [],
     })),
     ...Object.values(data.cues).map((c) => ({ where: `Cue "${c.id}"`, conditions: c.when })),
+    ...Object.values(data.dressings).map((d) => ({
+      where: `Dressing "${d.id}"`,
+      conditions: d.when,
+    })),
     ...Object.values(data.scenes).flatMap((s) => [
       { where: `Scene "${s.id}"`, conditions: s.event?.when ?? [] },
       ...(s.starts ?? []).map((o) => ({ where: `Scene "${s.id}"`, conditions: o.when })),
@@ -165,8 +170,8 @@ export function allPlaces(data: GameContent): Named[] {
     ),
     ...allEffects(data).flatMap(({ where, effects }) =>
       effects.flatMap((e) => {
-        const place = 'moveTo' in e ? e.moveTo : 'film' in e ? e.at : undefined;
-        return place ? [{ where, place }] : [];
+        const places = 'moveTo' in e ? [e.moveTo] : 'film' in e ? [e.at, e.view?.from] : [];
+        return places.flatMap((place) => (place ? [{ where, place }] : []));
       }),
     ),
     ...allConditions(data).flatMap(({ where, conditions }) =>
@@ -209,7 +214,11 @@ function brokenPlace(data: GameContent, place: Place): string | undefined {
   const camps = [...layout.camps, layout.checkpoint?.camp, layout.hidden?.camp].filter(
     (c) => c !== undefined,
   );
-  const spots = [...layout.spots, ...camps.flatMap((c) => c.spots)].map((s) => s.id);
+  const spots = [
+    ...layout.spots,
+    ...camps.flatMap((c) => c.spots),
+    ...layout.buildings.flatMap((b) => b.inside?.spots ?? []),
+  ].map((s) => s.id);
   if (spot !== undefined && !spots.includes(spot)) {
     return `is at the spot "${spot}", which "${settlement}" does not have. It has: ${spots.join(', ')}.`;
   }
@@ -322,6 +331,7 @@ export function storyProblems(data: GameContent): string[] {
   const setFlags = new Set([
     ...caused.flatMap((e) => ('setFlag' in e ? [e.setFlag] : [])),
     ...Object.values(data.guards).flatMap((g) => g.flag ?? []),
+    ...Object.values(data.battles).flatMap(flagsOf),
   ]);
   /** Records a problem unless a settlement or site can have a state. */
   const needPlace = (id: string, where: string): void => {
@@ -381,6 +391,13 @@ export function storyProblems(data: GameContent): string[] {
       if ('hearOf' in e) need(data.sites, e.hearOf, where);
       if ('becomes' in e) needPlace(e.place, where);
       if ('fight' in e) need(data.guards, e.fight, where);
+      if ('battle' in e) {
+        need(data.sites, e.site, where);
+        need(data.battles, e.battle, where);
+        if (data.battles[e.battle]?.ways.every((w) => w.id !== e.way)) {
+          problems.push(`${where} begins the battle "${e.battle}" in an unknown way "${e.way}".`);
+        }
+      }
       if ('count' in e) need(data.counters, e.count, where);
       if ('join' in e) need(data.companions, e.join, where);
       if ('leave' in e) need(data.companions, e.leave, where);
@@ -476,6 +493,9 @@ export function storyProblems(data: GameContent): string[] {
     if (r.who?.companion !== undefined) {
       need(data.companions, r.who.companion, `Remark "${r.id}"`);
     }
+    if (r.who?.resident !== undefined) {
+      need(data.residents, r.who.resident, `Remark "${r.id}"`);
+    }
   }
   Object.values(data.chapters).forEach((c, i) => {
     if (i > 0 && !c.when) {
@@ -483,8 +503,19 @@ export function storyProblems(data: GameContent): string[] {
     }
   });
   for (const c of Object.values(data.cues)) {
-    if (c.sceneId !== undefined) need(data.scenes, c.sceneId, `Cue "${c.id}"`);
+    if (c.sceneId === undefined) continue;
+    need(data.scenes, c.sceneId, `Cue "${c.id}"`);
+    // Nobody was talked to, so whoever calls out would stay where they are, out of the picture.
+    const teller = Object.values(data.residents).find((r) =>
+      r.scenes.some((s) => s.sceneId === c.sceneId),
+    );
+    if (teller && data.scenes[c.sceneId]?.with === undefined) {
+      problems.push(
+        `Scene "${c.sceneId}" is begun by a cue and needs "with", as for "${teller.id}".`,
+      );
+    }
   }
+  for (const d of Object.values(data.dressings)) need(data.sites, d.site, `Dressing "${d.id}"`);
   for (const c of Object.values(data.counters)) {
     for (const id of c.shownIn ?? []) need(data.chapters, id, `Counter "${c.id}"`);
     if ((c.start ?? 0) > c.most) {

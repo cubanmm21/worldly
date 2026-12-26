@@ -1,0 +1,57 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "hollow-pell-lives",
+  "title": "The Oak",
+  "with": "pell-harker",
+  "start": "pell",
+  "passages": {
+    "pell": {
+      "text": "Pell is looking at the tree with the floor in it, and moving his lips.\n\n\"A hundred and seven,\" he says. \"He'd have had me at a hundred and seven. I'd have been so annoyed.\" He laughs, and has to stop and hold on to the oak for a moment.",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a3-pell-hat"
+            }
+          ],
+          "text": "Pell is looking at the tree with the floor in it, and moving his lips.\n\n\"A hundred and seven,\" he says. \"He'd have had me at a hundred and seven. And I'd still have owed for the hat.\" He laughs, and has to stop and hold on to the oak for a moment."
+        }
+      ],
+      "choices": [
+        {
+          "id": "you",
+          "text": "\"You can bore us with it tonight.\"",
+          "goto": "calt"
+        },
+        {
+          "id": "on",
+          "text": "Look to Calt",
+          "goto": "calt"
+        }
+      ]
+    },
+    "calt": {
+      "voice": "calt",
+      "text": "Calt counts heads, with his lips. \"Seven,\" he says. He looks as if he would like to say it again. \"Shields. They're coming out.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go",
+          "effects": [
+            {
+              "setFlag": "a3-pell-lived"
+            },
+            {
+              "setFlag": "a3-stage-two"
+            },
+            {
+              "advanceQuest": "the-silent-village",
+              "to": "the-camp-seven"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

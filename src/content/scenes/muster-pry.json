@@ -1,0 +1,515 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-pry",
+  "title": "The Clerk",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a1-writ-filed"
+        }
+      ],
+      "passage": "filed"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Next, please,\" says the clerk at the table. There's nobody else in the queue.\n\nHe has a ledger open in front of him, squared to the edge. There is chalk on his cuff.\n\n\"Ansel Pry. For the Crown. You'll have a writ for me.\"",
+      "choices": [
+        {
+          "id": "give",
+          "text": "Hand it over",
+          "goto": "give"
+        },
+        {
+          "id": "receipt",
+          "text": "\"Do I get a receipt?\"",
+          "goto": "receipt"
+        },
+        {
+          "id": "later",
+          "text": "\"Not yet.\"",
+          "goto": "later"
+        }
+      ]
+    },
+    "later": {
+      "text": "\"As you like. I'm here until six, and after that I'm still here.\" He moves his pen a little, so that it lies straight.",
+      "choices": [
+        {
+          "id": "give",
+          "text": "Hand it over after all",
+          "goto": "give"
+        },
+        {
+          "id": "go",
+          "text": "Leave the table",
+          "end": true
+        }
+      ]
+    },
+    "receipt": {
+      "text": "\"A receipt is issued for what has been requisitioned. A writ isn't requisitioned.\" \"It's received.\"",
+      "choices": [
+        {
+          "id": "press",
+          "text": "\"Then sign that you've received it.\"",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 15,
+            "success": "almost",
+            "failure": "no"
+          }
+        },
+        {
+          "id": "give",
+          "text": "Hand it over",
+          "goto": "give"
+        },
+        {
+          "id": "go",
+          "text": "Keep it for now",
+          "end": true
+        }
+      ]
+    },
+    "almost": {
+      "text": "Pry actually picks up the pen.\n\n\"There's no line for it,\" he says at last, with regret, and puts it down again. \"I have written that you asked. I'd like you to know that it's written down.\"",
+      "choices": [
+        {
+          "id": "give",
+          "text": "Hand it over",
+          "effects": [
+            {
+              "setFlag": "a1-asked-for-receipt"
+            }
+          ],
+          "goto": "give"
+        }
+      ]
+    },
+    "no": {
+      "text": "\"There's no form for that,\" says Pry. \"If there were a form, I'd be the first to know.\"",
+      "choices": [
+        {
+          "id": "give",
+          "text": "Hand it over",
+          "effects": [
+            {
+              "setFlag": "a1-asked-for-receipt"
+            }
+          ],
+          "goto": "give"
+        }
+      ]
+    },
+    "give": {
+      "text": "He reads the writ from top to bottom, and then the back, which is blank. It goes into a flat box with a lid.\n\n\"Thank you. You are acknowledged.\"\n\n\"When do I get it back?\"\n\n\"When it's been countersigned.\"\n\n\"And when's that?\"\n\n\"When it's been filed,\" says Pry, and he closes the lid.",
+      "effects": [
+        {
+          "setFlag": "a1-writ-filed"
+        }
+      ],
+      "choices": [
+        {
+          "id": "pass",
+          "text": "\"I'll need to go in and out.\"",
+          "goto": "pass"
+        },
+        {
+          "id": "idony",
+          "text": "Look round at Idony, who is writing something",
+          "when": [
+            {
+              "companion": "idony-marsh",
+              "is": "with"
+            }
+          ],
+          "goto": "copied"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to his filing",
+          "end": true
+        }
+      ]
+    },
+    "copied": {
+      "text": "\"I copied it,\" Idony says in your ear, once you're a few steps off. \"Yours and mine. While he was squaring the edges. It isn't worth anything, it's only my handwriting. I just don't like things that go into boxes.\"",
+      "effects": [
+        {
+          "setFlag": "a1-writ-copied"
+        }
+      ],
+      "choices": [
+        {
+          "id": "pass",
+          "text": "Go back and ask Pry for a pass",
+          "goto": "pass"
+        },
+        {
+          "id": "go",
+          "text": "\"Keep it safe.\"",
+          "end": true
+        }
+      ]
+    },
+    "pass": {
+      "text": "\"Expeditioners may pass. It's in the articles.\" He writes your name on a slip, small and very even, and hands it to a runner. \"You'll be on the list at the barrier. There's nothing for you to carry. People will only lose things.\"",
+      "effects": [
+        {
+          "startQuest": "a-pass-and-a-calling"
+        },
+        {
+          "setFlag": "a1-pass"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Thank you.\"",
+          "end": true
+        }
+      ]
+    },
+    "filed": {
+      "text": "\"{name},\" says Clerk Pry. He has remembered you, or he's read you upside down. \"How may the Crown assist?\"",
+      "choices": [
+        {
+          "id": "pass",
+          "text": "\"I need to go in and out of the village.\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-pass"
+              }
+            }
+          ],
+          "goto": "pass"
+        },
+        {
+          "id": "writ",
+          "text": "\"Has my writ been signed?\"",
+          "once": true,
+          "goto": "signed"
+        },
+        {
+          "id": "chalk",
+          "text": "\"What are the numbers on the doors?\"",
+          "once": true,
+          "goto": "chalk"
+        },
+        {
+          "id": "rub",
+          "text": "\"Somebody has rubbed one of them out.\"",
+          "when": [
+            {
+              "flag": "a1-rubbed-chalk"
+            }
+          ],
+          "once": true,
+          "goto": "rubbed"
+        },
+        {
+          "id": "fine",
+          "text": "\"I'm here about Sela Thorne's fine.\"",
+          "when": [
+            {
+              "quest": "sela-s-fine",
+              "stage": "fine"
+            }
+          ],
+          "goto": "fine"
+        },
+        {
+          "id": "hand",
+          "text": "\"Idony Marsh writes just as you do.\"",
+          "when": [
+            {
+              "companion": "idony-marsh",
+              "is": "with"
+            }
+          ],
+          "once": true,
+          "goto": "hand"
+        },
+        {
+          "id": "go",
+          "text": "Leave him to it",
+          "end": true
+        }
+      ]
+    },
+    "signed": {
+      "text": "\"It has been filed,\" says Pry warmly, as if this were the better news.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Of course it has.\"",
+          "goto": "filed"
+        }
+      ]
+    },
+    "chalk": {
+      "text": "\"They're for the assessment of obligations.\"\n\n\"They don't go up the lane in order.\"\n\nHe looks along the doors, and then in the ledger, and is relieved.\n\n\"They're in order,\" he says.",
+      "effects": [
+        {
+          "setFlag": "a1-saw-chalk-numbers"
+        }
+      ],
+      "choices": [
+        {
+          "id": "which",
+          "text": "\"Whose order?\"",
+          "goto": "order"
+        },
+        {
+          "id": "go",
+          "text": "Leave it",
+          "goto": "filed"
+        }
+      ]
+    },
+    "order": {
+      "text": "\"It was given to me written down.\" Pry blots the page. \"It's a very clear hand. I only carry the chalk.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave it",
+          "goto": "filed"
+        }
+      ]
+    },
+    "rubbed": {
+      "text": "\"Rain does that,\" says Pry.\n\nIt hasn't rained. He makes a note, and you see him look at your sleeve, and politely not see it.\n\n\"I'll go round again in the morning. It's no trouble.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave it",
+          "goto": "filed"
+        }
+      ]
+    },
+    "hand": {
+      "text": "Pry looks at Idony properly for the first time.\n\n\"Mistress Oriel's,\" he says. \"Hartbridge.\"\n\n\"She hit us with the ruler,\" says Idony.\n\n\"Yes,\" says Pry, with real fondness. He looks at his page, and she at hers. Every g has the same tail. Idony puts hers away.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave them their schooldays",
+          "goto": "filed"
+        }
+      ]
+    },
+    "fine": {
+      "text": "He turns pages. \"Thorne, S. Found in the Crown's wood without leave. Fifteen silver.\"\n\n\"She'd seen goblins there. She told your warden so.\"\n\n\"That's here too,\" Pry agrees. It is, in the margin. \"But the fine is for being in the wood.\"",
+      "choices": [
+        {
+          "id": "pay",
+          "text": "Pay it",
+          "when": [
+            {
+              "silver": 15
+            }
+          ],
+          "effects": [
+            {
+              "silver": -15
+            },
+            {
+              "setFlag": "sela-fine-paid"
+            }
+          ],
+          "goto": "paid"
+        },
+        {
+          "id": "law",
+          "text": "\"She's signed the lodge's writ. An expeditioner may enter the Crown's land.\"",
+          "test": {
+            "skill": "lore",
+            "difficulty": 13,
+            "success": "law",
+            "failure": "nolaw"
+          }
+        },
+        {
+          "id": "warden",
+          "text": "\"Then write that the warden was told, and did nothing.\"",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 15,
+            "success": "warden",
+            "failure": "nowarden"
+          }
+        },
+        {
+          "id": "date",
+          "text": "\"You've fined her for seeing what the Captain marched here to find.\"",
+          "when": [
+            {
+              "any": [
+                {
+                  "skill": {
+                    "id": "persuasion",
+                    "min": 3
+                  }
+                },
+                {
+                  "trait": "cunning"
+                }
+              ]
+            }
+          ],
+          "goto": "shame"
+        },
+        {
+          "id": "go",
+          "text": "Come back to it later",
+          "goto": "filed"
+        }
+      ]
+    },
+    "paid": {
+      "text": "He counts it, squares the coins into three small towers, and writes \"settled\". \"She'll be glad to be in order,\" says Pry.",
+      "effects": [
+        {
+          "advanceQuest": "sela-s-fine",
+          "to": "tell"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I'll tell her.\"",
+          "goto": "filed"
+        }
+      ]
+    },
+    "law": {
+      "text": "Pry reads the articles, and then reads them again with a finger under the words.\n\n\"'From the day of signing.' And she signed on the...\" He is delighted. He draws one thin, straight line. \"I do like it when they fit.\"",
+      "effects": [
+        {
+          "setFlag": "sela-fine-struck"
+        },
+        {
+          "advanceQuest": "sela-s-fine",
+          "to": "tell"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave him to his happiness",
+          "goto": "filed"
+        }
+      ]
+    },
+    "nolaw": {
+      "text": "\"From the day of signing,\" Pry reads out. \"She signed on the ninth. She was in the wood on the eighth.\" He turns the page to show you, and he is truly sorry. \"It would have been so tidy.\"",
+      "choices": [
+        {
+          "id": "pay",
+          "text": "Pay it",
+          "when": [
+            {
+              "silver": 15
+            }
+          ],
+          "effects": [
+            {
+              "silver": -15
+            },
+            {
+              "setFlag": "sela-fine-paid"
+            }
+          ],
+          "goto": "paid"
+        },
+        {
+          "id": "warden",
+          "text": "\"Then write that the warden was told, and did nothing.\"",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 15,
+            "success": "warden",
+            "failure": "nowarden"
+          }
+        },
+        {
+          "id": "go",
+          "text": "Come back to it later",
+          "goto": "filed"
+        }
+      ]
+    },
+    "warden": {
+      "text": "The pen hovers.\n\n\"If I write that,\" says Pry slowly, \"it has to be answered. By the warden. And then that has to be answered.\" He sees the whole paper road going away over the hill. \"It would be simpler if she hadn't been there.\"\n\nHe draws a line through Thorne, S. You notice that he's also drawn it through the margin.",
+      "effects": [
+        {
+          "setFlag": "sela-fine-struck"
+        },
+        {
+          "setFlag": "sela-warden-named"
+        },
+        {
+          "advanceQuest": "sela-s-fine",
+          "to": "tell"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Take what you can get",
+          "goto": "filed"
+        }
+      ]
+    },
+    "nowarden": {
+      "text": "\"That's a matter for the warden's own ledger.\"\n\n\"Who keeps it?\"\n\n\"The warden,\" says Pry.",
+      "choices": [
+        {
+          "id": "pay",
+          "text": "Pay it",
+          "when": [
+            {
+              "silver": 15
+            }
+          ],
+          "effects": [
+            {
+              "silver": -15
+            },
+            {
+              "setFlag": "sela-fine-paid"
+            }
+          ],
+          "goto": "paid"
+        },
+        {
+          "id": "go",
+          "text": "Come back to it later",
+          "goto": "filed"
+        }
+      ]
+    },
+    "shame": {
+      "text": "He tries to follow that, and it leads him somewhere he doesn't like.\n\n\"I think,\" says Pry, \"that somebody has entered this under the wrong heading.\" The line he draws is a little less straight than usual.",
+      "effects": [
+        {
+          "setFlag": "sela-fine-struck"
+        },
+        {
+          "advanceQuest": "sela-s-fine",
+          "to": "tell"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave before he finds the right one",
+          "goto": "filed"
+        }
+      ]
+    }
+  }
+}

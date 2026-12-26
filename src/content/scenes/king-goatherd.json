@@ -1,0 +1,215 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "king-goatherd",
+  "title": "The Goatherd",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "any": [
+            {
+              "flag": "kingstead-spoke"
+            },
+            {
+              "flag": "kingstead-paid"
+            },
+            {
+              "flag": "kingstead-tracked"
+            }
+          ]
+        }
+      ],
+      "passage": "done"
+    },
+    {
+      "when": [
+        {
+          "heard": "king-goatherd"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Thirty-one,\" says the girl. \"It was forty.\"\n\nShe's got a stick, a crust, and a worried look.\n\n\"I'm Bryony. I do the goats for Kingstead. I'm not to talk to people from Ashfield.\"",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"Why aren't you?\"",
+          "goto": "why"
+        },
+        {
+          "id": "not",
+          "text": "\"I could be from anywhere.\"",
+          "goto": "anywhere"
+        },
+        {
+          "id": "go",
+          "text": "\"Then I won't make you.\"",
+          "end": true
+        }
+      ]
+    },
+    "anywhere": {
+      "text": "Bryony looks at you with pity.\n\n\"You've got Hobb Daley's nails in your boots,\" she says. \"I look at feet all day.\"",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"All right. Why not from Ashfield?\"",
+          "goto": "why"
+        },
+        {
+          "id": "go",
+          "text": "Take your boots elsewhere",
+          "end": true
+        }
+      ]
+    },
+    "why": {
+      "text": "\"Because the reeve goes red.\" She breaks the crust in two, and gives you the smaller bit, and then thinks better of it and gives you the other. \"Nine went up the hill road, the night of the moon. Same as last time. He says it was wolves.\n\n\"Wolves don't take the rope.\"",
+      "choices": [
+        {
+          "id": "ask",
+          "text": "\"I'll ask your reeve about that.\"",
+          "effects": [
+            {
+              "startQuest": "the-goats-of-kingstead"
+            }
+          ],
+          "goto": "ask"
+        },
+        {
+          "id": "where",
+          "text": "\"Where do they go, the nine?\"",
+          "effects": [
+            {
+              "startQuest": "the-goats-of-kingstead"
+            }
+          ],
+          "goto": "where"
+        },
+        {
+          "id": "go",
+          "text": "\"Mind the other thirty-one.\"",
+          "end": true
+        }
+      ]
+    },
+    "where": {
+      "text": "\"There's a stake. Up past Ashfield, by the trees. He ties them there, and he comes down with his hands over his ears.\" She's stopped eating. \"One of them was Button.\"",
+      "effects": [
+        {
+          "setFlag": "a1-knows-goat-stake"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask",
+          "text": "\"I'll talk to him.\"",
+          "goto": "ask"
+        },
+        {
+          "id": "stake",
+          "text": "\"I'll go and look at that stake.\"",
+          "effects": [
+            {
+              "advanceQuest": "the-goats-of-kingstead",
+              "to": "stake"
+            }
+          ],
+          "goto": "stake"
+        }
+      ]
+    },
+    "stake": {
+      "text": "\"She had a bell on,\" says Bryony. \"A blue one. If you see it.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I'll look.\"",
+          "end": true
+        }
+      ]
+    },
+    "ask": {
+      "text": "\"Don't say it was me,\" says Bryony. \"Say it was a wolf.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"It was a wolf.\"",
+          "end": true
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"Thirty-one,\" says Bryony. She's just checked.",
+      "choices": [
+        {
+          "id": "where",
+          "text": "\"Where do the goats get taken?\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-knows-goat-stake"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "startQuest": "the-goats-of-kingstead"
+            }
+          ],
+          "goto": "where"
+        },
+        {
+          "id": "go",
+          "text": "\"Still thirty-one. Good.\"",
+          "end": true
+        }
+      ]
+    },
+    "done": {
+      "text": "\"He told everybody,\" says Bryony. \"He stood on the well. He cried and it went in his beard. My mum gave him a pie, and then she shouted at him.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "kingstead-paid"
+            }
+          ],
+          "text": "\"I got a new goat,\" says Bryony. \"The reeve bought it. He said not to ask.\" She doesn't seem to know what to do with her face. \"So I've not.\""
+        },
+        {
+          "when": [
+            {
+              "flag": "a1-has-blue-bell"
+            }
+          ],
+          "text": "You give her the bell. She holds it by the clapper, so that it can't ring.\n\n\"Button,\" says Bryony. She doesn't cry. She ties it on to the next goat, very tight."
+        },
+        {
+          "when": [
+            {
+              "flag": "kingstead-tracked"
+            },
+            {
+              "not": {
+                "flag": "kingstead-spoke"
+              }
+            }
+          ],
+          "text": "\"You found the stake,\" says Bryony. \"Did you see a bell? A blue one?\" She sees that you did. \"Oh,\" she says. \"All right.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Look after them.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}

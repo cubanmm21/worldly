@@ -1,0 +1,33 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "cave-tally",
+  "title": "Marks on the Stone",
+  "start": "marks",
+  "passages": {
+    "marks": {
+      "text": "Scratches in bundles of six, from the floor up to the height of your belt. Days, you would say. Each bundle has a small moon above it. The last has only four strokes.",
+      "choices": [
+        {
+          "id": "six",
+          "text": "Why six?",
+          "goto": "six"
+        },
+        {
+          "id": "leave",
+          "text": "Leave it",
+          "end": true
+        }
+      ]
+    },
+    "six": {
+      "text": "You hold your hand beside it. Then you think of the hands you have seen today, and count again. Three fingers on each, beside the thumb. It is only how they count.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Take your hand away",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -38,6 +38,7 @@ import {
   type Fighter,
   type Fray,
 } from './fight';
+import { BURNING, kindle, leadsThroughFire, over, problemWithUse, trampled, use } from './ground';
 import { isFree, openingsOn, planMove, type Opening } from './moving';
 import { foilOf, LEAST, strikeOdds, SUREST, type Odds, type Reason } from './odds';
 import { fallDamage, predictPush, push, type PushResult } from './pushing';
@@ -113,6 +114,10 @@ export type FightAction =
   | { readonly type: 'steady'; readonly targetId: string; readonly bandage: boolean }
   /** Drags a downed friend along. */
   | { readonly type: 'drag'; readonly targetId: string; readonly to: Spot }
+  /** Does what can be done with a thing nearby: drags it to safety, or opens it. */
+  | { readonly type: 'use'; readonly propId: string }
+  /** Beats the drum, so that none of their side runs. Only drummers can. */
+  | { readonly type: 'drum' }
   | { readonly type: 'yield' }
   | { readonly type: 'end' };
 
@@ -452,6 +457,15 @@ export function problemWith(bout: Bout, action: FightAction): string | undefined
       if (plan.problem) return plan.problem;
       return plan.cost * DRAG_FACTOR > who.movement ? 'Too far to drag someone.' : undefined;
     }
+    case 'use':
+      return who.action
+        ? problemWithUse(fight, content.props, who, action.propId, ARM_REACH)
+        : needs.action;
+    case 'drum':
+      if (!who.action) return needs.action;
+      return who.foeId !== null && content.foes[who.foeId]?.role === 'drummer'
+        ? undefined
+        : 'There is no drum.';
     case 'yield':
       // Beasts take no prisoners.
       return standing(fight, otherSide(who.side)).some(
@@ -465,18 +479,31 @@ export function problemWith(bout: Bout, action: FightAction): string | undefined
 /** Does something with the fighter whose turn it is. Throws if it is not allowed. */
 export function act(
   fight: Fight,
-  field: Battlefield,
+  land: Battlefield,
   content: FightContent,
   action: FightAction,
 ): Step {
-  const problem = problemWith({ fight, field, content }, action);
+  const problem = problemWith({ fight, field: over(land, fight, content.props), content }, action);
   if (problem !== undefined) throw new Error(problem);
   const draft = structuredClone(fight);
   const events: FightEvent[] = [];
+  const field = over(land, draft, content.props);
   const fray: Fray = { fight: draft, field, content, dice: new Dice(fight.rng), events };
   const who = currentFighter(draft);
   perform(fray, who, action);
   if (!checkEnding(fray) && (action.type === 'end' || !isAble(who))) endTurn(fray);
+  finish(fray);
+  return { fight: draft, events };
+}
+
+/** Goes on with a battle after the conversation that it waited for. */
+export function resume(fight: Fight, land: Battlefield, content: FightContent): Step {
+  const draft = structuredClone(fight);
+  if (draft.battle) draft.battle.scene = null;
+  const events: FightEvent[] = [];
+  const field = over(land, draft, content.props);
+  const fray: Fray = { fight: draft, field, content, dice: new Dice(fight.rng), events };
+  if (!checkEnding(fray) && !isAble(currentFighter(draft))) endTurn(fray);
   finish(fray);
   return { fight: draft, events };
 }
@@ -574,6 +601,24 @@ function perform(fray: Fray, who: Fighter, action: FightAction): void {
       walkAlong(fray, who, plan.way, plan.openings, 'drag', DRAG_FACTOR, target);
       return;
     }
+    case 'use': {
+      who.action = false;
+      const prop = fight.ground.props.find((p) => p.id === action.propId);
+      if (prop) face(who, prop);
+      const ways = use(fray, who, action.propId);
+      if (ways.length === 0) return;
+      events.push({ type: 'stampede', ways: ways.map((way) => [...way]) });
+      for (const { fighter, damage } of trampled(fray, ways, who)) {
+        harm(fray, fighter, damage, 'collision', null);
+        gain(fray, fighter, 'prone', 1);
+      }
+      return;
+    }
+    case 'drum':
+      who.action = false;
+      events.push({ type: 'drummed', who: who.id });
+      gain(fray, who, 'drumming', 1);
+      return;
     case 'yield':
       who.state = 'yielded';
       who.conditions = [];
@@ -675,10 +720,15 @@ function walkAlong(
           together: true,
         });
       }
+      const [start, ...rest] = walked;
+      if (start && leadsThroughFire(fray.fight.ground, fray.content.props, start, rest)) {
+        harm(fray, who, BURNING.crossing, 'burn', null);
+      }
     }
   };
   for (const opening of openings) {
     goTo(opening.at);
+    if (who.state !== 'standing') return;
     const enemy = fighterOf(fray.fight, opening.by);
     if (!isAble(enemy)) continue;
     if (opening.why === 'leaving') enemy.reaction = false;
@@ -747,6 +797,7 @@ function strike(fray: Fray, who: Fighter, target: Fighter, manners: Manners = {}
   const roll = dice.int(1, 100);
   if (roll > odds.chance) {
     events.push({ type: 'missed', by: foilOf(odds, roll), ...blow });
+    if (weapon.ignites) kindle(fray, besideMark(who, target));
     return false;
   }
   const critical = dice.chance(odds.criticalChance);
@@ -762,6 +813,7 @@ function strike(fray: Fray, who: Fighter, target: Fighter, manners: Manners = {}
     ...blow,
   });
   wound(fray, target, damage, weapon.harm, who.id);
+  if (weapon.ignites) kindle(fray, target);
   if (wasDowned) hasten(fray, target, critical ? 2 : 1);
   if (target.state === 'standing') {
     if (dice.chance(weapon.bleeds)) gain(fray, target, 'bleeding', BLEEDING.turns);
@@ -773,6 +825,14 @@ function strike(fray: Fray, who: Fighter, target: Fighter, manners: Manners = {}
   }
   return true;
 }
+
+/** Where something lands that was thrown at someone and missed: a little past them. */
+function besideMark(who: Spot, target: Spot): Spot {
+  const way = toward(who, target);
+  return { x: target.x + way.x * PAST - way.z, z: target.z + way.z * PAST + way.x };
+}
+/** How far past them, in metres. */
+const PAST = 0.8;
 
 /** Shoves someone, with training if they have it and the stamina for it. */
 function shove(fray: Fray, who: Fighter, target: Fighter, aim?: Spot): void {

@@ -33,6 +33,7 @@ const EXHIBITS: Readonly<Record<string, (look: Look) => Promise<Exhibit>>> = {
   houses: async (l) => (await import('./town/exhibits')).houses(l),
   fixtures: async (l) => (await import('./town/exhibits')).fixtures(l),
   army: async (l) => (await import('./town/exhibits')).army(l),
+  wild: async (l) => (await import('./town/exhibits')).wild(l),
   town: async (l) => (await import('./town/exhibits')).town(l),
   trees: async (l) => (await import('./nature/exhibits')).showTrees(l),
   rocks: async (l) => (await import('./nature/exhibits')).showRocks(l),

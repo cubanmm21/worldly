@@ -1,0 +1,43 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-rejoin-sela",
+  "title": "Sela Thorne",
+  "start": "hail",
+  "passages": {
+    "hail": {
+      "text": "You've been looking for her for some time when you see that you're looking at her.",
+      "choices": [
+        {
+          "id": "join",
+          "text": "\"Come back with me.\"",
+          "effects": [
+            {
+              "join": "sela-thorne"
+            }
+          ],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "goto": "up"
+        },
+        {
+          "id": "go",
+          "text": "Nod, and go on",
+          "end": true
+        }
+      ]
+    },
+    "up": {
+      "text": "\"You stood on two twigs,\" says Sela, coming out. \"It was four, last time.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on, on the outsides",
+          "end": true
+        }
+      ]
+    }
+  }
+}

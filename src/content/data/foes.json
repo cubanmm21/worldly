@@ -385,6 +385,633 @@
       "fearsFire": true,
       "robs": false,
       "xp": 12
+    },
+    {
+      "id": "goblin-warrior",
+      "name": "Goblin warrior",
+      "description": "A crow feather behind one ear, and a farmer’s sickle worn thin with sharpening. It has done this before.",
+      "kind": "creature",
+      "attributes": {
+        "might": 3,
+        "grace": 5,
+        "grit": 3,
+        "wits": 3,
+        "will": 2,
+        "charm": 1
+      },
+      "skills": {
+        "melee": 2,
+        "athletics": 2,
+        "stealth": 2
+      },
+      "health": 14,
+      "speed": 10,
+      "height": 0.95,
+      "radius": 0.28,
+      "outfit": {},
+      "natural": "sickle",
+      "hide": 1,
+      "nerve": 30,
+      "cunning": 55,
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 8
+    },
+    {
+      "id": "goblin-forker",
+      "name": "Goblin with a pitchfork",
+      "description": "The pitchfork is twice its height. It has found out what that is good for.",
+      "kind": "creature",
+      "attributes": {
+        "might": 4,
+        "grace": 4,
+        "grit": 3,
+        "wits": 3,
+        "will": 2,
+        "charm": 1
+      },
+      "skills": {
+        "melee": 2,
+        "athletics": 2,
+        "stealth": 2
+      },
+      "health": 15,
+      "speed": 10,
+      "height": 0.95,
+      "radius": 0.28,
+      "outfit": {},
+      "natural": "pitchfork",
+      "hide": 0,
+      "nerve": 30,
+      "cunning": 55,
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 8
+    },
+    {
+      "id": "goblin-archer",
+      "name": "Goblin crossbow",
+      "description": "It has one eye shut already, and a mouth full of bolts.",
+      "kind": "creature",
+      "attributes": {
+        "might": 2,
+        "grace": 5,
+        "grit": 2,
+        "wits": 4,
+        "will": 2,
+        "charm": 1
+      },
+      "skills": {
+        "archery": 3,
+        "athletics": 2,
+        "stealth": 3
+      },
+      "health": 11,
+      "speed": 10,
+      "height": 0.95,
+      "radius": 0.28,
+      "outfit": {},
+      "natural": "goblinCrossbow",
+      "hide": 0,
+      "nerve": 25,
+      "cunning": 70,
+      "role": "archer",
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 10
+    },
+    {
+      "id": "goblin-pyro",
+      "name": "Goblin fire-thrower",
+      "description": "Singed to the skin on one side, and grinning. Clay pots clink on its belt.",
+      "kind": "creature",
+      "attributes": {
+        "might": 2,
+        "grace": 5,
+        "grit": 3,
+        "wits": 3,
+        "will": 4,
+        "charm": 1
+      },
+      "skills": {
+        "archery": 3,
+        "athletics": 2,
+        "stealth": 1
+      },
+      "health": 15,
+      "speed": 10,
+      "height": 0.95,
+      "radius": 0.28,
+      "outfit": {},
+      "natural": "firePots",
+      "hide": 0,
+      "nerve": 55,
+      "cunning": 60,
+      "role": "burner",
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 16
+    },
+    {
+      "id": "goblin-commando",
+      "name": "Goblin commando",
+      "description": "Black with soot from ears to toes, and quite silent. The others wait to see what it does.",
+      "kind": "creature",
+      "attributes": {
+        "might": 4,
+        "grace": 6,
+        "grit": 4,
+        "wits": 4,
+        "will": 4,
+        "charm": 1
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 3,
+        "stealth": 4
+      },
+      "health": 22,
+      "speed": 10,
+      "height": 1.02,
+      "radius": 0.28,
+      "outfit": {},
+      "natural": "twinCleavers",
+      "hide": 1,
+      "nerve": 60,
+      "cunning": 80,
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 20
+    },
+    {
+      "id": "skreel",
+      "name": "Warchief Skreel",
+      "description": "One ear is gone, and an old scar pulls her mouth open on that side. She wears a harness that was made for a plough horse, and she does not shout.",
+      "kind": "creature",
+      "attributes": {
+        "might": 6,
+        "grace": 5,
+        "grit": 6,
+        "wits": 5,
+        "will": 6,
+        "charm": 3
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 3,
+        "stealth": 2
+      },
+      "health": 46,
+      "speed": 9,
+      "height": 1.2,
+      "radius": 0.34,
+      "outfit": {},
+      "natural": "ploughblade",
+      "hide": 3,
+      "nerve": 100,
+      "cunning": 90,
+      "leader": true,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 60
+    },
+    {
+      "id": "nib-the-drum",
+      "name": "Nib the Drum",
+      "description": "A very small goblin behind a very large drum. The others keep looking round to be sure of the sound.",
+      "kind": "creature",
+      "attributes": {
+        "might": 2,
+        "grace": 4,
+        "grit": 3,
+        "wits": 3,
+        "will": 5,
+        "charm": 4
+      },
+      "skills": {
+        "melee": 1,
+        "athletics": 1,
+        "stealth": 1
+      },
+      "health": 24,
+      "speed": 10,
+      "height": 0.88,
+      "radius": 0.28,
+      "outfit": {},
+      "natural": "drumsticks",
+      "hide": 1,
+      "nerve": 60,
+      "cunning": 60,
+      "role": "drummer",
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 24
+    },
+    {
+      "id": "squad-leader",
+      "name": "Squad leader",
+      "description": "Stands where the others can see it is all right to stand.",
+      "kind": "person",
+      "attributes": {
+        "might": 5,
+        "grace": 4,
+        "grit": 4,
+        "wits": 5,
+        "will": 5,
+        "charm": 4
+      },
+      "skills": {
+        "melee": 4,
+        "athletics": 2
+      },
+      "health": 40,
+      "speed": 9,
+      "height": 1.75,
+      "radius": 0.35,
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#33415e", "#8d8672", "#453024"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#4a5058"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#858c94"]
+        },
+        "mainHand": {
+          "piece": "armingSword",
+          "colours": ["#858c94", "#d0a044", "#453024"]
+        },
+        "offHand": {
+          "piece": "heaterShield",
+          "colours": ["#33415e", "#d0a044"]
+        }
+      },
+      "natural": null,
+      "hide": 0,
+      "nerve": 100,
+      "cunning": 75,
+      "role": "shield",
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 0
+    },
+    {
+      "id": "squad-tracker",
+      "name": "Tracker",
+      "description": "Looks at the ground first, and at you second.",
+      "kind": "person",
+      "attributes": {
+        "might": 4,
+        "grace": 5,
+        "grit": 4,
+        "wits": 5,
+        "will": 4,
+        "charm": 3
+      },
+      "skills": {
+        "melee": 3,
+        "archery": 2,
+        "athletics": 3,
+        "stealth": 3
+      },
+      "health": 32,
+      "speed": 9,
+      "height": 1.75,
+      "radius": 0.35,
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#33415e", "#8d8672", "#453024"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#4a5058"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "padding": {
+          "piece": "jerkin",
+          "colours": ["#5a4634", "#453024"]
+        },
+        "mainHand": {
+          "piece": "axe",
+          "colours": ["#858c94", "#85592f", "#858c94"]
+        },
+        "offHand": {
+          "piece": "buckler",
+          "colours": ["#858c94", "#d0a044"]
+        }
+      },
+      "natural": null,
+      "hide": 0,
+      "nerve": 100,
+      "cunning": 75,
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 0
+    },
+    {
+      "id": "squad-archer",
+      "name": "Archer",
+      "description": "Has a wager on the distance already.",
+      "kind": "person",
+      "attributes": {
+        "might": 3,
+        "grace": 5,
+        "grit": 3,
+        "wits": 4,
+        "will": 3,
+        "charm": 4
+      },
+      "skills": {
+        "archery": 3,
+        "athletics": 2,
+        "melee": 1
+      },
+      "health": 28,
+      "speed": 9,
+      "height": 1.75,
+      "radius": 0.35,
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#33415e", "#8d8672", "#453024"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#4a5058"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "padding": {
+          "piece": "jerkin",
+          "colours": ["#5a4634", "#453024"]
+        },
+        "offHand": {
+          "piece": "bow",
+          "colours": ["#85592f", "#453024"]
+        },
+        "belt1": {
+          "piece": "knife",
+          "colours": ["#453024", "#858c94"]
+        }
+      },
+      "natural": null,
+      "hide": 0,
+      "nerve": 100,
+      "cunning": 75,
+      "role": "archer",
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 0
+    },
+    {
+      "id": "squad-spearman",
+      "name": "Spearman",
+      "description": "Holds the spear exactly as the sergeant showed him.",
+      "kind": "person",
+      "attributes": {
+        "might": 4,
+        "grace": 4,
+        "grit": 4,
+        "wits": 3,
+        "will": 4,
+        "charm": 3
+      },
+      "skills": {
+        "melee": 2,
+        "athletics": 2
+      },
+      "health": 30,
+      "speed": 9,
+      "height": 1.75,
+      "radius": 0.35,
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#33415e", "#8d8672", "#453024"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#4a5058"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "head": {
+          "piece": "kettleHelm",
+          "colours": ["#858c94", "#e2d4b2"]
+        },
+        "padding": {
+          "piece": "gambeson",
+          "colours": ["#6a6a66", "#453024"]
+        },
+        "mainHand": {
+          "piece": "spear",
+          "colours": ["#85592f", "#858c94"]
+        }
+      },
+      "natural": null,
+      "hide": 0,
+      "nerve": 100,
+      "cunning": 75,
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 0
+    },
+    {
+      "id": "squad-shield",
+      "name": "Shield bearer",
+      "description": "Takes up a doorway, and the light with it.",
+      "kind": "person",
+      "attributes": {
+        "might": 6,
+        "grace": 3,
+        "grit": 6,
+        "wits": 3,
+        "will": 5,
+        "charm": 2
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 1
+      },
+      "health": 46,
+      "speed": 9,
+      "height": 1.75,
+      "radius": 0.35,
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#33415e", "#8d8672", "#453024"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#4a5058"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "head": {
+          "piece": "kettleHelm",
+          "colours": ["#858c94", "#e2d4b2"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#858c94"]
+        },
+        "mainHand": {
+          "piece": "mace",
+          "colours": ["#858c94", "#453024"]
+        },
+        "offHand": {
+          "piece": "heaterShield",
+          "colours": ["#33415e", "#d0a044"]
+        }
+      },
+      "natural": null,
+      "hide": 0,
+      "nerve": 100,
+      "cunning": 75,
+      "role": "shield",
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 0
+    },
+    {
+      "id": "squad-surgeon",
+      "name": "Field surgeon",
+      "description": "Clean hands, and a bag that is packed so that it can be opened in the dark.",
+      "kind": "person",
+      "attributes": {
+        "might": 3,
+        "grace": 4,
+        "grit": 3,
+        "wits": 5,
+        "will": 5,
+        "charm": 3
+      },
+      "skills": {
+        "melee": 1,
+        "medicine": 4,
+        "athletics": 1
+      },
+      "health": 28,
+      "speed": 9,
+      "height": 1.75,
+      "radius": 0.35,
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#33415e", "#8d8672", "#453024"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#4a5058"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "padding": {
+          "piece": "jerkin",
+          "colours": ["#8d8672", "#453024"]
+        },
+        "mainHand": {
+          "piece": "dagger",
+          "colours": ["#858c94", "#453024"]
+        }
+      },
+      "natural": null,
+      "hide": 0,
+      "nerve": 100,
+      "cunning": 75,
+      "role": "surgeon",
+      "carries": {
+        "bandages": 6,
+        "draughts": 4
+      },
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 0
+    },
+    {
+      "id": "squad-veteran",
+      "name": "Veteran",
+      "description": "Grins at you as if the two of you had been through worse.",
+      "kind": "person",
+      "attributes": {
+        "might": 5,
+        "grace": 4,
+        "grit": 5,
+        "wits": 4,
+        "will": 5,
+        "charm": 4
+      },
+      "skills": {
+        "melee": 4,
+        "athletics": 2
+      },
+      "health": 36,
+      "speed": 9,
+      "height": 1.75,
+      "radius": 0.35,
+      "outfit": {
+        "body": {
+          "piece": "tunic",
+          "colours": ["#33415e", "#8d8672", "#453024"]
+        },
+        "legs": {
+          "piece": "trousers",
+          "colours": ["#4a5058"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#453024"]
+        },
+        "padding": {
+          "piece": "gambeson",
+          "colours": ["#6a6a66", "#453024"]
+        },
+        "mainHand": {
+          "piece": "longsword",
+          "colours": ["#858c94", "#d0a044", "#453024"]
+        }
+      },
+      "natural": null,
+      "hide": 0,
+      "nerve": 100,
+      "cunning": 75,
+      "leader": false,
+      "fearsFire": false,
+      "robs": false,
+      "xp": 0
     }
   ]
 }

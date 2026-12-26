@@ -176,9 +176,11 @@ function addCountries(b: Builder, continent: Continent, cultures: readonly Cultu
     const towns = addRegions(b, id, culture, area);
     const capital = nearest(towns, centroid(area));
     capital.kind = 'city';
+    // Drawn for the Realm too, so that the dice fall the same, though its name never changes.
+    const drawn = b.dice.pick(culture.countryNames);
     b.countries.push({
       id,
-      name: b.dice.pick(culture.countryNames),
+      name: culture.realm ? culture.name : drawn,
       cultureId: culture.id,
       continentId: continent.id,
       capitalId: capital.id,

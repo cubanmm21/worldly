@@ -5,6 +5,7 @@
  *
  * Depends on: three.js, look.ts, random.ts.
  */
+import { FIRE } from './blaze/fire';
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -46,7 +47,7 @@ function smokeMaterial(look: Look): ShaderMaterial {
     transparent: true,
     depthWrite: false,
     blending: NormalBlending,
-    uniforms: { ...look },
+    uniforms: { ...look, ...FIRE },
     vertexShader: /* glsl */ `
         attribute vec3 aRandom;
         uniform float uTime; uniform float uHeight; uniform vec2 uWind;
@@ -98,11 +99,11 @@ export function buildMotes(look: Look): Points {
       transparent: true,
       depthWrite: false,
       blending: AdditiveBlending,
-      uniforms: { ...look },
+      uniforms: { ...look, ...FIRE },
       vertexShader: /* glsl */ `
         attribute vec3 aRandom;
         uniform float uTime; uniform float uHeight; uniform float uNight; uniform vec3 uPlayer; uniform vec2 uWind;
-        uniform float uCaveOpen;
+        uniform float uCaveOpen; uniform vec4 uBlazeAt; uniform float uFireAlive; uniform float uAsh;
         varying float vLight;
         void main() {
           vec3 p = position;
@@ -115,6 +116,8 @@ export function buildMotes(look: Look): Points {
           vLight = mix(0.16, blink * step(aRandom.x, 0.42), uNight);
           // Neither is found in a cave.
           vLight *= 1.0 - uCaveOpen;
+          // Nor near a great fire, nor where one was.
+          vLight *= 1.0 - max(uFireAlive, uAsh) * step(distance(uPlayer.xz, uBlazeAt.xy), uBlazeAt.z * 1.4);
           vec4 seen = viewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * seen;
           gl_PointSize = mix(0.035, 0.085, uNight) * projectionMatrix[1][1] * uHeight * 0.69 / -seen.z;

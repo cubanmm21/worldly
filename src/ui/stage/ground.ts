@@ -19,7 +19,7 @@ import {
 } from 'three';
 import type { Land } from '../../core/land';
 import type { Box, Building } from '../../core/townPlan';
-import { groundColour } from './groundColour';
+import { groundColour, litterAt } from './groundColour';
 import { paintGround, TILE_METRES } from './groundTextures';
 import { CAVE_GLSL, dress, type Look } from './look';
 import { placesOf, type Place } from './places';
@@ -67,7 +67,7 @@ interface Square {
 /** GLSL that paints the ground from its textures. */
 const PAINT = /* glsl */ `
 {
-  // How near a path is, how wooded, how paved, how tilled. Far from the hero none of it is known.
+  // How near a path is, how strewn with leaves (or, below 0, how muddy), how paved, how tilled. Far from the hero none of it is known.
   vec4 place = uAway > 0.5 ? vec4(9.0, 0.0, 0.0, 0.0) : vPlace;
   vec2 at = vWorld.xz / ${TILE_METRES.toFixed(1)};
   // Up close pixels are crisp; far away the jitter would only shimmer.
@@ -98,7 +98,16 @@ const PAINT = /* glsl */ `
   colour = mix(colour, LAYER(7.0), step(0.5, place.w + grain * 0.3));
 
   float sandy = smoothstep(1.3, 0.9, vWorld.y + (lookNoise(vWorld.xz * 0.31) - 0.5) * 0.35 + grain * 0.2) * step(place.x, 90.0);
-  colour = mix(colour, LAYER(4.0), step(0.5, sandy) * (1.0 - path));
+  vec3 shore = LAYER(4.0);
+  // Creeks in a wood have mud for a shore, and gravel under the water.
+  float muddy = smoothstep(0.15, 0.7, -place.y);
+  if (muddy > 0.0) {
+    vec3 gravel = texture(uGround, vec3(at * 2.7, 3.0)).rgb * vec3(0.95, 0.88, 0.74);
+    vec3 mud = dirt * vec3(0.66, 0.68, 0.66);
+    float stony = smoothstep(0.42, 0.1, vWorld.y + lump * 0.5 + grain * 0.15);
+    shore = mix(shore, mix(mud, gravel, step(0.5, stony)), step(0.5, muddy + grain * 0.4));
+  }
+  colour = mix(colour, shore, step(0.5, sandy) * (1.0 - path));
   // Wet at the waterline, darker below it.
   colour *= mix(1.0, 0.66, smoothstep(0.28, 0.02, vWorld.y));
 
@@ -113,6 +122,8 @@ float drift = lookNoise(vWorld.xz * 0.045) * 0.7 + lookNoise(vWorld.xz * 0.21) *
   // Feet and carts keep streets clear.
   snowy *= smoothstep(0.6, 2.6, place.x + drift * 1.5);
   colour = mix(colour, LAYER(5.0), mix(snowy, step(0.5, snowy), near));
+
+  colour = scorched(colour, vWorld, scorchAt(vWorld.xz));
 
   // Broad light and dark patches keep large fields from looking flat.
   colour *= 0.88 + 0.24 * lookNoise(vWorld.xz * 0.021);
@@ -133,12 +144,31 @@ float drift = lookNoise(vWorld.xz * 0.045) * 0.7 + lookNoise(vWorld.xz * 0.21) *
 }
 `;
 
+/** GLSL for embers that go on glowing in burnt ground. */
+const EMBERS = /* glsl */ `
+if (uScorchBox.w > 0.5) {
+  float much = scorchAt(vWorld.xz);
+  float bits = lookNoise(floor(vWorld.xz * 9.0) * 0.43);
+  float beat = lookNoise(vWorld.xz * 0.5 + uTime * 0.35);
+  // From afar they become one faint glow, or they would only flicker.
+  bits = mix(0.05, smoothstep(0.76, 0.97, bits), 1.0 - smoothstep(0.03, 0.12, length(fwidth(vWorld.xz))));
+  totalEmissiveRadiance += vec3(0.75, 0.11, 0.008) * bits * smoothstep(0.55, 0.95, much)
+    * beat * (uFireAlive + 0.05 * uAsh);
+}`;
+
 /** GLSL that cuts off the rock around an open cave a little above the hero's head. */
 const CUT_OFF = /* glsl */ `
 vCut = 0.0;
 if (uCaveOpen > 0.0) {
   vec3 spot = (modelMatrix * vec4(transformed, 1.0)).xyz;
-  float above = spot.y - caveAt(spot.xz).x;
+  // Rock between the hero and the camera is cut off at the knee, or a passage would hide them.
+  vec2 off = spot.xz - uPlayer.xz;
+  vec2 view = normalize(cameraPosition.xz - uPlayer.xz + vec2(0.0001));
+  float along = dot(off, view);
+  float aside = abs(dot(off, vec2(-view.y, view.x)));
+  float nearer = smoothstep(0.4, 1.4, along) * (1.0 - smoothstep(5.0, 8.0, along))
+    * (1.0 - smoothstep(2.0, 4.5, aside));
+  float above = spot.y - caveAt(spot.xz).x + 1.5 * nearer;
   if (above > 0.0) {
     float opening = caveOpening(spot.xz, uPlayer.xz);
     transformed.y -= above * opening;
@@ -170,14 +200,17 @@ const RIPPLES = /* glsl */ `
 /** GLSL that colours water by its depth, with foam along the shore. */
 const WATER = /* glsl */ `
 {
-  float depth = vDepth;
+  float depth = vDepth.x;
+  // Creeks in a wood are brown and quiet: no surf breaks on their shores.
+  float still = vDepth.y;
   vec3 shallow = vec3(0.20, 0.42, 0.40);
   vec3 deep = vec3(0.045, 0.15, 0.22);
   vec3 colour = mix(shallow, deep, smoothstep(0.1, 5.0, depth));
-  float opacity = mix(0.42, 0.95, smoothstep(0.0, 2.2, depth));
+  colour = mix(colour, mix(vec3(0.17, 0.2, 0.12), vec3(0.05, 0.075, 0.055), smoothstep(0.1, 1.6, depth)), still);
+  float opacity = mix(0.42, 0.95, smoothstep(0.0, mix(2.2, 1.3, still), depth));
   vec2 p = floor(vWorld.xz * 9.0) / 9.0;
   float lap = sin(uTime * 0.9 + lookNoise(p * 0.3) * 9.0) * 0.07;
-  float foam = step(depth + lookNoise(p * 2.2 + uTime * 0.12) * 0.22 + lap, 0.21) * step(0.0, depth);
+  float foam = step(depth + lookNoise(p * 2.2 + uTime * 0.12) * 0.22 + lap, 0.21) * step(0.0, depth) * (1.0 - still);
   float streak = step(0.80, lookNoise(vec2(p.x * 0.35 + uTime * 0.18, p.y * 1.9))) * smoothstep(0.4, 1.4, depth) * 0.13;
   float detail = 1.0 - smoothstep(90.0, 320.0, distance(vWorld, cameraPosition));
   colour = mix(colour, vec3(0.86, 0.9, 0.84), clamp(foam * 0.8 + streak, 0.0, 1.0) * detail);
@@ -224,14 +257,19 @@ export class Ground {
       look,
       {
         neverHides: true,
-        vertexHead: 'attribute float aDepth; varying float vDepth;',
+        vertexHead: 'attribute vec2 aDepth; varying vec2 vDepth;',
         vertex: 'vDepth = aDepth;',
-        fragmentHead: 'varying float vDepth;',
+        fragmentHead: 'varying vec2 vDepth;',
         paint: WATER,
         normals: RIPPLES,
         glow: SHEEN,
       },
     );
+  }
+
+  /** What the ground is made of, which is cut off over an open cave. */
+  get material(): MeshStandardMaterial {
+    return this.#groundMaterial;
   }
 
   /** What the roof of a cave is made of: like the ground, but it opens around the hero. */
@@ -248,6 +286,7 @@ export class Ground {
       vertex: `vPlace = aPlace; vSlope = normal; ${vertex}`,
       fragmentHead: `precision highp sampler2DArray; uniform sampler2DArray uGround; ${passed}`,
       paint,
+      glow: EMBERS,
     });
   }
 
@@ -414,7 +453,8 @@ export class Ground {
     const normals = new Float32Array(count * 3);
     const colours = new Float32Array(count * 3);
     const places = new Float32Array(count * 4);
-    const depths = new Float32Array(count);
+    // How deep water is, and how still.
+    const depths = new Float32Array(count * 2);
     const colour = new Color();
     const towns = this.#townsNear(node);
     // Coarse squares are never seen from inside.
@@ -447,10 +487,10 @@ export class Ground {
         // The floors of caves are bare earth, up to their walls.
         const hollow = isByCave ? land.sites.caveAt(x, z)?.hollow : undefined;
         if (hollow) place.path = Math.min(place.path, hollow.roofed, hollow.open + 0.4);
-        // Forest floors are strewn with leaves.
-        const woods = ground.terrain[1] ?? 0;
-        places.set([place.path, woods, place.paved, place.soil], n * 4);
-        depths[n] = -height;
+        // Forest floors are strewn with leaves, and creeks run through mud.
+        const litter = litterAt(ground);
+        places.set([place.path, litter, place.paved, place.soil], n * 4);
+        depths.set([-height, Math.max(0, -litter)], n * 2);
       }
       yield;
     }
@@ -465,11 +505,11 @@ export class Ground {
           [normals, 3],
           [colours, 3],
           [places, 4],
+          [depths, 2],
         ] as const) {
           array.copyWithin(n * width, from * width, (from + 1) * width);
         }
         positions[n * 3 + 1] = (positions[n * 3 + 1] as number) - drop;
-        depths[n] = depths[from] as number;
       }
     }
     yield;
@@ -498,7 +538,7 @@ export class Ground {
       water.setIndex(this.#index);
       water.setAttribute('position', new BufferAttribute(flat, 3));
       water.setAttribute('normal', new BufferAttribute(up, 3));
-      water.setAttribute('aDepth', new BufferAttribute(depths, 1));
+      water.setAttribute('aDepth', new BufferAttribute(depths, 2));
       water.computeBoundingSphere();
       const surface = new Mesh(water, this.#waterMaterial);
       surface.receiveShadow = true;

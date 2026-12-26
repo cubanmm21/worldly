@@ -34,6 +34,8 @@ export interface Quality {
   readonly figureRange: number;
   /** How far hair, gear, and cloaks of other people move by themselves, in metres from the camera. */
   readonly looseRange: number;
+  /** The share of the flames, smoke, and sparks of a great fire that is drawn. */
+  readonly fire: number;
   /** The most frames drawn in a second. */
   readonly mostFrames: number;
   /** Whether bright things glow. */
@@ -64,6 +66,7 @@ export const PRESETS: Readonly<Record<PresetName, Quality>> = {
     folk: 0.5,
     figureRange: 12,
     looseRange: 0,
+    fire: 0.45,
     mostFrames: 240,
     glow: true,
     focusBlur: false,
@@ -83,6 +86,7 @@ export const PRESETS: Readonly<Record<PresetName, Quality>> = {
     folk: 0.75,
     figureRange: 20,
     looseRange: 18,
+    fire: 0.7,
     mostFrames: 240,
     glow: true,
     focusBlur: true,
@@ -102,6 +106,7 @@ export const PRESETS: Readonly<Record<PresetName, Quality>> = {
     folk: 1,
     figureRange: 34,
     looseRange: 34,
+    fire: 1,
     mostFrames: 240,
     glow: true,
     focusBlur: true,
@@ -121,6 +126,7 @@ export const PRESETS: Readonly<Record<PresetName, Quality>> = {
     folk: 1,
     figureRange: 60,
     looseRange: 50,
+    fire: 1,
     mostFrames: 240,
     glow: true,
     focusBlur: true,

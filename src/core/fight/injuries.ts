@@ -19,6 +19,7 @@ export const CAUSES = [
   'fall',
   'collision',
   'water',
+  'burn',
 ] as const;
 /** Schema for what hurt someone. */
 export const causeSchema = z.enum(CAUSES);

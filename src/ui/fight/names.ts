@@ -30,10 +30,12 @@ export function namesOf(
 ): Names {
   const plain = fight.fighters.map((f) => {
     const first = f.name.split(' ')[0] ?? f.name;
-    // Someone of the story has a name of their own, not that of their kind.
+    // Someone of the story has a name of their own, not that of their kind. Friends go by
+    // the first, as characters do.
     const kind = kinds[f.foeId ?? '']?.name;
-    const foe = f.foeId !== null && (kind === undefined || kind === f.name);
-    return { id: f.id, foe, name: f.foeId === null ? first : f.name };
+    const foe = f.foeId !== null && !f.proper && (kind === undefined || kind === f.name);
+    const isFriend = f.foeId === null || (f.proper && f.ally);
+    return { id: f.id, foe, name: isFriend ? first : f.name };
   });
   const names = new Map<string, Name>();
   for (const { id, foe, name } of plain) {

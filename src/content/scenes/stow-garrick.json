@@ -1,0 +1,179 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "stow-garrick",
+  "title": "Garrick Stoll",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "stow-garrick"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Trial members on the bench,\" says the man on the bench. He's fifty if he's a day, and he moves up to make room. \"Garrick Stoll. I've been on trial for nine days. I was told to wait here for something suitable to my experience.\"\n\nHe seems to be having the time of his life.",
+      "choices": [
+        {
+          "id": "exp",
+          "text": "\"What is your experience?\"",
+          "goto": "exp"
+        },
+        {
+          "id": "hero",
+          "text": "\"{name}, of Ashfield. On trial as well.\"",
+          "goto": "peer"
+        },
+        {
+          "id": "go",
+          "text": "\"Good luck, Garrick.\"",
+          "end": true
+        }
+      ]
+    },
+    "exp": {
+      "text": "\"I told her thirty-one years. Sergeant for twelve of it.\" He leans over, confidingly. \"She wrote, 'Some.'\"",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"What made you leave the Army?\"",
+          "goto": "why"
+        },
+        {
+          "id": "come",
+          "text": "\"I've something that might be suitable.\"",
+          "goto": "offer"
+        },
+        {
+          "id": "go",
+          "text": "\"I'll leave you to wait.\"",
+          "end": true
+        }
+      ]
+    },
+    "peer": {
+      "text": "\"Then we're the same rank!\" says Garrick, delighted. \"I've not had that since I was eighteen. Go on, tell me to fetch something.\"",
+      "choices": [
+        {
+          "id": "exp",
+          "text": "\"What did you do, before?\"",
+          "goto": "exp"
+        },
+        {
+          "id": "come",
+          "text": "\"I'll tell you to come to Ashfield.\"",
+          "goto": "offer"
+        },
+        {
+          "id": "go",
+          "text": "\"Hold this bench.\"",
+          "end": true
+        }
+      ]
+    },
+    "why": {
+      "text": "It's as if somebody had moved a lamp. He's still smiling, but there's less of him behind it.\n\n\"I'd finished,\" says Garrick.\n\nHe finds a thread on his cuff, and attends to it.",
+      "choices": [
+        {
+          "id": "come",
+          "text": "\"I could use somebody who's stood in a line.\"",
+          "goto": "offer"
+        },
+        {
+          "id": "go",
+          "text": "Leave him the thread",
+          "end": true
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"Still suitable,\" says Garrick, from the bench. \"Still waiting.\"",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"Why did you leave the Army?\"",
+          "once": true,
+          "goto": "why"
+        },
+        {
+          "id": "come",
+          "text": "\"Come back to Ashfield with me.\"",
+          "goto": "offer"
+        },
+        {
+          "id": "go",
+          "text": "\"Mind the bench.\"",
+          "end": true
+        }
+      ]
+    },
+    "offer": {
+      "text": "\"Ashfield. That's where the three companies went by to.\" He looks at the door for a time. \"Whose?\"\n\n\"Captain Vane's.\"\n\n\"Ah,\" says Garrick. \"I served under him, once. He'll not remember.\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"Then come and be forgotten.\"",
+          "effects": [
+            {
+              "join": "garrick-stoll"
+            }
+          ],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "goto": "joined"
+        },
+        {
+          "id": "sure",
+          "text": "\"You needn't, if you'd sooner not.\"",
+          "goto": "sure"
+        },
+        {
+          "id": "go",
+          "text": "\"Think it over.\"",
+          "end": true
+        }
+      ]
+    },
+    "sure": {
+      "text": "\"No,\" he says, slowly. \"No, I think I need.\" He gets up off the bench. It takes two goes. \"I told her I'd do whatever I was sent to do. I've got a page in a book that says that I'm willing.\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"Then come on.\"",
+          "effects": [
+            {
+              "join": "garrick-stoll"
+            }
+          ],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "goto": "joined"
+        },
+        {
+          "id": "go",
+          "text": "\"Sleep on it first.\"",
+          "end": true
+        }
+      ]
+    },
+    "joined": {
+      "text": "He takes his spear from behind the door, and gives the bench a pat.\n\n\"Odile!\" he calls. \"I've been found suitable!\"\n\n\"About time,\" says a voice from behind a ledger.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Hold the door for him",
+          "end": true
+        }
+      ]
+    }
+  }
+}

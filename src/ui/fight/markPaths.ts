@@ -34,6 +34,9 @@ export const MARK_PATHS: Readonly<Record<MarkId, string>> = {
   pinned: 'M7 1 H9 V8 H12.5 L8 13 L3.5 8 H7 Z M1 13.5 H15 V15 H1 Z',
   // A feather.
   nimble: 'M14 1 C7 1 3 5 3 11 L1 15 L3 14 L5 12 C11 12 14 8 14 1 Z',
+  // A drum, with its lacing.
+  drumming:
+    'M2 4 C2 1.5 14 1.5 14 4 V12 C14 14.5 2 14.5 2 12 Z M3.5 6 V11.6 L6 7 Z M6.8 7.2 L8 12.4 L9.2 7.2 Z M12.5 6 V11.6 L10 7 Z',
   // Two arrowheads, away.
   fleeing: 'M1 2 L8 8 L1 14 V10 L3.5 8 L1 6 Z M8 2 L15 8 L8 14 V10 L10.5 8 L8 6 Z',
 };

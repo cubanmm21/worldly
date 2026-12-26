@@ -52,6 +52,8 @@ const NIGHT_OWLS = 0.2;
 const REST = [3, 16] as const;
 /** How quickly they turn, per second. */
 const TURNING = 7;
+/** How much faster than usual people walk when they come to talk to the hero. */
+const HURRY = 1.9;
 /** Metres kept between people. */
 const ELBOW_ROOM = 0.75;
 
@@ -78,6 +80,8 @@ interface Walking extends Person {
   indoors: boolean;
   /** For residents: the spot they were last sent to. */
   sentTo?: Step;
+  /** For residents: where someone has them come for as long as they talk, and which way they face. */
+  called?: { readonly to: Step; readonly face: number } | undefined;
   /** Seconds since they were last animated. */
   stale: number;
   /** Which frames are theirs, when not all are. */
@@ -255,6 +259,16 @@ export class Crowd {
     if (bed && person.way.length === 0) person.indoors = true;
   }
 
+  /** Has a resident come to a spot to talk to someone at `x`, `z`. With nobody, all go back. */
+  call(person: Person | undefined, to?: Step, x = 0, z = 0): void {
+    for (const walking of this.#people) {
+      walking.called =
+        walking === person && to
+          ? { to: { x: to.x, z: to.z }, face: Math.atan2(x - to.x, z - to.z) }
+          : undefined;
+    }
+  }
+
   /** Turns someone toward a spot and has them stop for a while. */
   greet(person: Person, x: number, z: number): void {
     const walking = this.#people.find((p) => p === person);
@@ -407,20 +421,20 @@ export class Crowd {
     if (person.resident) {
       const place = residents.find((r) => r.resident === person.resident);
       if (!place) return;
-      const { x, z } = place;
+      const { x, z } = person.called?.to ?? place;
       if (person.sentTo?.x === x && person.sentTo.z === z) {
-        person.indoors = place.indoors;
+        person.indoors = place.indoors && !person.called;
         return;
       }
       if (this.#seeking) return;
       person.indoors = false;
       person.sentTo = { x, z };
-      person.face = Math.atan2(place.faceX, place.faceZ);
+      person.face = person.called?.face ?? Math.atan2(place.faceX, place.faceZ);
       if (Math.hypot(x - person.x, z - person.z) > TOO_FAR_TO_WALK) {
         Object.assign(person, { x, z });
         return;
       }
-      this.#seeking = { person, work: seekWay(this.#land, person, place), bed: false };
+      this.#seeking = { person, work: seekWay(this.#land, person, { x, z }), bed: false };
       return;
     }
     person.rest -= seconds;
@@ -459,7 +473,7 @@ export class Crowd {
       const dx = next.x - person.x;
       const dz = next.z - person.z;
       const left = Math.hypot(dx, dz);
-      speed = person.pace;
+      speed = person.pace * (person.called ? HURRY : 1);
       const step = Math.min(left, speed * seconds);
       if (left > 0.001) {
         person.x += (dx / left) * step;

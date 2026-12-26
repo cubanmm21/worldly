@@ -1,0 +1,48 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "cave-loot",
+  "title": "What They Took",
+  "start": "heap",
+  "passages": {
+    "heap": {
+      "text": "Spoons. A mirror. Eleven left boots. A christening cup with the name filed off, badly. Whoever sorted this had no idea what any of it was for, and kept the shiny things on top.",
+      "choices": [
+        {
+          "id": "silver",
+          "text": "Look for coins",
+          "goto": "coins",
+          "when": [
+            {
+              "not": {
+                "flag": "p-cave-silver"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "silver": 14
+            },
+            {
+              "setFlag": "p-cave-silver"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "text": "Leave it",
+          "end": true
+        }
+      ]
+    },
+    "coins": {
+      "text": "Fourteen silver, in a child's sock. They were at the very bottom. It does not look as if anyone here thought them worth much.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Put the sock back",
+          "end": true
+        }
+      ]
+    }
+  }
+}

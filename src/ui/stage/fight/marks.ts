@@ -39,6 +39,7 @@ const SHADE = {
 const INK = {
   party: '#f4e2a8',
   foes: '#d2502f',
+  friends: '#8fc4d6',
   way: '#f4e2a8',
   bad: '#c9422b',
   dark: 'rgb(24 16 10 / 0.75)',
@@ -47,7 +48,8 @@ const INK = {
 /** A ring under someone. */
 export interface Ring extends Spot {
   readonly radius: number;
-  readonly side: 'party' | 'foes';
+  /** Friends fight on the party's side, and nobody plays them. */
+  readonly side: 'party' | 'foes' | 'friends';
   /** Whose turn it is. */
   readonly acting: boolean;
   /** Whom a click would strike. */
@@ -282,6 +284,14 @@ export class Marks {
         const angle = Math.PI / 4 + (i * Math.PI) / 2;
         const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
         g.fillRect(cx + dx * (wide + 1.5) - 1.5, cy + dy * (wide + 1.5) - 1.5, 3, 3);
+      }
+    }
+    // Friends have a ring with a stud on each side.
+    if (side === 'friends') {
+      for (const way of [-1, 1]) {
+        g.beginPath();
+        g.arc(cx + way * (wide + 1), cy, 2.4, 0, Math.PI * 2);
+        g.fill();
       }
     }
     if (acting) this.#circle(cx, cy, wide + 4.5, colour, 1.2, [5, 5]);

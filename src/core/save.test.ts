@@ -138,7 +138,7 @@ describe('parseSave rejects bad input', () => {
     };
     expect(load({ scene: { sceneId: 'crossroads', passageId: 'shrine' } }).scene).toBeNull();
     expect(load({ scene: { sceneId: 'courier', passageId: 'gone' } }).scene).toBeNull();
-    const waiting = { id: 'old', sceneId: 'road-bad-tooth', x: 1, z: 1 };
+    const waiting = { id: 'courier', sceneId: 'courier', x: 1, z: 1, hails: 15 };
     expect(load({ encounters: [waiting] }).encounters).toEqual([]);
   });
 });

@@ -95,7 +95,8 @@
                   "marked",
                   "blinded",
                   "pinned",
-                  "nimble"
+                  "nimble",
+                  "drumming"
                 ],
                 "description": "The condition."
               },

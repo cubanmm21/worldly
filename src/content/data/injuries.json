@@ -140,6 +140,19 @@
       "skills": {
         "athletics": -2
       }
+    },
+    {
+      "id": "burns",
+      "name": "Burns",
+      "description": "The skin is tight and will not let you forget it. Cold water helps, for a while.",
+      "causes": ["burn"],
+      "weight": 8,
+      "severe": true,
+      "days": 18,
+      "skills": {
+        "athletics": -1,
+        "melee": -1
+      }
     }
   ]
 }

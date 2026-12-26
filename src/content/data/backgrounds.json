@@ -4,170 +4,156 @@
     {
       "id": "farmer",
       "name": "Farmer",
-      "description": "You worked the land from dark to dark, and can read a sky, a soil, and a sick cow. One bad harvest too many sent you to the road.",
+      "description": "You worked your family’s strip on the north side, from dark to dark. You can read a sky, a soil, and a sick cow. The barley there burned in the autumn.",
       "skills": {
         "survival": 1,
         "athletics": 1
       },
       "silver": 25,
-      "errand": "Last spring you lent a plough team to a cousin's farm outside {place}. No team came back, and no word. You have come to ask.",
-      "seal": "It is pressed with an ear of wheat. That was the mark of the lord who took your farm, and he has been dead four years."
+      "errand": "You dug your own fields over in the spring, and found the ash went down a hand deep. Nobody in {place} was going to be asked twice. So you walked to the lodge, and asked for help yourself."
     },
     {
       "id": "artisan",
-      "name": "Artisan",
-      "description": "You learned a trade at a master's bench: joints, solder, or thread. You left by the window one night, with good hands and a few good tools.",
+      "name": "Wheelwright",
+      "description": "You learned joints, spokes, and patience at the bench behind the smithy. There is hardly a cart in Ashfield that you have not mended.",
       "skills": {
         "lore": 1,
         "stealth": 1
       },
       "silver": 40,
-      "errand": "Your old master has died, and left you the bench you once ran away from. It is in a workshop in {place}, and you have come to claim it.",
-      "seal": "It is pressed with a pair of dividers: your master's mark. You broke that stamp yourself, the night you left."
+      "errand": "You have made four new barn doors this year, and all four are gone. You laid down the plane, left {place} by the south road, and asked the lodge for something other than a door."
     },
     {
       "id": "acolyte",
-      "name": "Acolyte",
-      "description": "You served at shrines: lit the lamps, walked the pilgrim roads, and learned which prayers people mean.",
+      "name": "Lamplighter",
+      "description": "You kept the lamps of Ashfield’s shrine, swept its floor, and learned which prayers people mean.",
       "skills": {
         "survival": 1,
         "lore": 1
       },
       "silver": 20,
-      "errand": "You were asked to walk to the shrine at {place} and light its lamps for a month, because the keeper there has stopped writing.",
-      "seal": "It is pressed with a lamp. Shrines seal the names of the dead with it, and nothing else."
+      "errand": "People in {place} have been praying for the same thing for ten months. It seemed to you that somebody ought to go and fetch it."
     },
     {
       "id": "hunter",
       "name": "Hunter",
-      "description": "You fed a village from the forest, with a bow and a great deal of patience. The lord who owned the forest was not always told.",
+      "description": "You fed half of Ashfield from the edge of the North Wood, with a bow and a great deal of patience. The Crown’s wardens were not always told.",
       "skills": {
         "archery": 1,
         "stealth": 1
       },
       "silver": 15,
-      "errand": "Something has been taking stock around {place}, and they pay for tracks as well as hides. It is work, and nobody there knows you.",
-      "seal": "It is pressed with a stag. You last saw that stag on the badge of a forester, on the day he chose not to see you."
+      "errand": "The birds have gone from your side of the wood. You told them so in {place}, and saw that they knew. Then you walked to the lodge, to tell somebody who did not."
     },
     {
       "id": "soldier",
-      "name": "Soldier",
-      "description": "You carried a spear in somebody's war for years, and you left before the war did. You still count the people in every room.",
+      "name": "Levy spear",
+      "description": "When the Crown called for one spear from Ashfield, the lot fell on you. You served two summers on a wall, came home, and still count the people in every room.",
       "skills": {
         "melee": 1,
         "athletics": 1
       },
       "silver": 20,
-      "errand": "A man from your old company lies buried at {place}. You carried his boots and his pay for a year before you went looking for the grave.",
-      "seal": "It is pressed with the number of your old company. There is nobody left in it to write."
+      "errand": "You have kept watch in {place} with nine neighbours and four spears. You know what that is worth. So you went to the lodge, to ask for a fifth."
     },
     {
       "id": "noble",
-      "name": "Noble",
-      "description": "You were raised to silver plate, dancing, and the law. The plate has been sold since. The name still opens doors, and starts fights.",
+      "name": "Last of the manor",
+      "description": "Your family held Ashfield’s manor, until the roof went, and then the money. You were taught dancing and the law in a farmhouse kitchen. People still move over for you on the bench.",
       "skills": {
         "persuasion": 1,
         "lore": 1
       },
       "silver": 80,
-      "errand": "Your family once held the land around {place}. An old steward there says he kept something back for you, and will hand it to nobody else.",
-      "seal": "It is pressed with your own family's arms. The ring that makes that mark was sold along with the plate."
+      "errand": "There was a time when {place} would have sent for your grandfather. They were too kind to say so. You put on the good coat, and went to the lodge in his place."
     },
     {
       "id": "merchant",
-      "name": "Merchant",
-      "description": "You bought in one town and sold in the next, and never once paid full price. You know what everything is worth, and what people will say it is.",
+      "name": "Grain dealer",
+      "description": "You bought Ashfield’s barley and sold it in Stowbridge, and never once paid full price. You know what everything is worth, and what people will say it is.",
       "skills": {
         "persuasion": 1,
         "survival": 1
       },
       "silver": 60,
-      "errand": "A buyer in {place} has owed you for forty bolts of cloth since autumn. It is a small village. You will find the one with new curtains.",
-      "seal": "It is pressed with a pair of scales. You know the house. It went under owing everyone, and you told people first."
+      "errand": "You went through your books, and there is nothing left in {place} to sell. That is what you told the lodge, in figures. It was the figures that got you the chair."
     },
     {
       "id": "urchin",
-      "name": "Street thief",
-      "description": "You grew up in alleys and markets, one hand out and one hand busy. You were good at it. That was the problem.",
+      "name": "Stray",
+      "description": "Nobody in Ashfield knows whose you were. You were raised by every kitchen in turn, one hand out and one hand busy. You know each loose board in the village.",
       "skills": {
         "stealth": 1,
         "persuasion": 1
       },
       "silver": 10,
-      "errand": "The one who taught you to pick a lock has gone honest and settled in {place}. You did not believe it, so you have come to look.",
-      "seal": "It is pressed with a plain thumb. You know the scar across it. It belongs to somebody you left behind on a roof."
+      "errand": "{place} fed you when it had no need to. Now there is not enough to feed anyone. You had never owed anybody before, and you found that you could not sit still with it."
     },
     {
       "id": "novice",
-      "name": "Infirmarian",
-      "description": "You worked in an infirmary: boiled the linen, held the bowl, and in the end held the needle.",
+      "name": "Healer’s hand",
+      "description": "You boiled the linen in the healer’s house, held the bowl, and in the end held the needle.",
       "skills": {
         "medicine": 1,
         "lore": 1
       },
       "silver": 20,
-      "errand": "The healer at {place} asked your infirmary for another pair of hands. You were the pair that could be spared.",
-      "seal": "It is pressed with a poppy. The infirmary used that stamp for one thing: telling a family."
+      "errand": "You ran out of clean linen in {place} on the night of the last raid, and out of thread a little after. In the morning you set out for the lodge, with your hands still smelling of vinegar."
     },
     {
       "id": "sailor",
-      "name": "Sailor",
-      "description": "You hauled rope on two seas, and can sleep standing up. Your last ship went down, or so you tell it.",
+      "name": "Fisher",
+      "description": "Ashfield is a day from the sea, and your family has always walked it. You hauled nets in summer and salted in winter, and you can sleep standing up.",
       "skills": {
         "athletics": 1,
         "melee": 1
       },
       "silver": 35,
-      "errand": "A shipmate used to talk about {place}, and a door with a blue lintel. He never got there. You said that you would.",
-      "seal": "It is pressed with an anchor and three stars. You watched that stamp go down with the ship, and the man who held it."
+      "errand": "You came home from the boats to {place}, with fish for forty, and found them eating the seed corn. You did not even unpack. You asked where the lodge was."
     },
     {
       "id": "scribe",
       "name": "Scribe",
-      "description": "You wrote other people's letters, wills, and lies in a clean hand. You remember all of them.",
+      "description": "You wrote Ashfield’s letters, wills, and quarrels in a clean hand. You remember all of them.",
       "skills": {
         "lore": 1,
         "persuasion": 1
       },
       "silver": 45,
-      "errand": "Someone in {place} wants old records copied, pays well, and would not say why by letter. You have never been able to leave that alone.",
-      "seal": "It is pressed with a quill. It is a good copy of the stamp you used to use for other people's lies."
+      "errand": "You copied out six letters for the elder of {place}, asking for help, each a little plainer than the last. The seventh you decided to say aloud, in person, at the lodge."
     },
     {
       "id": "performer",
-      "name": "Performer",
-      "description": "You sang, juggled, and fell off things for a living. You can hold a crowd, and you know the moment when it turns.",
+      "name": "Fiddler",
+      "description": "You played at every wedding and every wake in Ashfield, and fell off the barn stage twice. You can hold a crowd, and you know the moment when it turns.",
       "skills": {
         "persuasion": 1,
         "athletics": 1
       },
       "silver": 30,
-      "errand": "The tavern in {place} has promised you a week of evenings, a bed, and supper. After the last town, you have not told them your real name.",
-      "seal": "It is pressed with a laughing mask. Somebody in the crowd wore that on a ring, the night it all went wrong."
+      "errand": "Nobody in {place} has asked you for a tune since the autumn. The quiet was the worst of it. You put the fiddle on its nail, and went to fetch some noise."
     },
     {
       "id": "miner",
-      "name": "Miner",
-      "description": "You cut ore by candlelight and learned to listen to rock. Small spaces do not frighten you. Quiet ones do.",
+      "name": "Well-digger",
+      "description": "You dug Ashfield’s wells and drains, by candlelight, and learned to listen to the ground. Small spaces do not frighten you. Quiet ones do.",
       "skills": {
         "athletics": 1,
         "medicine": 1
       },
       "silver": 30,
-      "errand": "Three of your old crew went to dig a well at {place}, and wrote that the ground there sounded odd. Then they stopped writing.",
-      "seal": "It is pressed with a pick and a lamp. The same mark is cut over a gallery that you helped to close, with people still in it."
+      "errand": "From the bottom of a well in {place} you can hear who walks about at night. You counted the feet, climbed out, and set off for the lodge without going home to wash."
     },
     {
       "id": "guard",
-      "name": "Town guard",
-      "description": "You walked the walls and broke up the fights, and knew every door in town by its knock.",
+      "name": "Night watch",
+      "description": "You walked Ashfield’s lanes with a lantern and a rattle, and knew every door by its knock.",
       "skills": {
         "melee": 1,
         "persuasion": 1
       },
       "silver": 35,
-      "errand": "A man you let go once, against orders, sent word that he is settled in {place} and would like to thank you. You would like to be sure.",
-      "seal": "It is pressed with a key. Your captain carried it, until the morning they found the gate open and him gone."
+      "errand": "You shook the rattle on eleven nights this year. Each time {place} came out in its nightshirt and stood beside you. You thought that they deserved more than a rattle."
     }
   ]
 }

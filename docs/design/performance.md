@@ -81,9 +81,38 @@ a headless browser at the same size, while other work ran on the same machine:
 It costs about the same, because small parts (`Mason.detail`) are left out beyond 85 m, crops far
 away are one long low row each, and the model is cut into blocks that are culled by themselves.
 
+When the wild land was given its own growth and places (2026-12-26), in a headless browser while
+other work ran on the same machine, so that times differ by a few milliseconds between runs:
+
+| Scene (hero on the wood path) | Before: whole | Draws, triangles | After: whole / work | Draws, triangles |
+|---|---|---|---|---|
+| South wood | 9.2, 12.1 | 297, 0.93 M | 14.9, 17.6 / 9.6, 11.6 | 260, 1.02 M |
+| Ford | 6.8, 9.4 | 329, 1.09 M | 11.7, 15.3 / 6.9, 9.0 | 278, 1.21 M |
+| Middle | 9.0, 11.2 | 330, 1.12 M | 10.5, 12.1 / 6.3, 7.7 | 297, 1.35 M |
+| North | 9.5, 13.0 | 321, 1.27 M | 12.3, 17.5 / 7.7, 11.4 | 312, 1.58 M |
+| Crest, looking south | - | - | 17.1, 23.7 / 11.6, 18.4 | 636, 1.75 M |
+
+The south wood was measured first in its sitting, and a profile shows that the map of the world was
+still being surveyed behind it. The crest looks over the whole village, and is the dearest view.
+
 Low draws the village with 0.48 M triangles and the forest with 0.83 M. Runs
 differ by up to a millisecond or two, so the village has not changed: it is
 bound by its figures and draws, which is where to look next.
+
+The Rooks' Hollow at 8:00, with 25 goblins about, on a machine that was busy with other work
+(median of 200 frames, waited for; the window of the browser pane):
+
+| Scene | Rough camp | Finished camp |
+|---|---|---|
+| From the rim | 11.2 ms, 305 draws, 1.21 M | 12.7 and 13.7 ms, 380 draws, 1.48 M |
+| In the middle, in a fight | 18.9 ms, 308 draws, 1.21 M | 22.5 and 18.4 ms, 365 draws, 1.44 M |
+| Far room of the cave, night, no goblins | not measured | 10.0 ms, 307 draws, 1.44 M |
+
+The battle itself, there, with 15 standing and 31 bodies in view (window 1482 x 1249): 12.8 to 13.4 ms
+for a frame, 413 draws, 1.69 M triangles. Without its bodies 11.6 ms, 339 draws. Its own work takes about
+5.7 ms of a frame: posing, and up to 3 ms of thinking while others act. Two things were wasteful: four
+goats in their pen were 72 meshes, each drawn again for its shadow, and are 4 now; and dead goblins
+were posed anew in every frame, and now rest.
 
 Found by measuring, and worth remembering:
 
@@ -94,6 +123,9 @@ Found by measuring, and worth remembering:
   in one frame. Both are now spread out (`seekWay`, `raiseFigure`).
 - Shaders were thrown away with the last town in reach, and compiled again at
   the next. Materials shared by many are now kept as long as the world is.
+
+**The great fire** draws less than the whole village, but takes about 3 ms more from the hill:
+[fire.md](fire.md#measured).
 
 ## What we do, in order
 

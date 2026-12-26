@@ -8,7 +8,8 @@
  * out/hair.png, each picture out/hair-<name>.png. `--crop=x,y,w,h` keeps part
  * of each, and `--columns=3` sets the width of the sheet. Shader errors are
  * printed. `out/` is not kept in git. `--size=500,800` takes them in a window of
- * another size, and `show=play` shows the real game (src/ui/playExhibit.ts).
+ * another size, and `show=play` shows the real game (src/ui/playExhibit.ts);
+ * `--patience=120` gives slow pages that many more seconds.
  *
  * It starts its own server, without live reload, so that saving a file never
  * spoils a picture. Set BROWSER to a Chromium browser if Edge is elsewhere.
@@ -42,6 +43,8 @@ const SIZE = option('size', '1200,800').split(',').map(Number);
 const crop = option('crop', `0,0,${SIZE.join(',')}`)
   .split(',')
   .map(Number);
+/** How many more seconds a page may take, for a battle played halfway. */
+const PATIENCE = Number(option('patience', 0));
 const columns = Number(option('columns', Math.min(3, shots.length)));
 const home = mkdtempSync(join(tmpdir(), 'worldly-pictures-'));
 mkdirSync(dirname(resolve(out)), { recursive: true });
@@ -57,12 +60,12 @@ const shoot = (slot, url, file, [width, height]) =>
       '--force-device-scale-factor=1',
       `--window-size=${width},${height}`,
       '--hide-scrollbars',
-      '--virtual-time-budget=5000',
+      `--virtual-time-budget=${5000 + PATIENCE * 1000}`,
       '--enable-logging=stderr',
       `--screenshot=${resolve(file)}`,
       url,
     ]);
-    const stop = setTimeout(() => run.kill(), 50_000);
+    const stop = setTimeout(() => run.kill(), 50_000 + PATIENCE * 1000);
     run.stderr.on('data', (text) => {
       for (const line of String(text).split('\n')) {
         if (/CONSOLE.*(error|warn)/i.test(line) && !HARMLESS.test(line)) {

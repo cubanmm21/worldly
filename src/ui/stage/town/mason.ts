@@ -83,6 +83,8 @@ export const PARTS = {
   /** Crops as they look from afar, and up close. One gives way to the other in the distance. */
   farCrop: 6,
   nearCrop: 7,
+  /** What is only there once its building has burnt (blaze/ruins.ts). */
+  ruin: 8,
 } as const;
 /** What a face is part of. */
 export type Part = keyof typeof PARTS;

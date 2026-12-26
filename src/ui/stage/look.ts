@@ -1,12 +1,13 @@
 /**
  * The look: what every surface in the 3D world has in common. `dress` adds it
  * to a three.js material: haze in the distance, fog of war, muted colours
- * where the player is not looking, and wind for things that sway.
+ * where the player is not looking, wind for things that sway, and the light of a
+ * great fire (blaze/fire.ts).
  *
  * All dressed materials share one set of values (`Look`), so the sky, the
  * fog, and the wind change everywhere at once.
  *
- * Depends on: three.js, core/fog.ts and core/land.ts (sizes).
+ * Depends on: three.js, core/fog.ts and core/land.ts (sizes), blaze/fire.ts.
  */
 import {
   Color,
@@ -21,6 +22,7 @@ import {
 } from 'three';
 import { FOG_COLUMNS, FOG_ROWS, isSeen, SIGHT } from '../../core/fog';
 import { LAND_HEIGHT, LAND_WIDTH } from '../../core/land';
+import { FIRE, FIRE_GLSL } from './blaze/fire';
 
 /** Values shared by every dressed material. Change `.value`; it applies at once. */
 export interface Look {
@@ -39,6 +41,8 @@ export interface Look {
   /** The colour far things fade into, and how thick the haze is per metre. */
   readonly uHaze: { value: Color };
   readonly uHazeDensity: { value: number };
+  /** How dim and misty it is under the trees where the hero is, from 0 to 1. */
+  readonly uGloom: { value: number };
   /** The colour of land nobody has seen. */
   readonly uMist: { value: Color };
   /** The direction and strength of the wind. */
@@ -81,6 +85,7 @@ export function createLook(): Look {
     uNight: { value: 0 },
     uHaze: { value: new Color('#c9cdbf') },
     uHazeDensity: { value: 0.0016 },
+    uGloom: { value: 0 },
     uMist: { value: new Color('#d9cba6') },
     uWind: { value: new Vector2(0.8, 0.45) },
     uReveal: { value: 0 },
@@ -133,6 +138,7 @@ uniform float uAway;
 uniform float uNight;
 uniform vec3 uHaze;
 uniform float uHazeDensity;
+uniform float uGloom;
 uniform vec3 uMist;
 uniform float uShroud;
 uniform float uReveal;
@@ -158,6 +164,7 @@ float lookNoise(vec2 p) {
              mix(lookHash(i + vec2(0.0, 1.0)), lookHash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
+${FIRE_GLSL}
 /** Opens a dotted gap around the line from the camera to the player. */
 void reveal(vec3 world, vec3 eye) {
   if (uReveal < 0.5) return;
@@ -201,6 +208,14 @@ vec3 applyLook(vec3 colour, vec3 world, vec3 eye) {
     return mix(dark, bare, smoothstep(0.35, 0.95, seen) * (1.0 - haze * 0.92));
   }
   colour = mix(colour, uHaze, haze * 0.92);
+  if (uGloom > 0.0) {
+    // Mist lies between the trunks. It leaves the hero room, drifts, and thins out toward the crowns.
+    float off = max(0.0, distance(world.xz, uPlayer.xz) - 9.0);
+    float drift = 0.55 + 0.75 * lookNoise(world.xz * 0.055 + vec2(uTime * 0.05, uTime * 0.03));
+    float low = 1.0 - smoothstep(0.0, 11.0, world.y - uPlayer.y);
+    float mist = uGloom * (1.0 - exp(-off * 0.02)) * drift * (0.25 + 0.75 * low);
+    colour = mix(colour, uHaze, min(0.85, mist));
+  }
   if (uShroud > 0.5) {
     vec2 at = world.xz / vec2(${LAND_WIDTH.toFixed(1)}, ${LAND_HEIGHT.toFixed(1)});
     // The edge of the known world wavers and drifts a little.
@@ -210,6 +225,8 @@ vec3 applyLook(vec3 colour, vec3 world, vec3 eye) {
     seen = smoothstep(0.32, 0.72, seen + (lookNoise(world.xz * 0.12) - 0.5) * 0.16);
     // Out of sight, the world is as it is remembered: muted and dim.
     float gone = smoothstep(${(SIGHT * 0.95).toFixed(1)}, ${(SIGHT * 1.5).toFixed(1)}, distance(world.xz, uPlayer.xz));
+    // A great fire is seen as it is, from however far.
+    gone *= 1.0 - 0.92 * clamp(uFireBox.w, 0.0, 1.0);
     float grey = dot(colour, vec3(0.3, 0.55, 0.15));
     colour = mix(colour, mix(vec3(grey), colour, 0.52) * 0.86 + uMist * 0.05, gone * 0.85);
     float cloud = lookNoise(world.xz * 0.02 + uTime * 0.03) * 0.6 + lookNoise(world.xz * 0.006) * 0.4;
@@ -266,6 +283,8 @@ export interface DressOptions {
   readonly sway?: number;
   /** GLSL that changes `diffuseColor` before lighting. */
   readonly paint?: string;
+  /** GLSL that leaves out parts of a shadow, for depth materials, which have no `paint`. */
+  readonly cut?: string;
   /** GLSL that changes `totalEmissiveRadiance`, such as light from windows. */
   readonly glow?: string;
   /** GLSL that changes `normal`, for ripples and the like. */
@@ -300,10 +319,11 @@ export function dress<M extends Material>(material: M, look: Look, options: Dres
     fragmentHead = '',
     vertex = '',
     normals = '',
+    cut = '',
     neverHides = false,
   } = options;
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, look, options.uniforms);
+    Object.assign(shader.uniforms, look, FIRE, options.uniforms);
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -361,11 +381,15 @@ export function dress<M extends Material>(material: M, look: Look, options: Dres
         }
 ${neverHides ? '' : 'reveal(vWorld, cameraPosition);'}\n${paint}`,
       )
+      .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>\n${cut}`)
       .replace('#include <lights_fragment_begin>', LIGHTS)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${normals}`)
       .replace(
         '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>\n${inCaves(glow)}`,
+        `#include <emissivemap_fragment>
+${inCaves(glow)}
+        totalEmissiveRadiance += litByFire(diffuseColor.rgb) * (1.0 - underRoof)
+          * fireLight(vWorld, inverseTransformDirection(normal, viewMatrix));`,
       )
       .replace(
         '#include <opaque_fragment>',
@@ -375,6 +399,6 @@ ${neverHides ? '' : 'reveal(vWorld, cameraPosition);'}\n${paint}`,
   };
   // Materials with the same code share one compiled program.
   material.customProgramCacheKey = () =>
-    [sway, neverHides, paint, normals, glow, vertexHead, fragmentHead, vertex].join('|');
+    [sway, neverHides, cut, paint, normals, glow, vertexHead, fragmentHead, vertex].join('|');
   return material;
 }

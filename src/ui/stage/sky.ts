@@ -15,6 +15,7 @@ import {
   ShaderMaterial,
   SphereGeometry,
   Vector3,
+  Vector4,
 } from 'three';
 import type { Look } from './look';
 import type { Quality } from './quality';
@@ -30,6 +31,11 @@ interface Light {
   readonly zenith: string;
   readonly horizon: string;
 }
+
+/** How much of the sun and of the sky's light the thick of a wood keeps out, from 0 to 1. */
+const GLOOM = { sun: 0.5, fill: 0.3 } as const;
+/** How much more of the sky's light there is in the thick of a wood by night, to see the path by. */
+const NIGHT_WOOD = 0.55;
 
 /** The day in colours, from midnight to midnight. Times between are blended. */
 const DAY_LIGHTS: readonly Light[] = [
@@ -167,6 +173,10 @@ export class Sky {
   readonly #sun = new DirectionalLight('#ffffff', 3);
   readonly #fill = new HemisphereLight('#ffffff', '#806040', 1);
   readonly #base = new AmbientLight('#ffffff', 0.12);
+  /** How grey the sky is after a fire, from 0 to 1. */
+  #pall = 0;
+  /** How much a fire near by darkens everything that it does not light itself, from 0 to 1. */
+  #smother = 0;
   readonly #dome: Mesh<SphereGeometry, ShaderMaterial>;
 
   constructor(look: Look) {
@@ -190,6 +200,7 @@ export class Sky {
           uSunDirection: { value: this.direction },
           uNight: look.uNight,
           uTime: look.uTime,
+          uFireWay: { value: new Vector4() },
         },
         vertexShader: /* glsl */ `
           varying vec3 vWay;
@@ -201,7 +212,7 @@ export class Sky {
         fragmentShader: /* glsl */ `
           varying vec3 vWay;
           uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uSunColour;
-          uniform vec3 uSunDirection; uniform float uNight; uniform float uTime;
+          uniform vec3 uSunDirection; uniform float uNight; uniform float uTime; uniform vec4 uFireWay;
           float h(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
           void main() {
             vec3 way = normalize(vWay);
@@ -209,10 +220,15 @@ export class Sky {
             vec3 colour = mix(uHorizon, uZenith, pow(up, 0.55));
             float glow = max(dot(way, normalize(uSunDirection)), 0.0);
             colour += uSunColour * (pow(glow, 12.0) * 0.22 + smoothstep(0.9993, 0.9997, glow) * 1.4) * mix(1.0, 0.5, uNight);
+            // A great fire shines on the underside of the clouds over it.
+            float toward = max(dot(normalize(way.xz + 0.0001), uFireWay.xy), 0.0);
+            float under = exp(-max(way.y, 0.0) * uFireWay.w) * pow(toward, 9.0) * uFireWay.z;
+            float pulse = 0.9 + 0.1 * sin(uTime * 2.3) * sin(uTime * 1.1);
+            colour += vec3(0.62, 0.17, 0.028) * under * pulse * mix(0.25, 1.0, uNight);
             // Stars sit in little cells of the sky and twinkle.
             vec3 cell = floor(way * 190.0);
             float star = step(0.9975, h(cell)) * smoothstep(0.05, 0.35, way.y);
-            colour += star * uNight * (0.55 + 0.45 * sin(uTime * 2.0 + h(cell + 3.0) * 40.0));
+            colour += star * uNight * (1.0 - min(1.0, under * 2.0)) * (0.55 + 0.45 * sin(uTime * 2.0 + h(cell + 3.0) * 40.0));
             gl_FragColor = vec4(colour, 1.0);
           }`,
       }),
@@ -224,9 +240,9 @@ export class Sky {
 
   /**
    * Sets the light for a time of day (0 to 24), with shadows around `focus`
-   * reaching `reach` metres.
+   * reaching `reach` metres. `gloom` is how much the trees keep out, from 0 to 1.
    */
-  update(hour: number, focus: Vector3, reach: number): void {
+  update(hour: number, focus: Vector3, reach: number, gloom = 0): void {
     const next = Math.max(
       1,
       DAY_LIGHTS.findIndex((l) => l.hour > hour),
@@ -238,6 +254,10 @@ export class Sky {
     const blend = (key: 'sun' | 'sky' | 'ground' | 'zenith' | 'horizon', into: Color): Color =>
       into.set(a[key]).lerp(SCRATCH.set(b[key]), t);
     const number = (key: 'sunStrength' | 'fill'): number => a[key] + (b[key] - a[key]) * t;
+
+    const night = nightAt(hour);
+    // By night a wood is dark enough without its gloom: the path must still be seen.
+    const dim = gloom * (1 - night);
 
     const day = hour > SUNRISE && hour < SUNSET;
     const stepped = Math.min(SUNSET, Math.round(hour / SUN_STEP) * SUN_STEP);
@@ -253,19 +273,54 @@ export class Sky {
     blend('sun', this.#sun.color);
     // Light fades to nothing as the sun and moon change places.
     const edge = Math.min(Math.abs(hour - SUNRISE), Math.abs(hour - SUNSET));
-    this.#sun.intensity = number('sunStrength') * Math.min(1, edge / 0.5);
+    this.#sun.intensity = number('sunStrength') * Math.min(1, edge / 0.5) * (1 - dim * GLOOM.sun);
     blend('sky', this.#fill.color);
     blend('ground', this.#fill.groundColor);
-    this.#fill.intensity = number('fill');
+    this.#fill.intensity =
+      number('fill') * (1 - dim * GLOOM.fill) * (1 + gloom * night * NIGHT_WOOD);
 
     const { uniforms } = this.#dome.material;
     blend('zenith', uniforms['uZenith']?.value as Color);
     blend('horizon', uniforms['uHorizon']?.value as Color);
     (uniforms['uSunColour']?.value as Color).copy(this.#sun.color);
 
+    if (this.#pall > 0) {
+      // Low cloud and smoke: no sun to speak of, and everything one grey.
+      const { pall } = EMBERS;
+      const light = 1 - 0.62 * night;
+      const much = this.#pall * 0.86;
+      this.#sun.intensity *= 1 - 0.8 * this.#pall;
+      this.#fill.intensity *= 1 + 0.75 * this.#pall;
+      this.#sun.color.lerp(SCRATCH.set(pall), much);
+      this.#fill.color.lerp(SCRATCH.set(pall), much);
+      this.#fill.groundColor.lerp(SCRATCH.set('#5c5a5a'), much);
+      for (const [name, dim] of [
+        ['uZenith', 0.62],
+        ['uHorizon', 0.86],
+      ] as const) {
+        const colour = uniforms[name]?.value as Color;
+        colour.lerp(SCRATCH.set(pall).multiplyScalar(dim * light), much);
+      }
+    }
+
+    const smother = this.#smother * night;
+    if (smother > 0) {
+      // Eyes that look into a fire see nothing else, and its smoke covers moon and sky.
+      const { night: left, dims } = EMBERS;
+      this.#sun.intensity *= 1 - dims.sun * smother;
+      this.#fill.intensity *= 1 - dims.fill * smother;
+      this.#fill.color.lerp(SCRATCH.set(left), smother * 0.4);
+      for (const name of ['uZenith', 'uHorizon']) {
+        const colour = uniforms[name]?.value as Color;
+        colour.lerp(SCRATCH.set(left).multiplyScalar(0.05), smother * dims.sky);
+      }
+    }
+
     const look = this.#look;
     look.uHaze.value.copy(uniforms['uHorizon']?.value as Color);
-    look.uNight.value = 1 - smooth(4.8, 6.4, hour) * (1 - smooth(18.8, 20.6, hour));
+    look.uHaze.value.lerp(SCRATCH.copy(look.uHaze.value).multiply(UNDER_TREES), dim);
+    look.uGloom.value = gloom;
+    look.uNight.value = night;
     look.uMist.value.set('#d9c79c').lerp(SCRATCH.set('#3c4568'), look.uNight.value * 0.85);
 
     // The shadow camera moves in whole pixels, or shadow edges would shimmer.
@@ -297,7 +352,39 @@ export class Sky {
       .add(this.#sun.target.position);
     this.#frame += 1;
     const { shadow } = this.#sun;
-    shadow.autoUpdate = !this.#wide && this.#frame % this.#every === 0;
+    // The moon behind smoke throws no shadow worth drawing, which pays for much of the fire.
+    const faint = smooth(0.35, 0.7, smother);
+    shadow.intensity = this.#wide ? 0 : 1 - faint;
+    shadow.autoUpdate = shadow.intensity > 0 && this.#frame % this.#every === 0;
+  }
+
+  /** Takes what a great fire does to the sky: its glow from where `eye` is, and the grey of the morning after. */
+  burn(
+    fire: {
+      readonly strength: number;
+      readonly ash: number;
+      readonly middle: { readonly x: number; readonly z: number } | undefined;
+    },
+    eye: Vector3,
+  ): void {
+    this.#pall = fire.middle ? smooth(0, 1, fire.ash) : 0;
+    const way = this.#dome.material.uniforms['uFireWay']?.value as Vector4;
+    if (!fire.middle) {
+      this.#smother = 0;
+      way.set(0, 0, 0, 1);
+      return;
+    }
+    const [dx, dz] = [fire.middle.x - eye.x, fire.middle.z - eye.z];
+    const far = Math.max(1, Math.hypot(dx, dz));
+    // From near by it stands high in the sky, from far away it is a low glow.
+    const near = 1 / (1 + (far / 420) ** 2);
+    this.#smother = fire.strength * (1 - smooth(260, 700, far));
+    way.set(
+      dx / far,
+      dz / far,
+      fire.strength * (1.9 - 0.9 * near) * EMBERS.glow,
+      6 + 7 * (1 - near),
+    );
   }
 
   /** Takes the settings that concern shadows. */
@@ -317,12 +404,25 @@ export class Sky {
    */
   set shadows(on: boolean) {
     this.#wide = !on;
-    this.#sun.shadow.intensity = on ? 1 : 0;
   }
 }
 
+/** What a great fire leaves in the sky: the strength of its glow, and the grey of its smoke by day. */
+const EMBERS = {
+  glow: 0.2,
+  pall: '#a9a7a6',
+  /** What is left of the night around it: the colour, and how much of each light goes. */
+  night: '#6b6474',
+  dims: { sun: 0.84, fill: 0.84, sky: 1 },
+} as const;
 const SCRATCH = new Color();
+/** What the colour of the haze is multiplied by in the thick of a wood. */
+const UNDER_TREES = new Color(0.42, 0.52, 0.5);
 const AXES = { right: new Vector3(), up: new Vector3() };
+
+/** 0 by day, 1 at night, by the hour. */
+const nightAt = (hour: number): number =>
+  1 - smooth(4.8, 6.4, hour) * (1 - smooth(18.8, 20.6, hour));
 
 /** 0 below `from`, 1 above `to`, and a smooth curve between. */
 function smooth(from: number, to: number, value: number): number {

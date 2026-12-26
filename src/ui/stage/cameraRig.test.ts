@@ -482,6 +482,43 @@ describe('coming down to the land', () => {
   });
 });
 
+describe('a film', () => {
+  const view = {
+    from: new Vector3(HERO.x + 5, 4, HERO.z + 40),
+    aim: new Vector3(HERO.x, 2, HERO.z - 60),
+    lens: 18,
+    drift: 0.5,
+  };
+
+  it('stands where it wants, moves slowly aside, and gives the camera back', () => {
+    const rig = newRig();
+    rig.film(view);
+    run(rig, 2);
+    expect(rig.isFilming).toBe(true);
+    expect(rig.camera.fov).toBe(18);
+    expect(rig.camera.position.distanceTo(view.from)).toBeCloseTo(1, 1);
+    const seen = view.aim.clone().project(rig.camera);
+    expect(Math.hypot(seen.x, seen.y)).toBeLessThan(0.01);
+    rig.film(undefined);
+    run(rig, 3);
+    expect(rig.camera.fov).toBe(28);
+    expectHome(rig);
+  });
+
+  it('is hidden by clouds on the way there and back', () => {
+    const rig = newRig();
+    run(rig, 1);
+    rig.cutTo(view.aim, view);
+    expect(rig.isFilming).toBe(false);
+    run(rig, 3);
+    expect(rig.isFilming).toBe(true);
+    expect(rig.cloud).toBe(0);
+    rig.cutTo(new Vector3(HERO.x, 0, HERO.z));
+    run(rig, 3);
+    expect(rig.isFilming).toBe(false);
+  });
+});
+
 describe('looking at something', () => {
   const PLACE = { x: HERO.x + 60, z: HERO.z + 90 };
 

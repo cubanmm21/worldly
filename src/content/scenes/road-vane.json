@@ -1,0 +1,288 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "road-vane",
+  "title": "The Captain at the Halt",
+  "with": "vane",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "p-met-vane"
+        }
+      ],
+      "passage": "after"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "An officer in a crimson cloak is asking a private whether his brother's letter ever came. He waits for the whole answer. Then he turns, and you have all of his attention.\n\n\"You're the lodge's people. Good. I asked for the lodge by name. The Army has a great many eyes, and very few of them ever look at the ground.\"\n\n\"Aldric Vane,\" he says. \"Your first name, if you'll allow me. I find I serve people better when I remember them.\"",
+      "choices": [
+        {
+          "id": "name",
+          "text": "\"{name}, sir.\"",
+          "goto": "name"
+        },
+        {
+          "id": "both",
+          "text": "\"{name}. Do I get to use yours?\"",
+          "goto": "aldric"
+        },
+        {
+          "id": "writ",
+          "text": "\"It's on the writ.\"",
+          "goto": "writ"
+        },
+        {
+          "id": "nod",
+          "text": "Give your name, and nothing with it",
+          "goto": "name"
+        }
+      ]
+    },
+    "aldric": {
+      "text": "He laughs. It's a good laugh; the private grins just from standing near it.\n\n\"Do you know, nobody has asked me that in four years. Do. Not in front of the lieutenants, they'd only worry.\" He tries out your name in turn, once, with care. \"{name}.\"",
+      "effects": [
+        {
+          "setFlag": "p-called-vane-aldric"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"And I'm from Ashfield.\"",
+          "goto": "home"
+        }
+      ]
+    },
+    "writ": {
+      "text": "\"It is. I've read it. But a clerk wrote that, and I wanted to hear how you say it.\"\n\nHe waits, and doesn't seem to mind waiting.",
+      "choices": [
+        {
+          "id": "name",
+          "text": "\"{name}.\"",
+          "goto": "name"
+        }
+      ]
+    },
+    "name": {
+      "text": "\"{name}.\" He says it once, to keep it. \"Your lodge wrote that one of you was from Ashfield itself. I hoped they weren't mistaken.\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"All my life, sir.\"",
+          "goto": "home"
+        },
+        {
+          "id": "guarded",
+          "text": "\"Why did you hope that?\"",
+          "goto": "why"
+        }
+      ]
+    },
+    "why": {
+      "text": "\"Because I've a map,\" he says, \"and a map's idea of a village is a square, a well, and a name spelled wrong. I'd sooner be taught by somebody who has been cold there.\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"I've been cold there all my life.\"",
+          "goto": "home"
+        }
+      ]
+    },
+    "home": {
+      "text": "\"You grew up here? Then you must tell me about it.\"\n\nHe has taken out a small book and a stub of pencil. The book is nearly full.\n\n\"My companies have been in since yesterday, and all they can tell me is that the ale is good,\" says Captain Vane. \"One thing, before I walk in after them. What should I know?\"",
+      "choices": [
+        {
+          "id": "raids",
+          "text": "\"They're frightened. It comes at night, from the north.\"",
+          "effects": [
+            {
+              "setFlag": "p-told-vane-raids"
+            }
+          ],
+          "goto": "raids"
+        },
+        {
+          "id": "letters",
+          "text": "\"They wrote for help for six months. Nobody came.\"",
+          "effects": [
+            {
+              "setFlag": "p-told-vane-letters"
+            }
+          ],
+          "goto": "letters"
+        },
+        {
+          "id": "good",
+          "text": "\"That there's no better people anywhere.\"",
+          "effects": [
+            {
+              "setFlag": "p-told-vane-good"
+            }
+          ],
+          "goto": "good"
+        },
+        {
+          "id": "elder",
+          "text": "\"Ask Elder Wend before you sleep in his house.\"",
+          "effects": [
+            {
+              "setFlag": "p-told-vane-elder"
+            }
+          ],
+          "goto": "elder"
+        },
+        {
+          "id": "nothing",
+          "text": "\"I'd rather you saw for yourself.\"",
+          "effects": [
+            {
+              "setFlag": "p-told-vane-nothing"
+            }
+          ],
+          "goto": "nothing"
+        }
+      ]
+    },
+    "raids": {
+      "text": "He writes it down: \"Night, north.\" You can read it from where you stand. Nobody from the Crown has ever done that.\n\n\"And you walked to the next town to find somebody who'd do something about it,\" he says. \"That was well done, {name}.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Somebody had to.\"",
+          "goto": "hest"
+        }
+      ]
+    },
+    "letters": {
+      "text": "He takes that without looking away.\n\n\"No,\" he says. \"And now there are a hundred and fifty of us at once, and they'll wonder what took us so long. I would.\" He writes it down, every word. \"Thank you. That can't have been comfortable to say to a man in a cloak.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"It got easier halfway.\"",
+          "goto": "hest"
+        }
+      ]
+    },
+    "good": {
+      "text": "\"Then I'd like to meet them as people first,\" he says, \"and as a list second. It's so often done the other way about.\" He writes something down. \"Who bakes?\"\n\nYou tell him. He writes that down too.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Tell him who makes the best ale, as well",
+          "goto": "hest"
+        }
+      ]
+    },
+    "elder": {
+      "text": "The pencil stops.\n\n\"It's his own house. Of course it is. They'd have told me it was 'the hall'.\" He writes \"Wend. Ask first\" and draws a line under it. \"You've just saved me from being rude to a man I haven't met. I'm in your debt, {name}.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"I'll remember that.\"",
+          "goto": "hest"
+        }
+      ]
+    },
+    "nothing": {
+      "text": "\"Better still,\" says Vane, and he closes the book. \"Then I shall ask you again when I have, and you can tell me what I missed.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"I will.\"",
+          "goto": "hest"
+        }
+      ]
+    },
+    "hest": {
+      "text": "\"Corra,\" says the Captain. \"I'd consider it a favour if you took {name}. They know the ground.\"\n\nThe lieutenant beside him looks you over, from the boots up. She has a scar along the jaw, and no cloak.\n\n\"Can you walk all day?\" asks Lieutenant Hest. \"Northern Company. It's the one that walks.\"",
+      "voice": "hest",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"I can.\"",
+          "goto": "go"
+        },
+        {
+          "id": "reward",
+          "text": "\"Is that a reward, Lieutenant?\"",
+          "goto": "reward"
+        },
+        {
+          "id": "prove",
+          "text": "\"Longer than your lot can.\"",
+          "goto": "prove"
+        }
+      ]
+    },
+    "reward": {
+      "text": "\"It's a direction,\" says Hest.",
+      "voice": "hest",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"North, then.\"",
+          "goto": "go"
+        }
+      ]
+    },
+    "prove": {
+      "text": "\"Good,\" says Hest. \"They could do with being annoyed.\"",
+      "voice": "hest",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"North, then.\"",
+          "goto": "go"
+        }
+      ]
+    },
+    "go": {
+      "text": "\"We'll be a while yet, persuading the wagons.\" Vane looks up the road, to where it climbs. \"Go on ahead, {name}. You can see it from the top, can't you? I think you should have it to yourself for a minute, before the wagons spoil it.\"",
+      "effects": [
+        {
+          "setFlag": "p-met-vane"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "text": "\"Thank you, sir.\"",
+          "end": true
+        },
+        {
+          "id": "go",
+          "text": "Go on ahead",
+          "end": true
+        }
+      ]
+    },
+    "after": {
+      "text": "\"Go on, {name}. We're not lost. We're only slow.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on up the road",
+          "end": true
+        },
+        {
+          "id": "hest",
+          "text": "Ask the lieutenant where to report",
+          "goto": "report"
+        }
+      ]
+    },
+    "report": {
+      "text": "\"The clerk in the square first. He'll want your writ. Then me, north side.\" Hest looks at the wagons. \"If I'm not there, you've beaten me to it, and I'll be in a mood.\"",
+      "voice": "hest",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Understood.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}

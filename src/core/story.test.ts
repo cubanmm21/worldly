@@ -170,6 +170,20 @@ describe('the story', () => {
     expect(() => act(on, { type: 'read', paperId: 'notice' })).toThrow();
   });
 
+  it('keeps where a film is seen from, also in a saved game', () => {
+    const well = { settlement: 'ashfield', thing: 'well' } as const;
+    const from = { settlement: 'ashfield', at: [10, 40] as [number, number] };
+    const state = run(noon, {
+      film: 'Seen from a hill.',
+      at: well,
+      view: { from, high: 3, aim: 5, lens: 20, drift: 0.2 },
+    });
+    const spot = findPlace(noon, content, from)!;
+    const view = { x: spot.x, z: spot.z, high: 3, aim: 5, lens: 20, drift: 0.2 };
+    expect(state.film[0]?.view).toEqual(view);
+    expect(reload(state).film[0]?.view).toEqual(view);
+  });
+
   it('sets the hour, and moves the party', () => {
     const later = run(
       noon,

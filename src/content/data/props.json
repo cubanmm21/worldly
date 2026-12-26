@@ -1,0 +1,69 @@
+{
+  "$schema": "./props.schema.json",
+  "props": [
+    {
+      "id": "lean-to",
+      "name": "a lean-to",
+      "radius": 1.3,
+      "top": 1.6,
+      "solid": true,
+      "burns": 5
+    },
+    {
+      "id": "marked-sacks",
+      "name": "the marked sacks",
+      "radius": 0.7,
+      "top": 0.8,
+      "solid": true,
+      "burns": 4,
+      "use": {
+        "does": "save",
+        "word": "Drag to safety"
+      }
+    },
+    {
+      "id": "goat-pen",
+      "name": "the goat pen",
+      "radius": 1.6,
+      "top": 1,
+      "solid": true,
+      "burns": 5,
+      "use": {
+        "does": "open",
+        "word": "Let the goats out"
+      }
+    },
+    {
+      "id": "supplies",
+      "name": "a stack of supplies",
+      "radius": 0.9,
+      "top": 1.2,
+      "solid": true,
+      "burns": 4
+    },
+    {
+      "id": "broken-cart",
+      "name": "a broken cart",
+      "radius": 1.2,
+      "top": 1.1,
+      "solid": true,
+      "burns": 5
+    },
+    {
+      "id": "rock",
+      "name": "a boulder",
+      "radius": 1.3,
+      "top": 1.5,
+      "solid": true,
+      "burns": 0
+    },
+    {
+      "id": "fire-ring",
+      "name": "the fire pit",
+      "radius": 0.9,
+      "top": 0.4,
+      "solid": true,
+      "burns": 0
+    }
+  ]
+}

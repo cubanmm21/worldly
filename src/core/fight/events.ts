@@ -18,7 +18,9 @@
  */
 import type { Spot } from './field';
 import type { ConditionId } from './conditions';
-import type { Fight, Side } from './fight';
+import type { FATES } from './battleData';
+import type { Fight, Fighter, Side } from './fight';
+import type { Ground } from './ground';
 import type { Cause } from './injuries';
 
 /** How someone gets from one place to another. */
@@ -104,6 +106,37 @@ type Happening =
   | { type: 'yielded'; who: string; at: Spot }
   /** Got away, and is out of the fight. */
   | { type: 'escaped'; who: string; at: Spot }
+  /** The fires and things on the ground are like this now. */
+  | { type: 'ground'; ground: Ground }
+  /** Someone drags a thing to safety, or opens it. */
+  | { type: 'used'; who: string; prop: string; does: 'save' | 'open'; at: Spot }
+  /** Those let out run through the fight, each along its own way. Whom they bowl over follows. */
+  | { type: 'stampede'; ways: Spot[][] }
+  /** A drummer drums. */
+  | { type: 'drummed'; who: string }
+  /** Someone comes into the fight. */
+  | { type: 'entered'; fighter: Fighter }
+  /** The next stage of a battle begins. */
+  | { type: 'stage'; stage: string; goal: string }
+  /** A line said aloud. */
+  | { type: 'said'; who: string; text: string }
+  /**
+   * Someone falls because the story says so; `died` follows. `others` are those who
+   * do it, if any are there, and `shielding` is whoever it was meant for.
+   */
+  | {
+      type: 'fated';
+      who: string;
+      by: (typeof FATES)[number];
+      others: string[];
+      from: Spot;
+      at: Spot;
+      shielding: string | null;
+    }
+  /** The enemies have broken, and all of them run for a spot. */
+  | { type: 'routed'; to: Spot }
+  /** The party and their friends have had a moment to breathe. */
+  | { type: 'breathed'; rested: { id: string; health: number; stamina: number }[] }
   | { type: 'ended'; ending: NonNullable<Fight['ending']> };
 
 /** One thing that happened. */

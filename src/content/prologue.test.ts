@@ -1,14 +1,16 @@
 /**
- * Plays the main quest from the moment the hero tells Calt that they are ready to the closing words, with
- * the real rules and data: alone and with companions, down into the village, into the dark, and both.
- * Fights are not fought here, only won.
+ * Plays the whole Prologue from the first step on the road to the closing words, with the real rules and
+ * data: alone and with companions, down into the village, into the dark, and both.
+ * Nobody strikes a blow here: whoever stands against the party has fallen when their turn comes.
+ * That way the battle in the Hollow goes through all its stages, with its deaths and its scenes.
  *
  * Depends on: vitest, gameData.ts, testFixtures.ts, reducer.ts, places.ts,
- * points.ts, residents.ts, scene.ts, save.ts.
+ * points.ts, residents.ts, scene.ts, save.ts, fights.ts.
  */
 import { describe, expect, it } from 'vitest';
 import type { Action } from '../core/actions';
 import { TEMPLATE_SEED } from '../core/handwork';
+import { calledBattle } from '../core/fights';
 import { findPlace, placeState, type Place } from '../core/places';
 import { pointPlaces } from '../core/points';
 import { applyAction, modeOf } from '../core/reducer';
@@ -50,6 +52,28 @@ const MOST_STEPS = 3000;
 /** How far the reader goes to talk to someone, in metres. */
 const NEAR = 110;
 
+/** What to say to have somebody come along. */
+const JOINING = [
+  'road-home/captain/join',
+  'muster-nell/hub/join',
+  'muster-nell/join/yes',
+  'stow-garrick/hub/come',
+  'stow-garrick/offer/yes',
+  'wild-sela/who/fine',
+  'wild-sela/fine/help',
+  'wild-sela/paid/owe',
+  'wild-sela/north/yes',
+  'muster-pry/filed/fine',
+  'muster-pry/fine/pay',
+];
+/** What Calt can be asked before the march and on it. The readers here ask on the march, or never. */
+const KEPT_FOR_THE_MARCH = ['prints', 'six', 'cord', 'why'].flatMap((id) => [
+  `muster-calt/hub/${id}`,
+  `muster-calt-field/hub/${id}`,
+]);
+/** What to say to Calt when the days before the march are over. */
+const READY = ['muster-calt/hub/ready', 'muster-calt/ready/now', 'muster-calt/night/sleep'];
+
 /** Reads the story to its end, and sees all that it can on the way. */
 function read({ companions, prefers, never = [], down }: Reader): Walk {
   let now = begun;
@@ -74,7 +98,15 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
     scenes.add(sceneId);
     passages.add(`${sceneId}/${passageId}`);
     const key = (id: string): string => `${sceneId}/${passageId}/${id}`;
-    const choices = viewPassage(now, gameData)!.choices.filter((c) => !never.includes(key(c.id)));
+    const written = gameData.scenes[sceneId]?.passages[passageId]?.choices ?? [];
+    /** Whether a choice changes who is in the party otherwise than this reader wants. */
+    const spoils = (choiceId: string): boolean =>
+      (written.find((c) => c.id === choiceId)?.effects ?? []).some(
+        (e) => ('join' in e && !companions.includes(e.join)) || 'leave' in e,
+      );
+    const choices = viewPassage(now, gameData)!.choices.filter(
+      (c) => !never.includes(key(c.id)) && !spoils(c.id),
+    );
     const liked = choices.find((c) => prefers.includes(key(c.id)) && !taken.has(key(c.id)));
     const choice =
       liked ??
@@ -83,13 +115,17 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
     taken.set(key(choice.id), (taken.get(key(choice.id)) ?? 0) + 1);
     act({ type: 'choose', choiceId: choice.id });
   };
-  const win = (): void => {
-    act({ type: 'fight', bandId: now.call!, by: 'them', things: [] });
+  const fight = (): void => {
+    const { ending } = now.fight!.fight;
+    if (ending) {
+      expect(ending.kind).toBe('won');
+      act({ type: 'leave-fight' });
+      return;
+    }
     const fight = structuredClone(now.fight!.fight);
-    fight.ending = { kind: 'won', robbed: false };
     for (const f of fight.fighters) if (f.side === 'foes') f.state = 'dead';
     now = { ...now, fight: { ...now.fight!, fight } };
-    act({ type: 'leave-fight' });
+    act({ type: 'fight-on', action: { type: 'end' } });
   };
   /** Something new to do at this stage: someone to talk to, or something to look at. */
   const next = (): (() => void) | undefined => {
@@ -104,7 +140,7 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
     for (const id of companions) {
       const resident = gameData.residents[id]!;
       const scene = now.party.includes(id) && sceneWith(now, gameData, resident);
-      const talk = scene && once(id, () => act({ type: 'talk', residentId: id }));
+      const talk = scene && once(`${id}/${scene}`, () => act({ type: 'talk', residentId: id }));
       if (talk) return talk;
     }
     for (const place of residentPlaces(now, gameData)) {
@@ -112,7 +148,7 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
       if (place.indoors || now.party.includes(resident.id)) continue;
       const [dx, dz] = [place.x - now.position.x, place.z - now.position.z];
       if (dx * dx + dz * dz > NEAR * NEAR) continue;
-      if (now.chapter === 'muster' || !sceneWith(now, gameData, resident)) continue;
+      if (!sceneWith(now, gameData, resident)) continue;
       const talk = once(resident.id, () => {
         now = { ...now, position: { x: place.x, z: place.z }, bands: [] };
         act({ type: 'talk', residentId: resident.id });
@@ -157,24 +193,66 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
     'the-ash': [{ settlement: 'ashfield', thing: 'well' }],
   };
 
-  prefers = [...companions.map((c) => `muster-calt/ready/${c.split('-')[0]}`), ...prefers];
-  now = { ...now, chapter: 'muster' };
-  go({ settlement: 'ashfield', spot: 'north-squad-leader' });
-  // Whoever is not asked along stays at home.
-  never = [
-    ...never,
-    ...FOUR.filter((c) => !companions.includes(c)).map(
-      (c) => `muster-calt/ready/${c.split('-')[0]}`,
-    ),
-  ];
-  act({ type: 'talk', residentId: 'calt' });
+  /** Goes on with a conversation, and lays down what is read, until it is over. */
+  const talkOn = (): void => {
+    for (let step = 0; now.scene ?? now.reading; step++) {
+      if (step > MOST_STEPS) throw new Error(`${now.scene?.sceneId} does not end.`);
+      if (now.reading !== null) act({ type: 'read', paperId: null });
+      else choose();
+    }
+  };
+  /** Finds someone, waiting until they are about, and talks to them until they have nothing more to say. */
+  const visit = (residentId: string): void => {
+    for (let hours = 0; hours < 24; hours++) {
+      const them = residentPlaces(now, gameData).find((r) => r.resident.id === residentId);
+      if (them && !them.indoors) {
+        now = { ...now, position: { x: them.x, z: them.z }, bands: [] };
+        if (!now.scene) act({ type: 'talk', residentId });
+        return talkOn();
+      }
+      act({ type: 'pass-time', minutes: 60 });
+    }
+    throw new Error(`${residentId} cannot be met.`);
+  };
+
+  // The first half, by its main road; prologueOne.test.ts walks the rest of it.
+  prefers = [...JOINING, ...prefers];
+  never = [...never, ...KEPT_FOR_THE_MARCH];
+  // Enough for a fine.
+  now = { ...now, silver: 60 };
+  for (const at of [
+    [0, -304],
+    [-6, -289],
+    [8, -262],
+    [0, -222],
+  ] as [number, number][]) {
+    go({ settlement: 'ashfield', at });
+    talkOn();
+  }
+  expect(now.quests[QUEST]?.stage).toBe('clerk');
+  for (const id of ['ansel-pry', 'hest', 'calt']) visit(id);
+  for (const id of companions) {
+    for (let times = 0; times < 6 && !now.party.includes(id); times++) {
+      visit(id);
+      // Sela comes once somebody has seen to her fine.
+      if (id === 'sela-thorne' && !now.party.includes(id)) visit('ansel-pry');
+    }
+  }
+  expect([...now.party].sort()).toEqual(['player', ...companions].sort());
+  prefers = [...READY, ...prefers];
+  taken.clear();
+  for (let times = 0; times < 6 && now.chapter === 'muster'; times++) visit('calt');
+  expect(now.chapter).toBe('briefing');
+
   for (let step = 0; step < MOST_STEPS; step++) {
     const mode = modeOf(now);
     if (mode === 'ending') return { end: now, scenes, passages, pace };
     if (mode === 'film') act({ type: 'watched' });
     else if (mode === 'reading') act({ type: 'read', paperId: null });
     else if (mode === 'scene') choose();
-    else if (mode === 'called') win();
+    else if (mode === 'called')
+      act({ type: 'battle', ...calledBattle(now, gameData)!, things: [] });
+    else if (mode === 'fight') fight();
     else {
       const stage = now.quests[QUEST]?.stage ?? '';
       const way = (WAYS[stage] ?? []).find((_, i) => !done.has(`${stage}/way/${i}`));
@@ -205,7 +283,7 @@ const BOND = [
   'march-calt/again/cord',
 ];
 
-describe('the second half of the Prologue', () => {
+describe('the Prologue', () => {
   it('can be walked to its end alone, down into the village', () => {
     const { end, scenes, pace } = read({ companions: [], prefers: BOND, down: 'village' });
     expect(end.chapter).toBe('after');

@@ -90,6 +90,8 @@ const GRAND = { distance: 34, metres: 9, tilt: 8.5 } as const;
 const HALF_APART = 0.95;
 /** A narrow lens, like a photograph of a model. */
 const LENS = 28;
+/** The nearest a film sees, in metres: the grass before the lens. */
+const NEAR_FILM = 0.4;
 const HALF_LENS = Math.tan((LENS * Math.PI) / 360);
 /** How tilted the camera is, in degrees, at some distances. Between them it is blended. */
 const TILTS: readonly (readonly [distance: number, degrees: number])[] = [
@@ -125,6 +127,16 @@ const smooth = (from: number, to: number, value: number): number => {
 interface Spot {
   readonly x: number;
   readonly z: number;
+}
+
+/** A view that the story has chosen: where the camera stands, and what it looks at. */
+export interface FilmView {
+  readonly from: Vector3;
+  readonly aim: Vector3;
+  /** What it sees from top to bottom, in degrees. */
+  readonly lens: number;
+  /** Metres a second that it moves to the right. */
+  readonly drift: number;
 }
 
 /** How something is shown: a turn of the head, or as in a film. */
@@ -189,6 +201,9 @@ export class CameraRig {
   #seen: (Spot & { readonly look: Look }) | undefined;
   #looks = false;
   #turned = 0;
+  /** The view of a film that is on, and the seconds it has lasted. */
+  #film: FilmView | undefined;
+  #filmed = 0;
   /** How far up the screen the middle of the view is, in parts of its height. */
   #lift = 0;
 
@@ -199,6 +214,7 @@ export class CameraRig {
 
   /** Metres from the camera to what it looks at in the 3D world. It never leaves the clouds. */
   get distance(): number {
+    if (this.#film) return this.#film.from.distanceTo(this.#film.aim);
     return this.#isClose ? this.#view.distance : this.#usualDistance;
   }
 
@@ -206,6 +222,11 @@ export class CameraRig {
   get #usualDistance(): number {
     const usual = Math.min(CLOUD_FULL, this.height) * (this.#sight === 'away' ? ALOOF : 1);
     return this.#seen?.look === 'grand' ? usual + (GRAND.distance - usual) * this.shown : usual;
+  }
+
+  /** Whether it stands where a film wants it. */
+  get isFilming(): boolean {
+    return this.#film !== undefined;
   }
 
   /** Whether it is at a view of a conversation from up close, or on the way there or back. */
@@ -448,7 +469,7 @@ export class CameraRig {
   }
 
   /** The hero is somewhere else all at once: clouds hide the change, and the map stays where it is. */
-  cutTo(target: Vector3): void {
+  cutTo(target: Vector3, view?: FilmView): void {
     this.look(undefined);
     this.#letGo();
     const to = target.clone();
@@ -460,7 +481,18 @@ export class CameraRig {
     }
     this.#jump = () => {
       this.jumpTo(to);
+      this.film(view);
     };
+  }
+
+  /** Stands where a film wants it at once, as one picture follows another. Without a view it is itself again. */
+  film(view: FilmView | undefined): void {
+    this.#film = view;
+    this.#filmed = 0;
+    const lens = view?.lens ?? LENS;
+    if (this.camera.fov === lens) return;
+    this.camera.fov = lens;
+    this.camera.updateProjectionMatrix();
   }
 
   /** Eases toward the player. `groundAt` keeps the camera out of hills. */
@@ -491,7 +523,8 @@ export class CameraRig {
     this.focus.copy(this.#follow).add(this.#offset);
     if (this.#sight !== 'hero') this.focus.y = Math.max(0, groundAt(this.focus.x, this.focus.z));
     if (this.#sight === 'hero') this.#approach(groundAt);
-    this.#place(groundAt);
+    if (this.#film && this.#sight === 'hero') this.#shoot(this.#film, seconds, groundAt);
+    else this.#place(groundAt);
   }
 
   /** Moves the view from the hero some way toward what it looks at. */
@@ -640,6 +673,26 @@ export class CameraRig {
     return height < CHANGE
       ? smooth(Math.log(CEILING), Math.log(CLOUD_FULL), h)
       : 1 - smooth(Math.log(MAP_FROM), Math.log(MAP_CLEAR), h);
+  }
+
+  /** Puts the camera where a film wants it. */
+  #shoot(
+    { from, aim, drift }: FilmView,
+    seconds: number,
+    groundAt: (x: number, z: number) => number,
+  ): void {
+    const { camera, focus } = this;
+    this.#filmed += seconds;
+    const [dx, dz] = [aim.x - from.x, aim.z - from.z];
+    const step = (this.#filmed * drift) / (Math.hypot(dx, dz) || 1);
+    const [x, z] = [from.x - dz * step, from.z + dx * step];
+    camera.position.set(x, Math.max(from.y, groundAt(x, z) + 0.3), z);
+    camera.lookAt(aim);
+    focus.copy(aim);
+    if (camera.near !== NEAR_FILM) {
+      camera.near = NEAR_FILM;
+      camera.updateProjectionMatrix();
+    }
   }
 
   /** Puts the camera where it belongs above the 3D world. */

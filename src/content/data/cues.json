@@ -2,6 +2,95 @@
   "$schema": "./cues.schema.json",
   "cues": [
     {
+      "id": "idony-hails",
+      "when": [
+        {
+          "chapter": "road"
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [1.7, -298]
+          },
+          "within": 9
+        }
+      ],
+      "sceneId": "road-home"
+    },
+    {
+      "id": "rider-hails",
+      "when": [
+        {
+          "chapter": "road"
+        },
+        {
+          "near": {
+            "site": "south-halt",
+            "spot": "dispatch-rider"
+          },
+          "within": 11
+        }
+      ],
+      "sceneId": "road-rider"
+    },
+    {
+      "id": "vane-hails",
+      "when": [
+        {
+          "chapter": "road"
+        },
+        {
+          "not": {
+            "flag": "p-met-vane"
+          }
+        },
+        {
+          "near": {
+            "site": "south-halt",
+            "spot": "captain"
+          },
+          "within": 9
+        }
+      ],
+      "sceneId": "road-vane"
+    },
+    {
+      "id": "first-sight-of-home",
+      "when": [
+        {
+          "not": {
+            "flag": "p-saw-home"
+          }
+        },
+        {
+          "near": {
+            "site": "south-rise",
+            "spot": "first-sight"
+          },
+          "within": 8
+        }
+      ],
+      "sceneId": "road-rise"
+    },
+    {
+      "id": "home-another-way",
+      "when": [
+        {
+          "chapter": "road"
+        },
+        {
+          "near": {
+            "settlement": "ashfield"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "p-saw-home"
+        }
+      ]
+    },
+    {
       "id": "column-sets-out",
       "when": [
         {
@@ -27,9 +116,9 @@
         {
           "near": {
             "settlement": "ashfield",
-            "at": [0, -198]
+            "at": [0, -262]
           },
-          "within": 20
+          "within": 14
         }
       ],
       "effects": [
@@ -42,14 +131,10 @@
       "id": "column-breaks-up",
       "when": [
         {
-          "flag": "column-halted"
+          "flag": "column-on-road"
         },
         {
-          "near": {
-            "settlement": "ashfield",
-            "at": [0, -160]
-          },
-          "within": 30
+          "flag": "p-saw-home"
         }
       ],
       "effects": [
@@ -339,80 +424,178 @@
       "sceneId": "hollow-before"
     },
     {
-      "id": "fight-lookouts",
+      "id": "battle-dawn",
       "when": [
         {
           "flag": "a3-assault"
         },
         {
-          "near": {
-            "site": "rooks-hollow",
-            "spot": "south-way"
-          },
-          "within": 14
+          "not": {
+            "flag": "a3-camp-taken"
+          }
+        },
+        {
+          "flag": "a3-plan-dawn"
+        },
+        {
+          "any": [
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "south-way"
+              },
+              "within": 8
+            },
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "by-the-fire"
+              },
+              "within": 12
+            }
+          ]
         }
       ],
       "effects": [
         {
-          "fight": "hollow-lookouts"
+          "battle": "rooks-camp",
+          "way": "dawn",
+          "site": "rooks-hollow"
         }
       ]
     },
     {
-      "id": "after-the-lookouts",
+      "id": "battle-infiltration",
       "when": [
         {
-          "beaten": "hollow-lookouts"
-        }
-      ],
-      "sceneId": "hollow-pell"
-    },
-    {
-      "id": "fight-camp",
-      "when": [
-        {
-          "flag": "a3-stage-two"
+          "flag": "a3-assault"
         },
         {
-          "near": {
-            "site": "rooks-hollow",
-            "spot": "by-the-fire"
-          },
-          "within": 12
+          "not": {
+            "flag": "a3-camp-taken"
+          }
+        },
+        {
+          "flag": "a3-lookouts-down"
+        },
+        {
+          "any": [
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "south-way"
+              },
+              "within": 8
+            },
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "by-the-fire"
+              },
+              "within": 12
+            }
+          ]
         }
       ],
       "effects": [
         {
-          "fight": "hollow-camp"
+          "battle": "rooks-camp",
+          "way": "infiltration",
+          "site": "rooks-hollow"
         }
       ]
     },
     {
-      "id": "after-the-camp",
+      "id": "battle-lure",
       "when": [
         {
-          "beaten": "hollow-camp"
-        }
-      ],
-      "sceneId": "hollow-joss"
-    },
-    {
-      "id": "fight-platform",
-      "when": [
-        {
-          "flag": "a3-stage-three"
+          "flag": "a3-assault"
         },
         {
-          "near": {
-            "site": "rooks-hollow",
-            "spot": "on-the-platform"
-          },
-          "within": 14
+          "not": {
+            "flag": "a3-camp-taken"
+          }
+        },
+        {
+          "flag": "a3-round-taken"
+        },
+        {
+          "any": [
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "south-way"
+              },
+              "within": 8
+            },
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "by-the-fire"
+              },
+              "within": 12
+            }
+          ]
         }
       ],
       "effects": [
         {
-          "fight": "hollow-platform"
+          "battle": "rooks-camp",
+          "way": "lure",
+          "site": "rooks-hollow"
+        }
+      ]
+    },
+    {
+      "id": "battle-loud",
+      "when": [
+        {
+          "flag": "a3-assault"
+        },
+        {
+          "not": {
+            "flag": "a3-camp-taken"
+          }
+        },
+        {
+          "not": {
+            "flag": "a3-plan-dawn"
+          }
+        },
+        {
+          "not": {
+            "flag": "a3-lookouts-down"
+          }
+        },
+        {
+          "not": {
+            "flag": "a3-round-taken"
+          }
+        },
+        {
+          "any": [
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "south-way"
+              },
+              "within": 8
+            },
+            {
+              "near": {
+                "site": "rooks-hollow",
+                "spot": "by-the-fire"
+              },
+              "within": 12
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "battle": "rooks-camp",
+          "way": "loud",
+          "site": "rooks-hollow"
         }
       ]
     },
@@ -420,7 +603,7 @@
       "id": "the-quiet",
       "when": [
         {
-          "beaten": "hollow-platform"
+          "flag": "a3-camp-taken"
         }
       ],
       "sceneId": "hollow-quiet"
@@ -627,30 +810,70 @@
           "at": {
             "settlement": "ashfield",
             "thing": "well"
+          },
+          "view": {
+            "from": {
+              "settlement": "ashfield",
+              "at": [23, 208]
+            },
+            "high": 1,
+            "aim": 4.5,
+            "lens": 22,
+            "drift": 0.15
           }
         },
         {
           "film": "They are not fighting it. They are not running from it.",
           "at": {
             "settlement": "ashfield",
-            "at": [-62, -40],
-            "faces": [-1, -0.4]
+            "at": [-105, -9],
+            "faces": [1, 0.22]
+          },
+          "view": {
+            "from": {
+              "settlement": "ashfield",
+              "at": [-142, -20]
+            },
+            "high": 1.6,
+            "aim": 4.6,
+            "lens": 24,
+            "drift": 0.35
           }
         },
         {
           "film": "One of them stands a little ahead of the others.",
           "at": {
             "settlement": "ashfield",
-            "at": [-62, -40],
-            "faces": [-1, -0.4]
+            "at": [-103, -9],
+            "faces": [1, 0.22]
+          },
+          "view": {
+            "from": {
+              "settlement": "ashfield",
+              "at": [-119, -13]
+            },
+            "high": 1.3,
+            "aim": 2.2,
+            "lens": 21,
+            "drift": -0.15
           }
         },
         {
           "film": "He turns. Nobody hurries.",
           "at": {
             "settlement": "ashfield",
-            "at": [-62, -40],
-            "faces": [-1, -0.4]
+            "at": [-103, -9],
+            "faces": [1, 0.22]
+          },
+          "view": {
+            "from": {
+              "settlement": "ashfield",
+              "at": [-114, -11.5]
+            },
+            "high": 1.5,
+            "aim": 1.6,
+            "lens": 13,
+            "drift": 0
           }
         }
       ]
@@ -797,6 +1020,24 @@
         }
       ],
       "sceneId": "ash-word-village"
+    },
+    {
+      "id": "morning-after",
+      "when": [
+        {
+          "chapter": "after"
+        }
+      ],
+      "waits": true,
+      "effects": [
+        {
+          "place": "ashfield",
+          "becomes": "burnt"
+        },
+        {
+          "untilHour": 6
+        }
+      ]
     },
     {
       "id": "nothing-more",
