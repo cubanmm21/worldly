@@ -644,6 +644,115 @@
                 {
                   "type": "object",
                   "properties": {
+                    "beaten": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "These guards were beaten."
+                    }
+                  },
+                  "required": [
+                    "beaten"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "place": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "A settlement or site, by its ID."
+                    },
+                    "is": {
+                      "type": "string",
+                      "enum": [
+                        "whole",
+                        "burning",
+                        "burnt"
+                      ],
+                      "description": "It is like this now."
+                    }
+                  },
+                  "required": [
+                    "place",
+                    "is"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "chapter": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The story is in this chapter."
+                    },
+                    "orLater": {
+                      "description": "Or in any after it.",
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "chapter"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "A counter, with one or both of the two below."
+                    },
+                    "atLeast": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "atMost": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "evidence": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This piece of evidence is in the ledger."
+                    }
+                  },
+                  "required": [
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "read": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This paper was read."
+                    }
+                  },
+                  "required": [
+                    "read"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
                     "quest": {
                       "type": "string",
                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -1207,6 +1316,115 @@
                           },
                           "required": [
                             "hours"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "beaten": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "These guards were beaten."
+                            }
+                          },
+                          "required": [
+                            "beaten"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "place": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "A settlement or site, by its ID."
+                            },
+                            "is": {
+                              "type": "string",
+                              "enum": [
+                                "whole",
+                                "burning",
+                                "burnt"
+                              ],
+                              "description": "It is like this now."
+                            }
+                          },
+                          "required": [
+                            "place",
+                            "is"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "chapter": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "The story is in this chapter."
+                            },
+                            "orLater": {
+                              "description": "Or in any after it.",
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "chapter"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "A counter, with one or both of the two below."
+                            },
+                            "atLeast": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "atMost": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "count"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "evidence": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This piece of evidence is in the ledger."
+                            }
+                          },
+                          "required": [
+                            "evidence"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "read": {
+                              "type": "string",
+                              "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                              "description": "This paper was read."
+                            }
+                          },
+                          "required": [
+                            "read"
                           ],
                           "additionalProperties": false
                         },
@@ -1788,6 +2006,115 @@
                             },
                             "required": [
                               "hours"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "beaten": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "These guards were beaten."
+                              }
+                            },
+                            "required": [
+                              "beaten"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "place": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "A settlement or site, by its ID."
+                              },
+                              "is": {
+                                "type": "string",
+                                "enum": [
+                                  "whole",
+                                  "burning",
+                                  "burnt"
+                                ],
+                                "description": "It is like this now."
+                              }
+                            },
+                            "required": [
+                              "place",
+                              "is"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "chapter": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "The story is in this chapter."
+                              },
+                              "orLater": {
+                                "description": "Or in any after it.",
+                                "type": "boolean",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "chapter"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "count": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "A counter, with one or both of the two below."
+                              },
+                              "atLeast": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "atMost": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "count"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "evidence": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This piece of evidence is in the ledger."
+                              }
+                            },
+                            "required": [
+                              "evidence"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "read": {
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                "description": "This paper was read."
+                              }
+                            },
+                            "required": [
+                              "read"
                             ],
                             "additionalProperties": false
                           },

@@ -18,6 +18,9 @@ import { abilitySchema } from '../core/fight/abilities';
 import { foeSchema } from '../core/fight/foes';
 import { armourSchema, FISTS, weaponSchema } from '../core/fight/gear';
 import { injurySchema } from '../core/fight/injuries';
+import { guardSchema } from '../core/guards';
+import { counterSchema, evidenceSchema, paperSchema } from '../core/keepsakes';
+import { chapterSchema, cueSchema } from '../core/story';
 import { pointSchema } from '../core/points';
 import { questSchema } from '../core/quests';
 import { raceSchema } from '../core/race';
@@ -43,6 +46,12 @@ import layouts from './data/layouts.json';
 import foes from './data/foes.json';
 import injuries from './data/injuries.json';
 import places from './data/places.json';
+import chapters from './data/chapters.json';
+import counters from './data/counters.json';
+import cues from './data/cues.json';
+import evidence from './data/evidence.json';
+import guards from './data/guards.json';
+import papers from './data/papers.json';
 import points from './data/points.json';
 import quests from './data/quests.json';
 import races from './data/races.json';
@@ -89,6 +98,12 @@ export const tables = {
   foes: { entry: foeSchema, file: foes },
   injuries: { entry: injurySchema, file: injuries },
   places: { entry: placeTextSchema, file: places },
+  chapters: { entry: chapterSchema, file: chapters, mayBeEmpty: true },
+  counters: { entry: counterSchema, file: counters, mayBeEmpty: true },
+  cues: { entry: cueSchema, file: cues, mayBeEmpty: true },
+  evidence: { entry: evidenceSchema, file: evidence, mayBeEmpty: true },
+  guards: { entry: guardSchema, file: guards, mayBeEmpty: true },
+  papers: { entry: paperSchema, file: papers, mayBeEmpty: true },
   points: { entry: pointSchema, file: points, mayBeEmpty: true },
   quests: { entry: questSchema, file: quests, mayBeEmpty: true },
   races: { entry: raceSchema, file: races },
@@ -259,6 +274,12 @@ function loadGameData(): GameContent {
     foes: loadTable('foes', foeSchema, tables.foes.file),
     injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
+    chapters: loadTable('chapters', chapterSchema, tables.chapters.file, true),
+    counters: loadTable('counters', counterSchema, tables.counters.file, true),
+    cues: loadTable('cues', cueSchema, tables.cues.file, true),
+    evidence: loadTable('evidence', evidenceSchema, tables.evidence.file, true),
+    guards: loadTable('guards', guardSchema, tables.guards.file, true),
+    papers: loadTable('papers', paperSchema, tables.papers.file, true),
     points: loadTable('points', pointSchema, tables.points.file, true),
     quests: loadTable('quests', questSchema, tables.quests.file, true),
     races: loadTable('races', raceSchema, tables.races.file),

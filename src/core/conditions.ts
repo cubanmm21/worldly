@@ -10,7 +10,7 @@
  * (TypeScript reports an error until it is handled).
  *
  * Depends on: schema.ts (Zod), ids.ts, character.ts, culture.ts, world.ts,
- * time.ts, party.ts, places.ts, questLog.ts, said.ts; state.ts and content.ts (types).
+ * time.ts, guardLog.ts, keepsakes.ts, party.ts, places.ts, questLog.ts, said.ts; state.ts and content.ts (types).
  */
 import {
   attributeSchema,
@@ -23,8 +23,10 @@ import {
 import type { GameContent } from './content';
 import { terrainSchema } from './culture';
 import { idSchema } from './ids';
+import { areBeaten } from './guardLog';
+import { countOf } from './keepsakes';
 import { bestAt, speakerOf, thoseWith } from './party';
-import { areaSchema, isAt } from './places';
+import { areaSchema, isAt, PLACE_STATES, placeState } from './places';
 import { ENDINGS, questState } from './questLog';
 import { saidKeySchema, whoSaid } from './said';
 import { tagged, z } from './schema';
@@ -94,6 +96,24 @@ const simpleConditions = [
       .strictObject({ from: z.int().min(0).max(23), until: z.int().min(0).max(23) })
       .describe('The hour of the day is between these. May go past midnight.'),
   }),
+  z.strictObject({ beaten: idSchema.describe('These guards were beaten.') }),
+  z.strictObject({
+    place: idSchema.describe('A settlement or site, by its ID.'),
+    is: z.enum(PLACE_STATES).describe('It is like this now.'),
+  }),
+  z.strictObject({
+    chapter: idSchema.describe('The story is in this chapter.'),
+    orLater: z.literal(true).optional().describe('Or in any after it.'),
+  }),
+  z
+    .strictObject({
+      count: idSchema.describe('A counter, with one or both of the two below.'),
+      atLeast: z.int().min(0).optional(),
+      atMost: z.int().min(0).optional(),
+    })
+    .refine((c) => (c.atLeast ?? c.atMost) !== undefined, 'Say "atLeast", "atMost", or both.'),
+  z.strictObject({ evidence: idSchema.describe('This piece of evidence is in the ledger.') }),
+  z.strictObject({ read: idSchema.describe('This paper was read.') }),
   z
     .strictObject({
       quest: idSchema.describe('A quest, with one of the three below.'),
@@ -170,6 +190,23 @@ export function holds(
     }
     return Object.hasOwn(quest?.reached ?? {}, condition.reached ?? '');
   }
+  if ('beaten' in condition) return areBeaten(state, condition.beaten);
+  if ('place' in condition) return placeState(state, condition.place) === condition.is;
+  if ('chapter' in condition) {
+    if (condition.chapter === state.chapter) return true;
+    const chapters = Object.keys(content.chapters);
+    const [now, asked] = [
+      chapters.indexOf(state.chapter ?? ''),
+      chapters.indexOf(condition.chapter),
+    ];
+    return condition.orLater === true && now > asked;
+  }
+  if ('count' in condition) {
+    const count = countOf(state, content, condition.count);
+    return count >= (condition.atLeast ?? 0) && count <= (condition.atMost ?? Infinity);
+  }
+  if ('evidence' in condition) return Object.hasOwn(state.evidence, condition.evidence);
+  if ('read' in condition) return Object.hasOwn(state.papers, condition.read);
   if ('heard' in condition) return Object.hasOwn(state.sceneHistory, condition.heard);
   if ('silver' in condition) return state.silver >= condition.silver;
   if ('day' in condition) return clockAt(state.hour).day >= condition.day;

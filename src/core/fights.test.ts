@@ -75,8 +75,10 @@ describe('bands', () => {
   it('notice whoever comes near', () => {
     const { state, band } = nearBand(WORLDS[0]!, 'wolf-pack');
     expect(distanceTo(band, state)).toBeLessThan(20);
-    expect(noticingBand(state)?.id).toBe(band.id);
-    expect(noticingBand({ ...state, position: { x: band.x + 60, z: band.z } })).toBeUndefined();
+    expect(noticingBand(state, testContent)?.id).toBe(band.id);
+    expect(
+      noticingBand({ ...state, position: { x: band.x + 60, z: band.z } }, testContent),
+    ).toBeUndefined();
   });
 });
 

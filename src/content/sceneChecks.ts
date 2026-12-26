@@ -92,6 +92,7 @@ export function targetsOf(choice: Choice): string[] {
   if ('goto' in choice) return [choice.goto];
   if ('random' in choice) return choice.random.map((option) => option.passage);
   if ('test' in choice) return [choice.test.success, choice.test.failure];
+  if ('fight' in choice) return [choice.won, choice.otherwise ?? []].flat();
   return [];
 }
 

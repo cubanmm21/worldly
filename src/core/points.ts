@@ -4,12 +4,13 @@
  * a word for what one does with it, and what comes of it: a scene, effects, or
  * a line of words. How to write one is in docs/design/narrative.md.
  *
- * Depends on: schema.ts (Zod), ids.ts, conditions.ts, effects.ts, party.ts,
+ * Depends on: schema.ts (Zod), ids.ts, applyEffects.ts, conditions.ts, effects.ts, party.ts,
  * places.ts, said.ts, scene.ts, text.ts, turn.ts; content.ts and state.ts (types).
  */
 import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
-import { applyEffects, effectSchema } from './effects';
+import { applyEffects } from './applyEffects';
+import { effectSchema } from './effects';
 import { idSchema, nameSchema } from './ids';
 import { memberOf } from './party';
 import { findPlace, placeSchema, type Spot } from './places';

@@ -7,7 +7,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { conditionLabels, holds, type Condition } from './conditions';
-import { applyEffects, type Effect } from './effects';
+import { applyEffects } from './applyEffects';
+import type { Effect } from './effects';
 import { applyAction } from './reducer';
 import { seedRng } from './rng';
 import { pickScene, viewPassage, type Scene } from './scene';

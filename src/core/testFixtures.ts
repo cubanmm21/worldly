@@ -105,6 +105,7 @@ export function newSceneGame(seed: string): GameState {
       passageId: testScene.start,
       speakerId: PLAYER_ID,
       with: null,
+      after: null,
     },
   };
 }

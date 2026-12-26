@@ -32,6 +32,12 @@ export type Action =
   | { readonly type: 'use'; readonly pointId: string; readonly by?: string }
   /** Show the marks of a quest that is under way, or of none. */
   | { readonly type: 'follow-quest'; readonly questId: string | null }
+  /** The words between the black bars were read: go on to the next, or back to the game. */
+  | { readonly type: 'watched' }
+  /** Open a paper that was read before, or close the one that is open. */
+  | { readonly type: 'read'; readonly paperId: string | null }
+  /** Walk on after the end of the Prologue. */
+  | { readonly type: 'walk-on' }
   /** Talk to a handcrafted person who is near. */
   | { readonly type: 'talk'; readonly residentId: string; readonly by?: string }
   /** In a settlement: pet an animal that lives there. */

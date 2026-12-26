@@ -47,6 +47,14 @@ export function possibleActions(state: GameState, content: GameContent = testCon
         type: 'choose',
         choiceId: c.id,
       }));
+    case 'film':
+      return [{ type: 'watched' }];
+    case 'reading':
+      return [{ type: 'read', paperId: null }];
+    case 'called':
+      return [{ type: 'fight', bandId: state.call ?? '', by: 'them', things: [] }];
+    case 'ending':
+      return [{ type: 'walk-on' }];
     case 'journey':
       return state.journey?.sea
         ? [{ type: 'travel-on' }]

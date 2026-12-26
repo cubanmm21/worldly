@@ -11,6 +11,7 @@
 import { appearanceSchema, OUTFIT_SLOTS, wornSchema } from './appearance';
 import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
+import { isEnemyNow } from './guards';
 import { idSchema, nameSchema } from './ids';
 import { landOf } from './land';
 import { beside, findPlace, placeFields, placeProblem, placeSchema, settlementOf } from './places';
@@ -133,6 +134,7 @@ export function residentPlace(
   content: GameContent,
   resident: Resident,
 ): ResidentPlace | undefined {
+  if (isEnemyNow(state, content, resident.id)) return undefined;
   const stay = stayOf(state, content, resident);
   const place = stay?.patrol ? stay.patrol[turnOfRound(state, stay)] : stay;
   const spot = place && findPlace(state, content, place);

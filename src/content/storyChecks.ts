@@ -57,6 +57,15 @@ export function allConditions(data: GameContent): Asked[] {
       where: `Point "${p.id}"`,
       conditions: p.when ?? [],
     })),
+    ...Object.values(data.guards).map((g) => ({
+      where: `Guards "${g.id}"`,
+      conditions: g.when ?? [],
+    })),
+    ...Object.values(data.chapters).map((c) => ({
+      where: `Chapter "${c.id}"`,
+      conditions: c.when ?? [],
+    })),
+    ...Object.values(data.cues).map((c) => ({ where: `Cue "${c.id}"`, conditions: c.when })),
     ...Object.values(data.scenes).flatMap((s) => [
       { where: `Scene "${s.id}"`, conditions: s.event?.when ?? [] },
       ...(s.starts ?? []).map((o) => ({ where: `Scene "${s.id}"`, conditions: o.when })),
@@ -105,7 +114,21 @@ export function allEffects(data: GameContent): Caused[] {
       effects: s.effects ?? [],
     })),
   ]);
-  return [...points, ...scenes, ...quests];
+  const others = [
+    ...Object.values(data.guards).map((g) => ({
+      where: `Guards "${g.id}"`,
+      effects: g.effects ?? [],
+    })),
+    ...Object.values(data.chapters).map((c) => ({
+      where: `Chapter "${c.id}"`,
+      effects: c.effects ?? [],
+    })),
+    ...Object.values(data.cues).map((c) => ({
+      where: `Cue "${c.id}"`,
+      effects: c.effects ?? [],
+    })),
+  ];
+  return [...points, ...scenes, ...quests, ...others];
 }
 
 /** Every place that the game data names. */
@@ -122,6 +145,15 @@ export function allPlaces(data: GameContent): Named[] {
       q.stages.flatMap(({ id, where }) => {
         if (!where || where.person !== undefined || where.point !== undefined) return [];
         return [{ where: `Quest "${q.id}", "${id}"`, place: where }];
+      }),
+    ),
+    ...Object.values(data.guards).flatMap((g) =>
+      g.foes.flatMap(({ place }) => (place ? [{ where: `Guards "${g.id}"`, place }] : [])),
+    ),
+    ...allEffects(data).flatMap(({ where, effects }) =>
+      effects.flatMap((e) => {
+        const place = 'moveTo' in e ? e.moveTo : 'film' in e ? e.at : undefined;
+        return place ? [{ where, place }] : [];
       }),
     ),
     ...allConditions(data).flatMap(({ where, conditions }) =>
@@ -261,11 +293,16 @@ export function storyProblems(data: GameContent): string[] {
   };
   const caused = allEffects(data).flatMap(({ effects }) => effects);
   problems.push(...questProblems(data, (test) => caused.some(test)));
-  const setFlags = new Set(
-    allEffects(data).flatMap(({ effects }) =>
-      effects.flatMap((e) => ('setFlag' in e ? [e.setFlag] : [])),
-    ),
-  );
+  const setFlags = new Set([
+    ...caused.flatMap((e) => ('setFlag' in e ? [e.setFlag] : [])),
+    ...Object.values(data.guards).flatMap((g) => g.flag ?? []),
+  ]);
+  /** Records a problem unless a settlement or site can have a state. */
+  const needPlace = (id: string, where: string): void => {
+    const sites = knownSites();
+    if (!sites || Object.hasOwn(data.layouts, id) || Object.hasOwn(sites, id)) return;
+    problems.push(`${where} names the settlement or site "${id}", which does not exist.`);
+  };
   const onceKeys = new Set(
     Object.values(data.scenes).flatMap((s) =>
       Object.entries(s.passages).flatMap(([passageId, p]) =>
@@ -284,6 +321,21 @@ export function storyProblems(data: GameContent): string[] {
       if ('localCulture' in c) need(data.cultures, c.localCulture, where);
       if ('heard' in c) need(data.scenes, c.heard, where);
       if ('used' in c) need(data.points, c.used, where);
+      if ('beaten' in c) need(data.guards, c.beaten, where);
+      if ('place' in c) needPlace(c.place, where);
+      if ('chapter' in c) need(data.chapters, c.chapter, where);
+      if ('count' in c) {
+        need(data.counters, c.count, where);
+        const most = data.counters[c.count]?.most ?? Infinity;
+        if ((c.atLeast ?? 0) > most) {
+          problems.push(`${where} asks for ${c.atLeast} of "${c.count}", which stops at ${most}.`);
+        }
+      }
+      if ('evidence' in c) need(data.evidence, c.evidence, where);
+      if ('evidence' in c && !caused.some((e) => 'evidence' in e && e.evidence === c.evidence)) {
+        problems.push(`${where} asks for the evidence "${c.evidence}", which nothing ever gives.`);
+      }
+      if ('read' in c) need(data.papers, c.read, where);
       if ('quest' in c) needStage(c.quest, c.stage ?? c.reached, where);
       if ('flag' in c && !setFlags.has(c.flag)) {
         problems.push(`${where} asks for the flag "${c.flag}", which nothing ever sets.`);
@@ -298,6 +350,17 @@ export function storyProblems(data: GameContent): string[] {
   for (const { where, effects } of allEffects(data)) {
     for (const e of effects) {
       if ('becomeClass' in e) need(data.classes, e.becomeClass, where);
+      if ('becomes' in e) needPlace(e.place, where);
+      if ('fight' in e) need(data.guards, e.fight, where);
+      if ('count' in e) need(data.counters, e.count, where);
+      if ('evidence' in e) need(data.evidence, e.evidence, where);
+      if ('loseEvidence' in e) need(data.evidence, e.loseEvidence, where);
+      if ('read' in e) need(data.papers, e.read, where);
+      if ('film' in e) {
+        for (const name of unknownPlaceholders(`${e.film} ${e.title ?? ''}`)) {
+          problems.push(`${where} uses the unknown placeholder {${name}}.`);
+        }
+      }
       if ('startQuest' in e) needStage(e.startQuest, undefined, where);
       if ('advanceQuest' in e) needStage(e.advanceQuest, e.to, where);
       if ('endQuest' in e) needStage(e.endQuest, undefined, where);
@@ -336,6 +399,48 @@ export function storyProblems(data: GameContent): string[] {
         need(data.residents, voice, `Scene "${s.id}", passage "${passageId}"`);
       }
     }
+    for (const [passageId, { choices }] of Object.entries(s.passages)) {
+      for (const c of choices) {
+        if ('fight' in c) need(data.guards, c.fight, `Scene "${s.id}", passage "${passageId}"`);
+      }
+    }
+  }
+  for (const g of Object.values(data.guards)) {
+    const where = `Guards "${g.id}"`;
+    if (g.sceneId !== undefined) need(data.scenes, g.sceneId, where);
+    for (const { foeId, as } of g.foes) {
+      need(data.foes, foeId, where);
+      if (as !== undefined) need(data.residents, as, where);
+    }
+    const isCalled =
+      caused.some((e) => 'fight' in e && e.fight === g.id) ||
+      Object.values(data.scenes).some((s) =>
+        Object.values(s.passages).some((p) =>
+          p.choices.some((c) => 'fight' in c && c.fight === g.id),
+        ),
+      );
+    if (!isCalled && g.foes.every((f) => !f.place)) {
+      problems.push(
+        `${where} can never be met. Give one of them a "place", or have a "fight" name them.`,
+      );
+    }
+  }
+  Object.values(data.chapters).forEach((c, i) => {
+    if (i > 0 && !c.when) {
+      problems.push(`Chapter "${c.id}" would begin at once. Only the first needs no "when".`);
+    }
+  });
+  for (const c of Object.values(data.cues)) {
+    if (c.sceneId !== undefined) need(data.scenes, c.sceneId, `Cue "${c.id}"`);
+  }
+  for (const c of Object.values(data.counters)) {
+    for (const id of c.shownIn ?? []) need(data.chapters, id, `Counter "${c.id}"`);
+    if ((c.start ?? 0) > c.most) {
+      problems.push(`Counter "${c.id}" starts at ${c.start}, above its "most", ${c.most}.`);
+    }
+  }
+  for (const e of Object.values(data.evidence)) {
+    if (e.paperId !== undefined) need(data.papers, e.paperId, `Evidence "${e.id}"`);
   }
   return problems;
 }

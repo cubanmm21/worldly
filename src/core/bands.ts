@@ -4,9 +4,10 @@
  * What happens then is fights.ts. See docs/design/combat.md.
  *
  * Depends on: schema.ts (Zod), ids.ts, culture.ts (kinds of land), dice.ts,
- * land.ts, party.ts, time.ts, turn.ts; state.ts (type).
+ * land.ts, party.ts, time.ts, turn.ts; state.ts and content.ts (types).
  */
 import { TERRAINS, terrainSchema } from './culture';
+import type { GameContent } from './content';
 import type { Dice } from './dice';
 import { idSchema, nameSchema } from './ids';
 import { landOf } from './land';
@@ -66,18 +67,33 @@ export type BandKind = z.infer<typeof bandKindSchema>;
 /** Schema for one band in the world. */
 const bandSchema = z.strictObject({
   id: idSchema,
-  kindId: idSchema,
+  kindId: idSchema.describe('Its kind, or for the guards of a place, their ID.'),
   x: z.number().describe('Its middle, in metres.'),
   z: z.number(),
   foes: z
-    .array(z.strictObject({ id: idSchema, foeId: idSchema, x: z.number(), z: z.number() }))
+    .array(
+      z.strictObject({
+        id: idSchema,
+        foeId: idSchema,
+        x: z.number(),
+        z: z.number(),
+        faceX: z.number().optional().describe('The way they look, if it matters.'),
+        faceZ: z.number().optional(),
+        as: idSchema.optional().describe('The resident this is, if any.'),
+      }),
+    )
     .min(1)
     .max(16),
 });
 /** A band somewhere in the world. */
 export type Band = z.infer<typeof bandSchema>;
 /** Schema for all bands around. */
-export const bandsSchema = z.array(bandSchema).max(8);
+export const bandsSchema = z.array(bandSchema).max(64);
+
+/** Whether a band are the guards of a place (guards.ts), and not a chance meeting. */
+export function isGuards(band: { readonly id: string }): boolean {
+  return band.id.startsWith('guard-');
+}
 
 /** The most experience a band may be worth to be a fair match for the party. */
 export function worthFor(state: GameState): number {
@@ -90,7 +106,7 @@ export function worthFor(state: GameState): number {
 /** Puts a band somewhere ahead of a party walking in a direction (a unit vector). */
 export function addBandAhead(turn: Turn, dirX: number, dirZ: number): boolean {
   const { state, dice } = turn;
-  if (state.bands.length >= MAX_BANDS) return false;
+  if (state.bands.filter((b) => !isGuards(b)).length >= MAX_BANDS) return false;
   for (let attempt = 0; attempt < 8; attempt++) {
     const far = dice.int(...AHEAD);
     const side = dice.int(-ASIDE * 10, ASIDE * 10) / 10;
@@ -166,10 +182,19 @@ function roll(
   return members;
 }
 
-/** The band that notices the party where it stands, if any. */
-export function noticingBand(state: GameState): Band | undefined {
-  const near = NOTICED[clockAt(state.hour).isNight ? 'night' : 'day'];
-  return state.bands.find((band) => distanceTo(band, state) <= near);
+/** The band that notices the party where it stands and attacks, if any. */
+export function noticingBand(state: GameState, content: GameContent): Band | undefined {
+  return state.bands.find((band) => {
+    const guard = isGuards(band) ? content.guards[band.kindId] : undefined;
+    // Those with something to say do not attack by themselves.
+    if (guard?.sceneId !== undefined) return false;
+    return distanceTo(band, state) <= noticeDistance(state, guard?.notices);
+  });
+}
+
+/** How near the party can come before it is noticed, in metres. `byDay` is that of who watches. */
+export function noticeDistance(state: GameState, byDay: number = NOTICED.day): number {
+  return clockAt(state.hour).isNight ? (byDay * NOTICED.night) / NOTICED.day : byDay;
 }
 
 /** How far the nearest member of a band is from the party, in metres. */

@@ -9,8 +9,11 @@ import type { Animal } from './animals';
 import type { BandKind } from './bands';
 import type { CharacterData } from './character';
 import type { Layout } from './layout';
+import type { Guard } from './guards';
+import type { Counter, Evidence, Paper } from './keepsakes';
 import type { Point } from './points';
 import type { Quest } from './quests';
+import type { Chapter, Cue } from './story';
 import type { Remark } from './remarks';
 import type { FightContent } from './fight/fight';
 import type { Resident } from './residents';
@@ -26,6 +29,14 @@ export interface GameContent extends CharacterData, FightContent {
   readonly scenes: SceneLibrary;
   /** Things in the world to use. */
   readonly points: Readonly<Record<string, Point>>;
+  /** The chapters of the story, in order. */
+  readonly chapters: Readonly<Record<string, Chapter>>;
+  /** What happens by itself, once. */
+  readonly cues: Readonly<Record<string, Cue>>;
+  readonly guards: Readonly<Record<string, Guard>>;
+  readonly counters: Readonly<Record<string, Counter>>;
+  readonly evidence: Readonly<Record<string, Evidence>>;
+  readonly papers: Readonly<Record<string, Paper>>;
   readonly quests: Readonly<Record<string, Quest>>;
   /** Short lines said in a bubble, greetings among them. */
   readonly remarks: Readonly<Record<string, Remark>>;

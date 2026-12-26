@@ -27,14 +27,32 @@ import { settleStory } from './story';
 import { playTurn, type Turn } from './turn';
 import { walk } from './walking';
 
-/** What the player is doing. */
-export type Mode = 'over' | 'fight' | 'scene' | 'journey' | 'town' | 'wild';
+/**
+ * What the player is doing. "film" is words between the black bars, "reading"
+ * a paper, "called" the moment before a fight that a scene led to, and "ending"
+ * the end of the Prologue.
+ */
+export type Mode =
+  | 'over'
+  | 'fight'
+  | 'film'
+  | 'reading'
+  | 'called'
+  | 'ending'
+  | 'scene'
+  | 'journey'
+  | 'town'
+  | 'wild';
 
 /** What the player is doing now. Death, a fight, and a scene come before everything else. */
 export function modeOf(state: GameState): Mode {
   if (isOver(state)) return 'over';
   if (state.fight) return 'fight';
+  if (state.film.length > 0) return 'film';
+  if (state.reading !== null) return 'reading';
+  if (state.call !== null) return 'called';
   if (state.scene) return 'scene';
+  if (state.ending) return 'ending';
   if (state.journey) return 'journey';
   return state.inTown ? 'town' : 'wild';
 }
@@ -51,7 +69,10 @@ const ALLOWED: Readonly<Record<Action['type'], readonly Mode[]>> = {
   pet: ['town'],
   greet: ['town', 'wild', 'journey'],
   remark: ['town', 'wild'],
-  fight: ['town', 'wild', 'journey'],
+  fight: ['town', 'wild', 'journey', 'called'],
+  watched: ['film'],
+  read: ['reading', 'town', 'wild', 'journey'],
+  'walk-on': ['ending'],
   'fight-on': ['fight'],
   'leave-fight': ['fight'],
   treat: ['town', 'wild', 'journey'],
@@ -78,6 +99,14 @@ export function applyAction(state: GameState, action: Action, content: GameConte
   });
 }
 
+/** Opens a paper that was read before, or closes the one that is open. */
+function readAgain({ state }: Turn, paperId: string | null): void {
+  if (paperId !== null && !Object.hasOwn(state.papers, paperId)) {
+    throw new Error(`Nobody has the paper "${paperId}".`);
+  }
+  state.reading = paperId;
+}
+
 /** Runs the rules for an action. */
 function perform(turn: Turn, action: Action): void {
   switch (action.type) {
@@ -97,6 +126,14 @@ function perform(turn: Turn, action: Action): void {
       return usePoint(turn, action.pointId, action.by);
     case 'follow-quest':
       return followQuest(turn, action.questId);
+    case 'watched':
+      turn.state.film.shift();
+      return;
+    case 'read':
+      return readAgain(turn, action.paperId);
+    case 'walk-on':
+      turn.state.ending = false;
+      return;
     case 'pet':
       return pet(turn, action.animalId, action.by);
     case 'greet':

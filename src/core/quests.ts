@@ -5,12 +5,13 @@
  * each quest has come is kept by questLog.ts. How to write one is in
  * docs/design/narrative.md.
  *
- * Depends on: schema.ts (Zod), ids.ts, conditions.ts, effects.ts, places.ts,
+ * Depends on: schema.ts (Zod), ids.ts, applyEffects.ts, conditions.ts, effects.ts, places.ts,
  * questLog.ts, residents.ts, text.ts; content.ts and state.ts (types).
  */
 import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
-import { applyEffects, effectSchema } from './effects';
+import { applyEffects } from './applyEffects';
+import { effectSchema } from './effects';
 import { idSchema } from './ids';
 import { findPlace, placeFields, placeProblem } from './places';
 import { isUnderWay, questOf, questState, type Ending } from './questLog';

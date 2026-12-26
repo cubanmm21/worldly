@@ -7,14 +7,14 @@
  * whoever loads a game sees the fight as it stands.
  *
  * Depends on: fight/ (the rules), appearance.ts (what people wear), bands.ts,
- * effects.ts (experience), ids.ts, land.ts, medicine.ts, party.ts, passTime.ts, schema.ts, time.ts, turn.ts;
+ * applyEffects.ts (experience), guards.ts, scene.ts, ids.ts, land.ts, medicine.ts, party.ts, passTime.ts, schema.ts, time.ts, turn.ts;
  * state.ts and content.ts (types).
  */
 import { startingOutfit } from './appearance';
 import { distanceTo, STARTING_DISTANCE } from './bands';
 import { PLAYER_ID, type Character } from './character';
 import type { GameContent } from './content';
-import { awardXp } from './effects';
+import { awardXp } from './applyEffects';
 import {
   act,
   aftermath,
@@ -32,11 +32,13 @@ import {
   type Fighter,
   type Standing,
 } from './fight';
+import { afterGuards, guardOf } from './guards';
 import { idSchema } from './ids';
 import { landOf } from './land';
 import { injure } from './medicine';
 import { partyMembers, playerOf } from './party';
 import { passTime } from './passTime';
+import { goOnAfterFight } from './scene';
 import { z } from './schema';
 import type { GameState } from './state';
 import { clockAt } from './time';
@@ -145,7 +147,10 @@ export function startFight(turn: Turn, bandId: string, by: Beginner, sent: reado
   const { state, content, dice } = turn;
   const band = state.bands.find((b) => b.id === bandId);
   if (!band) throw new Error('There is nobody to fight.');
-  if (distanceTo(band, state) > STARTING_DISTANCE) throw new Error('That is too far away.');
+  // Whom a scene has attack is there already.
+  const called = state.call === bandId;
+  if (!called && distanceTo(band, state) > STARTING_DISTANCE)
+    throw new Error('That is too far away.');
   const things = thingsSchema.parse(sent);
 
   const { x, z } = state.position;
@@ -170,7 +175,7 @@ export function startFight(turn: Turn, bandId: string, by: Beginner, sent: reado
     above: heightOf(field, comers) - heightOf(field, watchers),
   });
   // A band that waits in the open seldom takes anyone unawares.
-  const surprises = dice.chance(by === 'party' ? chance : chance / 2);
+  const surprises = !called && dice.chance(by === 'party' ? chance : chance / 2);
   const step = beginFight(
     {
       rng: dice.state,
@@ -182,6 +187,7 @@ export function startFight(turn: Turn, bandId: string, by: Beginner, sent: reado
     field,
     content,
   );
+  state.call = null;
   state.fight = { bandId, things, fight: step.fight };
   state.bands = state.bands.filter((b) => b.id !== bandId);
   NEWS.set(step.fight, step.events);
@@ -246,7 +252,17 @@ export function leaveFight(turn: Turn): void {
     notice(turn, `You learn from it: ${after.xp} experience.`);
     awardXp(turn, after.xp);
   }
-  if (kind === 'won') {
+  const guard = guardOf(content, { id: bandId });
+  if (guard) {
+    const dead = fight.fighters.filter((f) => f.side === 'foes' && f.state === 'dead');
+    afterGuards(
+      turn,
+      guard,
+      dead.map((f) => f.id),
+      kind === 'won',
+    );
+  }
+  if (kind === 'won' && !guard) {
     const purse = content.bands[kindOf(bandId, content)]?.silver;
     const found = purse ? dice.int(purse.least, Math.max(purse.least, purse.most)) : 0;
     if (found > 0) {
@@ -259,6 +275,7 @@ export function leaveFight(turn: Turn): void {
   } else if (kind === 'yielded') {
     lose(KEPT_BY_YIELDING, (silver) => `They let you go, and keep ${silver} silver.`);
   }
+  goOnAfterFight(turn, kind === 'won');
 }
 
 /** The kind of a band, from its ID: the kind, the hour, and a number. */

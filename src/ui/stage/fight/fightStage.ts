@@ -13,6 +13,7 @@ import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import type { Action } from '../../../core/actions';
 import { noticingBand, STARTING_DISTANCE, type Band } from '../../../core/bands';
 import { PLAYER_ID } from '../../../core/character';
+import { bandName } from '../../../core/guards';
 import type { GameContent } from '../../../core/content';
 import {
   currentFighter,
@@ -224,7 +225,7 @@ export class FightStage {
 
   /** Begins the fight with any band that has noticed the hero. Returns whether one has. */
   checkNoticed(game: GameState): boolean {
-    const band = noticingBand(game);
+    const band = noticingBand(game, this.#host.content);
     if (band) this.start(game, band.id, 'them');
     return band !== undefined;
   }
@@ -317,7 +318,7 @@ export class FightStage {
     }
     this.#bandLabels = game.bands.map((band) => ({
       at: new Vector3(band.x, this.#host.heightAt(band.x, band.z) + 2.6, band.z),
-      text: this.#host.content.bands[band.kindId]?.name ?? '',
+      text: bandName(this.#host.content, band),
       kind: 'band',
       rank: 0,
       shown: between(0, NAMED),

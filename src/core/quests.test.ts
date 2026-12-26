@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Action } from './actions';
 import type { Effect } from './effects';
-import { applyEffects } from './effects';
+import { applyEffects } from './applyEffects';
 import { findPlace } from './places';
 import { goalOf, hasQuestToGive, questSchema, questView, type Quest } from './quests';
 import { applyAction } from './reducer';

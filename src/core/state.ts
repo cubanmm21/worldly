@@ -20,7 +20,7 @@ import {
 } from './character';
 import type { GameContent } from './content';
 import { encountersSchema } from './encounters';
-import { bandsSchema } from './bands';
+import { bandsSchema, isGuards } from './bands';
 import { brokenFightReference } from './fight';
 import { gameFightSchema } from './fights';
 import { clearFog, exploredSchema, unexplored } from './fog';
@@ -29,6 +29,10 @@ import { firstLayout, landOf, outwardFrom, roadInto, WAY_IN } from './land';
 import { noRemarks, remarksStateSchema } from './remarks';
 import { usedSchema } from './points';
 import { questLogSchema } from './questLog';
+import { guardsStateSchema } from './guardLog';
+import { guardOf } from './guards';
+import { keptSchema } from './keepsakes';
+import { PLACE_STATES } from './places';
 import { seedRng } from './rng';
 import { saidSchema } from './said';
 import { sceneStateSchema } from './scene';
@@ -142,6 +146,36 @@ export const gameStateSchema = z
       .nullable()
       .default(null)
       .describe('The quest whose marks are shown, if any.'),
+    guards: guardsStateSchema
+      .default({})
+      .describe('What became of the guards of places that were met.'),
+    call: idSchema
+      .nullable()
+      .default(null)
+      .describe('The band that a scene has attack. The fight begins at once.'),
+    chapter: idSchema.nullable().default(null).describe('The chapter the story is in.'),
+    cues: z.record(idSchema, hour).default({}).describe('The cues that have happened, and when.'),
+    places: z
+      .record(idSchema, z.enum(PLACE_STATES))
+      .default({})
+      .describe('Settlements (by layout) and sites that the story has changed.'),
+    counters: z.record(idSchema, z.int().min(0)).default({}).describe('What the story counts.'),
+    evidence: keptSchema.default({}).describe('What is in the ledger, with who put it there.'),
+    papers: keptSchema.default({}).describe('The papers that were read, with who did so first.'),
+    reading: idSchema.nullable().default(null).describe('The paper that is open, if any.'),
+    film: z
+      .array(
+        z.strictObject({
+          words: z.string().max(400),
+          title: z.string().max(200).optional(),
+          x: z.number().optional(),
+          z: z.number().optional(),
+        }),
+      )
+      .max(16)
+      .default([])
+      .describe('What is still to be shown between the black bars, the next first.'),
+    ending: z.boolean().default(false).describe('Whether the end of the Prologue is being shown.'),
     // Saves from before there were remarks begin with none said.
     remarks: remarksStateSchema.default(noRemarks),
     notices: z
@@ -207,6 +241,17 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     used: {},
     quests: {},
     followed: null,
+    guards: {},
+    call: null,
+    chapter: null,
+    cues: {},
+    places: {},
+    counters: {},
+    evidence: {},
+    papers: {},
+    reading: null,
+    film: [],
+    ending: false,
     remarks: noRemarks(),
     notices: [],
   };
@@ -282,6 +327,8 @@ export function brokenReference(state: GameState, content: GameContent): string 
     return 'a culture';
   }
   for (const band of state.bands) {
+    // Guards who no longer exist are taken out below, as scenes are.
+    if (isGuards(band)) continue;
     if (!Object.hasOwn(content.bands, band.kindId)) return `the band "${band.kindId}"`;
     if (band.foes.some((f) => !Object.hasOwn(content.foes, f.foeId))) return 'an enemy';
   }
@@ -314,13 +361,22 @@ export function withoutLostScenes(state: GameState, content: GameContent): GameS
         Object.hasOwn(content.quests, id) && content.quests[id]?.stages.some((s) => s.id === stage),
     ),
   );
-  const { followed } = state;
+  const { followed, call, chapter, reading } = state;
+  const bands = state.bands.filter(
+    (b) =>
+      !isGuards(b) ||
+      (guardOf(content, b) && b.foes.every((f) => Object.hasOwn(content.foes, f.foeId))),
+  );
   const passages = scene && known(scene.sceneId) ? content.scenes[scene.sceneId]?.passages : {};
   return {
     ...state,
     scene: scene && Object.hasOwn(passages ?? {}, scene.passageId) ? scene : null,
     encounters: state.encounters.filter((e) => known(e.sceneId)),
     quests,
+    bands,
+    call: bands.some((b) => b.id === call) ? call : null,
+    chapter: chapter !== null && Object.hasOwn(content.chapters, chapter) ? chapter : null,
+    reading: reading !== null && Object.hasOwn(content.papers, reading) ? reading : null,
     followed: followed !== null && Object.hasOwn(quests, followed) ? followed : null,
   };
 }

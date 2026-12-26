@@ -21,13 +21,14 @@ export { z };
  * A choice between objects that are each told apart by their first field, such
  * as `{ "flag": ... }` or `{ "silver": ... }`. When the data fits none, the
  * message says which name is unknown, or what is wrong inside the one meant.
- * Zod by itself would only say "Invalid input". `what` names one, with its article.
+ * Zod by itself would only say "Invalid input". `what` names one, with its article,
+ * and `tags` the fields that tell them apart where those are not the first.
  */
 export function tagged<const T extends readonly [z.ZodObject, ...z.ZodObject[]]>(
   what: string,
   options: T,
+  tags: readonly string[] = options.map((option) => Object.keys(option.shape)[0] ?? ''),
 ): z.ZodUnion<T> {
-  const tags = options.map((option) => Object.keys(option.shape)[0] ?? '');
   return z.union(options, {
     error: (issue) => {
       const { input } = issue;

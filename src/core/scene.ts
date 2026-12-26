@@ -22,13 +22,15 @@ import {
 } from './character';
 import { allHold, conditionLabels, conditionSchema } from './conditions';
 import type { GameContent } from './content';
-import { applyEffects, effectSchema } from './effects';
+import { applyEffects } from './applyEffects';
+import { effectSchema } from './effects';
+import { callGuards } from './guards';
 import { idSchema } from './ids';
 import { bestAt, memberOf, speakerOf } from './party';
 import { named, partnerOf, partnerSchema, type Partner, type Voice } from './partner';
 import { passTime } from './passTime';
 import { saidKey, whoSaid } from './said';
-import { z } from './schema';
+import { tagged, z } from './schema';
 import type { GameState } from './state';
 import { fillText } from './text';
 import { DAY } from './time';
@@ -52,40 +54,61 @@ const choiceFields = {
   effects: effects.describe('What happens when it is chosen, before moving on.'),
 };
 
-/** Schema for a choice. Exactly one outcome: goto, random, test, or end. */
-const choiceSchema = z.union([
-  z.strictObject({
-    ...choiceFields,
-    goto: idSchema.describe('The passage this choice leads to.'),
-  }),
-  z.strictObject({
-    ...choiceFields,
-    random: z
-      .array(
-        z.strictObject({
-          passage: idSchema.describe('A passage this choice can lead to.'),
-          weight: z.int().min(1).max(1000).describe('Relative chance: 2 is twice as likely as 1.'),
-        }),
-      )
-      .min(2)
-      .describe('Passages to pick from at random, by weight.'),
-  }),
-  z.strictObject({
-    ...choiceFields,
-    test: z
-      .strictObject({
-        skill: skillSchema,
-        difficulty: z.int().min(5).max(30).describe('10 easy, 15 fair, 20 hard, 25 desperate.'),
-        success: idSchema.describe('The passage on success.'),
-        failure: idSchema.describe('The passage on failure.'),
-      })
-      .describe('A skill test, rolled by the best of the speaker and those with them.'),
-  }),
-  z.strictObject({
-    ...choiceFields,
-    end: z.literal(true).describe('Leaves the scene.'),
-  }),
-]);
+/** What tells the kinds of choices apart: where they lead. */
+const OUTCOMES = ['goto', 'random', 'test', 'fight', 'end'];
+
+/** Schema for a choice. Exactly one outcome of the five above. */
+const choiceSchema = tagged(
+  'where a choice leads',
+  [
+    z.strictObject({
+      ...choiceFields,
+      goto: idSchema.describe('The passage this choice leads to.'),
+    }),
+    z.strictObject({
+      ...choiceFields,
+      random: z
+        .array(
+          z.strictObject({
+            passage: idSchema.describe('A passage this choice can lead to.'),
+            weight: z
+              .int()
+              .min(1)
+              .max(1000)
+              .describe('Relative chance: 2 is twice as likely as 1.'),
+          }),
+        )
+        .min(2)
+        .describe('Passages to pick from at random, by weight.'),
+    }),
+    z.strictObject({
+      ...choiceFields,
+      test: z
+        .strictObject({
+          skill: skillSchema,
+          difficulty: z.int().min(5).max(30).describe('10 easy, 15 fair, 20 hard, 25 desperate.'),
+          success: idSchema.describe('The passage on success.'),
+          failure: idSchema.describe('The passage on failure.'),
+        })
+        .describe('A skill test, rolled by the best of the speaker and those with them.'),
+    }),
+    z.strictObject({
+      ...choiceFields,
+      fight: idSchema.describe(
+        'It comes to a fight with these guards, and the scene goes on after it.',
+      ),
+      won: idSchema.describe('The passage if the party wins.'),
+      otherwise: idSchema
+        .optional()
+        .describe('The passage if they do not, and live. The scene is over if left out.'),
+    }),
+    z.strictObject({
+      ...choiceFields,
+      end: z.literal(true).describe('Leaves the scene.'),
+    }),
+  ],
+  OUTCOMES,
+);
 
 /** Schema for one passage. */
 const passageSchema = z
@@ -183,6 +206,11 @@ export const sceneStateSchema = z.strictObject({
     .default(PLAYER_ID)
     .describe('The member of the party who leads the conversation.'),
   with: partnerSchema.nullable().default(null).describe('Whom it is with, if anyone.'),
+  after: z
+    .strictObject({ won: idSchema, otherwise: idSchema.nullable() })
+    .nullable()
+    .default(null)
+    .describe('Where it goes on after the fight that it led to.'),
 });
 
 /** The current passage, ready to show. */
@@ -284,6 +312,7 @@ export function startScene(turn: Turn, sceneId: string, opening: Opening = {}): 
     passageId: start?.passage ?? scene.start,
     speakerId: speaker.id,
     with: opening.with ?? own,
+    after: null,
   };
   state.sceneHistory[sceneId] = state.hour;
   enterPassage(turn);
@@ -312,6 +341,13 @@ export function choose(turn: Turn, choiceId: string): void {
   }
   if (choice.hours !== undefined) passTime(turn, choice.hours);
   applyEffects(turn, choice.effects);
+  if ('fight' in choice) {
+    callGuards(turn, choice.fight);
+    state.scene.after = { won: choice.won, otherwise: choice.otherwise ?? null };
+    // They were beaten before: then there is nobody left to win against.
+    if (state.call === null) goOnAfterFight(turn, true);
+    return;
+  }
   if (next === undefined) {
     state.scene = null;
   } else {
@@ -320,11 +356,20 @@ export function choose(turn: Turn, choiceId: string): void {
   }
 }
 
+/** Goes on with the scene that led to a fight, now that it is over. */
+export function goOnAfterFight(turn: Turn, won: boolean): void {
+  const { scene } = turn.state;
+  if (!scene?.after) return;
+  const next = won ? scene.after.won : scene.after.otherwise;
+  turn.state.scene = next === null ? null : { ...scene, passageId: next, after: null };
+  if (next !== null) enterPassage(turn);
+}
+
 /** Decides where a choice leads: a passage ID, or undefined to leave the scene. */
 function outcome(turn: Turn, choice: Choice): string | undefined {
   if ('goto' in choice) return choice.goto;
   if ('random' in choice) return turn.dice.weighted(choice.random, (o) => o.weight).passage;
-  if ('end' in choice) return undefined;
+  if ('end' in choice || 'fight' in choice) return undefined;
 
   const { skill, difficulty, success, failure } = choice.test;
   const { character, bonus } = bestAt(turn.state, turn.content, skill);

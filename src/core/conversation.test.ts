@@ -116,6 +116,7 @@ describe('a conversation', () => {
       passageId: 'first',
       speakerId: 'player',
       with: null,
+      after: null,
     });
   });
 });

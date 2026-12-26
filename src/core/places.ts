@@ -19,6 +19,16 @@ import { z } from './schema';
 import type { GameState } from './state';
 import { doorOf, FIXTURE_KINDS, type Building, type Fixture, type NamedSpot } from './townPlan';
 
+/** What a settlement or site can become as the story goes on. */
+export const PLACE_STATES = ['whole', 'burning', 'burnt'] as const;
+/** What a settlement or site can become. */
+export type PlaceState = (typeof PLACE_STATES)[number];
+
+/** How a settlement (by the ID of its layout) or a site is now. */
+export function placeState(state: Pick<GameState, 'places'>, id: string): PlaceState {
+  return (Object.hasOwn(state.places, id) ? state.places[id] : undefined) ?? 'whole';
+}
+
 /** A spot where someone can stand, and the way they face there, as a unit vector. */
 export interface Spot {
   readonly x: number;

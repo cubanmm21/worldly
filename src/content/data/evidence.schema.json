@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "evidence": {
+      "minItems": 0,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique evidence ID, e.g. \"the-raid-map\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "What it is."
+          },
+          "proves": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "What it proves, in the words of whoever keeps the ledger."
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Who gave it, or where it lay."
+          },
+          "paperId": {
+            "description": "The paper it is, if it can be read.",
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "proves",
+          "from"
+        ],
+        "additionalProperties": false,
+        "description": "Something carried that proves something. It is in the ledger of the journal."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "evidence"
+  ],
+  "additionalProperties": false
+}

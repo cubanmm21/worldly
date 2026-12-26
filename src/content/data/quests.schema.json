@@ -689,6 +689,115 @@
                       {
                         "type": "object",
                         "properties": {
+                          "beaten": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "These guards were beaten."
+                          }
+                        },
+                        "required": [
+                          "beaten"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "place": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "A settlement or site, by its ID."
+                          },
+                          "is": {
+                            "type": "string",
+                            "enum": [
+                              "whole",
+                              "burning",
+                              "burnt"
+                            ],
+                            "description": "It is like this now."
+                          }
+                        },
+                        "required": [
+                          "place",
+                          "is"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "chapter": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "The story is in this chapter."
+                          },
+                          "orLater": {
+                            "description": "Or in any after it.",
+                            "type": "boolean",
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "chapter"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "count": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "A counter, with one or both of the two below."
+                          },
+                          "atLeast": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "atMost": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "evidence": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "This piece of evidence is in the ledger."
+                          }
+                        },
+                        "required": [
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "read": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "This paper was read."
+                          }
+                        },
+                        "required": [
+                          "read"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
                           "quest": {
                             "type": "string",
                             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -1252,6 +1361,115 @@
                                 },
                                 "required": [
                                   "hours"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "beaten": {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "These guards were beaten."
+                                  }
+                                },
+                                "required": [
+                                  "beaten"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "place": {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "A settlement or site, by its ID."
+                                  },
+                                  "is": {
+                                    "type": "string",
+                                    "enum": [
+                                      "whole",
+                                      "burning",
+                                      "burnt"
+                                    ],
+                                    "description": "It is like this now."
+                                  }
+                                },
+                                "required": [
+                                  "place",
+                                  "is"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "chapter": {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "The story is in this chapter."
+                                  },
+                                  "orLater": {
+                                    "description": "Or in any after it.",
+                                    "type": "boolean",
+                                    "const": true
+                                  }
+                                },
+                                "required": [
+                                  "chapter"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "A counter, with one or both of the two below."
+                                  },
+                                  "atLeast": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "atMost": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "count"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "evidence": {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "This piece of evidence is in the ledger."
+                                  }
+                                },
+                                "required": [
+                                  "evidence"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "read": {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "This paper was read."
+                                  }
+                                },
+                                "required": [
+                                  "read"
                                 ],
                                 "additionalProperties": false
                               },
@@ -1839,6 +2057,115 @@
                                 {
                                   "type": "object",
                                   "properties": {
+                                    "beaten": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "These guards were beaten."
+                                    }
+                                  },
+                                  "required": [
+                                    "beaten"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "place": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "A settlement or site, by its ID."
+                                    },
+                                    "is": {
+                                      "type": "string",
+                                      "enum": [
+                                        "whole",
+                                        "burning",
+                                        "burnt"
+                                      ],
+                                      "description": "It is like this now."
+                                    }
+                                  },
+                                  "required": [
+                                    "place",
+                                    "is"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "chapter": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "The story is in this chapter."
+                                    },
+                                    "orLater": {
+                                      "description": "Or in any after it.",
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "chapter"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "count": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "A counter, with one or both of the two below."
+                                    },
+                                    "atLeast": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "atMost": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "count"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "evidence": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "This piece of evidence is in the ledger."
+                                    }
+                                  },
+                                  "required": [
+                                    "evidence"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "read": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "This paper was read."
+                                    }
+                                  },
+                                  "required": [
+                                    "read"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
                                     "quest": {
                                       "type": "string",
                                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -2132,6 +2459,376 @@
                         },
                         "required": [
                           "hours"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "untilHour": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 23,
+                            "description": "Let time pass until the clock shows this hour, e.g. 21 for nightfall."
+                          }
+                        },
+                        "required": [
+                          "untilHour"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "moveTo": {
+                            "type": "object",
+                            "properties": {
+                              "settlement": {
+                                "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "site": {
+                                "description": "Or the site it is in, by its ID.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "spot": {
+                                "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "building": {
+                                "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "thing": {
+                                "description": "In front of the first thing of this kind, such as \"well\".",
+                                "type": "string",
+                                "enum": [
+                                  "well",
+                                  "stall",
+                                  "lamp",
+                                  "barrels",
+                                  "cart",
+                                  "woodpile",
+                                  "board",
+                                  "trough",
+                                  "fence",
+                                  "tent",
+                                  "bell-tent",
+                                  "pavilion",
+                                  "fly",
+                                  "standard",
+                                  "horse-line",
+                                  "cook-fire",
+                                  "brazier",
+                                  "stores",
+                                  "rack",
+                                  "pell",
+                                  "table",
+                                  "map-table",
+                                  "barrier",
+                                  "stakes",
+                                  "seal",
+                                  "drystone",
+                                  "lean-to",
+                                  "bedrolls"
+                                ]
+                              },
+                              "aside": {
+                                "description": "For a building or thing: how far to the side of its front, in metres.",
+                                "type": "number",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "at": {
+                                "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "faces": {
+                                "description": "For \"at\": the way they look there, as [east, north].",
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Puts the party at this place, without any time passing."
+                          }
+                        },
+                        "required": [
+                          "moveTo"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "place": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Changes the state of a settlement or site, by its ID."
+                          },
+                          "becomes": {
+                            "type": "string",
+                            "enum": [
+                              "whole",
+                              "burning",
+                              "burnt"
+                            ],
+                            "description": "How it is from now on."
+                          }
+                        },
+                        "required": [
+                          "place",
+                          "becomes"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "fight": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "These guards attack now. Whatever scene is under way goes on after the fight."
+                          }
+                        },
+                        "required": [
+                          "fight"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "count": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Moves this counter."
+                          },
+                          "by": {
+                            "type": "integer",
+                            "minimum": -20,
+                            "maximum": 20,
+                            "description": "By how much, up or down. It stays within its limits."
+                          }
+                        },
+                        "required": [
+                          "count",
+                          "by"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "evidence": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "This piece of evidence goes into the ledger."
+                          }
+                        },
+                        "required": [
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "loseEvidence": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "It is taken out of the ledger again."
+                          }
+                        },
+                        "required": [
+                          "loseEvidence"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "read": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Opens this paper. It can be read again in the journal."
+                          }
+                        },
+                        "required": [
+                          "read"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "film": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "Words between the black bars of a film. Several are shown one after the other."
+                          },
+                          "title": {
+                            "description": "Large words over the picture.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "at": {
+                            "description": "What the camera turns to meanwhile.",
+                            "type": "object",
+                            "properties": {
+                              "settlement": {
+                                "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "site": {
+                                "description": "Or the site it is in, by its ID.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "spot": {
+                                "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "building": {
+                                "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "thing": {
+                                "description": "In front of the first thing of this kind, such as \"well\".",
+                                "type": "string",
+                                "enum": [
+                                  "well",
+                                  "stall",
+                                  "lamp",
+                                  "barrels",
+                                  "cart",
+                                  "woodpile",
+                                  "board",
+                                  "trough",
+                                  "fence",
+                                  "tent",
+                                  "bell-tent",
+                                  "pavilion",
+                                  "fly",
+                                  "standard",
+                                  "horse-line",
+                                  "cook-fire",
+                                  "brazier",
+                                  "stores",
+                                  "rack",
+                                  "pell",
+                                  "table",
+                                  "map-table",
+                                  "barrier",
+                                  "stakes",
+                                  "seal",
+                                  "drystone",
+                                  "lean-to",
+                                  "bedrolls"
+                                ]
+                              },
+                              "aside": {
+                                "description": "For a building or thing: how far to the side of its front, in metres.",
+                                "type": "number",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "at": {
+                                "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "faces": {
+                                "description": "For \"at\": the way they look there, as [east, north].",
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "film"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "endPrologue": {
+                            "type": "boolean",
+                            "const": true,
+                            "description": "Shows the end of the Prologue. The player may walk on afterwards."
+                          }
+                        },
+                        "required": [
+                          "endPrologue"
                         ],
                         "additionalProperties": false
                       }
@@ -2680,6 +3377,115 @@
                       {
                         "type": "object",
                         "properties": {
+                          "beaten": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "These guards were beaten."
+                          }
+                        },
+                        "required": [
+                          "beaten"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "place": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "A settlement or site, by its ID."
+                          },
+                          "is": {
+                            "type": "string",
+                            "enum": [
+                              "whole",
+                              "burning",
+                              "burnt"
+                            ],
+                            "description": "It is like this now."
+                          }
+                        },
+                        "required": [
+                          "place",
+                          "is"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "chapter": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "The story is in this chapter."
+                          },
+                          "orLater": {
+                            "description": "Or in any after it.",
+                            "type": "boolean",
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "chapter"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "count": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "A counter, with one or both of the two below."
+                          },
+                          "atLeast": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "atMost": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "evidence": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "This piece of evidence is in the ledger."
+                          }
+                        },
+                        "required": [
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "read": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "This paper was read."
+                          }
+                        },
+                        "required": [
+                          "read"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
                           "quest": {
                             "type": "string",
                             "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -3243,6 +4049,115 @@
                                 },
                                 "required": [
                                   "hours"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "beaten": {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "These guards were beaten."
+                                  }
+                                },
+                                "required": [
+                                  "beaten"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "place": {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "A settlement or site, by its ID."
+                                  },
+                                  "is": {
+                                    "type": "string",
+                                    "enum": [
+                                      "whole",
+                                      "burning",
+                                      "burnt"
+                                    ],
+                                    "description": "It is like this now."
+                                  }
+                                },
+                                "required": [
+                                  "place",
+                                  "is"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "chapter": {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "The story is in this chapter."
+                                  },
+                                  "orLater": {
+                                    "description": "Or in any after it.",
+                                    "type": "boolean",
+                                    "const": true
+                                  }
+                                },
+                                "required": [
+                                  "chapter"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "A counter, with one or both of the two below."
+                                  },
+                                  "atLeast": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "atMost": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "count"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "evidence": {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "This piece of evidence is in the ledger."
+                                  }
+                                },
+                                "required": [
+                                  "evidence"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "read": {
+                                    "type": "string",
+                                    "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                    "description": "This paper was read."
+                                  }
+                                },
+                                "required": [
+                                  "read"
                                 ],
                                 "additionalProperties": false
                               },
@@ -3830,6 +4745,115 @@
                                 {
                                   "type": "object",
                                   "properties": {
+                                    "beaten": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "These guards were beaten."
+                                    }
+                                  },
+                                  "required": [
+                                    "beaten"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "place": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "A settlement or site, by its ID."
+                                    },
+                                    "is": {
+                                      "type": "string",
+                                      "enum": [
+                                        "whole",
+                                        "burning",
+                                        "burnt"
+                                      ],
+                                      "description": "It is like this now."
+                                    }
+                                  },
+                                  "required": [
+                                    "place",
+                                    "is"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "chapter": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "The story is in this chapter."
+                                    },
+                                    "orLater": {
+                                      "description": "Or in any after it.",
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "chapter"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "count": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "A counter, with one or both of the two below."
+                                    },
+                                    "atLeast": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "atMost": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "count"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "evidence": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "This piece of evidence is in the ledger."
+                                    }
+                                  },
+                                  "required": [
+                                    "evidence"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "read": {
+                                      "type": "string",
+                                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                      "description": "This paper was read."
+                                    }
+                                  },
+                                  "required": [
+                                    "read"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
                                     "quest": {
                                       "type": "string",
                                       "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -4125,6 +5149,376 @@
                           "hours"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "untilHour": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 23,
+                            "description": "Let time pass until the clock shows this hour, e.g. 21 for nightfall."
+                          }
+                        },
+                        "required": [
+                          "untilHour"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "moveTo": {
+                            "type": "object",
+                            "properties": {
+                              "settlement": {
+                                "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "site": {
+                                "description": "Or the site it is in, by its ID.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "spot": {
+                                "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "building": {
+                                "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "thing": {
+                                "description": "In front of the first thing of this kind, such as \"well\".",
+                                "type": "string",
+                                "enum": [
+                                  "well",
+                                  "stall",
+                                  "lamp",
+                                  "barrels",
+                                  "cart",
+                                  "woodpile",
+                                  "board",
+                                  "trough",
+                                  "fence",
+                                  "tent",
+                                  "bell-tent",
+                                  "pavilion",
+                                  "fly",
+                                  "standard",
+                                  "horse-line",
+                                  "cook-fire",
+                                  "brazier",
+                                  "stores",
+                                  "rack",
+                                  "pell",
+                                  "table",
+                                  "map-table",
+                                  "barrier",
+                                  "stakes",
+                                  "seal",
+                                  "drystone",
+                                  "lean-to",
+                                  "bedrolls"
+                                ]
+                              },
+                              "aside": {
+                                "description": "For a building or thing: how far to the side of its front, in metres.",
+                                "type": "number",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "at": {
+                                "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "faces": {
+                                "description": "For \"at\": the way they look there, as [east, north].",
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Puts the party at this place, without any time passing."
+                          }
+                        },
+                        "required": [
+                          "moveTo"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "place": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Changes the state of a settlement or site, by its ID."
+                          },
+                          "becomes": {
+                            "type": "string",
+                            "enum": [
+                              "whole",
+                              "burning",
+                              "burnt"
+                            ],
+                            "description": "How it is from now on."
+                          }
+                        },
+                        "required": [
+                          "place",
+                          "becomes"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "fight": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "These guards attack now. Whatever scene is under way goes on after the fight."
+                          }
+                        },
+                        "required": [
+                          "fight"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "count": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Moves this counter."
+                          },
+                          "by": {
+                            "type": "integer",
+                            "minimum": -20,
+                            "maximum": 20,
+                            "description": "By how much, up or down. It stays within its limits."
+                          }
+                        },
+                        "required": [
+                          "count",
+                          "by"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "evidence": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "This piece of evidence goes into the ledger."
+                          }
+                        },
+                        "required": [
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "loseEvidence": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "It is taken out of the ledger again."
+                          }
+                        },
+                        "required": [
+                          "loseEvidence"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "read": {
+                            "type": "string",
+                            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "Opens this paper. It can be read again in the journal."
+                          }
+                        },
+                        "required": [
+                          "read"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "film": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "Words between the black bars of a film. Several are shown one after the other."
+                          },
+                          "title": {
+                            "description": "Large words over the picture.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "at": {
+                            "description": "What the camera turns to meanwhile.",
+                            "type": "object",
+                            "properties": {
+                              "settlement": {
+                                "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "site": {
+                                "description": "Or the site it is in, by its ID.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "spot": {
+                                "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "building": {
+                                "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                                "type": "string",
+                                "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "thing": {
+                                "description": "In front of the first thing of this kind, such as \"well\".",
+                                "type": "string",
+                                "enum": [
+                                  "well",
+                                  "stall",
+                                  "lamp",
+                                  "barrels",
+                                  "cart",
+                                  "woodpile",
+                                  "board",
+                                  "trough",
+                                  "fence",
+                                  "tent",
+                                  "bell-tent",
+                                  "pavilion",
+                                  "fly",
+                                  "standard",
+                                  "horse-line",
+                                  "cook-fire",
+                                  "brazier",
+                                  "stores",
+                                  "rack",
+                                  "pell",
+                                  "table",
+                                  "map-table",
+                                  "barrier",
+                                  "stakes",
+                                  "seal",
+                                  "drystone",
+                                  "lean-to",
+                                  "bedrolls"
+                                ]
+                              },
+                              "aside": {
+                                "description": "For a building or thing: how far to the side of its front, in metres.",
+                                "type": "number",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "at": {
+                                "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "faces": {
+                                "description": "For \"at\": the way they look there, as [east, north].",
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": -800,
+                                    "maximum": 800
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "film"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "endPrologue": {
+                            "type": "boolean",
+                            "const": true,
+                            "description": "Shows the end of the Prologue. The player may walk on afterwards."
+                          }
+                        },
+                        "required": [
+                          "endPrologue"
+                        ],
+                        "additionalProperties": false
                       }
                     ]
                   }
@@ -4373,6 +5767,376 @@
                   },
                   "required": [
                     "hours"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "untilHour": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 23,
+                      "description": "Let time pass until the clock shows this hour, e.g. 21 for nightfall."
+                    }
+                  },
+                  "required": [
+                    "untilHour"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "moveTo": {
+                      "type": "object",
+                      "properties": {
+                        "settlement": {
+                          "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "site": {
+                          "description": "Or the site it is in, by its ID.",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "spot": {
+                          "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "building": {
+                          "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "thing": {
+                          "description": "In front of the first thing of this kind, such as \"well\".",
+                          "type": "string",
+                          "enum": [
+                            "well",
+                            "stall",
+                            "lamp",
+                            "barrels",
+                            "cart",
+                            "woodpile",
+                            "board",
+                            "trough",
+                            "fence",
+                            "tent",
+                            "bell-tent",
+                            "pavilion",
+                            "fly",
+                            "standard",
+                            "horse-line",
+                            "cook-fire",
+                            "brazier",
+                            "stores",
+                            "rack",
+                            "pell",
+                            "table",
+                            "map-table",
+                            "barrier",
+                            "stakes",
+                            "seal",
+                            "drystone",
+                            "lean-to",
+                            "bedrolls"
+                          ]
+                        },
+                        "aside": {
+                          "description": "For a building or thing: how far to the side of its front, in metres.",
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 8
+                        },
+                        "at": {
+                          "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "faces": {
+                          "description": "For \"at\": the way they look there, as [east, north].",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "Puts the party at this place, without any time passing."
+                    }
+                  },
+                  "required": [
+                    "moveTo"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "place": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Changes the state of a settlement or site, by its ID."
+                    },
+                    "becomes": {
+                      "type": "string",
+                      "enum": [
+                        "whole",
+                        "burning",
+                        "burnt"
+                      ],
+                      "description": "How it is from now on."
+                    }
+                  },
+                  "required": [
+                    "place",
+                    "becomes"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "fight": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "These guards attack now. Whatever scene is under way goes on after the fight."
+                    }
+                  },
+                  "required": [
+                    "fight"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Moves this counter."
+                    },
+                    "by": {
+                      "type": "integer",
+                      "minimum": -20,
+                      "maximum": 20,
+                      "description": "By how much, up or down. It stays within its limits."
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "by"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "evidence": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "This piece of evidence goes into the ledger."
+                    }
+                  },
+                  "required": [
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "loseEvidence": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "It is taken out of the ledger again."
+                    }
+                  },
+                  "required": [
+                    "loseEvidence"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "read": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Opens this paper. It can be read again in the journal."
+                    }
+                  },
+                  "required": [
+                    "read"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "film": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "description": "Words between the black bars of a film. Several are shown one after the other."
+                    },
+                    "title": {
+                      "description": "Large words over the picture.",
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "at": {
+                      "description": "What the camera turns to meanwhile.",
+                      "type": "object",
+                      "properties": {
+                        "settlement": {
+                          "description": "The settlement it is in, by the ID of its layout, e.g. \"ashfield\".",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "site": {
+                          "description": "Or the site it is in, by its ID.",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "spot": {
+                          "description": "A named spot of the settlement, of one of its camps, or of the site.",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "building": {
+                          "description": "Beside the door of a building: its ID, or its use, such as \"inn\".",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "thing": {
+                          "description": "In front of the first thing of this kind, such as \"well\".",
+                          "type": "string",
+                          "enum": [
+                            "well",
+                            "stall",
+                            "lamp",
+                            "barrels",
+                            "cart",
+                            "woodpile",
+                            "board",
+                            "trough",
+                            "fence",
+                            "tent",
+                            "bell-tent",
+                            "pavilion",
+                            "fly",
+                            "standard",
+                            "horse-line",
+                            "cook-fire",
+                            "brazier",
+                            "stores",
+                            "rack",
+                            "pell",
+                            "table",
+                            "map-table",
+                            "barrier",
+                            "stakes",
+                            "seal",
+                            "drystone",
+                            "lean-to",
+                            "bedrolls"
+                          ]
+                        },
+                        "aside": {
+                          "description": "For a building or thing: how far to the side of its front, in metres.",
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 8
+                        },
+                        "at": {
+                          "description": "A spot by measure: [east, north] in metres from the middle of the settlement or site.",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "faces": {
+                          "description": "For \"at\": the way they look there, as [east, north].",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "film"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "endPrologue": {
+                      "type": "boolean",
+                      "const": true,
+                      "description": "Shows the end of the Prologue. The player may walk on afterwards."
+                    }
+                  },
+                  "required": [
+                    "endPrologue"
                   ],
                   "additionalProperties": false
                 }

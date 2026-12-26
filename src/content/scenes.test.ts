@@ -21,7 +21,7 @@ describe('the real scenes', () => {
     for (const passageId of Object.keys(scene.passages)) {
       const at = {
         ...game,
-        scene: { sceneId: scene.id, passageId, speakerId: PLAYER_ID, with: null },
+        scene: { sceneId: scene.id, passageId, speakerId: PLAYER_ID, with: null, after: null },
       };
       const view = viewPassage(at, gameData);
       expect(view?.choices.length).toBeGreaterThan(0);
