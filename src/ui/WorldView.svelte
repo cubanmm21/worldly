@@ -40,7 +40,7 @@
   let sight = $state<Sight>('hero');
   let fight = $state.raw<FightView | undefined>();
   let done = $state<Lesson | undefined>();
-  let stage: Stage | undefined;
+  let stage = $state.raw<Stage>();
   /** How often the stage was made. More than once for one screen is a bug, and a costly one. */
   let made = 0;
 
@@ -49,7 +49,8 @@
     const [picture, names] = [host, labels];
     // Untracked: the stage reads the game while it is being made, and must not
     // be made anew whenever the game changes. It watches the game by itself.
-    stage = untrack(
+    // Read from here, not from `stage`: this must not run again because it set that.
+    const built = untrack(
       () =>
         new Stage(picture, names, {
           game: () => {
@@ -75,13 +76,14 @@
           },
         }),
     );
+    stage = built;
     if (import.meta.env.DEV && ++made > 1) {
       session.problem = 'Bug: the 3D world was built again while playing. See WorldView.svelte.';
     }
     // For looking around from the browser's console while developing.
-    if (import.meta.env.DEV) Object.assign(window, { worldly: { stage, session } });
+    if (import.meta.env.DEV) Object.assign(window, { worldly: { stage: built, session } });
     return () => {
-      stage?.dispose();
+      built.dispose();
       stage = undefined;
     };
   });

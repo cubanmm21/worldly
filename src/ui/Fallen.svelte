@@ -25,7 +25,7 @@
 
 {#if game && hero}
   <div class="end">
-    <section class="panel" role="alertdialog" aria-labelledby="fallen-name">
+    <div class="panel" role="alertdialog" aria-labelledby="fallen-name">
       <p class="quiet">Here ends the story of</p>
       <h1 id="fallen-name">{hero.name}</h1>
       <p>
@@ -43,7 +43,7 @@
       <button class="link-button" onclick={() => void session.returnToTitle()}>
         Close the book
       </button>
-    </section>
+    </div>
   </div>
 {/if}
 
@@ -57,7 +57,7 @@
     animation: darken 2.4s ease-out;
   }
 
-  section {
+  .panel {
     width: min(27rem, calc(100vw - 2rem));
     text-align: center;
     animation: rise 2.4s ease-out;
@@ -82,7 +82,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .end,
-    section {
+    .panel {
       animation: none;
     }
   }

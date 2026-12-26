@@ -100,6 +100,8 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
 
 ## Speed
 
+- Before a push, run the very commands CI runs (`npm run check`, `lint`, `format:check`, `test`):
+  `svelte-check` alone calls warnings a success, and CI does not.
 - Run checks that do not depend on each other at the same time: types, lint, and
   the tests of the folders that changed. Run the whole suite before a merge.
 - Building a figure is the slow part of a test (a tenth of a second or more). Build it
