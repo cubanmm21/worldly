@@ -304,6 +304,39 @@ notice board.
   grows over. What was tied to the first village (the four friends, the dogs,
   the first shops) must be able to move to another town.
 
+### Hiding from the bounty
+
+**The owner's wish (2026-12-26):** ways to elude the bounty: "Masks, cover ups, helmets; anything
+that covers or changes the face", and changes to the hair and beard from character creation. The
+rules below are the assistant's design. They hold for every bounty, not for this one alone.
+
+**The notice shows the hero as they looked that night.** When a bounty is set, the looks they had
+then are kept with it, and the likeness on the board is drawn from them. Whoever compares a face
+compares it with *that*. So everything chosen in creation matters again.
+
+| Way | What it does | Its price |
+|---|---|---|
+| **Cover the face**: mask, scarf, closed helmet, deep hood | Works at once, and best | Itself suspicious: a mask in a market, a closed helmet at an inn. Guards ask for it to come off. Fine on the road, in snow or sand, at a feast, or among soldiers |
+| **Change the face**: cut or dye the hair, shave, grow or trim a beard, paint, spectacles | Weaker, but nobody finds it odd | Takes a barber or a mirror and some time. A beard grows over weeks; cut hair does not come back in a day |
+| **Change the rest**: other clothes, no known weapon, another name | Helps with the two above | Being well known for a certain sword works against it |
+
+- **Some things are hard to hide:** horns, an elf's ears, a very small or very tall body. A hood
+  or a wide hat covers some of them. Every race must have a way that works, none may be shut out.
+- **Being recognised is not a roll out of nowhere.** It depends on how much still matches, how near
+  and how long someone looks, the light, how fresh the notice is, and how watchful they are. It
+  builds up where the player sees it (a guard's look lingers, then steps closer), with time to
+  turn away, talk, bribe, or run.
+- **A disguise can be worn out.** Seen committing something in a mask, it is the *mask* that gets
+  a bounty. New looks that are found out go onto the next notice.
+- **Those who know the hero well** see through it: friends, the dogs, and some enemies.
+- The likeness stays with the game's rules on the face: nobody ever needs to leave the looks they
+  love. Covering up is always enough to get by.
+
+**What it needs, by what exists.** Looks are data (hair, beard, colours), and gear shows on the
+figure, so a change is seen at once. New: masks and scarves as gear; for each piece on the head, how
+much of the face it covers; hair and beard changed after creation, at a barber or by oneself, with
+the step that creation has; a beard that grows. Masks and scarves come with the clothing pass.
+
 ### Vane, the great enemy
 
 **The owner's word (2026-12-26):** Captain Aldric Vane is the great enemy of the

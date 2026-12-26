@@ -22,7 +22,8 @@ import { injurySchema } from '../core/fight/injuries';
 import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
 import { firstLayout, useLayouts } from '../core/land';
-import { layoutSchema } from '../core/layout';
+import { applyHandwork, handworkSchema } from '../core/handwork';
+import { layoutSchema, type Layout } from '../core/layout';
 import { residentSchema } from '../core/residents';
 import { z } from '../core/schema';
 import { idSchema } from '../core/ids';
@@ -36,6 +37,7 @@ import classes from './data/classes.json';
 import cultures from './data/cultures.json';
 import hints from './data/hints.json';
 import opening from './data/opening.json';
+import handwork from './data/handwork.json';
 import layouts from './data/layouts.json';
 import foes from './data/foes.json';
 import injuries from './data/injuries.json';
@@ -76,6 +78,7 @@ export const tables = {
   cultures: { entry: cultureSchema, file: cultures },
   hints: { entry: lineSchema, file: hints },
   opening: { entry: lineSchema, file: opening },
+  handwork: { entry: handworkSchema, file: handwork },
   layouts: { entry: layoutSchema, file: layouts },
   foes: { entry: foeSchema, file: foes },
   injuries: { entry: injurySchema, file: injuries },
@@ -247,6 +250,21 @@ export const openingLines = Object.values(loadTable('opening', lineSchema, table
 /** What a new player is taught, in order. The stage tells when each has been done once. */
 export const hintLines = Object.values(loadTable('hints', lineSchema, tables.hints.file));
 
+/** The layouts as they were first built, before anything was changed by hand. */
+export const drawnLayouts = loadTable('layouts', layoutSchema, tables.layouts.file);
+/** What was changed by hand, by the ID of the layout it belongs to. */
+export const handworks = loadTable('handwork', handworkSchema, tables.handwork.file);
+
+/** The layouts with everything that was changed by hand. */
+function finishedLayouts(): Readonly<Record<string, Layout>> {
+  return Object.fromEntries(
+    Object.values(drawnLayouts).map((layout) => {
+      const own = handworks[layout.id];
+      return [layout.id, own ? applyHandwork(layout, own).layout : layout];
+    }),
+  );
+}
+
 /** Loads and checks everything. */
 function loadGameData(): GameContent {
   const data: GameContent = {
@@ -257,7 +275,7 @@ function loadGameData(): GameContent {
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
-    layouts: loadTable('layouts', layoutSchema, tables.layouts.file),
+    layouts: finishedLayouts(),
     foes: loadTable('foes', foeSchema, tables.foes.file),
     injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),

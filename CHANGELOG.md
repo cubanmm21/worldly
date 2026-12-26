@@ -14,14 +14,14 @@ Versions have the form `X.Y.Z`, based on
 release is published (a tagged build on GitHub Releases). Merging a pull
 request never changes it.
 
-**Before 1.0 (milestones M0 to M8): `0.Y.Z`**
+**Before 1.0 (milestones M0 to M9): `0.Y.Z`**
 
 - **Y** is the number of completed milestones. Each milestone ends in a
   playable release: the end of M0 is `0.1.0`, the end of M1 is `0.2.0`, and so
   on up to the end of M7, which is `0.8.0`.
 - **Z** counts fix releases published between milestones. It resets to 0 when
   Y goes up.
-- The end of M8 (release polish) is the public launch, `1.0.0`.
+- The end of M9 (release polish) is the public launch, `1.0.0`.
 
 **From 1.0: `X.Y.Z`**
 
@@ -50,6 +50,8 @@ Rules:
 - The box for typing a world's seed. Every campaign gets a world of its own, and keeps it (M1-04).
 
 ### Fixed
+- By night, lamps no longer burn the wall behind them white, and the bloom no longer washes over
+  what is next to a light. Lamps, fires, and windows keep a small, soft halo.
 - Scrolling out quickly no longer shoots past the highest view of the land into the clouds. It
   stops there, and only scrolling on for about a second leads up to the map, with the clouds
   rolling in from the edges. Scrolling back in arrives at the highest view, and the clouds
@@ -82,6 +84,11 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+
+- The world editor, for development only (`npm run editor`). **Assets** shows every asset of the game
+  in one list, 529 so far, to turn, light, and mark as good or in need of rework, with a note.
+  **World** opens the template world to move, turn, add, and remove buildings, things, and plants by
+  hand. What is saved there is in every campaign (M3-10).
 - The camera turns to what people speak of. A settlement that comes into view for the first time
   is shown as in a film, with its name, and is then on the map; anything else out of sight gets a
   glance. Walking goes the way the camera looks. Cinematic Camera in the settings turns it off

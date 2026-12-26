@@ -41,7 +41,7 @@ grows more dangerous as the story moves forward.
 | 9 | Quests | Context-aware quests offered by settlements when their conditions are met. | M5 |
 | 10 | Company | Optional founding, a roster of heroes to draw party members from, paid missions that risk heroes' lives, resurrection. | M6 |
 | 11 | Main story and world order | The rebellion arc. Civil order decays over time and with events, changing danger, prices, quests, and settlements. | M7 |
-| 12 | Saves, settings, menus | Launch, main menu, campaigns, the opening, options, accessibility. See [starting](starting.md). | M0, M1, M8 |
+| 12 | Saves, settings, menus | Launch, main menu, campaigns, the opening, options, accessibility. See [starting](starting.md). | M0, M1, M9 |
 
 ## Architecture
 
@@ -188,6 +188,8 @@ into GitHub Releases.
 | 2026-12-26 | The main story is the owner's own homebrew campaign, made by hand with its places, people, and set pieces. What the seed makes is the filler around it. Which regions are handcrafted follows from the owner's notes on that campaign, which are still to come: ask for them before planning M5 and M7. |
 | 2026-12-26 | The hero has lived in Ashfield all their life. The homeland chosen in creation becomes their **Lineage**, the family's origin. A game begins knowing only Ashfield and the land around it. Decided by the owner; roadmap M1-18. See [starting.md](starting.md#lineage-not-homeland). |
 | 2026-12-26 | Ashfield becomes far bigger: homes, massive fields on every side, huge silos and barns, a solid square, and a lively quarter of trades. Decided by the owner; roadmap M1-16. See [ashfield.md](ashfield.md#far-bigger-than-today). |
+| 2026-12-26 | Co-op is a key factor of the game. Every player has full agency, just like the host, without a setting for it; friends can be invited at the start and design a party together; the world remembers each character, and the Company as a whole. See [co-op](coop.md). |
+| 2026-12-26 | One template world, always from the same seed, is where handcrafted land is made. The owner's edits are a layer over the layouts, so they reach every campaign. See [editor](editor.md). |
 
 ## Open questions
 

@@ -142,6 +142,8 @@ export interface Fixture {
   readonly faceX: number;
   readonly faceZ: number;
   readonly variety: number;
+  /** The building it was left beside by chance, by ID. */
+  readonly beside?: string;
 }
 
 /** A tilled field. People can walk through it. */
@@ -177,6 +179,21 @@ export interface Camp extends Box {
   readonly spots: readonly NamedSpot[];
 }
 
+/** A tree, bush, or rock that was put in its place by hand. */
+export interface HandPlant extends Spot {
+  /** One of the stage's species. */
+  readonly species: string;
+  /** North on the map it was put on, as a unit vector. `turn` is measured from it. */
+  readonly faceX: number;
+  readonly faceZ: number;
+  /** In degrees, clockwise as seen on the map. */
+  readonly turn: number;
+  /** 1 is the usual size of its kind. */
+  readonly size: number;
+  /** A number from 0 to 999 that chooses its shape and colour. */
+  readonly variety: number;
+}
+
 /** What a settlement with a fixed layout brings with it, already in its place. */
 export interface FixedPlan {
   readonly id: string;
@@ -188,6 +205,11 @@ export interface FixedPlan {
   readonly fields: readonly Field[];
   readonly spots: readonly NamedSpot[];
   readonly camps: readonly Camp[];
+  /** The buildings, by ID, that nothing is left lying beside by chance. */
+  readonly bare: readonly string[];
+  readonly plants: readonly HandPlant[];
+  /** Ground where nothing taller than grass grows by itself. */
+  readonly cleared: readonly (Spot & { readonly radius: number })[];
 }
 
 /** The layout of one settlement. */
@@ -204,6 +226,10 @@ export interface TownPlan {
   /** Spots kept for people who belong to a fixed layout. */
   readonly spots: readonly NamedSpot[];
   readonly camps: readonly Camp[];
+  /** Trees, bushes, and rocks that were put in their place by hand. */
+  readonly plants: readonly HandPlant[];
+  /** Ground where nothing taller than grass grows by itself. */
+  readonly cleared: readonly (Spot & { readonly radius: number })[];
   /** Whether a wall or a solid thing stands at a spot. */
   blocks(x: number, z: number): boolean;
 }
@@ -354,19 +380,25 @@ export function planTown(
     fields,
     spots: [],
     camps: [],
+    plants: [],
+    cleared: [],
   });
 }
 
 /** The plan of a settlement with a fixed layout: what it brings, and clutter by its walls. */
 function planFixed(settlement: Settlement, roads: readonly RoadPath[], fixed: FixedPlan): TownPlan {
-  const { id, streets, buildings, spots, ...rest } = fixed;
+  const { id, streets, buildings, spots, bare, ...rest } = fixed;
   const middle: Spot = { x: settlement.x * 10, z: settlement.y * 10 };
   const nearRoads = roads
     .filter((r) => r.from === settlement.id || r.to === settlement.id)
     .map((r) => r.points.filter((p) => apart(p, middle) < fixed.radius * 1.5));
   const fixtures = [...fixed.fixtures];
-  const dice = new Dice(seedRng(`clutter:${id}`));
-  addClutter(dice, [...nearRoads, ...streets], buildings, fixtures, spots);
+  for (const b of buildings) {
+    if (bare.includes(b.id)) continue;
+    // Dice of its own, so that a change at one house leaves the others alone.
+    const dice = new Dice(seedRng(`clutter:${id}:${b.id}`));
+    leaveClutter(dice, b, [...nearRoads, ...streets], buildings, fixtures, spots);
+  }
   return finished({ ...rest, ...middle, streets, buildings, spots, fixtures });
 }
 
@@ -680,13 +712,14 @@ function addFixtures(
     }
   }
 
-  addClutter(dice, mainStreets, buildings, fixtures);
+  for (const b of buildings) leaveClutter(dice, b, mainStreets, buildings, fixtures);
   return fixtures;
 }
 
 /** Barrels, wood, and carts beside the walls, clear of streets, doors, and `keptFree`. */
-function addClutter(
+function leaveClutter(
   dice: Dice,
+  b: Building,
   streets: readonly (readonly Spot[])[],
   buildings: readonly Building[],
   fixtures: Fixture[],
@@ -695,24 +728,22 @@ function addClutter(
   const free = (p: Spot, margin: number): boolean =>
     isFree(p, margin, buildings, fixtures) && keptFree.every((k) => apart(k, p) > margin + 1.8);
   const clutter: readonly FixtureKind[] = ['barrels', 'woodpile', 'cart', 'trough', 'barrels'];
-  for (const b of buildings) {
-    if (b.use === 'wall' || b.use === 'tower' || !dice.chance(45)) continue;
-    const side = dice.chance(50) ? 1 : -1;
-    const reach = b.width / 2 + 1.2;
-    const at = {
-      x: b.x - b.faceZ * reach * side + b.faceX * b.depth * 0.2,
-      z: b.z + b.faceX * reach * side + b.faceZ * b.depth * 0.2,
-    };
-    if (free(at, 0.7) && !isOnStreet(at, streets)) {
-      fixtures.push({
-        kind: dice.pick(clutter),
-        ...at,
-        faceX: -b.faceZ * side,
-        faceZ: b.faceX * side,
-        variety: dice.int(0, 999),
-      });
-    }
-  }
+  if (b.use === 'wall' || b.use === 'tower' || !dice.chance(45)) return;
+  const side = dice.chance(50) ? 1 : -1;
+  const reach = b.width / 2 + 1.2;
+  const at = {
+    x: b.x - b.faceZ * reach * side + b.faceX * b.depth * 0.2,
+    z: b.z + b.faceX * reach * side + b.faceZ * b.depth * 0.2,
+  };
+  if (!free(at, 0.7) || isOnStreet(at, streets)) return;
+  fixtures.push({
+    kind: dice.pick(clutter),
+    ...at,
+    faceX: -b.faceZ * side,
+    faceZ: b.faceX * side,
+    variety: dice.int(0, 999),
+    beside: b.id,
+  });
 }
 
 /** Whether a small thing can stand somewhere, clear of walls, doors, and other things. */

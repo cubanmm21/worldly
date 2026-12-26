@@ -1,7 +1,7 @@
 # Saves
 
 System 12 in the [design overview](overview.md#systems). It covers how games
-are saved and loaded. Settings and menus (also system 12) are designed in M8.
+are saved and loaded. Settings and menus (also system 12) are designed in M9.
 
 ## Save model: one save per character
 

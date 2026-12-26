@@ -129,3 +129,18 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
 - A change that gives other worlds from the same seed is worth a look over 40 seeds at once: it
   found a broken bridge and a camp in a pond that three seeds never showed.
 - A mind that plays the hero as well (`decide`) lets a whole fight be watched in seconds.
+
+## With several helpers and the editor (2026-12-26)
+
+- **The browser pane keeps about three tabs.** A fourth closes someone else's. Let at most three
+  helpers look at pages at once; the others work on rules and data first.
+- **Give looks a name, not a place in a row.** Dice thrown one after the other mean that adding one
+  thing changes all that come after it. Seed each thing by its own name.
+- **Contracts first, then helpers.** The shared schema, files, and saving were written and tested before
+  the two rooms were begun side by side. They joined without a conflict.
+- **What the owner changes by hand is never refused by a test.** Tests check what was built; the editor
+  warns, and the owner decides.
+- Measure a posed figure only after updating its matrices and skeleton, point by point. Keep one
+  WebGL renderer for the life of a page, and a fixed number of lamps.
+- Scripted clicks come without a movement first, so a press must read its own position.
+- On Windows, stopping `npx vite` can leave its process on the port. Check, and stop only your own.

@@ -1,0 +1,815 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "handwork": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "The layout it belongs to."
+          },
+          "moved": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "building": {
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        }
+                      },
+                      "required": [
+                        "building"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "camp": {
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        }
+                      },
+                      "required": [
+                        "camp"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Where the layout puts it."
+                        }
+                      },
+                      "required": [
+                        "field"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "thing": {
+                          "type": "string",
+                          "enum": [
+                            "well",
+                            "stall",
+                            "lamp",
+                            "barrels",
+                            "cart",
+                            "woodpile",
+                            "board",
+                            "trough",
+                            "fence",
+                            "tent",
+                            "bell-tent",
+                            "pavilion",
+                            "fly",
+                            "standard",
+                            "horse-line",
+                            "cook-fire",
+                            "brazier",
+                            "stores",
+                            "rack",
+                            "pell",
+                            "table",
+                            "map-table",
+                            "barrier",
+                            "stakes",
+                            "seal",
+                            "drystone",
+                            "lean-to",
+                            "bedrolls"
+                          ]
+                        },
+                        "was": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -800,
+                              "maximum": 800
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Where the layout puts it. One of a row counts as itself."
+                        },
+                        "in": {
+                          "description": "The camp it belongs to. It is measured there.",
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        }
+                      },
+                      "required": [
+                        "thing",
+                        "was"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "beside": {
+                          "type": "string",
+                          "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                          "description": "What chance left beside this building."
+                        }
+                      },
+                      "required": [
+                        "beside"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ],
+                  "description": "One thing of the layout below. What has no ID is known by its first place."
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
+                }
+              },
+              "required": [
+                "target",
+                "at",
+                "faces"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Things of the layout that stand elsewhere, or look another way, now."
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "building": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    }
+                  },
+                  "required": [
+                    "building"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "camp": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    }
+                  },
+                  "required": [
+                    "camp"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -800,
+                          "maximum": 800
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -800,
+                          "maximum": 800
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Where the layout puts it."
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "thing": {
+                      "type": "string",
+                      "enum": [
+                        "well",
+                        "stall",
+                        "lamp",
+                        "barrels",
+                        "cart",
+                        "woodpile",
+                        "board",
+                        "trough",
+                        "fence",
+                        "tent",
+                        "bell-tent",
+                        "pavilion",
+                        "fly",
+                        "standard",
+                        "horse-line",
+                        "cook-fire",
+                        "brazier",
+                        "stores",
+                        "rack",
+                        "pell",
+                        "table",
+                        "map-table",
+                        "barrier",
+                        "stakes",
+                        "seal",
+                        "drystone",
+                        "lean-to",
+                        "bedrolls"
+                      ]
+                    },
+                    "was": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -800,
+                          "maximum": 800
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -800,
+                          "maximum": 800
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Where the layout puts it. One of a row counts as itself."
+                    },
+                    "in": {
+                      "description": "The camp it belongs to. It is measured there.",
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    }
+                  },
+                  "required": [
+                    "thing",
+                    "was"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "beside": {
+                      "type": "string",
+                      "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "What chance left beside this building."
+                    }
+                  },
+                  "required": [
+                    "beside"
+                  ],
+                  "additionalProperties": false
+                }
+              ],
+              "description": "One thing of the layout below. What has no ID is known by its first place."
+            },
+            "description": "Things of the layout that are gone."
+          },
+          "buildings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "Unique in the layout."
+                },
+                "use": {
+                  "type": "string",
+                  "enum": [
+                    "house",
+                    "inn",
+                    "smith",
+                    "healer",
+                    "shrine",
+                    "hall",
+                    "store",
+                    "alchemist",
+                    "chapter",
+                    "barn",
+                    "stable",
+                    "wall",
+                    "tower"
+                  ]
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "size": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 80
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 80
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Width along its front, and depth, in metres."
+                },
+                "floors": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
+                },
+                "bare": {
+                  "description": "Whether nothing is left lying beside it by chance.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "use",
+                "at",
+                "faces",
+                "size",
+                "floors"
+              ],
+              "additionalProperties": false
+            },
+            "description": "New buildings."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "size": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 80
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 80
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Width and depth, in metres."
+                },
+                "scorched": {
+                  "description": "Burnt patches: [right, forward, radius] from the middle of the field.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -800,
+                        "maximum": 800
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -800,
+                        "maximum": 800
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 12
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
+                }
+              },
+              "required": [
+                "at",
+                "faces",
+                "size"
+              ],
+              "additionalProperties": false
+            },
+            "description": "New fields."
+          },
+          "things": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "well",
+                    "stall",
+                    "lamp",
+                    "barrels",
+                    "cart",
+                    "woodpile",
+                    "board",
+                    "trough",
+                    "fence",
+                    "tent",
+                    "bell-tent",
+                    "pavilion",
+                    "fly",
+                    "standard",
+                    "horse-line",
+                    "cook-fire",
+                    "brazier",
+                    "stores",
+                    "rack",
+                    "pell",
+                    "table",
+                    "map-table",
+                    "barrier",
+                    "stakes",
+                    "seal",
+                    "drystone",
+                    "lean-to",
+                    "bedrolls"
+                  ],
+                  "description": "What it is."
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Its middle: [right, forward] on the map it belongs to, in metres."
+                },
+                "faces": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The way its front looks, as [right, forward]. Any length."
+                },
+                "count": {
+                  "description": "How many stand in a row. One if left out.",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 20
+                },
+                "step": {
+                  "description": "From one in the row to the next. Needed with `count`.",
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
+                }
+              },
+              "required": [
+                "kind",
+                "at",
+                "faces"
+              ],
+              "additionalProperties": false,
+              "description": "A small thing, or a row of them."
+            },
+            "description": "New small things."
+          },
+          "plants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "species": {
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "A species of `SPECIES` in src/ui/stage/nature/species.ts."
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "turn": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360,
+                  "description": "How far it is turned from north, clockwise, in degrees."
+                },
+                "size": {
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 3,
+                  "description": "1 is the usual size of its kind."
+                },
+                "variety": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999,
+                  "description": "Which of its looks it has. Worked out from its name or place if left out."
+                }
+              },
+              "required": [
+                "species",
+                "at",
+                "turn",
+                "size"
+              ],
+              "additionalProperties": false,
+              "description": "A tree, bush, or rock put in its place by hand."
+            },
+            "description": "New trees, bushes, and rocks."
+          },
+          "cleared": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -800,
+                      "maximum": 800
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "radius": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 200
+                }
+              },
+              "required": [
+                "at",
+                "radius"
+              ],
+              "additionalProperties": false,
+              "description": "A circle of ground where nothing taller than grass grows by itself."
+            },
+            "description": "Where what grows by itself was cut down."
+          }
+        },
+        "required": [
+          "id",
+          "moved",
+          "removed",
+          "buildings",
+          "fields",
+          "things",
+          "plants",
+          "cleared"
+        ],
+        "additionalProperties": false,
+        "description": "What was changed by hand in one layout."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "handwork"
+  ],
+  "additionalProperties": false
+}

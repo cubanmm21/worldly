@@ -36,6 +36,8 @@ const FINEST = GROUND.size / 2 ** DEEPEST / PIECES;
 const SPLIT = 1.7;
 /** Frames a square may go unused before it is thrown away. */
 const KEEP_FRAMES = 600;
+/** Squares wider than this, in metres, are too coarse to show streets. */
+const STREETS_WITHIN = 420;
 
 /** One square of ground. */
 interface Square {
@@ -48,6 +50,8 @@ interface Square {
   parts?: Group;
   children?: Square[];
   lastUsed: number;
+  /** Whether it must be built anew. What it shows stays until then. */
+  stale?: boolean;
 }
 
 /** GLSL that paints the ground from its textures. */
@@ -225,7 +229,7 @@ export class Ground {
         const square = wanted[next++]?.square;
         if (!square) break;
         // It may have been finished a moment ago, in this very frame.
-        if (square.parts) continue;
+        if (square.parts && !square.stale) continue;
         this.#building = { square, work: this.#build(square) };
       }
       if (this.#building.work.next().done) this.#building = undefined;
@@ -244,6 +248,22 @@ export class Ground {
       for (const { square } of wanted) finishNow(this.#build(square));
     }
     this.update(camera, 0);
+  }
+
+  /**
+   * Has the ground within some metres of a spot painted anew, after the plan
+   * of a settlement was changed. Its shape must be the same. For the world editor.
+   */
+  renew(x: number, z: number, reach: number): void {
+    this.#building = undefined;
+    const mark = (node: Square): void => {
+      const dx = Math.max(node.x - x, 0, x - node.x - node.size);
+      const dz = Math.max(node.z - z, 0, z - node.z - node.size);
+      if (Math.hypot(dx, dz) > reach) return;
+      if (node.parts && node.size <= STREETS_WITHIN) node.stale = true;
+      for (const child of node.children ?? []) mark(child);
+    };
+    mark(this.#root);
   }
 
   /** The height of the drawn ground at a spot. Walkers stand on this, not on the exact land. */
@@ -298,6 +318,7 @@ export class Ground {
         if (!child.parts) wanted.push({ square: child, urgency: distanceTo(child, camera) });
       }
     }
+    if (node.stale) wanted.push({ square: node, urgency: away });
     show.add(node);
   }
 
@@ -409,6 +430,11 @@ export class Ground {
       surface.receiveShadow = true;
       parts.add(surface);
     }
+    if (node.parts) {
+      parts.visible = node.parts.visible;
+      this.#free(node.parts);
+    }
+    node.stale = false;
     node.parts = parts;
     this.group.add(parts);
   }
@@ -416,7 +442,7 @@ export class Ground {
   /** The settlements whose streets or fields could cross a square. */
   #townsNear(node: Square): TownGround[] {
     // Coarse squares are too rough to show streets.
-    if (node.size > 420) return [];
+    if (node.size > STREETS_WITHIN) return [];
     const middle = node.size / 2;
     const near = this.#land.towns.filter((t) => {
       const reach = t.extent + middle;
@@ -466,8 +492,14 @@ export class Ground {
     for (const child of node.children ?? []) this.#drop(child);
     if (this.#building?.square === node) this.#building = undefined;
     if (!node.parts) return;
-    this.group.remove(node.parts);
-    node.parts.traverse((part) => {
+    this.#free(node.parts);
+    delete node.parts;
+  }
+
+  /** Takes the meshes of a square away. */
+  #free(parts: Group): void {
+    this.group.remove(parts);
+    parts.traverse((part) => {
       if (part instanceof Mesh) {
         // The index is shared by all squares, so it must outlive this one.
         const geometry = part.geometry as BufferGeometry;
@@ -475,7 +507,6 @@ export class Ground {
         geometry.dispose();
       }
     });
-    delete node.parts;
   }
 }
 
