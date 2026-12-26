@@ -10,7 +10,7 @@
         {
           "near": {
             "settlement": "ashfield",
-            "at": [2.6, -307]
+            "at": [2.6, -300]
           },
           "within": 13
         }
@@ -25,8 +25,8 @@
         },
         {
           "near": {
-            "settlement": "ashfield",
-            "at": [-9, -281]
+            "site": "south-halt",
+            "spot": "dispatch-rider"
           },
           "within": 11
         }
@@ -46,10 +46,10 @@
         },
         {
           "near": {
-            "settlement": "ashfield",
-            "at": [2.4, -246]
+            "site": "south-halt",
+            "spot": "captain"
           },
-          "within": 8
+          "within": 14
         }
       ],
       "sceneId": "road-vane"
@@ -64,8 +64,8 @@
         },
         {
           "near": {
-            "settlement": "ashfield",
-            "at": [0, -222]
+            "site": "south-rise",
+            "spot": "first-sight"
           },
           "within": 8
         }

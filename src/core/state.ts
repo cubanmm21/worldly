@@ -65,7 +65,7 @@ const KNOWN_HOME = 2;
  * How far out on the road into the first village the story begins, in metres:
  * a little way north of Stowbridge, behind the soldiers' column.
  */
-const WAY_HOME = 325;
+const WAY_HOME = 331;
 
 /** What every hero sets out with. */
 const STARTING_SUPPLIES = { bandages: 2, draughts: 1 };

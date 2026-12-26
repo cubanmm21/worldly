@@ -106,8 +106,8 @@
       "name": "The goat stake",
       "does": "Look at the stake",
       "place": {
-        "settlement": "ashfield",
-        "at": [-48, 262]
+        "site": "goat-stake",
+        "spot": "stake"
       },
       "when": [
         {

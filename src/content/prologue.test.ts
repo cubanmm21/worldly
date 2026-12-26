@@ -216,8 +216,8 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
   now = { ...now, silver: 60 };
   for (const at of [
     [0, -304],
-    [-6, -281],
-    [0, -246],
+    [-6, -289],
+    [2, -262],
     [0, -222],
   ] as [number, number][]) {
     go({ settlement: 'ashfield', at });

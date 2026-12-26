@@ -125,13 +125,13 @@ describe('the road', () => {
     p.say('earn', 'why', 'on', 'join', 'go').done();
     expect(p.game.party).toContain('idony-marsh');
 
-    p.goTo({ settlement: 'ashfield', at: [-6, -281] });
+    p.goTo({ settlement: 'ashfield', at: [-6, -289] });
     expect(p.game.scene?.sceneId).toBe('road-rider');
     p.say('straight', 'go').done();
     p.talk('udall', 'captain', 'what', 'go').done();
     expect(p.has('p-soldier-praise-vane')).toBe(true);
 
-    p.goTo({ settlement: 'ashfield', at: [0, -246] });
+    p.goTo({ settlement: 'ashfield', at: [2, -262] });
     expect(p.game.scene?.sceneId).toBe('road-vane');
     p.say('both', 'on', 'elder', 'on', 'reward', 'on', 'thanks').done();
     expect(p.quest('the-silent-village')).toBe('rise');

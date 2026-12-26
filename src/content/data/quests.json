@@ -24,8 +24,8 @@
           "task": "Go on up the road, to the rise",
           "journal": "The Captain sent me ahead. From the top of the rise one can see all of Ashfield.",
           "where": {
-            "settlement": "ashfield",
-            "at": [0, -222]
+            "site": "south-rise",
+            "spot": "first-sight"
           },
           "doneWhen": [
             {

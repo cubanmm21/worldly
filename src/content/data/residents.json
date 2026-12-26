@@ -501,7 +501,7 @@
           ],
           "day": {
             "settlement": "ashfield",
-            "at": [2.6, -307],
+            "at": [2.6, -300],
             "faces": [0, -1]
           }
         },
@@ -621,9 +621,8 @@
             }
           ],
           "day": {
-            "settlement": "ashfield",
-            "at": [-9, -281],
-            "faces": [1, 0.2]
+            "site": "south-halt",
+            "spot": "dispatch-rider"
           }
         },
         {
@@ -719,9 +718,8 @@
             }
           ],
           "day": {
-            "settlement": "ashfield",
-            "at": [1, -262.6],
-            "faces": [-1, 0.2]
+            "site": "south-halt",
+            "spot": "by-the-cart-1"
           }
         },
         {
@@ -815,9 +813,8 @@
             }
           ],
           "day": {
-            "settlement": "ashfield",
-            "at": [2, -260.4],
-            "faces": [-1, -0.2]
+            "site": "south-halt",
+            "spot": "by-the-cart-2"
           }
         },
         {
@@ -950,9 +947,8 @@
             }
           ],
           "day": {
-            "settlement": "ashfield",
-            "at": [2.4, -246],
-            "faces": [-1, 0]
+            "site": "south-halt",
+            "spot": "captain"
           }
         },
         {
@@ -1149,9 +1145,8 @@
             }
           ],
           "day": {
-            "settlement": "ashfield",
-            "at": [4.2, -248.4],
-            "faces": [-1, 0.5]
+            "site": "south-halt",
+            "spot": "lieutenant"
           }
         },
         {
@@ -5659,9 +5654,8 @@
             }
           ],
           "day": {
-            "settlement": "ashfield",
-            "at": [70, 262],
-            "faces": [-0.3, -1]
+            "site": "wood-edge",
+            "spot": "hidden"
           }
         }
       ],
