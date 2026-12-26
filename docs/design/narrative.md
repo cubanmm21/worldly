@@ -174,7 +174,7 @@ letters.
 ```json
 { "id": "cart-thieves", "name": "Thieves",
   "foes": [{ "foeId": "bandit", "as": "the-thief" },
-           { "foeId": "scrattling", "place": { "site": "rooks-hollow", "spot": "west-post" } }],
+           { "foeId": "scrattling", "place": { "site": "rooks-hollow", "spot": "by-the-fire" } }],
   "allies": [{ "foeId": "bandit-spearman", "as": "bram", "when": [{ "flag": "bram-helps" }] }],
   "flag": "thieves-beaten", "silver": 12 }
 ```
@@ -218,6 +218,7 @@ once, as soon as its `when` holds. With a `sceneId` it waits until nobody talks 
 |---|---|
 | `untilHour` | Lets time pass until the clock shows this hour |
 | `moveTo` | Puts the party at a place |
+| `hearOf` | The party is told of a site, so that the map shows it if it is marked once heard of |
 | `place`, `becomes` | Makes a settlement or site `whole`, `burning`, or `burnt` |
 | `film` | Words between black bars, with `at` for what the camera turns to and `title` for large words. Several come one after the other |
 | `endPrologue` | Shows the end. The player may walk on |
@@ -266,7 +267,8 @@ ledger, *the Record*, stays empty.
 
 After every action, `settleStory` (`src/core/story.ts`) moves quests, then chapters, then cues, until
 nothing more is due, and then posts guards. Effects are described in `effects.ts` and applied in
-`applyEffects.ts`. A place in a site is looked up by whatever `useSites` (`places.ts`) was given.
+`applyEffects.ts`. `findPlace` (`places.ts`) turns the name of a place into a spot;
+sites are only in the template world, so whoever belongs in one is in no other.
 
 ## Text
 

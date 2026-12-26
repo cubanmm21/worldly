@@ -172,11 +172,12 @@ function anyAction(fight: Fight, field: Battlefield, dice: Dice): FightAction {
       { type: 'give', targetId: f.id },
       { type: 'steady', targetId: f.id, bandage: dice.chance(50) },
       { type: 'drag', targetId: f.id, to: somewhere() },
-      { type: 'ability', abilityId: 'charge', to: { x: f.x, z: f.z } },
-      { type: 'ability', abilityId: 'shove', targetId: f.id },
+      ...who.abilities.flatMap((abilityId): FightAction[] => [
+        { type: 'ability', abilityId, to: { x: f.x, z: f.z } },
+        { type: 'ability', abilityId, targetId: f.id },
+      ]),
     ]),
-    { type: 'ability', abilityId: 'whirl' },
-    { type: 'ability', abilityId: 'hold-the-line' },
+    ...who.abilities.map((abilityId): FightAction => ({ type: 'ability', abilityId })),
     // Rarely, or every fight would be over at once.
     ...(dice.chance(3) ? [{ type: 'flee' } as const, { type: 'yield' } as const] : []),
   ];

@@ -217,7 +217,10 @@ export interface TownPlan {
   readonly x: number;
   readonly z: number;
   readonly radius: number;
+  /** Below 0 for a site, which has none. */
   readonly squareRadius: number;
+  /** Whether it was laid out by hand. Then its buildings look as their `variety` says, wherever they are. */
+  readonly isFixed: boolean;
   /** Streets that do not lead on to a road, as lines of points. */
   readonly streets: readonly (readonly { readonly x: number; readonly z: number }[])[];
   readonly buildings: readonly Building[];
@@ -374,6 +377,7 @@ export function planTown(
     z,
     radius,
     squareRadius,
+    isFixed: false,
     streets,
     buildings,
     fixtures,
@@ -399,11 +403,11 @@ function planFixed(settlement: Settlement, roads: readonly RoadPath[], fixed: Fi
     const dice = new Dice(seedRng(`clutter:${id}:${b.id}`));
     leaveClutter(dice, b, [...nearRoads, ...streets], buildings, fixtures, spots);
   }
-  return finished({ ...rest, ...middle, streets, buildings, spots, fixtures });
+  return finished({ ...rest, ...middle, isFixed: true, streets, buildings, spots, fixtures });
 }
 
 /** Completes a plan with the answer to what stands in the way. */
-function finished(plan: Omit<TownPlan, 'blocks'>): TownPlan {
+export function finished(plan: Omit<TownPlan, 'blocks'>): TownPlan {
   const solids = [
     ...plan.buildings.map((b) => ({ ...b, width: b.width + 0.5, depth: b.depth + 0.5 })),
     ...[...plan.fixtures, ...plan.camps.flatMap((c) => c.fixtures)].flatMap((f) => {

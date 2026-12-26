@@ -37,15 +37,18 @@ import { animalPlaces, type AnimalPlace } from '../../core/animals';
 import { pointPlaces, type PointPlace } from '../../core/points';
 import { goalOf, hasQuestToGive } from '../../core/quests';
 import { residentPlaces, sceneWith, type ResidentPlace } from '../../core/residents';
-import type { GameState } from '../../core/state';
+import { isOnMap } from '../../core/sites';
+import { luckOf, type GameState } from '../../core/state';
 import { clockAt } from '../../core/time';
 import { nextRemark, pointedOut, wordsOf, type Around, type Pace } from '../../core/remarks';
 import { seedRng } from '../../core/rng';
 import { viewPassage } from '../../core/scene';
 import { countryOf, exitsFrom } from '../../core/world';
 import { CameraRig, MAP_HEIGHT, USUAL_DISTANCE, type Sight } from './cameraRig';
+import { CaveView } from './caveView';
 import { Chart, SIGN_PIXELS } from './chart/chart';
 import { Clouds } from './clouds';
+import { EdgeGuard } from './edge';
 import { Followers, type Handed } from './followers';
 import { Gauge } from './gauge';
 import { Pack, type PackAnimal } from './animal/pack';
@@ -196,6 +199,7 @@ export class Stage {
   readonly #rig = new CameraRig();
   readonly #sky: Sky;
   readonly #ground: Ground;
+  readonly #caves: CaveView;
   readonly #settlements: Settlements;
   readonly #nature: Nature;
   readonly #finish: Finish;
@@ -209,6 +213,7 @@ export class Stage {
   #sight: Sight = 'hero';
   readonly #labels: Labels;
   readonly #walker: Walker;
+  readonly #edge: EdgeGuard;
   readonly #crowd: Crowd;
   readonly #followers: Followers;
   /** Where everyone on foot was in the last frame. */
@@ -288,6 +293,7 @@ export class Stage {
 
     this.#sky = new Sky(this.#look);
     this.#ground = new Ground(this.#land, this.#look);
+    this.#caves = new CaveView(this.#land, this.#look, this.#ground);
     this.#finish = new Finish(renderer, this.#scene, this.#rig.camera);
     const surface = (x: number, z: number): number => this.#ground.surfaceAt(x, z);
     this.#settlements = new Settlements(this.#land, this.#look, surface);
@@ -343,6 +349,7 @@ export class Stage {
     this.#clouds = new Clouds(this.#look);
     this.#scene.add(this.#sky.group, this.#ground.group, this.#settlements.group, this.#near);
     this.#near.add(
+      this.#caves.group,
       buildBridges(this.#land, this.#look),
       buildMotes(this.#look),
       this.#nature.group,
@@ -353,11 +360,13 @@ export class Stage {
       this.#hero.group,
     );
 
+    this.#edge = new EdgeGuard(hooks.game, hooks.content);
     this.#walker = new Walker(
       this.#land,
       game.position,
       (x, z) => this.#nature.trunkNear(x, z, BODY),
       (x, z) => {
+        this.#edge.note(x, z);
         hooks.act({ type: 'walk', x, z });
       },
     );
@@ -373,7 +382,8 @@ export class Stage {
     this.#rig.goTo(hooks.waits() ? OPENING_HEIGHT : USUAL_DISTANCE, true);
     this.#listen();
     this.configure(hooks.quality);
-    this.#rig.update(0, this.#heroAt, (x, z) => this.#ground.surfaceAt(x, z));
+    this.#caves.settle(this.#heroAt.x, this.#heroAt.z);
+    this.#rig.update(0, this.#heroAt, (x, z) => this.#caves.seenAt(x, z));
     this.#ground.settle(this.#rig.camera.position);
     this.#settlements.settle(this.#heroAt.x, this.#heroAt.z);
     this.#nature.prepare(this.#heroAt.x, this.#heroAt.z, USUAL_DISTANCE);
@@ -416,7 +426,9 @@ export class Stage {
   get busy(): boolean {
     if (this.#rig.sight === 'map') return this.#chart.busy;
     if (this.#rig.sight === 'away') return this.#ground.busy;
-    return [this.#ground, this.#settlements, this.#nature, this.#crowd].some((part) => part.busy);
+    return [this.#ground, this.#caves, this.#settlements, this.#nature, this.#crowd].some(
+      (part) => part.busy,
+    );
   }
 
   /** Brings the view back to the hero. */
@@ -435,6 +447,7 @@ export class Stage {
     this.#cleanUp.abort();
     this.#renderer.setAnimationLoop(null);
     this.#labels.dispose();
+    this.#caves.dispose();
     this.#ground.dispose();
     this.#settlements.dispose();
     this.#nature.dispose();
@@ -482,7 +495,8 @@ export class Stage {
     const fighting = this.#fights.isOn;
     const isOut = ['town', 'wild', 'journey'].includes(modeOf(game));
     const free = isOut && !this.#hooks.waits() && !fighting;
-    this.#walker.update(seconds, free ? this.#steering() : STILL, this.#rig.heading);
+    const steering = free ? this.#edge.steer(seconds, this.#steering(), this.#walker) : STILL;
+    this.#walker.update(seconds, steering, this.#rig.heading);
     if (free) {
       this.#runClock(seconds);
       if (this.#fights.checkNoticed(game)) this.#walker.stop();
@@ -492,7 +506,7 @@ export class Stage {
     }
     this.#placeHero();
 
-    const surface = (x: number, z: number): number => this.#ground.surfaceAt(x, z);
+    const surface = (x: number, z: number): number => this.#caves.seenAt(x, z);
     this.#converse(seconds, game);
     this.#rig.update(seconds, fighting ? this.#fights.watched : this.#heroAt, surface);
     const { camera, focus, distance, sight, cloud, height } = this.#rig;
@@ -515,6 +529,7 @@ export class Stage {
     // Elsewhere there is nothing but ground to build.
     const share = near ? GROUND_SHARE : 1;
     if (sight !== 'map') this.#ground.update(camera.position, start + allowed * share);
+    this.#caves.update(seconds, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
     this.#settlements.update(seconds, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
     if (near) this.#nature.update(focus.x, focus.z, distance, start + allowed * NATURE_SHARE);
 
@@ -656,7 +671,8 @@ export class Stage {
     if (
       !before ||
       game.visited.length !== before.visited.length ||
-      game.placeId !== before.placeId
+      game.placeId !== before.placeId ||
+      this.#sitesKnown(game) !== this.#sitesKnown(before)
     ) {
       this.#placeLabels = this.#namePlaces(game);
     }
@@ -874,7 +890,21 @@ export class Stage {
           },
         ];
       }),
+      ...this.#land.sites.all
+        .filter(({ site }) => isOnMap(game, site))
+        .map(({ site, x, z }) => ({
+          at: new Vector3(x, 0, z),
+          text: site.name,
+          kind: 'site',
+          rank: 6,
+          shown: between(NAMES_FROM, 5200),
+        })),
     ];
+  }
+
+  /** How many sites the map shows. It never gets fewer. */
+  #sitesKnown(game: GameState): number {
+    return this.#land.sites.all.filter(({ site }) => isOnMap(game, site)).length;
   }
 
   /** Lets the game's clock run with real time. */
@@ -915,7 +945,8 @@ export class Stage {
     const other = saying.to === undefined ? undefined : this.#speakerOf(saying.to);
     const about = saying.about ?? other;
     const seen = this.#hooks.cinematic() ? pointedOut(game, this.#hooks.content) : undefined;
-    const place = seen?.settlement;
+    const site = seen?.site?.site;
+    const place = seen?.settlement ?? (site?.view === 'film' ? site : undefined);
     const isNew = place !== undefined && !game.visited.includes(place.id);
     const longer = isNew ? ARRIVES : 0;
     this.#speech.say(
@@ -1268,7 +1299,7 @@ export class Stage {
     }
     for (const { id, x, z } of game.encounters) {
       if (this.#waiting.has(id)) continue;
-      const dice = new Dice(seedRng(`waiting:${game.seed}:${id}`));
+      const dice = new Dice(seedRng(`waiting:${luckOf(game)}:${id}`));
       const culture = cultureAt(this.#land, x, z);
       const race = randomRace(dice, this.#hooks.content.races, culture);
       const appearance = randomAppearance(dice, culture, race.looks);
@@ -1468,7 +1499,7 @@ export class Stage {
     // Walks along the line of sight until it is under the ground.
     for (let far = 0; far < distance * 6; far += step) {
       spot.addScaledVector(way, step);
-      if (spot.y < Math.max(0, this.#ground.surfaceAt(spot.x, spot.z))) {
+      if (spot.y < Math.max(0, this.#caves.seenAt(spot.x, spot.z))) {
         return spot.addScaledVector(way, -step / 2);
       }
     }

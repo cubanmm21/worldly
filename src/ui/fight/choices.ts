@@ -9,8 +9,12 @@
  * Depends on: actions.ts, names.ts, pointer.ts, view.ts (types); core/fight.
  */
 import {
+  aimedAt,
   currentFighter,
+  hinderOdds,
   jumpLength,
+  mends,
+  planBurst,
   planCharge,
   planMove,
   problemWith,
@@ -26,7 +30,7 @@ import {
 } from '../../core/fight';
 import { DIRECTIONS, metresBetween, spotToward } from './actions';
 import { inlineName, sentence, type Names } from './names';
-import { damageShown, metresShown, shoveLeads } from './pointer';
+import { caughtInWords, damageShown, metresShown, shoveLeads } from './pointer';
 import type { Aim } from './view';
 
 /** One thing to choose. */
@@ -96,6 +100,37 @@ export function choicesFor(bout: Bout, aim: Aim, names: Names): Choice[] {
       );
     case 'ability': {
       const { abilityId } = aim;
+      const ability = bout.content.abilities[abilityId];
+      if (!ability) return [];
+      switch (aimedAt(ability)) {
+        case 'friend':
+          return [who, ...friends].map((f) =>
+            about(
+              f,
+              { type: 'ability', abilityId, targetId: f.id },
+              () =>
+                `${String(f.health)} of ${String(f.maxHealth)} health. Gives back up to ${String(mends(who, ability))}.`,
+            ),
+          );
+        case 'spot':
+          return enemies.map((f) => {
+            const to = { x: f.x, z: f.z };
+            return about(f, { type: 'ability', abilityId, to }, () =>
+              caughtInWords(planBurst(bout, who, ability, to).caught, names).join(' '),
+            );
+          });
+        case 'enemy':
+          return enemies.map((f) =>
+            about(f, { type: 'ability', abilityId, targetId: f.id }, () => {
+              if (ability.does === 'hinder') {
+                return `${String(hinderOdds(bout, who, ability, f).chance)}% to work`;
+              }
+              const odds = strikeOdds(bout, { attacker: who, target: f, ability });
+              return `${String(odds.chance)}% to hit, ${damageShown(odds)}`;
+            }),
+          );
+        default:
+      }
       return enemies.map((f) =>
         about(f, { type: 'ability', abilityId, to: { x: f.x, z: f.z } }, () => {
           const { odds, target } = planCharge(bout, who, f);

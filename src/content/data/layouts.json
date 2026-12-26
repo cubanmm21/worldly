@@ -1504,6 +1504,454 @@
           ]
         }
       }
+    },
+    {
+      "id": "kingstead",
+      "name": "Kingstead",
+      "home": "place-67",
+      "radius": 48,
+      "reach": 72,
+      "squareRadius": 9,
+      "streets": [
+        {
+          "id": "south",
+          "points": [
+            [0, 0],
+            [0.0, -24.0],
+            [0, -48]
+          ],
+          "onward": [
+            [0, -60],
+            [0, -80]
+          ]
+        },
+        {
+          "id": "north",
+          "points": [
+            [0, 0],
+            [0.0, 24.0],
+            [0, 48]
+          ],
+          "onward": [
+            [0, 60],
+            [0, 80]
+          ]
+        },
+        {
+          "id": "east",
+          "points": [
+            [0, 0],
+            [24.0, 0.0],
+            [48, 0]
+          ],
+          "onward": [
+            [60, 0],
+            [80, 0]
+          ]
+        },
+        {
+          "id": "west",
+          "points": [
+            [0, 0],
+            [-24.0, 0.0],
+            [-48, 0]
+          ],
+          "onward": [
+            [-60, 0],
+            [-80, 0]
+          ]
+        }
+      ],
+      "buildings": [
+        {
+          "id": "inn",
+          "use": "inn",
+          "at": [-8, -16],
+          "faces": [1, 0],
+          "size": [9, 8],
+          "floors": 2
+        },
+        {
+          "id": "shrine",
+          "use": "shrine",
+          "at": [8, -16],
+          "faces": [-1, 0],
+          "size": [9, 8],
+          "floors": 2
+        },
+        {
+          "id": "store",
+          "use": "store",
+          "at": [16, -8],
+          "faces": [0, 1],
+          "size": [9, 8],
+          "floors": 2
+        },
+        {
+          "id": "house-1",
+          "use": "house",
+          "at": [16, 8],
+          "faces": [0, -1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-2",
+          "use": "house",
+          "at": [8, 16],
+          "faces": [-1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-3",
+          "use": "house",
+          "at": [-8, 16],
+          "faces": [1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-4",
+          "use": "house",
+          "at": [-16, 8],
+          "faces": [0, -1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-5",
+          "use": "house",
+          "at": [-16, -8],
+          "faces": [0, 1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-6",
+          "use": "house",
+          "at": [-8, -29],
+          "faces": [1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-7",
+          "use": "house",
+          "at": [8, -29],
+          "faces": [-1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-8",
+          "use": "house",
+          "at": [29, -8],
+          "faces": [0, 1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-9",
+          "use": "house",
+          "at": [29, 8],
+          "faces": [0, -1],
+          "size": [7, 6.5],
+          "floors": 1
+        }
+      ],
+      "fields": [
+        {
+          "at": [33.599999999999994, 39.599999999999994],
+          "faces": [0, -1],
+          "size": [24, 18]
+        }
+      ],
+      "things": [
+        {
+          "kind": "well",
+          "at": [2.5, 2.5],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "lamp",
+          "at": [-5, -5],
+          "faces": [0, -1]
+        }
+      ],
+      "spots": [
+        {
+          "id": "kingstead-square",
+          "at": [0, -6],
+          "faces": [0, -1],
+          "note": "Someone in the square."
+        }
+      ],
+      "camps": []
+    },
+    {
+      "id": "stowbridge",
+      "name": "Stowbridge",
+      "home": "place-65",
+      "radius": 72,
+      "reach": 96,
+      "squareRadius": 12,
+      "streets": [
+        {
+          "id": "south",
+          "points": [
+            [0, 0],
+            [0.0, -36.0],
+            [0, -72]
+          ],
+          "onward": [
+            [0, -84],
+            [0, -104]
+          ]
+        },
+        {
+          "id": "north",
+          "points": [
+            [0, 0],
+            [0.0, 36.0],
+            [0, 72]
+          ],
+          "onward": [
+            [0, 84],
+            [0, 104]
+          ]
+        },
+        {
+          "id": "east",
+          "points": [
+            [0, 0],
+            [36.0, 0.0],
+            [72, 0]
+          ],
+          "onward": [
+            [84, 0],
+            [104, 0]
+          ]
+        },
+        {
+          "id": "west",
+          "points": [
+            [0, 0],
+            [-36.0, 0.0],
+            [-72, 0]
+          ],
+          "onward": [
+            [-84, 0],
+            [-104, 0]
+          ]
+        }
+      ],
+      "buildings": [
+        {
+          "id": "inn",
+          "use": "inn",
+          "at": [-8, -19],
+          "faces": [1, 0],
+          "size": [9, 8],
+          "floors": 2
+        },
+        {
+          "id": "shrine",
+          "use": "shrine",
+          "at": [8, -19],
+          "faces": [-1, 0],
+          "size": [9, 8],
+          "floors": 2
+        },
+        {
+          "id": "store",
+          "use": "store",
+          "at": [19, -8],
+          "faces": [0, 1],
+          "size": [9, 8],
+          "floors": 2
+        },
+        {
+          "id": "house-1",
+          "use": "house",
+          "at": [19, 8],
+          "faces": [0, -1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-2",
+          "use": "house",
+          "at": [8, 19],
+          "faces": [-1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-3",
+          "use": "house",
+          "at": [-8, 19],
+          "faces": [1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-4",
+          "use": "house",
+          "at": [-19, 8],
+          "faces": [0, -1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-5",
+          "use": "house",
+          "at": [-19, -8],
+          "faces": [0, 1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-6",
+          "use": "house",
+          "at": [-8, -32],
+          "faces": [1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-7",
+          "use": "house",
+          "at": [8, -32],
+          "faces": [-1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-8",
+          "use": "house",
+          "at": [32, -8],
+          "faces": [0, 1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-9",
+          "use": "house",
+          "at": [32, 8],
+          "faces": [0, -1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-10",
+          "use": "house",
+          "at": [8, 32],
+          "faces": [-1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-11",
+          "use": "house",
+          "at": [-8, 32],
+          "faces": [1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-12",
+          "use": "house",
+          "at": [-32, 8],
+          "faces": [0, -1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-13",
+          "use": "house",
+          "at": [-32, -8],
+          "faces": [0, 1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-14",
+          "use": "house",
+          "at": [-8, -45],
+          "faces": [1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-15",
+          "use": "house",
+          "at": [8, -45],
+          "faces": [-1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-16",
+          "use": "house",
+          "at": [45, -8],
+          "faces": [0, 1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-17",
+          "use": "house",
+          "at": [45, 8],
+          "faces": [0, -1],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-18",
+          "use": "house",
+          "at": [8, 45],
+          "faces": [-1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        },
+        {
+          "id": "house-19",
+          "use": "house",
+          "at": [-8, 45],
+          "faces": [1, 0],
+          "size": [7, 6.5],
+          "floors": 1
+        }
+      ],
+      "fields": [
+        {
+          "at": [50.4, 56.4],
+          "faces": [0, -1],
+          "size": [24, 18]
+        }
+      ],
+      "things": [
+        {
+          "kind": "well",
+          "at": [2.5, 2.5],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "lamp",
+          "at": [-5, -5],
+          "faces": [0, -1]
+        }
+      ],
+      "spots": [
+        {
+          "id": "stowbridge-square",
+          "at": [0, -6],
+          "faces": [0, -1],
+          "note": "Someone in the square."
+        }
+      ],
+      "camps": []
     }
   ]
 }

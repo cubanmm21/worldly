@@ -1,0 +1,7 @@
+<!-- Asset ID: fight.flash-powder. A jagged burst of light. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 4 L37 20 L52 10 L44 25 L61 30 L45 36 L54 52 L38 43 L32 60 L26 43 L10 52 L19 36 L3 30 L20 25 L12 10 L27 20 Z" fill="#E8D5A8" stroke-width="3" />
+    <path d="M32 20 L41 31 L32 43 L23 31 Z" fill="#C08A3E" stroke-width="2.6" />
+  </g>
+</svg>

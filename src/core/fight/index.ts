@@ -4,14 +4,15 @@
  *
  * Depends on: the files of this folder.
  */
-export { abilitiesOf, type Ability } from './abilities';
+export { abilitiesOf, aimedAt, type Ability, type AimedAt, type Shown } from './abilities';
+export { CONDITION_INFO, type ConditionId } from './conditions';
 export {
   abilityOf,
   act,
-  ARM_REACH,
   jumpLength,
   planCharge,
   problemWith,
+  problemWithStance,
   shoveOdds,
   steadyChance,
   whirlTargets,
@@ -23,7 +24,6 @@ export type { FightEvent, Foil, Manner, Obstacle } from './events';
 export { footing, viewBetween, type Battlefield, type Spot, type Standing } from './field';
 export {
   brokenFightReference,
-  CONDITION_INFO,
   currentFighter,
   fighterOf,
   fightSchema,
@@ -32,7 +32,6 @@ export {
   standing,
   weaponOf,
   type Bout,
-  type ConditionId,
   type Fight,
   type FightContent,
   type Fighter,
@@ -42,6 +41,15 @@ export { characterFighter, foeFighter, type Kit } from './fighters';
 export { FIELD_RADIUS, fieldOnLand } from './landField';
 export { decide } from './minds';
 export { openingsOn, planMove, reachOf, type MovePlan, type Opening, type Reach } from './moving';
+export {
+  ARM_REACH,
+  hinderOdds,
+  mends,
+  planBurst,
+  problemWithMending,
+  type Caught,
+  type HinderOdds,
+} from './tricks';
 export { sees, strikeOdds, type Odds, type Reason } from './odds';
 export { predictPush, type PushResult } from './pushing';
 export { beginFight, chanceUnnoticed, type FightStart, type Step } from './turns';

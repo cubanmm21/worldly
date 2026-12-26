@@ -25,6 +25,7 @@ import { gameData } from '../content/gameData';
 import { HAIR_STYLES, randomAppearance } from '../core/appearance';
 import { Dice } from '../core/dice';
 import { landOf } from '../core/land';
+import { TEMPLATE_SEED } from '../core/handwork';
 import { seedRng } from '../core/rng';
 import { createGame, type GameState } from '../core/state';
 import { animalPlaces } from '../core/animals';
@@ -52,7 +53,7 @@ export async function showPlay(): Promise<Exhibit> {
   // Set directly, so that looking at pictures never changes what is remembered.
   remarks.choices = { ...remarks.choices, often: 'off', ...(size && { size }) };
 
-  const seed = query.get('seed') ?? 'ashen-crown';
+  const seed = query.get('seed') ?? TEMPLATE_SEED;
   const session = new GameSession({
     content: gameData,
     store: {

@@ -1,0 +1,9 @@
+<!-- Asset ID: fight.shove. A broad arrow that knocks someone off their feet. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 26 H18 V15 L36 32 L18 49 V38 H4 Z" fill="#C08A3E" stroke-width="3" />
+    <circle cx="56" cy="13" r="6" fill="#E8D5A8" stroke-width="3" />
+    <path d="M46 21 L58 24 L52 44 L40 40 Z" fill="#6B7A3A" stroke-width="3" />
+    <path d="M42 41 L38 57 M50 43 L56 54" fill="none" stroke-width="5" />
+  </g>
+</svg>
