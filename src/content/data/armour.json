@@ -58,6 +58,54 @@
       "weight": 13
     },
     {
+      "id": "officerPlate",
+      "name": "Officer's half-plate",
+      "slot": "armour",
+      "armour": 2,
+      "defence": 0,
+      "weight": 11
+    },
+    {
+      "id": "servedPlate",
+      "name": "Worn half-plate",
+      "slot": "armour",
+      "armour": 2,
+      "defence": 0,
+      "weight": 11
+    },
+    {
+      "id": "paradePlate",
+      "name": "Gilded half-plate",
+      "slot": "armour",
+      "armour": 2,
+      "defence": 0,
+      "weight": 11
+    },
+    {
+      "id": "captainPlate",
+      "name": "Captain's half-plate",
+      "slot": "armour",
+      "armour": 2.5,
+      "defence": 0,
+      "weight": 12
+    },
+    {
+      "id": "squadScale",
+      "name": "Dark scale coat",
+      "slot": "armour",
+      "armour": 1.5,
+      "defence": 0,
+      "weight": 9
+    },
+    {
+      "id": "scoutCoat",
+      "name": "Stitched leather coat",
+      "slot": "armour",
+      "armour": 1,
+      "defence": 0,
+      "weight": 5
+    },
+    {
       "id": "armingCoat",
       "name": "Arming coat",
       "slot": "body",
@@ -96,6 +144,14 @@
       "armour": 1,
       "defence": 0,
       "weight": 2.8
+    },
+    {
+      "id": "closeHelm",
+      "name": "Close helm",
+      "slot": "head",
+      "armour": 0.5,
+      "defence": 0,
+      "weight": 2.6
     },
     {
       "id": "kabuto",

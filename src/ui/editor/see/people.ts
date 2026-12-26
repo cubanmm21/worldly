@@ -14,6 +14,7 @@ import {
   type Appearance,
   type Outfit,
 } from '../../../core/appearance';
+import { outfitOf } from '../../../core/looks';
 import { Dice } from '../../../core/dice';
 import { seedRng } from '../../../core/rng';
 import { Dog } from '../../stage/animal/dog';
@@ -130,6 +131,11 @@ export function peopleMaker({ kind, key }: Asset, picks: Picks): Make {
     if (!resident) throw new Error(`Nobody is called "${key}".`);
     const outfit = { ...emptyOutfit(), ...resident.outfit };
     return (place) => showPerson(place, resident.appearance, outfit, picks);
+  }
+  if (kind === 'look') {
+    const look = gameData.looks[key];
+    if (!look) throw new Error(`There is no look "${key}".`);
+    return (place) => showPerson(place, look.appearance, outfitOf(look), picks);
   }
   if (kind === 'class') {
     const person = somebody(name, picks, culture);
