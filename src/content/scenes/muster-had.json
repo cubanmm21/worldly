@@ -29,7 +29,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"Don't tell me,\" says the old soldier with his boots off. \"You're the new expeditioner, you've come to be introduced, and Brennan's told you I'm a comfort to the young. Hadley Roke. Had. I *have* had, and I will again.\"",
+      "text": "\"Don't tell me,\" says the old soldier with his boots off. \"You're the new expeditioner, you've come to be introduced, and Brennan's told you I'm a comfort to the young. Hadley Roke. Had. I have had, and I will again.\"",
       "choices": [
         {
           "id": "calt",
@@ -49,7 +49,7 @@
       ]
     },
     "boots": {
-      "text": "\"He's never forgiven me for that. They came out of the river *cleaner*.\"",
+      "text": "\"He's never forgiven me for that. They came out of the river cleaner.\"",
       "choices": [
         {
           "id": "on",
@@ -117,7 +117,7 @@
       ]
     },
     "joss": {
-      "text": "\"I'm *lovely* to Joss. I lost three pence to him on purpose.\" Had holds up the other boot, and looks at you through the hole in it. \"He thinks if he asks the right question, somebody'll give him the answer that means he comes home. I'd sooner he asked where the latrine is.\"",
+      "text": "\"I'm lovely to Joss. I lost three pence to him on purpose.\" Had holds up the other boot, and looks at you through the hole in it. \"He thinks if he asks the right question, somebody'll give him the answer that means he comes home. I'd sooner he asked where the latrine is.\"",
       "choices": [
         {
           "id": "back",
@@ -137,7 +137,7 @@
       ]
     },
     "stoll": {
-      "text": "Had Roke has stood up, with one boot on.\n\n\"Garrick Stoll,\" he says. \"On *trial*. With the *lodge*. Did you have to bring a note from your mother?\"\n\n\"She sends her regards,\" says Garrick. \"She wants the ladder back.\"\n\nIt takes them some time to be able to talk, after that.",
+      "text": "Had Roke has stood up, with one boot on.\n\n\"Garrick Stoll,\" he says. \"On trial. With the lodge. Did you have to bring a note from your mother?\"\n\n\"She sends her regards,\" says Garrick. \"She wants the ladder back.\"\n\nIt takes them some time to be able to talk, after that.",
       "effects": [
         {
           "setFlag": "a1-had-met-garrick"

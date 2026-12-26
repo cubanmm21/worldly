@@ -54,7 +54,7 @@
       ]
     },
     "why": {
-      "text": "She lets go of the bar, and has to sit down.\n\n\"They burnt that piece in the autumn. Black from here to the hedge. And that boy with the chalk says it's *my* piece, so it's my nine bushels, whether it grew or no. So I thought: well. Then it'll be somebody else's piece.\" She looks at the stone. \"I'd got as far as *whose*.\"",
+      "text": "She lets go of the bar, and has to sit down.\n\n\"They burnt that piece in the autumn. Black from here to the hedge. And that boy with the chalk says it's my piece, so it's my nine bushels, whether it grew or no. So I thought: well. Then it'll be somebody else's piece.\" She looks at the stone. \"I'd got as far as whose.\"",
       "choices": [
         {
           "id": "whose",
@@ -99,7 +99,7 @@
       ]
     },
     "charter": {
-      "text": "\"There was, once. The old elder's father had it read out every spring, and we'd all go to sleep.\" She feels about for the bar. \"You ask Osric. If they've left him anything to look it up *in*.\"",
+      "text": "\"There was, once. The old elder's father had it read out every spring, and we'd all go to sleep.\" She feels about for the bar. \"You ask Osric. If they've left him anything to look it up in.\"",
       "choices": [
         {
           "id": "go",
@@ -109,7 +109,7 @@
       ]
     },
     "heavy": {
-      "text": "It goes over on your foot.\n\n\"That's a boundary stone,\" says Avice, after a while, with something like pride. \"My grandad set that. It's not *supposed* to.\"",
+      "text": "It goes over on your foot.\n\n\"That's a boundary stone,\" says Avice, after a while, with something like pride. \"My grandad set that. It's not supposed to.\"",
       "effects": [
         {
           "health": -4
@@ -134,7 +134,7 @@
       ]
     },
     "moved": {
-      "text": "You walk it between you, corner by corner, like two people dancing with a cupboard.\n\nAvice's burnt piece now belongs to the public road. She thinks about that. She starts to shake, and you put out a hand, and find that she's laughing.\n\n\"Let him chalk *that*,\" says Avice Dunmore.",
+      "text": "You walk it between you, corner by corner, like two people dancing with a cupboard.\n\nAvice's burnt piece now belongs to the public road. She thinks about that. She starts to shake, and you put out a hand, and find that she's laughing.\n\n\"Let him chalk that,\" says Avice Dunmore.",
       "effects": [
         {
           "setFlag": "a1-stone-moved"
@@ -156,7 +156,7 @@
       ]
     },
     "putback": {
-      "text": "You tread the earth down round it together. She pats it, when it's done, as you would a cow.\n\n\"I'm seventy-four,\" she says, \"and I've never stolen a thing. I'd no idea it was so *heavy*.\"",
+      "text": "You tread the earth down round it together. She pats it, when it's done, as you would a cow.\n\n\"I'm seventy-four,\" she says, \"and I've never stolen a thing. I'd no idea it was so heavy.\"",
       "choices": [
         {
           "id": "charter",
@@ -196,7 +196,7 @@
       ]
     },
     "tell": {
-      "text": "You give her the paper. She can't read it by the lamp, so you tell her: *burnt ground does not owe*, and Osric's name, and yours.\n\n\"Is that all it was?\" says Avice. \"It was *written down*?\"\n\nShe folds it small, and puts it inside her dress. She doesn't look as though she had won. She's working out how many winters she's paid.",
+      "text": "You give her the paper. She can't read it by the lamp, so you tell her: burnt ground does not owe, and Osric's name, and yours.\n\n\"Is that all it was?\" says Avice. \"It was written down?\"\n\nShe folds it small, and puts it inside her dress. She doesn't look as though she had won. She's working out how many winters she's paid.",
       "effects": [
         {
           "endQuest": "the-boundary-stone",

@@ -15,7 +15,7 @@
   ],
   "passages": {
     "hub": {
-      "text": "\"Is it time?\" says Nell. \"It's not time. I'm *ready*, though. If you were wondering.\"",
+      "text": "\"Is it time?\" says Nell. \"It's not time. I'm ready, though. If you were wondering.\"",
       "choices": [
         {
           "id": "laugh",
@@ -78,7 +78,7 @@
       ]
     },
     "laugh": {
-      "text": "\"It was Pellam! He was carrying her, and there was *straw* down his neck, and he *grunted*, and something grunted *back*.\" She's off again. Then she's not. \"I loved her, you know. She let me read the bit about foot-rot at Midwinter, instead of the psalm. I don't know why it comes out like that. It just all goes to the same door.\"",
+      "text": "\"It was Pellam! He was carrying her, and there was straw down his neck, and he grunted, and something grunted back.\" She's off again. Then she's not. \"I loved her, you know. She let me read the bit about foot-rot at Midwinter, instead of the psalm. I don't know why it comes out like that. It just all goes to the same door.\"",
       "choices": [
         {
           "id": "back",
@@ -88,7 +88,7 @@
       ]
     },
     "fight": {
-      "text": "\"Something. I'll *do* something.\" She has thought about this at night; you can tell. \"I stood behind Jory, that time. He'd the fork, and I had a jug. And I thought, if one comes in, I'll throw it, and none came in. I've been holding that jug ever since.\"",
+      "text": "\"Something. I'll do something.\" She has thought about this at night; you can tell. \"I stood behind Jory, that time. He'd the fork, and I had a jug. And I thought, if one comes in, I'll throw it, and none came in. I've been holding that jug ever since.\"",
       "choices": [
         {
           "id": "back",
@@ -98,7 +98,7 @@
       ]
     },
     "old": {
-      "text": "\"You let me do your turn with the axe. You said you were *cold*.\" She gives you a shove. \"You weren't cold. I'd just said nobody ever let me. I was eight, I wasn't *stupid*.\"",
+      "text": "\"You let me do your turn with the axe. You said you were cold.\" She gives you a shove. \"You weren't cold. I'd just said nobody ever let me. I was eight, I wasn't stupid.\"",
       "choices": [
         {
           "id": "back",
@@ -108,7 +108,7 @@
       ]
     },
     "others": {
-      "text": "\"They're *mad*. I love them.\"",
+      "text": "\"They're mad. I love them.\"",
       "versions": [
         {
           "when": [
@@ -126,7 +126,7 @@
               "is": "with"
             }
           ],
-          "text": "\"Sela gave me half a rabbit, and never said a word about where it had been. I think we're *engaged*.\""
+          "text": "\"Sela gave me half a rabbit, and never said a word about where it had been. I think we're engaged.\""
         },
         {
           "when": [
@@ -135,7 +135,7 @@
               "is": "with"
             }
           ],
-          "text": "\"Idony asked me how to spell the noise I make. When I laugh. She's *serious*. We've got it down to two different ones.\""
+          "text": "\"Idony asked me how to spell the noise I make. When I laugh. She's serious. We've got it down to two different ones.\""
         }
       ],
       "choices": [
@@ -147,7 +147,7 @@
       ]
     },
     "mad-end": {
-      "text": "\"I'm having a *lovely* time,\" says Nell. \"Don't tell Jory. It's meant to be dreadful.\"",
+      "text": "\"I'm having a lovely time,\" says Nell. \"Don't tell Jory. It's meant to be dreadful.\"",
       "choices": [
         {
           "id": "back",
@@ -157,7 +157,7 @@
       ]
     },
     "part": {
-      "text": "\"I'll see to Da, then.\" She has gone four steps before she turns round. \"You *will* come and get me. I'm not asking. I'm saying it so that you'll have heard it.\"",
+      "text": "\"I'll see to Da, then.\" She has gone four steps before she turns round. \"You will come and get me. I'm not asking. I'm saying it so that you'll have heard it.\"",
       "effects": [
         {
           "leave": "nell-ketch"

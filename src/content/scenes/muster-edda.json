@@ -34,7 +34,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"She's ready,\" says Edda Attwood. \"She's *been* ready. She'd have been furious at the hour.\"\n\nEdda has her mother's way of standing, as if there were a slate behind her.\n\n\"There's Pellam, and Jory, and me, and that's three. Four corners on a box. I went to ask the fourth, and there was a soldier on his step, and he'd to stop in till morning. For his *safety*.\"",
+      "text": "\"She's ready,\" says Edda Attwood. \"She's been ready. She'd have been furious at the hour.\"\n\nEdda has her mother's way of standing, as if there were a slate behind her.\n\n\"There's Pellam, and Jory, and me, and that's three. Four corners on a box. I went to ask the fourth, and there was a soldier on his step, and he'd to stop in till morning. For his safety.\"",
       "choices": [
         {
           "id": "help",
@@ -64,7 +64,7 @@
       ]
     },
     "read": {
-      "text": "\"She taught everyone to read. Off the sheep.\" Edda very nearly smiles. \"Do you know, I could spell *haemorrhage* before I could spell *mother*.\"",
+      "text": "\"She taught everyone to read. Off the sheep.\" Edda very nearly smiles. \"Do you know, I could spell haemorrhage before I could spell mother.\"",
       "choices": [
         {
           "id": "help",
@@ -109,7 +109,7 @@
       ]
     },
     "help": {
-      "text": "\"Anybody,\" says Edda. \"I'd take anybody with a shoulder. But let it be someone who'd *mind*.\"",
+      "text": "\"Anybody,\" says Edda. \"I'd take anybody with a shoulder. But let it be someone who'd mind.\"",
       "choices": [
         {
           "id": "go",
@@ -180,7 +180,7 @@
       ]
     },
     "nell": {
-      "text": "\"Of course I will,\" says Nell. Then, to Edda, in a small voice: \"I'll try not to laugh.\"\n\n\"Oh, *laugh*,\" says Edda. \"She'd want to know somebody was awake.\"",
+      "text": "\"Of course I will,\" says Nell. Then, to Edda, in a small voice: \"I'll try not to laugh.\"\n\n\"Oh, laugh,\" says Edda. \"She'd want to know somebody was awake.\"",
       "effects": [
         {
           "setFlag": "a1-bearer-friend"
@@ -218,7 +218,7 @@
       ]
     },
     "friend": {
-      "text": "\"I didn't know her,\" says your friend.\n\n\"No,\" says Edda. \"But you've come. I know people that *did* know her.\"\n\nShe shows them where to put their hands.",
+      "text": "\"I didn't know her,\" says your friend.\n\n\"No,\" says Edda. \"But you've come. I know people that did know her.\"\n\nShe shows them where to put their hands.",
       "effects": [
         {
           "setFlag": "a1-bearer-friend"
@@ -285,7 +285,7 @@
       ]
     },
     "burying": {
-      "text": "You read them the page she always made you read, on the keeping of the flock through a hard winter. *Bring them in close. Count them at dusk. Do not suppose that because one is quiet, it is well.*\n\nYou'd never noticed before what kind of a book it was.\n\nSomebody laughs, and then somebody else does. It's all right. She'd have wanted to know they were awake.",
+      "text": "You read them the page she always made you read, on the keeping of the flock through a hard winter. \"Bring them in close. Count them at dusk. Do not suppose that because one is quiet, it is well.\"\n\nYou'd never noticed before what kind of a book it was.\n\nSomebody laughs, and then somebody else does. It's all right. She'd have wanted to know they were awake.",
       "effects": [
         {
           "hours": 1

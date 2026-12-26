@@ -35,7 +35,7 @@
       ]
     },
     "mean": {
-      "text": "\"It means that the lodge will say where it sent you, and won't say that you were any good.\" She turns the ledger round. There you are: a name, a village, and a very wide empty column. \"You may go where the writ goes. You may be paid. You may *not* found a company, recruit for one, or call yourself 'of the lodge' in a tavern.\"",
+      "text": "\"It means that the lodge will say where it sent you, and won't say that you were any good.\" She turns the ledger round. There you are: a name, a village, and a very wide empty column. \"You may go where the writ goes. You may be paid. You may not found a company, recruit for one, or call yourself 'of the lodge' in a tavern.\"",
       "choices": [
         {
           "id": "join",

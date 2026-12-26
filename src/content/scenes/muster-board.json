@@ -5,7 +5,7 @@
   "start": "read",
   "passages": {
     "read": {
-      "text": "**BY ORDER OF THE BATTLE GROUP**\nDoors are to be closed at dusk. No person leaves the village without a pass. The shrine is to be left as it is: no soldier and no officer of the Crown will enter it, for any purpose. The Captain thanks the people of Ashfield for their patience.\n*A. Vane, Captain of the Guard.*\n\n**ASHFIELD. OWED TO THE CROWN**\nTen months. Grain, 4,100 bushels. Received: none.\n\nSomebody has pinned a smaller note beneath, in a friendlier hand: *LOST, ONE GOOSE. ANSWERS TO NOTHING.*",
+      "text": "BY ORDER OF THE BATTLE GROUP.\nDoors are to be closed at dusk. No person leaves the village without a pass. The shrine is to be left as it is: no soldier and no officer of the Crown will enter it, for any purpose. The Captain thanks the people of Ashfield for their patience.\nA. Vane, Captain of the Guard.\n\nASHFIELD. OWED TO THE CROWN.\nTen months. Grain, 4,100 bushels. Received: none.\n\nSomebody has pinned a smaller note beneath, in a friendlier hand: \"Lost, one goose. Answers to nothing.\"",
       "effects": [
         {
           "setFlag": "a1-read-board"

@@ -136,7 +136,7 @@
       ]
     },
     "copied": {
-      "text": "\"I copied it,\" Idony says in your ear, once you're a few steps off. \"Yours and mine. While he was squaring the edges. It isn't *worth* anything, it's only my handwriting. I just don't like things that go into boxes.\"",
+      "text": "\"I copied it,\" Idony says in your ear, once you're a few steps off. \"Yours and mine. While he was squaring the edges. It isn't worth anything, it's only my handwriting. I just don't like things that go into boxes.\"",
       "effects": [
         {
           "setFlag": "a1-writ-copied"
@@ -292,7 +292,7 @@
       ]
     },
     "hand": {
-      "text": "Pry looks at Idony properly for the first time.\n\n\"Mistress Oriel's,\" he says. \"Hartbridge.\"\n\n\"She hit us with the *ruler*,\" says Idony.\n\n\"Yes,\" says Pry, with real fondness. He looks at his page, and she at hers. Every g has the same tail. Idony puts hers away.",
+      "text": "Pry looks at Idony properly for the first time.\n\n\"Mistress Oriel's,\" he says. \"Hartbridge.\"\n\n\"She hit us with the ruler,\" says Idony.\n\n\"Yes,\" says Pry, with real fondness. He looks at his page, and she at hers. Every g has the same tail. Idony puts hers away.",
       "choices": [
         {
           "id": "go",
@@ -302,7 +302,7 @@
       ]
     },
     "fine": {
-      "text": "He turns pages. \"Thorne, S. Found in the Crown's wood without leave. Fifteen silver.\"\n\n\"She was there because she'd seen goblins. She told your warden so.\"\n\n\"That's here too,\" Pry agrees. He shows you. It is there, in the margin. \"But the fine is for being in the wood.\"",
+      "text": "He turns pages. \"Thorne, S. Found in the Crown's wood without leave. Fifteen silver.\"\n\n\"She'd seen goblins there. She told your warden so.\"\n\n\"That's here too,\" Pry agrees. It is, in the margin. \"But the fine is for being in the wood.\"",
       "choices": [
         {
           "id": "pay",
@@ -370,7 +370,7 @@
       ]
     },
     "paid": {
-      "text": "He counts it, squares the coins into three small towers, and writes *settled*. \"She'll be glad to be in order,\" says Pry.",
+      "text": "He counts it, squares the coins into three small towers, and writes \"settled\". \"She'll be glad to be in order,\" says Pry.",
       "effects": [
         {
           "advanceQuest": "sela-s-fine",

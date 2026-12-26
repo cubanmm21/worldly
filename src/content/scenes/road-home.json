@@ -57,7 +57,7 @@
       ]
     },
     "born": {
-      "text": "The pencil stops. \"Never? Then this is you going *home*.\" She looks up the road, at all those soldiers going the same way, and seems to do a sum.\n\n\"I'll underline it,\" says Idony.",
+      "text": "The pencil stops. \"Never? Then this is you going home.\" She looks up the road, at all those soldiers going the same way, and seems to do a sum.\n\n\"I'll underline it,\" says Idony.",
       "choices": [
         {
           "id": "how",
@@ -72,7 +72,7 @@
       ]
     },
     "grain": {
-      "text": "\"Ten months of it, none delivered. I know. I'm not supposed to have read that page.\" She turns the notebook so that you can see she has underlined it.\n\n\"But the word on the *writ* is monsters. Somebody chose it. I'd like to know if they believe it.\"",
+      "text": "\"Ten months of it, none delivered. I know. I'm not supposed to have read that page.\" She turns the notebook so that you can see she has underlined it.\n\n\"But the word on the writ is monsters. Somebody chose it. I'd like to know if they believe it.\"",
       "choices": [
         {
           "id": "do",
@@ -107,7 +107,7 @@
       ]
     },
     "captain": {
-      "text": "\"The Captain. He's at the halt, farther up, and he's asked for us by name. I didn't know we *had* names yet.\"\n\nShe shuts the notebook on her finger, to keep the place.\n\n\"I'm going the same way. I talk less than I write, if that helps.\"",
+      "text": "\"The Captain. He's at the halt, farther up, and he's asked for us by name. I didn't know we had names yet.\"\n\nShe shuts the notebook on her finger, to keep the place.\n\n\"I'm going the same way. I talk less than I write, if that helps.\"",
       "choices": [
         {
           "id": "join",
@@ -152,7 +152,7 @@
       ]
     },
     "again": {
-      "text": "\"I'm still on yesterday,\" says Idony, without looking up from the page. \"People will keep *saying* things.\"",
+      "text": "\"I'm still on yesterday,\" says Idony, without looking up from the page. \"People will keep saying things.\"",
       "choices": [
         {
           "id": "join",

@@ -15,7 +15,7 @@
   ],
   "passages": {
     "hello": {
-      "text": "The hammer comes down twice more before Christian looks up. The work goes back in the fire. You get a nod, and then a long look at the staff in your hand.\n\n\"You've been leaning on that,\" says Christian. \"I made it to *hit* things.\"",
+      "text": "The hammer comes down twice more before Christian looks up. The work goes back in the fire. You get a nod, and then a long look at the staff in your hand.\n\n\"You've been leaning on that,\" says Christian. \"I made it to hit things.\"",
       "choices": [
         {
           "id": "both",
@@ -109,7 +109,7 @@
       ]
     },
     "advice": {
-      "text": "There's a scar on the hand that holds the tongs, and Christian sees you see it.\n\n\"High ground. Something solid at your back. If there's a ledge, make sure it's behind them and not behind you. That's twenty years, and you got it for free.\" The tongs point at you. \"And when it's quiet afterwards, *stay behind something*.\"",
+      "text": "There's a scar on the hand that holds the tongs, and Christian sees you see it.\n\n\"High ground. Something solid at your back. If there's a ledge, make sure it's behind them and not behind you. That's twenty years, and you got it for free.\" The tongs point at you. \"And when it's quiet afterwards, stay behind something.\"",
       "choices": [
         {
           "id": "more",
@@ -129,7 +129,7 @@
       ]
     },
     "blade-end": {
-      "text": "\"It's *practice*,\" says Christian, and hits the next hinge rather hard.",
+      "text": "\"It's practice,\" says Christian, and hits the next hinge rather hard.",
       "choices": [
         {
           "id": "more",
@@ -149,7 +149,7 @@
       ]
     },
     "jake-end": {
-      "text": "\"I'd gone back for my hat. He came in after *me*.\" Christian looks at the hammer. \"Don't tell him I told you.\"",
+      "text": "\"I'd gone back for my hat. He came in after me.\" Christian looks at the hammer. \"Don't tell him I told you.\"",
       "choices": [
         {
           "id": "more",

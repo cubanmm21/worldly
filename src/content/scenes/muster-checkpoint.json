@@ -109,7 +109,7 @@
       ]
     },
     "pass": {
-      "text": "The sergeant runs a thumb down his list and finds you, and looks as pleased as if he'd made you himself.\n\n\"In and out as you like, sunrise to sunrise. If you see anything, tell us. If you see a farmer going anywhere, tell us *first*.\"",
+      "text": "The sergeant runs a thumb down his list and finds you, and looks as pleased as if he'd made you himself.\n\n\"In and out as you like, sunrise to sunrise. If you see anything, tell us. If you see a farmer going anywhere, tell us first.\"",
       "choices": [
         {
           "id": "where",

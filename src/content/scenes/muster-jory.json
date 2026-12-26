@@ -33,7 +33,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"You came back with friends,\" says Jory Ketch.\n\nHe goes on forking. He's a year or two older than you, and this spring he has looked like his father.\n\n\"I'm not saying anything. You went, and that's more than anybody did. It's just that I've seen people come before. They had a *look*. They said it was very bad.\"",
+      "text": "\"You came back with friends,\" says Jory Ketch.\n\nHe goes on forking. He's a year or two older than you, and this spring he has looked like his father.\n\n\"I'm not saying anything. You went, and that's more than anybody did. It's just that I've seen people come before. They had a look. They said it was very bad.\"",
       "effects": [
         {
           "setFlag": "a1-met-jory"
@@ -153,7 +153,7 @@
       ]
     },
     "cart": {
-      "text": "\"Third raid. They'd got the barn open. I had the pitchfork, and Da said to stay in. So I stayed in.\" He looks at the tines. \"They took the cart out by hand, a dozen of them, *singing*. You know the one. With the wheel on the tailboard. Blue.\"\n\nYou know it. You held the paint pot. It was the summer you were nine.\n\n\"He's not been right since. He sits and looks at where it was.\"",
+      "text": "\"Third raid. They'd got the barn open. I had the pitchfork, and Da said to stay in. So I stayed in.\" He looks at the tines. \"They took the cart out by hand, a dozen of them, singing. You know the one. With the wheel on the tailboard. Blue.\"\n\nYou know it. You held the paint pot. It was the summer you were nine.\n\n\"He's not been right since. He sits and looks at where it was.\"",
       "effects": [
         {
           "setFlag": "a1-ketch-cart-known"
@@ -178,7 +178,7 @@
       ]
     },
     "spoke": {
-      "text": "It gets a smile out of him, a real one, gone almost at once.\n\n\"Nell *cried*,\" says Jory. \"Da said a wheel that's all one colour is only showing off.\"",
+      "text": "It gets a smile out of him, a real one, gone almost at once.\n\n\"Nell cried,\" says Jory. \"Da said a wheel that's all one colour is only showing off.\"",
       "effects": [
         {
           "setFlag": "a1-knows-green-spoke"
@@ -198,7 +198,7 @@
       ]
     },
     "promise": {
-      "text": "\"Don't,\" says Jory. \"Don't say it to him, I mean. You can say it to me.\"\n\nHe goes back to his forking. After a bit he says, with his back to you, \"Bring *you* back. Never mind the cart.\"",
+      "text": "\"Don't,\" says Jory. \"Don't say it to him, I mean. You can say it to me.\"\n\nHe goes back to his forking. After a bit he says, with his back to you, \"Bring you back. Never mind the cart.\"",
       "effects": [
         {
           "setFlag": "a1-jory-promised"
@@ -245,7 +245,7 @@
               "is": "with"
             }
           ],
-          "text": "\"She's told me,\" says Jory. \"I said no, and she'd *packed*.\" He looks at you very hard. \"You can carry her if you have to. She bites.\""
+          "text": "\"She's told me,\" says Jory. \"I said no, and she'd packed.\" He looks at you very hard. \"You can carry her if you have to. She bites.\""
         }
       ],
       "choices": [

@@ -15,7 +15,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"We're full. I mean we're... oh, it's *you*.\" Bessa Croll puts down the jug she was holding like a club. \"Come round this side. They don't like it when we stand together.\"\n\nBehind her in the taproom there's a good deal of laughing, of the sort that has somebody else's beer in it.",
+      "text": "\"We're full. I mean we're... oh, it's you.\" Bessa Croll puts down the jug she was holding like a club. \"Come round this side. They don't like it when we stand together.\"\n\nBehind her in the taproom there's a good deal of laughing, of the sort that has somebody else's beer in it.",
       "choices": [
         {
           "id": "help",
@@ -51,7 +51,7 @@
       ]
     },
     "help": {
-      "text": "You go in with it, and out with it, and in again. An officer thanks you without seeing you. When you come back, she has stopped twisting her apron.\n\n\"They're no trouble,\" says Bessa. \"That's what's so... they're no *trouble*. And I've got nothing left to give them after Thursday, and I keep smiling.\"",
+      "text": "You go in with it, and out with it, and in again. An officer thanks you without seeing you. When you come back, she has stopped twisting her apron.\n\n\"They're no trouble,\" says Bessa. \"That's what's so... they're no trouble. And I've got nothing left to give them after Thursday, and I keep smiling.\"",
       "effects": [
         {
           "setFlag": "a1-helped-bessa"
@@ -71,7 +71,7 @@
       ]
     },
     "told": {
-      "text": "\"One did. He was laughing. 'What do they take, your monsters? The pies?'\"\n\nShe looks at the cellar door. \"They took the *door knocker*. They took the cat's dish, and the rope off the well, and my wedding spoons. They come from the north, at night, and they take everything, {name}. Not just what you eat. It's as though they were going to set up *house*.\"",
+      "text": "\"One did. He was laughing. 'What do they take, your monsters? The pies?'\"\n\nShe looks at the cellar door. \"They took the door knocker. They took the cat's dish, and the rope off the well, and my wedding spoons. They come from the north, at night, and they take everything, {name}. Not just what you eat. It's as though they were going to set up house.\"",
       "effects": [
         {
           "setFlag": "a1-bessa-told"
@@ -116,7 +116,7 @@
       ]
     },
     "barrel": {
-      "text": "\"For *us*?\" She reads the slip, and turns it over, and looks for the trick on the back.\n\n\"He says it's a barrel,\" you say.\n\nBessa begins to laugh. It goes on slightly too long. \"I'll tell them it's to be drunk sitting down,\" she says, wiping her eyes. \"Like at a wedding.\"",
+      "text": "\"For us?\" She reads the slip, and turns it over, and looks for the trick on the back.\n\n\"He says it's a barrel,\" you say.\n\nBessa begins to laugh. It goes on slightly too long. \"I'll tell them it's to be drunk sitting down,\" she says, wiping her eyes. \"Like at a wedding.\"",
       "effects": [
         {
           "setFlag": "a1-bessa-has-barrel"
@@ -139,7 +139,7 @@
               "flag": "a1-bessa-has-barrel"
             }
           ],
-          "text": "There are three farmers on the bench by the door, each with a cup, all sitting up very straight. It's the first time you've seen them here since the army came.\n\n\"I had to tell them it was *orders*,\" Bessa whispers."
+          "text": "There are three farmers on the bench by the door, each with a cup, all sitting up very straight. It's the first time you've seen them here since the army came.\n\n\"I had to tell them it was orders,\" Bessa whispers."
         }
       ],
       "choices": [

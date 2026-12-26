@@ -33,7 +33,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"Don't,\" says the bush.\n\nA woman steps out of it. She's got an unstrung bow, and a look at your boots that isn't admiring.\n\n\"You'll have every bird up between here and the sea. Walk on the *outsides*.\"",
+      "text": "\"Don't,\" says the bush.\n\nA woman steps out of it. She's got an unstrung bow, and a look at your boots that isn't admiring.\n\n\"You'll have every bird up between here and the sea. Walk on the outsides.\"",
       "choices": [
         {
           "id": "try",
@@ -72,7 +72,7 @@
       "choices": [
         {
           "id": "fine",
-          "text": "\"He *fined* you?\"",
+          "text": "\"He fined you?\"",
           "goto": "fine"
         },
         {
@@ -193,7 +193,7 @@
       ]
     },
     "paid": {
-      "text": "\"*Paid*.\" She doesn't like it. \"Fifteen. You could've had a cow for that. I'll owe it.\"",
+      "text": "\"Paid.\" She doesn't like it. \"Fifteen. You could've had a cow for that. I'll owe it.\"",
       "effects": [
         {
           "setFlag": "sela-owes"
@@ -232,7 +232,7 @@
       ]
     },
     "struck": {
-      "text": "\"But I *was* there,\" says Sela.",
+      "text": "\"But I was there,\" says Sela.",
       "effects": [
         {
           "endQuest": "sela-s-fine",

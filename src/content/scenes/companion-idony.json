@@ -83,7 +83,7 @@
       ]
     },
     "fired": {
-      "text": "\"I didn't leave. I was *let go*. I took the minutes for a town council. The surveyor told them their bridge would fall within the year, and the council said to put that they were satisfied that the bridge was sound.\" She turns her pencil over. \"So I wrote both down. They only wanted the one.\"",
+      "text": "\"I didn't leave. I was let go. I took the minutes for a town council. The surveyor told them their bridge would fall within the year, and the council said to put that they were satisfied that the bridge was sound.\" She turns her pencil over. \"So I wrote both down. They only wanted the one.\"",
       "choices": [
         {
           "id": "did",
@@ -93,7 +93,7 @@
       ]
     },
     "fell": {
-      "text": "\"In spring,\" says Idony. \"On a market day. They sent somebody round to ask me for the page.\"\n\n\"Did you give it to them?\"\n\n\"I gave them a *copy*.\"",
+      "text": "\"In spring,\" says Idony. \"On a market day. They sent somebody round to ask me for the page.\"\n\n\"Did you give it to them?\"\n\n\"I gave them a copy.\"",
       "choices": [
         {
           "id": "back",
@@ -162,7 +162,7 @@
       ]
     },
     "afraid": {
-      "text": "\"Yes. It's very interesting. My writing goes *smaller*.\" She holds the page out, so that you can compare. \"I've always written down what other people did. I thought, just once, I'd like to be where it says 'and also present'.\"",
+      "text": "\"Yes. It's very interesting. My writing goes smaller.\" She holds the page out, so that you can compare. \"I've always written down what other people did. I thought, just once, I'd like to be where it says 'and also present'.\"",
       "choices": [
         {
           "id": "back",
@@ -172,7 +172,7 @@
       ]
     },
     "copy": {
-      "text": "\"In the lining of my coat. With a list of what else is in the lining of my coat.\" She's a little embarrassed. \"I know it isn't proof of anything. It's only *true*.\"",
+      "text": "\"In the lining of my coat. With a list of what else is in the lining of my coat.\" She's a little embarrassed. \"I know it isn't proof of anything. It's only true.\"",
       "choices": [
         {
           "id": "back",

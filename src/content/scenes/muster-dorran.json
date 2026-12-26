@@ -32,7 +32,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "The biggest man in the camp has his back to you. He's rubbing grease into a shield strap, and singing, very low and not very well.\n\n*\"Oh, the Crown it has ten thousand men...\"*\n\nHe hears you, and stops, and goes red to the ears.\n\n\"Sorry,\" says Dorran Keck.",
+      "text": "The biggest man in the camp has his back to you. He's rubbing grease into a shield strap, and singing, very low and not very well.\n\n\"Oh, the Crown it has ten thousand men...\"\n\nHe hears you, and stops, and goes red to the ears.\n\n\"Sorry,\" says Dorran Keck.",
       "choices": [
         {
           "id": "go-on",

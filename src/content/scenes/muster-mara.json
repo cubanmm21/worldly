@@ -40,7 +40,7 @@
       ]
     },
     "read": {
-      "text": "A boot. A boot. A dog, trotting. And across all three, later than any of them, the drag of something light on a string.\n\n\"A child with a toy,\" you say. \"After the dog. She was running.\"\n\n\"*He* was,\" says Mara Venn. But she looks at you a second time, which you gather is rare.",
+      "text": "A boot. A boot. A dog, trotting. And across all three, later than any of them, the drag of something light on a string.\n\n\"A child with a toy,\" you say. \"After the dog. She was running.\"\n\n\"He was,\" says Mara Venn. But she looks at you a second time, which you gather is rare.",
       "choices": [
         {
           "id": "on",
@@ -124,7 +124,7 @@
       ]
     },
     "signals": {
-      "text": "She shows you four. A flat hand is *stop*. A fist is *stop breathing*. Two fingers and a turn of the wrist is *go round*.\n\nThe fourth is a hand laid open on the chest.\n\n\"What's that one?\"\n\n\"'I see you,'\" says Mara. \"For when you think that nobody does.\"",
+      "text": "She shows you four. A flat hand is \"stop\". A fist is \"stop breathing\". Two fingers and a turn of the wrist is \"go round\".\n\nThe fourth is a hand laid open on the chest.\n\n\"What's that one?\"\n\n\"'I see you,'\" says Mara. \"For when you think that nobody does.\"",
       "effects": [
         {
           "setFlag": "a1-knows-signals"

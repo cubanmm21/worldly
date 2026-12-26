@@ -111,7 +111,7 @@
       ]
     },
     "true": {
-      "text": "It doesn't take long. You go on holding the paper after the end of it, since there's nothing else to do with your hands.\n\n\"It doesn't sound like him,\" Joan says after a while.\n\n\"It isn't by him.\"\n\n\"No.\" She takes it back, and finds her name with her finger, and then finds the other one. \"Is that what it looks like?\" she says. \"*Wat?*\"",
+      "text": "It doesn't take long. You go on holding the paper after the end of it, since there's nothing else to do with your hands.\n\n\"It doesn't sound like him,\" Joan says after a while.\n\n\"It isn't by him.\"\n\n\"No.\" She takes it back, and finds her name with her finger, and then finds the other one. \"Is that what it looks like?\" she says. \"Wat?\"",
       "choices": [
         {
           "id": "show",
@@ -147,7 +147,7 @@
       ]
     },
     "kind": {
-      "text": "You hear yourself go on. There's a friend in it, called Ned. There's a joke about the bread. You're good at it. She laughs in the right place, and wipes her eyes.\n\n\"That's him,\" says Joan. \"That's him *exactly*. Write back! Say I've kept his room. Say the cat's had five. There's a rider at the inn, he'll take it.\"",
+      "text": "You hear yourself go on. There's a friend in it, called Ned. There's a joke about the bread. You're good at it. She laughs in the right place, and wipes her eyes.\n\n\"That's him,\" says Joan. \"That's him exactly. Write back! Say I've kept his room. Say the cat's had five. There's a rider at the inn, he'll take it.\"",
       "effects": [
         {
           "setFlag": "joan-told-kindly"
@@ -201,7 +201,7 @@
       ]
     },
     "end": {
-      "text": "\"I can do four words now,\" says Joan. \"One of them's *Wat*. The next is *thank*. It's got a lot in it, for a little word.\"",
+      "text": "\"I can do four words now,\" says Joan. \"One of them's 'Wat'. The next is 'thank'. It's got a lot in it, for a little word.\"",
       "versions": [
         {
           "when": [

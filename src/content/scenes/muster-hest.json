@@ -15,7 +15,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"There you are,\" says Lieutenant Hest. \"You've come by the clerk. You've got that look.\"\n\nShe's plainly been standing since dawn, and plainly means to go on.\n\n\"Two rules. If I ask you a thing, tell me what you saw and not what I'd like. If you don't know, say so. I've buried people who were being helpful.\"",
+      "text": "\"There you are,\" says Lieutenant Hest. \"You've come by the clerk. You've got that look.\"\n\n\"Two rules. If I ask you a thing, tell me what you saw and not what I'd like. If you don't know, say so. I've buried people who were being helpful.\"",
       "effects": [
         {
           "setFlag": "a1-met-hest"
@@ -162,7 +162,7 @@
       ]
     },
     "vane": {
-      "text": "\"He knows every name in three companies. So he gets served by people who have one.\" She thinks that over, and lets it stand. \"I've had captains who were brave, and captains who were clever. He *listens*. You'd be surprised how rare that is.\"",
+      "text": "\"He knows every name in three companies. So he gets served by people who have one.\" She thinks that over, and lets it stand. \"I've had captains who were brave, and captains who were clever. He listens. You'd be surprised how rare that is.\"",
       "choices": [
         {
           "id": "back",

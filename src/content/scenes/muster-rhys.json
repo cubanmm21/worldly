@@ -15,7 +15,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"Wonderful to have the lodge with us!\" You can see your own face in the lieutenant's breastplate. \"Davan Rhys, Eastern Company. Captain Vane speaks so highly of expeditioners. And you're *local*. That's marvellous. That's colour.\"",
+      "text": "\"Wonderful to have the lodge with us!\" You can see your own face in the lieutenant's breastplate. \"Davan Rhys, Eastern Company. Captain Vane speaks so highly of expeditioners. And you're local. That's marvellous. That's colour.\"",
       "choices": [
         {
           "id": "local",
@@ -54,7 +54,7 @@
       "choices": [
         {
           "id": "press",
-          "text": "\"I asked what *you* think.\"",
+          "text": "\"I asked what you think.\"",
           "goto": "press"
         },
         {

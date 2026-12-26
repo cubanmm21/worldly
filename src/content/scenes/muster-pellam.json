@@ -51,7 +51,7 @@
       ]
     },
     "three": {
-      "text": "He gives up.\n\n\"Three. It's the only door that lot won't open. It's on the board, 'for any purpose'. So I thought, well, *I* might have a purpose.\" He's sweating. \"They're good as gold if it's quiet. But that quartermaster's got a nose. They're all I've got for the winter. Could you... turn him round, somehow?\"",
+      "text": "He gives up.\n\n\"Three. It's the only door that lot won't open. It's on the board, 'for any purpose'. So I thought, well, I might have a purpose.\" He's sweating. \"They're good as gold if it's quiet. But that quartermaster's got a nose. They're all I've got for the winter. Could you... turn him round, somehow?\"",
       "choices": [
         {
           "id": "yes",
@@ -65,7 +65,7 @@
         },
         {
           "id": "shrine",
-          "text": "\"Pellam, it's a *shrine*.\"",
+          "text": "\"Pellam, it's a shrine.\"",
           "goto": "shrine"
         },
         {
@@ -96,7 +96,7 @@
       ]
     },
     "asked": {
-      "text": "\"He's in the south camp,\" says Pellam. \"Sibley. He's not a bad man. That's what's so awful, he'll be *sorry*.\"",
+      "text": "\"He's in the south camp,\" says Pellam. \"Sibley. He's not a bad man. That's what's so awful, he'll be sorry.\"",
       "choices": [
         {
           "id": "go",
@@ -132,7 +132,7 @@
       ]
     },
     "done": {
-      "text": "\"He walked straight past!\" says Pellam. \"He *bowed* to the door!\"",
+      "text": "\"He walked straight past!\" says Pellam. \"He bowed to the door!\"",
       "versions": [
         {
           "when": [
@@ -140,7 +140,7 @@
               "flag": "a1-pigs-by-lie"
             }
           ],
-          "text": "\"He gave me *salt*,\" says Pellam. \"For my throat. He says I'm to gargle, and not to sing before Thursday.\" He's deeply moved. \"I feel that I ought to be ill.\""
+          "text": "\"He gave me salt,\" says Pellam. \"For my throat. He says I'm to gargle, and not to sing before Thursday.\" He's deeply moved. \"I feel that I ought to be ill.\""
         },
         {
           "when": [
@@ -148,7 +148,7 @@
               "flag": "a1-pigs-bought"
             }
           ],
-          "text": "\"Eight silver? Of your own?\" Pellam can't think where to look. \"You'll have a ham. You'll have *the* ham. I'll not tell her.\""
+          "text": "\"Eight silver? Of your own?\" Pellam can't think where to look. \"You'll have a ham. You'll have the ham. I'll not tell her.\""
         }
       ],
       "choices": [

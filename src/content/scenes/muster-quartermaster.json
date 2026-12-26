@@ -89,7 +89,7 @@
       ]
     },
     "pigs": {
-      "text": "\"Three. There's a sty behind Pellam's with three troughs, and warm straw, and not one pig.\" Sibley lowers his voice. \"And yesterday I was passing that shrine, and somebody in there was praying through his *nose*.\"",
+      "text": "\"Three. There's a sty behind Pellam's with three troughs, and warm straw, and not one pig.\" Sibley lowers his voice. \"And yesterday I was passing that shrine, and somebody in there was praying through his nose.\"",
       "choices": [
         {
           "id": "order",
@@ -139,7 +139,7 @@
       ]
     },
     "order": {
-      "text": "Sibley takes that in.\n\n\"'For any purpose,'\" he says slowly. He's read it too. \"He *signed* that.\" You watch him imagine explaining to Captain Vane that he'd broken the Captain's word for the sake of bacon.\n\n\"I have never,\" says the quartermaster, \"heard a more devout man in my life.\"",
+      "text": "Sibley takes that in.\n\n\"'For any purpose,'\" he says slowly. He's read it too. \"He signed that.\" You watch him imagine explaining to Captain Vane that he'd broken the Captain's word for the sake of bacon.\n\n\"I have never,\" says the quartermaster, \"heard a more devout man in my life.\"",
       "effects": [
         {
           "setFlag": "a1-pigs-safe"
@@ -161,7 +161,7 @@
       ]
     },
     "buy": {
-      "text": "He writes you a receipt. It says *Pork, not received.*",
+      "text": "He writes you a receipt. It says \"Pork, not received.\"",
       "effects": [
         {
           "setFlag": "a1-pigs-safe"
@@ -245,7 +245,7 @@
       ]
     },
     "tell": {
-      "text": "He doesn't gloat. He has a hundred and fifty people to feed, and they look at him all day.\n\n\"I'll have the lads wait outside,\" says Sibley, \"and Pellam can bring them out himself. Nobody has to break anything.\" He is already writing the receipt. *Three.*",
+      "text": "He doesn't gloat. He has a hundred and fifty people to feed, and they look at him all day.\n\n\"I'll have the lads wait outside,\" says Sibley, \"and Pellam can bring them out himself. Nobody has to break anything.\" He is already writing the receipt.",
       "effects": [
         {
           "setFlag": "a1-pigs-taken"

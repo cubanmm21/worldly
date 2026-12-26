@@ -2774,7 +2774,7 @@
     },
     {
       "id": "ash-folk-7",
-      "text": "They took the scarecrow, last time. The *scarecrow*.",
+      "text": "They took the scarecrow, last time. The scarecrow.",
       "by": ["folk"],
       "moment": "quiet",
       "when": [
@@ -3327,7 +3327,7 @@
     },
     {
       "id": "nell-2",
-      "text": "We had a cart that went down this. *Fast*.",
+      "text": "We had a cart that went down this. Fast.",
       "by": ["companion"],
       "moment": "quiet",
       "who": {

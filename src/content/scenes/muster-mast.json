@@ -35,7 +35,7 @@
       ]
     },
     "watched": {
-      "text": "Mast looks out over the dark hedges for some time. He looks at them one after another, and stops at one.\n\n\"I'm fifty-six,\" he says at last, \"and it's cold. That's all that is.\"",
+      "text": "Mast looks out over the dark hedges for some time. \n\"I'm fifty-six,\" he says at last, \"and it's cold. That's all that is.\"",
       "choices": [
         {
           "id": "press",
@@ -65,7 +65,7 @@
       ]
     },
     "ground": {
-      "text": "\"It is.\" He scuffs the turf with a heel, and seems for a moment like any man looking at a field. \"My people had some like it. You want to hold on to that.\"\n\nHe doesn't say how.",
+      "text": "\"It's good ground,\" says Mast. He scuffs the turf with a heel, and is for a moment like any man looking at a field. \"My people had some like it. Hold onto it.\"",
       "choices": [
         {
           "id": "watched",

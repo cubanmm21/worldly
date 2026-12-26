@@ -15,7 +15,7 @@
   ],
   "passages": {
     "hello": {
-      "text": "\"There's the face! Two days, and not one letter.\" Miguel has a mouthful of pins, a notice in each hand, and time for you anyway.\n\n\"Well? Did the lodge take you? No, don't say it. You've got the walk. That is the walk of a person with a *writ*.\"",
+      "text": "\"There's the face! Two days, and not one letter.\" Miguel has a mouthful of pins, a notice in each hand, and time for you anyway.\n\n\"Well? Did the lodge take you? No, don't say it. You've got the walk. That is the walk of a person with a writ.\"",
       "choices": [
         {
           "id": "trial",
@@ -50,7 +50,7 @@
       ]
     },
     "proud": {
-      "text": "\"From the far end! From the *moon*. Angelle said, 'Somebody's coming up that road like they own a sword.' I said, 'Give it a week.'\"",
+      "text": "\"From the far end! From the moon. Angelle said, 'Somebody's coming up that road like they own a sword.' I said, 'Give it a week.'\"",
       "choices": [
         {
           "id": "on",
@@ -60,7 +60,7 @@
       ]
     },
     "sad": {
-      "text": "Miguel takes the pins out, all of them, in order to say it properly.\n\n\"You went for help, on your own two feet, and look, a hundred and fifty of it. I don't like how they fold their blankets. But it *came*. Don't you dare apologise to me in front of my board.\"",
+      "text": "Miguel takes the pins out, all of them, in order to say it properly.\n\n\"You went for help, on your own two feet, and look, a hundred and fifty of it. I don't like how they fold their blankets. But it came. Don't you dare apologise to me in front of my board.\"",
       "choices": [
         {
           "id": "on",
@@ -128,7 +128,7 @@
       ]
     },
     "calling": {
-      "text": "\"You find a person who's good at it, and you ask. That's all. People love to be asked.\n\n\"Christian, if you want to stand in front. Jake, if you want to know what the thing *is*, and don't mind your eyebrows. And there's a corporal in the north camp who looked at my shoes and told me what I'd had for breakfast. I'd ask her.\"",
+      "text": "\"You find a person who's good at it, and you ask. That's all. People love to be asked.\n\n\"Christian, if you want to stand in front. Jake, if you want to know what the thing is, and don't mind your eyebrows. And there's a corporal in the north camp who looked at my shoes and told me what I'd had for breakfast. I'd ask her.\"",
       "effects": [
         {
           "startQuest": "a-pass-and-a-calling"
@@ -192,7 +192,7 @@
       ]
     },
     "board": {
-      "text": "\"I know! I gave them the *good* side. I said, 'This is a village board, it's for geese and weddings.' He said, 'For the duration.' I said, 'What's a duration?'\" Miguel shrugs, hugely. \"They were polite about it. It's hard to be angry with polite. I'm working on it.\"",
+      "text": "\"I know! I gave them the good side. I said, 'This is a village board, it's for geese and weddings.' He said, 'For the duration.' I said, 'What's a duration?'\" Miguel shrugs, hugely. \"They were polite about it. It's hard to be angry with polite. I'm working on it.\"",
       "choices": [
         {
           "id": "more",
@@ -202,7 +202,7 @@
       ]
     },
     "angelle": {
-      "text": "The grin turns into something quieter. \"Feeding people. She's fed three sentries, and she disapproves of all of them. I tell people how to leave. She makes sure they come back.\n\n\"Go and see her before you go anywhere. That isn't advice. That's how it works here. You know this. You're *four suppers* behind.\"",
+      "text": "The grin turns into something quieter. \"Feeding people. She's fed three sentries, and she disapproves of all of them. I tell people how to leave. She makes sure they come back.\n\n\"Go and see her before you go anywhere. That isn't advice. That's how it works here. You know this. You're four suppers behind.\"",
       "choices": [
         {
           "id": "more",

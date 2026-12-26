@@ -162,7 +162,7 @@
       ]
     },
     "rested": {
-      "text": "Hobb Daley has slept. There's still straw in his hair. He points at the pavilion with his hammer, and raises his shoulders at you. *You?*",
+      "text": "Hobb Daley has slept. There's still straw in his hair. He points at the pavilion with his hammer, and raises his shoulders at you. You?",
       "choices": [
         {
           "id": "yes",

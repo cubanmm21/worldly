@@ -19,7 +19,7 @@
       "choices": [
         {
           "id": "exp",
-          "text": "\"What *is* your experience?\"",
+          "text": "\"What is your experience?\"",
           "goto": "exp"
         },
         {
@@ -141,7 +141,7 @@
       ]
     },
     "sure": {
-      "text": "\"No,\" he says, slowly. \"No, I think I need.\" He gets up off the bench. It takes two goes. \"I told her I'd do whatever I was sent to do. I've got a page in a book that says that I'm *willing*.\"",
+      "text": "\"No,\" he says, slowly. \"No, I think I need.\" He gets up off the bench. It takes two goes. \"I told her I'd do whatever I was sent to do. I've got a page in a book that says that I'm willing.\"",
       "choices": [
         {
           "id": "yes",
@@ -166,7 +166,7 @@
       ]
     },
     "joined": {
-      "text": "He takes his spear from behind the door, and gives the bench a pat.\n\n\"Odile!\" he calls. \"I've been *found suitable*!\"\n\n\"About time,\" says a voice from behind a ledger.",
+      "text": "He takes his spear from behind the door, and gives the bench a pat.\n\n\"Odile!\" he calls. \"I've been found suitable!\"\n\n\"About time,\" says a voice from behind a ledger.",
       "choices": [
         {
           "id": "go",

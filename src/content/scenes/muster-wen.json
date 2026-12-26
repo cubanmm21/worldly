@@ -107,7 +107,7 @@
       ]
     },
     "worst": {
-      "text": "\"A drummer who'd swallowed his own whistle. He played every time he breathed. I was a week getting it out, and I had to give an *order* to stop them dancing.\"",
+      "text": "\"A drummer who'd swallowed his own whistle. He played every time he breathed. I was a week getting it out, and I had to give an order to stop them dancing.\"",
       "choices": [
         {
           "id": "back",
@@ -137,7 +137,7 @@
       ]
     },
     "herbs": {
-      "text": "Wen smells the bundle, and sits up.\n\n\"Woundwort. Feverfew. And *this*, which I've been asking the quartermaster for since the autumn.\" It's handed back to you with great care. \"Somebody gave you a good half of a winter's stock. Did she know what she was doing?\"",
+      "text": "Wen smells the bundle, and sits up.\n\n\"Woundwort. Feverfew. And this, which I've been asking the quartermaster for since the autumn.\" It's handed back to you with great care. \"Somebody gave you a good half of a winter's stock. Did she know what she was doing?\"",
       "choices": [
         {
           "id": "yes",
@@ -152,7 +152,7 @@
       ]
     },
     "herbs-end": {
-      "text": "\"Then keep it dry,\" says Wen, \"and I'm sorry to say I think you ought to keep it *handy*.\"",
+      "text": "\"Then keep it dry,\" says Wen, \"and I'm sorry to say I think you ought to keep it handy.\"",
       "choices": [
         {
           "id": "back",

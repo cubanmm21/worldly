@@ -24,7 +24,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"Calt,\" says the lean man by the fire. \"I count heads and keep them attached. You'll want to stay on the right side of that.\"\n\nHe's looking at how you stand, and not at what you carry.\n\n\"The writ says *expeditioner*. That can mean a hero, or a thief, or a man who owes money in three towns. What can you do?\"",
+      "text": "\"Calt,\" says the lean man by the fire. \"I count heads and keep them attached. You'll want to stay on the right side of that.\"\n\nHe's looking at how you stand, and not at what you carry.\n\n\"The writ says expeditioner. That can mean a hero, or a thief, or a man who owes money in three towns. What can you do?\"",
       "effects": [
         {
           "setFlag": "a1-met-calt"
@@ -142,7 +142,7 @@
       ]
     },
     "ground": {
-      "text": "\"*Ditches*,\" says Calt to the pot, with deep respect. \"Eighteen years I've asked the Army for somebody who knows the ditches.\"",
+      "text": "\"Ditches,\" says Calt to the pot, with deep respect. \"Eighteen years I've asked the Army for somebody who knows the ditches.\"",
       "choices": [
         {
           "id": "job",
@@ -202,7 +202,7 @@
       ]
     },
     "job": {
-      "text": "\"Two things. Go and say hello to my six. Properly. You learn a name now, you'll shout it right later.\n\n\"Then walk up to those burnt fields and look at the ground. Don't tell me what everyone says about it. Tell me what's *there*.\"",
+      "text": "\"Two things. Go and say hello to my six. Properly. You learn a name now, you'll shout it right later.\n\n\"Then walk up to those burnt fields and look at the ground. Don't tell me what everyone says about it. Tell me what's there.\"",
       "choices": [
         {
           "id": "rules",
@@ -380,7 +380,7 @@
       ]
     },
     "prints": {
-      "text": "He's still for a moment.\n\n\"Which way?\"\n\n\"In from the north, light. Out again deep in the heel.\"\n\n\"Carrying,\" says Calt. He lets out a breath. \"I was up there this morning. I saw it too, and I thought, *that's what you came to see, you old fool, so of course you see it*.\" He looks at you with real liking. \"I wanted somebody to say it first.\"",
+      "text": "He's still for a moment.\n\n\"Which way?\"\n\n\"In from the north, light. Out again deep in the heel.\"\n\n\"Carrying,\" says Calt. He lets out a breath. \"I was up there this morning. I saw it too, and I thought, 'That's what you came to see, you old fool, so of course you see it.'.\" He looks at you with real liking. \"I wanted somebody to say it first.\"",
       "choices": [
         {
           "id": "back",
@@ -425,7 +425,7 @@
       ]
     },
     "joss": {
-      "text": "\"He asked me on the first day if it was all right to be sick beforehand. I said it was a tradition.\" Calt pokes the fire. \"He's nineteen. I've got *boots* that are nineteen.\"",
+      "text": "\"He asked me on the first day if it was all right to be sick beforehand. I said it was a tradition.\" Calt pokes the fire. \"He's nineteen. I've got boots that are nineteen.\"",
       "choices": [
         {
           "id": "back",
@@ -673,7 +673,7 @@
       ]
     },
     "nell": {
-      "text": "\"I should say no,\" Calt tells her. \"You're somebody's sister.\"\n\n\"I'm somebody's sister *here*, too,\" says Nell, \"and they come here.\"\n\nHe opens his mouth, and finds that she has already been round behind the answer. \"Can you do as you're told?\"\n\n\"Once,\" says Nell. \"If it's a good one.\"",
+      "text": "\"I should say no,\" Calt tells her. \"You're somebody's sister.\"\n\n\"I'm somebody's sister here, too,\" says Nell, \"and they come here.\"\n\nHe finds that he has no answer to that. \"Can you do as you're told?\"\n\n\"Once,\" says Nell. \"If it's a good one.\"",
       "effects": [
         {
           "setFlag": "a1-calt-met-help"
@@ -734,6 +734,9 @@
           "when": [
             {
               "flag": "a1-met-hest"
+            },
+            {
+              "flag": "a1-writ-filed"
             }
           ],
           "goto": "night"
@@ -751,9 +754,31 @@
           "goto": "hest-first"
         },
         {
+          "id": "clerk",
+          "text": "\"I still have to see the clerk.\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-writ-filed"
+              }
+            }
+          ],
+          "goto": "clerk-first"
+        },
+        {
           "id": "wait",
           "text": "\"Give me a little longer.\"",
           "goto": "wait"
+        }
+      ]
+    },
+    "clerk-first": {
+      "text": "\"Do it,\" says Calt. \"If you're not on his list, I've one more head than I'm fed for.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I'll go to the square.\"",
+          "end": true
         }
       ]
     },
@@ -788,6 +813,17 @@
         {
           "id": "sleep",
           "text": "Sleep until morning",
+          "effects": [
+            {
+              "untilHour": 7
+            },
+            {
+              "moveTo": {
+                "settlement": "ashfield",
+                "building": "house-5"
+              }
+            }
+          ],
           "end": true
         }
       ]

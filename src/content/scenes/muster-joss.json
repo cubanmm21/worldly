@@ -45,7 +45,7 @@
       ]
     },
     "ask": {
-      "text": "\"Were you ever scared? Really? And what did you *do*?\"",
+      "text": "\"Were you ever scared? Really? And what did you do?\"",
       "choices": [
         {
           "id": "true",
@@ -110,7 +110,7 @@
       ]
     },
     "now": {
-      "text": "He looks over at the roofs, and it dawns on him.\n\n\"Oh,\" he says. \"It's *yours*.\" And then, very seriously, with all of his nineteen years: \"We'll look after it.\"",
+      "text": "He looks over at the roofs, and it dawns on him.\n\n\"Oh,\" he says. \"It's yours.\" And then, very seriously, with all of his nineteen years: \"We'll look after it.\"",
       "choices": [
         {
           "id": "on",
@@ -152,7 +152,7 @@
       ]
     },
     "songs": {
-      "text": "\"My mum would *hate* that,\" Joss says. Then, hopefully: \"What did they fall off?\"",
+      "text": "\"My mum would hate that,\" Joss says. Then, hopefully: \"What did they fall off?\"",
       "choices": [
         {
           "id": "back",

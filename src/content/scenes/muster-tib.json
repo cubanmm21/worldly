@@ -15,7 +15,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"A hundred and fifty-one,\" says the child, \"and *that's* a hundred and fifty-two, but he was there before, so he doesn't count.\"\n\nThis is Tib Fennick, who is Maud's grandchild, and has a bit of slate.\n\n\"I'm doing the soldiers. Nobody else is.\"",
+      "text": "\"A hundred and fifty-one,\" says the child, \"and that's a hundred and fifty-two, but he was there before, so he doesn't count.\"\n\nThis is Tib Fennick, who is Maud's grandchild, and has a bit of slate.\n\n\"I'm doing the soldiers. Nobody else is.\"",
       "choices": [
         {
           "id": "right",
@@ -50,7 +50,7 @@
       ]
     },
     "count": {
-      "text": "\"No-o. There's the ones with tents. That's these.\" The slate is turned round to show you: long rows of strokes. \"And there's eight that haven't *got* a tent. They come in the evening, and they go away again over there.\"\n\nA finger points to the west, at a lot of hedges.\n\n\"I did them underneath,\" says Tib.",
+      "text": "\"No-o. There's the ones with tents. That's these.\" The slate is turned round to show you: long rows of strokes. \"And there's eight that haven't got a tent. They come in the evening, and they go away again over there.\"\n\nA finger points to the west, at a lot of hedges.\n\n\"I did them underneath,\" says Tib.",
       "effects": [
         {
           "setFlag": "a1-tib-count"
@@ -70,7 +70,7 @@
       ]
     },
     "clever": {
-      "text": "\"I *know*,\" says Tib.",
+      "text": "\"I know,\" says Tib.",
       "choices": [
         {
           "id": "go",
@@ -90,7 +90,7 @@
       ]
     },
     "hub": {
-      "text": "\"A hundred and forty-nine,\" says Tib darkly. \"Two of them are *hiding*.\"",
+      "text": "\"A hundred and forty-nine,\" says Tib darkly. \"Two of them are hiding.\"",
       "choices": [
         {
           "id": "go",

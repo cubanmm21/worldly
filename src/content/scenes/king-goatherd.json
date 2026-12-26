@@ -53,7 +53,7 @@
       ]
     },
     "anywhere": {
-      "text": "Bryony looks at you with pity.\n\n\"You've got Hobb Daley's nails in your boots,\" she says. \"I look at *feet* all day.\"",
+      "text": "Bryony looks at you with pity.\n\n\"You've got Hobb Daley's nails in your boots,\" she says. \"I look at feet all day.\"",
       "choices": [
         {
           "id": "why",
@@ -68,7 +68,7 @@
       ]
     },
     "why": {
-      "text": "\"Because the reeve goes red.\" She breaks the crust in two, and gives you the smaller bit, and then thinks better of it and gives you the other. \"Nine went up the hill road, the night of the moon. Same as last time. He says it was wolves.\n\n\"Wolves don't take the *rope*.\"",
+      "text": "\"Because the reeve goes red.\" She breaks the crust in two, and gives you the smaller bit, and then thinks better of it and gives you the other. \"Nine went up the hill road, the night of the moon. Same as last time. He says it was wolves.\n\n\"Wolves don't take the rope.\"",
       "choices": [
         {
           "id": "ask",
@@ -171,7 +171,7 @@
       ]
     },
     "done": {
-      "text": "\"He told *everybody*,\" says Bryony. \"He stood on the well. He cried and it went in his beard. My mum gave him a pie, and then she shouted at him.\"",
+      "text": "\"He told everybody,\" says Bryony. \"He stood on the well. He cried and it went in his beard. My mum gave him a pie, and then she shouted at him.\"",
       "versions": [
         {
           "when": [

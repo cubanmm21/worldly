@@ -15,7 +15,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"You went *without* me!\" Nell Ketch hits you on the arm, and then hugs you, and then hits you again. \"Two days! I had to hear it from *Tib*. I said, 'Gone where?' and Tib said, 'To get an army,' and I laughed so much that I dropped the eggs.\"\n\nShe wipes her eyes. \"It wasn't funny. We needed those.\"",
+      "text": "\"You went without me!\" Nell Ketch hits you on the arm, and then hugs you, and then hits you again. \"Two days! I had to hear it from Tib. I said, 'Gone where?' and Tib said, 'To get an army,' and I laughed so much that I dropped the eggs.\"\n\nShe wipes her eyes. \"It wasn't funny. We needed those.\"",
       "choices": [
         {
           "id": "sorry",
@@ -35,7 +35,7 @@
       ]
     },
     "talked": {
-      "text": "\"I'd have talked *well*. They'd have made me captain.\" She links her arm through yours, as she's done since she was six. Then she stops being funny, all at once, the way she does.",
+      "text": "\"I'd have talked well. They'd have made me captain.\" She links her arm through yours, as she's done since she was six. Then she stops being funny, all at once, the way she does.",
       "choices": [
         {
           "id": "on",
@@ -55,7 +55,7 @@
       ]
     },
     "want": {
-      "text": "\"It's Jory. It's the cart. Go and *ask* him about it, will you? He won't talk to me. He just says that we're managing.\" She pulls a straw to pieces. \"Da sits and looks at the place where it was. I made a joke about it. I said at least it's easier to sweep.\n\n\"Nobody laughed. I laughed. It was *awful*.\"",
+      "text": "\"It's Jory. It's the cart. Go and ask him about it, will you? He won't talk to me. He just says that we're managing.\" She pulls a straw to pieces. \"Da sits and looks at the place where it was. I made a joke about it. I said at least it's easier to sweep.\n\n\"Nobody laughed. I laughed. It was awful.\"",
       "effects": [
         {
           "startQuest": "blue-wheel"
@@ -94,7 +94,7 @@
               "is": "with"
             }
           ],
-          "text": "\"Well?\" says Nell. \"I'm here. I've got boots on. What are we *doing*?\""
+          "text": "\"Well?\" says Nell. \"I'm here. I've got boots on. What are we doing?\""
         }
       ],
       "choices": [
@@ -155,7 +155,7 @@
       ]
     },
     "rhys": {
-      "text": "\"The shiny one. Until he opens his mouth. Then it's that sad old one with the hat under his arm. He said good evening to our *cow*.\"",
+      "text": "\"The shiny one. Until he opens his mouth. Then it's that sad old one with the hat under his arm. He said good evening to our cow.\"",
       "choices": [
         {
           "id": "back",
@@ -175,7 +175,7 @@
       ]
     },
     "join": {
-      "text": "For once she has nothing to say. It lasts almost as long as a sneeze.\n\n\"*Really*? With the soldiers? I'm no use. I can throw things. I can throw things *very hard*.\"",
+      "text": "For once she has nothing to say. It lasts almost as long as a sneeze.\n\n\"Really? With the soldiers? I'm no use. I can throw things. I can throw things very hard.\"",
       "choices": [
         {
           "id": "yes",
@@ -210,7 +210,7 @@
       ]
     },
     "risk": {
-      "text": "\"I know that,\" says Nell. \"I *live* here.\"\n\nShe waits, with her chin up. She's got straw in her hair, and she has never been more serious in her life.",
+      "text": "\"I know that,\" says Nell. \"I live here.\"\n\nShe waits, with her chin up. She's got straw in her hair, and she has never been more serious in her life.",
       "choices": [
         {
           "id": "yes",
@@ -240,7 +240,7 @@
       ]
     },
     "joined": {
-      "text": "\"I've had them on since *Tuesday*,\" says Nell.",
+      "text": "\"I've had them on since Tuesday,\" says Nell.",
       "choices": [
         {
           "id": "go",

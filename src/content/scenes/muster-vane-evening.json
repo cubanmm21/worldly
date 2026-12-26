@@ -96,7 +96,7 @@
       ]
     },
     "people": {
-      "text": "You tell him about old Attwood, who taught half the village to read from the only book she had, which was on the diseases of sheep.\n\nVane laughs until he has to set his cup down. \"So a whole generation of you can spell *liver-fluke*.\"\n\n\"She died this week.\"\n\nHe stops laughing. \"Then I'm sorry I came too late to meet her,\" he says. \"What was her first name?\"",
+      "text": "You tell him about old Attwood, who taught half the village to read from the only book she had, which was on the diseases of sheep.\n\nVane laughs until he has to set his cup down. \"So a whole generation of you can spell liver-fluke.\"\n\n\"She died this week.\"\n\nHe stops laughing. \"Then I'm sorry I came too late to meet her,\" he says. \"What was her first name?\"",
       "choices": [
         {
           "id": "name",
@@ -106,7 +106,7 @@
       ]
     },
     "names": {
-      "text": "He asks good questions. He asks who's kin to whom, and who fell out, and over what. He gets the names right the first time, and uses them. By the second cup he's asking after Jory's father as if he had met him.\n\nIt strikes you that you've been talking for an hour, and that it's a long while since anyone wanted you to.",
+      "text": "He asks good questions. He asks who's kin to whom, and who fell out, and over what. He gets the names right the first time, and uses them. By the second cup he's asking after Jory's father as if he had met him.\n\nYou've been talking for an hour. It's a long while since anyone wanted you to.",
       "effects": [
         {
           "setFlag": "a1-vane-names-learned"
@@ -196,7 +196,7 @@
       ]
     },
     "letters": {
-      "text": "\"I have read every one,\" he says. \"They were good letters. He writes like a man building a wall.\"\n\nHe doesn't hurry past it. \"They ought to have been answered by a person. I mean to say so to him, to his face. It isn't much.\"",
+      "text": "\"I have read every one,\" he says. \"They were good letters. He writes like a man building a wall.\"\n\n\"They ought to have been answered by a person. I mean to say so to him, to his face. It isn't much.\"",
       "choices": [
         {
           "id": "favour",
@@ -271,7 +271,7 @@
       ]
     },
     "chair": {
-      "text": "\"On a *crate*?\" He is on his feet and at the flap. You hear him speak to the guard outside, quietly, and you hear the guard run.\n\n\"Thank you,\" he says, coming back. \"That's just the sort of thing one isn't told.\"",
+      "text": "\"On a crate?\" He is on his feet and at the flap. You hear him speak to the guard outside, quietly, and you hear the guard run.\n\n\"Thank you,\" he says, coming back. \"That's just the sort of thing one isn't told.\"",
       "choices": [
         {
           "id": "go",

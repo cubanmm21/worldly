@@ -64,7 +64,7 @@
       ]
     },
     "cheese": {
-      "text": "\"*Some* cheese.\" She repeats it as another person might say \"some arson\". Something warm is in your hand before you've sat down. \"Eat. Then talk. In that order, and I will know.\"",
+      "text": "\"Some cheese.\" She repeats it as another person might say \"some arson\". Something warm is in your hand before you've sat down. \"Eat. Then talk. In that order, and I will know.\"",
       "choices": [
         {
           "id": "on",
@@ -84,7 +84,7 @@
       ]
     },
     "fuss": {
-      "text": "\"I am not fussing. I am *counting*,\" says Angelle, doing up the button you'd missed. \"You had two gloves when you left.\"",
+      "text": "\"I am not fussing. I am counting,\" says Angelle, doing up the button you'd missed. \"You had two gloves when you left.\"",
       "choices": [
         {
           "id": "on",
@@ -174,7 +174,7 @@
       ]
     },
     "soldiers": {
-      "text": "\"They say please. They wipe their feet. One of them fixed my gate.\" She pulls the thread tight. \"And there is a number on it now, and nobody can tell me what it is for. I asked three of them. They were so *nice* about not knowing.\"",
+      "text": "\"They say please. They wipe their feet. One of them fixed my gate.\" She pulls the thread tight. \"And there is a number on it now, and nobody can tell me what it is for. I asked three of them. They were so nice about not knowing.\"",
       "choices": [
         {
           "id": "more",
@@ -204,7 +204,7 @@
       ]
     },
     "march": {
-      "text": "Her needle stops, and starts again.\n\n\"Of course you will,\" says Angelle. \"Then these need to be done by tonight, and I need the other one off your foot. *Now*, please. I am not sending you into a wood with a hole in your heel.\"",
+      "text": "Her needle stops, and starts again.\n\n\"Of course you will,\" says Angelle. \"Then these need to be done by tonight, and I need the other one off your foot. Now, please. I am not sending you into a wood with a hole in your heel.\"",
       "choices": [
         {
           "id": "more",

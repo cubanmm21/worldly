@@ -16,7 +16,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "The rider with the red boots has found a corner out of the wind, and shut both eyes.\n\n\"Whatever it is, I'm not here,\" says the rider. \"I'm off again at first light. I'm *resting* off.\"",
+      "text": "The rider with the red boots has found a corner out of the wind, and shut both eyes.\n\n\"Whatever it is, I'm not here,\" says the rider. \"I'm off again at first light. I'm resting off.\"",
       "choices": [
         {
           "id": "letter",
@@ -42,7 +42,7 @@
       ]
     },
     "east": {
-      "text": "\"It's been bad. Now it's *funny*.\" One eye opens. \"I met a baker who'd been thanked by both armies. He's thinking of moving to the sea.\"",
+      "text": "\"It's been bad. Now it's funny.\" One eye opens. \"I met a baker who'd been thanked by both armies. He's thinking of moving to the sea.\"",
       "choices": [
         {
           "id": "letter",
@@ -63,7 +63,7 @@
       ]
     },
     "letter": {
-      "text": "\"I carry the Crown's. I don't carry *people's*.\" But a hand has come out for it, from habit, and turned it over to see the name.",
+      "text": "\"I carry the Crown's. I don't carry people's.\" But a hand has come out for it, from habit, and turned it over to see the name.",
       "versions": [
         {
           "when": [
@@ -71,7 +71,7 @@
               "flag": "joan-told-kindly"
             }
           ],
-          "text": "\"I carry the Crown's. I don't carry *people's*.\" But a hand has come out for it, from habit, and turned it over to see the name.\n\n\"Wat Tull,\" the rider reads. \"Fourth Foot.\" There's a pause. \"There's nobody there to give this to. You do know that?\""
+          "text": "\"I carry the Crown's. I don't carry people's.\" But a hand has come out for it, from habit, and turned it over to see the name.\n\n\"Wat Tull,\" the rider reads. \"Fourth Foot.\" There's a pause. \"There's nobody there to give this to. You do know that?\""
         }
       ],
       "choices": [
@@ -177,7 +177,7 @@
       ]
     },
     "anyway": {
-      "text": "\"What did you *tell* her?\" says the rider.\n\nYou don't answer, and after a time it's put away inside the shirt.\n\n\"No. Well,\" says the rider. \"I tell mine at home it's quiet.\"",
+      "text": "\"What did you tell her?\" says the rider.\n\nYou don't answer, and after a time it's put away inside the shirt.\n\n\"No. Well,\" says the rider. \"I tell mine at home it's quiet.\"",
       "effects": [
         {
           "setFlag": "joan-letter-sent"

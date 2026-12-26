@@ -63,7 +63,7 @@
               "flag": "a1-vane-favour-chair"
             }
           ],
-          "text": "He's in his own chair. It has been brought back, and dusted, and there's a cushion on it that he has never seen before.\n\n\"The Captain sent it,\" says Elder Wend. He is quite shaken. \"With a note. He says that he's *ashamed*. I've not had a letter like that in my life.\""
+          "text": "He's in his own chair. It has been brought back, and dusted, and there's a cushion on it that he has never seen before.\n\n\"The Captain sent it,\" says Elder Wend. He is quite shaken. \"With a note. He says that he's ashamed. I've not had a letter like that in my life.\""
         }
       ],
       "choices": [
@@ -179,7 +179,7 @@
       ]
     },
     "captain": {
-      "text": "\"He asked me whether he might come in.\" The old man considers it from several sides. \"Forty years I've been somebody that the Crown sends paper to. Nobody has ever stood on my step before, with his hat off, and *asked*.\"\n\nHe'd like to say more. You can see him decide not to trust it yet.",
+      "text": "\"He asked me whether he might come in.\" The old man considers it from several sides. \"Forty years I've been somebody that the Crown sends paper to. Nobody has ever stood on my step before, with his hat off, and asked.\"\n\nHe'd like to say more. You can see him decide not to trust it yet.",
       "choices": [
         {
           "id": "back",
@@ -204,7 +204,7 @@
       ]
     },
     "stone": {
-      "text": "\"Burnt ground doesn't owe. It's in the charter. Two people have only to walk it, and sign.\" He is already looking for his stick. \"I walked it in the autumn. If you've seen it, then that's two.\"\n\nHe writes it out in full, and you put your name under his. It's a small thing, and it's *finished*. He looks better than he has all evening.",
+      "text": "\"Burnt ground doesn't owe. It's in the charter. Two people have only to walk it, and sign.\" He is already looking for his stick. \"I walked it in the autumn. If you've seen it, then that's two.\"\n\nHe writes it out in full, and you put your name under his. It's a small thing, and it's finished. He looks better than he has all evening.",
       "effects": [
         {
           "setFlag": "a1-stone-witnessed"

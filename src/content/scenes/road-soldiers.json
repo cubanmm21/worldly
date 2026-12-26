@@ -15,7 +15,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "Two soldiers are resting against a cart, singing under their breath.\n\n*\"Oh, the Crown it has ten thousand men,\nThe ten thousand have one pot,\nAnd if you ask what's in it, lads—\"*\n\nThey see you, and stop dead. Then the older one sees the writ sticking out of your coat.\n\n\"It's only the lodge,\" he says. \"Carry on, Cobb.\"\n\n*\"—the answer's not a lot,\"* Cobb finishes, with relief.",
+      "text": "Two soldiers are resting against a cart, singing under their breath.\n\n\"Oh, the Crown it has ten thousand men,\nThe ten thousand have one pot,\nAnd if you ask what's in it, lads—\"\n\nThey see you, and stop dead. Then the older one sees the writ sticking out of your coat.\n\n\"It's only the lodge,\" he says. \"Carry on, Cobb.\"\n\n\"—the answer's not a lot,\" Cobb finishes, with relief.",
       "choices": [
         {
           "id": "sing",
@@ -52,7 +52,7 @@
       ]
     },
     "verse": {
-      "text": "You give them one about a sergeant, a goose, and a misunderstanding. Cobb has to hold on to the cart.\n\n\"That's going in,\" says the older one, wiping an eye. \"That's going *straight* in. Udall. If anyone in the Northern Company gives you trouble, tell them Udall owes you a goose.\"",
+      "text": "You give them one about a sergeant, a goose, and a misunderstanding. Cobb has to hold on to the cart.\n\n\"That's going in,\" says the older one, wiping an eye. \"That's going straight in. Udall. If anyone in the Northern Company gives you trouble, tell them Udall owes you a goose.\"",
       "choices": [
         {
           "id": "rider",
@@ -87,7 +87,7 @@
       ]
     },
     "captain": {
-      "text": "\"Vane? Knows my wife's name,\" says Udall. \"Knows my *knee's* name. Eleven years I've marched behind that man, and I never once saw him raise his voice.\"\n\n\"Always gets results,\" says Cobb.\n\n\"Always gets results,\" Udall agrees. He says it the way you'd speak of a good well.",
+      "text": "\"Vane? Knows my wife's name,\" says Udall. \"Knows my knee's name. Eleven years I've marched behind that man, and I never once saw him raise his voice.\"\n\n\"Always gets results,\" says Cobb.\n\n\"Always gets results,\" Udall agrees. He says it the way you'd speak of a good well.",
       "effects": [
         {
           "setFlag": "p-soldier-praise-vane"
@@ -127,7 +127,7 @@
               }
             }
           ],
-          "text": "*\"Oh, the Crown it has ten thousand boots,\"* Cobb is trying, *\"and...\"* He looks at you with hope. \"What goes with boots?\""
+          "text": "\"Oh, the Crown it has ten thousand boots,\" Cobb is trying, \"and...\" He looks at you with hope. \"What goes with boots?\""
         }
       ],
       "choices": [

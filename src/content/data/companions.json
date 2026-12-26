@@ -9,7 +9,10 @@
       "raceId": "human",
       "classId": "scholar",
       "backgroundId": "scribe",
-      "traits": ["honest", "curious"],
+      "traits": [
+        "honest",
+        "curious"
+      ],
       "level": 1,
       "attributes": {
         "might": 2,
@@ -38,7 +41,10 @@
       "raceId": "human",
       "classId": "wanderer",
       "backgroundId": "farmer",
-      "traits": ["brave", "cheerful"],
+      "traits": [
+        "brave",
+        "cheerful"
+      ],
       "level": 1,
       "attributes": {
         "might": 3,
@@ -68,7 +74,10 @@
       "raceId": "human",
       "classId": "fighter",
       "backgroundId": "soldier",
-      "traits": ["patient", "brooding"],
+      "traits": [
+        "patient",
+        "brooding"
+      ],
       "level": 2,
       "attributes": {
         "might": 5,
@@ -97,7 +106,10 @@
       "raceId": "human",
       "classId": "ranger",
       "backgroundId": "hunter",
-      "traits": ["cautious", "honest"],
+      "traits": [
+        "cautious",
+        "honest"
+      ],
       "level": 1,
       "attributes": {
         "might": 3,

@@ -145,7 +145,7 @@
       ]
     },
     "raids": {
-      "text": "He writes it down: *night, north.* You can read it from where you stand. Nobody from the Crown has ever written down a thing that you said.\n\n\"And you walked to the next town to find somebody who'd do something about it,\" he says. \"That was well done, {name}.\"",
+      "text": "He writes it down: \"Night, north.\" You can read it from where you stand. Nobody from the Crown has ever written down a thing that you said.\n\n\"And you walked to the next town to find somebody who'd do something about it,\" he says. \"That was well done, {name}.\"",
       "choices": [
         {
           "id": "on",
@@ -175,7 +175,7 @@
       ]
     },
     "elder": {
-      "text": "The pencil stops.\n\n\"It's his own house. Of course it is. They'd have told me it was 'the hall'.\" He writes *Wend. Ask first.* and draws a line under it. \"You've just saved me from being rude to a man I haven't met. I'm in your debt, {name}.\"",
+      "text": "The pencil stops.\n\n\"It's his own house. Of course it is. They'd have told me it was 'the hall'.\" He writes \"Wend. Ask first\" and draws a line under it. \"You've just saved me from being rude to a man I haven't met. I'm in your debt, {name}.\"",
       "choices": [
         {
           "id": "on",

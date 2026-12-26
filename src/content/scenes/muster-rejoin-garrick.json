@@ -30,7 +30,7 @@
       ]
     },
     "up": {
-      "text": "\"Yes, *Expeditioner*,\" says Garrick, with enormous satisfaction.",
+      "text": "\"Yes, Expeditioner,\" says Garrick, with enormous satisfaction.",
       "choices": [
         {
           "id": "go",

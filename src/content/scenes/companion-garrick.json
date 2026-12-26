@@ -136,7 +136,7 @@
       ]
     },
     "trial": {
-      "text": "\"*Bother* me? They gave me a cot next to a boy who cries for his dog. They showed me which end of a spear was which. I said, 'Go on, which?'\" He's grinning like a schoolboy. \"D'you know how long it is since anyone expected me to be no good?\"",
+      "text": "\"Bother me? They gave me a cot next to a boy who cries for his dog. They showed me which end of a spear was which. I said, 'Go on, which?'\" He's grinning like a schoolboy. \"D'you know how long it is since anyone expected me to be no good?\"",
       "choices": [
         {
           "id": "back",
@@ -146,7 +146,7 @@
       ]
     },
     "had": {
-      "text": "\"There was a ladder,\" says Garrick, \"and a colonel's daughter. And it turned out to be the colonel. And that's all you'll get from either of us, because we swore an oath, and Had's still got the *trousers*.\"",
+      "text": "\"There was a ladder,\" says Garrick, \"and a colonel's daughter. And it turned out to be the colonel. And that's all you'll get from either of us, because we swore an oath, and Had's still got the trousers.\"",
       "choices": [
         {
           "id": "back",
@@ -156,7 +156,7 @@
       ]
     },
     "teach": {
-      "text": "\"Feet,\" says Garrick. He pushes your shoulder with one finger, and you take a step. \"There. That's what they're waiting for, that step. Do it again. No. Don't fight me. *Be bored.*\"\n\nAfter a while he pushes, and you don't go anywhere.",
+      "text": "\"Feet,\" says Garrick. He pushes your shoulder with one finger, and you take a step. \"There. That's what they're waiting for, that step. Do it again. No. Don't fight me. Be bored.\"\n\nAfter a while he pushes, and you don't go anywhere.",
       "effects": [
         {
           "practise": {
@@ -174,7 +174,7 @@
       ]
     },
     "others": {
-      "text": "\"I've had worse. I've had *much* worse, with drums.\"",
+      "text": "\"I've had worse. I've had much worse, with drums.\"",
       "versions": [
         {
           "when": [
@@ -201,7 +201,7 @@
               "is": "with"
             }
           ],
-          "text": "\"That copyist. She looks at me, and then she draws a little *line*. I had a chaplain who did that.\""
+          "text": "\"That copyist. She looks at me, and then she draws a little line. I had a chaplain who did that.\""
         }
       ],
       "choices": [

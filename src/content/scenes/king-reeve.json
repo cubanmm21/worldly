@@ -30,7 +30,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"You're Osric's,\" says the reeve of Kingstead, when he's looked at you. \"I've seen you with a basket. I hear you've got the Army over there. That's good. That's *very* good. I'm glad for you.\"\n\nWymond Pyke is a large man, and he's trying to look like a small one.",
+      "text": "\"You're Osric's,\" says the reeve of Kingstead, when he's looked at you. \"I've seen you with a basket. I hear you've got the Army over there. That's good. That's very good. I'm glad for you.\"\n\nWymond Pyke is a large man, and he's trying to look like a small one.",
       "choices": [
         {
           "id": "goats",
@@ -96,7 +96,7 @@
       ]
     },
     "told": {
-      "text": "\"The first moon, they burnt a rick. The second, I went up there with nine goats, by myself, and tied them to a stake, and said out loud, 'That's from Kingstead.' To the *trees*.\" His beard is shaking. \"And they never came again. Not here.\n\n\"They'd still to eat, though, hadn't they? I knew that. I stood in my own yard and saw the light in the sky over Osric's barley. And I counted my children.\"",
+      "text": "\"The first moon, they burnt a rick. The second, I went up there with nine goats, by myself, and tied them to a stake, and said out loud, 'That's from Kingstead.' To the trees.\" His beard is shaking. \"And they never came again. Not here.\n\n\"They'd still to eat, though, hadn't they? I knew that. I stood in my own yard and saw the light in the sky over Osric's barley. And I counted my children.\"",
       "effects": [
         {
           "startQuest": "the-goats-of-kingstead"
@@ -144,7 +144,7 @@
       ]
     },
     "choose": {
-      "text": "\"What *can* I do?\" says the reeve. \"If I say so to the Army, it's feeding the Crown's enemies. If I stop, they'll come. And if I say nothing...\" He looks toward Ashfield. \"There's a moon on Thursday.\"",
+      "text": "\"What can I do?\" says the reeve. \"If I say so to the Army, it's feeding the Crown's enemies. If I stop, they'll come. And if I say nothing...\" He looks toward Ashfield. \"There's a moon on Thursday.\"",
       "choices": [
         {
           "id": "speak",
@@ -174,7 +174,7 @@
       ]
     },
     "spoke": {
-      "text": "\"To her face,\" says Wymond Pyke. \"And then to Osric. *That* one I'm afraid of.\n\n\"No. I'll do it the other way about. If I tell Osric first, I'll not be able to get out of the rest.\" He's already going red. But he has straightened up, and he's as large as he really is.",
+      "text": "\"To her face,\" says Wymond Pyke. \"And then to Osric. That one I'm afraid of.\n\n\"No. I'll do it the other way about. If I tell Osric first, I'll not be able to get out of the rest.\" He's already going red. But he has straightened up, and he's as large as he really is.",
       "effects": [
         {
           "setFlag": "kingstead-spoke"
@@ -193,7 +193,7 @@
       ]
     },
     "afraid": {
-      "text": "\"They hang people for it,\" the reeve says. \"I'm not being a coward. I mean I *am*, but they do as well.\"",
+      "text": "\"They hang people for it,\" the reeve says. \"I'm not being a coward. I mean I am, but they do as well.\"",
       "choices": [
         {
           "id": "idony",
@@ -224,7 +224,7 @@
       ]
     },
     "spoke-for": {
-      "text": "\"You'd do that?\" He wipes his nose on his cuff. \"Then tell her it was me. By name. If it's going to be said, I'd like it to have been *me* that said it.\"",
+      "text": "\"You'd do that?\" He wipes his nose on his cuff. \"Then tell her it was me. By name. If it's going to be said, I'd like it to have been me that said it.\"",
       "effects": [
         {
           "setFlag": "kingstead-spoke"
@@ -305,7 +305,7 @@
       ]
     },
     "after": {
-      "text": "\"Osric wrote to me,\" says Wymond Pyke. \"One line. 'You should have come and *said*.' That's all.\" He keeps touching his pocket, where it is. \"He's asked me for Midwinter.\"",
+      "text": "\"Osric wrote to me,\" says Wymond Pyke. \"One line. 'You should have come and said.' That's all.\" He keeps touching his pocket, where it is. \"He's asked me for Midwinter.\"",
       "versions": [
         {
           "when": [
