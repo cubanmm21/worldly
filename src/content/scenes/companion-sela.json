@@ -1,0 +1,195 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "companion-sela",
+  "title": "Sela Thorne",
+  "start": "hub",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "companion-sela"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hub": {
+      "text": "Sela waits. She's not going to be the one to start.",
+      "choices": [
+        {
+          "id": "wood",
+          "text": "\"What's it like, past the creek?\"",
+          "once": true,
+          "goto": "wood"
+        },
+        {
+          "id": "others",
+          "text": "\"What do you make of the others?\"",
+          "when": [
+            {
+              "any": [
+                {
+                  "companion": "nell-ketch",
+                  "is": "with"
+                },
+                {
+                  "companion": "garrick-stoll",
+                  "is": "with"
+                },
+                {
+                  "companion": "idony-marsh",
+                  "is": "with"
+                }
+              ]
+            }
+          ],
+          "once": true,
+          "goto": "others"
+        },
+        {
+          "id": "teach",
+          "text": "\"Show me how you do that. With the quiet.\"",
+          "once": true,
+          "goto": "teach"
+        },
+        {
+          "id": "warden",
+          "text": "\"What will you say to that warden, some day?\"",
+          "once": true,
+          "goto": "warden"
+        },
+        {
+          "id": "part",
+          "text": "\"Keep to the wood for now.\"",
+          "when": [
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
+          "goto": "part"
+        },
+        {
+          "id": "go",
+          "text": "Nod. She nods",
+          "end": true
+        }
+      ]
+    },
+    "wood": {
+      "text": "\"Old,\" she says. \"Good, once. There were hazels.\" She rubs something off the bow with her thumb. \"You know how a room is, when people have been talking about you?\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"And you want to go back in there.\"",
+          "goto": "wood-end"
+        }
+      ]
+    },
+    "wood-end": {
+      "text": "\"It was mine first,\" says Sela.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Nod",
+          "goto": "hub"
+        }
+      ]
+    },
+    "others": {
+      "text": "\"Loud.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "companion": "nell-ketch",
+              "is": "with"
+            }
+          ],
+          "text": "\"The girl's loud.\" She thinks. \"She gave me her gloves. She said that they didn't fit. They fit.\""
+        },
+        {
+          "when": [
+            {
+              "companion": "garrick-stoll",
+              "is": "with"
+            }
+          ],
+          "text": "\"The old man sleeps badly. He gets up and walks round us. Every night, the same way round.\" She draws it with one finger, in the air. A ring. \"I sleep better.\""
+        },
+        {
+          "when": [
+            {
+              "companion": "idony-marsh",
+              "is": "with"
+            }
+          ],
+          "text": "\"The one with the book asked if she could write my name down. She asked.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I'll tell them you said so.\"",
+          "goto": "others-end"
+        }
+      ]
+    },
+    "others-end": {
+      "text": "\"Don't,\" says Sela.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"Not a word.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "teach": {
+      "text": "\"You're trying not to make a noise,\" says Sela. \"Stop trying. Go where there's one already.\"\n\nShe stands still until the wind comes. She walks while it's there, and stops when it stops. You look down to find your footing, and when you look up you have to search for her.",
+      "effects": [
+        {
+          "practise": {
+            "skill": "stealth",
+            "amount": 2
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "Wait for the wind",
+          "goto": "hub"
+        }
+      ]
+    },
+    "warden": {
+      "text": "She does think about it. It takes a while.\n\n\"'It was eleven,'\" says Sela. \"I'd just like him to have the number.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"He'll get it.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "part": {
+      "text": "She's already looking at the trees. \"You know where,\" says Sela.",
+      "effects": [
+        {
+          "leave": "sela-thorne"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I know where. Roughly.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}

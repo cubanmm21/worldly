@@ -1,0 +1,43 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-rejoin-garrick",
+  "title": "Garrick Stoll",
+  "start": "hail",
+  "passages": {
+    "hail": {
+      "text": "\"Still holding it,\" says Garrick, of the bench. There's no bench. He's got a bucket.",
+      "choices": [
+        {
+          "id": "join",
+          "text": "\"On your feet, Sergeant. Come with me.\"",
+          "effects": [
+            {
+              "join": "garrick-stoll"
+            }
+          ],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "goto": "up"
+        },
+        {
+          "id": "go",
+          "text": "\"Carry on holding.\"",
+          "end": true
+        }
+      ]
+    },
+    "up": {
+      "text": "\"Yes, Expeditioner,\" says Garrick, with enormous satisfaction.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on together",
+          "end": true
+        }
+      ]
+    }
+  }
+}

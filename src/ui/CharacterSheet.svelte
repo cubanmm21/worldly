@@ -64,7 +64,9 @@
     }),
   );
   const characterClass = $derived(content.classes[member.classId]);
-  /** Why they came to the first village. It is there that `{place}` in the words means. */
+  /** Whether this is the hero, the only one sure to be from Ashfield. */
+  const isHero = $derived(member.id === PLAYER_ID);
+  /** Why the hero went to ask for help. It is the first village that `{place}` in the words means. */
   const errand = $derived(
     fillText(
       content.backgrounds[member.backgroundId]?.errand ?? '',
@@ -84,8 +86,9 @@
 
 <h1>{member.name}</h1>
 <p class="line quiet">
-  {characterClass?.name} of {content.cultures[member.cultureId]?.name}, once a
-  {content.backgrounds[member.backgroundId]?.name.toLowerCase()}
+  {characterClass?.name}{isHero ? ' of Ashfield' : ''}, {content.backgrounds[
+    member.backgroundId
+  ]?.name.toLowerCase()}, of a {content.cultures[member.cultureId]?.name} family
 </p>
 <p>
   {#each member.traits as id (id)}
@@ -93,7 +96,7 @@
   {/each}
 </p>
 
-{#if member.id === PLAYER_ID}<p class="quiet">{errand}</p>{/if}
+{#if isHero}<p class="quiet">{errand}</p>{/if}
 
 <dl class="vitals">
   <div>

@@ -1,0 +1,73 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-scout",
+  "title": "A Scout",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-scout"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"Evening,\" says the scout.\n\nPlain leather, good boots, no badge. It's a pleasant enough face. You look away for a moment, and find that you couldn't describe it.",
+      "effects": [
+        {
+          "setFlag": "a1-saw-few-scouts"
+        }
+      ],
+      "choices": [
+        {
+          "id": "eat",
+          "text": "\"There's stew at the second fire.\"",
+          "goto": "eat"
+        },
+        {
+          "id": "where",
+          "text": "\"Which company are you with?\"",
+          "goto": "where"
+        },
+        {
+          "id": "go",
+          "text": "\"Evening.\"",
+          "end": true
+        }
+      ]
+    },
+    "eat": {
+      "text": "\"I've eaten. Thank you.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Move on",
+          "end": true
+        }
+      ]
+    },
+    "where": {
+      "text": "\"I'm attached,\" says the scout, quite civilly. That seems to be the end of the sentence.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Move on",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Evening,\" says the scout, exactly as before.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Move on",
+          "end": true
+        }
+      ]
+    }
+  }
+}

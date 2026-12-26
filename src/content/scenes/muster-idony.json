@@ -1,0 +1,75 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-idony",
+  "title": "Idony Marsh",
+  "with": "idony-marsh",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "\"I've filled eleven pages,\" Idony says, \"and that's just what people said when they thought it didn't count.\"",
+      "choices": [
+        {
+          "id": "join",
+          "text": "\"Come with me. I'll need somebody who remembers.\"",
+          "effects": [
+            {
+              "join": "idony-marsh"
+            }
+          ],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "goto": "joined"
+        },
+        {
+          "id": "heard",
+          "text": "\"What have you heard?\"",
+          "once": true,
+          "goto": "heard"
+        },
+        {
+          "id": "go",
+          "text": "\"Good hunting.\"",
+          "end": true
+        }
+      ]
+    },
+    "joined": {
+      "text": "She looks for a place to put the pencil, and there's one behind each ear already.\n\n\"I should tell you that I can't fight,\" says Idony. \"I can describe it.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"That'll do to begin with.\"",
+          "end": true
+        }
+      ]
+    },
+    "heard": {
+      "text": "She finds the place. \"'He asked after my mother.' 'They pay for the eggs.' 'I'm sure it's nothing.' Everybody says a kind thing, and then they look at their door.\"\n\nShe reads it over again, by herself, with her lips moving.",
+      "choices": [
+        {
+          "id": "join",
+          "text": "\"Come along with me, and hear the rest.\"",
+          "effects": [
+            {
+              "join": "idony-marsh"
+            }
+          ],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "goto": "joined"
+        },
+        {
+          "id": "go",
+          "text": "Leave her to it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -61,13 +61,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 600,
-            "description": "Why they are on the road to the first village, said as the game starts. Written to the player; may use {placeholders}."
-          },
-          "seal": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 600,
-            "description": "What the seal on the courier's letter means to them, as a sentence or two in the courier scene. May use {placeholders}."
+            "description": "Why they walked to the lodge in the next town to ask for help, said as the game starts. Written to the player; may use {placeholders}."
           }
         },
         "required": [
@@ -76,8 +70,7 @@
           "description",
           "skills",
           "silver",
-          "errand",
-          "seal"
+          "errand"
         ],
         "additionalProperties": false,
         "description": "What a character did before the story began."

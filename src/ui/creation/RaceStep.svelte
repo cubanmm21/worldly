@@ -1,5 +1,5 @@
 <!--
-  Step 2: the hero's race. Everyone the homeland offers stands side by side;
+  Step 2: the hero's race. Everyone the lineage offers stands side by side;
   the chosen one steps forward.
 
   Depends on: draft.svelte.ts, core/character.ts (names),
@@ -43,7 +43,9 @@
   </div>
   <p>{race.description}</p>
   <p class="dim">
-    {race.cultureId ? `Found only in ${draft.culture.name}.` : 'Found in every land.'}
+    {race.cultureId
+      ? `They came from ${draft.culture.name}, and nowhere else.`
+      : 'Found in every land.'}
     From {Math.round(race.looks.height[0] * USUAL)} to {Math.round(race.looks.height[1] * USUAL)} cm tall.
   </p>
   <h2>Born with</h2>

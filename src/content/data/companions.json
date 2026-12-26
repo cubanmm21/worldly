@@ -9,18 +9,19 @@
       "raceId": "human",
       "classId": "scholar",
       "backgroundId": "scribe",
-      "traits": ["curious", "honest"],
-      "level": 2,
+      "traits": ["honest", "curious"],
+      "level": 1,
       "attributes": {
         "might": 2,
         "grace": 3,
         "grit": 3,
         "wits": 6,
-        "will": 4,
-        "charm": 3
+        "will": 5,
+        "charm": 4
       },
       "skills": {
         "lore": 3,
+        "persuasion": 1,
         "medicine": 1
       },
       "scenes": [
@@ -92,6 +93,9 @@
             }
           ],
           "sceneId": "ash-idony"
+        },
+        {
+          "sceneId": "companion-idony"
         }
       ]
     },
@@ -103,19 +107,21 @@
       "raceId": "human",
       "classId": "wanderer",
       "backgroundId": "farmer",
-      "traits": ["cheerful", "loyal"],
-      "level": 2,
+      "traits": ["brave", "cheerful"],
+      "level": 1,
       "attributes": {
         "might": 3,
         "grace": 5,
-        "grit": 3,
+        "grit": 4,
         "wits": 3,
         "will": 3,
-        "charm": 4
+        "charm": 5
       },
       "skills": {
+        "archery": 1,
         "athletics": 2,
-        "stealth": 1
+        "stealth": 1,
+        "survival": 1
       },
       "scenes": [
         {
@@ -186,6 +192,9 @@
             }
           ],
           "sceneId": "ash-nell"
+        },
+        {
+          "sceneId": "companion-nell"
         }
       ]
     },
@@ -209,6 +218,7 @@
       },
       "skills": {
         "melee": 3,
+        "athletics": 1,
         "survival": 1
       },
       "scenes": [
@@ -280,6 +290,9 @@
             }
           ],
           "sceneId": "ash-garrick"
+        },
+        {
+          "sceneId": "companion-garrick"
         }
       ]
     },
@@ -291,19 +304,20 @@
       "raceId": "human",
       "classId": "ranger",
       "backgroundId": "hunter",
-      "traits": ["cautious", "proud"],
-      "level": 2,
+      "traits": ["cautious", "honest"],
+      "level": 1,
       "attributes": {
         "might": 3,
-        "grace": 5,
+        "grace": 6,
         "grit": 4,
         "wits": 4,
-        "will": 3,
+        "will": 4,
         "charm": 2
       },
       "skills": {
-        "archery": 3,
-        "stealth": 2
+        "archery": 2,
+        "stealth": 3,
+        "survival": 2
       },
       "scenes": [
         {
@@ -374,6 +388,9 @@
             }
           ],
           "sceneId": "ash-sela"
+        },
+        {
+          "sceneId": "companion-sela"
         }
       ]
     }

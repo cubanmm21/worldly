@@ -274,8 +274,7 @@ sites are only in the template world, so whoever belongs in one is in no other.
 
 Passage text may contain placeholders, filled in when shown: `{name}` (the
 speaker), `{hero}` (the main player), `{place}`, `{region}`, `{country}`, `{realm}`, `{ruler}` (the Realm's
-ruler), `{people}` (the local culture), `{errand}` and `{seal}` (from the player's background). An unknown placeholder is an error
-caught by CI.
+ruler), and `{people}` (the local culture). An unknown placeholder is an error caught by CI.
 
 Write in the second person, present tense. Keep passages under about 120
 words. End on something the player can act on.
@@ -337,7 +336,9 @@ bubble and the turning head in `src/ui/stage/speech.ts`.
 ## Story ideas to build again
 
 From the old text scenes, whose full words are in git before 2026-12-26. Each wants its
-people and things in the world, and mostly deeds in place of choices.
+people and things in the world, and mostly deeds in place of choices. Four are back, in the
+Prologue: the boundary stone, the coffin short of a bearer, the hidden pigs, and the letter read
+aloud with a kinder ending.
 
 - **Roads:** a big man with a bad tooth nobody dares to pull; an old woman moving a boundary
   stone by lamplight; a burial with turnips in the coffin, to hide a son from the muster; a

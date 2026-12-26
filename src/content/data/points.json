@@ -2,6 +2,128 @@
   "$schema": "./points.schema.json",
   "points": [
     {
+      "id": "own-door",
+      "name": "Your own door",
+      "does": "Look at your door",
+      "place": {
+        "settlement": "ashfield",
+        "spot": "hero-door"
+      },
+      "sceneId": "muster-own-door",
+      "when": [
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "notice-board",
+      "name": "The notice board",
+      "does": "Read the notices",
+      "place": {
+        "settlement": "ashfield",
+        "thing": "board",
+        "aside": -0.8
+      },
+      "sceneId": "muster-board",
+      "when": [
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "field-prints",
+      "name": "The burnt field",
+      "does": "Look at the ash",
+      "place": {
+        "settlement": "ashfield",
+        "at": [-22.5, 137]
+      },
+      "sceneId": "muster-field-prints",
+      "when": [
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "chalk-inn",
+      "name": "The number on the inn",
+      "does": "Look at the chalk",
+      "place": {
+        "settlement": "ashfield",
+        "building": "inn",
+        "aside": -0.9
+      },
+      "once": true,
+      "says": "4. The house beside it is 31.",
+      "effects": [
+        {
+          "setFlag": "a1-saw-chalk-numbers"
+        }
+      ],
+      "when": [
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "barn-seal",
+      "name": "The tithe barn",
+      "does": "Look at the seal",
+      "place": {
+        "settlement": "ashfield",
+        "building": "tithe-barn",
+        "aside": 1.2
+      },
+      "once": true,
+      "says": "A sun in red wax, on the door of an empty barn.",
+      "when": [
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "goat-stake",
+      "name": "The goat stake",
+      "does": "Look at the stake",
+      "place": {
+        "settlement": "ashfield",
+        "at": [-48, 262]
+      },
+      "when": [
+        {
+          "flag": "a1-knows-goat-stake"
+        },
+        {
+          "not": {
+            "chapter": "briefing",
+            "orLater": true
+          }
+        }
+      ],
+      "once": true,
+      "sceneId": "king-stake"
+    },
+    {
       "id": "old-cairn",
       "name": "The cairn",
       "does": "Look at the cairn",

@@ -7,9 +7,75 @@
       "kind": "main",
       "stages": [
         {
+          "id": "column",
+          "task": "Report to the Captain at the halt",
+          "journal": "I am on trial with the Adventurers’ Company, and lent to the Crown’s soldiers with a writ. They are marching to look for whatever is burning the fields at Ashfield. Ashfield is home. The Captain has asked for us by name.",
+          "where": {
+            "person": "vane"
+          },
+          "doneWhen": [
+            {
+              "flag": "p-met-vane"
+            }
+          ]
+        },
+        {
+          "id": "rise",
+          "task": "Go on up the road, to the rise",
+          "journal": "The Captain sent me ahead. From the top of the rise one can see all of Ashfield.",
+          "where": {
+            "settlement": "ashfield",
+            "at": [0, -222]
+          },
+          "doneWhen": [
+            {
+              "flag": "p-saw-home"
+            }
+          ]
+        },
+        {
+          "id": "clerk",
+          "task": "Give the writ to the clerk in the square",
+          "journal": "I am home. The Crown’s clerk has a table in the square, and wants my writ.",
+          "where": {
+            "person": "ansel-pry"
+          },
+          "doneWhen": [
+            {
+              "flag": "a1-writ-filed"
+            }
+          ]
+        },
+        {
+          "id": "hest",
+          "task": "Report to Lieutenant Hest, in the north camp",
+          "journal": "The clerk has filed my writ. When it will come back, he could not say. I am to serve with the Northern Company, under Lieutenant Hest.",
+          "where": {
+            "person": "hest"
+          },
+          "doneWhen": [
+            {
+              "flag": "a1-met-hest"
+            }
+          ]
+        },
+        {
+          "id": "calt",
+          "task": "Find Sergeant Calt at the outer fire",
+          "journal": "Lieutenant Hest has given me to Sergeant Calt and his squad. We search. We report what we see.",
+          "where": {
+            "person": "calt"
+          },
+          "doneWhen": [
+            {
+              "flag": "a1-met-calt"
+            }
+          ]
+        },
+        {
           "id": "ready",
-          "task": "Tell Sergeant Calt when you are ready",
-          "journal": "I walked to Stowbridge for help, and came home with an army. It marches when Sergeant Calt says so, and he says so when I do.",
+          "task": "Tell Calt when you are ready to march",
+          "journal": "We march north in the morning. Until then there is time to see everybody, and to find others who will come.",
           "where": {
             "person": "calt"
           }
@@ -215,6 +281,26 @@
       ],
       "optional": [
         {
+          "id": "tracks",
+          "task": "Look at the ground in the burnt fields",
+          "from": "ready",
+          "doneWhen": [
+            {
+              "flag": "a1-read-field-prints"
+            }
+          ]
+        },
+        {
+          "id": "captain",
+          "task": "Spend an evening with the Captain",
+          "from": "ready",
+          "doneWhen": [
+            {
+              "flag": "a1-vane-evening"
+            }
+          ]
+        },
+        {
           "id": "seven-names",
           "task": "Take the tags of the seven",
           "from": "what-is-left",
@@ -266,14 +352,317 @@
       "giver": "nell-ketch",
       "stages": [
         {
+          "id": "ask",
+          "task": "Ask Jory Ketch about the cart",
+          "journal": "The goblins took the Ketches’ cart, and Jory will not talk about it. Nell asked me to try.",
+          "where": {
+            "person": "jory-ketch"
+          }
+        },
+        {
           "id": "look",
-          "task": "Look for the Ketches’ cart",
-          "journal": "The goblins took the Ketches’ cart, with the blue wheel on its tailboard."
+          "task": "Look for a blue wheel, in the north",
+          "journal": "It was taken in the third raid: a farm cart, with a wheel painted on its tailboard. Blue. I held the paint pot when it was made."
         }
       ],
       "endings": {
         "done": "Jory has his father’s blue wheel back."
       }
+    },
+    {
+      "id": "a-pass-and-a-calling",
+      "title": "A Pass and a Calling",
+      "kind": "side",
+      "stages": [
+        {
+          "id": "pass",
+          "task": "Get a pass from the clerk",
+          "journal": "Nobody leaves Ashfield without a pass. The clerk in the square gives them out.",
+          "where": {
+            "person": "ansel-pry"
+          },
+          "doneWhen": [
+            {
+              "flag": "a1-pass"
+            }
+          ]
+        },
+        {
+          "id": "calling",
+          "task": "Find someone to teach you a calling",
+          "journal": "A Wanderer may take up a first calling. Christian teaches the sword, and Jake the craft of scholars. A corporal in the north camp reads the ground. Or I can stay as I am, and tell Miguel so.",
+          "where": {
+            "person": "miguel"
+          },
+          "doneWhen": [
+            {
+              "any": [
+                {
+                  "flag": "a1-calling-learned"
+                },
+                {
+                  "flag": "a1-calling-declined"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "endings": {
+        "done": "I may come and go, and I know what I set out as."
+      },
+      "reward": [
+        {
+          "xp": 25
+        }
+      ]
+    },
+    {
+      "id": "more-hands",
+      "title": "More Hands",
+      "kind": "side",
+      "giver": "calt",
+      "stages": [
+        {
+          "id": "ask",
+          "task": "Find somebody who will come north",
+          "journal": "Calt has six, and himself, and me. He can feed three more. I know people here. There is also the lodge in Stowbridge, and someone keeps to the edge of the wood.",
+          "doneWhen": [
+            {
+              "any": [
+                {
+                  "companion": "idony-marsh",
+                  "is": "with"
+                },
+                {
+                  "companion": "nell-ketch",
+                  "is": "with"
+                },
+                {
+                  "companion": "garrick-stoll",
+                  "is": "with"
+                },
+                {
+                  "companion": "sela-thorne",
+                  "is": "with"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tell",
+          "task": "Bring them to Calt",
+          "journal": "Somebody is coming with me. Calt likes to know who he is shouting at.",
+          "where": {
+            "person": "calt"
+          }
+        }
+      ],
+      "endings": {
+        "done": "Calt has counted us. He seems happier with the sum."
+      },
+      "reward": [
+        {
+          "xp": 25
+        },
+        {
+          "bandages": 2
+        }
+      ]
+    },
+    {
+      "id": "the-goats-of-kingstead",
+      "title": "The Goats of Kingstead",
+      "kind": "side",
+      "giver": "bryony",
+      "stages": [
+        {
+          "id": "ask",
+          "task": "Ask the reeve of Kingstead about the goats",
+          "journal": "Every moon, nine goats go up the hill road from Kingstead and do not come back. The reeve says it was wolves. Wolves do not take the rope.",
+          "where": {
+            "person": "wymond-pyke"
+          }
+        },
+        {
+          "id": "stake",
+          "task": "Find the stake where the goats are left",
+          "journal": "The goats are tied to a stake where the wood begins, north of Ashfield.",
+          "where": {
+            "point": "goat-stake"
+          }
+        },
+        {
+          "id": "tell",
+          "task": "Tell Lieutenant Hest about Kingstead",
+          "journal": "Kingstead has been paying the goblins to go elsewhere. Elsewhere was us. The reeve is ready for it to be said.",
+          "where": {
+            "person": "hest"
+          }
+        }
+      ],
+      "endings": {
+        "done": "I know now why Kingstead never burned."
+      },
+      "reward": [
+        {
+          "xp": 40
+        }
+      ]
+    },
+    {
+      "id": "sela-s-fine",
+      "title": "Sela’s Fine",
+      "kind": "side",
+      "giver": "sela-thorne",
+      "stages": [
+        {
+          "id": "fine",
+          "task": "See the clerk about Sela Thorne’s fine",
+          "journal": "Sela saw goblins in the Crown’s wood, and told a warden. He fined her for being there. The clerk in Ashfield has the book.",
+          "where": {
+            "person": "ansel-pry"
+          }
+        },
+        {
+          "id": "tell",
+          "task": "Tell Sela that she is clear",
+          "journal": "The fine is gone from the book.",
+          "where": {
+            "person": "sela-thorne"
+          }
+        }
+      ],
+      "endings": {
+        "done": "Sela Thorne owes the Crown nothing."
+      },
+      "reward": [
+        {
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "pigs-at-prayer",
+      "title": "Pigs at Prayer",
+      "kind": "side",
+      "giver": "pellam",
+      "stages": [
+        {
+          "id": "quiet",
+          "task": "Turn the quartermaster away from the shrine",
+          "journal": "Pellam has hidden three pigs in the shrine, since it is the only door that no soldier will open. The quartermaster has heard them.",
+          "where": {
+            "person": "sibley"
+          }
+        }
+      ],
+      "endings": {
+        "done": "The pigs may stay in church.",
+        "failed": "The quartermaster has the pigs, and Pellam has a receipt."
+      },
+      "reward": [
+        {
+          "xp": 25
+        }
+      ]
+    },
+    {
+      "id": "a-fourth-bearer",
+      "title": "A Fourth Bearer",
+      "kind": "side",
+      "giver": "edda-attwood",
+      "stages": [
+        {
+          "id": "ask",
+          "task": "Find a fourth to carry old Emmot Attwood",
+          "journal": "Emmot Attwood taught half of Ashfield to read. She is to be buried, and they are one short to carry her. Edda will take anybody with a shoulder, if they would mind.",
+          "where": {
+            "person": "edda-attwood"
+          }
+        },
+        {
+          "id": "carry",
+          "task": "Bring your fourth to Edda, at the shrine",
+          "journal": "Dorran Keck is coming. He has done up his collar.",
+          "where": {
+            "person": "edda-attwood"
+          }
+        }
+      ],
+      "endings": {
+        "done": "We carried her, and I read from the book."
+      },
+      "reward": [
+        {
+          "xp": 25
+        }
+      ]
+    },
+    {
+      "id": "the-boundary-stone",
+      "title": "The Boundary Stone",
+      "kind": "side",
+      "giver": "avice-dunmore",
+      "stages": [
+        {
+          "id": "witness",
+          "task": "Ask Elder Wend whether burnt ground owes tax",
+          "journal": "Avice Dunmore is to pay for barley that burned. She was moving the boundary stone by night, so that the field would be someone else’s.",
+          "where": {
+            "person": "osric-wend"
+          }
+        },
+        {
+          "id": "tell",
+          "task": "Take the paper to Avice",
+          "journal": "Burnt ground does not owe, if two people have walked it and sign. We signed.",
+          "where": {
+            "person": "avice-dunmore"
+          }
+        }
+      ],
+      "endings": {
+        "done": "Avice owes nothing for the ground that burned."
+      },
+      "reward": [
+        {
+          "xp": 25
+        }
+      ]
+    },
+    {
+      "id": "a-letter-for-joan",
+      "title": "A Letter for Joan",
+      "kind": "side",
+      "giver": "joan-tull",
+      "stages": [
+        {
+          "id": "read",
+          "task": "Read Joan Tull her letter",
+          "journal": "Joan Tull cannot read. She has had a letter for eight days.",
+          "where": {
+            "person": "joan-tull"
+          }
+        },
+        {
+          "id": "answer",
+          "task": "Give Joan’s answer to the rider at the inn",
+          "journal": "Joan has answered the letter. The rider with the red boots goes east at first light.",
+          "where": {
+            "person": "dispatch-rider"
+          }
+        }
+      ],
+      "endings": {
+        "done": "Joan’s answer has gone east."
+      },
+      "reward": [
+        {
+          "xp": 25
+        }
+      ]
     }
   ]
 }

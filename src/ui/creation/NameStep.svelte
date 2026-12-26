@@ -45,9 +45,10 @@
 
   <h2>The tale so far</h2>
   <p>
-    A {draft.race.name} of {draft.culture.name}, once a {background?.name.toLowerCase()}, now a
-    {draft.wanderer.name}. {draft.traits.map((id) => draft.content.traits[id]?.name).join(' and ')},
-    or so they say.
+    A {draft.race.name} of Ashfield, whose family came from {draft.culture.name}. {background?.name}
+    by trade, and now a {draft.wanderer.name}. {draft.traits
+      .map((id) => draft.content.traits[id]?.name)
+      .join(' and ')}, or so they say.
   </p>
 </section>
 

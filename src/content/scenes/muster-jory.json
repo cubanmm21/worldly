@@ -1,0 +1,296 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-jory",
+  "title": "Jory Ketch",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "quest": "blue-wheel",
+          "reached": "look"
+        }
+      ],
+      "passage": "look"
+    },
+    {
+      "when": [
+        {
+          "quest": "blue-wheel",
+          "stage": "ask"
+        }
+      ],
+      "passage": "ask"
+    },
+    {
+      "when": [
+        {
+          "heard": "muster-jory"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"You came back with friends,\" says Jory Ketch.\n\nHe goes on forking. This spring he has begun to look like his father.\n\n\"I'm not saying anything. You went, and that's more than anybody did. It's just that I've seen people come before. They had a look. They said it was very bad.\"",
+      "effects": [
+        {
+          "setFlag": "a1-met-jory"
+        }
+      ],
+      "choices": [
+        {
+          "id": "same",
+          "text": "\"I live here too, Jory.\"",
+          "goto": "same"
+        },
+        {
+          "id": "soldiers",
+          "text": "\"This lot have brought swords.\"",
+          "goto": "swords"
+        },
+        {
+          "id": "go",
+          "text": "Pick up the other fork for a while",
+          "goto": "fork"
+        }
+      ]
+    },
+    "same": {
+      "text": "He stops then.\n\n\"I know,\" he says. \"I know that you do.\" He gives you the end of the bench that hasn't got a nail in it.",
+      "choices": [
+        {
+          "id": "cart",
+          "text": "\"What did they take from you?\"",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 12,
+            "success": "cart",
+            "failure": "nocart"
+          }
+        },
+        {
+          "id": "go",
+          "text": "Sit with him a while, and go",
+          "end": true
+        }
+      ]
+    },
+    "swords": {
+      "text": "\"So did the ones who took the tithe,\" says Jory.",
+      "choices": [
+        {
+          "id": "cart",
+          "text": "\"What did the goblins take from you?\"",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 14,
+            "success": "cart",
+            "failure": "nocart"
+          }
+        },
+        {
+          "id": "go",
+          "text": "Leave him to his work",
+          "end": true
+        }
+      ]
+    },
+    "fork": {
+      "text": "You do a row and a half, side by side. He was always faster. He slows down so that you can keep up, and pretends that he hasn't.",
+      "choices": [
+        {
+          "id": "cart",
+          "text": "\"What did they take from you, Jory?\"",
+          "goto": "cart"
+        },
+        {
+          "id": "go",
+          "text": "Finish the row",
+          "end": true
+        }
+      ]
+    },
+    "ask": {
+      "text": "Jory sees you, and then he sees Nell in your face, as good as if she stood there.\n\n\"She sent you,\" he says.",
+      "choices": [
+        {
+          "id": "cart",
+          "text": "\"She says that you won't talk about the cart.\"",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 11,
+            "success": "cart",
+            "failure": "nocart"
+          }
+        },
+        {
+          "id": "work",
+          "text": "Say nothing, and pick up the other fork",
+          "goto": "fork"
+        },
+        {
+          "id": "go",
+          "text": "\"Another time.\"",
+          "end": true
+        }
+      ]
+    },
+    "nocart": {
+      "text": "\"It was a cart,\" says Jory. \"We're managing.\"\n\nThey have been carrying the milk in by hand since the autumn. It's a mile.",
+      "choices": [
+        {
+          "id": "work",
+          "text": "Say nothing, and pick up the other fork",
+          "goto": "fork"
+        },
+        {
+          "id": "go",
+          "text": "Let it be, for now",
+          "end": true
+        }
+      ]
+    },
+    "cart": {
+      "text": "\"Third raid. They'd got the barn open. I had the pitchfork, and Da said to stay in. So I stayed in.\" He looks at the tines. \"They took the cart out by hand, a dozen of them, singing. You know the one. With the wheel on the tailboard. Blue.\"\n\nYou know it. You held the paint pot. It was the summer you were nine.\n\n\"He's not been right since. He sits and looks at where it was.\"",
+      "effects": [
+        {
+          "setFlag": "a1-ketch-cart-known"
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "text": "\"I'm going north. I'll look for it.\"",
+          "goto": "promise"
+        },
+        {
+          "id": "spoke",
+          "text": "\"One spoke's green. We ran out of blue.\"",
+          "goto": "spoke"
+        },
+        {
+          "id": "honest",
+          "text": "\"I can't promise you anything, Jory.\"",
+          "goto": "honest"
+        }
+      ]
+    },
+    "spoke": {
+      "text": "It gets a smile out of him, a real one, gone almost at once.\n\n\"Nell cried,\" says Jory. \"Da said a wheel that's all one colour is only showing off.\"",
+      "effects": [
+        {
+          "setFlag": "a1-knows-green-spoke"
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "text": "\"I'm going north. I'll look for it.\"",
+          "goto": "promise"
+        },
+        {
+          "id": "honest",
+          "text": "\"I can't promise that it's still in one piece.\"",
+          "goto": "honest"
+        }
+      ]
+    },
+    "promise": {
+      "text": "\"Don't,\" says Jory. \"Don't say it to him, I mean. You can say it to me.\"\n\nHe goes back to his forking. After a bit he says, with his back to you, \"Bring you back. Never mind the cart.\"",
+      "effects": [
+        {
+          "setFlag": "a1-jory-promised"
+        },
+        {
+          "advanceQuest": "blue-wheel",
+          "to": "look"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I'll look, all the same.\"",
+          "end": true
+        }
+      ]
+    },
+    "honest": {
+      "text": "\"No,\" he says. He looks relieved. \"That's all right. You're the first that hasn't.\"\n\nHe holds out his hand, which he has never done before in his life, and you shake it.",
+      "effects": [
+        {
+          "setFlag": "a1-jory-honest"
+        },
+        {
+          "advanceQuest": "blue-wheel",
+          "to": "look"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"But I'll look.\"",
+          "end": true
+        }
+      ]
+    },
+    "look": {
+      "text": "\"You'll be off, then,\" says Jory. \"North.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "companion": "nell-ketch",
+              "is": "with"
+            }
+          ],
+          "text": "\"She's told me,\" says Jory. \"I said no, and she'd packed.\" He looks at you very hard. \"You can carry her if you have to. She bites.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "text": "\"I'll look out for a blue wheel.\"",
+          "end": true
+        },
+        {
+          "id": "nell",
+          "text": "\"I'll bring Nell home.\"",
+          "when": [
+            {
+              "companion": "nell-ketch",
+              "is": "with"
+            }
+          ],
+          "effects": [
+            {
+              "setFlag": "a1-promised-jory-nell"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "go",
+          "text": "\"Mind the milk.\"",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Still here,\" says Jory. It's what he says now for good day.",
+      "choices": [
+        {
+          "id": "cart",
+          "text": "\"What did they take from you, Jory?\"",
+          "goto": "cart"
+        },
+        {
+          "id": "go",
+          "text": "\"Still here.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}

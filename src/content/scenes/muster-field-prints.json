@@ -1,0 +1,92 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-field-prints",
+  "title": "Prints in the Ash",
+  "start": "see",
+  "passages": {
+    "see": {
+      "text": "The barley burned to the ground here, and the ash has kept everything that walked on it since. There are your neighbours' boots, going out to look, and coming back.\n\nAnd there are the others. They're small and splayed, with too many toes.",
+      "choices": [
+        {
+          "id": "read",
+          "text": "Work out which way they went",
+          "test": {
+            "skill": "survival",
+            "difficulty": 11,
+            "success": "way",
+            "failure": "muddle"
+          }
+        },
+        {
+          "id": "size",
+          "text": "Put your hand beside one",
+          "goto": "hand"
+        },
+        {
+          "id": "go",
+          "text": "You've seen enough",
+          "end": true
+        }
+      ]
+    },
+    "hand": {
+      "text": "Your hand covers it. You're not sure what you had expected. Something bigger.",
+      "choices": [
+        {
+          "id": "read",
+          "text": "Work out which way they went",
+          "test": {
+            "skill": "survival",
+            "difficulty": 11,
+            "success": "way",
+            "failure": "muddle"
+          }
+        },
+        {
+          "id": "go",
+          "text": "Get up",
+          "end": true
+        }
+      ]
+    },
+    "way": {
+      "text": "In from the north, light, and quick. Out the same way, and deep in the heel. They were carrying something, all of them.\n\nThere's a tidy order to it. They kept to the furrows.",
+      "effects": [
+        {
+          "practise": {
+            "skill": "survival",
+            "amount": 2
+          }
+        },
+        {
+          "setFlag": "a1-read-field-prints"
+        },
+        {
+          "setFlag": "a1-traced-field-prints"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Get up, and dust off your knees",
+          "end": true
+        }
+      ]
+    },
+    "muddle": {
+      "text": "They go everywhere. So do the crows. By the time you've sorted out one from another, you're standing on the best of them.\n\nStill: small, splayed, and a great many. In from the north, and out again. No wolf ever had a foot like that.",
+      "effects": [
+        {
+          "setFlag": "a1-read-field-prints"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Get up, and dust off your knees",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -8,8 +8,8 @@
  * east of it), or a named spot such as north-cook, say=<remark ID>, by=player or folk-0 and so on, to=<who
  * answers>, second=1.5 (how long into the remark), size=small|medium|large,
  * live=3 (instead of say: seconds played after a long quiet, for whatever core
- * has somebody say), talk=<a resident or animal of the village, or "road" for
- * whoever waits at the start of the game> (a conversation, with the hero round=0
+ * has somebody say), talk=<a resident or animal of the village, or of
+ * another settlement> (a conversation, with the hero round=0
  * degrees around from in front of them, second=2 seconds into it, after the choices
  * choose=about,leave have been made, wait=5 seconds after each other; film=0 turns
  * Cinematic Camera off), road=130 (instead of at: metres out on the main road in), before=7 (metres in front of
@@ -145,15 +145,7 @@ export async function showPlay(): Promise<Exhibit> {
   }
   if (talk !== null) {
     if (query.get('film') === '0') remarks.choices = { ...remarks.choices, cinematic: false };
-    if (talk !== 'road') stage.use();
-    // Whoever waits at the start calls out once the hero has walked near.
-    for (let i = 0; talk === 'road' && i < 40 && !session.game.scene; i++) {
-      const { position, encounters } = session.game;
-      const { x, z } = encounters[0] ?? position;
-      const far = Math.hypot(x - position.x, z - position.z) || 1;
-      const [dx, dz] = [((x - position.x) / far) * 2, ((z - position.z) / far) * 2];
-      session.act({ type: 'walk', x: position.x + dx, z: position.z + dz });
-    }
+    stage.use();
     for (const choiceId of query.get('choose')?.split(',') ?? []) {
       await play(number('wait', 5));
       session.act({ type: 'choose', choiceId });
@@ -230,7 +222,6 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     gameData,
   );
   const talk = query.get('talk');
-  if (talk === 'road') return { ...made, hour: (hour - 17 + 24) % 24, notices: [] };
   const land = landOf(made);
   if (talk !== null) {
     const early = { ...made, scene: null, encounters: [], hour: (hour - 17 + 24) % 24 };

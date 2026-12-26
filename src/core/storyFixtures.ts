@@ -378,25 +378,54 @@ const scenes = read(sceneSchema, [
       },
     },
   },
+  {
+    // His own talk belongs to a quest of the game.
+    id: 'miguel-sample',
+    title: 'Miguel',
+    start: 'hello',
+    passages: {
+      hello: {
+        text: '"Later! I have a notice about a goose to finish."',
+        choices: [{ id: 'leave', text: 'Leave Miguel to the goose.', end: true }],
+      },
+    },
+  },
 ]);
 
 /** Whether something is said or done whatever the story of the game has come to. */
 const always = ({ when }: { readonly when?: readonly unknown[] | undefined }): boolean =>
   !when?.length;
 
+/** Who lives in Ashfield whatever happens there: the dogs are theirs. */
+const LIVE_HERE: readonly string[] = ['miguel', 'angelle', 'christian', 'jake'];
 /** The people of the game as they are without its story, so that the sample stands on its own. */
 const bystanders = Object.fromEntries(
   Object.values(gameData.residents)
-    .filter((r) => r.stays.some(always))
-    .map((r) => [r.id, { ...r, stays: r.stays.filter(always), scenes: r.scenes.filter(always) }]),
+    .filter((r) => r.stays.some(always) && LIVE_HERE.includes(r.id))
+    .map((r) => [
+      r.id,
+      {
+        ...r,
+        stays: r.stays.filter(always),
+        scenes: r.id === 'miguel' ? [{ sceneId: 'miguel-sample' }] : r.scenes.filter(always),
+      },
+    ]),
 );
-const chatter = Object.fromEntries(Object.entries(gameData.remarks).filter(([, r]) => always(r)));
+/** Everybody of the game whom the sample leaves out. */
+const absent = [...Object.keys(gameData.companions), ...Object.keys(gameData.residents)].filter(
+  (id) => !LIVE_HERE.includes(id),
+);
+const chatter = Object.fromEntries(
+  Object.entries(gameData.remarks).filter(
+    ([, r]) => always(r) && !absent.some((id) => JSON.stringify(r).includes(`"${id}"`)),
+  ),
+);
 /** What they and the animals have to say then. */
 const small = Object.fromEntries(
   [
     ...Object.values(bystanders).flatMap((r) => r.scenes.map((x) => x.sceneId)),
     ...Object.values(gameData.animals).map((a) => a.sceneId),
-  ].map((id) => [id, gameData.scenes[id]!]),
+  ].flatMap((id) => (gameData.scenes[id] ? [[id, gameData.scenes[id]]] : [])),
 );
 
 /** The real game data with the sample story added. */

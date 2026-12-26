@@ -2,6 +2,95 @@
   "$schema": "./cues.schema.json",
   "cues": [
     {
+      "id": "idony-hails",
+      "when": [
+        {
+          "chapter": "road"
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [2.6, -307]
+          },
+          "within": 13
+        }
+      ],
+      "sceneId": "road-home"
+    },
+    {
+      "id": "rider-hails",
+      "when": [
+        {
+          "chapter": "road"
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [-9, -281]
+          },
+          "within": 11
+        }
+      ],
+      "sceneId": "road-rider"
+    },
+    {
+      "id": "vane-hails",
+      "when": [
+        {
+          "chapter": "road"
+        },
+        {
+          "not": {
+            "flag": "p-met-vane"
+          }
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [2.4, -246]
+          },
+          "within": 8
+        }
+      ],
+      "sceneId": "road-vane"
+    },
+    {
+      "id": "first-sight-of-home",
+      "when": [
+        {
+          "not": {
+            "flag": "p-saw-home"
+          }
+        },
+        {
+          "near": {
+            "settlement": "ashfield",
+            "at": [0, -222]
+          },
+          "within": 8
+        }
+      ],
+      "sceneId": "road-rise"
+    },
+    {
+      "id": "home-another-way",
+      "when": [
+        {
+          "chapter": "road"
+        },
+        {
+          "near": {
+            "settlement": "ashfield"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "p-saw-home"
+        }
+      ]
+    },
+    {
       "id": "column-sets-out",
       "when": [
         {
@@ -27,9 +116,9 @@
         {
           "near": {
             "settlement": "ashfield",
-            "at": [0, -198]
+            "at": [0, -262]
           },
-          "within": 20
+          "within": 14
         }
       ],
       "effects": [
@@ -42,14 +131,10 @@
       "id": "column-breaks-up",
       "when": [
         {
-          "flag": "column-halted"
+          "flag": "column-on-road"
         },
         {
-          "near": {
-            "settlement": "ashfield",
-            "at": [0, -160]
-          },
-          "within": 30
+          "flag": "p-saw-home"
         }
       ],
       "effects": [

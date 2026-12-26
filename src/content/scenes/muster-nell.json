@@ -1,0 +1,263 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-nell",
+  "title": "Nell Ketch",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-nell"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"You went without me!\" Nell Ketch hits you on the arm, and then hugs you, and then hits you again. \"Two days! I had to hear it from Tib. I said, 'Gone where?' and Tib said, 'To get an army,' and I laughed so much that I dropped the eggs.\"\n\nShe wipes her eyes. \"It wasn't funny. We needed those.\"",
+      "choices": [
+        {
+          "id": "sorry",
+          "text": "\"You'd have talked all the way there.\"",
+          "goto": "talked"
+        },
+        {
+          "id": "truth",
+          "text": "\"I didn't know if I'd come back with anything.\"",
+          "goto": "truth"
+        },
+        {
+          "id": "go",
+          "text": "\"I'll come by later, Nell.\"",
+          "end": true
+        }
+      ]
+    },
+    "talked": {
+      "text": "\"I'd have talked well. They'd have made me captain.\" She links her arm through yours, as she's done since she was six. Then she stops being funny, all at once.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"What is it?\"",
+          "goto": "want"
+        }
+      ]
+    },
+    "truth": {
+      "text": "\"No,\" says Nell. \"I knew that. That's why I hit you.\" She links her arm through yours, as she's done since she was six.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"What is it? You've got a face on.\"",
+          "goto": "want"
+        }
+      ]
+    },
+    "want": {
+      "text": "\"It's Jory. It's the cart. Go and ask him about it, will you? He won't talk to me. He just says that we're managing.\" She pulls a straw to pieces. \"Da sits and looks at the place where it was. I made a joke about it. I said at least it's easier to sweep.\n\n\"Nobody laughed. I laughed. It was awful.\"",
+      "effects": [
+        {
+          "startQuest": "blue-wheel"
+        }
+      ],
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"I'll talk to him.\"",
+          "goto": "hub"
+        },
+        {
+          "id": "you",
+          "text": "\"What about you? What do you want?\"",
+          "goto": "wants"
+        }
+      ]
+    },
+    "wants": {
+      "text": "\"I want it back,\" says Nell. She isn't laughing now. \"I don't care if it's firewood. I want to walk up to whoever's got it, and say, 'That's ours.'\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"I'll talk to Jory.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"I've counted the soldiers,\" says Nell. \"I've counted them by how good-looking they are. It's a much shorter list than Tib's.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "companion": "nell-ketch",
+              "is": "with"
+            }
+          ],
+          "text": "\"Well?\" says Nell. \"I'm here. I've got boots on. What are we doing?\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "join",
+          "text": "\"Come north with me.\"",
+          "when": [
+            {
+              "flag": "a1-met-calt"
+            },
+            {
+              "not": {
+                "companion": "nell-ketch",
+                "is": "with"
+              }
+            },
+            {
+              "not": {
+                "flag": "a1-nell-refused"
+              }
+            }
+          ],
+          "goto": "join"
+        },
+        {
+          "id": "join-late",
+          "text": "\"I've changed my mind. Come with me.\"",
+          "when": [
+            {
+              "flag": "a1-nell-refused"
+            },
+            {
+              "not": {
+                "companion": "nell-ketch",
+                "is": "with"
+              }
+            }
+          ],
+          "goto": "join"
+        },
+        {
+          "id": "rhys",
+          "text": "\"Who's at the top of the list?\"",
+          "once": true,
+          "goto": "rhys"
+        },
+        {
+          "id": "da",
+          "text": "\"How is he, today?\"",
+          "once": true,
+          "goto": "da"
+        },
+        {
+          "id": "go",
+          "text": "\"Stay out of trouble.\"",
+          "end": true
+        }
+      ]
+    },
+    "rhys": {
+      "text": "\"The shiny one. Until he opens his mouth. Then it's that sad old one with the hat under his arm. He said good evening to our cow.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"He would.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "da": {
+      "text": "\"He ate,\" says Nell. \"He asked what day it was, and when I told him, he said, 'Then it wants painting.' He meant the wheel. We do it every spring.\" She makes a sound that's very nearly a laugh. \"I said I'd look out the brush.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Hold on to her arm",
+          "goto": "hub"
+        }
+      ]
+    },
+    "join": {
+      "text": "For once she has nothing to say. It lasts almost as long as a sneeze.\n\n\"Really? With the soldiers? I'm no use. I can throw things. I can throw things very hard.\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"You've got the best arm in Ashfield.\"",
+          "effects": [
+            {
+              "join": "nell-ketch"
+            }
+          ],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "goto": "joined"
+        },
+        {
+          "id": "risk",
+          "text": "\"It isn't a game, Nell. You could be hurt.\"",
+          "goto": "risk"
+        },
+        {
+          "id": "no",
+          "text": "\"You're right. Somebody has to stay with Jory.\"",
+          "effects": [
+            {
+              "setFlag": "a1-nell-refused"
+            }
+          ],
+          "goto": "refused"
+        }
+      ]
+    },
+    "risk": {
+      "text": "\"I know that,\" says Nell. \"I live here.\"\n\nShe waits, with her chin up. She's got straw in her hair, and she has never been more serious in her life.",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"Then get your boots.\"",
+          "effects": [
+            {
+              "join": "nell-ketch"
+            }
+          ],
+          "when": [
+            {
+              "partyRoom": true
+            }
+          ],
+          "goto": "joined"
+        },
+        {
+          "id": "no",
+          "text": "\"Stay with Jory. Please.\"",
+          "effects": [
+            {
+              "setFlag": "a1-nell-refused"
+            }
+          ],
+          "goto": "refused"
+        }
+      ]
+    },
+    "joined": {
+      "text": "\"I've had them on since Tuesday,\" says Nell.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Try not to laugh",
+          "end": true
+        }
+      ]
+    },
+    "refused": {
+      "text": "\"Oh,\" she says. \"No. Of course. Somebody has to.\" She gives you a push. \"Go on, then. Save everyone. I'll do the milk.\"\n\nShe waves until you're round the corner.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go",
+          "end": true
+        }
+      ]
+    }
+  }
+}

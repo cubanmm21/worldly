@@ -213,7 +213,11 @@ function brokenPlace(data: GameContent, place: Place): string | undefined {
   const camps = [...layout.camps, layout.checkpoint?.camp, layout.hidden?.camp].filter(
     (c) => c !== undefined,
   );
-  const spots = [...layout.spots, ...camps.flatMap((c) => c.spots)].map((s) => s.id);
+  const spots = [
+    ...layout.spots,
+    ...camps.flatMap((c) => c.spots),
+    ...layout.buildings.flatMap((b) => b.inside?.spots ?? []),
+  ].map((s) => s.id);
   if (spot !== undefined && !spots.includes(spot)) {
     return `is at the spot "${spot}", which "${settlement}" does not have. It has: ${spots.join(', ')}.`;
   }

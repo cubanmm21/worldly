@@ -1,0 +1,193 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-bessa",
+  "title": "Bessa Croll",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "muster-bessa"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "\"We're full. I mean we're... oh, it's you.\" Bessa Croll puts down the jug she was holding like a club. \"Come round this side. They don't like it when we stand together.\"\n\nBehind her in the taproom there's a good deal of laughing, of the sort that has somebody else's beer in it.",
+      "choices": [
+        {
+          "id": "help",
+          "text": "Carry the tray for her",
+          "goto": "help"
+        },
+        {
+          "id": "press",
+          "text": "\"What did you tell them about the raids?\"",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 13,
+            "success": "told",
+            "failure": "untold"
+          }
+        },
+        {
+          "id": "ale",
+          "text": "\"The Captain has sent you a barrel. For the village.\"",
+          "when": [
+            {
+              "flag": "a1-vane-favour-ale"
+            }
+          ],
+          "once": true,
+          "goto": "barrel"
+        },
+        {
+          "id": "go",
+          "text": "\"I only came to see you were all right.\"",
+          "end": true
+        }
+      ]
+    },
+    "help": {
+      "text": "You go in with it, and out with it, and in again. An officer thanks you without seeing you. When you come back, she has stopped twisting her apron.\n\n\"They're no trouble,\" says Bessa. \"That's what's so... they're no trouble. And I've got nothing left to give them after Thursday, and I keep smiling.\"",
+      "effects": [
+        {
+          "setFlag": "a1-helped-bessa"
+        }
+      ],
+      "choices": [
+        {
+          "id": "raids",
+          "text": "\"Did they ask you about the raids?\"",
+          "goto": "told"
+        },
+        {
+          "id": "go",
+          "text": "Leave her with the empty tray",
+          "end": true
+        }
+      ]
+    },
+    "told": {
+      "text": "\"One did. He was laughing. 'What do they take, your monsters? The pies?'\"\n\nShe looks at the cellar door. \"They took the door knocker. They took the cat's dish, and the rope off the well, and my wedding spoons. They come from the north, at night, and they take everything, {name}. Not just what you eat. It's as though they were going to set up house.\"",
+      "effects": [
+        {
+          "setFlag": "a1-bessa-told"
+        }
+      ],
+      "choices": [
+        {
+          "id": "did",
+          "text": "\"Did you tell him that?\"",
+          "goto": "tried"
+        },
+        {
+          "id": "go",
+          "text": "\"They'll know tomorrow.\"",
+          "end": true
+        }
+      ]
+    },
+    "tried": {
+      "text": "\"I said that it was the pies,\" says Bessa.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Squeeze her hand",
+          "end": true
+        }
+      ]
+    },
+    "untold": {
+      "text": "\"Oh, you know,\" says Bessa, too brightly, and looks over your shoulder at a red sleeve. \"This and that.\"",
+      "choices": [
+        {
+          "id": "help",
+          "text": "Carry the tray for her",
+          "goto": "help"
+        },
+        {
+          "id": "go",
+          "text": "Try again when it's quieter",
+          "end": true
+        }
+      ]
+    },
+    "barrel": {
+      "text": "\"For us?\" She reads the slip, and turns it over, and looks for the trick on the back.\n\n\"He says it's a barrel,\" you say.\n\nBessa begins to laugh. It goes on slightly too long. \"I'll tell them it's to be drunk sitting down,\" she says, wiping her eyes. \"Like at a wedding.\"",
+      "effects": [
+        {
+          "setFlag": "a1-bessa-has-barrel"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Save me a cup.\"",
+          "end": true
+        }
+      ]
+    },
+    "hub": {
+      "text": "\"Officers on that side,\" says Bessa, \"and nobody on this one. I've never had such a quiet full house.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a1-bessa-has-barrel"
+            }
+          ],
+          "text": "There are three farmers on the bench by the door, each with a cup, all sitting up very straight. It's the first time you've seen them here since the army came.\n\n\"I had to tell them it was orders,\" Bessa whispers."
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "text": "Carry the tray for her",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-helped-bessa"
+              }
+            }
+          ],
+          "goto": "help"
+        },
+        {
+          "id": "raids",
+          "text": "\"Did any of them ask you about the raids?\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-bessa-told"
+              }
+            }
+          ],
+          "goto": "told"
+        },
+        {
+          "id": "barrel",
+          "text": "\"The Captain has sent you a barrel. For the village.\"",
+          "when": [
+            {
+              "flag": "a1-vane-favour-ale"
+            },
+            {
+              "not": {
+                "flag": "a1-bessa-has-barrel"
+              }
+            }
+          ],
+          "goto": "barrel"
+        },
+        {
+          "id": "go",
+          "text": "\"Chin up, Bessa.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}

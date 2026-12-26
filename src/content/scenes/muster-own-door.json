@@ -1,0 +1,68 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-own-door",
+  "title": "Your Own Door",
+  "start": "see",
+  "passages": {
+    "see": {
+      "text": "Somebody has written 19 on your door.\n\nIt's done neatly, at the height of the eyes. The nine has a small tail on it, like a cat's.",
+      "effects": [
+        {
+          "setFlag": "a1-saw-chalk-numbers"
+        },
+        {
+          "setFlag": "a1-own-door"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rub",
+          "text": "Rub it out with your sleeve",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-rubbed-chalk"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "setFlag": "a1-rubbed-chalk"
+            }
+          ],
+          "goto": "rub"
+        },
+        {
+          "id": "leave",
+          "text": "Leave it. It's only chalk",
+          "goto": "leave"
+        },
+        {
+          "id": "in",
+          "text": "Go on past it",
+          "end": true
+        }
+      ]
+    },
+    "rub": {
+      "text": "It comes away easily. It leaves a pale place in the shape of itself, and chalk on your sleeve.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on",
+          "end": true
+        }
+      ]
+    },
+    "leave": {
+      "text": "You've painted this door twice, and fallen out of it once. It has never needed a number before. Everybody knew whose it was.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on",
+          "end": true
+        }
+      ]
+    }
+  }
+}

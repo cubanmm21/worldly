@@ -78,6 +78,62 @@ yet. Not like this."
 | **Stowbridge**, a small town on the south road | The lodge. The hero comes from here at the start |
 | **Kingstead**, a village to the east | Its people have made a quiet bargain with the goblins |
 
+## Places the story needs
+
+What the words of `road` and `muster` name, so it must be there to be seen. `[east, north]` in
+metres in the frame of the settlement named; a name is a spot of `layouts.json`. A builder who moves
+something moves the numbers in `residents.json`, `points.json`, and `cues.json`, or gives the spot a
+name and uses that.
+
+**The south road** (frame of Ashfield; Stowbridge is at `[0, -400]`)
+
+| Where | What must be there | Used by |
+|---|---|---|
+| `[0, -325]` | The hero begins here, on the road, looking north. Stowbridge's last roofs behind | the start |
+| `[-9, -281]` | Room at the roadside for a rider. **Missing:** the horse | `road-rider` |
+| `[1, -262]` | Two soldiers who rest beside the last cart of the halted column | `road-soldiers` |
+| `[2, -246]` | **The halt:** the column (`road-column`) stands on the road from 244 m back, and the Captain and Lieutenant Hest beside its head. It breaks up once the hero has seen home | `road-vane` |
+| `[0, -222]` | **The rise**, the top of the road, 40 m before the checkpoint. It is only 2 m above the road behind it and less than half a metre above Ashfield: **still to be raised**, so that chimneys, the square, the tithe barn, and the scorched north fields are seen from it | `road-rise` |
+
+**Ashfield**
+
+| Where | What must be there | Used by |
+|---|---|---|
+| `hero-door` | The hero's own house (`hero-house`): a painted door with the chalk number **19** beside it at eye height | `muster-own-door` |
+| Every house door | A chalk number at eye height, neat, not in the order of the lane | the clerk, remarks |
+| `requisition-clerk` | A table with a ledger and a flat box with a lid | `muster-pry` |
+| `board` | Two printed notices, large, and the village's own small ones pushed into a corner | `muster-board` |
+| `shrine` | Untouched by the soldiers. The door open a hand's width, a candle inside. The two watchers do not go in | `muster-pellam`, `muster-edda` |
+| `inn`, `smithy`, `stables`, `tithe-barn` | As now. Officers outside the inn, a line of horses at the smithy, a seal on the barn | Bessa, Hobb, Rhys |
+| `[-22, 137]` | **Burnt ground** in the scorched field: small splayed prints in the ash, going in light from the north and out again deep | `muster-field-prints`, Calt at dusk (`[-21, 133]`) |
+| `[-13, 153]` | **A boundary stone** at the edge of that field and a lane, half out of its hole, with a lantern and a crowbar beside it (from dusk) | `muster-avice` |
+| `squad-seat-1` to `-10` | Seven people around one fire, a little apart, at the outer edge: a drum with a hole, a log, a pot, a surgeon's box, a mended fence nearby | Calt and the six |
+| `hall-table-corner` | Inside the hall, the elder's corner: a crate to sit on (his own chair with a cushion after `a1-vane-favour-chair`), an oilskin case by the wall, and notches in the edge of the table | `muster-elder` |
+| `ketch-farm`, `maud-house` | The homes of Jory and Nell, and of Maud and Tib | theirs |
+| `pavilion-front` | The Captain's tent with a map table, two chairs, a lamp in the evening | `muster-vane-evening` |
+
+**The land around**
+
+| Where | What must be there | Used by |
+|---|---|---|
+| `[70, 262]`, north of the crest | **The edge of the wood:** bushes thick enough to hide someone, the first trees, a brace of something hanging | `wild-sela` |
+| `[-48, 262]`, where the trees begin | **The goat stake:** a stake, a trodden ring, cut ropes (one with a small blue bell), a log to sit on, prints leading in under the trees | `king-stake` |
+
+**Stowbridge** (`place-65`; positions are in its own frame)
+
+| Where | What must be there | Used by |
+|---|---|---|
+| `lodge-desk`, `lodge-bench` | **The lodge** of the Adventurers' Company: a bench at the door, inside a desk with a ledger. It stands | `resident-odile`, `stow-garrick` |
+| `well-edge` | A well with an edge to sit on and dust around it. It stands | `stow-joan` |
+| `inn-corner`, `stable-horse` | A corner of the yard out of the wind; the rider's horse in the stable | `stow-rider` |
+
+**Kingstead** (`place-67`)
+
+| Where | What must be there | Used by |
+|---|---|---|
+| `goat-wall` | **A goat pen** with a low wall to sit on, too large for the goats in it. Not one burnt thing in the whole village: that is what gives it away. Bryony's mother is Sib Harrow, who bakes too much lately | `king-goatherd` |
+| `reeve-yard` | The reeve's house and yard. His wife Alys keeps the door | `king-reeve` |
+
 ## Places the story needs: the wood and after
 
 What the chapters from `briefing` to `after` ask of the world. All sites and spots exist in
@@ -162,7 +218,7 @@ number in its `title`'s note, so that nothing is lost.
 From the moment the hero tells Calt that they are ready (flag `a1-ready`) the main quest is one chain:
 **chapters** (`briefing`, `march`, `wood`, `recon`, `hollow`, `silence`, `walk`, `hill`, `ash`, `after`),
 **stages** of `the-silent-village`, and **cues**, which start a scene when the hero comes to a place.
-`src/content/prologue.test.ts` walks it to the end in seven ways. Whoever changes a name finds out there.
+`src/content/prologue.test.ts` walks the whole Prologue, from the first step to the last word, in seven ways. Whoever changes a name finds out there.
 
 - **The clock.** Day 1 briefing and march, 2 trees and ford, 3 pit and stake, 4 the fight at dawn, 5 the
   way back, 6 the hill at dusk. Every bed sets the hour; cues move it on to dusk, never back.
@@ -206,6 +262,42 @@ So that everyone building at the same time means the same thing.
   `a1-calt-bond-1` to `-3`.
 - **Sites:** `south-rise`, `crest`, `north-road`, `first-camp`, `stripped-trees`, `ford`, `second-camp`,
   `buried-fire`, `the-stake`, `last-camp`, `rooks-hollow`, `dark-fields`, `cold-camp` (that of the Few).
+
+### What the first half holds
+
+`src/content/prologueOne.test.ts` walks all of it with the real rules.
+
+| Bible | Scenes |
+|---|---|
+| S00 | `road-home`, `road-soldiers` |
+| S01 | `road-rider` |
+| S02 | `road-vane` |
+| S03 | `road-rise` |
+| S04 | `muster-checkpoint`, `muster-pry`, `muster-hest`, `muster-rhys`, `muster-quartermaster` |
+| S05 | `muster-elder`, `muster-maud`, `muster-tib`, `muster-jory`, `muster-nell`, `muster-bessa`, `muster-hobb`, `muster-own-door`, `muster-board` |
+| S06 | `muster-calt`, `muster-calt-field`, `muster-mara`, `muster-pell`, `muster-joss`, `muster-dorran`, `muster-wen`, `muster-had` |
+| S07 | `muster-vane-evening` |
+| S08 | `muster-mast`, `muster-scout`, and the end of `muster-calt` |
+
+- **More people:** `dispatch-rider`, `udall` and `cobb` (soldiers at the cart), `checkpoint-sergeant`,
+  `a-scout`, `sibley` (quartermaster), `tib-fennick` (Maud's grandchild), `pellam` (keeps the
+  shrine), `edda-attwood`, `avice-dunmore`; in Stowbridge `joan-tull`; in Kingstead `bryony`
+  (goatherd) and `wymond-pyke` (reeve).
+- **Side quests:** `blue-wheel` and `more-hands`; `a-pass-and-a-calling`; `the-goats-of-kingstead`
+  (speak, sell, or follow the prints); `sela-s-fine` (pay, or read the articles); `pigs-at-prayer`
+  (pigs hidden in the shrine from the quartermaster); `a-fourth-bearer` (a coffin and three
+  bearers); `the-boundary-stone` (an old woman, a lantern, and the size of her tithe);
+  `a-letter-for-joan` (read it as it is, or kinder).
+- **Papers:** `form-reply`, `joans-letter`. **Chapters:** `road`; `muster` begins at `p-saw-home`.
+- **The main quest** goes `column`, `rise`, `clerk`, `hest`, `calt`, `ready`, and is ready for the
+  second half at the flag `a1-ready`.
+- **Flags worth remembering later:** `p-told-vane-raids`, `-letters`, `-good`, `-elder`, `-nothing`;
+  `a1-vane-evening`, `a1-vane-names-learned`, `a1-vane-favour-chair`, `-ale`, `-hobb`, `-none`;
+  `a1-writ-filed`, `a1-writ-copied`, `a1-knows-elder-tally`, `a1-saw-few-scouts`; `a1-joss-ribbon`,
+  `a1-calt-family`; `a1-jory-promised` or `-honest`, `a1-promised-jory-nell`; `kingstead-spoke`,
+  `-paid`, `-tracked`, `a1-has-blue-bell`; `joan-told-truth` or `-kindly`; `a1-pigs-safe` or
+  `-taken`; `a1-stone-moved`; `a1-calling-from-christian`, `-jake`, `-mara`, or
+  `a1-calling-declined`.
 
 ## Companions
 

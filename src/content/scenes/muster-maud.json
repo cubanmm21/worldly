@@ -1,0 +1,127 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "muster-maud",
+  "title": "Maud Fennick",
+  "start": "hail",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a1-herbs-taken"
+        }
+      ],
+      "passage": "after"
+    },
+    {
+      "when": [
+        {
+          "heard": "muster-maud"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hail": {
+      "text": "Maud Fennick has hold of your sleeve before you've seen her. Something dry and sweet-smelling goes into your hand, and she folds your fingers over it. She looks to see who's watching.\n\n\"Someone should take them,\" she says.",
+      "effects": [
+        {
+          "setFlag": "a1-met-maud"
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take them",
+          "goto": "take"
+        },
+        {
+          "id": "what",
+          "text": "\"What are they for?\"",
+          "goto": "what"
+        },
+        {
+          "id": "no",
+          "text": "\"Keep them, Maud. You'll need them.\"",
+          "goto": "keep"
+        }
+      ]
+    },
+    "take": {
+      "text": "She pats the hand, twice, as she did when you were small and had burned it. She looks north, over the roofs. She doesn't look at the soldiers at all.\n\nThen she's gone, very fast, for a woman with that hip.",
+      "effects": [
+        {
+          "setFlag": "a1-herbs-taken"
+        },
+        {
+          "practise": {
+            "skill": "medicine",
+            "amount": 1
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Put them away safe",
+          "end": true
+        }
+      ]
+    },
+    "what": {
+      "text": "\"You'll know,\" says Maud, \"or somebody will. There's enough there for...\" She stops, and you see her not finish counting. \"There's enough.\"",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take them",
+          "goto": "take"
+        },
+        {
+          "id": "no",
+          "text": "\"Keep them. You'll need them.\"",
+          "goto": "keep"
+        }
+      ]
+    },
+    "keep": {
+      "text": "\"I'm eighty-one,\" says Maud. \"What I need is for somebody to take them.\"\n\nShe holds them out again. Her hand is shaking a little. It isn't from age.",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take them",
+          "goto": "take"
+        },
+        {
+          "id": "go",
+          "text": "Shake your head, gently",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "Maud sees you coming. She has the bundle out already.",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take it this time",
+          "goto": "take"
+        },
+        {
+          "id": "go",
+          "text": "Go by",
+          "end": true
+        }
+      ]
+    },
+    "after": {
+      "text": "\"Dry place?\" says Maud. \"Not the bottom of the bag?\"\n\nYou show her. She nods, and goes back to not watching the soldiers.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Dry place, Maud.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}

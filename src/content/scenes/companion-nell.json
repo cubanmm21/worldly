@@ -1,0 +1,173 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "companion-nell",
+  "title": "Nell Ketch",
+  "start": "hub",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "companion-nell"
+        }
+      ],
+      "passage": "hub"
+    }
+  ],
+  "passages": {
+    "hub": {
+      "text": "\"Is it time?\" says Nell. \"It's not time. I'm ready, though. If you were wondering.\"",
+      "choices": [
+        {
+          "id": "laugh",
+          "text": "\"You laughed at Attwood's burying.\"",
+          "when": [
+            {
+              "quest": "a-fourth-bearer",
+              "is": "done"
+            }
+          ],
+          "once": true,
+          "goto": "laugh"
+        },
+        {
+          "id": "fight",
+          "text": "\"What will you do if there's a fight?\"",
+          "once": true,
+          "goto": "fight"
+        },
+        {
+          "id": "old",
+          "text": "\"Do you remember the well, that winter?\"",
+          "once": true,
+          "goto": "old"
+        },
+        {
+          "id": "others",
+          "text": "\"What do you make of the others?\"",
+          "when": [
+            {
+              "any": [
+                {
+                  "companion": "idony-marsh",
+                  "is": "with"
+                },
+                {
+                  "companion": "garrick-stoll",
+                  "is": "with"
+                },
+                {
+                  "companion": "sela-thorne",
+                  "is": "with"
+                }
+              ]
+            }
+          ],
+          "once": true,
+          "goto": "others"
+        },
+        {
+          "id": "part",
+          "text": "\"Go home to Jory for a while.\"",
+          "when": [
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
+          "goto": "part"
+        },
+        {
+          "id": "go",
+          "text": "\"Not yet, Nell.\"",
+          "end": true
+        }
+      ]
+    },
+    "laugh": {
+      "text": "\"It was Pellam! He was carrying her, and there was straw down his neck, and he grunted, and something grunted back.\" She's off again. Then she's not. \"I loved her, you know. She let me read the bit about foot-rot at Midwinter, instead of the psalm. I don't know why it comes out like that. It just all goes to the same door.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"She'd have laughed, too.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "fight": {
+      "text": "\"Something. I'll do something.\" \"I stood behind Jory, that time. He'd the fork, and I had a jug. And I thought, if one comes in, I'll throw it, and none came in. I've been holding that jug ever since.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"Then I'll tell you when to throw it.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "old": {
+      "text": "\"You let me do your turn with the axe. You said you were cold.\" She gives you a shove. \"You weren't cold. I'd just said nobody ever let me. I was eight, I wasn't stupid.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"I was very cold.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "others": {
+      "text": "\"They're mad. I love them.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "companion": "garrick-stoll",
+              "is": "with"
+            }
+          ],
+          "text": "\"Garrick lets me carry his spare boots, and calls it training. He says I've the makings of a corporal. I said was that good, and he said, 'No.'\""
+        },
+        {
+          "when": [
+            {
+              "companion": "sela-thorne",
+              "is": "with"
+            }
+          ],
+          "text": "\"Sela gave me half a rabbit, and never said a word about where it had been. I think we're engaged.\""
+        },
+        {
+          "when": [
+            {
+              "companion": "idony-marsh",
+              "is": "with"
+            }
+          ],
+          "text": "\"Idony asked me how to spell the noise I make. When I laugh. She's serious. We've got it down to two different ones.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"You're enjoying this.\"",
+          "goto": "hub"
+        }
+      ]
+    },
+    "part": {
+      "text": "\"I'll see to Da, then.\" She has gone four steps before she turns round. \"You will come and get me. I'm not asking. I'm saying it so that you'll have heard it.\"",
+      "effects": [
+        {
+          "leave": "nell-ketch"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I heard it.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}
