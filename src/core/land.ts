@@ -58,7 +58,7 @@ const SEA_FLOOR = -16;
 const TOWN_MIN_LEVEL = 2.4;
 
 /** Half the width of the levelled strip under each kind of road, and where its banks end. */
-const ROAD_HALF_WIDTH = { road: 2.6, track: 1.7 } as const;
+export const ROAD_HALF_WIDTH = { road: 2.6, track: 1.7 } as const;
 const ROAD_BANK = 13;
 
 /** Water deeper than this cannot be walked through. */
@@ -125,6 +125,12 @@ export class Land {
   /** The height of the ground, in metres above the sea. Below 0 it is under water. */
   heightAt(x: number, z: number): number {
     return this.#withRoad(x, z, this.#roadIndex.nearest(x, z));
+  }
+
+  /** The height of the earth itself: like `heightAt`, but under bridges instead of on them. */
+  bedAt(x: number, z: number): number {
+    const hit = this.#roadIndex.nearest(x, z);
+    return this.#withRoad(x, z, hit?.bridge ? undefined : hit);
   }
 
   /** Everything about the ground at a spot. */
@@ -263,6 +269,11 @@ export class Land {
   #withRoad(x: number, z: number, hit: RoadHit | undefined): number {
     const [height, levelled] = this.#levelled(x, z);
     if (!hit) return height;
+    // A bridge has edges: beside it is the water, not a bank.
+    if (hit.bridge) {
+      const onDeck = hit.distance <= ROAD_HALF_WIDTH[hit.kind] + 0.3;
+      return onDeck ? Math.max(height, hit.height) : height;
+    }
     const onRoad = smoothstep(ROAD_BANK, ROAD_HALF_WIDTH[hit.kind], hit.distance) * (1 - levelled);
     return height + (hit.height - height) * onRoad;
   }

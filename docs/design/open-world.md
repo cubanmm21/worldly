@@ -85,6 +85,32 @@ Zoomed out, clicking a settlement the player has been to, or one a road leads
 to from here, offers to travel there. The party goes by road, hours pass, and
 encounters can stop them on the way. Ships sail between harbours.
 
+## Handcrafted places
+
+The world is generated, but the main story is written. The two meet in
+**story places**: handcrafted towns, dungeons, characters, and set pieces that
+every world must contain.
+
+- A story place is data in `src/content/`: its layout, its people, its scenes,
+  and **what kind of spot it needs** (terrain, distance from the start, near a
+  coast, in the capital's country). World generation finds the best spot for
+  each and builds the land around it. A world that cannot hold them all is
+  generated again.
+- Scenes and quests name places by **role** ("the capital", "the old
+  monastery"), and the text gets the name that world gave it.
+- A test generates many worlds and checks that every story place is present
+  and can be reached.
+- Story places are built with M5 (quests) and M7 (the main story).
+
+### Keeping the world large
+
+- The far map must not give the world away. Beyond what the party has seen or
+  heard of there is only blank parchment, and the camera zooms out only as far
+  as the known world reaches.
+- The opening starts from the hero's own country, not from the whole world.
+- Landmarks that can be seen from afar and are worth the walk matter more than
+  size. Every hour of walking should bring something into view.
+
 ## How it is built
 
 | Part | Where | Job |

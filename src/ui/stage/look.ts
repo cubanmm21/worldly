@@ -1,0 +1,252 @@
+/**
+ * The look: what every surface in the 3D world has in common. `dress` adds it
+ * to a three.js material: haze in the distance, fog of war, muted colours
+ * where the player is not looking, and wind for things that sway.
+ *
+ * All dressed materials share one set of values (`Look`), so the sky, the
+ * fog, and the wind change everywhere at once.
+ *
+ * Depends on: three.js, core/fog.ts and core/land.ts (sizes).
+ */
+import {
+  Color,
+  DataTexture,
+  LinearFilter,
+  RedFormat,
+  Vector2,
+  Vector3,
+  type Material,
+} from 'three';
+import { FOG_COLUMNS, FOG_ROWS, isSeen, SIGHT } from '../../core/fog';
+import { LAND_HEIGHT, LAND_WIDTH } from '../../core/land';
+
+/** Values shared by every dressed material. Change `.value`; it applies at once. */
+export interface Look {
+  /** Seconds since the stage opened. */
+  readonly uTime: { value: number };
+  /** Where the player stands. */
+  readonly uPlayer: { value: Vector3 };
+  /** Which squares have been seen: 1 seen, 0 not, with soft edges. */
+  readonly uSeen: { value: DataTexture };
+  /** 0 on the ground, 1 when the camera is so high that the world is a map. */
+  readonly uMap: { value: number };
+  /** 0 by day, 1 at night. Windows and lamps glow by it. */
+  readonly uNight: { value: number };
+  /** The colour far things fade into, and how thick the haze is per metre. */
+  readonly uHaze: { value: Color };
+  readonly uHazeDensity: { value: number };
+  /** The colour of land nobody has seen. */
+  readonly uMist: { value: Color };
+  /** The direction and strength of the wind. */
+  readonly uWind: { value: Vector2 };
+  /** 1 to open a gap in things that stand between the camera and the player. */
+  readonly uReveal: { value: number };
+  /** 1 to use fog of war; 0 shows everything (the gallery). */
+  readonly uShroud: { value: number };
+}
+
+/** Creates the shared values, for a world nobody has seen any of. */
+export function createLook(): Look {
+  const seen = new DataTexture(
+    new Uint8Array(FOG_COLUMNS * FOG_ROWS),
+    FOG_COLUMNS,
+    FOG_ROWS,
+    RedFormat,
+  );
+  seen.magFilter = LinearFilter;
+  seen.minFilter = LinearFilter;
+  seen.unpackAlignment = 1;
+  seen.needsUpdate = true;
+  return {
+    uTime: { value: 0 },
+    uPlayer: { value: new Vector3() },
+    uSeen: { value: seen },
+    uMap: { value: 0 },
+    uNight: { value: 0 },
+    uHaze: { value: new Color('#c9cdbf') },
+    uHazeDensity: { value: 0.0016 },
+    uMist: { value: new Color('#d9cba6') },
+    uWind: { value: new Vector2(0.8, 0.45) },
+    uReveal: { value: 0 },
+    uShroud: { value: 1 },
+  };
+}
+
+/** Copies the explored squares from the game state into the look. */
+export function showExplored(look: Look, explored: readonly number[]): void {
+  const { image } = look.uSeen.value;
+  const data = image.data as Uint8Array;
+  for (let row = 0; row < FOG_ROWS; row++) {
+    for (let column = 0; column < FOG_COLUMNS; column++) {
+      data[row * FOG_COLUMNS + column] = isSeen(explored, column, row) ? 255 : 0;
+    }
+  }
+  look.uSeen.value.needsUpdate = true;
+}
+
+/** GLSL shared by every dressed material: values and helper functions. */
+export const LOOK_GLSL = /* glsl */ `
+uniform float uTime;
+uniform vec3 uPlayer;
+uniform sampler2D uSeen;
+uniform float uMap;
+uniform float uNight;
+uniform vec3 uHaze;
+uniform float uHazeDensity;
+uniform vec3 uMist;
+uniform float uShroud;
+uniform float uReveal;
+
+float lookHash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float lookNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(lookHash(i), lookHash(i + vec2(1.0, 0.0)), u.x),
+             mix(lookHash(i + vec2(0.0, 1.0)), lookHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+/** Opens a dotted gap around the line from the camera to the player. */
+void reveal(vec3 world, vec3 eye) {
+  if (uReveal < 0.5) return;
+  vec3 line = uPlayer + vec3(0.0, 1.0, 0.0) - eye;
+  float far = length(line);
+  line /= far;
+  float along = dot(world - eye, line);
+  if (along > far - 1.6 || world.y < uPlayer.y + 0.35) return;
+  float aside = length(world - eye - line * along) - 1.1;
+  float dots = fract(dot(floor(gl_FragCoord.xy / 2.0), vec2(0.5, 0.25))) + 0.12;
+  if (aside < dots * 1.8) discard;
+}
+
+/** Haze, then fog of war, on a finished colour. */
+vec3 applyLook(vec3 colour, vec3 world, vec3 eye) {
+  float away = distance(world, eye);
+  // Haze thins with height above the ground, and is left out of the map view.
+  float haze = (1.0 - exp(-away * uHazeDensity)) * (1.0 - uMap);
+  colour = mix(colour, uHaze, haze * 0.92);
+  if (uShroud > 0.5) {
+    vec2 at = world.xz / vec2(${LAND_WIDTH.toFixed(1)}, ${LAND_HEIGHT.toFixed(1)});
+    // The edge of the known world wavers and drifts a little.
+    vec2 drift = vec2(lookNoise(world.xz * 0.031 + uTime * 0.05),
+                      lookNoise(world.xz * 0.031 + 40.0 - uTime * 0.04)) - 0.5;
+    float seen = texture2D(uSeen, at + drift * 0.0035).r;
+    seen = smoothstep(0.32, 0.72, seen + (lookNoise(world.xz * 0.12) - 0.5) * 0.16);
+    // Out of sight, the world is as it is remembered: muted and dim.
+    float gone = smoothstep(${(SIGHT * 0.95).toFixed(1)}, ${(SIGHT * 1.5).toFixed(1)}, distance(world.xz, uPlayer.xz));
+    float grey = dot(colour, vec3(0.3, 0.55, 0.15));
+    colour = mix(colour, mix(vec3(grey), colour, 0.52) * 0.86 + uMist * 0.05, gone * mix(0.85, 0.0, uMap));
+    float cloud = lookNoise(world.xz * 0.02 + uTime * 0.03) * 0.6 + lookNoise(world.xz * 0.006) * 0.4;
+    vec3 mist = uMist * (0.9 + 0.16 * cloud);
+    colour = mix(mist, colour, seen);
+  }
+  return colour;
+}
+`;
+
+/** How a material differs from the usual look. */
+export interface DressOptions {
+  /** How far things sway, in metres, for each metre of height above their base. */
+  readonly sway?: number;
+  /** GLSL that changes `diffuseColor` before lighting. */
+  readonly paint?: string;
+  /** GLSL that changes `totalEmissiveRadiance`, such as light from windows. */
+  readonly glow?: string;
+  /** GLSL that changes `normal`, for ripples and the like. */
+  readonly normals?: string;
+  /** True for things that never hide the player, such as the ground. */
+  readonly neverHides?: boolean;
+  /** More GLSL declarations for the vertex and fragment shaders. */
+  readonly vertexHead?: string;
+  readonly fragmentHead?: string;
+  /** GLSL run in the vertex shader, where `transformed` can be changed. */
+  readonly vertex?: string;
+  /** More uniforms, by name. */
+  readonly uniforms?: Record<string, { value: unknown }>;
+}
+
+/**
+ * Adds the shared look to a built-in three.js material and returns it. In
+ * `paint` and `glow`, `vWorld` is the position in the world, in metres.
+ */
+export function dress<M extends Material>(material: M, look: Look, options: DressOptions = {}): M {
+  const {
+    sway = 0,
+    paint = '',
+    glow = '',
+    vertexHead = '',
+    fragmentHead = '',
+    vertex = '',
+    normals = '',
+    neverHides = false,
+  } = options;
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, look, options.uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vWorld;
+        uniform float uTime;
+        uniform vec2 uWind;
+        ${vertexHead}`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        ${
+          sway > 0
+            ? `{
+          vec4 root = vec4(0.0, 0.0, 0.0, 1.0);
+          #ifdef USE_INSTANCING
+            root = instanceMatrix * root;
+          #endif
+          root = modelMatrix * root;
+          float gust = sin(uTime * 1.3 + root.x * 0.13 + root.z * 0.09) * 0.6
+                     + sin(uTime * 2.9 + root.x * 0.41 + position.y * 0.7) * 0.4;
+          transformed.xz += uWind * (gust * 0.5 + 0.35) * max(position.y, 0.0) * ${sway.toFixed(4)};
+        }`
+            : ''
+        }
+        ${vertex}`,
+      )
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        {
+          vec4 spot = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            spot = instanceMatrix * spot;
+          #endif
+          vWorld = (modelMatrix * spot).xyz;
+        }`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vWorld;
+        ${LOOK_GLSL}
+        ${fragmentHead}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>\n${neverHides ? '' : 'reveal(vWorld, cameraPosition);'}\n${paint}`,
+      )
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${normals}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glow}`)
+      .replace(
+        '#include <opaque_fragment>',
+        `#include <opaque_fragment>
+        gl_FragColor.rgb = applyLook(gl_FragColor.rgb, vWorld, cameraPosition);`,
+      );
+  };
+  // Materials with the same code share one compiled program.
+  material.customProgramCacheKey = () =>
+    [sway, neverHides, paint, normals, glow, vertexHead, fragmentHead, vertex].join('|');
+  return material;
+}

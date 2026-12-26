@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Land, METRES, WADING_DEPTH } from './land';
 import { testContent } from './testFixtures';
 import { doorOf } from './townPlan';
+import { findWay } from './wayfinding';
 import { generateWorld } from './worldgen';
 
 const cultures = Object.values(testContent.cultures);
@@ -89,6 +90,24 @@ describe('town plans', () => {
     const { settlement } = land.towns[0] ?? expect.fail('no towns');
     expect(again.planOf(settlement.id).buildings).toEqual(land.planOf(settlement.id).buildings);
   });
+});
+
+it('finds a way around a building', () => {
+  const town = land.towns.find((t) => t.settlement.kind === 'town') ?? expect.fail('no town');
+  const plan = land.planOf(town.settlement.id);
+  const inn = plan.buildings.find((b) => b.use === 'inn') ?? expect.fail('no inn');
+  const from = doorOf(inn);
+  const way = findWay(land, from, { x: town.x, z: town.z });
+  const end = way[way.length - 1];
+  expect(end).toEqual({ x: town.x, z: town.z });
+  let at = from;
+  for (const step of way) {
+    expect(land.canWalk(at.x, at.z, step.x, step.z)).toBe(true);
+    at = step;
+  }
+  // Toward the middle of the building it stops at the wall.
+  const toWall = findWay(land, { x: town.x, z: town.z }, inn);
+  expect(toWall.length).toBeGreaterThan(0);
 });
 
 it('refuses the open sea and the edge of the world', () => {

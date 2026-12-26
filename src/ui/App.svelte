@@ -105,6 +105,21 @@
     box-shadow: inset 0 0 3.5rem rgb(58 42 30 / 0.22);
   }
 
+  /* A smaller sheet of parchment, laid over the 3D world. */
+  .desk :global(.panel) {
+    box-sizing: border-box;
+    padding: 1.1rem 1.4rem;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgb(255 255 255 / 0.2), transparent 50%), var(--parchment);
+    border: 1px solid var(--leather);
+    border-radius: 0.3rem;
+    box-shadow:
+      0 0.75rem 2.5rem rgb(0 0 0 / 0.5),
+      inset 0 0 2.5rem rgb(58 42 30 / 0.2),
+      inset 0 0 0 4px var(--parchment),
+      inset 0 0 0 5px var(--edge);
+  }
+
   @media (min-width: 64rem) {
     .desk :global(.book.spread) {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

@@ -1,213 +1,193 @@
 <!--
-  The game itself, on an open book. The right page is the story: a scene, a
-  journey, or a settlement. The left page is the companion page, with a tab
-  for the map and each other thing the player keeps track of. On a narrow
-  window there is one page, and the story is a tab like the others.
+  The game itself: the 3D world fills the screen, and everything else lies
+  over it. Dialogue sits along the bottom, news fades in at the side, and the
+  character sheet and the menu open as panels.
 
-  To add a companion page: add it to `TABS` and to the {#if} chain below.
+  To add a panel: add it to `PANELS` and to the {#if} chain below.
 
-  Depends on: game.svelte.ts (the session), the page components, and core
-  (time.ts, reducer.ts through the session).
+  Depends on: WorldView (the 3D world), Dialogue, News, PlacePanel,
+  JourneyPanel, CharacterSheet, and game.svelte.ts (the session).
 -->
 <script lang="ts">
-  import { tick } from 'svelte';
-  import type { Action } from '../core/actions';
-  import { clockAt, partOfDay } from '../core/time';
   import CharacterSheet from './CharacterSheet.svelte';
+  import Dialogue from './Dialogue.svelte';
   import type { GameSession } from './game.svelte';
-  import JourneyView from './JourneyView.svelte';
-  import MapView from './MapView.svelte';
-  import PlaceView from './PlaceView.svelte';
-  import SceneView from './SceneView.svelte';
+  import JourneyPanel from './JourneyPanel.svelte';
+  import News from './News.svelte';
+  import PlacePanel from './PlacePanel.svelte';
+  import WorldView from './WorldView.svelte';
 
   /** The game session. */
   let { session }: { session: GameSession } = $props();
 
-  /** The companion pages, by tab. */
-  const TABS = [
-    { id: 'map', name: 'Map' },
-    { id: 'character', name: 'Character' },
-  ] as const;
+  /** Panels that open over the world, with the key for each. */
+  const PANELS = [{ id: 'character', name: 'Character', key: 'KeyC', shown: 'C' }] as const;
 
-  let tab = $state<(typeof TABS)[number]['id']>('map');
-  /** On a narrow window: true while the story shows instead of the companion page. */
-  let reading = $state(true);
+  let panel = $state<(typeof PANELS)[number]['id'] | 'menu' | undefined>();
+  /** The settlement clicked on the map, if any. */
+  let placeId = $state<string | undefined>();
 
-  /** The story page, focused after each action so readers start from the top. */
-  let story = $state<HTMLElement | undefined>(undefined);
-
-  const game = $derived(session.game);
-  const clock = $derived(game ? clockAt(game.hour) : undefined);
-
-  /** Performs an action, then returns the reader to the top of the story. */
-  async function act(action: Action): Promise<void> {
-    session.act(action);
-    reading = true;
-    await tick();
-    story?.focus({ preventScroll: true });
-    if (story && story.getBoundingClientRect().top < 0) story.scrollIntoView();
+  function onkeydown(event: KeyboardEvent): void {
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.code === 'Escape') {
+      if (placeId !== undefined) placeId = undefined;
+      else panel = panel === undefined ? 'menu' : undefined;
+      return;
+    }
+    const wanted = PANELS.find((p) => p.key === event.code)?.id;
+    if (wanted) panel = panel === wanted ? undefined : wanted;
   }
 </script>
 
-{#if game && clock}
-  <div class="book spread" class:reading>
-    <section class="page companion" aria-label="Companion pages">
-      <div class="pinned">
-        <div class="tabs" role="tablist">
-          {#each TABS as { id, name } (id)}
+<svelte:window {onkeydown} onpagehide={() => session.saveNow()} />
+
+{#if session.game}
+  <WorldView {session} onPlace={(id) => (placeId = id)}>
+    <nav class="bar" aria-label="Panels">
+      {#each PANELS as { id, name, shown } (id)}
+        <button aria-pressed={panel === id} onclick={() => (panel = panel === id ? undefined : id)}>
+          {name} <kbd>{shown}</kbd>
+        </button>
+      {/each}
+      <button aria-pressed={panel === 'menu'} onclick={() => (panel = 'menu')}>
+        Menu <kbd>Esc</kbd>
+      </button>
+    </nav>
+
+    <News {session} />
+
+    {#if session.problem}
+      <p class="problem" role="alert">{session.problem}</p>
+    {/if}
+
+    {#if placeId !== undefined && !session.game.scene}
+      <PlacePanel {session} {placeId} close={() => (placeId = undefined)} />
+    {/if}
+
+    {#if panel === 'character'}
+      <section class="panel side" aria-label="Character">
+        <CharacterSheet game={session.game} content={session.content} />
+      </section>
+    {:else if panel === 'menu'}
+      <div class="veil">
+        <section class="panel menu" aria-label="Menu">
+          <h1>Worldly</h1>
+          <button class="link-button" onclick={() => (panel = undefined)}>Resume</button>
+          <button class="link-button" onclick={() => (panel = 'character')}>Character</button>
+          {#if !session.game.scene && !session.game.journey}
             <button
-              role="tab"
-              aria-selected={tab === id}
-              class="tab"
-              class:open={tab === id}
-              onclick={() => (tab = id)}
+              class="link-button"
+              onclick={() => {
+                session.act({ type: 'sleep' });
+                panel = undefined;
+              }}
             >
-              {name}
+              Sleep for eight hours
             </button>
-          {/each}
-          <button class="tab story-tab" onclick={() => (reading = true)}>Back to the story</button>
-        </div>
-        {#if tab === 'map'}
-          <MapView {game} content={session.content} {act} />
-        {:else if tab === 'character'}
-          <CharacterSheet {game} content={session.content} />
-        {/if}
+          {/if}
+          <button class="link-button" onclick={() => void session.returnToTitle()}>
+            Save and leave to the title screen
+          </button>
+          <dl>
+            <dt>Walk</dt>
+            <dd>W A S D, or click the ground</dd>
+            <dt>Run</dt>
+            <dd>Shift</dd>
+            <dt>Talk, use</dt>
+            <dd>E, or click</dd>
+            <dt>Look farther, closer</dt>
+            <dd>Scroll. M jumps to the map</dd>
+            <dt>Turn the view</dt>
+            <dd>Drag with the right button</dd>
+          </dl>
+        </section>
       </div>
-    </section>
+    {/if}
 
-    <section class="page story" aria-label="Story">
-      <p class="when">
-        <span>
-          Day {clock.day}, {partOfDay(clock.hour)}.
-          <span class="season">{clock.season}, year {clock.year}</span>
-        </span>
-        <span>{game.silver} silver</span>
-        <button class="link-button companion-link" onclick={() => (reading = false)}>
-          Map and notes
-        </button>
-      </p>
-
-      {#if session.problem}
-        <p class="problem" role="alert">{session.problem}</p>
-      {/if}
-
-      <div class="text" tabindex="-1" bind:this={story}>
-        {#if session.mode === 'scene' && session.passage}
-          <SceneView passage={session.passage} notices={game.notices} {act} />
-        {:else if session.mode === 'journey'}
-          <JourneyView {game} {act} />
-        {:else}
-          <PlaceView {game} content={session.content} {act} />
-        {/if}
-      </div>
-
-      <footer>
-        <button class="link-button" onclick={() => void session.returnToTitle()}>
-          Close the book
-        </button>
-        <span class="quiet">Your story is saved as you go.</span>
-      </footer>
-    </section>
-  </div>
+    <JourneyPanel {session} />
+    <Dialogue {session} />
+  </WorldView>
 {/if}
 
 <style>
-  .tabs {
+  .bar {
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid var(--edge);
+    gap: 0.5rem;
   }
 
-  .tab {
-    padding: 0.2rem 0;
-    margin-bottom: -1px;
-    background: none;
-    border: none;
-    border-bottom: 3px solid transparent;
-    cursor: pointer;
-    font-variant-caps: small-caps;
-    letter-spacing: 0.06em;
-  }
-
-  .tab:hover {
-    color: var(--rust);
-  }
-
-  .tab.open {
-    border-bottom-color: var(--rust);
-  }
-
-  .story {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .when {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 1rem;
-    margin: 0 0 1rem;
-    padding-bottom: 0.25rem;
-    font-size: 0.95rem;
-    font-style: italic;
-    border-bottom: 1px solid var(--edge);
-  }
-
-  .season::first-letter {
-    text-transform: uppercase;
-  }
-
-  .season {
-    display: inline-block;
-  }
-
-  .text {
-    flex: 1;
-    max-width: 65ch;
-    font-size: 1.1rem;
-  }
-
-  .text:focus {
-    outline: none;
-  }
-
-  footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 1rem;
-    margin-top: 2rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--edge);
+  .bar button {
+    padding: 0.2rem 0.7rem;
     font-size: 0.9rem;
+    color: #f4e6bf;
+    background: rgb(43 33 24 / 0.55);
+    border: 1px solid rgb(244 230 191 / 0.35);
+    border-radius: 0.3rem;
+    cursor: pointer;
   }
 
-  /* One page at a time on a narrow window. */
-  @media (max-width: 63.99rem) {
-    .reading .companion,
-    .book:not(.reading) .story {
-      display: none;
-    }
+  .bar button:hover,
+  .bar button[aria-pressed='true'] {
+    background: var(--rust);
   }
 
-  @media (min-width: 64rem) {
-    .story-tab,
-    .companion-link {
-      display: none;
-    }
+  .bar kbd {
+    margin-left: 0.25rem;
+    font: inherit;
+    font-size: 0.75rem;
+    opacity: 0.7;
+  }
 
-    /* The map stays in view while a long story scrolls. */
-    .pinned {
-      position: sticky;
-      top: 1rem;
-      max-height: calc(100dvh - 2rem);
-      overflow-y: auto;
-      /* Room for the map's outer rule and focus rings, which overflow would cut. */
-      margin: -0.5rem;
-      padding: 0.5rem;
-    }
+  .veil {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgb(30 23 18 / 0.45);
+  }
+
+  .side {
+    position: absolute;
+    top: 4rem;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    width: min(27rem, calc(100vw - 2.5rem));
+    overflow-y: auto;
+  }
+
+  .menu {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+    width: min(26rem, calc(100vw - 2rem));
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 1rem;
+    width: 100%;
+    margin: 0.75rem 0 0;
+    padding-top: 0.75rem;
+    font-size: 0.9rem;
+    border-top: 1px solid var(--edge);
+  }
+
+  dt {
+    font-style: italic;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .problem {
+    position: absolute;
+    left: 50%;
+    top: 4rem;
+    max-width: 34rem;
+    transform: translateX(-50%);
   }
 </style>

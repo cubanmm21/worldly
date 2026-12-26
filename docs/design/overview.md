@@ -36,12 +36,12 @@ grows more dangerous as the story moves forward.
 | 4 | Characters | Stats, skills, traits; player character creation; generated characters with backstories. | M1, M4 |
 | 5 | Survival and wellbeing | Food, water, sleep, mood, fatigue. | M2 |
 | 6 | Items and economy | Inventory, money, prices, and trade, affected by local order and scarcity. | M2 |
-| 7 | Combat | Turn-based encounters in the style of classic Final Fantasy games, using Worldly's own rules (to be designed with the owner). | M3 |
+| 7 | Combat | Turn-based and gridless fights in the world itself, like Divinity and Baldur's Gate: cover, height, shoving, breakable things, fire. See [combat.md](combat.md). | M3 |
 | 8 | Party and relationships | Recruiting, morale, how party members regard each other and the player, permanent death. | M4 |
 | 9 | Quests | Context-aware quests offered by settlements when their conditions are met. | M5 |
 | 10 | Company | Optional founding, a roster of heroes to draw party members from, paid missions that risk heroes' lives, resurrection. | M6 |
 | 11 | Main story and world order | The rebellion arc. Civil order decays over time and with events, changing danger, prices, quests, and settlements. | M7 |
-| 12 | Saves, settings, menus | Save slots, options, accessibility. | M0, M8 |
+| 12 | Saves, settings, menus | Launch, main menu, campaigns, the opening, options, accessibility. See [starting](starting.md). | M0, M1, M8 |
 
 ## Architecture
 
@@ -158,9 +158,11 @@ into GitHub Releases.
 | 2026-12-25 | Fog of war: places left behind go under fog and change until the player returns. Mountains, ruins, and dungeons are built into the terrain. Decided by the owner. |
 | 2026-12-25 | Characters are 3D, not sprites, on one shared skeleton with sockets, so armour, weapons, amulets, belt charms, and rings show on the body as they are equipped. Raised by the owner. See [figures](figures.md). |
 | 2026-12-25 | three.js for drawing; one map unit is 10 metres. |
+| 2026-12-26 | World and main story: a hybrid. The land, roads, and ordinary towns are generated; the main story runs through handcrafted towns, dungeons, characters, and set pieces that the generator must place in every world. The story refers to roles ("the capital"), never to fixed spots. See [open-world.md](open-world.md#handcrafted-places). |
+| 2026-12-26 | The opening must give the hero a personal reason to go to the tavern that night. See [starting.md](starting.md#the-hook). |
+| 2026-12-26 | Combat takes place in the world where the party stands, like Divinity and Baldur's Gate 3, instead of on a separate battle screen in the style of Final Fantasy. Scenery takes part: cover, high ground, breakables, shoving, surfaces. See [combat.md](combat.md). |
 
 ## Open questions
 
 These are settled with the owner when the relevant milestone starts.
 
-- Combat rules in detail: stats, turn order, and actions (M3).

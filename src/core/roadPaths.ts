@@ -3,8 +3,9 @@
  * two settlements. Roads avoid steep ground and water, and join roads that
  * are already there.
  *
- * Depends on: world.ts.
+ * Depends on: heap.ts, world.ts.
  */
+import { Heap } from './heap';
 import { settlementById, type World } from './world';
 
 /** Spacing of the grid that ways are searched on, in metres. */
@@ -48,6 +49,8 @@ export interface RoadHit {
   readonly distance: number;
   readonly height: number;
   readonly kind: 'road' | 'track';
+  /** True where the road is a bridge over water. */
+  readonly bridge: boolean;
   /** The road's direction here, as a unit vector. */
   readonly dirX: number;
   readonly dirZ: number;
@@ -146,52 +149,6 @@ function search(
     }
   }
   throw new Error('No way between two settlements.');
-}
-
-/** A list that always gives back its smallest item first (a binary heap). */
-class Heap<T> {
-  readonly #items: { readonly item: T; readonly order: number }[] = [];
-  readonly #orderOf: (item: T) => number;
-
-  constructor(orderOf: (item: T) => number) {
-    this.#orderOf = orderOf;
-  }
-
-  push(item: T): void {
-    const items = this.#items;
-    const entry = { item, order: this.#orderOf(item) };
-    let i = items.length;
-    items.push(entry);
-    while (i > 0) {
-      const up = (i - 1) >> 1;
-      const parent = items[up];
-      if (!parent || parent.order <= entry.order) break;
-      items[i] = parent;
-      i = up;
-    }
-    items[i] = entry;
-  }
-
-  pop(): T | undefined {
-    const items = this.#items;
-    const top = items[0];
-    const last = items.pop();
-    if (!top || !last || items.length === 0) return top?.item;
-    let i = 0;
-    for (;;) {
-      let child = 2 * i + 1;
-      const left = items[child];
-      const right = items[child + 1];
-      if (!left) break;
-      if (right && right.order < left.order) child += 1;
-      const smaller = items[child];
-      if (!smaller || smaller.order >= last.order) break;
-      items[i] = smaller;
-      i = child;
-    }
-    items[i] = last;
-    return top.item;
-  }
 }
 
 interface Spot {
@@ -333,6 +290,7 @@ export class RoadIndex {
     return {
       distance: Math.sqrt(best),
       height: heights / weights,
+      bridge: a.bridge || b.bridge,
       kind,
       dirX: (b.x - a.x) / length,
       dirZ: (b.z - a.z) / length,

@@ -2,7 +2,7 @@
 
 Worldly is a choice-driven 3D RPG in the spirit of Octopath Traveler: one
 seamless, procedurally generated open world, walked with WASD and the mouse,
-with turn-based combat, survival needs, and permanent death. Text belongs in
+with turn-based combat in the world itself, survival needs, and permanent death. Text belongs in
 dialogue and cutscenes; this is **not** a text game. It is built with
 TypeScript, three.js, Svelte, and Tauri, targets desktop (Steam-ready, but
 fully playable offline), and is distributed for free through GitHub Releases

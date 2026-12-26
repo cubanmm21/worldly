@@ -3,7 +3,8 @@
 A choice-driven 3D RPG set in one seamless, procedurally generated open world.
 Create a character, walk across continents, countries, cities, towns, and
 villages, recruit from an endless pool of generated adventurers with their own
-stories, and survive a nation sliding into rebellion. Combat is turn-based.
+stories, and survive a nation sliding into rebellion. Combat is turn-based and takes place in the world, where cover, height, and
+everything around you matter.
 Food, water, sleep, mood, and relationships all matter. Death is permanent.
 
 > **Status:** pre-alpha. Version 0.1.0 is a first playable shell: a title
