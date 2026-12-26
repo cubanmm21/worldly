@@ -31,16 +31,18 @@ export const ROW_APART = 0.46;
  */
 const LYING: readonly (readonly [at: number, high: number, wide: number])[] = [
   [0, 0.02, 0.1],
-  [0.05, 0.2, 0.13],
-  [0.12, 0.17, 0.14],
-  [0.3, 0.15, 0.15],
-  [0.48, 0.2, 0.19],
-  [0.6, 0.27, 0.23],
-  [0.74, 0.25, 0.25],
-  [0.82, 0.17, 0.13],
-  [0.9, 0.23, 0.11],
-  [0.97, 0.18, 0.08],
-  [1, 0.02, 0.05],
+  [0.04, 0.28, 0.14],
+  [0.1, 0.28, 0.16],
+  [0.15, 0.2, 0.17],
+  [0.3, 0.25, 0.22],
+  [0.35, 0.34, 0.25],
+  [0.5, 0.41, 0.25],
+  [0.6, 0.4, 0.29],
+  [0.7, 0.33, 0.29],
+  [0.8, 0.35, 0.26],
+  [0.85, 0.41, 0.26],
+  [0.95, 0.38, 0.22],
+  [1, 0.03, 0.1],
 ];
 /** Children who sit with their knees up, from the chest to beyond the feet: how far forward, and how high. */
 const SITTING: readonly (readonly [forward: number, high: number])[] = [
@@ -71,7 +73,7 @@ function between(table: readonly (readonly number[])[], at: number): number[] {
 /** How high the cloth lies over one who lies down; x is to the side, z toward the feet. */
 function overOne(x: number, z: number, long: number): number {
   const [, high = 0, wide = 0] = between(LYING, 0.5 - z / long);
-  const side = smooth(1 - (Math.abs(x) - wide * 0.55) / (wide * 0.6 + 0.06));
+  const side = smooth(1 - (Math.abs(x) - wide * 0.75) / (wide * 0.35 + 0.1));
   const crumpled = Math.sin(x * 23 + z * 9) * Math.sin(z * 17 - x * 6) * 0.012;
   return THIN + high * side + Math.max(0, crumpled) * (1 - side * 0.7);
 }

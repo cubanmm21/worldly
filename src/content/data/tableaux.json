@@ -447,8 +447,8 @@
           "look": "pell-harker",
           "place": {
             "site": "rooks-hollow",
-            "at": [-7.9, -23.6],
-            "faces": [0.3, 1]
+            "at": [-11.5, -25.1],
+            "faces": [1, 0.35]
           },
           "doing": "slumped"
         }
@@ -496,7 +496,7 @@
             "faces": [-0.6, -0.8]
           },
           "over": "one",
-          "long": 1.85,
+          "long": 2.0,
           "colour": "#74222b"
         }
       ]
@@ -741,7 +741,7 @@
             "faces": [0, 1]
           },
           "over": "one",
-          "long": 1.85,
+          "long": 2.0,
           "colour": "#74222b"
         }
       ]
