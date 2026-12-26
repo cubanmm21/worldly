@@ -28,7 +28,8 @@
  * many goblins around the middle of the site.
  *
  * A moment of the story: chapter=ash, stage=first-camp (of the main quest), heard=march-calt,
- * burnt=ashfield, and shows=eight-turn, the picture of a film that shows this tableau.
+ * burnt=ashfield, and shows=eight-turn, the picture of a film that shows this tableau, or
+ * chosen=recon-look/rim/shelter, the film of that choice of a scene (scene/passage/choice).
  *
  * Depends on: Svelte, App.svelte (for its page-wide styles), PlayScreen.svelte,
  * game.svelte.ts, remarks.svelte.ts, core (column, fight, fights, land, reducer, scene, state), content.
@@ -226,6 +227,8 @@ export async function showPlay(): Promise<Exhibit> {
       return { group: new Group() };
     }
   }
+  const chosen = query.get('chosen');
+  if (chosen !== null) session.game = filmed(session.game, chosen);
   const passing = number('play', 0);
   if (passing > 0) {
     if (query.has('then')) {
@@ -266,6 +269,7 @@ function atMoment(game: GameState, query: URLSearchParams): GameState {
     ...(stage !== undefined && { quests: { ...game.quests, 'the-silent-village': quest } }),
     ...(burnt !== undefined && { places: { ...game.places, [burnt]: 'burnt' } }),
     sceneHistory: { ...game.sceneHistory, ...Object.fromEntries(heard.map((id) => [id, 0])) },
+    cues: happened(game, query).cues,
   };
   const picture = Object.values(gameData.cues)
     .flatMap((c) => c.effects ?? [])
@@ -273,6 +277,17 @@ function atMoment(game: GameState, query: URLSearchParams): GameState {
   if (!picture) return now;
   return playTurn(now, gameData, (turn) => {
     applyEffects(turn, [picture]);
+  });
+}
+
+/** The game as the film of a choice begins, such as recon-look/rim/shelter. */
+function filmed(game: GameState, chosen: string): GameState {
+  const [sceneId = '', passage = '', choiceId = ''] = chosen.split('/');
+  const choices = gameData.scenes[sceneId]?.passages[passage]?.choices ?? [];
+  const film = choices.find((c) => c.id === choiceId)?.effects?.filter((e) => 'film' in e) ?? [];
+  if (film.length === 0) throw new Error(`The choice "${chosen}" has no film.`);
+  return playTurn(game, gameData, (turn) => {
+    applyEffects(turn, film);
   });
 }
 
