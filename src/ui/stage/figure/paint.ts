@@ -22,8 +22,28 @@ export interface Dab {
   readonly v: number;
 }
 
+/** What a pixel is like besides its colour. Whatever is left out is as the patch's finish says. */
+export interface Touch {
+  /** How high it stands, in pixels. The light falls on the slopes between heights. */
+  readonly high?: number;
+  /** How far it leans across and up, if that is known instead: height for each unit. */
+  readonly lean?: readonly [number, number];
+  /** 0 for cloth and skin, 1 for metal. */
+  readonly metal?: number;
+  /** 0 for a mirror, 1 for no shine at all. */
+  readonly rough?: number;
+}
+
 /** Decides the colour of each pixel; null leaves a hole. */
-export type Painter = (at: Dab) => Rgb | null;
+export interface Painter {
+  (at: Dab): Rgb | null;
+  /** Its relief and shine, pixel by pixel. Left out for a surface that is flat and all alike. */
+  readonly touch?: (at: Dab) => Touch;
+}
+
+/** Gives a painter relief and shine. */
+export const touched = (painter: (at: Dab) => Rgb | null, touch: (at: Dab) => Touch): Painter =>
+  Object.assign((at: Dab) => painter(at), { touch });
 
 /** Shades of one colour, darkest first. */
 export type Ramp = readonly Rgb[];
@@ -162,7 +182,7 @@ export function metal(hex: string, options: { base?: number; bands?: number } = 
 /** Rings of mail: rows of small arcs, each hanging from the gaps of the one above. */
 export function mail(hex: string, base = 0.5, hem?: string): Painter {
   const main = ramp(hex);
-  return (at) => {
+  const paint = (at: Dab): Rgb => {
     const light =
       (at.v - 0.5) * 0.22 +
       (tilingNoise(at.u * 5, at.v * 3, 5, 3) - 0.5) * 0.34 +
@@ -175,6 +195,11 @@ export function mail(hex: string, base = 0.5, hem?: string): Painter {
     const value = crown ? (across === 1 ? 0.2 : 0.04) : across === 1 ? -0.22 : -0.06;
     return tone(main, base + light + value, at, 0);
   };
+  return touched(paint, (at) => {
+    if (hem && at.y < 2) return { high: 0.5 };
+    const across = (at.x + ((at.y >> 1) & 1) * 2) % 3;
+    return { high: (at.y & 1) === 1 ? (across === 1 ? 0.8 : 0.5) : across === 1 ? 0 : 0.3 };
+  });
 }
 
 /** Rows of small overlapping plates laced together. */
@@ -186,7 +211,7 @@ export function scales(
 ): Painter {
   const main = ramp(hex);
   const cord = ramp(lace);
-  return (at) => {
+  const paint = (at: Dab): Rgb => {
     const row = Math.floor(at.y / size.high);
     const down = at.y % size.high;
     const across = (at.x + (row % 2) * Math.floor(size.wide / 2)) % size.wide;
@@ -199,6 +224,12 @@ export function scales(
       down === 0 ? 0.14 : down === size.high - 1 ? 0.4 : 0.62 + (down / size.high) * 0.2;
     return tone(main, base - 0.5 + value + light - (across === 0 ? 0.24 : 0), at, 0.15);
   };
+  // Each plate leans out over the one below, with a gap to its neighbour.
+  return touched(paint, (at) => {
+    const row = Math.floor(at.y / size.high);
+    const across = (at.x + (row % 2) * Math.floor(size.wide / 2)) % size.wide;
+    return { high: across === 0 ? 0 : 0.9 - ((at.y % size.high) / size.high) * 0.7 };
+  });
 }
 
 /** Fur: short tufts with dark roots and pale tips. `ragged` leaves the bottom edge torn. */

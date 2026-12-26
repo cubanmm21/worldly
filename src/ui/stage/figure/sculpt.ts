@@ -2,21 +2,26 @@
  * Sculpting: builds a figure as one mesh with one texture. Shapes are smooth
  * surfaces hung on bones; each wears a patch of pixel art. At the end all
  * patches are packed into one picture, so a whole figure, armour and all, is
- * drawn in a single call.
+ * drawn in a single call. If any patch has relief or shine of its own, a second
+ * picture of the same size holds that (see `Relief` in relief.ts).
  *
- * Depends on: three.js, pixels.ts, skeleton.ts, paint.ts.
+ * Depends on: three.js, pixels.ts, relief.ts, skeleton.ts, paint.ts, and
+ * content/model.ts.
  */
 import {
   BufferGeometry,
   Float32BufferAttribute,
+  Matrix3,
   Matrix4,
   Uint16BufferAttribute,
   Vector3,
   type DataTexture,
 } from 'three';
 import { Painting } from '../pixels';
+import type { ModelShape } from '../../../content/model';
 import { finishNow, type Work } from '../work';
 import type { Dab, Painter } from './paint';
+import { paintRelief } from './relief';
 import type { BoneName, Rig } from './skeleton';
 import { boneIndex } from './skeleton';
 
@@ -104,6 +109,14 @@ export function patch(width: number, height: number, painter: Painter, finish: F
     painter,
     finish,
   };
+}
+
+/** A finished shape, with everything needed to draw it. */
+export interface Sculpted {
+  readonly geometry: BufferGeometry;
+  readonly texture: DataTexture;
+  /** Relief and shine for each pixel, if any patch has them. */
+  readonly relief: DataTexture | null;
 }
 
 /** Collects shapes and turns them into one mesh with one texture. */
@@ -294,6 +307,34 @@ export class Sculpt {
     }
   }
 
+  /** A shape made elsewhere, hung on bones and wearing a patch like any other. */
+  model(shape: ModelShape, options: Pick<ShapeOptions, 'hang' | 'patch'>): void {
+    const first = this.#patchOf.length;
+    const turn = new Matrix3().getNormalMatrix(this.#space);
+    const [spot, facing] = [new Vector3(), new Vector3()];
+    const { points, normals, places, faces } = shape;
+    for (let i = 0; i * 3 < points.length; i++) {
+      const point: Point = [points[i * 3] ?? 0, points[i * 3 + 1] ?? 0, points[i * 3 + 2] ?? 0];
+      spot.set(...point).applyMatrix4(this.#space);
+      facing
+        .fromArray(normals, i * 3)
+        .applyMatrix3(turn)
+        .normalize();
+      const [u, v] = [(places[i * 2] ?? 0) / 65535, (places[i * 2 + 1] ?? 0) / 65535];
+      this.#positions.push(spot.x, spot.y, spot.z);
+      this.#normals.push(facing.x, facing.y, facing.z);
+      this.#uvs.push(u, v);
+      this.#patchOf.push(options.patch);
+      this.#hang(options.hang, point, u, v);
+    }
+    for (const corner of faces) this.#index.push(first + corner);
+  }
+
+  /** Whether this is the coarser version, for figures seen from far away. */
+  get far(): boolean {
+    return this.#share < 1;
+  }
+
   /** Records which bones move the point just added. */
   #hang(hang: Hang, point: Point, u: number, v: number): void {
     const wanted: Weights = typeof hang === 'string' ? [[hang, 1]] : hang(point, u, v);
@@ -453,17 +494,18 @@ export class Sculpt {
   }
 
   /** Joins everything into one geometry and paints its texture. */
-  finish(): { readonly geometry: BufferGeometry; readonly texture: DataTexture } {
+  finish(): Sculpted {
     return finishNow(this.finishSlowly());
   }
 
   /** The same as `finish`, but bit by bit. */
-  *finishSlowly(): Work<{ readonly geometry: BufferGeometry; readonly texture: DataTexture }> {
+  *finishSlowly(): Work<Sculpted> {
     const packed = packPatches([...new Set(this.#patchOf)]);
     const geometry = this.#toGeometry(packed);
     yield;
     const painting = yield* paintPatches(packed);
-    return { geometry, texture: painting.toTexture() };
+    const relief = yield* paintRelief(packed, GUTTER);
+    return { geometry, texture: painting.toTexture(), relief };
   }
 
   /**
@@ -584,7 +626,7 @@ function spread(rings: readonly Ring[], upright: boolean): readonly number[] {
 const GUTTER = 2;
 
 /** Where each patch goes in a picture, and the size of the picture. */
-interface Packed {
+export interface Packed {
   readonly places: ReadonlyMap<Patch, { readonly x: number; readonly y: number }>;
   readonly width: number;
   readonly height: number;
@@ -635,6 +677,8 @@ function* paintPatches({ places, width, height }: Packed): Work<Painting> {
         if (colour) painting.set(place.x + px, place.y + py, colour);
         else painting.set(place.x + px, place.y + py, [60, 48, 44], 0);
       }
+      // Tall patches, such as those of models, are too much for one go.
+      if (py % 48 === 47) yield;
     }
     yield;
   }

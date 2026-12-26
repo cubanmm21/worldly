@@ -61,6 +61,9 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- Relief and shine for each pixel of a figure: light falls on mail links, plates,
+  and wound leather, and polished metal mirrors the sky. The longsword is now the
+  finely made one from Blender (M1-14).
 - Dogs move like dogs: paws stay where they land and follow the slope, in a
   walk, a trot, and a gallop; the back bends, shoulders slide, ears and tail
   lag behind, and they gather speed and slow down. Sitting and lying are put

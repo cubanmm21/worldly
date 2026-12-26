@@ -230,6 +230,16 @@
         "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py)",
         "prompt": "The game's longsword again, with the same sizes: a fullered blade with ground edges, a brass guard with turned rings and a cut lozenge, a grip wound in leather cord with raised bands, and a wheel pommel with a star, baked onto about 670 triangles in sharp pixels."
       }
+    },
+    {
+      "id": "model.longsword",
+      "path": "models/longsword.json",
+      "description": "A longsword with a fullered blade, a brass guard with turned rings, a grip wound in leather cord, and a wheel pommel.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py)",
+        "prompt": "The game's longsword again, with the same sizes: a fullered blade with ground edges, a brass guard with turned rings and a cut lozenge, a grip wound in leather cord with raised bands, and a wheel pommel with a star, baked onto about 670 triangles in sharp pixels."
+      }
     }
   ]
 }

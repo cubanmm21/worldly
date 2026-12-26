@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { checkManifest, type AssetManifest } from './assetManifest';
-import { aiArtCredits, assetFileUrls, assetUrl, manifest } from './assets';
+import { aiArtCredits, assetFiles, assetUrl, manifest } from './assets';
 import {
   DISCLOSURE_END,
   DISCLOSURE_START,
@@ -20,12 +20,12 @@ import {
 describe('the real manifest', () => {
   it('is valid and matches the files in assets/', () => {
     // Loading assets.ts already throws on problems; this reports them clearly.
-    const { problems } = checkManifest(manifest, Object.keys(assetFileUrls));
+    const { problems } = checkManifest(manifest, assetFiles);
     expect(problems).toEqual([]);
   });
 
   it('gives a URL for each listed asset and rejects unknown IDs', () => {
-    for (const asset of manifest.assets) {
+    for (const asset of manifest.assets.filter(({ path }) => !path.startsWith('models/'))) {
       expect(assetUrl(asset.id)).toMatch(/\S/);
     }
     expect(() => assetUrl('no-such-asset')).toThrow(/Unknown asset ID/);

@@ -1,7 +1,7 @@
 /**
  * The asset manifest's schema and its checks.
  *
- * `assets/manifest.json` lists every image in the game: an ID that code uses,
+ * `assets/manifest.json` lists every image and model in the game: an ID that code uses,
  * the file, a description, and where the image came from (AI, original, or
  * licensed). This file defines what a valid manifest looks like and checks a
  * manifest against the files that actually exist. It is pure: the caller
@@ -28,11 +28,11 @@ const commonFields = {
     .string()
     .max(200)
     .regex(
-      /^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.(?:svg|png|webp|jpg)$/,
-      'Use a lowercase path relative to assets/, ending in .svg, .png, .webp, or .jpg',
+      /^(?:[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.(?:svg|png|webp|jpg)|models\/[a-z0-9_-]+\.json)$/,
+      'Use a lowercase path relative to assets/, ending in .svg, .png, .webp, or .jpg, or models/<name>.json',
     )
     .describe(
-      'The image file, relative to the assets/ folder, e.g. "portraits/guard-1.png". Lowercase; .svg, .png, .webp, or .jpg.',
+      'The image file, relative to the assets/ folder, e.g. "portraits/guard-1.png". Lowercase; .svg, .png, .webp, or .jpg. Models made in Blender are "models/<name>.json".',
     ),
   description: z
     .string()

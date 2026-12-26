@@ -3,17 +3,20 @@
 Builds the same shapes twice, very fine and in few triangles, and bakes the
 relief and shade of the fine one onto the simple one as small pixel textures.
 
-    blender -b --factory-startup --python tools/blender/longsword.py -- <folder>
+    blender -b --factory-startup --python tools/blender/longsword.py -- assets/models/longsword.json
 
-The trial that decided what Blender is used for. What it writes is not in the
-game yet: see docs/plans/m1-14.md, "Blender". Depends on: Blender, numpy.
+What it writes is described in src/content/model.ts: simple shapes, and for each
+pixel its material, tone, and relief. The game adds the colours.
+Depends on: Blender, numpy.
 """
-import bpy, math, sys, time
+import base64, bmesh, bpy, json, math, sys, time
 import numpy as np
 OUT = sys.argv[sys.argv.index('--') + 1]
 T0 = time.time()
 LONG, WIDE, GUARD, GRIP = 0.86, 0.036, 0.125, 0.15   # the same as `longsword` in weapons.ts
 W, H = 192, 384                                       # texture, in pixels
+LEAN = 2                                              # the steepest relief kept, as in model.ts
+MATERIALS = ['steel', 'brass', 'hide']
 smooth = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
 rng = np.random.default_rng(7)
 
@@ -148,7 +151,6 @@ for k, (name, fn, lv, la, hr, ha, rect, copies, kind) in enumerate(PARTS):
     low = build(name, lv, np.linspace(0, 1, la + 1), fn, False, rect, copies)
     hi = build(name + '-fine', np.linspace(0, 1, hr), np.linspace(0, 1, ha + 1), fn, True)
     for ob in (low, hi):
-        import bmesh
         bm = bmesh.new(); bm.from_mesh(ob.data)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
         bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
@@ -177,15 +179,13 @@ def px(img): return np.array(img.pixels[:], dtype=np.float32).reshape(H, W, 4)[:
 N, A = px(imgs['normal'])[..., :3] * 2 - 1, px(imgs['ao'])[..., 0]
 N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-6)
 
-# Colour is painted here, in a few tones a material, from what was baked: dark in the hollows, bright on worn edges.
-def hexc(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], dtype=float) / 255
-RAMPS = {0: ['#2f343d', '#59626e', '#8a95a1', '#b4bec8', '#d5dde3', '#f2f6f8'], 1: ['#3c2410', '#6b4418', '#9a6a26', '#c8923a', '#e6bb62', '#fbe39c'], 2: ['#1d110b', '#33201a', '#4c3022', '#66432e', '#7d573d', '#9b7352']}
+# Tones are painted here from what was baked: dark in the hollows, bright on worn edges.
 slope = np.stack([np.gradient(N[..., 0], axis=1), np.gradient(N[..., 1], axis=0)], -1)
 curve = slope[..., 0] - slope[..., 1]                 # above 0 on ridges, below in grooves
 grain = rng.random((H, W))
-col = np.zeros((H, W, 4)); orm = np.zeros((H, W, 3)); yy, xx = np.mgrid[0:H, 0:W]
-for k, ramp in RAMPS.items():
-    m = kinds == k; r = np.array([hexc(h) for h in ramp])
+tones = np.zeros((H, W)); yy, xx = np.mgrid[0:H, 0:W]
+for k in range(3):
+    m = kinds == k
     t = {0: 0.62, 1: 0.55, 2: 0.45}[k] + np.clip(curve * 0.9, -0.3, 0.3) - (1 - A) * 0.75
     streak = np.repeat(rng.random((H // 6 + 1, W)), 6, 0)[:H] if k == 0 else grain
     t = t + (streak - 0.5) * {0: 0.10, 1: 0.10, 2: 0.16}[k]
@@ -195,27 +195,42 @@ for k, ramp in RAMPS.items():
         streak = np.repeat(rng.random((H // 40 + 1, W)), 40, 0)[:H]
         run = yy > 135
         t = np.where(a > 0.80, 0.93, 0.66) + (streak - 0.5) * 0.05 - np.where((a < 0.24) & run, 0.18, 0) + np.where((np.abs(a - 0.31) < 0.05) & run, 0.12, 0) - (1 - A) * 0.5 + np.clip(curve, -0.4, 0) * 0.5 * (a > 0.7)
-    q = np.clip(np.floor(t * 6 + ((xx + yy) % 2) * (0.0 if k == 0 else 0.35)), 0, 5).astype(int)
-    col[m, :3] = r[q][m]; col[m, 3] = 1
-    orm[m] = np.stack([A, {0: 0.34, 1: 0.38, 2: 0.85}[k] + (1 - t) * 0.18, np.full_like(t, 1.0 if k < 2 else 0.0)], -1)[m]
-def save(name, arr, data):
-    full = np.ones((H, W, 4), np.float32); full[..., :arr.shape[-1]] = arr
-    im = bpy.data.images.new(name, W, H, is_data=data); im.pixels = full[::-1].ravel()
-    im.filepath_raw = f'{OUT}/{name}.png'; im.file_format = 'PNG'; im.save()
-    return im
-ims = {'colour': save('colour', col, False), 'normals': save('normals', N * 0.5 + 0.5, True), 'orm': save('orm', np.clip(orm, 0, 1), True)}
+    tones[m] = np.clip(t, 0, 1)[m]
 
-nt.nodes.clear()
-out = nt.nodes.new('ShaderNodeOutputMaterial'); bsdf = nt.nodes.new('ShaderNodeBsdfPrincipled'); nt.links.new(bsdf.outputs[0], out.inputs[0])
-def node(im):
-    n = nt.nodes.new('ShaderNodeTexImage'); n.image = im; n.interpolation = 'Closest'; return n
-nt.links.new(node(ims['colour']).outputs[0], bsdf.inputs['Base Color'])
-nm = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(node(ims['normals']).outputs[0], nm.inputs['Color']); nt.links.new(nm.outputs[0], bsdf.inputs['Normal'])
-sep = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(node(ims['orm']).outputs[0], sep.inputs[0]); nt.links.new(sep.outputs[1], bsdf.inputs['Roughness']); nt.links.new(sep.outputs[2], bsdf.inputs['Metallic'])
-for o in bpy.context.selected_objects: o.select_set(False)
-for l in lows: l.select_set(True)
-bpy.context.view_layer.objects.active = lows[0]; bpy.ops.object.join()
-ob = lows[0]; ob.name = 'longsword'
-ob.data.calc_loop_triangles()
-bpy.ops.export_scene.gltf(filepath=f'{OUT}/longsword.glb', export_format='GLB', use_selection=True, export_tangents=True, export_yup=True)
-print('DONE triangles', len(ob.data.loop_triangles), 'seconds', round(time.time() - T0, 1), 'baked', float(np.isfinite(N).mean()), 'ao', float(A[kinds >= 0].mean()))
+# How far the surface leans, in height for each unit across and up: what the game's shader wants.
+lean = np.clip(-N[..., :2] / np.maximum(N[..., 2:], 0.25), -LEAN, LEAN) / LEAN
+pack = lambda a, kind: base64.b64encode(np.asarray(a).astype(kind).tobytes()).decode()
+
+def shape(ob, rect):
+    """The triangles of one part, with its corners merged where they agree."""
+    x0, y0, x1, y1 = rect
+    me = ob.data; me.calc_loop_triangles()
+    loops = np.array([l for t in me.loop_triangles for l in t.loops])
+    verts = np.array([me.loops[l].vertex_index for l in loops])
+    co = np.array([me.vertices[v].co for v in verts])
+    no = np.array([me.corner_normals[l].vector for l in loops])
+    uv = np.array([me.uv_layers[0].data[l].uv for l in loops])
+    uv = np.stack([(uv[:, 0] * W - x0) / (x1 - x0), ((uv[:, 1] - 1) * H + y1) / (y1 - y0)], -1)
+    # Blender's sword is wide along X and long along Z; in a hand it is wide along Z and long along Y.
+    all_ = np.concatenate([co[:, [1, 2, 0]], no[:, [1, 2, 0]], uv], 1).round(5)
+    one, index = np.unique(all_, axis=0, return_inverse=True)
+    return {'points': pack(one[:, :3], '<f4'), 'normals': pack(np.round(one[:, 3:6] * 127), 'i1'),
+            'places': pack(np.round(np.clip(one[:, 6:], 0, 1) * 65535), '<u2'), 'faces': pack(index.ravel(), '<u2')}
+
+# From afar: the same parts with far fewer points, wearing the same pixels.
+FAR = {'blade': ([0, .5, .86, 1.0], 4), 'guard': ([0, .3, .7, 1.0], 4), 'grip': ([0, 1.0], 5), 'pommel': (np.array([0, 3, 8, 11]) / 11, 7), 'nut': ([0, 1.0], 3)}
+parts = []; count = 0
+for low, (name, fn, lv, la, hr, ha, rect, copies, kind) in zip(lows, PARTS):
+    x0, y0, x1, y1 = rect
+    far = build(name + '-far', np.array(FAR[name][0]), np.linspace(0, 1, FAR[name][1] + 1), fn, False, rect, copies)
+    bm = bmesh.new(); bm.from_mesh(far.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(far.data); bm.free(); far.data.shade_smooth()
+    cut = lambda a: a[y0:y1, x0:x1][::-1]             # the game counts rows from the bottom
+    parts.append({'name': name, 'material': MATERIALS.index(kind), 'width': x1 - x0, 'height': y1 - y0,
+        'tones': pack(np.round(cut(tones) * 255), 'u1'), 'leans': pack(np.round(cut(lean) * 127), 'i1'),
+        'near': shape(low, rect), 'far': shape(far, rect)})
+    count += len(low.data.loop_triangles)
+made = {'materials': [{'name': n, 'metal': m, 'rough': r} for n, m, r in (('steel', 1, 0.3), ('brass', 1, 0.36), ('hide', 0, 0.8))], 'parts': parts}
+with open(OUT, 'w', newline='\n') as f: json.dump(made, f, indent=1); f.write('\n')
+print('DONE triangles', count, 'far', sum(len(base64.b64decode(p['far']['faces'])) // 6 for p in parts), 'seconds', round(time.time() - T0, 1))

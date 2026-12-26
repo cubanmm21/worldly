@@ -8,6 +8,7 @@
 import {
   LinearMipmapLinearFilter,
   NearestFilter,
+  NoColorSpace,
   RepeatWrapping,
   SRGBColorSpace,
   DataTexture,
@@ -65,10 +66,13 @@ export class Painting {
     }
   }
 
-  /** The picture as a texture that tiles, sharp up close and smooth far away. */
-  toTexture(): DataTexture {
+  /**
+   * The picture as a texture that tiles, sharp up close and smooth far away.
+   * With `plain`, its numbers are not colours, and are left as they are.
+   */
+  toTexture(plain = false): DataTexture {
     const texture = new DataTexture(this.data, this.width, this.height);
-    texture.colorSpace = SRGBColorSpace;
+    texture.colorSpace = plain ? NoColorSpace : SRGBColorSpace;
     texture.wrapS = RepeatWrapping;
     texture.wrapT = RepeatWrapping;
     texture.magFilter = NearestFilter;

@@ -24,8 +24,8 @@ import { Figure } from './figure';
 import { PIECES } from './pieces';
 import { POSES } from './poses';
 
-/** The most triangles one figure may have. */
-const MOST_TRIANGLES = 9000;
+/** The most triangles one figure may have, seen from nearby and from afar. */
+const MOST_TRIANGLES = { near: 10_000, far: 3500 } as const;
 
 function missing(outfit: Outfit): string[] {
   return OUTFIT_SLOTS.flatMap((slot) => {
@@ -61,7 +61,10 @@ describe('Figure', () => {
         startingOutfit(id, 'aldermark'),
         look,
       );
-      expect(figure.triangles, id).toBeLessThan(MOST_TRIANGLES);
+      expect(figure.triangles, id).toBeLessThan(MOST_TRIANGLES.near);
+      figure.coarse = true;
+      expect(figure.triangles, `${id} from afar`).toBeLessThan(MOST_TRIANGLES.far);
+      figure.coarse = false;
       for (const pose of POSES) {
         figure.play(pose);
         for (let i = 0; i < 20; i++) figure.update(1 / 30);

@@ -4,7 +4,8 @@
  * put its `group` in the scene, tell it what to `play`, and call `update`
  * every frame.
  *
- * The whole figure is one mesh with one texture. People who look and dress
+ * The whole figure is one mesh, with one texture for its colours and one for its
+ * relief and shine. People who look and dress
  * exactly alike share them.
  *
  * Depends on: three.js, core/appearance.ts, look.ts, and this folder.
@@ -56,6 +57,7 @@ import { head } from './head';
 import type { Hold, Piece, Workshop } from './piece';
 import { SHIRT_NECK, undershirt } from './pieces/clothes';
 import { PIECES } from './pieces';
+import { NO_RELIEF, RELIEF_GLSL } from './relief';
 import { cadence, ONCE, POSE_WRITERS, type Pose } from './poses';
 import { Sculpt } from './sculpt';
 import { createRig, type BoneName, type Rig, type Side } from './skeleton';
@@ -120,6 +122,7 @@ interface Model {
   /** Fewer points, for far away. Made when first needed. */
   coarse?: BufferGeometry;
   readonly texture: DataTexture;
+  readonly relief: DataTexture | null;
   /** Every bone that moves any of it. */
   readonly bones: ReadonlySet<BoneName>;
   readonly material: MeshStandardMaterial;
@@ -228,24 +231,35 @@ function* sculptPerson(rig: Rig, person: Appearance, outfit: Outfit, share = 1):
   return sculpt;
 }
 
-/** The material all figures share the code of: pixel art, painted metal, and a soft rim of light. */
-export function figureMaterial(texture: DataTexture, look: Look): MeshStandardMaterial {
+/**
+ * The material all figures share the code of: pixel art, relief, painted metal,
+ * and a soft rim of light. `relief` is the second picture from sculpting.
+ */
+export function figureMaterial(
+  texture: DataTexture,
+  look: Look,
+  relief: DataTexture | null = null,
+): MeshStandardMaterial {
   return dress(
     new MeshStandardMaterial({ map: texture, roughness: 1, side: DoubleSide, alphaTest: 0.5 }),
     look,
     {
       vertexHead: 'attribute vec2 aFinish; varying vec2 vFinish;',
-      fragmentHead: 'varying vec2 vFinish;',
+      fragmentHead: `varying vec2 vFinish;\n${RELIEF_GLSL}`,
       vertex: 'vFinish = aFinish;',
+      uniforms: { uRelief: { value: relief ?? NO_RELIEF } },
+      normals:
+        'vec4 touch = readRelief(vMapUv, vFinish.x);\nnormal = lean(normal, touch.xy, vMapUv, faceDirection);',
       glow: /* glsl */ `
-        roughnessFactor = mix(0.94, 0.36, vFinish.x);
-        metalnessFactor = vFinish.x * 0.4;
+        roughnessFactor = touch.w;
+        metalnessFactor = touch.z;
         {
           // Light from the sky catches the edges, as a painter would pick them out.
           float edge = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
           float above = 0.35 + 0.65 * clamp(dot((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, normal), 0.0, 1.0);
           totalEmissiveRadiance += uHaze * (diffuseColor.rgb + 0.04) * edge * above * mix(0.42, 0.2, uNight);
           totalEmissiveRadiance += diffuseColor.rgb * vFinish.y * mix(1.6, 3.2, uNight);
+          totalEmissiveRadiance += diffuseColor.rgb * mirrored(normal, touch) * mix(1.0, 0.25, uNight);
         }`,
     },
   );
@@ -263,12 +277,13 @@ function* makeModel(person: Appearance, outfit: Outfit, look: Look): Work<Model>
   if (known) return known;
   const sculpt = yield* sculptPerson(createRig(measure(person).shoulder), person, outfit);
   yield;
-  const { geometry, texture } = yield* sculpt.finishSlowly();
+  const { geometry, texture, relief } = yield* sculpt.finishSlowly();
   const model = {
     geometry,
     texture,
+    relief,
     bones: sculpt.bones,
-    material: figureMaterial(texture, look),
+    material: figureMaterial(texture, look, relief),
     users: 0,
   };
   shelf.set(key, model);
@@ -535,6 +550,7 @@ export class Figure {
     model.geometry.dispose();
     model.coarse?.dispose();
     model.texture.dispose();
+    model.relief?.dispose();
     model.material.dispose();
     shelf.delete(this.#key);
   }

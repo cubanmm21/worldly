@@ -139,6 +139,7 @@ list appears in the game's credits.
 | `map.compass` | A sixteen-pointed compass rose, for the corner of the world map. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
 | `map.signs` | A sheet of map signs, eight across: mountains, hills, conifers, broadleaved trees, reeds, grass, waves, a village, a town, a city, and an anchor. | Claude (Anthropic): sculpted and engraved by code written by the AI assistant (src/ui/stage/chart/studio/) |
 | `reference.longsword` | The quality bar for gear, for whoever makes more of it; not shown in the game. In each pair, the first longsword on the left and the one the owner approved on the right. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py) |
+| `model.longsword` | A longsword with a fullered blade, a brass guard with turned rings, a grip wound in leather cord, and a wheel pommel. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License
