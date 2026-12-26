@@ -122,6 +122,63 @@ def part(name, material, rect, tones, lean, near, far, zones=None):
             'tones': pack(np.round(cut(tones) * 255), 'u1'), 'leans': pack(np.round(cut(lean) * 127), 'i1'),
             **({} if zones is None else {'zones': pack(cut(zones), 'u1')}), 'near': near, 'far': far}
 
+def paint(rng, long, curve, open_, zone, base, hides=()):
+    """Tones from what was baked: dark in hollows, bright on ridges, faint polishing marks, uneven hides."""
+    t = np.choose(zone, base) + np.clip(curve * 0.85, -0.30, 0.28) - (1 - open_) * 0.70 + (long - 0.5) * 0.06
+    for k in hides: t = np.where(zone == k, t + (rng.random(t.shape) - 0.5) * 0.14, t)
+    # Dirt gathers along every step between two materials, as it does behind a border.
+    step = (np.abs(np.gradient(zone.astype(float), axis=0)) + np.abs(np.gradient(zone.astype(float), axis=1))) > 0
+    return np.where(step & ~np.isin(zone, hides) & (zone == 0), t - 0.22, t)
+
+def streaks(rng, size, run=24):
+    """Polishing marks that run up a part."""
+    return np.repeat(rng.random((size[1] // run + 1, size[0])), run, 0)[:size[1]]
+
+class Solid:
+    """A part of something that keeps its shape: a helmet, a shield, a weapon.
+
+    fn(u, v, fine) gives its points in the space the game holds it in, X to the wearer's left, Y up, Z forward.
+    us, vs: where the simple shape has points; far: the same from afar. pixels: size of its picture.
+    zone(u, v): the material of each pixel, or one number. copies: how often the picture repeats along u.
+    closed: whether it has an inside; an open plate shows the side from which u runs right and v up."""
+    def __init__(self, name, fn, us, vs, far, pixels, zone=0, shade=None, copies=1, closed=False, sharp=None, detail=(400, 200)):
+        self.name, self.fn, self.us, self.vs, self.far, self.pixels = name, fn, np.array(us, float), np.array(vs, float), far, pixels
+        self.zone, self.shade, self.copies, self.closed, self.sharp, self.detail = zone, shade, copies, closed, sharp, detail
+
+def make(path, materials, base, solids, hides=(), seed=11):
+    """Builds, bakes, and paints solids, and writes them as one model. `base`: how bright each material is."""
+    rng = np.random.default_rng(seed)
+    gap, W, x, y, row, rects = 6, 512, 6, 6, 0, {}
+    for p in sorted(solids, key=lambda p: -p.pixels[1]):
+        w, h = p.pixels
+        if x + w + gap > W: x, y, row = gap, y + row + gap, 0
+        rects[p.name] = (x, y, x + w, y + h); x += w + gap; row = max(row, h)
+    size = (W, y + row + gap)
+    sc = start(); lows, highs = [], []
+    for p in solids:
+        low = grid(p.name, p.vs, p.us, p.fn, False, size, rects[p.name], p.copies)
+        hi = grid(p.name + '-fine', np.linspace(0, 1, p.detail[1]), np.linspace(0, 1, p.detail[0]), p.fn, True, size)
+        for ob in (low, hi): tidy(ob, outward=p.closed)
+        if p.sharp: low.data.set_sharp_from_angle(angle=math.radians(p.sharp))
+        lows.append(low); highs.append(hi)
+    N, A = bake(sc, lows, highs, size, reach=0.024, lift=0.010)
+    curve, lean, long = curves(N), leans(N), streaks(rng, size)
+    tones = np.zeros(size[::-1]); zones = np.zeros(size[::-1], np.uint8); parts = []
+    for p, low in zip(solids, lows):
+        x0, y0, x1, y1 = rects[p.name]
+        uu, vv = np.meshgrid((np.arange(x1 - x0) + 0.5) / (x1 - x0) / p.copies, 1 - (np.arange(y1 - y0) + 0.5) / (y1 - y0))
+        zone = np.asarray(p.zone(uu, vv) if callable(p.zone) else np.full(uu.shape, p.zone)).astype(np.uint8)
+        cut = np.s_[y0:y1, x0:x1]
+        t = paint(rng, long[cut], curve[cut], A[cut], zone, base, hides)
+        if p.shade: t = t - p.shade(uu, vv)
+        tones[cut] = np.clip(t, 0, 1); zones[cut] = zone
+        far = grid(p.name + '-far', np.array(p.far[1], float), np.array(p.far[0], float), p.fn, False, size, rects[p.name], p.copies)
+        tidy(far, outward=p.closed)
+        kind = int(np.bincount(zone.ravel()).argmax())
+        parts.append(part(p.name, kind, rects[p.name], tones, lean, shape(low, rects[p.name], size), shape(far, rects[p.name], size), zones))
+        print(f'{p.name:10s}', p.pixels, len(low.data.loop_triangles), 'near', len(far.data.loop_triangles), 'far')
+    write(path, materials, parts)
+
 def write(path, materials, parts):
     made = {'materials': [{'name': n, 'metal': m, 'rough': r} for n, m, r in materials], 'parts': parts}
     with open(path, 'w', newline='\n') as f: json.dump(made, f, indent=1); f.write('\n')

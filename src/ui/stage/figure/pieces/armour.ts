@@ -10,6 +10,7 @@ import {
   cloth,
   leather,
   mail as mailPaint,
+  MAIL_FINE,
   near,
   ramp,
   scales,
@@ -127,9 +128,6 @@ const jerkin: Piece = {
   },
 };
 
-/** How much finer than cloth mail is painted, so that its links are small. */
-const FINE = 3.5;
-
 /** A shirt of mail to the elbow and the thigh, edged with brass. */
 const mail: Piece = {
   colours: ['#858c94', '#d0a044', '#6e4526'],
@@ -142,7 +140,7 @@ const mail: Piece = {
       grow: 0.012,
       painter: mailPaint(steel, 0.36),
       finish: { metal: 0.55 },
-      fine: FINE,
+      fine: MAIL_FINE,
     });
     sleeves(s, m, {
       to: 0.26,
@@ -150,7 +148,7 @@ const mail: Piece = {
       rows: 7,
       painter: links,
       finish: { metal: 0.55 },
-      fine: FINE,
+      fine: MAIL_FINE,
     });
     skirt(s, m, {
       // Shorter under armour, whose own plates guard the legs.
@@ -161,13 +159,13 @@ const mail: Piece = {
       open: [0.01, 0.2],
       painter: links,
       finish: { metal: 0.55 },
-      fine: FINE,
+      fine: MAIL_FINE,
     });
     collar(s, mailPaint(steel, 0.36), {
       low: 1.3,
       high: 1.376,
       wide: covered ? 0.064 : 0.079,
-      fine: FINE,
+      fine: MAIL_FINE,
     });
     if (!covered) belt(s, m, 0.018, strap, { high: 0.05 });
   },

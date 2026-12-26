@@ -796,56 +796,11 @@ const roundShield: Piece = {
 
 /** A knight's shield: flat on top, pointed below, curved around the body. */
 const heaterShield: Piece = {
-  colours: ['#a8472f', '#e2c078', '#aab2ba'],
+  // The field, the arms painted on it, its iron, and the hide behind it.
+  colours: ['#a8472f', '#e2c078', '#aab2ba', '#7a5532'],
   hold: 'shield',
   make: (shop, colours) => {
-    const [main, second, iron] = [
-      ramp(pick(colours, 0)),
-      ramp(pick(colours, 1)),
-      ramp(pick(colours, 2)),
-    ];
-    const { sculpt: s, side } = shop;
-    const hang = `grip${side}`;
-    const front: Painter = (at) => {
-      if (at.x < 1 || at.x >= at.w - 1 || at.y >= at.h - 1 || at.y < 1)
-        return tone(iron, 0.7, at, 0);
-      const x = Math.abs(at.u - 0.5) * 2;
-      // A broad chevron, with a small star above it.
-      const chevron = Math.abs(at.v - (0.58 - x * 0.3)) < 0.085;
-      const value =
-        0.52 +
-        (at.v - 0.5) * 0.26 +
-        near(at.u, 0.34, 0.12) * 0.12 -
-        ((at.x * 7 + at.y * 13) % 37 === 0 ? 0.3 : 0);
-      return tone(chevron ? second : main, value, at, 0.25);
-    };
-    const shape =
-      (z: number) =>
-      (u: number, v: number): Point => {
-        const y = -0.3 + v * 0.53;
-        const half =
-          v > 0.62 ? 0.205 : 0.205 * Math.pow(Math.sin((v / 0.62) * Math.PI * 0.5), 0.72);
-        const x = (u - 0.5) * 2 * half;
-        return [x, y, z - x * x * 1.7];
-      };
-    inHand(shop, () => {
-      s.within(moved(0, 0.02, 0.05), () => {
-        s.surface(8, 9, shape(0.016), { hang, patch: patch(28, 34, front, { metal: 0.15 }) });
-        s.surface(6, 7, shape(0), { hang, patch: patch(20, 26, leather('#7a5532')) });
-        const rim: Point[] = [];
-        for (let i = 0; i <= 9; i++) rim.push(shape(0.008)(0, i / 9));
-        for (let i = 1; i <= 4; i++) rim.push(shape(0.008)(i / 4, 1));
-        for (let i = 8; i >= 0; i--) rim.push(shape(0.008)(1, i / 9));
-        s.tube(rim, () => [0.0105, 0.0105], {
-          hang,
-          patch: patch(4, 60, (at) => tone(iron, at.y % 7 === 0 ? 0.98 : 0.55, at, 0), STEEL),
-          rows: 30,
-          around: 4,
-          side: [0, 0, 1],
-        });
-      });
-      shieldGrip(s, hang, 0.1);
-    });
+    fromModel(shop, 'model.heater', colours);
   },
 };
 

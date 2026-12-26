@@ -56,6 +56,13 @@ or a test makes it unnecessary.
 - Look from the front, from behind, in motion, from afar, and with a hat on.
 - Show the owner one small, finished example before a look goes on everything.
 
+## Modelling in Blender
+
+- Describe a new helmet, shield, or weapon as a list of `Solid`s and call `make` in
+  `tools/blender/kit.py`. It lays out, bakes, paints, and writes them.
+- Dark, ragged patches on a finished model mean that the fine shape stands out further
+  from the simple one than the bake looks (`lift`). They are not dirt or clipping.
+
 ## Speed
 
 - Run checks that do not depend on each other at the same time: types, lint, and

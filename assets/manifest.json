@@ -250,6 +250,26 @@
         "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/plate.py)",
         "prompt": "A slim suit of late medieval plate at the longsword's level of detail: fluted plates with rolled, gilt rims, rivets, and buckled straps, narrow overlapping plates at every joint, baked onto few triangles in sharp pixels, and fitting any body."
       }
+    },
+    {
+      "id": "model.greathelm",
+      "path": "models/greathelm.json",
+      "description": "A great helm of riveted steel plates that lap over each other, with holes for breath and a gilt cross that frames the slits for the eyes.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/greathelm.py)",
+        "prompt": "A knight's great helm at the level of detail of the plate suit: lapped and riveted plates, a keel, breathing holes in crosses, dents, and a gilt cross with flared ends, baked onto few triangles in sharp pixels."
+      }
+    },
+    {
+      "id": "model.heater",
+      "path": "models/heater.json",
+      "description": "A curved heater shield with raised, painted arms on a patterned field, a studded iron rim, a quilted pad, and a hand strap.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/heater.py)",
+        "prompt": "A heater shield at the level of detail of the plate suit: arms in raised gesso over a lozenge pattern, cuts down to the wood, a studded iron rim, boards and a quilted pad behind, baked onto few triangles in sharp pixels."
+      }
     }
   ]
 }

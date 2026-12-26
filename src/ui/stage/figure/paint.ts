@@ -179,6 +179,9 @@ export function metal(hex: string, options: { base?: number; bands?: number } = 
   };
 }
 
+/** How much finer than cloth mail is painted, so that its links are small. */
+export const MAIL_FINE = 3.5;
+
 /** Rings of mail: rows of small arcs, each hanging from the gaps of the one above. `hem` borders it, `wide` pixels high. */
 export function mail(hex: string, base = 0.5, hem?: string, wide = 2): Painter {
   const main = ramp(hex);
