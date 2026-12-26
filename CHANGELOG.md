@@ -50,6 +50,8 @@ Rules:
 - The box for typing a world's seed. Every campaign gets a world of its own, and keeps it (M1-04).
 
 ### Fixed
+- By night, lamps no longer burn the wall behind them white, and the bloom no longer washes over
+  what is next to a light. Lamps, fires, and windows keep a small, soft halo.
 - Scrolling out quickly no longer shoots past the highest view of the land into the clouds. It
   stops there, and only scrolling on for about a second leads up to the map, with the clouds
   rolling in from the edges. Scrolling back in arrives at the highest view, and the clouds

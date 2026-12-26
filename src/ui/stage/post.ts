@@ -106,6 +106,22 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+/**
+ * The glow around bright things. Only what is brighter than white paper in the
+ * sun glows, starting gently: lamps, fire, windows by night, glints. It is a
+ * halo around them and must never hide what is next to them.
+ */
+const GLOW = {
+  /** Strength by day, and how much the night adds. */
+  day: 0.1,
+  night: 0.16,
+  /** How far it reaches, from 0 to 1. */
+  reach: 0.55,
+  /** The brightness at which it begins, and over how much more it grows to full. */
+  from: 1.15,
+  over: 0.6,
+};
+
 type Uniforms = Record<string, IUniform>;
 
 /** A material that covers the whole picture. */
@@ -134,7 +150,7 @@ export class Finish {
   readonly #scene: Scene;
   readonly #camera: Camera;
   readonly #quad = new FullScreenQuad();
-  readonly #bloom = new UnrealBloomPass(new Vector2(1, 1), 0.32, 0.7, 0.9);
+  readonly #bloom = new UnrealBloomPass(new Vector2(1, 1), GLOW.day, GLOW.reach, GLOW.from);
   /** The world as drawn, and the half-size copies. */
   #world = soft(4);
   readonly #half = soft();
@@ -172,6 +188,8 @@ export class Finish {
     this.#renderer = renderer;
     this.#scene = scene;
     this.#camera = camera;
+    const { smoothWidth } = this.#bloom.highPassUniforms as { smoothWidth: IUniform<number> };
+    smoothWidth.value = GLOW.over;
     this.#finish = step(
       FINISH,
       {
@@ -237,7 +255,7 @@ export class Finish {
     renderer.render(this.#scene, this.#camera);
     if (this.#hasGlow || blurred) this.#draw(this.#halve, this.#half);
     if (this.#hasGlow) {
-      this.#bloom.strength = 0.24 + night * 0.4;
+      this.#bloom.strength = GLOW.day + night * GLOW.night;
       // Adds the glow to the half-size copy, so that the blurred parts glow too.
       this.#bloom.render(renderer, this.#half, this.#half, 0, false);
     }

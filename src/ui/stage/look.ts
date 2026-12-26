@@ -165,13 +165,24 @@ vec3 applyLook(vec3 colour, vec3 world, vec3 eye) {
 `;
 
 /**
+ * The most light that a lamp throws on anything. Without a limit, the wall it
+ * hangs on is burnt white, and the glow then spreads that over the picture.
+ * Away from the lamp, where its light is weak, this changes next to nothing.
+ */
+const LAMP_LIMIT = 7;
+
+/**
  * The lights of a material, skipping lamps that are out. Their number never
  * changes, because every material would have to be compiled again; this way
  * the ones that are out cost next to nothing.
  */
 const LIGHTS = ShaderChunk.lights_fragment_begin.replace(
   /(getPointLightInfo\([^;]*;[\s\S]*?)(RE_Direct\([^;]*;)/,
-  '$1if (directLight.visible) { $2 }',
+  `$1if (directLight.visible) {
+    float lampLight = max(directLight.color.r, max(directLight.color.g, directLight.color.b)) / ${LAMP_LIMIT.toFixed(1)};
+    directLight.color /= sqrt(1.0 + lampLight * lampLight);
+    $2
+  }`,
 );
 
 /** How a material differs from the usual look. */
