@@ -7,7 +7,7 @@
       "when": [
         {
           "not": {
-            "beaten": "hollow-platform"
+            "flag": "a3-camp-taken"
           }
         },
         {
@@ -37,7 +37,26 @@
           "kind": "store-roof",
           "at": [29.4, 908.4],
           "faces": [0, -1]
+        }
+      ]
+    },
+    {
+      "id": "hollow-goats",
+      "site": "rooks-hollow",
+      "when": [
+        {
+          "not": {
+            "flag": "a3-assault"
+          }
         },
+        {
+          "not": {
+            "chapter": "silence",
+            "orLater": true
+          }
+        }
+      ],
+      "things": [
         {
           "kind": "goats",
           "at": [39, 885.6],
@@ -52,7 +71,7 @@
         {
           "any": [
             {
-              "beaten": "hollow-platform"
+              "flag": "a3-camp-taken"
             },
             {
               "chapter": "silence",

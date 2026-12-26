@@ -1,14 +1,16 @@
 /**
  * Plays the whole Prologue from the first step on the road to the closing words, with the real rules and
  * data: alone and with companions, down into the village, into the dark, and both.
- * Fights are not fought here, only won.
+ * Nobody strikes a blow here: whoever stands against the party has fallen when their turn comes.
+ * That way the battle in the Hollow goes through all its stages, with its deaths and its scenes.
  *
  * Depends on: vitest, gameData.ts, testFixtures.ts, reducer.ts, places.ts,
- * points.ts, residents.ts, scene.ts, save.ts.
+ * points.ts, residents.ts, scene.ts, save.ts, fights.ts.
  */
 import { describe, expect, it } from 'vitest';
 import type { Action } from '../core/actions';
 import { TEMPLATE_SEED } from '../core/handwork';
+import { calledBattle } from '../core/fights';
 import { findPlace, placeState, type Place } from '../core/places';
 import { pointPlaces } from '../core/points';
 import { applyAction, modeOf } from '../core/reducer';
@@ -113,13 +115,17 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
     taken.set(key(choice.id), (taken.get(key(choice.id)) ?? 0) + 1);
     act({ type: 'choose', choiceId: choice.id });
   };
-  const win = (): void => {
-    act({ type: 'fight', bandId: now.call!, by: 'them', things: [] });
+  const fight = (): void => {
+    const { ending } = now.fight!.fight;
+    if (ending) {
+      expect(ending.kind).toBe('won');
+      act({ type: 'leave-fight' });
+      return;
+    }
     const fight = structuredClone(now.fight!.fight);
-    fight.ending = { kind: 'won', robbed: false };
     for (const f of fight.fighters) if (f.side === 'foes') f.state = 'dead';
     now = { ...now, fight: { ...now.fight!, fight } };
-    act({ type: 'leave-fight' });
+    act({ type: 'fight-on', action: { type: 'end' } });
   };
   /** Something new to do at this stage: someone to talk to, or something to look at. */
   const next = (): (() => void) | undefined => {
@@ -244,7 +250,9 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
     if (mode === 'film') act({ type: 'watched' });
     else if (mode === 'reading') act({ type: 'read', paperId: null });
     else if (mode === 'scene') choose();
-    else if (mode === 'called') win();
+    else if (mode === 'called')
+      act({ type: 'battle', ...calledBattle(now, gameData)!, things: [] });
+    else if (mode === 'fight') fight();
     else {
       const stage = now.quests[QUEST]?.stage ?? '';
       const way = (WAYS[stage] ?? []).find((_, i) => !done.has(`${stage}/way/${i}`));

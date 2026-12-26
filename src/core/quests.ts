@@ -84,7 +84,7 @@ export const questSchema = z
     stages: z
       .array(stageSchema)
       .min(1)
-      .max(30)
+      .max(40)
       .describe('Its steps, in order. It never goes back.'),
     optional: z.array(taskSchema).max(10).optional().describe('What can be done besides.'),
     endings: z

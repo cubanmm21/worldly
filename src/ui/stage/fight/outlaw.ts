@@ -2,7 +2,8 @@
  * Bandits: people like anyone, with a hard life on their faces. What they
  * wear and hold is in the data (foes.json); here each gets a face, a body, and
  * a people of their own, worn-out colours, and the odd thing that was somebody
- * else's.
+ * else's. People of other trades, such as soldiers, keep their own clothes and are
+ * spared the soot.
  *
  * Depends on: core (appearance, dice, race, rng, fight/foes), races.json.
  */
@@ -43,7 +44,7 @@ interface Kind {
   /** Things some of them also have. None may be a weapon or armour, which would count in a fight. */
   readonly spoils: readonly (Partial<Readonly<Record<OutfitSlot, Worn>>> | null)[];
 }
-const ROUGH: Kind = { builds: ['average'], spoils: [null] };
+const PLAIN: Kind = { builds: ['average', 'sturdy', 'slight'], spoils: [null] };
 const KINDS: Readonly<Record<string, Kind>> = {
   bandit: {
     builds: ['average', 'sturdy', 'sturdy', 'heavy'],
@@ -94,10 +95,15 @@ function weathered(hex: string, much: number): string {
 /** What a bandit looks like and wears, the same every time for a seed. */
 export function outlaw(foe: Foe, seed: string | number): { person: Appearance; outfit: Outfit } {
   const dice = new Dice(seedRng(`outlaw ${foe.id} ${seed}`));
-  const kind = KINDS[foe.id] ?? ROUGH;
+  const isOutlaw = foe.id in KINDS;
+  const kind = KINDS[foe.id] ?? PLAIN;
   const home = dice.pick(HOMES);
   const found = grown(dice, home);
   const form = kind.form ?? (dice.chance(70) ? 'broad' : 'curved');
+  const outfit: Outfit = { ...emptyOutfit(), ...foe.outfit, ...(dice.pick(kind.spoils) ?? {}) };
+  if (!isOutlaw) {
+    return { person: { ...found, form, build: dice.pick(kind.builds) }, outfit };
+  }
   const person: Appearance = {
     ...found,
     form,
@@ -115,7 +121,6 @@ export function outlaw(foe: Foe, seed: string | number): { person: Appearance; o
     },
     cloth: { ...found.cloth, main: dice.pick(SOOT) },
   };
-  const outfit: Outfit = { ...emptyOutfit(), ...foe.outfit, ...(dice.pick(kind.spoils) ?? {}) };
   // The captain's colours are the captain's own; everyone else wears what is left of theirs.
   if (outfit.body && !foe.leader) {
     outfit.body = {

@@ -11,7 +11,10 @@ import { idSchema, nameSchema } from '../ids';
 import { z } from '../schema';
 import { pieceIdSchema } from './gear';
 
-/** Schema for one kind of enemy. */
+/** What someone does in a fight beyond striking at whoever is nearest. */
+export const ROLES = ['line', 'shield', 'archer', 'surgeon', 'burner', 'drummer'] as const;
+
+/** Schema for one kind of enemy, or of a friend who fights by themselves. */
 export const foeSchema = z
   .strictObject({
     id: idSchema.describe('Unique ID, e.g. "bandit-archer".'),
@@ -59,6 +62,24 @@ export const foeSchema = z
       .min(0)
       .max(100)
       .describe('How well it picks what to do: 100 always takes what it thinks best.'),
+    role: z
+      .enum(ROLES)
+      .optional()
+      .describe(
+        '"line" fights like anyone, and is what all are who have none. "shield" stays by weaker friends, "archer" keeps farther away, "surgeon" helps the fallen first, "burner" throws fire but not at friends, and while a "drummer" drums none of their side runs.',
+      ),
+    abilities: z
+      .array(idSchema)
+      .max(6)
+      .optional()
+      .describe('What they have learned, from abilities.json.'),
+    carries: z
+      .strictObject({
+        bandages: z.int().min(0).max(20).optional(),
+        draughts: z.int().min(0).max(20).optional(),
+      })
+      .optional()
+      .describe('What they have with them to help the hurt.'),
     leader: z.boolean().describe('Others of its side stand firmer while it stands.'),
     fearsFire: z.boolean().describe('Whether it keeps away from anyone who carries fire.'),
     robs: z.boolean().describe('Whether it would rather rob a beaten hero than kill them.'),

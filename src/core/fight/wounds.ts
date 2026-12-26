@@ -9,7 +9,7 @@ import { chanceOfSuccess, rollTest } from '../character';
 import { Dice } from '../dice';
 import type { RngState } from '../rng';
 import type { ConditionId } from './conditions';
-import { BLEED_TURNS, has, type Bout, type Fighter, type Fray } from './fight';
+import { BLEED_TURNS, has, isPlayed, type Bout, type Fighter, type Fray } from './fight';
 import { drawInjury, type Cause } from './injuries';
 
 /** Health that a healing draught gives back. */
@@ -86,14 +86,14 @@ export function wound(
     return;
   }
   who.state = 'downed';
-  who.steadied = false;
+  who.steadied = who.kept;
   who.bleedTurns = BLEED_TURNS;
   fray.events.push({ type: 'downed', who: who.id, at: { x: who.x, z: who.z }, by });
 }
 
 /** Brings a downed one closer to death, and undoes the work of whoever steadied them. */
 export function hasten(fray: Fray, who: Fighter, turns: number): void {
-  if (who.state !== 'downed') return;
+  if (who.state !== 'downed' || who.kept) return;
   who.steadied = false;
   who.bleedTurns = Math.max(0, who.bleedTurns - turns);
   fray.events.push({ type: 'bled', who: who.id, turnsLeft: who.bleedTurns });
@@ -101,7 +101,7 @@ export function hasten(fray: Fray, who: Fighter, turns: number): void {
 }
 
 /** The end of someone. */
-function die(fray: Fray, who: Fighter): void {
+export function die(fray: Fray, who: Fighter): void {
   who.state = 'dead';
   who.health = 0;
   who.conditions = [];
@@ -143,6 +143,30 @@ function stand(fray: Fray, who: Fighter, alone: boolean): void {
     healthLeft: who.health,
   });
 }
+
+/** Puts a downed one back on their feet with a share of their health, by no one's doing. */
+export function rise(fray: Fray, who: Fighter, share: number): void {
+  who.health = Math.max(1, Math.round(who.maxHealth * share));
+  stand(fray, who, false);
+}
+
+/** A moment to breathe for the party and their friends: health, stamina, and back on their feet. */
+export function breathe(fray: Fray, share: number): void {
+  const rested: { id: string; health: number; stamina: number }[] = [];
+  for (const who of fray.fight.fighters) {
+    if (who.side !== 'party') continue;
+    if (who.state === 'downed') rise(fray, who, Math.max(share, LEAST_BREATH));
+    else if (who.state === 'standing') {
+      who.health = Math.min(who.maxHealth, who.health + Math.round(who.maxHealth * share));
+      who.stamina = who.maxStamina;
+      lose(fray, who, 'bleeding');
+      rested.push({ id: who.id, health: who.health, stamina: who.stamina });
+    }
+  }
+  fray.events.push({ type: 'breathed', rested });
+}
+/** The least share of health that a downed one gets up with in a quiet moment. */
+const LEAST_BREATH = 0.25;
 
 /** Whether the hero lies alone and may still rise once. */
 export function mayRise(bout: Bout, who: Fighter): boolean {
@@ -202,18 +226,16 @@ export function aftermath({ fight, content }: Pick<Bout, 'fight' | 'content'>): 
   if (!ending) throw new Error('The fight is not over.');
   const dice = new Dice(fight.rng);
   const spared = ending.kind !== 'lost' || ending.robbed;
-  const party = fight.fighters
-    .filter((f) => f.side === 'party')
-    .map((f): Survivor => {
-      if (f.state === 'dead' || (f.state === 'downed' && !spared)) {
-        return { id: f.id, alive: false, health: 0, injuryId: null };
-      }
-      if (f.state !== 'downed') {
-        return { id: f.id, alive: true, health: Math.max(1, f.health), injuryId: null };
-      }
-      const injury = drawInjury(dice, content.injuries, f.lastHurt ?? 'cut');
-      return { id: f.id, alive: true, health: 1, injuryId: injury.id };
-    });
+  const party = fight.fighters.filter(isPlayed).map((f): Survivor => {
+    if (f.state === 'dead' || (f.state === 'downed' && !spared)) {
+      return { id: f.id, alive: false, health: 0, injuryId: null };
+    }
+    if (f.state !== 'downed') {
+      return { id: f.id, alive: true, health: Math.max(1, f.health), injuryId: null };
+    }
+    const injury = drawInjury(dice, content.injuries, f.lastHurt ?? 'cut');
+    return { id: f.id, alive: true, health: 1, injuryId: injury.id };
+  });
   let xp = 0;
   for (const f of fight.fighters) {
     const foe = f.side === 'foes' && f.foeId !== null ? content.foes[f.foeId] : undefined;

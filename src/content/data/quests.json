@@ -209,6 +209,15 @@
           }
         },
         {
+          "id": "the-camp-seven",
+          "task": "Go on to the fire",
+          "journal": "Seven of his, and us. Nobody has said it aloud, in case it hears.",
+          "where": {
+            "site": "rooks-hollow",
+            "spot": "by-the-fire"
+          }
+        },
+        {
           "id": "the-platform",
           "task": "Go on to the platform",
           "journal": "Joss Tilney is dead. He was on my left, and then he was in front of me.",

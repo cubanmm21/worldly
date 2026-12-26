@@ -4,10 +4,11 @@
  * behind it, and a stone-thrower's sling hangs from its hand.
  *
  * Depends on: three.js, core/fight/foes.ts (type), actor.ts, beast.ts (type),
- * goblinBody.ts, goblinDeeds.ts, figure (figure: its material; poses,
+ * goblinBody.ts, goblinDeeds.ts, goblinGear.ts, figure (figure: its material; poses,
  * skeleton, solve, stance), look.ts, random.ts, work.ts.
  */
 import {
+  Box3,
   Euler,
   Group,
   Matrix4,
@@ -24,7 +25,7 @@ import type { Foe } from '../../../core/fight/foes';
 import { figureMaterial } from '../figure/figure';
 import { PERSON_LIMP } from '../figure/personLimp';
 import { cadence } from '../figure/poses';
-import { SIDES, sign, type Rig } from '../figure/skeleton';
+import { SIDES, sign, type Rig, type Side } from '../figure/skeleton';
 import { Solver } from '../figure/solve';
 import { blendStances, createStance } from '../figure/stance';
 import type { Look } from '../look';
@@ -34,8 +35,11 @@ import type { Work } from '../work';
 import type { Deed, DeedOptions, Timing } from './actor';
 import type { FoeActor } from './beast';
 import { goblinLooks, goblinRig, sculptGoblin, SLING } from './goblinBody';
+import { BOTH_HANDS, DRUM, rankOf, REACHES, type Rank } from './goblinGear';
 import { createExtra, goblinDeed, variantOf, type Extra, type GoblinDeed } from './goblinDeeds';
 
+/** Seconds after a body came to rest in which its ears, and what it held, settle too. */
+const SETTLED = 0.6;
 /** How tall it stands in its crouch, ears aside, in metres of the figure it is sculpted as. */
 const CROUCHED = 1.3;
 /** How much one differs in height from the next, as a share. */
@@ -46,6 +50,10 @@ const COARSE = 0.5;
 const LAID = { back: 0.95, down: 0.35 } as const;
 /** How strongly ears and rags are held, and damped, and how they answer speed and turning. */
 const SPRING = { stiff: 90, damped: 8, speed: 0.05, bob: 0.02, most: 0.8 } as const;
+/** Hips tilted back further than this mean that it lies on its back, in radians. */
+const ON_ITS_BACK = -0.9;
+/** How long the drum takes to roll away from whoever falls, in seconds. */
+const ROLLS = 0.35;
 /** How quickly the cord of the sling follows the way it is swung, per second. */
 const CORD = 30;
 
@@ -58,10 +66,10 @@ interface Made {
   readonly relief: DataTexture | null;
 }
 
-/** Makes a goblin bit by bit. The stone-thrower is told by the weapon of its body. */
+/** Makes a goblin bit by bit. Its rank is told by the weapon of its body. */
 export function* raiseGoblin(foe: Foe, seed: number, look: Look): Work<Goblin> {
-  const slinger = foe.natural === 'stones';
-  const looks = goblinLooks(seed, slinger);
+  const rank = rankOf(foe.natural);
+  const looks = goblinLooks(seed, rank);
   const rig = goblinRig();
   const sculpt = yield* sculptGoblin(rig, looks);
   yield;
@@ -71,11 +79,13 @@ export function* raiseGoblin(foe: Foe, seed: number, look: Look): Work<Goblin> {
   yield;
   const made = { rig, near: geometry, far: coarse.shape(packed), texture, relief };
   const scale = (foe.height / CROUCHED) * (1 + (hash(seed, 21) - 0.5) * 2 * VARIES);
-  return new Goblin(made, { slinger, scale, self: hash(seed, 22) }, look);
+  return new Goblin(made, { rank, scale, self: hash(seed, 22) }, look);
 }
 
 /** Used again and again, so that moving leaves nothing behind to clean up. */
 const [E, Q, P] = [new Euler(0, 0, 0, 'YXZ'), new Quaternion(), new Quaternion()];
+const M = new Matrix4();
+const C = new Quaternion();
 const [A, B, DOWN] = [new Vector3(), new Vector3(), new Vector3(0, -1, 0)];
 
 /** Limp like a person, but with a hump to lie on, a big head, and flat feet. */
@@ -110,11 +120,14 @@ export class Goblin implements FoeActor {
   readonly #solver: Solver;
   readonly #self: number;
   readonly #scale: number;
-  readonly #slinger: boolean;
+  readonly #rank: Rank;
+  readonly #holds: Readonly<Record<Side, 'empty' | 'blade'>>;
 
-  #doing: GoblinDeed = goblinDeed('ready');
+  #doing: GoblinDeed;
   #options: Required<Omit<DeedOptions, 'already'>> = { variant: 0, from: 0, force: 0.5 };
   #age = 0;
+  /** Seconds since its body came to rest, or 0. */
+  #rested = 0;
   #time = 0;
   #stride = 0;
   #blend = 1;
@@ -129,16 +142,26 @@ export class Goblin implements FoeActor {
   /** The body as it falls when it is dead, made when it is needed. */
   #doll: Ragdoll | null = null;
   readonly #cord = new Vector3(0, -1, 0);
+  /** How far the drum has rolled off, 0 to 1. */
+  #rolled = 0;
 
   constructor(
     made: Made,
-    own: { readonly slinger: boolean; readonly scale: number; readonly self: number },
+    own: { readonly rank: Rank; readonly scale: number; readonly self: number },
     look: Look,
   ) {
     this.#made = made;
     this.#self = own.self;
     this.#scale = own.scale;
-    this.#slinger = own.slinger;
+    this.#rank = own.rank;
+    this.#doing = goblinDeed('ready', own.rank);
+    const reach = REACHES[own.rank];
+    const held = reach && { up: reach[0], down: reach[1], box: new Box3() };
+    // The sling is held as a blade is, though it hangs from bones of its own.
+    this.#holds = {
+      L: BOTH_HANDS.has(own.rank) ? 'blade' : 'empty',
+      R: held || own.rank === 'slinger' ? 'blade' : 'empty',
+    };
     this.#stride = own.self;
     const { rig } = made;
     this.#body.scale.setScalar(own.scale);
@@ -149,6 +172,7 @@ export class Goblin implements FoeActor {
       rig.bind.map((matrix: Matrix4) => matrix.clone().invert()),
     );
     this.#solver = new Solver(rig);
+    if (held) this.#solver.held = { L: held, R: held };
     this.#mesh = new SkinnedMesh(made.near, figureMaterial(made.texture, look, made.relief));
     this.#mesh.castShadow = true;
     this.#mesh.receiveShadow = true;
@@ -182,16 +206,19 @@ export class Goblin implements FoeActor {
     };
     if (deed === 'dead' || deed === 'downed') this.#goLimp(options.already === true);
     else this.#doll?.stop();
-    this.#begin(goblinDeed(deed));
+    this.#begin(goblinDeed(deed, this.#rank));
     return this.#doing.timing;
   }
 
   update(seconds: number): void {
+    // A body that has come to rest stays as it is: late in a battle most of them do.
+    this.#rested = this.#doll?.resting ? this.#rested + seconds : 0;
+    if (this.#rested > SETTLED) return;
     this.#time += seconds;
     this.#age += seconds;
     this.#stride = (this.#stride + cadence(this.speed / this.#scale) * seconds) % 1;
     const { then, timing } = this.#doing;
-    if (then && this.#age >= timing.lasts) this.#begin(goblinDeed(then));
+    if (then && this.#age >= timing.lasts) this.#begin(goblinDeed(then, this.#rank));
     this.#blend = Math.min(1, this.#blend + seconds / this.#doing.blend);
     this.#write();
     const t = this.#blend * this.#blend * (3 - 2 * this.#blend);
@@ -207,7 +234,7 @@ export class Goblin implements FoeActor {
       this.#body.position.set(aside, lift, leap).multiplyScalar(this.#scale);
       this.#body.rotation.y = turn;
     }
-    this.#solver.solve(this.#now, { L: 'empty', R: this.#slinger ? 'blade' : 'empty' });
+    this.#solver.solve(this.#now, this.#holds);
     if (this.#doll?.shows) {
       this.#doll.update(seconds, this.#ground(), this.#scale);
       this.#doll.apply(this.#solver);
@@ -271,7 +298,7 @@ export class Goblin implements FoeActor {
       stride: this.#stride,
       speed: this.speed / this.#scale,
       self: this.#self,
-      slinger: this.#slinger,
+      rank: this.#rank,
     });
     const beat = this.#time / 2.7 + this.#self * 5;
     if ((beat % 1) * 2.7 < 0.1) this.#to.lids = 1;
@@ -310,7 +337,49 @@ export class Goblin implements FoeActor {
       const bowed = Math.max(-0.5, Math.min(1.2, tilt));
       solver.bend(bone, Q.setFromEuler(E.set(-bowed * 0.8 + loose.at * sway * 2 + sway, 0, 0)));
     }
-    if (this.#slinger) this.#swing(seconds);
+    if (this.#rank === 'slinger') this.#swing(seconds);
+    if (this.#rank === 'drum') this.#roll(seconds);
+    if (this.#limp || this.#now.tilt.x < ON_ITS_BACK) this.#drop();
+  }
+
+  /** The drum hangs from the hips, and rolls aside and comes to rest upright when nobody holds it up. */
+  #roll(seconds: number): void {
+    const solver = this.#solver;
+    const down = this.#limp || this.#now.tilt.x < ON_ITS_BACK;
+    const gone = this.#rolled + (down ? seconds : -seconds) / ROLLS;
+    this.#rolled = Math.max(0, Math.min(1, gone));
+    const t = this.#rolled * this.#rolled * (3 - 2 * this.#rolled);
+    const hips = solver.place('hips');
+    P.copy(solver.turn('hips'));
+    // From where it hangs to where it comes to rest.
+    Q.setFromEuler(E.set(DRUM.lean, 0.7, 0));
+    const [x, z] = [hips.x + DRUM.aside, hips.z + 0.1];
+    A.set(...DRUM.middle)
+      .applyQuaternion(P)
+      .add(hips);
+    A.lerp(B.set(x, this.#ground()(x, z) + DRUM.half + 0.02, z), t);
+    C.copy(P).slerp(Q, t);
+    A.sub(B.set(...DRUM.middle).applyQuaternion(C));
+    A.sub(hips).applyQuaternion(P.invert());
+    solver.shift(DRUM.bone, A.x, A.y, A.z);
+    solver.aim(DRUM.bone, C);
+  }
+
+  /** What a limp hand held lies flat beside it, rather than in the ground. */
+  #drop(): void {
+    const solver = this.#solver;
+    for (const side of SIDES) {
+      if (this.#holds[side] === 'empty') continue;
+      A.set(0, 1, 0)
+        .applyQuaternion(solver.turn(`grip${side}`))
+        .setY(0);
+      if (A.lengthSq() < 1e-4) A.set(0, 0, 1);
+      A.normalize();
+      // Its flat side up: across the way it points is the ground.
+      B.set(-A.z, 0, A.x);
+      M.makeBasis(DOWN, A, B);
+      solver.aim(`grip${side}`, Q.setFromRotationMatrix(M));
+    }
   }
 
   /** Hangs the sling from the right hand, and points it the way it is swung. */

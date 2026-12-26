@@ -7,7 +7,7 @@
  * Space: metres of a figure 1.75 m tall. goblin.ts makes it small.
  *
  * Depends on: three.js, animal/dogForm.ts (round shapes), figure (body, fur,
- * paint, sculpt, skeleton), pixels.ts, random.ts, work.ts.
+ * paint, sculpt, skeleton), pixels.ts, random.ts, work.ts, goblinGear.ts.
  */
 import { Matrix4 } from 'three';
 import { hull, leaf, slide, type Station } from '../animal/dogForm';
@@ -30,6 +30,18 @@ import {
 import { tilingNoise, type Rgb } from '../pixels';
 import { hash } from '../random';
 import type { Work } from '../work';
+import {
+  drum,
+  feather,
+  harness,
+  keepsake,
+  potBelt,
+  potHelmet,
+  quiver,
+  strawHat,
+  weapons,
+  type Rank,
+} from './goblinGear';
 
 /** Half the distance between its shoulder joints. */
 const SHOULDER = 0.142;
@@ -43,6 +55,8 @@ const MOVED: Readonly<Record<string, Point>> = {
   lockAR: [-0.118, 0.15, -0.03],
   // The lower jaw, at its hinge.
   beard: [0, 0.03, 0.03],
+  // The drum of a drummer, from the middle of the hips.
+  skirtA2: [0, 0, 0],
   // The cord of the sling, its lower half, and the stone in its pouch.
   cloak10: [0, 0.14, -0.15],
   cloak11: [0, -0.24, 0],
@@ -65,8 +79,8 @@ export interface GoblinLooks {
   readonly mane: number;
   /** Which ear has a bite out of it. */
   readonly bitten: Side;
-  /** Whether it throws stones: then it has full cheeks, a sling, and a bag. */
-  readonly slinger: boolean;
+  /** What it is among the others: a slinger has full cheeks, a sling, and a bag. */
+  readonly rank: Rank;
   readonly seed: number;
 }
 
@@ -77,17 +91,24 @@ const HIDES = [
   ['#ae8068', '#4c342e', '#d8b090'],
   ['#88827e', '#2f2e38', '#beb4a8'],
 ] as const;
+const SOOT = ['#3c3a40', '#1e1d24', '#4a464a'] as const;
 const CRESTS = ['#2c2430', '#5a2e22', '#3a342e'] as const;
 const EYES = ['#e4e08a', '#d8e4a0', '#f0cc6a'] as const;
 /** Cloth from other people's washing lines. */
 const RAGS = ['#8c3a2a', '#a87a34', '#4c6470', '#6a5a3c', '#70405a'] as const;
 
+/** How long the crest of a rank is, if not as usual. */
+const MANES: Partial<Record<Rank, number>> = { cleavers: 0.75, chief: 1.35, drum: 0.9 };
+/** How much thicker the arms and legs of a rank are, if at all. */
+const BRAWN: Partial<Record<Rank, number>> = { chief: 1.3, cleavers: 1.1, fork: 1.08 };
+
 /** The looks of a goblin, the same every time for a seed. */
-export function goblinLooks(seed: number, slinger: boolean): GoblinLooks {
+export function goblinLooks(seed: number, rank: Rank): GoblinLooks {
   const pick = <T>(list: readonly T[], salt: number): T =>
     // Safe: the place is always inside the list.
     list[Math.floor(hash(seed, salt, 91) * list.length)] as T;
-  const [hide, back, belly] = pick(HIDES, 1);
+  // Commandos rub themselves with soot.
+  const [hide, back, belly] = rank === 'cleavers' ? SOOT : pick(HIDES, 1);
   return {
     hide,
     back,
@@ -97,9 +118,9 @@ export function goblinLooks(seed: number, slinger: boolean): GoblinLooks {
     rag: pick(RAGS, 4),
     rag2: pick(RAGS, 5),
     ears: 0.9 + hash(seed, 6, 91) * 0.25,
-    mane: 0.8 + hash(seed, 7, 91) * 0.5,
+    mane: (MANES[rank] ?? 1) * (0.85 + hash(seed, 7, 91) * 0.4),
     bitten: hash(seed, 8, 91) > 0.5 ? 'L' : 'R',
-    slinger,
+    rank,
     seed,
   };
 }
@@ -179,7 +200,7 @@ export function* sculptGoblin(rig: Rig, looks: GoblinLooks, share = 1): Work<Scu
   const hide = hideOf(looks);
   trunk(s, hide);
   yield;
-  limbs(s, hide);
+  limbs(s, hide, BRAWN[looks.rank] ?? 1);
   yield;
   s.within(new Matrix4().makeTranslation(0, JOINT.head, 0), () => {
     head(s, looks, hide);
@@ -189,7 +210,8 @@ export function* sculptGoblin(rig: Rig, looks: GoblinLooks, share = 1): Work<Scu
   crest(s, looks);
   yield;
   rags(s, looks);
-  if (looks.slinger) sling(s);
+  if (looks.rank === 'slinger') sling(s);
+  weapons(s, looks.rank, SHOULDER);
   return s;
 }
 
@@ -248,14 +270,23 @@ const FINGERS = [
   [0, 0.115, 0],
   [-0.036, 0.096, -0.014],
 ] as const;
-/** Toes: the way each points, from straight ahead outward, and how long it is. */
+/** Toes, two too many: the way each points, from straight ahead outward, how long it is, and how thick. */
 const TOES = [
-  [-0.62, 0.165],
-  [-0.04, 0.205],
-  [0.6, 0.175],
+  [-0.95, 0.125, 0.8],
+  [-0.52, 0.17, 0.95],
+  [-0.12, 0.205, 1],
+  [0.28, 0.195, 0.95],
+  [0.68, 0.165, 0.85],
+  [1.1, 0.12, 0.75],
 ] as const;
 
-function limbs(s: Sculpt, hide: Hide): void {
+function limbs(s: Sculpt, hide: Hide, brawn: number): void {
+  // Muscle swells between the joints, not at the wrist and the ankle.
+  const thick = (rings: readonly Ring[]): Ring[] =>
+    rings.map((ring, i) => {
+      const by = i === 0 ? 1 : brawn;
+      return { ...ring, x: ring.x * by, z: ring.z * by, back: (ring.back ?? ring.z) * by };
+    });
   const arm = patch(0.24 * PIXELS.body, 0.5 * PIXELS.body, (at) =>
     // Up the picture: the wrist, black with earth to the elbow, then the shoulder.
     hide(at, {
@@ -289,13 +320,13 @@ function limbs(s: Sculpt, hide: Hide): void {
   );
   for (const side of SIDES) {
     s.within(armSpace(side, SHOULDER), () => {
-      s.loft(ARM, { around: 8, hang: hangArm(side), patch: arm });
+      s.loft(thick(ARM), { around: 8, hang: hangArm(side), patch: arm });
     });
     s.within(handSpace(side, SHOULDER), () => {
       hand(s, side, paw, digit, claw);
     });
     s.within(legSpace(side), () => {
-      s.loft(LEG, { around: 9, hang: hangLeg(side), patch: leg });
+      s.loft(thick(LEG), { around: 9, hang: hangLeg(side), patch: leg });
       foot(s, side, paw, digit, claw);
     });
   }
@@ -365,33 +396,33 @@ function hand(s: Sculpt, side: Side, paw: Skins, digit: Skins, claw: Skins): voi
   );
 }
 
-/** A broad foot, three toes spread wide with skin between them, and a spur at the heel. */
+/** A broad foot, far too many toes spread wide with skin between them, and a spur at the heel. */
 function foot(s: Sculpt, side: Side, paw: Skins, digit: Skins, claw: Skins): void {
   const hang = `foot${side}`;
   s.ball([0, 0.036, 0.03], [0.05, 0.036, 0.082], { hang, around: 8, rows: 5, patch: paw });
   // The skin between the toes: a fan, nearly flat.
   s.surface(
-    8,
+    10,
     2,
     (u, v) => {
-      const way = -0.7 + u * 1.38;
-      const far = 0.02 + v * (0.135 - Math.abs(Math.sin(u * 2 * Math.PI)) * 0.04);
+      const way = -0.95 + u * 2.05;
+      const far = 0.02 + v * (0.135 - Math.abs(Math.sin(u * 5 * Math.PI)) * 0.03);
       return [Math.sin(way) * far, 0.032 - v * 0.022, 0.03 + Math.cos(way) * far];
     },
     { hang, patch: paw },
   );
-  for (const [way, long] of TOES) {
+  for (const [way, long, thick] of TOES) {
     const [sin, cos] = [Math.sin(way), Math.cos(way)];
     const on = (far: number, y: number): Point => [sin * far, y, 0.02 + cos * far];
     s.tube(
       [on(0.03, 0.045), on(long * 0.6, 0.032), on(long, 0.018)],
-      (v) => [0.021 - v * 0.004, 0.021 - v * 0.005],
-      { hang, around: 6, rows: 4, patch: digit },
+      (v) => [(0.0185 - v * 0.004) * thick, (0.02 - v * 0.005) * thick],
+      { hang, around: 5, rows: 3, patch: digit },
     );
     s.tube(
       [on(long - 0.012, 0.022), on(long + 0.03, 0.026), on(long + 0.066, 0.004)],
-      (v) => [0.013 * (1 - v * 0.88), 0.014 * (1 - v * 0.88)],
-      { hang, around: 5, rows: 3, patch: claw },
+      (v) => [0.012 * (1 - v * 0.88), 0.013 * (1 - v * 0.88)],
+      { hang, around: 4, rows: 2, patch: claw },
     );
   }
   s.tube(
@@ -458,6 +489,23 @@ function head(s: Sculpt, looks: GoblinLooks, hide: Hide): void {
           : eye > 0.072 && eye < 0.08 && y < ey
             ? -0.16
             : 0;
+      const scarred = looks.rank === 'chief' && Math.sign(x) === sign(looks.bitten);
+      if (scarred) {
+        // From where the ear was, past the eye, to the corner of the mouth, which it pulls open.
+        const down = (0.2 - y) / 0.2;
+        const off = Math.abs(z - 0.03 - down * 0.13 - Math.sin(down * 9) * 0.006);
+        if (z > 0.1 && z < 0.22 && y < 0.05 - (0.22 - z) * 0.12) {
+          return Math.sin(z * 330) > 0.1 ? [214, 190, 130] : tone(raw, 0.25, at, 0);
+        }
+        if (down > -0.2 && down < 0.95 && off < 0.011) return tone(ramp('#d89a8a'), 0.7, at, 0.1);
+        if (down > -0.2 && down < 0.95 && off < 0.019) return tone(raw, 0.35, at, 0.1);
+      }
+      // One side of a fire-thrower has been too near its work.
+      if (looks.rank === 'pots' && x * sign(looks.bitten) > 0.02 + Math.sin(z * 40) * 0.02) {
+        const burnt = tilingNoise(at.u * 7, at.v * 7, 7, 9);
+        if (burnt > 0.34)
+          return tone(ramp(burnt > 0.62 ? '#4a2c2a' : '#b86a58'), 0.5 + fold, at, 0.15);
+      }
       if (z > 0.17 && y < 0.03) return tone(raw, 0.3, at, 0.1);
       return hide(at, {
         back: slide(0.7, 0.95, high) * slide(0.12, 0.0, z) * 0.9 + slide(0.084, 0.06, eye) * 0.8,
@@ -506,7 +554,7 @@ function head(s: Sculpt, looks: GoblinLooks, hide: Hide): void {
   }
   jaw(s, hide);
   for (const side of SIDES) eye(s, looks, hide, side);
-  if (looks.slinger) cheeks(s, hide);
+  if (looks.rank === 'slinger') cheeks(s, hide);
 }
 
 function jaw(s: Sculpt, hide: Hide): void {
@@ -561,6 +609,21 @@ function eye(s: Sculpt, looks: GoblinLooks, hide: Hide, side: Side): void {
     .makeTranslation(way * x, y, z)
     .multiply(new Matrix4().makeRotationY(way * EYE.out))
     .multiply(new Matrix4().makeRotationX(-EYE.up));
+  // An archer aims with one, and has the other shut already.
+  if (looks.rank === 'bow' && side === 'L') {
+    s.within(space, () => {
+      s.surface(8, 8, cap(EYE.radius, 1.35), {
+        hang: 'head',
+        patch: patch(28, 28, (at) => {
+          const line = 0.42 + ((at.u - 0.5) * 2) ** 2 * 0.2;
+          return Math.abs(at.v - line) < 0.04
+            ? [30, 18, 18]
+            : hide(at, { back: at.v > 0.8 ? 0.5 : 0.2, light: at.v > line ? 0.04 : -0.1 });
+        }),
+      });
+    });
+    return;
+  }
   s.within(space, () => {
     s.surface(8, 8, cap(EYE.radius, 1.35), {
       hang: 'head',
@@ -621,14 +684,16 @@ function ears(s: Sculpt, looks: GoblinLooks, hide: Hide): void {
   const rows = 9;
   for (const side of SIDES) {
     const way = sign(side);
-    const long = 0.4 * looks.ears;
+    // The warchief has a stump on one side.
+    const gone = looks.rank === 'chief' && looks.bitten === side;
+    const long = (gone ? 0.1 : 0.4) * looks.ears;
     const path: Point[] = [
       [way * 0.112, 0.14, -0.03],
       [way * (0.112 + long * 0.34), 0.14 + long * 0.26, -0.05],
       [way * (0.112 + long * 0.68), 0.14 + long * 0.46, -0.085],
       [way * (0.112 + long * 0.98), 0.14 + long * 0.5, -0.14],
     ];
-    const bitten = looks.bitten === side;
+    const bitten = looks.bitten === side && !gone;
     s.surface(
       10,
       rows,
@@ -669,32 +734,40 @@ function ears(s: Sculpt, looks: GoblinLooks, hide: Hide): void {
   }
 }
 
+/** How many stiff quills stand in its crest. */
+const QUILLS = 20;
+
 /** Bristles from the brow over the hump to the loins. */
 function crest(s: Sculpt, looks: GoblinLooks): void {
   const paint = (salt: number): Parameters<typeof fringe>[2]['paint'] => {
     return (clumps) => pelt({ ...clumps, colour: looks.crest, tips: looks.back, wide: 5, salt });
   };
-  for (const [i, aside] of [-1, 0, 1].entries()) {
+  const singed = looks.rank === 'pots' ? sign(looks.bitten) : 0;
+  const hatted = looks.rank === 'fork' || looks.rank === 'drum';
+  for (const [i, aside] of [-1, -0.5, 0, 0.5, 1].entries()) {
+    // Burnt off, on one side.
+    if (singed * aside > 0) continue;
     // Down the back.
     const at = (u: number): Point => {
       const y = 1.33 - u * 0.42;
-      return ringPoint(trunkRing(y), Math.PI + aside * 0.2);
+      return ringPoint(trunkRing(y), Math.PI + aside * 0.26);
     };
     fringe(s, (u) => ({ at: at(u), out: [aside * 0.4, 0, -1], lie: [0, -0.8, -0.1] }), {
       paint: paint(3 + i),
       round: 0.46,
-      long: (aside === 0 ? 0.15 : 0.11) * looks.mane,
-      lift: aside === 0 ? 1.1 : 0.7,
+      long: (0.17 - Math.abs(aside) * 0.06) * Math.min(1, looks.mane),
+      lift: 1.15 - Math.abs(aside) * 0.4,
       wild: 0.6,
       pieces: 9,
       hang: hangTorso,
     });
-    // Over the head.
+    // Over the head, unless there is a hat on it.
+    if (hatted) continue;
     const top = hull(SKULL, 2);
     fringe(
       s,
       (u) => {
-        const [x, y, z] = top.point(0.5 + aside * 0.045, 0.52 - u * 0.4);
+        const [x, y, z] = top.point(0.5 + aside * 0.06, 0.54 - u * 0.4);
         return {
           at: [x, y + JOINT.head - 0.004, z],
           out: [aside * 0.35, 1, 0],
@@ -704,12 +777,83 @@ function crest(s: Sculpt, looks: GoblinLooks): void {
       {
         paint: paint(9 + i),
         round: 0.24,
-        long: (aside === 0 ? 0.13 : 0.095) * looks.mane,
-        lift: aside === 0 ? 1.1 : 0.8,
+        long: (0.18 - Math.abs(aside) * 0.07) * looks.mane,
+        lift: 1.2 - Math.abs(aside) * 0.35,
         wild: 0.6,
         pieces: 6,
         hang: 'head',
       },
+    );
+  }
+  if (!hatted) mop(s, looks, singed, paint(21));
+  quills(s, looks, hatted, singed);
+}
+
+/** Rows of bristles from side to side of the head, so that the crest is thick from the front too. */
+function mop(
+  s: Sculpt,
+  looks: GoblinLooks,
+  singed: number,
+  paint: Parameters<typeof fringe>[2]['paint'],
+): void {
+  const top = hull(SKULL, 2);
+  for (let row = 0; row < 5; row++) {
+    const along = 0.6 - row * 0.1;
+    const wide = 0.075 + Math.min(row, 2) * 0.018;
+    fringe(
+      s,
+      (u) => {
+        // Burnt off on one side, the rest crowds to the other.
+        const aside = singed === 0 ? (u - 0.5) * 2 : -singed * u;
+        const [x, y, z] = top.point(0.5 + aside * wide, along);
+        return {
+          at: [x, y + JOINT.head - 0.006, z],
+          out: [aside * 0.55, 0.9, 0],
+          lie: [0, 0.1, -0.35 - row * 0.12],
+        };
+      },
+      {
+        paint,
+        round: 0.14,
+        long: (0.115 + (row === 1 || row === 2 ? 0.025 : 0)) * looks.mane,
+        lift: 1,
+        wild: 0.5,
+        pieces: 7,
+        hang: 'head',
+      },
+    );
+  }
+}
+
+/** Stiff quills that stand up out of the bristles, from between the eyes to the loins. */
+function quills(s: Sculpt, looks: GoblinLooks, hatted: boolean, singed: number): void {
+  const horn = ramp(looks.crest);
+  const paint = patch(5, 16, (at) => tone(horn, 0.3 + at.v * 0.5, at, 0.1));
+  const top = hull(SKULL, 2);
+  for (let i = 0; i < QUILLS; i++) {
+    const share = i / (QUILLS - 1);
+    const onHead = share < 0.42;
+    if (onHead && hatted) continue;
+    const aside = ((i % 3) - 1) * 0.5;
+    if (singed * aside > 0) continue;
+    const long = (0.13 + hash(looks.seed, i, 47) * 0.09) * looks.mane;
+    let at: Point;
+    if (onHead) {
+      const [x, y, z] = top.point(0.5 + aside * 0.05, 0.56 - (share / 0.42) * 0.4);
+      at = [x, y + JOINT.head - 0.01, z];
+    } else {
+      at = ringPoint(trunkRing(1.34 - ((share - 0.42) / 0.58) * 0.36), Math.PI + aside * 0.24);
+    }
+    const [up, back] = onHead ? [0.85, -0.55] : [-0.6, -0.75];
+    const [x, y, z] = at;
+    s.tube(
+      [
+        at,
+        [x + aside * long * 0.3, y + up * long * 0.6, z + back * long * 0.5],
+        [x + aside * long * 0.5, y + up * long * 0.8, z + back * long],
+      ],
+      (v) => [0.009 * (1 - v * 0.9), 0.009 * (1 - v * 0.9)],
+      { hang: onHead ? 'head' : hangTorso, around: 4, rows: 2, patch: paint },
     );
   }
 }
@@ -759,8 +903,64 @@ function rags(s: Sculpt, looks: GoblinLooks): void {
       },
     );
   }
-  if (looks.slinger) shawl(s, looks);
-  else treasure(s);
+  dressed(s, looks);
+}
+
+/** What each rank wears besides: what it needs, and what it has stolen. */
+function dressed(s: Sculpt, looks: GoblinLooks): void {
+  const { rank, seed } = looks;
+  const head = (work: () => void): void => {
+    s.within(new Matrix4().makeTranslation(0, JOINT.head, 0), work);
+  };
+  if (rank === 'slinger' || rank === 'sickle' || rank === 'bow') shawl(s, looks);
+  if (rank === 'digger') treasure(s);
+  if (rank === 'sickle' || rank === 'fork') {
+    const way = -sign(looks.bitten);
+    treasure(s, Math.floor(hash(seed, 12, 91) * 3));
+    head(() => {
+      // Crow feathers behind one ear, or in the band of the hat.
+      for (let i = 0; i < 2; i++) {
+        const [x, y, z] = [way * (0.13 - i * 0.02), 0.2 + i * 0.02, -0.04 - i * 0.03];
+        feather(s, [x, y, z], [x * 1.3, y + 0.24, z - 0.14 - i * 0.06], 'head', i, 0.03);
+      }
+    });
+  }
+  if (rank === 'fork') head(() => strawHat(s));
+  if (rank === 'bow') quiver(s);
+  if (rank === 'pots') potBelt(s);
+  if (rank === 'cleavers') head(() => band(s));
+  if (rank === 'drum') {
+    head(() => potHelmet(s));
+    drum(s);
+  }
+  if (rank === 'chief') {
+    harness(s, (angle, y, out) => ringPoint(grown(trunkRing(y), out), angle));
+  }
+}
+
+/** A strip of dark cloth around the brow, its ends hanging behind. */
+function band(s: Sculpt): void {
+  const dark = patch(60, 8, cloth('#5a1f1f', { folds: 3, depth: 0.5, salt: 4 }));
+  s.surface(
+    16,
+    1,
+    (u, v) => {
+      const angle = (u - 0.5) * Math.PI * 2;
+      return [Math.sin(angle) * 0.146, 0.198 + v * 0.032, -0.02 + Math.cos(angle) * 0.142];
+    },
+    { hang: 'head', closed: true, patch: dark },
+  );
+  for (const way of [-1, 1]) {
+    s.tube(
+      [
+        [0, 0.21, -0.155],
+        [way * 0.04, 0.16, -0.22],
+        [way * 0.05, 0.06, -0.25],
+      ],
+      () => [0.017, 0.003],
+      { hang: 'head', around: 4, rows: 3, patch: dark },
+    );
+  }
 }
 
 /** A strip of somebody's blanket around its neck and one shoulder. */
@@ -781,8 +981,8 @@ function shawl(s: Sculpt, looks: GoblinLooks): void {
   );
 }
 
-/** What it is proudest of: a stolen key on a string. */
-function treasure(s: Sculpt): void {
+/** What it is proudest of, on a string: a stolen key, or another thing (goblinGear.ts). */
+function treasure(s: Sculpt, other?: number): void {
   const string = patch(3, 12, plain('#8a744a', 0.45));
   const brass = patch(6, 8, (at) => tone(ramp('#d0a044'), 0.4 + at.v * 0.4, at, 0), { metal: 0.9 });
   const on = (angle: number, y: number): Point => ringPoint(grown(trunkRing(y), 0.008), angle);
@@ -800,6 +1000,10 @@ function treasure(s: Sculpt): void {
     { hang: hangTorso, around: 4, rows: 12, patch: string },
   );
   const [, , z] = on(0, 1.14);
+  if (other !== undefined) {
+    keepsake(s, other, [0, 1.15, z]);
+    return;
+  }
   s.tube(
     [
       [0, 1.14, z + 0.006],

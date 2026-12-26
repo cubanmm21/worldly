@@ -35,7 +35,7 @@ Files:
 | `stage/cameraRig.ts` | The camera: one movement of the wheel from the street, through clouds, to the map. |
 | `stage/clouds.ts` | The clouds between the world and its map. |
 | `stage/chart/` | The parchment world map: its sheet, the survey of explored land, and how it is painted. `studio/` engraves its art, in development only. |
-| `stage/fight/` | Fights in the 3D world: `staging.ts` plays what core decided as movement, `actor.ts` says what a fighter can be told to do, and people, wolves, and goblins each do it their own way. |
+| `stage/fight/` | Fights in the 3D world: `staging.ts` plays what core decided as movement, `actor.ts` says what a fighter can be told to do, and people, wolves, and goblins each do it their own way. `battleground.ts` shows what burns, opens, or is dragged away. |
 | `stage/ragdoll.ts` | How the dead and the downed fall limp. |
 | `fight/` | The controls of a fight: whose turn it is, actions, and the odds at the pointer. |
 | `CharacterSheet.svelte` | The player's attributes, skills, and progress. |

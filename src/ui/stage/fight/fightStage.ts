@@ -6,7 +6,7 @@
  * Rules are in core. What the player sees over the picture is ui/fight.
  *
  * Depends on: three.js, core (actions, bands, fight, fights, state), and
- * actor.ts, aiming.ts, cast.ts, marks.ts, shown.ts, staging.ts of this folder;
+ * actor.ts, aiming.ts, battleground.ts, marks.ts, shown.ts, staging.ts of this folder;
  * labels.ts, look.ts, work.ts; ui/fight/view.ts (types).
  */
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
@@ -20,12 +20,15 @@ import type { GameContent } from '../../../core/content';
 import {
   currentFighter,
   decide,
+  goalOf,
+  isPlayed,
   problemWith,
   reachOf,
   type Bout,
   type Fight,
   type FightAction,
   type FightEvent,
+  type Fighter,
   type Reach,
   type Spot,
 } from '../../../core/fight';
@@ -36,14 +39,18 @@ import {
   type Beginner,
   type Places,
   type Thing,
+  calledBattle,
+  type BattleCall,
 } from '../../../core/fights';
 import type { GameState } from '../../../core/state';
 import type { Aim, FightControls, FightView, Told } from '../../fight/view';
 import { between, type Label } from '../labels';
+import { readingTime } from '../speech';
 import type { Look } from '../look';
 import { finishNow, type Work } from '../work';
 import type { Actor } from './actor';
 import { aimAt, type Aimed, type Pointed } from './aiming';
+import { Battleground } from './battleground';
 import { raiseFoe, type FoeActor } from './foe';
 import { Person } from './person';
 import { raiseFigure, type Figure } from '../figure/figure';
@@ -60,6 +67,10 @@ const THINKING = 3;
 const CASTING = 4;
 /** More decisions in one turn than anyone needs: then the turn ends. */
 const TOO_MANY = 14;
+/** How many turns may be decided ahead of what is shown, so that others need not wait to act. */
+const AHEAD = 4;
+/** Metres between someone's head and what they say. */
+const SAID_ABOVE = 0.35;
 /** How long words rise over a head, in seconds, and how far, in metres. */
 const WORDS = { lasts: 1.25, rise: 0.75 } as const;
 /** How many lines of what happened are kept. */
@@ -109,12 +120,22 @@ interface Rising {
   age: number;
 }
 
+/** What someone says aloud. */
+interface Said {
+  readonly label: Label & { readonly at: Vector3 };
+  readonly who: string;
+  readonly stays: number;
+  age: number;
+}
+
 /** Something in the air. */
 interface Flying {
   readonly mesh: Mesh;
   readonly from: Vector3;
   readonly to: Vector3;
   readonly lasts: number;
+  /** How high it goes, for each metre of its way. */
+  readonly arc: number;
   age: number;
 }
 
@@ -135,6 +156,12 @@ export class FightStage {
   readonly #rising = new Set<Rising>();
   readonly #flying = new Set<Flying>();
   readonly #puffs = new Set<Puff>();
+  readonly #ground: Battleground;
+  /** At most one line of each fighter. */
+  readonly #said = new Map<string, Said>();
+  /** Those who are made, and come into the fight later. */
+  readonly #hidden = new Set<string>();
+  #goal: string | undefined;
   /** Those who run off after a fight, and for how much longer. */
   readonly #leaving = new Map<Seat, number>();
   #bandLabels: Label[] = [];
@@ -159,12 +186,18 @@ export class FightStage {
   readonly #arrow = {
     shape: new BoxGeometry(0.03, 0.03, 0.75),
     stone: new BoxGeometry(0.09, 0.09, 0.09),
+    pot: new BoxGeometry(0.16, 0.18, 0.16),
+    clay: new MeshStandardMaterial({ color: '#a85a34', emissive: '#6b2408', roughness: 1 }),
     skin: new MeshStandardMaterial({ color: '#6b5238', roughness: 1 }),
   };
 
+  /** Whether the fight waits for a conversation, and all before it has been shown. */
+  #talks = false;
+
   constructor(host: FightHost) {
     this.#host = host;
-    this.group.add(this.#marks.mesh);
+    this.#ground = new Battleground(host.look, host.content.props, host.heightAt);
+    this.group.add(this.#marks.mesh, this.#ground.group);
     this.#staging = new Staging({
       shown: () => this.#shown,
       content: host.content,
@@ -183,6 +216,15 @@ export class FightStage {
         const puff = new Puff(kind, at, radius, host.heightAt);
         this.#puffs.add(puff);
         this.group.add(puff.group);
+      },
+      enter: (fighter) => {
+        this.#enter(fighter);
+      },
+      speak: (id, text) => {
+        this.#speak(id, text);
+      },
+      herd: (ways, pace) => {
+        this.#ground.herd(ways, pace);
       },
       watch: (spot) => {
         this.#watch(spot);
@@ -214,16 +256,30 @@ export class FightStage {
     return this.#bout !== undefined;
   }
 
+  /** Whether what has happened is still being shown. A conversation waits for it. */
+  get isPlaying(): boolean {
+    return this.#staging.isPlaying;
+  }
+
+  /** What has been shown so far, at most the last 60. */
+  get told(): readonly Told[] {
+    return this.#told;
+  }
+
   /** Whether the player decides now. */
   get isYours(): boolean {
-    if (!this.#bout || this.#bout.fight.ending) return false;
+    if (!this.#bout || this.#bout.fight.ending || this.#bout.fight.battle?.scene) return false;
     if (this.#staging.isPlaying || this.#plan.length > 0) return false;
     return isPlayed(currentFighter(this.#bout.fight));
   }
 
   /** Names of bands, and words over heads. */
   get labels(): Label[] {
-    return [...(this.isOn ? [] : this.#bandLabels), ...[...this.#rising].map((r) => r.label)];
+    return [
+      ...(this.isOn ? [] : this.#bandLabels),
+      ...[...this.#rising].map((r) => r.label),
+      ...[...this.#said.values()].map((s) => s.label),
+    ];
   }
 
   /** Everyone in it but the hero, for grass to bend under. */
@@ -251,11 +307,19 @@ export class FightStage {
       return;
     }
     const before = this.#bout;
+    this.#talks = false;
     this.#bout = boutOf(game, this.#host.content);
     if (!before) this.#begin(game, fight);
-    this.#staging.play(newsOf(fight));
+    const news = newsOf(fight);
+    for (const event of news) {
+      if (event.type !== 'entered' || event.fighter.foeId === null) continue;
+      // They are made while the fight goes on, and wait unseen until it is their time.
+      this.#hidden.add(event.fighter.id);
+      this.#expect(event.fighter.id, event.fighter.foeId, event.fighter);
+    }
+    this.#staging.play(news);
     // Loaded in the middle, there is nothing to play.
-    if (newsOf(fight).length === 0) this.#shown = structuredClone(fight);
+    if (news.length === 0 && !this.#staging.isPlaying) this.#shown = structuredClone(fight);
     this.#view = undefined;
     this.#reach = undefined;
     this.#thinking = undefined;
@@ -282,14 +346,42 @@ export class FightStage {
 
   /** Begins a fight, if it is near enough. */
   start(game: GameState, bandId: string, by: Beginner): void {
-    const { x, z } = game.position;
-    const things = this.#host
-      .thingsNear(x, z, THINGS_WITHIN)
-      .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))
-      .slice(0, MAX_THINGS)
-      // Rounded, so that a save is not longer than it needs to be.
-      .map((t) => ({ kind: t.kind, x: round(t.x), z: round(t.z), radius: round(t.radius) }));
+    const things = this.#thingsAround(game.position);
     this.#host.act({ type: 'fight', bandId, by, things, places: this.#host.places() });
+  }
+
+  /** Begins a battle of the story around a spot. */
+  startBattle(call: Omit<BattleCall, 'things'>): void {
+    this.#host.act({ type: 'battle', ...call, things: this.#thingsAround(call.at) });
+  }
+
+  /** A resident who fights here, to talk to in a pause; or another friend, if they have fallen. */
+  friend(residentId: string): ReturnType<FightStage['partner']> {
+    const friends = (this.#bout?.fight.fighters ?? []).filter(
+      (f) => f.ally && f.state === 'standing',
+    );
+    const { content } = this.#host;
+    const them = friends.find((f) => residentBehind(content, f.id) === residentId) ?? friends[0];
+    return them && this.partner(them.id);
+  }
+
+  /** Begins the battle that the story has called for. */
+  startCalled(game: GameState): void {
+    const call = calledBattle(game, this.#host.content);
+    if (!call) throw new Error('The battle that was called for has no place in this world.');
+    this.startBattle(call);
+  }
+
+  /** The trees and rocks around a spot, for core to know. */
+  #thingsAround({ x, z }: Spot): Thing[] {
+    return (
+      this.#host
+        .thingsNear(x, z, THINGS_WITHIN)
+        .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))
+        .slice(0, MAX_THINGS)
+        // Rounded, so that a save is not longer than it needs to be.
+        .map((t) => ({ kind: t.kind, x: round(t.x), z: round(t.z), radius: round(t.radius) }))
+    );
   }
 
   /** How near the hero must be to begin one. */
@@ -326,6 +418,8 @@ export class FightStage {
       if (!this.#seats.has(id)) this.#foes.delete(id);
     }
     this.#staging.update(seconds, this.#seats.values());
+    this.#ground.update(seconds);
+    this.#speaking(seconds);
     this.#runOff(seconds);
     this.#raise(seconds);
     this.#soar(seconds);
@@ -337,10 +431,13 @@ export class FightStage {
   dispose(): void {
     for (const id of [...this.#seats.keys()]) this.#remove(id);
     this.#marks.dispose();
+    this.#ground.clear();
     for (const puff of this.#puffs) puff.dispose();
     this.#puffs.clear();
     this.#arrow.shape.dispose();
     this.#arrow.stone.dispose();
+    this.#arrow.pot.dispose();
+    this.#arrow.clay.dispose();
     this.#arrow.skin.dispose();
   }
 
@@ -392,6 +489,10 @@ export class FightStage {
     // They dress as they do, and hold what they fight with.
     const { mainHand = null, offHand = null } = foe.outfit;
     const outfit = { ...emptyOutfit(), ...foe.outfit, ...resident.outfit, mainHand, offHand };
+    // What was in the sheath is in the hand.
+    for (const slot of ['belt1', 'belt2'] as const) {
+      if (outfit[slot]?.piece === 'sheathedSword') outfit[slot] = null;
+    }
     const handed = this.#host.take(resident.id);
     if (!handed) {
       const work = raisePerson(raiseFigure(resident.appearance, outfit, look));
@@ -399,20 +500,21 @@ export class FightStage {
       return;
     }
     handed.figure.setOutfit(outfit);
-    this.#enter(id, new Person(handed.figure, { owned: true }), spot, facing);
+    this.#place(id, new Person(handed.figure, { owned: true }), spot, facing);
   }
 
   *#raise1(id: string, work: Work<FoeActor>, spot: Spot, facing: number): Work<FoeActor> {
     const actor = yield* work;
-    this.#enter(id, actor, spot, facing);
+    this.#place(id, actor, spot, facing);
     return actor;
   }
 
   /** Puts an enemy or an ally on the stage. */
-  #enter(id: string, actor: FoeActor, spot: Spot, facing: number): void {
+  #place(id: string, actor: FoeActor, spot: Spot, facing: number): void {
     actor.heightAt = this.#host.heightAt;
     this.#seat(id, actor, spot, facing);
     this.#foes.set(id, actor);
+    actor.group.visible = !this.#hidden.has(id);
     this.group.add(actor.group);
   }
 
@@ -460,6 +562,8 @@ export class FightStage {
 
   #begin(game: GameState, fight: Fight): void {
     this.#shown = structuredClone(fight);
+    this.#goal = goalOf(this.#host.content, fight);
+    this.#hidden.clear();
     this.#view = undefined;
     this.#told = [];
     this.#aim = { kind: 'go' };
@@ -485,6 +589,9 @@ export class FightStage {
     if (news.length > 0) {
       for (const f of this.#shown.fighters) f.conditions = [];
     }
+    const { x = 0, z = -1 } = fight.battle?.north ?? {};
+    this.#ground.north = Math.atan2(-x, -z);
+    this.#ground.show(fight.ground);
     this.#marks.lay(fight.centre, heightAt);
     this.#watch(game.position);
     this.#host.onLabels();
@@ -500,6 +607,10 @@ export class FightStage {
     this.#plan = [];
     this.#staging.clear();
     this.#marks.hide();
+    this.#said.clear();
+    this.#goal = undefined;
+    // What stood on the field belongs to the fight, and goes with it.
+    this.#ground.clear();
     this.#seats.delete(PLAYER_ID);
     for (const f of fight?.fighters ?? []) {
       const seat = this.#seats.get(f.id);
@@ -511,7 +622,9 @@ export class FightStage {
         else this.group.add(seat.actor.group);
         continue;
       }
-      if (seat && f.side === 'party' && this.#goesHome(game, f.id, seat)) continue;
+      // Whoever has died in a battle lies where they fell.
+      const isDead = fight?.battle && f.state === 'dead';
+      if (seat && !isDead && f.side === 'party' && this.#goesHome(game, f.id, seat)) continue;
       if (!seat || f.state === 'dead' || f.state === 'downed') continue;
       if (f.state === 'escaped') this.#remove(f.id);
       else this.#sendOff(seat, game.position);
@@ -558,20 +671,30 @@ export class FightStage {
     if (this.#shown) showEvent(this.#shown, event);
     this.#view = undefined;
     this.#told = [...this.#told.slice(1 - TOLD), { id: ++this.#count, event }];
-    if (event.type === 'turn') this.#decisions = 0;
+    if (event.type === 'stage') this.#goal = event.goal;
+    if (event.type === 'ground') this.#ground.show(event.ground);
     if (event.type === 'escaped') this.#remove(event.who);
     this.#stale = true;
   }
 
-  /** Does the next thing that was decided, or lets an enemy decide. */
+  /** Does the next thing that was decided, or lets someone decide whom nobody plays. */
   #goOn({ fight, field, content }: Bout): void {
     if (fight.ending) {
       if (!this.#staging.isPlaying) this.#catchUp(fight);
       return;
     }
     const bout = { fight, field, content };
-    const decides = !isPlayed(currentFighter(fight));
-    if (decides && this.#plan.length === 0) {
+    // Someone speaks, and waits for an answer.
+    if (fight.battle?.scene) {
+      if (!this.#staging.isPlaying && !this.#talks) {
+        this.#talks = true;
+        this.#stale = true;
+      }
+      return;
+    }
+    const isOther = !isPlayed(currentFighter(fight));
+    if (isOther && this.#staging.behind >= AHEAD) return;
+    if (isOther && this.#plan.length === 0) {
       // They think while what came before is still being shown.
       this.#thinking ??= decide(bout);
       const until = performance.now() + THINKING;
@@ -583,15 +706,16 @@ export class FightStage {
         break;
       }
     }
-    if (this.#staging.isPlaying) return;
-    this.#catchUp(fight);
+    // What others do may be worked out ahead; then their turns can overlap.
+    if (this.#staging.isPlaying && !isOther) return;
+    if (!this.#staging.isPlaying) this.#catchUp(fight);
     const [next, ...rest] = this.#plan;
     if (!next) return;
     this.#plan = rest;
     this.#decisions += 1;
-    if (this.#decisions > TOO_MANY && decides) this.#act({ type: 'end' });
+    if (this.#decisions > TOO_MANY && isOther) this.#act({ type: 'end' });
     else if (problemWith(bout, next) === undefined) this.#act(next);
-    // Something on the way changed it. Enemies think again; the player decides again.
+    // Something on the way changed it. Others think again; the player decides again.
     else this.#plan = [];
   }
 
@@ -610,6 +734,7 @@ export class FightStage {
   }
 
   #act(action: FightAction): void {
+    if (action.type === 'end') this.#decisions = 0;
     this.#host.act({ type: 'fight-on', action });
   }
 
@@ -636,7 +761,7 @@ export class FightStage {
             x,
             z,
             radius: f.radius,
-            side: f.side,
+            side: f.ally ? ('friends' as const) : f.side,
             acting: f.id === acting && !fight.ending,
             aimedAt: preview?.targetId === f.id && !!preview.action,
             down: f.state === 'downed',
@@ -651,9 +776,11 @@ export class FightStage {
     this.#host.onView({
       bout: (this.#view ??= { ...bout, fight: structuredClone(fight) }),
       yours,
+      talks: this.#talks,
       aim: this.#aim,
       preview,
       told: this.#told,
+      goal: this.#goal,
     });
   }
 
@@ -702,6 +829,57 @@ export class FightStage {
     this.#host.onLabels();
   }
 
+  /** Has someone come into the fight whom nobody has seen yet. */
+  #enter({ id, foeId, x, z, faceX, faceZ }: Fighter): void {
+    this.#hidden.delete(id);
+    if (foeId !== null) this.#expect(id, foeId, { x, z });
+    const coming = this.#coming.get(id);
+    if (coming) finishNow(coming);
+    this.#coming.delete(id);
+    const seat = this.#seats.get(id);
+    if (!seat) return;
+    Object.assign(seat, { x, z, facing: Math.atan2(faceX, faceZ) });
+    seat.actor.group.visible = true;
+  }
+
+  /** Someone says a line, which stays over them for as long as it takes to read. */
+  #speak(id: string, text: string): void {
+    const said: Said = {
+      who: id,
+      age: 0,
+      stays: readingTime(text),
+      label: {
+        at: new Vector3(),
+        text,
+        kind: 'speech',
+        rank: 0,
+        shown: () => Math.max(0, Math.min(1, said.age * 5, (said.stays - said.age) * 2)),
+      },
+    };
+    this.#said.set(id, said);
+    this.#hold(said);
+    this.#host.onLabels();
+  }
+
+  /** Keeps a line over whoever says it. */
+  #hold({ who, label }: Said): void {
+    const seat = this.#seats.get(who);
+    const height = this.#shown?.fighters.find((f) => f.id === who)?.height ?? 1.75;
+    if (!seat) return;
+    const { x, y, z } = seat.actor.group.position;
+    label.at.set(x, y + height + SAID_ABOVE, z);
+  }
+
+  #speaking(seconds: number): void {
+    for (const [id, said] of this.#said) {
+      said.age += seconds * this.#staging.speed;
+      this.#hold(said);
+      if (said.age < said.stays) continue;
+      this.#said.delete(id);
+      this.#host.onLabels();
+    }
+  }
+
   #raise(seconds: number): void {
     for (const rising of this.#rising) {
       rising.age += seconds;
@@ -717,12 +895,15 @@ export class FightStage {
   #fly(from: Spot, at: Spot, seconds: number, weapon: string): void {
     const { heightAt } = this.#host;
     const isStone = weapon === 'stones';
-    const mesh = new Mesh(isStone ? this.#arrow.stone : this.#arrow.shape, this.#arrow.skin);
+    const isPot = this.#host.content.weapons[weapon]?.ignites === true;
+    const { shape, stone, pot, skin, clay } = this.#arrow;
+    const mesh = new Mesh(isPot ? pot : isStone ? stone : shape, isPot ? clay : skin);
     this.#flying.add({
       mesh,
       from: new Vector3(from.x, heightAt(from.x, from.z) + (isStone ? 0.9 : 1.4), from.z),
       to: new Vector3(at.x, heightAt(at.x, at.z) + 1, at.z),
       lasts: Math.max(0.05, seconds),
+      arc: isPot ? 0.16 : 0.035,
       age: 0,
     });
     this.group.add(mesh);
@@ -736,7 +917,7 @@ export class FightStage {
     }
     for (const flying of this.#flying) {
       flying.age += seconds * this.#staging.speed;
-      const { mesh, from, to, lasts, age } = flying;
+      const { mesh, from, to, lasts, arc, age } = flying;
       if (age >= lasts) {
         mesh.removeFromParent();
         this.#flying.delete(flying);
@@ -744,7 +925,7 @@ export class FightStage {
       }
       const place = (part: number, into: Vector3): Vector3 => {
         into.lerpVectors(from, to, part);
-        into.y += 4 * part * (1 - part) * from.distanceTo(to) * 0.035;
+        into.y += 4 * part * (1 - part) * from.distanceTo(to) * arc;
         return into;
       };
       place(age / lasts, mesh.position);
@@ -752,9 +933,6 @@ export class FightStage {
     }
   }
 }
-
-/** Whether a player decides for someone. Enemies and allies decide for themselves. */
-const isPlayed = ({ foeId }: { readonly foeId: string | null }): boolean => foeId === null;
 
 /** The figure of a resident, once made, as someone in a fight. */
 function* raisePerson(work: Work<Figure>): Work<FoeActor> {

@@ -186,3 +186,13 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
 - Look at caves from inside every passage, not only the rooms: that is where rock hid the hero.
 - Joining tables that several branches added to: by ID, with base, ours, and theirs, never by text. Take
   either side of a generated schema and run `npm run generate`.
+- Balance with a player who errs (`HOW=ordinary`), not only with minds on both sides: minds won 93 to
+  100 % where an ordinary player won 75 to 100 %.
+- Before tuning a slow frame, hide whole groups and measure again, and count meshes: each that casts a
+  shadow is drawn twice. Bodies at rest should cost nothing.
+- The first scene of a sitting measures slow, since the world map is surveyed in the background. In the
+  gallery `stage.draw` does nothing until the exhibit has finished playing.
+- Do not edit source while pictures are being taken: the rest come out blank. Look at the file sizes.
+- Flags that choose a scene's text must be set before the scene, not by its first passage.
+- Two banks close together turn a creek into a gorge: cut a wide, shallow valley first and the creek
+  inside it. Whoever moves the ground checks trees placed by hand against the ways.

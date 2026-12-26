@@ -110,6 +110,12 @@ Rules:
   themselves (M1-20).
 - Chapters, films between black bars, papers to read, a ledger of evidence, marks that count, and
   the end of the Prologue (M1-20).
+- The battle for the Rooks' Hollow, in stages: begun at dawn from two sides, by taking the lookouts, by
+  luring a patrol out, or with no surprise left. The squad fights beside the party by itself, sacks can
+  be dragged from the flames, the goats let out, and the drum silenced. Not everyone comes back (M1-22).
+- Goblins of the Rooks in ranks, each with its own look, gear, and way of fighting: warriors, crossbows,
+  fire-throwers, commandos, the Warchief Skreel, and Nib the Drum (M1-22).
+- Fire on battlefields: it spreads, burns out, and frightens beasts (M1-22).
 - The Rooks' Hollow is a camp that has been lived in: shelters of hides and stolen canvas, a floor in
   a tree, goats in a pen, a command platform with its map, and goods marked ASHFIELD. Behind it a
   cave of three rooms, lit by the goblins' lamps. Fires, roofs, and graves change with the story, and

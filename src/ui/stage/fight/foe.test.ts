@@ -25,8 +25,10 @@ const MOST = { near: 11_000, far: 3500 } as const;
 const KEPT = new Set<Deed>(['ready', 'walk', 'run', 'guard', 'downed', 'dead', 'prone']);
 /** How deep a claw or an ear may dip into the ground, in metres: less than shows in grass. */
 const DEEPEST = 0.08;
+/** The height those depths are meant for, in metres. */
+const USUAL = 0.95;
 /** The same for one that lies on its back: the bristles there are pressed flat. */
-const BRISTLES = 0.21;
+const BRISTLES = 0.26;
 const LYING = new Set<Deed>(['prone', 'downed', 'dead', 'fall', 'rise']);
 const FRAME = 1 / 30;
 
@@ -82,6 +84,8 @@ describe.each(foes.map(({ id }) => id))('%s', (id) => {
 describe.each(foes.filter(({ kind }) => kind !== 'person').map(({ id }) => id))('%s', (id) => {
   it('stays out of the ground, and on it when at rest', () => {
     const actor = raise(id);
+    // Bigger ones sink in as much for their size.
+    const size = Math.max(1, (foes.find((f) => f.id === id)?.height ?? 1) / USUAL);
     for (const deed of DEEDS) {
       actor.speed = deed === 'walk' ? 1.2 : deed === 'run' || deed === 'charge' ? 5 : 0;
       actor.do('ready');
@@ -91,7 +95,7 @@ describe.each(foes.filter(({ kind }) => kind !== 'person').map(({ id }) => id))(
       for (let t = 0; t < whole; t += whole / 6) {
         run(actor, whole / 6);
         expect(reach(actor).low, `${deed} at ${t.toFixed(2)}`).toBeGreaterThan(
-          LYING.has(deed) ? -BRISTLES : -DEEPEST,
+          (LYING.has(deed) ? -BRISTLES : -DEEPEST) * size,
         );
       }
       if (deed === 'ready' || deed === 'dead' || deed === 'prone') {

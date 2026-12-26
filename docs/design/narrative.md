@@ -198,6 +198,28 @@ A choice leads to a fight, and the scene goes on after it:
 out. Anywhere else, the effect `{ "fight": "cart-thieves" }` has them attack, wherever they are.
 **A fight that must be lost** is written with `otherwise` and `won` leading on to the same story.
 
+### Battles
+
+A fight in stages, with friends and set moments, is a battle of `battles.json`. An effect calls for it,
+in one of its ways, at a site. Usually a cue does, with one cue for each way:
+
+```json
+{ "id": "battle-lure",
+  "when": [{ "flag": "a3-assault" }, { "flag": "a3-round-taken" }, { "not": { "flag": "a3-camp-taken" } },
+           { "near": { "site": "rooks-hollow", "spot": "south-way" }, "within": 8 }],
+  "effects": [{ "battle": "rooks-camp", "way": "lure", "site": "rooks-hollow" }] }
+```
+
+- **Results are flags.** The battle's own `flag` deeds set them as they happen, and `won` when it is won.
+  Ask for them in cues and scenes like any other flag.
+- **Conversations between stages** are the deed `{ "scene": "hollow-pell" }`, with `when` if it depends on
+  something. The fight waits, and goes on when the scene ends.
+- **Places** are the `points` of the battle, in metres east and south of the middle. A spot of the site
+  with the same name wins over them, and the whole turns with the site.
+- **People** with a `resident` have that resident's looks and name, and are nowhere else meanwhile.
+- If it is not won, its cue may happen again once its conditions hold: make it ask for a place that the
+  `retreat` lies outside of.
+
 ### Chapters and cues
 
 A chapter begins when its `when` holds, but only after the one before it in the file. A cue happens

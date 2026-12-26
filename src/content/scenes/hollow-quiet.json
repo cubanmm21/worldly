@@ -95,8 +95,18 @@
       "choices": [
         {
           "id": "on",
-          "text": "Wait for him to come back",
+          "text": "Wait",
           "goto": "alone"
+        }
+      ],
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a3-pell-lived"
+            }
+          ],
+          "text": "\"There's three of them,\" says Had. He is not joking. \"East path. They can still see her.\"\n\n\"Sixty paces,\" says Pell. He has one arrow. \"I had money on tonight,\" he says to you, and goes after Had, who is running, roaring, straight at them.\n\nIt goes on for a little. Then no more arrows come."
         }
       ]
     },
@@ -108,6 +118,9 @@
         },
         {
           "setFlag": "a3-had-dead"
+        },
+        {
+          "setFlag": "a3-pell-dead"
         }
       ],
       "choices": [
@@ -177,6 +190,16 @@
           "id": "hand",
           "text": "Take his hand",
           "goto": "last"
+        }
+      ],
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a3-pell-lived"
+            }
+          ],
+          "text": "They do not come back.\n\nWen's hands have stopped. She is still leaning over Calt, with her forehead on his chest, and you have to move her. The linen is all used up, the seventh roll and the one for luck.\n\nCalt is looking at you."
         }
       ]
     },

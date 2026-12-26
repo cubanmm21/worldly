@@ -22,6 +22,7 @@ import {
 import type { Action } from '../../core/actions';
 import { emptyOutfit, randomAppearance, townsfolkOutfit } from '../../core/appearance';
 import { outfitOf } from '../../core/gear';
+import type { BattleCall } from '../../core/fights';
 import { isElsewhere } from '../../core/guardLog';
 import { modeOf } from '../../core/reducer';
 import type { GameContent } from '../../core/content';
@@ -69,7 +70,7 @@ import { createLook, showExplored } from './look';
 import { Nature } from './nature/nature';
 import { buildMotes } from './particles';
 import { Finish } from './post';
-import type { FightControls, FightView } from '../fight/view';
+import type { FightControls, FightView, Told } from '../fight/view';
 import type { Quality } from './quality';
 import { buildBridges } from './roads';
 import { Settlements } from './settlements';
@@ -449,6 +450,16 @@ export class Stage {
     return this.#fights.controls;
   }
 
+  /** Whether something of a fight is still being shown. */
+  get isFightPlaying(): boolean {
+    return this.#fights.isPlaying;
+  }
+
+  /** What a fight has shown so far. */
+  get fightTold(): readonly Told[] {
+    return this.#fights.told;
+  }
+
   /** Changes how finely the world is drawn. */
   configure(quality: Quality): void {
     this.#quality = quality;
@@ -548,9 +559,10 @@ export class Stage {
     if (free) {
       this.#runClock(seconds);
       if (this.#fights.checkNoticed(game)) this.#walker.stop();
-    } else if (game.call !== null && modeOf(game) === 'called' && !this.#hooks.waits()) {
+    } else if (modeOf(game) === 'called' && !this.#hooks.waits()) {
       this.#walker.settle();
-      this.#fights.start(this.#hooks.game(), game.call, 'them');
+      if (game.call !== null) this.#fights.start(this.#hooks.game(), game.call, 'them');
+      else this.#fights.startCalled(this.#hooks.game());
     }
     this.#placeHero();
 
@@ -800,7 +812,8 @@ export class Stage {
     const talking = isTalking(game);
     // A game that was saved in the middle of a dialogue goes on with it.
     if (talking) this.#partner ??= this.#partnerIn(game);
-    const them = talking ? this.#partner : undefined;
+    // In a battle, what has just happened is shown first.
+    const them = talking && !this.#fights.isPlaying ? this.#partner : undefined;
     this.#rig.converse(them);
     if (!them) {
       this.#talk.end(this.#speech);
@@ -855,8 +868,10 @@ export class Stage {
     const whom = scene?.with;
     switch (whom?.kind) {
       case 'person':
-        return [...this.#followers.people, ...this.#crowd.people].find(
-          (p) => p.resident?.id === whom.id,
+        // In the middle of a battle they are among those who fight.
+        return (
+          this.#fights.friend(whom.id) ??
+          [...this.#followers.people, ...this.#crowd.people].find((p) => p.resident?.id === whom.id)
         );
       case 'point': {
         const at = this.#points.find((p) => p.point.id === whom.id);
@@ -919,6 +934,16 @@ export class Stage {
     }
     const { x: east, y: up, z: south } = this.#sky.direction;
     return { x: east, y: up, z: south, glare: 1 - night * 0.8 };
+  }
+
+  /** Whether a fight waits for the player to decide. */
+  get isYourTurn(): boolean {
+    return this.#fights.isYours;
+  }
+
+  /** Begins a battle of the story around a spot, such as the middle of a camp. */
+  startBattle(call: Omit<BattleCall, 'things'>): void {
+    this.#fights.startBattle(call);
   }
 
   /** Sees to it that the column core wants on the road is there, and no other. */

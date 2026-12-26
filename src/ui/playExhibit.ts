@@ -16,7 +16,10 @@
  * the thing), turn=90 (the way the camera looks from, in degrees), flags=a,b (what the story has set),
  * play=5 (seconds that go by), then=c (flags set after first=4 seconds of that), mark=1 (someone waiting beside the hero), press=Escape (a key, to open a
  * panel), click=Settings (a button of that panel), and race, trait, and hair
- * for the hero.
+ * for the hero. battle=rooks-camp begins a battle on open ground, with way=dawn (or
+ * another of its ways), class=fighter, level=2, and three companions; minds play the
+ * party for fight=20 seconds, or until=fated (the first event of that kind, and second=1
+ * after it; or until=scene), nth=2 the second one. site=rooks-hollow has it fought there instead. free=1 then lets go: it is played with the mouse from there.
  *
  * site=rooks-hollow with spot=rim puts the hero there instead (or stand=20,890 on the map of the
  * region), with heading=0 degrees that the camera is turned from looking north, flags=a,b set, and
@@ -24,7 +27,7 @@
  * many goblins around the middle of the site.
  *
  * Depends on: Svelte, App.svelte (for its page-wide styles), PlayScreen.svelte,
- * game.svelte.ts, remarks.svelte.ts, core (column, land, state, walking), content.
+ * game.svelte.ts, remarks.svelte.ts, core (column, fight, fights, land, reducer, scene, state), content.
  */
 import { mount, unmount } from 'svelte';
 import { Group } from 'three';
@@ -39,8 +42,14 @@ import { TEMPLATE_SEED } from '../core/handwork';
 import { seedRng } from '../core/rng';
 import { createGame, type GameState } from '../core/state';
 import { animalPlaces } from '../core/animals';
+import { gainXp, PLAYER_ID, xpForLevel } from '../core/character';
+import { decide, problemWith, type FightAction } from '../core/fight';
+import { boutOf } from '../core/fights';
+import { findPlace } from '../core/places';
+import { EARLY_CLASSES, newHero } from '../core/fight/robots.testing';
 import { applyAction } from '../core/reducer';
 import { residentPlaces } from '../core/residents';
+import { viewPassage } from '../core/scene';
 import { GameSession } from './game.svelte';
 import { remarks, WORD_SIZES } from './remarks.svelte';
 import type { Exhibit } from './stage/gallery';
@@ -48,6 +57,8 @@ import type { Stage } from './stage/stage';
 
 /** Milliseconds between frames, and the most frames drawn while the village is built. */
 const FRAME = 1000 / 60;
+/** How many frames a battle is moved on by at a time while it is played up to a moment. */
+const HASTE = 5;
 const MOST_FRAMES = 700;
 /** Minutes of quiet after which anybody would speak. */
 const LONG_QUIET = 5000;
@@ -159,6 +170,56 @@ export async function showPlay(): Promise<Exhibit> {
     session.game = { ...game, remarks: { ...game.remarks, waited: LONG_QUIET } };
     for (let i = 0; i < live * 60; i++) draw();
   }
+  const battle = query.get('battle');
+  if (battle !== null) {
+    const { position } = session.game;
+    // At a site the story has called for it, and the stage begins it by itself.
+    if (!query.has('site')) {
+      stage.startBattle({ battleId: battle, way: query.get('way') ?? 'dawn', at: position });
+    }
+    const until = query.get('until');
+    const most = number('fight', until === null ? 0 : 600);
+    let left = number('nth', 1);
+    let seen = 0;
+    let plan: FightAction[] = [];
+    // On the way there nobody watches, so a few longer steps will do.
+    for (let i = 0; i < (most * 60) / HASTE && left > 0; i++) {
+      now += FRAME * (HASTE - 1);
+      draw();
+      if (i % 10 === 0) await new Promise((done) => setTimeout(done, 0));
+      // Core runs ahead of what is shown, so it is the shown events that count.
+      for (const { id, event } of stage.fightTold) {
+        if (id <= seen) continue;
+        seen = id;
+        if (event.type === until) left -= 1;
+      }
+      const { game } = session;
+      const bout = boutOf(game, gameData);
+      if (!bout || bout.fight.ending) break;
+      if (game.scene) {
+        // Whoever speaks in a pause is listened to, and answered with the last choice.
+        if (stage.isFightPlaying) continue;
+        if (until === 'scene' && (left -= 1) <= 0) break;
+        const choiceId = viewPassage(game, gameData)?.choices.at(-1)?.id ?? '';
+        session.act({ type: 'choose', choiceId });
+        continue;
+      }
+      if (!stage.isYourTurn) continue;
+      const next = plan.shift();
+      if (next && problemWith(bout, next) === undefined) stage.fight.act(next);
+      else {
+        const deciding = decide(bout);
+        let step = deciding.next();
+        while (!step.done) step = deciding.next();
+        plan = [...step.value];
+      }
+    }
+    if (until !== null) await play(number('second', 1));
+    if (query.get('free') === '1') {
+      Object.assign(stage, { draw: drawStage });
+      return { group: new Group() };
+    }
+  }
   const passing = number('play', 0);
   if (passing > 0) {
     if (query.has('then')) {
@@ -222,6 +283,7 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     gameData,
   );
   const talk = query.get('talk');
+  if (query.has('battle')) return onOpenGround(made, query, hour);
   const land = landOf(made);
   if (talk !== null) {
     const early = { ...made, scene: null, encounters: [], hour: (hour - 17 + 24) % 24 };
@@ -287,6 +349,74 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     notices: [],
     encounters: query.get('mark') === '1' ? [mark] : [],
   };
+}
+
+/** How wide the ground of a battle is, how far it is looked for, and in what steps, in metres. */
+const FIELD = 28;
+const LOOKED_FOR = { from: 130, to: 520, step: 26 } as const;
+
+/** A party of four on the most level ground around the first village. */
+function onOpenGround(made: GameState, query: URLSearchParams, hour: number): GameState {
+  const land = landOf(made);
+  const plan = land.planOf(made.world.startId);
+  let best = { x: plan.x, z: plan.z };
+  let least = Infinity;
+  const { from, to, step } = LOOKED_FOR;
+  for (let dx = -to; dx <= to; dx += step) {
+    for (let dz = -to; dz <= to; dz += step) {
+      if (Math.hypot(dx, dz) < from) continue;
+      const [x, z] = [plan.x + dx, plan.z + dz];
+      // Clear of every settlement, whose walls would be in the way.
+      if (land.towns.some((town) => land.metresTo(town, x, z) < FIELD * 2)) continue;
+      const middle = land.heightAt(x, z);
+      let rough = 0;
+      for (let i = 0; i < 16; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        const far = i < 8 ? FIELD : FIELD / 2;
+        const [px, pz] = [x + Math.sin(angle) * far, z + Math.cos(angle) * far];
+        rough += Math.abs(land.heightAt(px, pz) - middle) + (land.canStand(px, pz) ? 0 : 99);
+      }
+      if (rough >= least) continue;
+      least = rough;
+      best = { x, z };
+    }
+  }
+  const site = query.get('site');
+  const way = query.get('way') ?? 'dawn';
+  if (site !== null) best = findPlace(made, gameData, { site, spot: 'south-way' }) ?? best;
+  const born = made.characters[PLAYER_ID];
+  if (!born) throw new Error('There is no hero.');
+  // Everyone begins as a Wanderer, and finds another class later.
+  const classId = EARLY_CLASSES.find((c) => c === query.get('class')) ?? 'wanderer';
+  const { id, name, appearance, cultureId } = born;
+  const hero = { ...newHero(classId), id, name, appearance, cultureId };
+  const others = EARLY_CLASSES.filter((c) => c !== hero.classId).map((classId, i) => ({
+    ...newHero(classId),
+    id: `friend-${classId}`,
+    name: ['Corin Vale', 'Hild Thorne', 'Wat Fenner'][i] ?? 'Someone',
+  }));
+  const everyone = structuredClone([hero, ...others]);
+  for (const one of everyone) {
+    for (let l = 1; l < Number(query.get('level') ?? 1); l++) {
+      gainXp(gameData, one, xpForLevel(l));
+    }
+  }
+  const there = {
+    ...made,
+    scene: null,
+    encounters: [],
+    notices: [],
+    bands: [],
+    inTown: false,
+    hour: (hour - 17 + 24) % 24,
+    position: best,
+    characters: Object.fromEntries(everyone.map((c) => [c.id, c])),
+    party: everyone.map((c) => c.id),
+  };
+  // One step, so that the land around has been seen.
+  const seen = applyAction(there, { type: 'walk', x: best.x, z: best.z + 0.5 }, gameData);
+  const battle = query.get('battle') ?? '';
+  return site === null ? seen : { ...seen, battle: { id: battle, way, site } };
 }
 
 /** Goblins in rings around a spot, to see what a full camp costs. */
