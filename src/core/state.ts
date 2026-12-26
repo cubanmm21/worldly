@@ -8,7 +8,8 @@
  * after a release, `SAVE_FORMAT_VERSION` goes up (see docs/design/saves.md).
  *
  * Depends on: schema.ts (Zod), ids.ts, rng.ts, character.ts, world.ts,
- * worldgen.ts, scene.ts and turn.ts (to begin the first scene).
+ * worldgen.ts, encounters.ts, fog.ts, land.ts, walking.ts, scene.ts and
+ * turn.ts (to begin the first scene).
  */
 import {
   createCharacter,
@@ -18,12 +19,16 @@ import {
   type CharacterChoices,
 } from './character';
 import type { GameContent } from './content';
+import { encountersSchema } from './encounters';
+import { exploredSchema, unexplored } from './fog';
 import { idSchema } from './ids';
+import { landOf } from './land';
 import { seedRng } from './rng';
 import { startScene } from './scene';
 import { z } from './schema';
 import { MAX_NOTICES, playTurn } from './turn';
-import { worldSchema } from './world';
+import { moveTo } from './walking';
+import { worldSchema, type World } from './world';
 import { generateWorld } from './worldgen';
 
 /**
@@ -64,11 +69,25 @@ export const gameStateSchema = z
       .readonly()
       .describe('State of the seeded random number generator (sfc32).'),
     hour: hour.describe('Hours since the game began. See time.ts for the clock.'),
+    minute: z.number().min(0).lt(60).describe('Minutes into the hour.'),
     world: worldSchema,
     characters: z.record(idSchema, characterSchema).describe('Everyone the game keeps track of.'),
     party: z.array(idSchema).min(1).max(8).describe('Who travels together, the player first.'),
     silver: z.int().min(0).describe('The money the party carries.'),
+    position: z
+      .strictObject({ x: z.number(), z: z.number() })
+      .describe('Where the party stands, in metres from the north-west corner of the world.'),
     placeId: idSchema.describe('The settlement the party is in, or last left.'),
+    inTown: z.boolean().describe('Whether the party is in that settlement now.'),
+    explored: exploredSchema,
+    lastSeen: z
+      .record(idSchema, hour)
+      .describe('The hour the player last saw each settlement. The world goes on without them.'),
+    wandered: z
+      .number()
+      .min(0)
+      .describe('Metres walked in the wild since something last could have turned up.'),
+    encounters: encountersSchema.describe('Scenes waiting nearby for the player to walk up to.'),
     visited: z.array(idSchema).max(2000).describe('Settlements the player has been to.'),
     journey: z
       .strictObject({
@@ -127,19 +146,42 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     seed,
     rng: seedRng(seed),
     hour: 0,
+    minute: 0,
     world,
     characters: { [PLAYER_ID]: player },
     party: [PLAYER_ID],
     silver: lookup(content.backgrounds, character.backgroundId, 'background').silver,
+    position: startingSpot(seed, world),
     placeId: world.startId,
-    visited: [world.startId],
+    inTown: false,
+    explored: unexplored(),
+    lastSeen: {},
+    wandered: 0,
+    encounters: [],
+    visited: [],
     journey: null,
     scene: null,
     sceneHistory: {},
     flags: {},
     notices: [],
   };
-  return playTurn(state, content, (turn) => startScene(turn, STARTING_SCENE_ID));
+  return playTurn(state, content, (turn) => {
+    moveTo(turn, state.position.x, state.position.z);
+    startScene(turn, STARTING_SCENE_ID);
+  });
+}
+
+/** Where the story begins: on the road, within sight of the first village. */
+function startingSpot(seed: string, world: World): { x: number; z: number } {
+  const land = landOf({ seed, world });
+  const home = land.towns.find((t) => t.settlement.id === world.startId);
+  const road = land.roads.find((r) => r.from === world.startId || r.to === world.startId);
+  if (!home || !road) throw new Error('The first village is missing its road.');
+  const points = road.from === world.startId ? road.points : [...road.points].reverse();
+  const spot = points.find(
+    (p) => (p.x - home.x) ** 2 + (p.z - home.z) ** 2 > (home.radius + 25) ** 2,
+  );
+  return spot ? { x: spot.x, z: spot.z } : { x: home.x, z: home.z };
 }
 
 /**
@@ -155,7 +197,12 @@ export function brokenReference(state: GameState, content: GameContent): string 
 
   if (state.party[0] !== PLAYER_ID) return 'the player';
   if (state.party.some((id) => !Object.hasOwn(state.characters, id))) return 'a party member';
-  const ids = [state.placeId, ...state.visited, ...(state.journey ? [state.journey.to] : [])];
+  const ids = [
+    state.placeId,
+    ...state.visited,
+    ...(state.journey ? [state.journey.to] : []),
+    ...Object.keys(state.lastSeen),
+  ];
   if (ids.some((id) => !places.has(id))) return 'a settlement';
   if (world.settlements.some((s) => !regions.has(s.regionId))) return 'a region';
   if (world.regions.some((r) => !countries.has(r.countryId))) return 'a country';
@@ -169,6 +216,9 @@ export function brokenReference(state: GameState, content: GameContent): string 
     if (!Object.hasOwn(content.cultures, c.cultureId)) return `the culture "${c.cultureId}"`;
     if (!Object.hasOwn(content.backgrounds, c.backgroundId)) return 'a background';
     if (c.traits.some((t) => !Object.hasOwn(content.traits, t))) return 'a trait';
+  }
+  if (state.encounters.some((e) => !Object.hasOwn(content.scenes, e.sceneId))) {
+    return 'a part of the story';
   }
   if (state.scene) {
     const scene = Object.hasOwn(content.scenes, state.scene.sceneId)

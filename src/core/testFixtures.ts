@@ -9,6 +9,8 @@ import { gameData } from '../content/gameData';
 import type { CharacterChoices } from './character';
 import type { GameContent } from './content';
 import type { Scene } from './scene';
+import { playTurn } from './turn';
+import { moveTo, squareOf } from './walking';
 import { createGame, type GameState } from './state';
 
 /** A small scene covering every kind of outcome. */
@@ -65,10 +67,27 @@ export const testCharacter: Omit<CharacterChoices, 'id'> = {
   points: { might: 1, grace: 1, grit: 1, wits: 1, will: 1, charm: 1 },
 };
 
+/** Games already made for each seed, since working out a world takes a moment. */
+const games = new Map<string, GameState>();
+
 /** Starts a game with the given seed, in a settlement with no scene open. */
 export function newTestGame(seed: string): GameState {
+  const made = games.get(seed) ?? makeGame(seed);
+  games.set(seed, made);
+  // The world is shared, so the land worked out for it is found again.
+  const { world, ...rest } = made;
+  return { ...structuredClone(rest), world };
+}
+
+/** Makes the game for `newTestGame`. */
+function makeGame(seed: string): GameState {
   const game = createGame({ seed, character: testCharacter }, testContent);
-  return { ...game, scene: null };
+  const { x, z } = squareOf(game, game.placeId);
+  // One step from the square's middle, so the game knows it is in town.
+  const arrived = playTurn({ ...game, scene: null }, { ...testContent, scenes: {} }, (turn) =>
+    moveTo(turn, x, z),
+  );
+  return { ...arrived, notices: [], rng: game.rng };
 }
 
 /** Starts a game that is reading the test scene. */

@@ -16,11 +16,15 @@ export type Action =
   | { readonly type: 'choose'; readonly choiceId: string }
   /** In a settlement: set out for a neighbouring one. */
   | { readonly type: 'set-out'; readonly to: string }
-  /** In a settlement: look around, which may lead to a scene. */
-  | { readonly type: 'explore' }
+  /** Walk in a straight line to a spot a few metres away. */
+  | { readonly type: 'walk'; readonly x: number; readonly z: number }
+  /** Real time has gone by. `minutes` are of the game's clock. */
+  | { readonly type: 'pass-time'; readonly minutes: number }
+  /** Begin an encounter the player is standing beside. */
+  | { readonly type: 'meet'; readonly encounterId: string }
   /** On a journey: keep going. */
   | { readonly type: 'travel-on' }
   /** On a journey by land: go back the way you came. */
   | { readonly type: 'turn-back' }
-  /** On a journey by land, or in a settlement: sleep. */
+  /** Sleep, wherever the party is, except at sea. */
   | { readonly type: 'sleep' };

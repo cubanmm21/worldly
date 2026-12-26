@@ -8,7 +8,7 @@ import type { Action } from './actions';
 import { applyAction } from './reducer';
 import type { GameState } from './state';
 import { newTestGame, testContent } from './testFixtures';
-import { mapPosition, seaFare } from './travel';
+import { seaFare } from './travel';
 import { exitsFrom, settlementById } from './world';
 
 /** The test game with no scenes, so nothing interrupts a journey. */
@@ -43,7 +43,7 @@ describe('journeys', () => {
     const dusk = act(game, { type: 'set-out', to: far.to.id });
     expect(dusk.hour).toBe(4);
     expect(dusk.notices).toContain('Night falls.');
-    expect(mapPosition(dusk)).not.toEqual(mapPosition(game));
+    expect(dusk.position).not.toEqual(game.position);
 
     // Turning back costs the hours already walked.
     const home = walk(act(dusk, { type: 'turn-back' }));

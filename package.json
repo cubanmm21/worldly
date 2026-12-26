@@ -28,6 +28,7 @@
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@tauri-apps/cli": "2.13.0",
     "@tsconfig/svelte": "5.0.9",
+    "@types/three": "0.188.0",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-svelte": "3.24.1",
@@ -44,6 +45,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0",
+    "three": "0.188.0",
     "zod": "4.6.7"
   }
 }

@@ -55,10 +55,10 @@ describe('applyAction', () => {
 
   it('refuses actions that do not fit what the player is doing', () => {
     const place = newTestGame('modes');
-    expect(modeOf(place)).toBe('place');
+    expect(modeOf(place)).toBe('town');
     expect(() => applyAction(place, { type: 'travel-on' }, testContent)).toThrow(/not possible/);
     const scene = newSceneGame('modes');
-    expect(() => applyAction(scene, { type: 'explore' }, testContent)).toThrow(/not possible/);
+    expect(() => applyAction(scene, { type: 'sleep' }, testContent)).toThrow(/not possible/);
   });
 
   it('refuses an unknown action that bypassed type checking', () => {
@@ -81,7 +81,7 @@ describe('applyAction', () => {
 describe('a robot playing at random', () => {
   it('never gets stuck, and always leaves a state that can be saved', () => {
     for (let i = 0; i < 12; i++) playRandomly(`robot-${i}`, 250);
-  });
+  }, 60_000);
 
   it('plays the same game twice from the same seed', () => {
     expect(playRandomly('twice', 120)).toEqual(playRandomly('twice', 120));

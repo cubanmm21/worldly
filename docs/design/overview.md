@@ -154,9 +154,10 @@ into GitHub Releases.
 | 2026-12-25 | One gigantic, seamless map: scrolling out from a settlement's streets and wilds turns it into the world map, with no switch between screens. Exploration matters both locally and across the world. Decided by the owner. See [world](world.md#exploration-one-seamless-map). |
 | 2026-12-25 | **Worldly is a full 3D RPG, not a text game.** The text-based adventure book is scrapped. The world is an HD-2D style 3D diorama in the spirit of Octopath Traveler, fluid and gridless. Choices matter in play, dialogue, and cutscenes. Decided by the owner. See [open world](open-world.md). |
 | 2026-12-25 | Controls: WASD to walk freely; clicking an object walks over to it and uses it. Decided by the owner. |
+| 2026-12-25 | The clock runs constantly in real time, also in menus. It stops in dialogue and cutscenes, and jumps for fast travel and sleep. Decided by the owner. |
 | 2026-12-25 | Fog of war: places left behind go under fog and change until the player returns. Mountains, ruins, and dungeons are built into the terrain. Decided by the owner. |
 | 2026-12-25 | Characters are 3D, not sprites, on one shared skeleton with sockets, so armour, weapons, amulets, belt charms, and rings show on the body as they are equipped. Raised by the owner. See [figures](figures.md). |
-| 2026-12-25 | three.js for drawing; one map unit is 10 metres; the clock moves with distance walked. |
+| 2026-12-25 | three.js for drawing; one map unit is 10 metres. |
 
 ## Open questions
 

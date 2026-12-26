@@ -5,11 +5,13 @@
  *
  * When an action is added to the game, add it to `possibleActions` too.
  *
- * Depends on: actions.ts, dice.ts, reducer.ts, save.ts, scene.ts, travel.ts,
+ * Depends on: actions.ts, dice.ts, encounters.ts, land.ts, reducer.ts, save.ts, scene.ts, travel.ts,
  * world.ts, testFixtures.ts.
  */
 import type { Action } from './actions';
 import { Dice } from './dice';
+import { MEETING_DISTANCE } from './encounters';
+import { landOf } from './land';
 import { applyAction, modeOf } from './reducer';
 import { seedRng } from './rng';
 import { parseSave, serializeSave } from './save';
@@ -31,15 +33,32 @@ export function possibleActions(state: GameState): Action[] {
       return state.journey?.sea
         ? [{ type: 'travel-on' }]
         : [{ type: 'travel-on' }, { type: 'turn-back' }, { type: 'sleep' }];
-    case 'place':
+    case 'wild':
+      return [...stepsFrom(state), { type: 'pass-time', minutes: 30 }, { type: 'sleep' }];
+    case 'town':
       return [
-        { type: 'explore' },
+        ...stepsFrom(state),
         { type: 'sleep' },
         ...exitsFrom(state.world, state.placeId)
           .filter((e) => e.road.kind !== 'sea' || state.silver >= seaFare(e.road))
           .map((e): Action => ({ type: 'set-out', to: e.to.id })),
       ];
   }
+}
+
+/** Steps in eight directions, and anyone near enough to meet. */
+function stepsFrom(state: GameState): Action[] {
+  const { x, z } = state.position;
+  const land = landOf(state);
+  const steps = [-8, 0, 8].flatMap((dx) =>
+    [-8, 0, 8]
+      .filter((dz) => (dx !== 0 || dz !== 0) && land.canWalk(x, z, x + dx, z + dz))
+      .map((dz): Action => ({ type: 'walk', x: x + dx, z: z + dz })),
+  );
+  const near = state.encounters
+    .filter((e) => (e.x - x) ** 2 + (e.z - z) ** 2 < MEETING_DISTANCE ** 2)
+    .map((e): Action => ({ type: 'meet', encounterId: e.id }));
+  return [...steps, ...near];
 }
 
 /** Plays `steps` random actions and returns the final state. Throws on any problem. */

@@ -37,19 +37,23 @@ The land is worked out again from the seed on loading, not saved. Until 1.0 an
 update may reshape it; a party left somewhere impassable is moved to its last
 settlement.
 
-## Time moves when you do
+## Time never stops
 
-The clock advances with distance walked, not with real time, so standing still
-to look or read costs nothing.
+The clock runs in real time, whatever the player is doing: **one hour every 40
+seconds**, so a day and night last 16 minutes. The sun, the sky, and the lamps
+in windows move with it.
 
-| Where | Metres per hour |
+| Situation | The clock |
 |---|---|
-| In a settlement | 400 |
-| On a road | 110 |
-| Off the road | 80, less in rough land |
+| Walking, standing, menus open | Runs |
+| Dialogue and cutscenes | Stops, unless the story skips ahead |
+| Fast travel, sleep | Jumps ahead by whole hours |
+| Combat (M3) | Stops |
 
-Sleeping, searching, and travelling by map pass whole hours. The sun, the sky,
-and the lamps in windows follow the clock.
+The stage measures real time and sends core a `pass-time` action about once a
+second. Core never reads a clock itself, so games stay reproducible. Walking
+to a neighbouring settlement takes about as many hours as travelling there by
+map.
 
 ## Fog of war
 
@@ -86,7 +90,7 @@ encounters can stop them on the way. Ships sail between harbours.
 | Part | Where | Job |
 |---|---|---|
 | Land | `core/land.ts` and helpers | What is where. Pure and seeded |
-| Walking | `core/walking.ts` | Checks each step, moves the clock, clears fog, meets encounters |
+| Walking | `core/walking.ts` | Checks each step, clears fog, meets encounters |
 | Stage | `ui/stage/` | Draws the land and everything on it with three.js. No rules |
 | Overlays | `ui/*.svelte` | Dialogue, prompts, character sheet, menus |
 

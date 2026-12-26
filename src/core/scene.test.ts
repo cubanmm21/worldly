@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { conditionLabels, holds, type Condition } from './conditions';
 import { applyEffects, type Effect } from './effects';
 import { applyAction } from './reducer';
+import { seedRng } from './rng';
 import { drawScene, viewPassage, type Scene } from './scene';
 import type { GameState } from './state';
 import { newSceneGame, newTestGame, testContent, testScene } from './testFixtures';
@@ -51,7 +52,10 @@ describe('passages and choices', () => {
     // Athletics 1 + Might 4 against 15: a roll of 10 or more.
     expect(climb?.test).toEqual({ who: 'Ada', skill: 'Athletics', chance: 55 });
     const ends = new Set(
-      Array.from({ length: 40 }, (_, i) => choose(newSceneGame(`t${i}`), 'climb').scene?.passageId),
+      Array.from({ length: 40 }, (_, i) => {
+        const game = { ...newSceneGame('t'), rng: seedRng(`roll ${i}`) };
+        return choose(game, 'climb').scene?.passageId;
+      }),
     );
     expect(ends).toEqual(new Set(['heads', 'tails']));
   });

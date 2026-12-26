@@ -1,0 +1,616 @@
+/**
+ * Town plans: how a settlement is laid out. A square in the middle, streets
+ * toward every road, houses facing them, buildings that offer something near
+ * the square, walls around cities, and fields around villages.
+ *
+ * A plan is worked out from the seed whenever it is needed and never saved.
+ * How a building looks is up to the stage; this file knows only its place,
+ * size, and use. Directions are unit vectors, because angles would need
+ * functions that are not exact on every machine.
+ *
+ * Depends on: dice.ts, rng.ts, roadPaths.ts (types), world.ts (types).
+ */
+import { Dice } from './dice';
+import { seedRng } from './rng';
+import type { RoadPath } from './roadPaths';
+import type { Settlement, SettlementKind } from './world';
+
+/** How far a settlement's streets reach, in metres. */
+export const TOWN_RADIUS: Readonly<Record<SettlementKind, number>> = {
+  village: 46,
+  town: 74,
+  city: 112,
+};
+/** The radius of the square in the middle. */
+const SQUARE_RADIUS: Readonly<Record<SettlementKind, number>> = { village: 9, town: 13, city: 17 };
+/** The most houses each size has, besides the buildings that offer something. */
+const HOUSES: Readonly<Record<SettlementKind, number>> = { village: 11, town: 34, city: 78 };
+/** Streets besides those that become roads. */
+const EXTRA_STREETS: Readonly<Record<SettlementKind, number>> = { village: 1, town: 3, city: 5 };
+/** Half the width of a street, in metres. */
+const STREET_HALF_WIDTH = 2.4;
+/** Clear ground kept between buildings. */
+const GAP = 1.1;
+/** Length of one straight piece of city wall. */
+const WALL_PIECE = 7;
+/** Half the width of the gap left in a wall for a road. */
+const GATE_HALF_WIDTH = 4.5;
+
+/** What a building is used for. */
+export const BUILDING_USES = [
+  'house',
+  'inn',
+  'smith',
+  'healer',
+  'shrine',
+  'hall',
+  'store',
+  'wall',
+  'tower',
+] as const;
+/** What a building is used for. */
+export type BuildingUse = (typeof BUILDING_USES)[number];
+
+/** The buildings each size of settlement has besides houses, most central first. */
+const PUBLIC: Readonly<Record<SettlementKind, readonly BuildingUse[]>> = {
+  village: ['inn', 'shrine'],
+  town: ['inn', 'hall', 'shrine', 'smith', 'healer', 'store'],
+  city: ['hall', 'inn', 'shrine', 'smith', 'healer', 'store', 'inn', 'store'],
+};
+/** The size of each kind of building: width along the street, depth, and floors. */
+const SIZES: Readonly<
+  Record<Exclude<BuildingUse, 'wall' | 'tower' | 'house'>, readonly [number, number, number]>
+> = {
+  inn: [12, 9, 2],
+  smith: [9, 7, 1],
+  healer: [8, 7, 2],
+  shrine: [7, 11, 1],
+  hall: [14, 10, 2],
+  store: [9, 8, 2],
+};
+
+/** Something with four walls. Nobody can walk through it. */
+export interface Building {
+  /** Unique within its settlement. */
+  readonly id: string;
+  readonly use: BuildingUse;
+  /** The middle of its floor. */
+  readonly x: number;
+  readonly z: number;
+  /** The way its door faces, as a unit vector. */
+  readonly faceX: number;
+  readonly faceZ: number;
+  /** Its size along the street, and away from it. */
+  readonly width: number;
+  readonly depth: number;
+  readonly floors: number;
+  /** A number from 0 to 999 for the stage to vary its looks by. */
+  readonly variety: number;
+}
+
+/** The kinds of small things standing about. */
+export type FixtureKind =
+  'well' | 'stall' | 'lamp' | 'barrels' | 'cart' | 'woodpile' | 'board' | 'trough' | 'fence';
+
+/** A small thing standing in a settlement. */
+export interface Fixture {
+  readonly kind: FixtureKind;
+  readonly x: number;
+  readonly z: number;
+  readonly faceX: number;
+  readonly faceZ: number;
+  readonly variety: number;
+}
+
+/** A tilled field. People can walk through it. */
+export interface Field {
+  readonly x: number;
+  readonly z: number;
+  readonly faceX: number;
+  readonly faceZ: number;
+  readonly width: number;
+  readonly depth: number;
+  readonly variety: number;
+}
+
+/** The layout of one settlement. */
+export interface TownPlan {
+  readonly x: number;
+  readonly z: number;
+  readonly radius: number;
+  readonly squareRadius: number;
+  /** Streets that do not lead on to a road, as lines of points. */
+  readonly streets: readonly (readonly { readonly x: number; readonly z: number }[])[];
+  readonly buildings: readonly Building[];
+  readonly fixtures: readonly Fixture[];
+  readonly fields: readonly Field[];
+  /** Whether a wall or a solid thing stands at a spot. */
+  blocks(x: number, z: number): boolean;
+}
+
+/** A point in metres. */
+interface Spot {
+  readonly x: number;
+  readonly z: number;
+}
+
+/** Lays out a settlement. The same seed always gives the same plan. */
+export function planTown(
+  seed: string,
+  settlement: Settlement,
+  roads: readonly RoadPath[],
+  heightAt: (x: number, z: number) => number,
+): TownPlan {
+  const { kind, id } = settlement;
+  const dice = new Dice(seedRng(`town:${seed}:${id}`));
+  const x = settlement.x * 10;
+  const z = settlement.y * 10;
+  const radius = TOWN_RADIUS[kind];
+  const squareRadius = SQUARE_RADIUS[kind];
+  const middle: Spot = { x, z };
+
+  // Roads are the main streets: those that end in the square, and any that
+  // only pass through on their way elsewhere.
+  const mainStreets = roads.flatMap((r) => {
+    const inside = r.points.filter((p) => apart(p, middle) < radius * 1.5);
+    if (inside.length < 2) return [];
+    const outward = r.to === id ? inside.reverse() : inside;
+    return [outward.map(({ x, z }): Spot => ({ x, z }))];
+  });
+  const streets = sideStreets(dice, middle, radius, mainStreets, EXTRA_STREETS[kind], heightAt);
+  const allStreets = [...mainStreets, ...streets];
+
+  const buildings: Building[] = [];
+  const addWall = kind === 'city' ? cityWall(middle, radius, mainStreets, heightAt) : [];
+  buildings.push(...addWall);
+
+  /** Whether a building can stand somewhere without touching anything. */
+  const fits = (b: Building): boolean => {
+    if (corners(b, 0).some((c) => heightAt(c.x, c.z) < 1)) return false;
+    // The corners can clear a street that the middle of a wall does not, so
+    // points along the edges are checked too.
+    const edge = outline(b);
+    if (edge.some((c) => apart(c, middle) < squareRadius)) return false;
+    for (const street of allStreets) {
+      for (const p of street) {
+        if (Math.abs(p.x - b.x) > 16 || Math.abs(p.z - b.z) > 16) continue;
+        if (reaches(b, p, STREET_HALF_WIDTH)) return false;
+      }
+    }
+    const door = doorOf(b);
+    return buildings.every(
+      (other) =>
+        !overlap(b, other) && !reaches(other, door, 0.9) && !reaches(b, doorOf(other), 0.9),
+    );
+  };
+
+  /** Every place along the streets where a building could face, nearest the square first. */
+  const plots = allStreets
+    .flatMap((street) =>
+      street.flatMap((p, i) => {
+        const next = street[i + 1];
+        const away = apart(p, middle);
+        if (!next || away < squareRadius * 0.8 || away > radius * (kind === 'city' ? 0.9 : 1)) {
+          return [];
+        }
+        const length = apart(p, next) || 1;
+        const dx = (next.x - p.x) / length;
+        const dz = (next.z - p.z) / length;
+        return [
+          { p, away, faceX: -dz, faceZ: dx },
+          { p, away, faceX: dz, faceZ: -dx },
+        ];
+      }),
+    )
+    .sort((a, b) => a.away - b.away);
+  // Around the square, buildings face its middle.
+  const squarePlots = ring(16).map(({ x: dx, z: dz }) => ({
+    p: { x: x + dx * (squareRadius - 1.6), z: z + dz * (squareRadius - 1.6) },
+    away: squareRadius,
+    faceX: -dx,
+    faceZ: -dz,
+  }));
+
+  const place = (
+    use: BuildingUse,
+    size: readonly [number, number, number],
+    options: typeof plots,
+  ): boolean => {
+    const [width, depth, floors] = size;
+    for (const plot of options) {
+      const back = STREET_HALF_WIDTH + 0.4 + dice.int(0, 12) / 10 + depth / 2;
+      const building: Building = {
+        id: `${use}-${buildings.length}`,
+        use,
+        x: plot.p.x - plot.faceX * back,
+        z: plot.p.z - plot.faceZ * back,
+        faceX: plot.faceX,
+        faceZ: plot.faceZ,
+        width,
+        depth,
+        floors,
+        variety: dice.int(0, 999),
+      };
+      if (fits(building)) {
+        buildings.push(building);
+        return true;
+      }
+    }
+    return false;
+  };
+
+  for (const use of PUBLIC[kind]) {
+    // Safe: PUBLIC never lists houses or walls, which have no fixed size.
+    const size = SIZES[use as keyof typeof SIZES];
+    place(use, size, [...dice.shuffle(squarePlots), ...plots]);
+  }
+  // Houses crowd in near the square and thin out toward the edge.
+  const housePlots = [
+    ...dice.shuffle(squarePlots),
+    ...plots.filter((plot) => dice.chance(plot.away > radius * 0.7 ? 45 : 90)),
+  ];
+  let houses = 0;
+  for (const plot of housePlots) {
+    if (houses >= HOUSES[kind]) break;
+    const tall = kind !== 'village' && dice.chance(plot.away < radius * 0.5 ? 75 : 35);
+    const width = dice.int(55, 85) / 10;
+    const depth = dice.int(55, 75) / 10;
+    if (place('house', [width, depth, tall ? 2 : 1], [plot])) houses += 1;
+  }
+
+  const fixtures = addFixtures(dice, settlement, middle, squareRadius, mainStreets, buildings);
+  const fields = kind === 'city' ? [] : addFields(dice, middle, radius, kind, roads, heightAt);
+
+  const solids = [
+    ...buildings.map((b) => ({ ...b, width: b.width + 0.5, depth: b.depth + 0.5 })),
+    ...fixtures.flatMap((f) => {
+      const size = SOLID_SIZES[f.kind];
+      return size ? [{ ...f, width: size[0], depth: size[1] }] : [];
+    }),
+  ];
+  // Filing solids by map square keeps the question quick, however big the city.
+  const squares = new Map<string, Box[]>();
+  for (const solid of solids) {
+    const reach = (solid.width + solid.depth) / 2;
+    const from = [Math.floor((solid.x - reach) / 16), Math.floor((solid.z - reach) / 16)] as const;
+    const to = [Math.floor((solid.x + reach) / 16), Math.floor((solid.z + reach) / 16)] as const;
+    for (let sx = from[0]; sx <= to[0]; sx++) {
+      for (let sz = from[1]; sz <= to[1]; sz++) {
+        const key = `${sx}:${sz}`;
+        squares.set(key, [...(squares.get(key) ?? []), solid]);
+      }
+    }
+  }
+  return {
+    x,
+    z,
+    radius,
+    squareRadius,
+    streets,
+    buildings,
+    fixtures,
+    fields,
+    blocks: (px, pz) =>
+      squares
+        .get(`${Math.floor(px / 16)}:${Math.floor(pz / 16)}`)
+        ?.some((s) => reaches(s, { x: px, z: pz }, 0)) ?? false,
+  };
+}
+
+/** The ground each solid fixture covers: width and depth. The rest can be walked past. */
+const SOLID_SIZES: Readonly<Partial<Record<FixtureKind, readonly [number, number]>>> = {
+  well: [2.4, 2.4],
+  stall: [3.2, 2],
+  cart: [2, 3],
+  woodpile: [2.4, 1.1],
+  board: [1.8, 0.5],
+  trough: [2.2, 0.9],
+  barrels: [1.4, 1.2],
+};
+
+/** A rectangle on the ground, turned to face a direction. */
+interface Box extends Spot {
+  readonly faceX: number;
+  readonly faceZ: number;
+  readonly width: number;
+  readonly depth: number;
+}
+
+/** The distance between two spots. */
+function apart(a: Spot, b: Spot): number {
+  return Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
+}
+
+/** Directions evenly around a circle, as unit vectors. `count` must divide by 4. */
+function ring(count: number): Spot[] {
+  return Array.from({ length: count }, (_, i) => {
+    // Walks around a square and pushes each point out to the circle: not
+    // perfectly even, but exact.
+    const side = Math.floor((4 * i) / count);
+    const t = ((4 * i) / count - side) * 2 - 1;
+    const [x, z] = (
+      [
+        [1, t],
+        [-t, 1],
+        [-1, -t],
+        [t, -1],
+      ] as const
+    )[side as 0 | 1 | 2 | 3];
+    const length = Math.sqrt(x * x + z * z);
+    return { x: x / length, z: z / length };
+  });
+}
+
+/** Whether a spot lies on a box, or within `margin` of it. */
+function reaches(box: Box, spot: Spot, margin: number): boolean {
+  const dx = spot.x - box.x;
+  const dz = spot.z - box.z;
+  const forward = dx * box.faceX + dz * box.faceZ;
+  const sideways = dx * -box.faceZ + dz * box.faceX;
+  return (
+    Math.abs(forward) <= box.depth / 2 + margin && Math.abs(sideways) <= box.width / 2 + margin
+  );
+}
+
+/** The corners of a box, moved out by `margin`. */
+function corners(box: Box, margin: number): Spot[] {
+  const w = box.width / 2 + margin;
+  const d = box.depth / 2 + margin;
+  return (
+    [
+      [w, d],
+      [-w, d],
+      [-w, -d],
+      [w, -d],
+    ] as const
+  ).map(([side, forward]) => ({
+    x: box.x + box.faceX * forward - box.faceZ * side,
+    z: box.z + box.faceZ * forward + box.faceX * side,
+  }));
+}
+
+/** The corners of a box and the middles of its sides. */
+function outline(box: Box): Spot[] {
+  const points = corners(box, 0);
+  return points.flatMap((p, i) => {
+    // Safe: the index wraps around the four corners.
+    const q = points[(i + 1) % 4] as Spot;
+    return [p, { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 }];
+  });
+}
+
+/** The spot in front of a building's door where someone would stand. */
+export function doorOf(building: Box): Spot {
+  const reach = building.depth / 2 + 0.9;
+  return { x: building.x + building.faceX * reach, z: building.z + building.faceZ * reach };
+}
+
+/** Whether two boxes come closer than `GAP` (the separating axis test). */
+function overlap(a: Box, b: Box): boolean {
+  if (apart(a, b) > (a.width + a.depth + b.width + b.depth) / 2 + GAP) return false;
+  const ca = corners(a, GAP / 2);
+  const cb = corners(b, GAP / 2);
+  return [a, b].every((box) =>
+    [
+      [box.faceX, box.faceZ],
+      [-box.faceZ, box.faceX],
+    ].every(([ax = 0, az = 0]) => {
+      const along = (p: Spot): number => p.x * ax + p.z * az;
+      const pa = ca.map(along);
+      const pb = cb.map(along);
+      return Math.max(...pa) > Math.min(...pb) && Math.max(...pb) > Math.min(...pa);
+    }),
+  );
+}
+
+/** Streets that branch into the gaps between the main ones, bending a little. */
+function sideStreets(
+  dice: Dice,
+  middle: Spot,
+  radius: number,
+  mainStreets: readonly (readonly Spot[])[],
+  count: number,
+  heightAt: (x: number, z: number) => number,
+): Spot[][] {
+  const taken: Spot[] = mainStreets.flatMap((street) => {
+    const p = street.find((q) => apart(q, middle) > radius * 0.4);
+    const away = p ? apart(p, middle) : 0;
+    return p ? [{ x: (p.x - middle.x) / away, z: (p.z - middle.z) / away }] : [];
+  });
+  const options = dice.shuffle(ring(24));
+  const streets: Spot[][] = [];
+  for (let i = 0; i < count; i++) {
+    // The direction farthest from every street so far.
+    const nearestTaken = (d: Spot): number =>
+      Math.max(-1, ...taken.map((t) => t.x * d.x + t.z * d.z));
+    const direction = options.reduce((a, b) => (nearestTaken(b) < nearestTaken(a) ? b : a));
+    taken.push(direction);
+    const bend = dice.int(-35, 35) / 100;
+    const length = radius * (dice.int(65, 85) / 100);
+    const street: Spot[] = [];
+    for (let far = 0; far <= length; far += 4) {
+      const side = bend * far * (far / length);
+      const p = {
+        x: middle.x + direction.x * far - direction.z * side,
+        z: middle.z + direction.z * far + direction.x * side,
+      };
+      if (heightAt(p.x, p.z) < 1.2) break;
+      street.push(p);
+    }
+    if (street.length > 3) streets.push(street);
+  }
+  return streets;
+}
+
+/** A wall around a city, with towers, open where roads pass and over water. */
+function cityWall(
+  middle: Spot,
+  radius: number,
+  mainStreets: readonly (readonly Spot[])[],
+  heightAt: (x: number, z: number) => number,
+): Building[] {
+  const wallRadius = radius * 1.06;
+  // Enough directions that each piece is about WALL_PIECE long.
+  const count = Math.round((2 * 3.1416 * wallRadius) / WALL_PIECE / 4) * 4;
+  const directions = ring(count);
+  const isGate = (p: Spot): boolean =>
+    mainStreets.some((s) => s.some((q) => apart(p, q) < GATE_HALF_WIDTH + WALL_PIECE / 2));
+  return directions.flatMap((d, i): Building[] => {
+    // Safe: the index wraps around the list.
+    const e = directions[(i + 1) % count] as Spot;
+    const a = { x: middle.x + d.x * wallRadius, z: middle.z + d.z * wallRadius };
+    const b = { x: middle.x + e.x * wallRadius, z: middle.z + e.z * wallRadius };
+    const at = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
+    const length = apart(a, b);
+    if (heightAt(at.x, at.z) < 0.6 || isGate(at)) return [];
+    const face = { faceX: (b.z - a.z) / length, faceZ: -(b.x - a.x) / length };
+    const wall: Building = {
+      id: `wall-${i}`,
+      use: 'wall',
+      ...at,
+      ...face,
+      width: length + 0.3,
+      depth: 1.6,
+      floors: 2,
+      variety: i,
+    };
+    // Towers stand every few pieces, and on both sides of a gate.
+    const previous = directions[(i + count - 1) % count] as Spot;
+    const before = {
+      x: middle.x + ((previous.x + d.x) / 2) * wallRadius,
+      z: middle.z + ((previous.z + d.z) / 2) * wallRadius,
+    };
+    const f = directions[(i + 2) % count] as Spot;
+    const after = {
+      x: middle.x + ((e.x + f.x) / 2) * wallRadius,
+      z: middle.z + ((e.z + f.z) / 2) * wallRadius,
+    };
+    const tower = (at: Spot, id: string): Building => ({
+      id,
+      use: 'tower',
+      ...at,
+      ...face,
+      width: 4.4,
+      depth: 4.4,
+      floors: 3,
+      variety: i,
+    });
+    if (isGate(before)) return [wall, tower(a, `tower-${i}`)];
+    if (isGate(after)) return [wall, tower(b, `tower-${i}`)];
+    return i % 9 === 0 ? [wall, tower(a, `tower-${i}`)] : [wall];
+  });
+}
+
+/** Small things: a well and stalls in the square, lamps along streets, clutter by walls. */
+function addFixtures(
+  dice: Dice,
+  settlement: Settlement,
+  middle: Spot,
+  squareRadius: number,
+  mainStreets: readonly (readonly Spot[])[],
+  buildings: readonly Building[],
+): Fixture[] {
+  const fixtures: Fixture[] = [];
+  const free = (p: Spot, margin: number): boolean =>
+    buildings.every((b) => !reaches(b, p, margin) && apart(doorOf(b), p) > margin + 2.4) &&
+    fixtures.every((f) => apart(f, p) > margin + 1.8);
+  const add = (kind: FixtureKind, p: Spot, faceX: number, faceZ: number): void => {
+    fixtures.push({ kind, x: p.x, z: p.z, faceX, faceZ, variety: dice.int(0, 999) });
+  };
+  const onStreet = (p: Spot): boolean => mainStreets.some((s) => s.some((q) => apart(p, q) < 3.4));
+
+  // The well stands beside the middle, clear of the roads that cross there.
+  const around = dice.shuffle(ring(12));
+  const wellAt = around
+    .map((d) => ({ x: middle.x + d.x * 4.6, z: middle.z + d.z * 4.6 }))
+    .find((p) => !onStreet(p) && free(p, 1.3));
+  if (wellAt) add('well', wellAt, 0, 1);
+
+  const stalls = { village: 1, town: 5, city: 9 }[settlement.kind];
+  let boards = 1;
+  let placed = 0;
+  for (const d of dice.shuffle(ring(20))) {
+    const p = {
+      x: middle.x + d.x * (squareRadius - 3.2),
+      z: middle.z + d.z * (squareRadius - 3.2),
+    };
+    if (onStreet(p) || !free(p, 1.7)) continue;
+    if (boards > 0) {
+      add('board', p, -d.x, -d.z);
+      boards -= 1;
+    } else if (placed < stalls) {
+      add('stall', p, -d.x, -d.z);
+      placed += 1;
+    }
+  }
+
+  if (settlement.kind !== 'village') {
+    for (const street of mainStreets) {
+      street.forEach((p, i) => {
+        const next = street[i + 1];
+        const away = apart(p, middle);
+        // Every third point is 15 metres apart; lamps alternate sides.
+        if (!next || i % 3 !== 0 || away < squareRadius || away > squareRadius * 6) return;
+        const length = apart(p, next) || 1;
+        const side = i % 2 === 0 ? 2.9 : -2.9;
+        const at = {
+          x: p.x + (-(next.z - p.z) / length) * side,
+          z: p.z + ((next.x - p.x) / length) * side,
+        };
+        if (free(at, 0.5)) add('lamp', at, 0, 1);
+      });
+    }
+  }
+
+  const clutter: readonly FixtureKind[] = ['barrels', 'woodpile', 'cart', 'trough', 'barrels'];
+  for (const b of buildings) {
+    if (b.use === 'wall' || b.use === 'tower' || !dice.chance(45)) continue;
+    const side = dice.chance(50) ? 1 : -1;
+    const reach = b.width / 2 + 1.2;
+    const at = {
+      x: b.x - b.faceZ * reach * side + b.faceX * b.depth * 0.2,
+      z: b.z + b.faceX * reach * side + b.faceZ * b.depth * 0.2,
+    };
+    if (free(at, 0.7) && !onStreet(at)) {
+      add(dice.pick(clutter), at, -b.faceZ * side, b.faceX * side);
+    }
+  }
+  return fixtures;
+}
+
+/** Tilled fields just outside a village or town, clear of roads and water. */
+function addFields(
+  dice: Dice,
+  middle: Spot,
+  radius: number,
+  kind: SettlementKind,
+  roads: readonly RoadPath[],
+  heightAt: (x: number, z: number) => number,
+): Field[] {
+  const reach = radius * 2.4;
+  const nearby = roads
+    .flatMap((r) => r.points)
+    .filter((p) => Math.abs(p.x - middle.x) < reach && Math.abs(p.z - middle.z) < reach);
+  const fields: Field[] = [];
+  const wanted = kind === 'village' ? 7 : 4;
+  for (const d of dice.shuffle(ring(24))) {
+    if (fields.length >= wanted) break;
+    const width = dice.int(16, 26);
+    const depth = dice.int(12, 20);
+    const away = radius * 1.05 + depth / 2 + dice.int(2, 22);
+    const field: Field = {
+      x: middle.x + d.x * away,
+      z: middle.z + d.z * away,
+      faceX: d.x,
+      faceZ: d.z,
+      width,
+      depth,
+      variety: dice.int(0, 999),
+    };
+    const heights = outline(field).map((c) => heightAt(c.x, c.z));
+    const level = Math.max(...heights) - Math.min(...heights) < 3 && Math.min(...heights) > 1;
+    const clear = nearby.every((p) => !reaches(field, p, 3.5));
+    if (level && clear && fields.every((f) => !overlap(f, field))) fields.push(field);
+  }
+  return fields;
+}
