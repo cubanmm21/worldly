@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   act,
+  aimedAt,
   currentFighter,
   problemWith,
   shoveOdds,
@@ -14,10 +15,17 @@ import {
   type Fight,
   type Fighter,
 } from '../../core/fight';
-import { clearing, heroFighter, meeting, varied } from '../../core/fight/robots.testing';
+import {
+  clearing,
+  EARLY_CLASSES,
+  heroFighter,
+  meeting,
+  varied,
+} from '../../core/fight/robots.testing';
 import { sketch } from '../../core/fight/sketch.testing';
+import { assetUrl } from '../../content/assets';
 import { testContent } from '../../core/testFixtures';
-import { itemsOf, KEYS, type ActionItem } from './actions';
+import { iconOf, itemsOf, KEYS, type ActionItem } from './actions';
 import { choicesFor } from './choices';
 import { inlineName, namesOf, possessive } from './names';
 import { damageShown, metresShown, placeBeside, pointedAt, shoveLeads } from './pointer';
@@ -127,6 +135,22 @@ describe('the action bar', () => {
     expect(ids).toEqual(expect.arrayContaining(['whirl', 'charge', 'hold-the-line', 'flee']));
   });
 
+  it('has a picture for everything on it, whatever the class', () => {
+    for (const classId of EARLY_CLASSES) {
+      const known = heroFighter(classId, spot, 1, 6).abilities;
+      const bout = scene(['bandit'], (hero) => Object.assign(hero, { abilities: known }), {
+        friends: 1,
+      });
+      const { main, more } = itemsOf(bout);
+      for (const item of [...main, ...more]) expect(assetUrl(item.icon)).toMatch(/\S/);
+    }
+    // Those in the data, whether anyone has them yet or not.
+    for (const id of Object.keys(testContent.abilities)) expect(assetUrl(iconOf(id))).toMatch(/\S/);
+    for (const id of ['shoot', 'more', 'targets', 'switch']) {
+      expect(assetUrl(iconOf(id))).toMatch(/\S/);
+    }
+  });
+
   it('asks once more before fleeing or yielding', () => {
     const bout = scene(['bandit']);
     expect(find(bout, 'flee').ask).toBeDefined();
@@ -141,7 +165,9 @@ describe('the list of targets', () => {
     { kind: 'off-hand' },
     { kind: 'shove' },
     { kind: 'jump' },
-    { kind: 'ability', abilityId: 'charge' },
+    ...Object.values(testContent.abilities)
+      .filter((a) => aimedAt(a) !== 'nothing' && a.does !== 'shove' && a.weapon !== 'bow')
+      .map((a): Aim => ({ kind: 'ability', abilityId: a.id })),
     { kind: 'give' },
     { kind: 'steady' },
     { kind: 'drag' },
@@ -151,6 +177,7 @@ describe('the list of targets', () => {
     const bout = scene(
       ['bandit', 'wolf'],
       (hero, others) => {
+        Object.assign(hero, { abilities: Object.keys(testContent.abilities), health: 9 });
         beside(
           hero,
           others.filter((f) => f.side === 'foes'),

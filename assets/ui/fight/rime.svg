@@ -1,0 +1,8 @@
+<!-- Asset ID: fight.rime. A crystal of frost. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 5 V59 M8.6 18.5 L55.4 45.5 M55.4 18.5 L8.6 45.5" fill="none" stroke-width="7.4" />
+    <path d="M32 5 V59 M8.6 18.5 L55.4 45.5 M55.4 18.5 L8.6 45.5" fill="none" stroke-width="2.6" stroke="#8FA6B2" />
+    <path d="M24 10 L32 18 L40 10 M24 54 L32 46 L40 54 M9 30 L19 25 L17 13 M55 34 L45 39 L47 51 M55 30 L45 25 L47 13 M9 34 L19 39 L17 51" fill="none" stroke-width="3" />
+  </g>
+</svg>

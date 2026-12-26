@@ -124,13 +124,16 @@ export interface Opening {
 /**
  * Everyone who gets to strike along a way, in order. Those who hold the line
  * strike at whoever comes into their reach or leaves it; others only at whoever
- * leaves, once a round. Nobody does with a bow in hand.
+ * leaves, once a round. Nobody does with a bow in hand, blinded, or lying
+ * down, and nobody but a held line does at someone who is light on their feet.
  */
 export function openingsOn(bout: Bout, mover: Fighter, way: readonly Spot[]): Opening[] {
   const watchers = standing(bout.fight, otherSide(mover.side)).flatMap((enemy) => {
     const weapon = weaponOf(bout.content, enemy);
     const holds = has(enemy, 'holding');
-    if (!isAble(enemy) || !weapon || weapon.range || !(enemy.reaction || holds)) return [];
+    const strikes = holds || (enemy.reaction && !has(mover, 'nimble'));
+    if (!isAble(enemy) || !weapon || weapon.range || !strikes) return [];
+    if (has(enemy, 'blinded') || has(enemy, 'prone')) return [];
     return [{ enemy, weapon, holds, inside: withinReach(enemy, weapon, mover), spent: false }];
   });
   const openings: Opening[] = [];

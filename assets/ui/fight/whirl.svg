@@ -1,0 +1,10 @@
+<!-- Asset ID: fight.whirl. A sword with a ring of motion around it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M54 38 C50 56 18 60 9 42 M10 26 C14 8 46 4 55 22" fill="none" stroke-width="4" stroke="#9A4A2A" />
+    <path d="M60 14 L57 28 L46 20 Z" fill="#9A4A2A" stroke-width="2.6" />
+    <path d="M4 50 L7 36 L18 44 Z" fill="#9A4A2A" stroke-width="2.6" />
+    <path d="M46 16 L44 24 L29 39 L25 35 L40 20 Z" fill="#8FA6B2" stroke-width="3" />
+    <path d="M20 34 L30 44 M24 40 L17 47" fill="none" stroke-width="4.4" />
+  </g>
+</svg>

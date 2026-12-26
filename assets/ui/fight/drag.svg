@@ -1,0 +1,10 @@
+<!-- Asset ID: fight.drag. Someone lying down, pulled along by an arrow. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="14" cy="44" r="6" fill="#E8D5A8" stroke-width="3" />
+    <path d="M22 38 L50 42 L56 52 H22 Z" fill="#6B7A3A" stroke-width="3" />
+    <path d="M6 57 H60" fill="none" stroke-width="3.2" />
+    <path d="M54 22 H22" fill="none" stroke-width="4.6" />
+    <path d="M8 22 L24 12 V32 Z" fill="#C08A3E" stroke-width="3" />
+  </g>
+</svg>

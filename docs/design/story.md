@@ -96,6 +96,26 @@ Facts are kept as flags with the bible's names (14.3), with a dash for the under
 `a1-met-maud`, `a2-sign1-found`, `a3-map-taken`. Every scene that the bible lists in 14.2 names its
 number in its `title`'s note, so that nothing is lost.
 
+## Names in the data
+
+So that everyone building at the same time means the same thing.
+
+- **Quests:** `the-silent-village` (the main one, from the road to the ash). Side quests: `blue-wheel`
+  (Jory and Nell Ketch), `a-pass-and-a-calling` (the writ, the first calling), `more-hands` (Calt would
+  like the hero to bring people), and those of the places: `the-goats-of-kingstead`, `sela-s-fine`, and
+  others that begin with where they are given.
+- **People:** `vane`, `hest`, `rhys`, `mast`, `calt`, `mara-venn`, `pell-harker`, `joss-tilney`,
+  `dorran-keck`, `wen-alder`, `hadley-roke`, `osric-wend`, `maud-fennick`, `jory-ketch`, `bessa-croll`,
+  `hobb-daley`, `ansel-pry`; companions `idony-marsh`, `nell-ketch`, `garrick-stoll`, `sela-thorne`;
+  goblins `skreel`, `nib`.
+- **Scenes** begin with their chapter: `road-vane`, `muster-calt`, `wood-second-night`, `hollow-quiet`.
+- **Flags** are the bible's (14.3) with dashes: `p-met-vane`, `a1-herbs-taken`, `a3-map-taken`,
+  `a5-hill-choice-village`. New ones follow the same pattern.
+- **Counters** (`a1-calt-bond`, the pace clock) as the systems hold them; if there is none, as flags
+  `a1-calt-bond-1` to `-3`.
+- **Sites:** `south-rise`, `north-crest`, `first-camp`, `stripped-trees`, `the-ford`, `buried-fire`,
+  `the-stake`, `rooks-hollow`, `cold-camp`.
+
 ## Companions
 
 Handcrafted, up to three at a time beside the hero. All are on trial with the lodge or have nothing

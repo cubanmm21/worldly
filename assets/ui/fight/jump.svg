@@ -1,0 +1,8 @@
+<!-- Asset ID: fight.jump. An arrow that leaps over a rock. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 56 L24 42 L36 38 L46 46 L48 56 Z" fill="#8FA6B2" stroke-width="3" />
+    <path d="M6 50 C8 18 38 4 52 28" fill="none" stroke-width="4.4" />
+    <path d="M58 42 L42 32 L57 22 Z" fill="#9A4A2A" stroke-width="3" />
+  </g>
+</svg>

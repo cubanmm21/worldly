@@ -1,0 +1,8 @@
+<!-- Asset ID: fight.more. Three lozenges in a row. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g stroke="#2B2118" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 23 L20 32 L12 41 L4 32 Z" fill="#C08A3E" stroke-width="3" />
+    <path d="M32 23 L40 32 L32 41 L24 32 Z" fill="#C08A3E" stroke-width="3" />
+    <path d="M52 23 L60 32 L52 41 L44 32 Z" fill="#C08A3E" stroke-width="3" />
+  </g>
+</svg>

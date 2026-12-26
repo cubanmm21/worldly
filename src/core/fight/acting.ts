@@ -5,7 +5,7 @@
  * one.
  *
  * To add an action: a line in `FightAction`, a case in `problemWith`, and a case
- * in `perform`. To add an ability of a kind that exists: only data.
+ * in `perform`. To add an ability of a kind that exists: only data, and an icon.
  *
  * Depends on: character.ts (tests), dice.ts; every other rule of this folder.
  */
@@ -39,9 +39,10 @@ import {
   type Fray,
 } from './fight';
 import { isFree, openingsOn, planMove, type Opening } from './moving';
-import { CRITICAL_CHANCE, foilOf, LEAST, strikeOdds, SUREST, type Odds, type Reason } from './odds';
+import { foilOf, LEAST, strikeOdds, SUREST, type Odds, type Reason } from './odds';
 import { fallDamage, predictPush, push, type PushResult } from './pushing';
 import { checkEnding, endTurn, escape, face, finish, isAtEdge, type Step } from './turns';
+import { ARM_REACH, hinder, hinderOdds, mend, planBurst, problemWithMending } from './tricks';
 import {
   BLEEDING,
   DRAUGHT_HEALS,
@@ -54,8 +55,6 @@ import {
   wound,
 } from './wounds';
 
-/** How near someone must be to be helped, shoved, or dragged, in metres. */
-export const ARM_REACH = 1.6;
 /** The chance to shove an equal, in percent. */
 const SHOVE_CHANCE = 65;
 /** What each point of Might above theirs adds. */
@@ -78,6 +77,8 @@ const JUMP_SAVES = 1;
 const DRAG_FACTOR = 2;
 /** How far behind someone the one they drag lies, in metres. */
 const DRAG_BEHIND = 0.8;
+/** An ability that needs a steady stand needs this share of a turn's movement. */
+const STILL_SHARE = 0.5;
 /** Whoever charges stops this near to a body, in metres. */
 const CONTACT = 0.1;
 
@@ -89,7 +90,7 @@ export type FightAction =
   | { readonly type: 'attack'; readonly targetId: string; readonly hand?: 'main' | 'off' }
   /** Shoves someone away, or toward a spot roughly behind them. */
   | { readonly type: 'shove'; readonly targetId: string; readonly toward?: Spot }
-  /** Uses an ability of the class. `to` is where a charge goes. */
+  /** Uses an ability of the class. `to` is where a charge goes, or where something falls. */
   | {
       readonly type: 'ability';
       readonly abilityId: string;
@@ -178,7 +179,7 @@ export function shoveOdds(
   const reasons: Reason[] = [
     { id: 'strength', text: 'Might against Might or Grace', amount: stronger * SHOVE_PER_POINT },
   ];
-  if (training) reasons.push({ id: 'training', text: training.name, amount: SHOVE_TRAINING });
+  if (training) reasons.push({ id: 'training', text: 'Trained at this', amount: SHOVE_TRAINING });
   if (has(target, 'guarding'))
     reasons.push({ id: 'guard', text: 'On guard', amount: SHOVE_GUARDED });
   const raw = reasons.reduce((sum, r) => sum + r.amount, SHOVE_CHANCE);
@@ -206,6 +207,7 @@ export function jumpLength(who: Fighter): number {
 /** Why a jump cannot be done, or undefined. */
 function problemWithJump(bout: Bout, who: Fighter, to: Spot): string | undefined {
   const { field } = bout;
+  if (has(who, 'pinned')) return PINNED;
   const length = apart(who, to);
   if (length > jumpLength(who) + 1e-6) return 'Too far to jump.';
   if (length < 0.1) return 'Jump where?';
@@ -250,6 +252,7 @@ export function planCharge(bout: Bout, who: Fighter, to: Spot): ChargePlan {
   if (!ability) return cannot('Not learned yet.');
   if (weaponOf(bout.content, who)?.range) return cannot('Not with a bow in hand.');
   if (isDeep(bout.field, who)) return cannot('Not while swimming.');
+  if (has(who, 'pinned')) return cannot(PINNED);
   if (apart(who, to) < 0.5) return cannot('Charge where?');
   const direction = toward(who, to);
   let stop: Spot = here;
@@ -268,7 +271,7 @@ export function planCharge(bout: Bout, who: Fighter, to: Spot): ChargePlan {
         attacker: who,
         target: met,
         from: stop,
-        share: ability.damage,
+        ability,
       });
       if (odds.problem) return cannot(odds.problem);
       return { problem: undefined, stop, target: met, odds, carry: ability.metres - run };
@@ -309,9 +312,49 @@ function problemWithAbility(
       return whirlTargets(bout, who).length === 0 ? 'Nobody is in reach.' : undefined;
     case 'charge':
       return action.to ? planCharge(bout, who, action.to).problem : 'Charge where?';
-    case 'hold':
-      return weaponOf(bout.content, who)?.range ? 'Not with a bow in hand.' : undefined;
+    case 'stance':
+      if (ability.gives && has(who, ability.gives.condition)) return 'That is done already.';
+      // Nobody holds a line with a bow.
+      return ability.gives?.condition === 'holding' && weaponOf(bout.content, who)?.range
+        ? 'Not with a bow in hand.'
+        : undefined;
+    case 'strike': {
+      if (action.targetId === undefined) return 'Strike whom?';
+      const problem = problemWithStance(bout, who, ability);
+      if (problem !== undefined) return problem;
+      const target = fighterOf(bout.fight, action.targetId);
+      return strikeOdds(bout, { attacker: who, target, ability }).problem;
+    }
+    case 'hinder':
+      if (ability.radius !== undefined) {
+        return action.to ? planBurst(bout, who, ability, action.to).problem : 'Where?';
+      }
+      return action.targetId === undefined
+        ? 'Whom?'
+        : hinderOdds(bout, who, ability, fighterOf(bout.fight, action.targetId)).problem;
+    case 'mend':
+      return problemWithMending(who, ability, fighterOf(bout.fight, action.targetId ?? who.id));
   }
+}
+
+/**
+ * Why an ability that is a blow cannot be used with what is in hand, or after
+ * moving so far, or undefined. `movement` is what is left when it is used.
+ */
+export function problemWithStance(
+  bout: Bout,
+  who: Fighter,
+  ability: Ability,
+  movement = who.movement,
+): string | undefined {
+  const shoots = Boolean(weaponOf(bout.content, who)?.range);
+  if (ability.weapon === 'bow' && !shoots) return 'Only with a bow in hand.';
+  if (ability.weapon === 'arms' && shoots) return 'Not with a bow in hand.';
+  // Whoever is pinned stands still enough.
+  if (ability.still && movement < who.speed * STILL_SHARE && !has(who, 'pinned')) {
+    return 'You have moved too far for that.';
+  }
+  return undefined;
 }
 
 /**
@@ -349,13 +392,21 @@ export function problemWith(bout: Bout, action: FightAction): string | undefined
         ? shoveOdds(bout, who, target, action.toward).problem
         : 'There is no such enemy.';
     }
-    case 'ability':
-      if (!who.action) return needs.action;
-      if (action.targetId !== undefined && !enemy(action.targetId))
-        return 'There is no such enemy.';
+    case 'ability': {
+      const ability = content.abilities[action.abilityId];
+      const takes = ability?.takes ?? 'action';
+      if (!who[takes]) return needs[takes];
+      const { targetId } = action;
+      if (targetId !== undefined) {
+        if (ability?.does === 'mend') {
+          if (targetId !== who.id && !friend(targetId)) return 'There is no such friend.';
+        } else if (!enemy(targetId)) return 'There is no such enemy.';
+      }
       return problemWithAbility(bout, who, action);
+    }
     case 'run':
     case 'flee':
+      if (has(who, 'pinned')) return PINNED;
       return who.action ? undefined : needs.action;
     case 'guard':
       if (has(who, 'guarding')) return 'Already on guard.';
@@ -430,6 +481,9 @@ export function act(
   return { fight: draft, events };
 }
 
+/** Why whoever is pinned cannot do something. */
+const PINNED = 'You are pinned to the spot.';
+
 /** The rules of each action. */
 function perform(fray: Fray, who: Fighter, action: FightAction): void {
   const { fight, content, events, dice } = fray;
@@ -450,11 +504,13 @@ function perform(fray: Fray, who: Fighter, action: FightAction): void {
       who.action = false;
       shove(fray, who, fighterOf(fight, action.targetId), action.toward);
       return;
-    case 'ability':
-      who.action = false;
+    case 'ability': {
       // Safe: `problemWith` found the ability.
-      performAbility(fray, who, content.abilities[action.abilityId] as Ability, action);
+      const ability = content.abilities[action.abilityId] as Ability;
+      who[ability.takes] = false;
+      performAbility(fray, who, ability, action);
       return;
+    }
     case 'run':
     case 'flee':
       who.action = false;
@@ -671,7 +727,7 @@ function strike(fray: Fray, who: Fighter, target: Fighter, manners: Manners = {}
     attacker: who,
     target,
     hand,
-    ...(ability ? { share: ability.damage } : {}),
+    ...(ability ? { ability } : {}),
   });
   const { weapon } = odds;
   if (odds.problem !== undefined || !weapon) return false;
@@ -693,7 +749,7 @@ function strike(fray: Fray, who: Fighter, target: Fighter, manners: Manners = {}
     events.push({ type: 'missed', by: foilOf(odds, roll), ...blow });
     return false;
   }
-  const critical = dice.chance(CRITICAL_CHANCE);
+  const critical = dice.chance(odds.criticalChance);
   const damage = critical
     ? dice.int(odds.critical.least, odds.critical.most)
     : dice.int(odds.least, odds.most);
@@ -711,6 +767,9 @@ function strike(fray: Fray, who: Fighter, target: Fighter, manners: Manners = {}
     if (dice.chance(weapon.bleeds)) gain(fray, target, 'bleeding', BLEEDING.turns);
     if (dice.chance(weapon.topples)) gain(fray, target, 'prone', 1);
     if (critical && weapon.harm === 'crush') gain(fray, target, 'stunned', 1);
+    if (ability?.does === 'strike' && ability.gives) {
+      gain(fray, target, ability.gives.condition, ability.gives.turns);
+    }
   }
   return true;
 }
@@ -750,21 +809,34 @@ function performAbility(
     return;
   }
   who.stamina -= ability.stamina;
+  const target = action.targetId === undefined ? undefined : fighterOf(fight, action.targetId);
+  const to = target ?? action.to;
   events.push({
     type: 'ability',
     who: who.id,
     ability: ability.id,
     at: { x: who.x, z: who.z },
+    ...(to && { to: { x: to.x, z: to.z } }),
   });
   switch (ability.does) {
-    case 'hold':
-      gain(fray, who, 'holding', 1);
+    case 'stance':
+      if (ability.gives) gain(fray, who, ability.gives.condition, ability.gives.turns);
+      return;
+    case 'strike':
+      if (ability.still) who.movement = 0;
+      if (target) strike(fray, who, target, { ability });
+      return;
+    case 'hinder':
+      if (to) hinder(fray, who, ability, to);
+      return;
+    case 'mend':
+      mend(fray, who, ability, target ?? who);
       return;
     case 'whirl':
-      for (const target of whirlTargets(fray, who)) {
-        const hit = strike(fray, who, target, { ability });
-        if (hit && target.state === 'standing') {
-          push(fray, target, who, toward(who, target), ability.metres);
+      for (const struck of whirlTargets(fray, who)) {
+        const hit = strike(fray, who, struck, { ability });
+        if (hit && struck.state === 'standing') {
+          push(fray, struck, who, toward(who, struck), ability.metres);
         }
       }
       return;
