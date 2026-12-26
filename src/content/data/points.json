@@ -592,6 +592,203 @@
         }
       ],
       "sceneId": "after-end"
+    },
+    {
+      "id": "road-shrine",
+      "name": "The wayside shrine",
+      "does": "Look into the shrine",
+      "place": {
+        "site": "south-halt",
+        "spot": "shrine"
+      },
+      "says": "Three wax stubs and a saint with no face left. Somebody still sweeps the step."
+    },
+    {
+      "id": "farm-door",
+      "name": "The farmhouse",
+      "does": "Read the door",
+      "place": {
+        "site": "empty-farm",
+        "spot": "door"
+      },
+      "says": "Under the notice, in charcoal: GONE SOUTH TO MY SISTER’S. THE CAT GOES WHERE SHE LIKES."
+    },
+    {
+      "id": "farm-hearth",
+      "name": "A cold fire",
+      "does": "Look in the ashes",
+      "place": {
+        "site": "empty-farm",
+        "spot": "hearth"
+      },
+      "once": true,
+      "says": "They burnt the chairs first. Under a flat stone, somebody kept a little back, and forgot it.",
+      "effects": [
+        {
+          "silver": 9
+        }
+      ]
+    },
+    {
+      "id": "counting-stone",
+      "name": "The counting stone",
+      "does": "Read the marks",
+      "place": {
+        "site": "tithe-stone",
+        "spot": "stone"
+      },
+      "says": "One stroke for each tithe cart, in fives. Forty years of tidy rows. The last row is long, and nobody closed it."
+    },
+    {
+      "id": "black-trees",
+      "name": "The black trees",
+      "does": "Look closer",
+      "place": {
+        "site": "burnt-break",
+        "spot": "row"
+      },
+      "says": "Black to the top. But low on the sixth one, out of the wind, there are four green leaves."
+    },
+    {
+      "id": "lane-barrel",
+      "name": "A barrel",
+      "does": "Open the barrel",
+      "place": {
+        "site": "drowned-lane",
+        "spot": "island"
+      },
+      "once": true,
+      "says": "Dry as a cupboard. Clean linen, folded small, and a carter’s purse. He meant to come back when the water went down.",
+      "effects": [
+        {
+          "bandages": 2
+        },
+        {
+          "silver": 12
+        }
+      ]
+    },
+    {
+      "id": "watch-wall",
+      "name": "The tower wall",
+      "does": "Read the wall",
+      "place": {
+        "site": "old-watch",
+        "spot": "foot"
+      },
+      "says": "Names, cut deep, one under another. The oldest are worn smooth. The last is WAT, with room left below it."
+    },
+    {
+      "id": "watch-view",
+      "name": "A flat stone",
+      "does": "Look out",
+      "place": {
+        "site": "old-watch",
+        "spot": "stone"
+      },
+      "says": "Ashfield, and Kingstead’s mill beyond it. You could count every cart on three roads from here."
+    },
+    {
+      "id": "nine-sisters",
+      "name": "The Nine Sisters",
+      "does": "Count the stones",
+      "place": {
+        "site": "nine-stones",
+        "spot": "middle"
+      },
+      "says": "Seven stand and one lies down. You count again, and it is still eight. The grass in the middle is short, and nothing grazes here."
+    },
+    {
+      "id": "bee-bench",
+      "name": "A basket on the bench",
+      "does": "Look in the basket",
+      "place": {
+        "site": "hermits-garden",
+        "spot": "bench"
+      },
+      "once": true,
+      "says": "Rolled linen, sewn at the edges, and a slate: TAKE ONE. LEAVE THE BEES BE. The kettle beside it is warm.",
+      "effects": [
+        {
+          "bandages": 1
+        },
+        {
+          "draughts": 1
+        }
+      ]
+    },
+    {
+      "id": "lantern-mound",
+      "name": "The Lantern Mound",
+      "does": "Look at the lanterns",
+      "place": {
+        "site": "turnip-barrow",
+        "spot": "door"
+      },
+      "says": "Turnips, hollowed out, with a stub of tallow in each. Every face is different. One has your grandmother’s nose."
+    },
+    {
+      "id": "charcoal-stack",
+      "name": "The charcoal stack",
+      "does": "Feel the turf",
+      "place": {
+        "site": "burners-clearing",
+        "spot": "stack"
+      },
+      "says": "Warm as a loaf. Three days to burn, and someone must sit up with it. The bed under the lean-to is still made."
+    },
+    {
+      "id": "giant-den",
+      "name": "A den",
+      "does": "Reach inside",
+      "place": {
+        "site": "fallen-giant",
+        "spot": "den"
+      },
+      "once": true,
+      "says": "Fur, bones, and a belt pouch chewed at the strap. Whatever lives here only wanted the leather.",
+      "effects": [
+        {
+          "silver": 7
+        }
+      ]
+    },
+    {
+      "id": "penny-well",
+      "name": "The penny well",
+      "does": "Drop in a coin",
+      "place": {
+        "site": "coin-well",
+        "spot": "well"
+      },
+      "when": [
+        {
+          "silver": 1
+        }
+      ],
+      "once": true,
+      "says": "You count. One. Two. Three. Then, a long way down, it lands on other coins.",
+      "effects": [
+        {
+          "silver": -1
+        }
+      ]
+    },
+    {
+      "id": "landing-stores",
+      "name": "Covered stores",
+      "does": "Lift the canvas",
+      "place": {
+        "site": "quiet-landing",
+        "spot": "stores"
+      },
+      "once": true,
+      "says": "Good southern cloth, and salt, with no stamp on either. On top lies a small purse, and a note: FOR NOT LOOKING.",
+      "effects": [
+        {
+          "silver": 15
+        }
+      ]
     }
   ]
 }
