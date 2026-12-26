@@ -21,7 +21,7 @@ import { counterSchema, evidenceSchema, paperSchema } from './keepsakes';
 import { pointSchema } from './points';
 import { questSchema } from './quests';
 import { dressed, residentSchema } from './residents';
-import { sceneSchema } from './scene';
+import { sceneSchema, type Scene } from './scene';
 import { chapterSchema, cueSchema } from './story';
 import type { z } from './schema';
 
@@ -432,13 +432,15 @@ const posts = Object.fromEntries(
 const animals = Object.fromEntries(
   Object.values(gameData.animals).map((a) => [a.id, { ...a, stays: undefined }]),
 );
-/** What they and the animals have to say then. */
-const small = Object.fromEntries(
-  [
-    ...Object.values(bystanders).flatMap((r) => r.scenes.map((x) => x.sceneId)),
-    ...Object.values(gameData.animals).map((a) => a.sceneId),
-  ].flatMap((id) => (gameData.scenes[id] ? [[id, gameData.scenes[id]]] : [])),
-);
+/** What they and the animals have to say then. Animals behave differently only later in the real story. */
+const small: Record<string, Scene> = Object.fromEntries([
+  ...Object.values(bystanders)
+    .flatMap((r) => r.scenes.map((x) => x.sceneId))
+    .flatMap((id) => (gameData.scenes[id] ? [[id, gameData.scenes[id]] as const] : [])),
+  ...Object.values(gameData.animals).flatMap(({ sceneId: id }) =>
+    gameData.scenes[id] ? [[id, { ...gameData.scenes[id], starts: undefined }] as const] : [],
+  ),
+]);
 
 /** The real game data with the sample story added. */
 export const storyContent: GameContent = {
