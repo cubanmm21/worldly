@@ -35,3 +35,11 @@ or strike out. The story itself: [story bible](../design/story-bible.md); how it
 - At a width of 900, the button to end a turn stands in a second row.
 - The healer's, alchemist's, and chapter's houses look alike in several lands; daisies and cotton glow.
 - A game loaded in the middle of a talk with someone met on the road shows it from above.
+
+## Found while joining (2026-12-26)
+
+- Kingstead's goats, and the three at the Hollow, are simple shapes that do not move. They need the
+  care the dogs had.
+- The door in the rock at the end of the cave is an addition to the bible: nobody explains it. Keep it?
+- In Ashfield's narrow lanes the camera often looks through houses, and the great room is rather bare.
+- Stowbridge's gate is grander than the low old wall it should be.

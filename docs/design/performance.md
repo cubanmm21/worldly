@@ -85,6 +85,15 @@ Low draws the village with 0.48 M triangles and the forest with 0.83 M. Runs
 differ by up to a millisecond or two, so the village has not changed: it is
 bound by its figures and draws, which is where to look next.
 
+The Rooks' Hollow at 8:00, with 25 goblins about, on a machine that was busy with other work
+(median of 200 frames, waited for; the window of the browser pane):
+
+| Scene | Rough camp | Finished camp |
+|---|---|---|
+| From the rim | 11.2 ms, 305 draws, 1.21 M | 12.7 and 13.7 ms, 380 draws, 1.48 M |
+| In the middle, in a fight | 18.9 ms, 308 draws, 1.21 M | 22.5 and 18.4 ms, 365 draws, 1.44 M |
+| Far room of the cave, night, no goblins | not measured | 10.0 ms, 307 draws, 1.44 M |
+
 Found by measuring, and worth remembering:
 
 - Every action once rebuilt the whole 3D world (`WorldView.svelte` now raises

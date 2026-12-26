@@ -178,6 +178,10 @@ describe('the muster', () => {
 
   it('gives Calt back the time to look at a field', () => {
     const p = player().home().talk('calt', 'ground', 'job', 'go').at(18);
+    // He stands in the burnt field, and not at his fire.
+    const field = findPlace(p.game, gameData, { settlement: 'ashfield', at: [-21.4, 132.8] })!;
+    const calt = residentPlaces(p.game, gameData).find((r) => r.resident.id === 'calt')!;
+    expect(Math.hypot(calt.x - field.x, calt.z - field.z)).toBeLessThan(2);
     p.talk('calt');
     expect(p.game.scene?.sceneId).toBe('muster-calt-field');
   });

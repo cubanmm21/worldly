@@ -209,6 +209,7 @@ export function fixtures(look: Look): Promise<Exhibit> {
   const more: readonly (readonly FixtureKind[])[] = [
     ['hedge', 'ditch', 'gate', 'scarecrow', 'haystack', 'stooks', 'washing-line', 'garden'],
     ['coop', 'sty', 'beehives', 'bench', 'signpost', 'gravestones', 'hides', 'sawhorse', 'vats'],
+    ['bare-stall', 'grain-scales', 'fish-rack', 'boat', 'goat', 'empty-peg', 'new-turf', 'bucket'],
     ['elder-table', 'hearth', 'kitchen-table', 'shelves', 'desk', 'chair', 'bed', 'dresser'],
   ];
   const inRow = (row: readonly FixtureKind[], z: number, gap: number): Fixture[] =>

@@ -411,10 +411,13 @@ const bystanders = Object.fromEntries(
       },
     ]),
 );
+/** Everybody of the game whom the sample leaves out. */
+const absent = [...Object.keys(gameData.companions), ...Object.keys(gameData.residents)].filter(
+  (id) => !LIVE_HERE.includes(id),
+);
 const chatter = Object.fromEntries(
   Object.entries(gameData.remarks).filter(
-    ([, r]) =>
-      always(r) && !Object.keys(gameData.companions).some((id) => JSON.stringify(r).includes(id)),
+    ([, r]) => always(r) && !absent.some((id) => JSON.stringify(r).includes(`"${id}"`)),
   ),
 );
 /** What they and the animals have to say then. */
@@ -439,6 +442,7 @@ export const storyContent: GameContent = {
   cues,
   // The sample has no soldiers on the march: its cues do not lead them.
   columns: {},
+  dressings: {},
   guards,
   counters,
   papers,

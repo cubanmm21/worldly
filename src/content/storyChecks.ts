@@ -79,6 +79,10 @@ export function allConditions(data: GameContent): Asked[] {
       conditions: c.when ?? [],
     })),
     ...Object.values(data.cues).map((c) => ({ where: `Cue "${c.id}"`, conditions: c.when })),
+    ...Object.values(data.dressings).map((d) => ({
+      where: `Dressing "${d.id}"`,
+      conditions: d.when,
+    })),
     ...Object.values(data.scenes).flatMap((s) => [
       { where: `Scene "${s.id}"`, conditions: s.event?.when ?? [] },
       ...(s.starts ?? []).map((o) => ({ where: `Scene "${s.id}"`, conditions: o.when })),
@@ -480,6 +484,9 @@ export function storyProblems(data: GameContent): string[] {
     if (r.who?.companion !== undefined) {
       need(data.companions, r.who.companion, `Remark "${r.id}"`);
     }
+    if (r.who?.resident !== undefined) {
+      need(data.residents, r.who.resident, `Remark "${r.id}"`);
+    }
   }
   Object.values(data.chapters).forEach((c, i) => {
     if (i > 0 && !c.when) {
@@ -489,6 +496,7 @@ export function storyProblems(data: GameContent): string[] {
   for (const c of Object.values(data.cues)) {
     if (c.sceneId !== undefined) need(data.scenes, c.sceneId, `Cue "${c.id}"`);
   }
+  for (const d of Object.values(data.dressings)) need(data.sites, d.site, `Dressing "${d.id}"`);
   for (const c of Object.values(data.counters)) {
     for (const id of c.shownIn ?? []) need(data.chapters, id, `Counter "${c.id}"`);
     if ((c.start ?? 0) > c.most) {

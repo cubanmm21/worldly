@@ -315,6 +315,7 @@ the data, whoever changes it.
 |---|---|
 | `layouts.json` | A settlement each: `home` is `start`, or its ID in the template world. `name` replaces the generated one. Its map has its own square in the middle, and the same north |
 | `sites.json` | Sites: shaped ground, lanes, yards, buildings, things, plants, cleared circles, named `spots` for people and points, and a cave |
+| `dressings.json` | Things that stand at a site only while the story says so |
 | `region.json` | The edge, and ways drawn by hand |
 
 **Shaping the ground.** A site's `ground` is a list of shapes, laid one after another: circles,
@@ -336,6 +337,16 @@ spot is.
 - Every material asks one small picture of the nearest cave how dark it is where it stands. Sun
   and sky are dimmed by it; lamps burn there by day. A faint glimmer is left everywhere.
 
+- The ground's squares are too coarse to stand upright, and made teeth of the walls. So the rooms
+  also get a rock face of their own (`caveView.ts`), which follows their edge at half a metre.
+
+**Dressings.** A site itself never changes, since the land is built once and everybody walks on it.
+What the story changes (fires that burn high or low, a roof that has come down, graves) is a
+dressing: a site, conditions, and things. The stage raises those whose conditions hold and removes
+the others. Nothing in a dressing may block the way, and the schema refuses it: the poles of a
+shelter belong to the site, and the hides on them to a dressing. Chosen over conditions on the
+things of a site, which would have made the land depend on the state of the story.
+
 **The edge.** A ring of points. Core refuses a step across it, and a journey by map to beyond it;
 the hero says one of its lines, at most once in twelve minutes of the game's clock, turns, and
 walks a few steps back. Whoever is outside may come back in. Its flag lifts it for good.
@@ -348,6 +359,27 @@ shown like that of a settlement; others get a glance.
 **Cost.** Sites are found by squares of 32 metres. Where none is near, a height costs what it did
 (1.4 to 1.8 microseconds); on the crest 1.8, in a cave 3.0. The fine ground of the Hollow's cave
 takes 0.7 seconds to build and its roof 0.2, spread over frames as one comes near.
+
+### Stowbridge and Kingstead
+
+The two neighbours of Ashfield are laid out by hand from the same wood and stone, and each shows in
+its plan what its people do not say. The words are in [the story](story.md).
+
+- **Stowbridge** lived from Ashfield's grain and now sees little of it. Its square has as many bare
+  stalls as full ones, the great scales are level and empty, the granary's door is nailed up, and three houses are shut.
+  The town wall is whole at the north gate and falls to a line of field stones on both sides. Fields
+  lie fallow or in stubble. North of the gate the **Old Bridge** (a site, on the road) stands over a
+  bed with no river in it. All water lies level with the sea, so a real one was not to be had there;
+  a pond is what is left of it.
+- **Kingstead** is small, even, and far too neat: houses at equal distances with equal gardens, ricks
+  in a row, and nowhere anything burnt. What is wrong has to be looked for: turf laid new and square
+  where a fourth rick stood, forty pegs in the goat pen and thirty-one goats, and boards over the
+  windows toward the hills, and only those.
+- **The lodge** in Stowbridge can be walked into, like the elder's hall. Any dwelling of Aldermark
+  can now be given an `inside`.
+- What only these two have is drawn in `src/ui/stage/town/neighbours.ts`.
+- `neighbours.test.ts` asks of both what `layout.test.ts` asks of Ashfield (the questions are in
+  `plans.testing.ts`), and walks the roads between the three. The number of goats is a test too.
 
 ### Keeping the world large
 

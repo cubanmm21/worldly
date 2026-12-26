@@ -18,6 +18,11 @@
  * panel), click=Settings (a button of that panel), and race, trait, and hair
  * for the hero.
  *
+ * site=rooks-hollow with spot=rim puts the hero there instead (or stand=20,890 on the map of the
+ * region), with heading=0 degrees that the camera is turned from looking north, flags=a,b set, and
+ * beaten=a,b guards beaten. measure=1 prints the time that frames take there, crowd=25 with so
+ * many goblins around the middle of the site.
+ *
  * Depends on: Svelte, App.svelte (for its page-wide styles), PlayScreen.svelte,
  * game.svelte.ts, remarks.svelte.ts, core (column, land, state, walking), content.
  */
@@ -25,9 +30,11 @@ import { mount, unmount } from 'svelte';
 import { Group } from 'three';
 import { gameData } from '../content/gameData';
 import { HAIR_STYLES, randomAppearance } from '../core/appearance';
+import type { Band } from '../core/bands';
 import { Dice } from '../core/dice';
 import { marchOf } from '../core/column';
 import { landOf } from '../core/land';
+import { onMap } from '../core/layout';
 import { TEMPLATE_SEED } from '../core/handwork';
 import { seedRng } from '../core/rng';
 import { createGame, type GameState } from '../core/state';
@@ -67,7 +74,7 @@ export async function showPlay(): Promise<Exhibit> {
     },
   });
   const talk = query.get('talk');
-  const hour = Number(query.getAll('hour').at(-1) ?? 15);
+  const hour = Number(query.get('hour') ?? 15);
   session.game = begin(seed, query, hour, number('off', 0));
 
   // The page-wide styles hang on the root component's own element.
@@ -101,10 +108,26 @@ export async function showPlay(): Promise<Exhibit> {
   };
   stage.rig.goTo(number('distance', 27), true);
   if (query.has('turn')) stage.rig.face((number('turn', 0) * Math.PI) / 180);
+  if (query.has('site')) {
+    const { northX, northZ } = landOf(session.game).home;
+    stage.rig.face(Math.atan2(-northX, -northZ) + (number('heading', 0) * Math.PI) / 180);
+  }
   let calm = 0;
   for (let i = 0; i < MOST_FRAMES && calm < 40; i++) {
     draw();
     calm = stage.busy ? 0 : calm + 1;
+  }
+  if (query.get('measure') === '1') {
+    // Draws are waited for, or the browser would only note them down.
+    const gl = document.querySelector('canvas')?.getContext('webgl2');
+    const times = Array.from({ length: 200 }, () => {
+      const start = performance.now();
+      draw();
+      gl?.finish();
+      return performance.now() - start;
+    }).sort((a, b) => a - b);
+    const { draws, triangles } = stage.gauge.read();
+    console.warn(`frame ${times[100]?.toFixed(1)} ms, ${draws} draws, ${triangles} triangles`);
   }
   const id = query.get('say');
   if (id !== null) {
@@ -212,6 +235,33 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     const position = { x: them.x + Math.sin(round) * 1.7, z: them.z + Math.cos(round) * 1.7 };
     return { ...early, position, placeId: made.world.startId, inTown: true, notices: [] };
   }
+  if (query.has('site')) {
+    const site = land.sites.all.find((s) => s.site.id === query.get('site'));
+    const stand = (query.get('stand') ?? '').split(',').map(Number);
+    const spot =
+      stand.length === 2
+        ? onMap(land.home, [stand[0] ?? 0, stand[1] ?? 0])
+        : site?.plan.spots.find((s) => s.id === query.get('spot'));
+    if (!spot) throw new Error('There is no such spot at that site.');
+    const list = (name: string): string[] => query.get(name)?.split(',') ?? [];
+    return {
+      ...made,
+      scene: null,
+      encounters: [],
+      notices: [],
+      hour: (hour - 17 + 24) % 24,
+      position: { x: spot.x, z: spot.z },
+      placeId: made.placeId,
+      inTown: false,
+      // No fog over any of it.
+      explored: made.explored.map(() => 0xffffffff),
+      bands: site ? crowd(Number(query.get('crowd') ?? 0), site.plan) : [],
+      flags: { ...made.flags, ...Object.fromEntries(list('flags').map((f) => [f, 0])) },
+      guards: Object.fromEntries(
+        list('beaten').map((g) => [g, { dead: [], beaten: 0, spoke: false, away: false }]),
+      ),
+    };
+  }
   const road = query.get('road');
   const { x, z } =
     road === null
@@ -237,6 +287,26 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
     notices: [],
     encounters: query.get('mark') === '1' ? [mark] : [],
   };
+}
+
+/** Goblins in rings around a spot, to see what a full camp costs. */
+function crowd(size: number, middle: { readonly x: number; readonly z: number }): Band[] {
+  const foes = Array.from({ length: size }, (_, i) => {
+    const [turn, far] = [i * 2.4, 4 + Math.sqrt(i) * 2.2];
+    const [x, z] = [middle.x + Math.sin(turn) * far, middle.z + Math.cos(turn) * far];
+    return { id: `crowd-${i}`, foeId: i % 4 === 0 ? 'goblin-slinger' : 'goblin', x, z };
+  });
+  const bands: Band[] = [];
+  for (let i = 0; i < size; i += 12) {
+    bands.push({
+      id: `crowd-of-${i}`,
+      kindId: 'crowd',
+      x: middle.x,
+      z: middle.z,
+      foes: foes.slice(i, i + 12),
+    });
+  }
+  return bands;
 }
 
 /** Where a building or thing of the first village is. */

@@ -1,0 +1,23 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "cave-doll",
+  "title": "A Straw Doll",
+  "start": "doll",
+  "passages": {
+    "doll": {
+      "text": "It lay under the smallest of the beds. Straw, tied with blue wool. It has ears, long ones, so it was not taken from any village. Somebody here made it.",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Put it back under the blanket",
+          "end": true
+        },
+        {
+          "id": "leave",
+          "text": "Leave it where it is",
+          "end": true
+        }
+      ]
+    }
+  }
+}

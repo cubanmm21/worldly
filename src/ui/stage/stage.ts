@@ -28,6 +28,7 @@ import type { GameContent } from '../../core/content';
 import { Dice } from '../../core/dice';
 import { FOG_CELL, isSeen } from '../../core/fog';
 import { squareOf } from '../../core/walking';
+import { dressingsNow } from '../../core/dressing';
 import { landOf, METRES, type Land } from '../../core/land';
 import { PLAYER_ID } from '../../core/character';
 import { partyMembers, playerOf } from '../../core/party';
@@ -310,9 +311,13 @@ export class Stage {
     this.#caves = new CaveView(this.#land, this.#look, this.#ground);
     this.#finish = new Finish(renderer, this.#scene, this.#rig.camera);
     // Settlements stand on the ground; everyone else on it, or on the floor of a room.
-    this.#settlements = new Settlements(this.#land, this.#look, (x, z) =>
-      this.#ground.surfaceAt(x, z),
+    this.#settlements = new Settlements(
+      this.#land,
+      this.#look,
+      (x, z) => this.#ground.surfaceAt(x, z),
+      Object.values(hooks.content.dressings),
     );
+    this.#settlements.dress(dressingsNow(game, hooks.content));
     const surface = (x: number, z: number): number => this.#surfaceAt(x, z);
     this.#nature = new Nature(
       this.#land,
@@ -694,6 +699,7 @@ export class Stage {
   #notice(game: GameState): void {
     const before = this.#seen;
     this.#seen = game;
+    this.#settlements.dress(dressingsNow(game, this.#hooks.content));
     // Every action copies the state, so this looks at what is in it.
     if (!before || game.explored.some((word, i) => word !== before.explored[i])) {
       showExplored(this.#look, game.explored);

@@ -4056,6 +4056,631 @@
       "who": {
         "companion": "sela-thorne"
       }
+    },
+    {
+      "id": "mab-orrin-1",
+      "text": "Eight beds, and I’ve aired them all. Pick any.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "mab-orrin"
+      }
+    },
+    {
+      "id": "mab-orrin-2",
+      "text": "You’ll want stew. There’s nobody ahead of you.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "mab-orrin"
+      }
+    },
+    {
+      "id": "mab-orrin-3",
+      "text": "The rider’s asleep. Walk round him. He pays.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "mab-orrin"
+      }
+    },
+    {
+      "id": "perrin-stagg-1",
+      "text": "I’d weigh you something, if there were something.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "perrin-stagg"
+      }
+    },
+    {
+      "id": "perrin-stagg-2",
+      "text": "Ashfield? I had forty carts a month from Ashfield.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "perrin-stagg"
+      }
+    },
+    {
+      "id": "perrin-stagg-3",
+      "text": "I still sweep it. You have to sweep it.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "perrin-stagg"
+      }
+    },
+    {
+      "id": "hew-teale-1",
+      "text": "I’ve shod one horse this week. Twice, for company.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "hew-teale"
+      }
+    },
+    {
+      "id": "hew-teale-2",
+      "text": "Cart axles, I used to do. Remember carts?",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "hew-teale"
+      }
+    },
+    {
+      "id": "hew-teale-3",
+      "text": "Come by the fire. It’s going anyway.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "hew-teale"
+      }
+    },
+    {
+      "id": "hanne-loder-1",
+      "text": "Nobody’s ill. They’ve all stopped coming to say so.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "hanne-loder"
+      }
+    },
+    {
+      "id": "hanne-loder-2",
+      "text": "Eat something. That’s the whole of my advice.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "hanne-loder"
+      }
+    },
+    {
+      "id": "hanne-loder-3",
+      "text": "I take turnips now. I’m not proud.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "hanne-loder"
+      }
+    },
+    {
+      "id": "eadric-moss-1",
+      "text": "We ring for the harvest anyway. It’s a nice bell.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "eadric-moss"
+      }
+    },
+    {
+      "id": "eadric-moss-2",
+      "text": "The door’s open. It sticks. Lift it.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "eadric-moss"
+      }
+    },
+    {
+      "id": "eadric-moss-3",
+      "text": "More names in the yard than on the pews.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "eadric-moss"
+      }
+    },
+    {
+      "id": "pip-carrow-1",
+      "text": "Two carts! And one was the same cart.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "pip-carrow"
+      }
+    },
+    {
+      "id": "pip-carrow-2",
+      "text": "I’m counting. You’re not a cart. Go on.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "pip-carrow"
+      }
+    },
+    {
+      "id": "pip-carrow-3",
+      "text": "The Army went through. I ran out of fingers.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "pip-carrow"
+      }
+    },
+    {
+      "id": "wenna-hask-1",
+      "text": "My gran washed in that river. Then it moved.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "wenna-hask"
+      }
+    },
+    {
+      "id": "wenna-hask-2",
+      "text": "It went off one spring. Never said a word.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "wenna-hask"
+      }
+    },
+    {
+      "id": "wenna-hask-3",
+      "text": "We’d paid for the bridge by then.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "wenna-hask"
+      }
+    },
+    {
+      "id": "dilys-crome-1",
+      "text": "Buy two. I’m begging you, buy one.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "dilys-crome"
+      }
+    },
+    {
+      "id": "dilys-crome-2",
+      "text": "That stall’s Marten’s. He went to look for work.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "dilys-crome"
+      }
+    },
+    {
+      "id": "dilys-crome-3",
+      "text": "I had to shout, once. To be heard, I mean.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "dilys-crome"
+      }
+    },
+    {
+      "id": "alys-pyke-1",
+      "text": "Good day! Lovely day. Isn’t it a lovely day?",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "alys-pyke"
+      }
+    },
+    {
+      "id": "alys-pyke-2",
+      "text": "He’s not in. He’s in, but he’s not in.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "alys-pyke"
+      }
+    },
+    {
+      "id": "alys-pyke-3",
+      "text": "Mind the step. I’ve just done the step.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "alys-pyke"
+      }
+    },
+    {
+      "id": "merrin-holt-1",
+      "text": "Three ricks. It was always three ricks.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "merrin-holt"
+      }
+    },
+    {
+      "id": "merrin-holt-2",
+      "text": "We’ve been lucky. Everybody says so.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "merrin-holt"
+      }
+    },
+    {
+      "id": "merrin-holt-3",
+      "text": "Have you come far? Will you be going back?",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "merrin-holt"
+      }
+    },
+    {
+      "id": "sib-harrow-1",
+      "text": "She counts them out loud at night, my girl.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "sib-harrow"
+      }
+    },
+    {
+      "id": "sib-harrow-2",
+      "text": "Did Bryony talk to you? What did she say?",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "sib-harrow"
+      }
+    },
+    {
+      "id": "sib-harrow-3",
+      "text": "I’ve a pie in. I’m always baking, lately.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "sib-harrow"
+      }
+    },
+    {
+      "id": "cuddy-lowe-1",
+      "text": "Sea doesn’t ask you anything. I like that.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "cuddy-lowe"
+      }
+    },
+    {
+      "id": "cuddy-lowe-2",
+      "text": "I sleep in the boat, moon nights. For the air.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "cuddy-lowe"
+      }
+    },
+    {
+      "id": "cuddy-lowe-3",
+      "text": "Fish come or they don’t. Nobody ties up a fish.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "cuddy-lowe"
+      }
+    },
+    {
+      "id": "nan-tibbet-1",
+      "text": "I pray for Ashfield. Don’t say I said so.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "nan-tibbet"
+      }
+    },
+    {
+      "id": "nan-tibbet-2",
+      "text": "Nobody’s died here all year. Not one. Funny, that.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "nan-tibbet"
+      }
+    },
+    {
+      "id": "nan-tibbet-3",
+      "text": "I’ve asked Him for less luck. Just a bit less.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "nan-tibbet"
+      }
+    },
+    {
+      "id": "robin-arkle-1",
+      "text": "Last year’s apples. Take two. Please take them.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "robin-arkle"
+      }
+    },
+    {
+      "id": "robin-arkle-2",
+      "text": "Best year we’ve had. I wish it weren’t.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "robin-arkle"
+      }
+    },
+    {
+      "id": "robin-arkle-3",
+      "text": "They don’t like apples. The birds, I mean.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "robin-arkle"
+      }
+    },
+    {
+      "id": "hal-gedge-1",
+      "text": "We’re not to go up the hill road.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "hal-gedge"
+      }
+    },
+    {
+      "id": "hal-gedge-2",
+      "text": "We play Quiet. I’m the best at Quiet.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "hal-gedge"
+      }
+    },
+    {
+      "id": "hal-gedge-3",
+      "text": "I’m not to say. What is it I’m not to say?",
+      "by": ["folk"],
+      "moment": "greeted",
+      "who": {
+        "resident": "hal-gedge"
+      }
+    },
+    {
+      "id": "stow-greet-1",
+      "text": "On trial, are you? Mind the bench.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 7,
+      "until": 21,
+      "when": [
+        {
+          "near": {
+            "settlement": "stowbridge"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "stow-greet-2",
+      "text": "Half the stalls. You should’ve seen it whole.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 7,
+      "until": 21,
+      "when": [
+        {
+          "near": {
+            "settlement": "stowbridge"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "stow-greet-3",
+      "text": "North gate’s that way. Nobody’s shut it in years.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 7,
+      "until": 21,
+      "when": [
+        {
+          "near": {
+            "settlement": "stowbridge"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "stow-greet-4",
+      "text": "You’re the first up that road today. I’d have noticed.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 7,
+      "until": 21,
+      "when": [
+        {
+          "near": {
+            "settlement": "stowbridge"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "stow-greet-5",
+      "text": "We used to complain about the carts. The noise!",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 7,
+      "until": 21,
+      "when": [
+        {
+          "near": {
+            "settlement": "stowbridge"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "king-greet-1",
+      "text": "Nothing to see here! I mean, you’re welcome to look.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 7,
+      "until": 21,
+      "when": [
+        {
+          "near": {
+            "settlement": "kingstead"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "king-greet-2",
+      "text": "We keep it nice. It helps to keep it nice.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 7,
+      "until": 21,
+      "when": [
+        {
+          "near": {
+            "settlement": "kingstead"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "king-greet-3",
+      "text": "From Ashfield? Oh. Oh, you poor things.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 7,
+      "until": 21,
+      "when": [
+        {
+          "near": {
+            "settlement": "kingstead"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "king-greet-4",
+      "text": "We were lucky. That’s all it was.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 7,
+      "until": 21,
+      "when": [
+        {
+          "near": {
+            "settlement": "kingstead"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "king-greet-5",
+      "text": "You’ll want to be back before dark, I should think.",
+      "by": ["folk"],
+      "moment": "greeted",
+      "from": 7,
+      "until": 21,
+      "when": [
+        {
+          "near": {
+            "settlement": "kingstead"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "stow-chat-1",
+      "text": "Has a cart come?",
+      "answer": "You’d have heard me shout.",
+      "by": ["folk"],
+      "moment": "chat",
+      "when": [
+        {
+          "near": {
+            "settlement": "stowbridge"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "stow-chat-2",
+      "text": "He’s boarded his windows.",
+      "answer": "It’s only wood. He’ll be back for it.",
+      "by": ["folk"],
+      "moment": "chat",
+      "when": [
+        {
+          "near": {
+            "settlement": "stowbridge"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "king-chat-1",
+      "text": "What did you tell them?",
+      "answer": "That it was a lovely day.",
+      "by": ["folk"],
+      "moment": "chat",
+      "when": [
+        {
+          "near": {
+            "settlement": "kingstead"
+          },
+          "within": 90
+        }
+      ]
+    },
+    {
+      "id": "king-chat-2",
+      "text": "Thursday, is it?",
+      "answer": "Don’t. Not in the street.",
+      "by": ["folk"],
+      "moment": "chat",
+      "when": [
+        {
+          "near": {
+            "settlement": "kingstead"
+          },
+          "within": 90
+        }
+      ]
     }
   ]
 }

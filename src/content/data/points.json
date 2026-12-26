@@ -714,6 +714,239 @@
         }
       ],
       "sceneId": "after-end"
+    },
+    {
+      "id": "cave-loot",
+      "name": "A heap of loot",
+      "does": "Look through it",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "cave-loot"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "sceneId": "cave-loot"
+    },
+    {
+      "id": "cave-grain",
+      "name": "Stacked grain",
+      "does": "Look at the sacks",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "cave-grain"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "sceneId": "cave-grain"
+    },
+    {
+      "id": "straw-doll",
+      "name": "A straw doll",
+      "does": "Pick it up",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "straw-doll"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "sceneId": "cave-doll"
+    },
+    {
+      "id": "tally-stone",
+      "name": "A scratched stone",
+      "does": "Look at the marks",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "tally-stone"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "sceneId": "cave-tally"
+    },
+    {
+      "id": "still-pool",
+      "name": "A pool",
+      "does": "Look into the water",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "still-pool"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "sceneId": "cave-pool"
+    },
+    {
+      "id": "blank-door",
+      "name": "A door in the rock",
+      "does": "Look at the door",
+      "place": {
+        "site": "rooks-hollow",
+        "spot": "blank-door"
+      },
+      "when": [
+        {
+          "any": [
+            {
+              "chapter": "silence"
+            },
+            {
+              "chapter": "walk"
+            }
+          ]
+        },
+        {
+          "not": {
+            "flag": "a4-left-hollow"
+          }
+        }
+      ],
+      "sceneId": "cave-door"
+    },
+    {
+      "id": "stow-scales",
+      "name": "The great scales",
+      "does": "Look at the scales",
+      "place": {
+        "settlement": "stowbridge",
+        "spot": "scales"
+      },
+      "says": "Two empty pans, dead level. Somebody has polished them."
+    },
+    {
+      "id": "stow-granary",
+      "name": "The empty granary",
+      "does": "Look between the boards",
+      "place": {
+        "settlement": "stowbridge",
+        "at": [16.2, 11.2],
+        "faces": [1, -0.3]
+      },
+      "says": "Three floors, swept clean. In the middle of the last one, a broom."
+    },
+    {
+      "id": "stow-contracts",
+      "name": "The lodge’s board",
+      "does": "Read the contracts",
+      "place": {
+        "settlement": "stowbridge",
+        "spot": "lodge-board"
+      },
+      "says": "Rats, a lost ring, rats. Something in Ashfield’s fields: posted nine times, each in a neater hand."
+    },
+    {
+      "id": "old-bridge-look",
+      "name": "The old bridge",
+      "does": "Look over the side",
+      "place": {
+        "site": "old-bridge",
+        "spot": "bridge-crown"
+      },
+      "says": "Three good arches, and nettles going under them. The river left. The bridge had been paid for."
+    },
+    {
+      "id": "king-turf",
+      "name": "The new turf",
+      "does": "Look at the turf",
+      "place": {
+        "settlement": "kingstead",
+        "spot": "new-turf"
+      },
+      "says": "Turf, laid very square, where a fourth rick would stand. It’s been watered. At one edge the soil is black."
+    },
+    {
+      "id": "king-pegs",
+      "name": "The pegs",
+      "does": "Look into the pen",
+      "place": {
+        "settlement": "kingstead",
+        "spot": "goat-gate"
+      },
+      "says": "Forty pegs. Nine have a bit of rope on them, and no goat."
+    },
+    {
+      "id": "king-shutters",
+      "name": "The shutters",
+      "does": "Look at the shutters",
+      "place": {
+        "settlement": "kingstead",
+        "spot": "north-shutters"
+      },
+      "says": "Boarded, on the side toward the hills. On that side only. There are flowers in front."
     }
   ]
 }

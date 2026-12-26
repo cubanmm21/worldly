@@ -123,16 +123,16 @@ name and uses that.
 
 | Where | What must be there | Used by |
 |---|---|---|
-| Beside `inn` | **The lodge** of the Adventurers' Company, in the end a building of its own with the use `chapter`: a sign, a bench at the door, inside a desk with a ledger. Until it stands, Odile and Garrick are outside the inn | `resident-odile`, `stow-garrick` |
-| `well` | A well with an edge to sit on and dust around it | `stow-joan` |
-| `inn` | A yard with a corner out of the wind; a stable for the rider's horse | `stow-rider` |
+| `lodge-desk`, `lodge-bench` | **The lodge** of the Adventurers' Company: a bench at the door, inside a desk with a ledger. It stands | `resident-odile`, `stow-garrick` |
+| `well-edge` | A well with an edge to sit on and dust around it. It stands | `stow-joan` |
+| `inn-corner`, `stable-horse` | A corner of the yard out of the wind; the rider's horse in the stable | `stow-rider` |
 
 **Kingstead** (`place-67`)
 
 | Where | What must be there | Used by |
 |---|---|---|
-| `[-14, -24]` | **A goat pen** with a low wall to sit on, too large for the goats in it. Not one burnt thing in the whole village: that is what gives it away | `king-goatherd` |
-| `store` | The reeve's house and yard: a small fence, a bucket. It can be any house | `king-reeve` |
+| `goat-wall` | **A goat pen** with a low wall to sit on, too large for the goats in it. Not one burnt thing in the whole village: that is what gives it away. Bryony's mother is Sib Harrow, who bakes too much lately | `king-goatherd` |
+| `reeve-yard` | The reeve's house and yard. His wife Alys keeps the door | `king-reeve` |
 
 ## Places the story needs: the wood and after
 
@@ -164,6 +164,17 @@ beside it; a skin on the wall of the big shelter (`map-wall`); grain sacks that 
 a cart wheel with blue on its hub, leaning on a shelter with a wet shirt over it (`wheel`); a banner of
 crow feathers on army canvas (`banner`); a rack at the height of a belt with small weapons in a heap
 (`weapons`); a lean-to beside the platform that comes down in the fight, near the stores (`by-calt`).
+
+The site also has spots for the battle (`south-wood`, `south-entry`, `east-entry`, `east-out`,
+`lookout-west`, `lookout-east`, `lookout-rock`, `fire-pit`, `shelters-west`, `shelters-east`, `pen`,
+`stair`, `platform`, `drum`, `blind-corner`, `stores`) and in the cave (`cave-mouth`, `cave-loot`,
+`cave-grain`, `sleeping-hole`, `straw-doll`, `tally-stone`, `still-pool`, `blank-door`). At the end of
+the cave a door is cut into the rock with only rock behind it, its step is worn, and beside it are
+seven small left hands. Nobody explains it.
+
+What changes is in `dressings.json`: `hollow-at-ease` until `hollow-platform` is beaten, `hollow-after`
+from then on, and `hollow-graves`, `hollow-cairn`, or `hollow-cloaks` with the flags `a3-squad-buried`,
+`a3-squad-cairn`, and `a3-squad-covered`.
 
 **After the fight** the dead must lie there, whole and quiet: Pell against the oak with his bow across
 his knees; Joss under Wen's cloak; Dorran on the stair, kneeling behind his shield; Mara by the stores;
