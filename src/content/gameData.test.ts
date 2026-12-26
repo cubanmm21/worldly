@@ -6,7 +6,7 @@
  * Depends on: vitest, gameData.ts, core/character.ts.
  */
 import { describe, expect, it } from 'vitest';
-import { backgroundSchema, startingClasses } from '../core/character';
+import { backgroundSchema, starterClasses } from '../core/character';
 import { brokenLinks, gameData, loadTable } from './gameData';
 
 describe('the real game data', () => {
@@ -15,7 +15,7 @@ describe('the real game data', () => {
     for (const culture of Object.values(gameData.cultures)) {
       expect(classes.some((c) => c.cultureId === culture.id)).toBe(true);
     }
-    for (const base of startingClasses(gameData)) {
+    for (const base of starterClasses(gameData)) {
       expect(classes.some((c) => c.from?.includes(base.id))).toBe(true);
     }
   });

@@ -120,7 +120,7 @@
           "text": "You left a post once. Check the last crease, where you would have hidden something",
           "when": [
             {
-              "background": "deserter"
+              "background": "soldier"
             }
           ],
           "goto": "under-the-fold"

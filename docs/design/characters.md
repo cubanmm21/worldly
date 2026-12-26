@@ -2,7 +2,7 @@
 
 System 4 in the [design overview](overview.md#systems): what a character is,
 how the player makes one, and how characters grow. Recruits (M4) use the same
-model. The data is in `src/content/data/` (classes, backgrounds, traits).
+model. The data is in `src/content/data/` (classes, races, backgrounds, traits).
 
 ## The mix: attributes, skills, class, traits
 
@@ -11,7 +11,8 @@ model. The data is in `src/content/data/` (classes, backgrounds, traits).
 | **Attributes** | Six numbers, 1 to 10: Might, Grace, Grit, Wits, Will, Charm. What you are born with. | Rarely: one point every second level |
 | **Skills** | Eight ranks, 0 to 10: Melee, Archery, Athletics, Stealth, Survival, Medicine, Persuasion, Lore. What you have practised. | With use |
 | **Class** | How you fight and what you are known for. Gives abilities as you practise it. | At rest, to any class you have learned |
-| **Background** | What you did before. Sets starting skills, money, and goods. | Never |
+| **Race** | The people your body belongs to. Sets looks, height, and a small gift. | Never |
+| **Background** | The life you led for years, such as Farmer, Soldier, or Scribe. Sets starting skills and silver. | Never |
 | **Traits** | Two words of personality, such as Brave or Greedy. They open choices, bend tests, and decide who gets along. | Rarely, through story |
 | **Homeland** | The culture you come from. Sets your name, and whose masters will teach you gladly. | Never |
 
@@ -23,7 +24,8 @@ character has one class at a time, can change it, and keeps what they learned
 
 | Tier | Who | How it is taken up |
 |---|---|---|
-| **Base** | Fighter, Ranger, Scholar (the **starters**, built first), Cutpurse, Physic, Wayfarer | Chosen at creation, or from any trainer in a town |
+| **First** | Wanderer | Everyone starts as one |
+| **Base** | Fighter, Ranger, Scholar (the **starters**, built first), Cutpurse, Physic, Minstrel | The first from the Adventurers' Company; others from any trainer in a town |
 | **Advanced** | Guardian, Reaver, Outrider, Warden, Sage, Alchemist, Shadow, Surgeon, Herald | From a trainer in a city, after rank 4 in the class (or both classes) it grows from |
 | **Regional** | Knight, Huskarl, Samurai, Duellist, Faris, Keshik; more to come | From a **master** in that culture's land, after rank 4 in an advanced class, and after earning it: each master asks for something |
 
@@ -53,6 +55,43 @@ worth the journey.
 
 All six are invented peoples in an invented world. They borrow names and
 craft from history, never a real nation's story.
+
+### The Wanderer and the first calling
+
+Nobody starts with a class (the owner's direction, 2026-12-26). Everyone sets
+out as a **Wanderer**: a staff, a knife, a little Survival and Athletics, and
+Grit. The **Adventurers' Company** keeps a chapter at the inn of the first
+village; joining is what the first hours lead to, and there a Wanderer takes up
+their **first calling**: Fighter, Ranger, or Scholar. What they learned as a
+Wanderer stays, and the calling adds to it (`takeFirstCalling`). Odile keeps
+the chapter's book.
+
+While attributes are chosen, the game names a **recommended class**. Each
+attribute speaks for one starter: Might and Grit for the Fighter, Grace and
+Will for the Ranger, Wits and Charm for the Scholar, the first of each pair
+counting double. It is advice only.
+
+## Races
+
+Decided with the owner on 2026-12-26. All races are **humanoid and share one
+frame**, so that every piece of armour, clothing, and jewellery fits everyone:
+a race changes height, build, ears, and colours, and the whole figure is scaled
+together. That includes the small ones. Except for the Elfin, races are our own
+and are never copies of the traditional ones.
+
+| Race | Lives in | Looks | Gift |
+|---|---|---|---|
+| **Human** | Everywhere, and most common | As in life | 2 more attribute points |
+| **Elfin** | Everywhere, few | Tall, spare, long ears | Grace, Lore |
+| **Burrowen** | Aldermark | Small and broad, amber eyes, pointed ears | Grit, Survival |
+| **Hrimborn** | Skerrin | A head taller, frost-pale skin and hair | Might, Athletics |
+| **Tsukari** | Kaihara | Paper-pale, silver eyes, white hair that darkens with age | Will, Stealth |
+| **Marenti** | Valdoro | Sea-green skin | Charm, Persuasion |
+| **Sahrim** | Qasir | Copper skin, ember eyes | Wits, Medicine |
+| **Suvarin** | Oruun | Small and light, storm-coloured hair | Grace, Archery |
+
+Homeland and race are separate: a Hrimborn is a Skerrin too. Townsfolk are
+drawn from the races of their land, and some greet you by yours.
 
 ### The starters
 

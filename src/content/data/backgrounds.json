@@ -2,9 +2,9 @@
   "$schema": "./backgrounds.schema.json",
   "backgrounds": [
     {
-      "id": "farmhand",
-      "name": "Farmhand",
-      "description": "You worked another's land from dark to dark, until the harvest failed and the wages stopped.",
+      "id": "farmer",
+      "name": "Farmer",
+      "description": "You worked the land from dark to dark, and can read a sky, a soil, and a sick cow. One bad harvest too many sent you to the road.",
       "skills": {
         "survival": 1,
         "athletics": 1
@@ -12,9 +12,9 @@
       "silver": 25
     },
     {
-      "id": "apprentice",
-      "name": "Runaway apprentice",
-      "description": "You left your master's workshop by the window, with half a trade and a few good tools.",
+      "id": "artisan",
+      "name": "Artisan",
+      "description": "You learned a trade at a master's bench: joints, solder, or thread. You left by the window one night, with good hands and a few good tools.",
       "skills": {
         "lore": 1,
         "stealth": 1
@@ -22,9 +22,9 @@
       "silver": 40
     },
     {
-      "id": "pilgrim",
-      "name": "Pilgrim",
-      "description": "You have walked from shrine to shrine, sleeping in porches and sharing bread with strangers.",
+      "id": "acolyte",
+      "name": "Acolyte",
+      "description": "You served at shrines: lit the lamps, walked the pilgrim roads, and learned which prayers people mean.",
       "skills": {
         "survival": 1,
         "lore": 1
@@ -32,9 +32,9 @@
       "silver": 20
     },
     {
-      "id": "poacher",
-      "name": "Poacher",
-      "description": "You fed your family from a lord's forest. The lord disagreed.",
+      "id": "hunter",
+      "name": "Hunter",
+      "description": "You fed a village from the forest, with a bow and a great deal of patience. The lord who owned the forest was not always told.",
       "skills": {
         "archery": 1,
         "stealth": 1
@@ -42,9 +42,9 @@
       "silver": 15
     },
     {
-      "id": "deserter",
-      "name": "Deserter",
-      "description": "You put down your spear in the middle of someone else's war and walked away. You still look behind you.",
+      "id": "soldier",
+      "name": "Soldier",
+      "description": "You carried a spear in somebody's war for years, and you left before the war did. You still count the people in every room.",
       "skills": {
         "melee": 1,
         "athletics": 1
@@ -53,8 +53,8 @@
     },
     {
       "id": "noble",
-      "name": "Fallen noble",
-      "description": "You were born to silver plate and a family name. The plate is sold. The name is trouble.",
+      "name": "Noble",
+      "description": "You were raised to silver plate, dancing, and the law. The plate has been sold since. The name still opens doors, and starts fights.",
       "skills": {
         "persuasion": 1,
         "lore": 1
@@ -62,9 +62,9 @@
       "silver": 80
     },
     {
-      "id": "peddler",
-      "name": "Peddler",
-      "description": "You carried ribbons, needles, and gossip from village to village, and never paid full price.",
+      "id": "merchant",
+      "name": "Merchant",
+      "description": "You bought in one town and sold in the next, and never once paid full price. You know what everything is worth, and what people will say it is.",
       "skills": {
         "persuasion": 1,
         "survival": 1
@@ -72,9 +72,9 @@
       "silver": 60
     },
     {
-      "id": "orphan",
-      "name": "Street orphan",
-      "description": "You grew up in alleys and markets, one hand out and one hand busy.",
+      "id": "urchin",
+      "name": "Street thief",
+      "description": "You grew up in alleys and markets, one hand out and one hand busy. You were good at it. That was the problem.",
       "skills": {
         "stealth": 1,
         "persuasion": 1
@@ -83,8 +83,8 @@
     },
     {
       "id": "novice",
-      "name": "Lapsed novice",
-      "description": "You swept the infirmary, copied the books, and left before the vows.",
+      "name": "Infirmarian",
+      "description": "You worked in an infirmary: boiled the linen, held the bowl, and in the end held the needle.",
       "skills": {
         "medicine": 1,
         "lore": 1
@@ -94,10 +94,50 @@
     {
       "id": "sailor",
       "name": "Sailor",
-      "description": "You hauled rope on two seas and lost your last berth to a storm, or so you tell it.",
+      "description": "You hauled rope on two seas, and can sleep standing up. Your last ship went down, or so you tell it.",
       "skills": {
         "athletics": 1,
         "melee": 1
+      },
+      "silver": 35
+    },
+    {
+      "id": "scribe",
+      "name": "Scribe",
+      "description": "You wrote other people's letters, wills, and lies in a clean hand. You remember all of them.",
+      "skills": {
+        "lore": 1,
+        "persuasion": 1
+      },
+      "silver": 45
+    },
+    {
+      "id": "performer",
+      "name": "Performer",
+      "description": "You sang, juggled, and fell off things for a living. You can hold a crowd, and you know the moment when it turns.",
+      "skills": {
+        "persuasion": 1,
+        "athletics": 1
+      },
+      "silver": 30
+    },
+    {
+      "id": "miner",
+      "name": "Miner",
+      "description": "You cut ore by candlelight and learned to listen to rock. Small spaces do not frighten you. Quiet ones do.",
+      "skills": {
+        "athletics": 1,
+        "medicine": 1
+      },
+      "silver": 30
+    },
+    {
+      "id": "guard",
+      "name": "Town guard",
+      "description": "You walked the walls and broke up the fights, and knew every door in town by its knock.",
+      "skills": {
+        "melee": 1,
+        "persuasion": 1
       },
       "silver": 35
     }

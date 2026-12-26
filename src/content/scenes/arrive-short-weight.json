@@ -42,7 +42,7 @@
             {
               "any": [
                 {
-                  "background": "peddler"
+                  "background": "merchant"
                 },
                 {
                   "trait": "greedy"

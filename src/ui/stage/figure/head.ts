@@ -189,6 +189,13 @@ function facePatch(
 /** How far eyelids and the open mouth are sunk into the head, in metres. */
 export const FACE_SUNK = 0.03;
 
+/** How far the tips of the ears stand out from the head, in metres. */
+const EAR_REACH: Readonly<Record<Appearance['ears'], number>> = {
+  round: 0,
+  pointed: 0.06,
+  long: 0.13,
+};
+
 /** Makes the head and its face. Close caps and hoods leave no room for ears. */
 export function head(s: Sculpt, person: Appearance, ears = true): void {
   const { face, form } = person;
@@ -204,9 +211,9 @@ export function head(s: Sculpt, person: Appearance, ears = true): void {
   // Closed eyes and an open mouth, waiting inside the head.
   const lash: Rgb = mix(rgb(person.hair.colour), [30, 18, 24], 0.72);
   for (const side of [1, -1]) {
-    const box = { from: 3 * side, to: 9 * side, low: EYES - 1, high: EYES + 6 };
+    const box = { from: 2 * side, to: 10 * side, low: EYES - 1, high: EYES + 6 };
     facePatch(s, 'lids', box, FACE_SUNK, (at) => {
-      if (at.y === 1 && at.x > 0 && at.x < 5) return lash;
+      if (at.y === 1 && at.x > 0 && at.x < 7) return lash;
       if (at.y === 0) return tone(flesh, 0.44, at, 0);
       return tone(flesh, 0.52 + at.y * 0.02, at, 0);
     });
@@ -258,6 +265,7 @@ export function head(s: Sculpt, person: Appearance, ears = true): void {
   const ear = patch(5, 6, (at) =>
     tone(flesh, Math.hypot(at.u - 0.5, at.v - 0.5) < 0.28 ? 0.34 : 0.6, at, 0),
   );
+  const reach = EAR_REACH[person.ears];
   for (const side of [1, -1]) {
     s.ball([side * 0.144, 1.505, -0.012], [0.017, 0.036, 0.025], {
       hang: 'head',
@@ -265,5 +273,21 @@ export function head(s: Sculpt, person: Appearance, ears = true): void {
       around: 6,
       rows: 4,
     });
+    if (reach === 0) continue;
+    // A blade from the ear up and back, narrowing to a point.
+    s.surface(
+      6,
+      4,
+      (u, v) => {
+        const angle = u * Math.PI * 2;
+        const slim = 1 - v * 0.94;
+        return [
+          side * (0.146 + v * reach * 0.62 + Math.cos(angle) * 0.009 * slim),
+          1.505 + v * reach * 0.6 + Math.sin(angle) * 0.03 * slim,
+          -0.012 - v * reach * 0.55 + Math.cos(angle) * 0.014 * slim,
+        ];
+      },
+      { hang: 'head', patch: ear },
+    );
   }
 }

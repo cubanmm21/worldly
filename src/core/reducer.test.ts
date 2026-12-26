@@ -10,7 +10,8 @@ import { describe, expect, it } from 'vitest';
 import type { Action } from './actions';
 import { applyAction, modeOf } from './reducer';
 import { playRandomly } from './robot.testing';
-import { createGame, MAX_NAME_LENGTH, MAX_SEED_LENGTH, STARTING_SCENE_ID } from './state';
+import { MAX_NAME_PART } from './character';
+import { createGame, MAX_SEED_LENGTH, STARTING_SCENE_ID } from './state';
 import { newSceneGame, newTestGame, testCharacter, testContent } from './testFixtures';
 import { exitsFrom } from './world';
 
@@ -28,7 +29,7 @@ describe('createGame', () => {
     const game = createGame({ seed: 'ashen-crown', character: testCharacter }, testContent);
     expect(game.scene?.sceneId).toBe(STARTING_SCENE_ID);
     expect(game.placeId).toBe(game.world.startId);
-    expect(game.silver).toBe(60); // a peddler's purse
+    expect(game.silver).toBe(60); // a merchant's purse
   });
 
   it('gives identical games for the same seed, and others for other seeds', () => {
@@ -37,11 +38,11 @@ describe('createGame', () => {
   });
 
   it('trims the name and refuses bad names and seeds', () => {
-    const start = (name: string, seed = 's') =>
-      createGame({ seed, character: { ...testCharacter, name } }, testContent);
-    expect(start('  Ada the Bold ').characters['player']?.name).toBe('Ada the Bold');
+    const start = (givenName: string, seed = 's') =>
+      createGame({ seed, character: { ...testCharacter, givenName } }, testContent);
+    expect(start('  Ada ').characters['player']?.name).toBe('Ada Marsh');
     expect(() => start('   ')).toThrow(RangeError);
-    expect(() => start('x'.repeat(MAX_NAME_LENGTH + 1))).toThrow(RangeError);
+    expect(() => start('x'.repeat(MAX_NAME_PART + 1))).toThrow(RangeError);
     expect(() => start('Ada', 'x'.repeat(MAX_SEED_LENGTH + 1))).toThrow(RangeError);
   });
 });

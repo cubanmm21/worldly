@@ -27,6 +27,8 @@ Files:
 | `worldgen.ts` | `generateWorld`: seed in, world out. |
 | `character.ts` | Characters: creation, skill tests, growth; class, background, and trait schemas. |
 | `content.ts` | `GameContent`: all game data the rules are given. |
+| `attributes.ts` | The attributes and skills: IDs, names, and what they cover. |
+| `race.ts` | Races, and which of them live where. |
 | `state.ts` | `GameState` and its schema, `SAVE_FORMAT_VERSION`, `createGame`, and the reference check for loaded games. |
 | `turn.ts` | `playTurn`: runs one action's rules on a private copy of the state. |
 | `actions.ts`, `reducer.ts` | Every player action, and `applyAction`, the only way the state changes. |

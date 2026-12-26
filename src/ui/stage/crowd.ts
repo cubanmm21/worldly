@@ -17,6 +17,7 @@ import { doorOf } from '../../core/townPlan';
 import { findWay, type Step } from '../../core/wayfinding';
 import { countryOf } from '../../core/world';
 import { Figure } from './figure/figure';
+import { randomRace, type Race } from '../../core/race';
 import type { Look } from './look';
 
 /** Townsfolk out and about in each size of settlement. */
@@ -89,7 +90,15 @@ export class Crowd {
   #waiting: (() => Walking)[] = [];
   #stops: { at: Step; face: number }[] = [];
 
-  constructor(land: Land, look: Look, heightAt: (x: number, z: number) => number) {
+  readonly #races: Readonly<Record<string, Race>>;
+
+  constructor(
+    land: Land,
+    look: Look,
+    heightAt: (x: number, z: number) => number,
+    races: Readonly<Record<string, Race>>,
+  ) {
+    this.#races = races;
     this.#land = land;
     this.#look = look;
     this.#heightAt = heightAt;
@@ -184,7 +193,8 @@ export class Crowd {
     const night = isNight(hour);
     for (let i = 0; i < PEOPLE[settlement.kind]; i++) {
       this.#waiting.push(() => {
-        const appearance = randomAppearance(dice, cultureId);
+        const race = randomRace(dice, this.#races, cultureId);
+        const appearance = randomAppearance(dice, cultureId, race.looks);
         const outfit = townsfolkOutfit(dice, cultureId, appearance.form);
         const home = dice.pick(doors).at;
         const owl = dice.chance(NIGHT_OWLS * 100);

@@ -12,7 +12,7 @@
   import { getSaveStore } from '../platform';
   import { GameSession } from './game.svelte';
   import { music } from './music.svelte';
-  import NewGame from './NewGame.svelte';
+  import NewGame from './creation/NewGame.svelte';
   import PlayScreen from './PlayScreen.svelte';
   import TitleScreen from './TitleScreen.svelte';
 

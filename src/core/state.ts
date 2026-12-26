@@ -44,9 +44,6 @@ export const SAVE_FORMAT_VERSION = 2;
  */
 export const MAX_SEED_LENGTH = 100;
 
-/** The longest name the player can give their character, in characters. */
-export const MAX_NAME_LENGTH = 40;
-
 /** The scene every new game begins in. */
 export const STARTING_SCENE_ID = 'crossroads';
 
@@ -135,11 +132,7 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
   if (seed.length > MAX_SEED_LENGTH) {
     throw new RangeError(`Seeds may be at most ${MAX_SEED_LENGTH} characters long.`);
   }
-  const name = character.name.trim();
-  if (name.length === 0 || name.length > MAX_NAME_LENGTH) {
-    throw new RangeError(`Names must be 1 to ${MAX_NAME_LENGTH} characters long.`);
-  }
-  const player = createCharacter(content, { ...character, id: PLAYER_ID, name });
+  const player = createCharacter(content, { ...character, id: PLAYER_ID });
   const world = generateWorld(seed, Object.values(content.cultures));
   const state: GameState = {
     saveFormatVersion: SAVE_FORMAT_VERSION,
@@ -214,6 +207,7 @@ export function brokenReference(state: GameState, content: GameContent): string 
   for (const c of Object.values(state.characters)) {
     if (!Object.hasOwn(content.classes, c.classId)) return `the class "${c.classId}"`;
     if (!Object.hasOwn(content.cultures, c.cultureId)) return `the culture "${c.cultureId}"`;
+    if (!Object.hasOwn(content.races, c.raceId)) return `the race "${c.raceId}"`;
     if (!Object.hasOwn(content.backgrounds, c.backgroundId)) return 'a background';
     if (c.traits.some((t) => !Object.hasOwn(content.traits, t))) return 'a trait';
   }

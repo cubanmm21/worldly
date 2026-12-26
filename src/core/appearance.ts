@@ -44,6 +44,13 @@ export const BEARDS = [
 /** Every build, from the lightest to the heaviest. */
 export const BUILDS = ['slight', 'average', 'sturdy', 'heavy'] as const;
 
+/** Every shape of ear. */
+export const EARS = ['round', 'pointed', 'long'] as const;
+
+/** The least and greatest height, as a percentage of the usual 1.75 m. */
+const HEIGHTS = [76, 116] as const;
+const heightSchema = z.int().min(HEIGHTS[0]).max(HEIGHTS[1]);
+
 /** How many variations each part of the face has. */
 export const FACE_VARIATIONS = 4;
 const variation = z
@@ -55,7 +62,8 @@ const variation = z
 export const appearanceSchema = z.object({
   build: z.enum(BUILDS).describe('How heavy the body is'),
   form: z.enum(['broad', 'curved']).describe('Broad shoulders, or narrower ones and wider hips'),
-  height: z.int().min(88).max(110).describe('Height as a percentage of the usual 1.75 m'),
+  height: heightSchema.describe('Height as a percentage of the usual 1.75 m'),
+  ears: z.enum(EARS).default('round').describe('Shape of the ears'),
   skin: colourSchema.describe('Colour of the skin'),
   hair: z.object({
     style: z.enum(HAIR_STYLES).describe('How the hair is worn'),
@@ -82,6 +90,22 @@ export const appearanceSchema = z.object({
 
 /** What a person looks like under their clothes. */
 export type Appearance = z.infer<typeof appearanceSchema>;
+
+/** Schema for how a race differs in body from the people around it. */
+export const raceLooksSchema = z
+  .strictObject({
+    height: z
+      .tuple([heightSchema, heightSchema])
+      .describe('The least and greatest height, as a percentage of the usual 1.75 m.'),
+    builds: z.array(z.enum(BUILDS)).min(1).describe('Builds, repeated to make one more common.'),
+    ears: z.enum(EARS).describe('Shape of the ears.'),
+    skins: z.array(colourSchema).describe('Skin colours. Empty: those of the homeland.'),
+    hairs: z.array(colourSchema).describe('Hair colours. Empty: those of the homeland.'),
+    eyes: z.array(colourSchema).describe('Eye colours. Empty: those of the homeland.'),
+  })
+  .describe('How it looks. All races share one frame, so that everything worn fits.');
+/** How a race differs in body from the people around it. */
+export type RaceLooks = z.infer<typeof raceLooksSchema>;
 
 /** Every place on the body where something can be worn. */
 export const OUTFIT_SLOTS = [
@@ -301,19 +325,50 @@ function folkOf(cultureId: string): Folk {
   return FOLK[cultureId] ?? ALDERMARK;
 }
 
-/** A random person of a culture. */
-export function randomAppearance(dice: Dice, cultureId: string): Appearance {
+/** What someone of a homeland and race can look like. */
+export interface LooksOnOffer {
+  readonly heights: readonly [number, number];
+  readonly builds: readonly Appearance['build'][];
+  readonly skins: readonly string[];
+  readonly hairs: readonly string[];
+  readonly eyes: readonly string[];
+  readonly cloths: readonly (readonly [string, string])[];
+}
+
+/** What someone of a homeland and race can choose from. Hair and beard styles are open to all. */
+export function looksOnOffer(cultureId: string, race?: RaceLooks): LooksOnOffer {
   const folk = folkOf(cultureId);
+  const or = (own: readonly string[] | undefined, usual: readonly string[]): readonly string[] =>
+    own && own.length > 0 ? own : usual;
+  return {
+    heights: race?.height ?? [91, 106],
+    builds: BUILDS.filter((b) => race?.builds.includes(b) ?? true),
+    skins: or(race?.skins, folk.skins),
+    hairs: or(race?.hairs, folk.hairs),
+    eyes: or(race?.eyes, folk.eyes),
+    cloths: folk.dyes,
+  };
+}
+
+/** A random person of a culture, and of a race if one is given. */
+export function randomAppearance(dice: Dice, cultureId: string, race?: RaceLooks): Appearance {
+  const folk = folkOf(cultureId);
+  const offer = looksOnOffer(cultureId, race);
+  const [low, high] = offer.heights;
+  const third = Math.floor((high - low) / 3);
   const form = dice.chance(50) ? 'broad' : 'curved';
   const [main, second] = dice.pick(folk.dyes);
   return {
-    build: dice.weighted(BUILDS, (build) => (build === 'average' ? 4 : build === 'heavy' ? 1 : 2)),
+    build: race
+      ? dice.pick(race.builds)
+      : dice.weighted(BUILDS, (build) => (build === 'average' ? 4 : build === 'heavy' ? 1 : 2)),
     form,
-    height: form === 'broad' ? dice.int(96, 106) : dice.int(91, 101),
-    skin: dice.pick(folk.skins),
+    height: form === 'broad' ? dice.int(low + third, high) : dice.int(low, high - third),
+    ears: race?.ears ?? 'round',
+    skin: dice.pick(offer.skins),
     hair: {
       style: dice.pick(form === 'broad' ? folk.broadStyles : folk.curvedStyles),
-      colour: dice.pick(folk.hairs),
+      colour: dice.pick(offer.hairs),
     },
     beard: form === 'broad' && dice.chance(folk.bearded) ? dice.pick(folk.beards) : 'none',
     face: {
@@ -321,7 +376,7 @@ export function randomAppearance(dice: Dice, cultureId: string): Appearance {
       brows: dice.int(0, FACE_VARIATIONS - 1),
       nose: dice.int(0, FACE_VARIATIONS - 1),
       mouth: dice.int(0, FACE_VARIATIONS - 1),
-      eyeColour: dice.pick(folk.eyes),
+      eyeColour: dice.pick(offer.eyes),
       mark: dice.weighted(['none', 'freckles', 'scar', 'lines'] as const, (mark) =>
         mark === 'none' ? 7 : 1,
       ),
@@ -403,6 +458,15 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
     belt3: wear('pouch', '#8a3b3a', BRASS),
     ring1: wear('ring', BRASS),
   }),
+  wanderer: (main, second) => ({
+    body: wear('tunic', main, second, LEATHER),
+    legs: wear('trousers', '#5a5048'),
+    feet: wear('boots', LEATHER, DARK_LEATHER),
+    back: wear('capelet', second, main),
+    mainHand: wear('staff', WOOD, LEATHER),
+    belt1: wear('pouch', LEATHER, BRASS),
+    belt2: wear('knife', DARK_LEATHER, IRON),
+  }),
   physic: (main, second) => ({
     head: wear('coifCap', LINEN),
     body: wear('robe', '#3f5a5c', second, main),
@@ -414,7 +478,7 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
     belt2: wear('pouch', '#7a6a3c', BRASS),
     neck: wear('amulet', '#b9bfc4', '#4f8a6a'),
   }),
-  wayfarer: (main, second) => ({
+  minstrel: (main, second) => ({
     head: wear('feltCap', main, '#f0e4c4'),
     body: wear('doublet', second, main),
     legs: wear('hose', main),
@@ -597,10 +661,15 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
 };
 
 /** What a new character of a class and culture wears. */
-export function startingOutfit(classId: string, cultureId: string): Outfit {
+export function startingOutfit(
+  classId: string,
+  cultureId: string,
+  cloth?: Appearance['cloth'],
+): Outfit {
   const folk = folkOf(cultureId);
   // Safe: every culture lists at least one pair of dyes.
-  const [main, second] = folk.dyes[0] as readonly [string, string];
+  const [usual, usualTrim] = folk.dyes[0] as readonly [string, string];
+  const [main, second] = [cloth?.main ?? usual, cloth?.second ?? usualTrim];
   const outfit = CLASS_OUTFITS[classId]?.(main, second) ?? {
     body: wear('tunic', main, second, LEATHER),
     legs: wear(folk.legs, '#5a5048'),

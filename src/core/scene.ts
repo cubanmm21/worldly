@@ -181,7 +181,7 @@ function viewChoice(choice: Choice, state: GameState, content: GameContent): Cho
   return {
     ...base,
     test: {
-      who: character.name,
+      who: character.givenName,
       skill: SKILL_INFO[choice.test.skill].name,
       chance: chanceOfSuccess(bonus, choice.test.difficulty),
     },
@@ -236,7 +236,7 @@ function outcome(turn: Turn, choice: Choice): string | undefined {
   // Failure teaches more than success.
   if (practise(character, skill, won ? 1 : 2)) {
     const { name } = SKILL_INFO[skill];
-    notice(turn, `${character.name}'s ${name} is now ${character.skills[skill].rank}.`);
+    notice(turn, `${character.givenName}'s ${name} is now ${character.skills[skill].rank}.`);
   }
   return won ? success : failure;
 }

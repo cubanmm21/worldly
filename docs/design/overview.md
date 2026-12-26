@@ -164,6 +164,12 @@ into GitHub Releases.
 | 2026-12-26 | Starter classes: Fighter (shoving and knockback), Ranger (tracking and exploration), and Scholar (inspection and small magic) are built first. Fighter and Ranger replace Soldier and Hunter. See [characters.md](characters.md#the-starters). |
 | 2026-12-26 | Classes work like the Final Fantasy job system, in three tiers: base classes to start with, advanced ones that grow from them, and regional ones (Samurai, Faris, ...) learned from a master in that land. Nobody starts as a regional class any more. |
 | 2026-12-26 | Miguel, Angelle, Christian, and Jake are handcrafted people in the first village of every world, without exception. See [people.md](people.md). |
+| 2026-12-26 | Everyone starts as a Wanderer and gets their first class from the Adventurers' Company in the first village. Replaces choosing a class at creation. See [characters.md](characters.md#the-wanderer-and-the-first-calling). |
+| 2026-12-26 | Races: humans and Elfin everywhere, and one race of our own design in each homeland. All humanoid, on one shared frame. See [characters.md](characters.md#races). |
+| 2026-12-26 | Character creation is seven full screens over the real land of the world to be played. See [starting.md](starting.md#new-campaign-making-a-hero). |
+| 2026-12-26 | Armour is worn in layers and shaped from the wearer's body. See [figures.md](figures.md#bodies-and-layered-armour). |
+| 2026-12-26 | Music is made with Suno in the style of the main theme's first draft. Placeholder tracks stay out of the repository, and builds fail while they are present. See [audio.md](audio.md). |
+| 2026-12-26 | Three dogs, Noxus, Nezuko, and Toqui, live in the first village of every world. See [people.md](people.md#the-dogs). |
 
 ## Open questions
 

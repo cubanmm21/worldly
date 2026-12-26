@@ -7,16 +7,36 @@
       "from": 5,
       "until": 11
     },
-    { "id": "morning-2", "text": "Good morning. If it is one.", "from": 5, "until": 11 },
-    { "id": "morning-3", "text": "Bread is still warm, if you hurry.", "from": 5, "until": 10 },
+    {
+      "id": "morning-2",
+      "text": "Good morning. If it is one.",
+      "from": 5,
+      "until": 11
+    },
+    {
+      "id": "morning-3",
+      "text": "Bread is still warm, if you hurry.",
+      "from": 5,
+      "until": 10
+    },
     {
       "id": "morning-4",
       "text": "You are standing where the sun comes in.",
       "from": 6,
       "until": 11
     },
-    { "id": "day-1", "text": "Passing through?", "from": 8, "until": 19 },
-    { "id": "day-2", "text": "Mind the step. It has opinions.", "from": 8, "until": 19 },
+    {
+      "id": "day-1",
+      "text": "Passing through?",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-2",
+      "text": "Mind the step. It has opinions.",
+      "from": 8,
+      "until": 19
+    },
     {
       "id": "day-3",
       "text": "Roof wants mending. It always wants mending.",
@@ -29,39 +49,271 @@
       "from": 8,
       "until": 19
     },
-    { "id": "day-5", "text": "My sister saw you coming an hour ago.", "from": 8, "until": 19 },
-    { "id": "day-6", "text": "Taxes went up again. The road did not.", "from": 8, "until": 19 },
-    { "id": "day-7", "text": "If the dog follows you, it is yours now.", "from": 8, "until": 19 },
+    {
+      "id": "day-5",
+      "text": "My sister saw you coming an hour ago.",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-6",
+      "text": "Taxes went up again. The road did not.",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-7",
+      "text": "If the dog follows you, it is yours now.",
+      "from": 8,
+      "until": 19
+    },
     {
       "id": "day-8",
       "text": "Don't drink from the trough. Ask me how I know.",
       "from": 8,
       "until": 19
     },
-    { "id": "day-9", "text": "Quiet week. I do not trust it.", "from": 8, "until": 19 },
-    { "id": "day-10", "text": "Boots like those have seen a few roads.", "from": 8, "until": 19 },
-    { "id": "evening-1", "text": "Long day. The good kind.", "from": 17, "until": 22 },
+    {
+      "id": "day-9",
+      "text": "Quiet week. I do not trust it.",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "day-10",
+      "text": "Boots like those have seen a few roads.",
+      "from": 8,
+      "until": 19
+    },
+    {
+      "id": "evening-1",
+      "text": "Long day. The good kind.",
+      "from": 17,
+      "until": 22
+    },
     {
       "id": "evening-2",
       "text": "They will be singing at the inn by now.",
       "from": 17,
       "until": 22
     },
-    { "id": "evening-3", "text": "Best be off the road before dark.", "from": 17, "until": 21 },
+    {
+      "id": "evening-3",
+      "text": "Best be off the road before dark.",
+      "from": 17,
+      "until": 21
+    },
     {
       "id": "evening-4",
       "text": "Smells like someone's supper is burning. Not mine, I hope.",
       "from": 17,
       "until": 21
     },
-    { "id": "night-1", "text": "Late to be about, isn't it?", "from": 21, "until": 5 },
-    { "id": "night-2", "text": "Couldn't sleep either?", "from": 21, "until": 5 },
-    { "id": "night-3", "text": "Keep to the lamps.", "from": 21, "until": 5 },
+    {
+      "id": "night-1",
+      "text": "Late to be about, isn't it?",
+      "from": 21,
+      "until": 5
+    },
+    {
+      "id": "night-2",
+      "text": "Couldn't sleep either?",
+      "from": 21,
+      "until": 5
+    },
+    {
+      "id": "night-3",
+      "text": "Keep to the lamps.",
+      "from": 21,
+      "until": 5
+    },
     {
       "id": "night-4",
       "text": "I heard something by the well. It was probably the well.",
       "from": 21,
       "until": 5
+    },
+    {
+      "id": "to-brave",
+      "text": "You are the sort who goes and looks, aren't you? Somebody has to be.",
+      "from": 6,
+      "until": 22,
+      "trait": "brave"
+    },
+    {
+      "id": "to-ruthless",
+      "text": "I have nothing you want. Good day.",
+      "from": 6,
+      "until": 22,
+      "trait": "ruthless"
+    },
+    {
+      "id": "to-ruthless-2",
+      "text": "Children, inside. Now, please.",
+      "from": 6,
+      "until": 22,
+      "trait": "ruthless"
+    },
+    {
+      "id": "to-kind",
+      "text": "You helped old Marl with the bucket. We saw.",
+      "from": 6,
+      "until": 22,
+      "trait": "kind"
+    },
+    {
+      "id": "to-cheerful",
+      "text": "I heard the whistling before I saw you.",
+      "from": 6,
+      "until": 22,
+      "trait": "cheerful"
+    },
+    {
+      "id": "to-brooding",
+      "text": "Cheer up. Or don't. It suits you.",
+      "from": 6,
+      "until": 22,
+      "trait": "brooding"
+    },
+    {
+      "id": "to-greedy",
+      "text": "Whatever you are about to offer for it, no.",
+      "from": 6,
+      "until": 22,
+      "trait": "greedy"
+    },
+    {
+      "id": "to-proud",
+      "text": "Oh, are we meant to bow?",
+      "from": 6,
+      "until": 22,
+      "trait": "proud"
+    },
+    {
+      "id": "to-devout",
+      "text": "Say one for us, next time you are at the shrine.",
+      "from": 6,
+      "until": 22,
+      "trait": "devout"
+    },
+    {
+      "id": "to-curious",
+      "text": "It is only a shed. You can stop looking at it.",
+      "from": 6,
+      "until": 22,
+      "trait": "curious"
+    },
+    {
+      "id": "to-elfin",
+      "text": "My grandmother knew an Elfin. Was that you?",
+      "from": 6,
+      "until": 22,
+      "race": "elfin"
+    },
+    {
+      "id": "to-hrimborn",
+      "text": "Mind the beam! Sorry. Habit. Mind the beam.",
+      "from": 6,
+      "until": 22,
+      "race": "hrimborn"
+    },
+    {
+      "id": "to-burrowen",
+      "text": "They say your people know every way under that hill.",
+      "from": 6,
+      "until": 22,
+      "race": "burrowen"
+    },
+    {
+      "id": "to-tsukari",
+      "text": "A Tsukari, and in daylight! I shall leave a lamp out.",
+      "from": 6,
+      "until": 22,
+      "race": "tsukari"
+    },
+    {
+      "id": "to-marenti",
+      "text": "You are a long way from the water, friend.",
+      "from": 6,
+      "until": 22,
+      "race": "marenti"
+    },
+    {
+      "id": "to-sahrim",
+      "text": "Come and stand by the door. You will warm the whole house.",
+      "from": 6,
+      "until": 22,
+      "race": "sahrim"
+    },
+    {
+      "id": "to-suvarin",
+      "text": "My mare has never come to anybody like that before.",
+      "from": 6,
+      "until": 22,
+      "race": "suvarin"
+    },
+    {
+      "id": "to-cautious",
+      "text": "You have looked behind that cart twice. There is nothing there. I looked too.",
+      "from": 6,
+      "until": 22,
+      "trait": "cautious"
+    },
+    {
+      "id": "to-generous",
+      "text": "Put that away. You paid for the last round.",
+      "from": 6,
+      "until": 22,
+      "trait": "generous"
+    },
+    {
+      "id": "to-honest",
+      "text": "Ask this one. This one will tell you straight.",
+      "from": 6,
+      "until": 22,
+      "trait": "honest"
+    },
+    {
+      "id": "to-cunning",
+      "text": "I counted my change while you were smiling at me.",
+      "from": 6,
+      "until": 22,
+      "trait": "cunning"
+    },
+    {
+      "id": "to-doubting",
+      "text": "No sermon today, I promise. I saw your face.",
+      "from": 6,
+      "until": 22,
+      "trait": "doubting"
+    },
+    {
+      "id": "to-patient",
+      "text": "You waited your turn! Come here, let me look at you.",
+      "from": 6,
+      "until": 22,
+      "trait": "patient"
+    },
+    {
+      "id": "to-hot-headed",
+      "text": "Whoever it was, let it go. Please. My stall is right here.",
+      "from": 6,
+      "until": 22,
+      "trait": "hot-headed"
+    },
+    {
+      "id": "to-humble",
+      "text": "That was you? You might have said so.",
+      "from": 6,
+      "until": 22,
+      "trait": "humble"
+    },
+    {
+      "id": "to-loyal",
+      "text": "Your friends are lucky. I hope they know it.",
+      "from": 6,
+      "until": 22,
+      "trait": "loyal"
     }
   ]
 }

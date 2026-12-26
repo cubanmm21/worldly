@@ -36,7 +36,7 @@ const CLASSES = [
   ['scholar', 'aldermark'],
   ['cutpurse', 'valdoro'],
   ['physic', 'qasiri'],
-  ['wayfarer', 'aldermark'],
+  ['minstrel', 'aldermark'],
   ['knight', 'aldermark'],
   ['huskarl', 'skerrin'],
   ['samurai', 'kaihara'],

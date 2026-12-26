@@ -45,3 +45,24 @@ wearing for its looks as well as its use.
 Poses are keyframes on the shared skeleton, blended smoothly: stand, walk, run,
 use, talk, sit, sleep, and in M3 ready, strike, shoot, cast, guard, hurt,
 downed. Cloaks, hair, and belt charms swing with movement.
+
+## Bodies and layered armour
+
+The owner's direction, 2026-12-26. To build next:
+
+- **Every piece is shaped from the wearer's own measurements**, never from a
+  fixed size, so that it fits any race, build, and form by itself. Feminine
+  bodies have a clear bust, waist, hips, and thighs, and armour follows them.
+- **Outfits are worn in layers**, from the skin outward, and each shows where
+  the one above leaves off:
+
+| Layer | Examples |
+|---|---|
+| Base | Shirt and hose, under-suit, robe |
+| Padding | Gambeson, leather jerkin |
+| Armour | Mail, scale, lamellar, plate |
+| Fastening | Straps, belts, cords |
+| Over | Surcoat, over-robe, cloak |
+
+  Samurai armour is the first full example: the under-suit covers the body and
+  shows between the lacquered plates.

@@ -91,6 +91,9 @@ export class Planter {
     }
   }
 
+  /** Where nothing taller than grass may grow, if anywhere. */
+  clearing: ((x: number, z: number) => boolean) | undefined;
+
   /** Settlements whose streets or fields may reach a spot. */
   townsNear(x: number, z: number): readonly Town[] {
     return this.#towns.get(`${Math.floor(x / TOWN_CELL)}:${Math.floor(z / TOWN_CELL)}`) ?? [];
@@ -151,6 +154,7 @@ export class Planter {
   /** The tree or big rock in a square, if any. */
   tree(i: number, j: number): Planted | undefined {
     let [x, z] = spotIn(i, j, TREE_CELL, 11);
+    if (this.clearing?.(x, z)) return undefined;
     const land = this.#land;
     let ground = land.groundAt(x, z);
     if (ground.height < WATER_EDGE || ground.road < TREE_ROAD_MARGIN) return undefined;
@@ -212,6 +216,7 @@ export class Planter {
   /** The bush, log, or stones in a small square, if any. */
   scrub(i: number, j: number): Planted | undefined {
     const [x, z] = spotIn(i, j, SCRUB_CELL, 51);
+    if (this.clearing?.(x, z)) return undefined;
     const land = this.#land;
     const ground = land.groundAt(x, z);
     if (ground.height < WATER_EDGE || ground.road < SCRUB_ROAD_MARGIN) return undefined;

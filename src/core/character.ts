@@ -6,59 +6,27 @@
  * Class, background, and trait data is in src/content/data/, validated with
  * the schemas here and passed in, because core never imports content.
  *
- * Depends on: schema.ts (Zod), ids.ts, dice.ts, appearance.ts.
+ * Depends on: schema.ts (Zod), ids.ts, dice.ts, appearance.ts,
+ * attributes.ts, culture.ts, race.ts.
  */
 import { appearanceSchema, type Appearance } from './appearance';
+import {
+  attributeSchema,
+  ATTRIBUTES,
+  SKILL_INFO,
+  SKILLS,
+  skillSchema,
+  type Attribute,
+  type Skill,
+} from './attributes';
+import { fullName } from './culture';
+import type { Culture } from './culture';
 import type { Dice } from './dice';
 import { idSchema, nameSchema } from './ids';
+import type { Race } from './race';
 import { z } from './schema';
 
-/** The six attributes. */
-export const ATTRIBUTES = ['might', 'grace', 'grit', 'wits', 'will', 'charm'] as const;
-/** An attribute ID. */
-export type Attribute = (typeof ATTRIBUTES)[number];
-/** Schema for an attribute ID. */
-export const attributeSchema = z.enum(ATTRIBUTES);
-
-/** What each attribute is called and covers, for the screens. */
-export const ATTRIBUTE_INFO: Readonly<Record<Attribute, { name: string; about: string }>> = {
-  might: { name: 'Might', about: 'Strength of arm. Heavy blows and heavy loads.' },
-  grace: { name: 'Grace', about: 'Quickness and balance. Aim, speed, and soft steps.' },
-  grit: { name: 'Grit', about: 'Toughness. Health, and enduring the road.' },
-  wits: { name: 'Wits', about: 'A sharp mind. Healing, learning, and noticing.' },
-  will: { name: 'Will', about: 'Resolve. Courage, and holding up under strain.' },
-  charm: { name: 'Charm', about: 'Presence. Persuading, bargaining, and leading.' },
-};
-
-/** The eight skills. */
-export const SKILLS = [
-  'melee',
-  'archery',
-  'athletics',
-  'stealth',
-  'survival',
-  'medicine',
-  'persuasion',
-  'lore',
-] as const;
-/** A skill ID. */
-export type Skill = (typeof SKILLS)[number];
-/** Schema for a skill ID. */
-export const skillSchema = z.enum(SKILLS);
-
-/** What each skill is called and covers, and the attribute added to its tests. */
-export const SKILL_INFO: Readonly<
-  Record<Skill, { name: string; attribute: Attribute; about: string }>
-> = {
-  melee: { name: 'Melee', attribute: 'might', about: 'Fighting hand to hand.' },
-  archery: { name: 'Archery', attribute: 'grace', about: 'Bows, crossbows, and throwing.' },
-  athletics: { name: 'Athletics', attribute: 'might', about: 'Climbing, swimming, running.' },
-  stealth: { name: 'Stealth', attribute: 'grace', about: 'Hiding, sneaking, light fingers.' },
-  survival: { name: 'Survival', attribute: 'grit', about: 'Foraging, tracking, and weather.' },
-  medicine: { name: 'Medicine', attribute: 'wits', about: 'Treating wounds and sickness.' },
-  persuasion: { name: 'Persuasion', attribute: 'charm', about: 'Talking people round.' },
-  lore: { name: 'Lore', attribute: 'wits', about: 'Letters, law, history, and faith.' },
-};
+export * from './attributes';
 
 /** The highest an attribute or skill can go. */
 export const MAX_RANK = 10;
@@ -68,6 +36,8 @@ export const BASE_ATTRIBUTE = 3;
 export const CREATION_POINTS = 6;
 /** The highest an attribute can be raised with creation points. */
 export const MAX_CREATION_ATTRIBUTE = 6;
+/** The longest a first or family name may be. */
+export const MAX_NAME_PART = 24;
 /** How many traits a character has. */
 export const TRAIT_COUNT = 2;
 /** The highest level. */
@@ -79,8 +49,10 @@ export const PLAYER_ID = 'player';
 const rank = z.int().min(0).max(MAX_RANK);
 const text = z.string().min(1).max(600);
 
-/** The tiers of classes, from the ones anyone can start as to the rarest. */
-export const CLASS_TIERS = ['base', 'advanced', 'regional'] as const;
+/**
+ * The tiers of classes, from the one everyone starts as to the rarest.
+ */
+export const CLASS_TIERS = ['first', 'base', 'advanced', 'regional'] as const;
 
 /** Schema for one class. */
 export const classSchema = z
@@ -89,13 +61,13 @@ export const classSchema = z
     name: nameSchema.describe('Name shown to the player.'),
     tier: z
       .enum(CLASS_TIERS)
-      .describe('Base classes can be started as; advanced and regional ones are learned later.'),
+      .describe('Everyone starts in the one first class; the others are learned later.'),
     from: z
       .array(idSchema)
       .min(1)
       .max(2)
       .optional()
-      .describe('The classes that must be practised first. Left out for base classes.'),
+      .describe('The classes that must be practised first. Left out for first and base classes.'),
     cultureId: idSchema
       .optional()
       .describe('For a regional class: the culture whose masters teach it.'),
@@ -103,6 +75,13 @@ export const classSchema = z
     mainAttribute: attributeSchema.describe(
       'Starts one higher, and grows with every second level.',
     ),
+    secondAttribute: attributeSchema
+      .optional()
+      .describe('Also useful to it, when a class is recommended.'),
+    starter: z
+      .literal(true)
+      .optional()
+      .describe("The Adventurers' Company offers it to a Wanderer who joins."),
     skills: z
       .partialRecord(skillSchema, z.int().min(1).max(4))
       .describe('Skill ranks the class starts with.'),
@@ -146,8 +125,11 @@ export type Trait = z.infer<typeof traitSchema>;
 /** Schema for a character, as stored in a save. */
 export const characterSchema = z.strictObject({
   id: idSchema,
-  name: nameSchema,
+  name: nameSchema.describe('The full name, in the order of the homeland.'),
+  givenName: nameSchema,
+  familyName: nameSchema,
   cultureId: idSchema.describe('The homeland.'),
+  raceId: idSchema,
   classId: idSchema,
   backgroundId: idSchema,
   appearance: appearanceSchema,
@@ -167,18 +149,22 @@ export const characterSchema = z.strictObject({
 /** A person: the player, or someone they meet. */
 export type Character = z.infer<typeof characterSchema>;
 
-/** The class, background, and trait data the rules need. */
+/** The game data the rules for characters need. */
 export interface CharacterData {
   readonly classes: Readonly<Record<string, CharacterClass>>;
   readonly backgrounds: Readonly<Record<string, Background>>;
   readonly traits: Readonly<Record<string, Trait>>;
+  readonly cultures: Readonly<Record<string, Culture>>;
+  readonly races: Readonly<Record<string, Race>>;
 }
 
 /** What is needed to make a character. */
 export interface CharacterChoices {
   readonly id: string;
-  readonly name: string;
+  readonly givenName: string;
+  readonly familyName: string;
   readonly cultureId: string;
+  readonly raceId: string;
   readonly classId: string;
   readonly backgroundId: string;
   readonly appearance: Appearance;
@@ -194,9 +180,78 @@ export function lookup<T>(table: Readonly<Record<string, T>>, id: string, what: 
   return found;
 }
 
-/** The classes a new character can start as. The others are learned in the world. */
-export function startingClasses(data: CharacterData): CharacterClass[] {
-  return Object.values(data.classes).filter((c) => c.tier === 'base');
+/** The class every character starts in. */
+export function firstClass(data: Pick<CharacterData, 'classes'>): CharacterClass {
+  const found = Object.values(data.classes).find((c) => c.tier === 'first');
+  if (!found) throw new Error('There is no first class.');
+  return found;
+}
+
+/** The classes the Adventurers' Company offers a Wanderer. */
+export function starterClasses(data: Pick<CharacterData, 'classes'>): CharacterClass[] {
+  return Object.values(data.classes).filter((c) => c.starter);
+}
+
+/** How many attribute points a new character of a race can spend. */
+export function creationPoints(race: Race): number {
+  return CREATION_POINTS + race.extraPoints;
+}
+
+/**
+ * The starter class that best suits someone's strengths, given what they have
+ * above the usual in each attribute. Undefined while several suit equally.
+ */
+export function recommendedClass(
+  data: Pick<CharacterData, 'classes'>,
+  strengths: Readonly<Record<Attribute, number>>,
+): CharacterClass | undefined {
+  const ranked = starterClasses(data)
+    .map((c) => ({
+      c,
+      score:
+        2 * strengths[c.mainAttribute] + (c.secondAttribute ? strengths[c.secondAttribute] : 0),
+    }))
+    .sort((a, b) => b.score - a.score);
+  const [best, next] = ranked;
+  return best && best.score > (next?.score ?? 0) ? best.c : undefined;
+}
+
+/** What a race and spent points put above the usual in each attribute. */
+export function strengthsOf(
+  race: Race,
+  points: Readonly<Record<Attribute, number>>,
+): Record<Attribute, number> {
+  return Object.fromEntries(
+    ATTRIBUTES.map((a) => [a, points[a] + (race.attributes[a] ?? 0)]),
+  ) as Record<Attribute, number>; // Safe: built from every attribute.
+}
+
+/**
+ * Takes up a base class for the first time, leaving the first class behind.
+ * What was learned as a Wanderer stays. Changes the character.
+ */
+export function takeFirstCalling(
+  data: Pick<CharacterData, 'classes'>,
+  character: Character,
+  classId: string,
+): void {
+  const calling = lookup(data.classes, classId, 'class');
+  if (character.classId !== firstClass(data).id || calling.tier !== 'base') {
+    throw new RangeError('Only a Wanderer can take up a first calling, and only a base class.');
+  }
+  const healthBefore = maxHealth(character);
+  character.classId = classId;
+  character.attributes[calling.mainAttribute] = Math.min(
+    MAX_RANK,
+    character.attributes[calling.mainAttribute] + 1,
+  );
+  for (const s of SKILLS) {
+    character.skills[s].rank = Math.min(
+      MAX_RANK,
+      character.skills[s].rank + (calling.skills[s] ?? 0),
+    );
+  }
+  character.health += maxHealth(character) - healthBefore;
 }
 
 /**
@@ -209,7 +264,12 @@ export function problemWithChoices(
 ): string | undefined {
   const spent = ATTRIBUTES.reduce((sum, a) => sum + choices.points[a], 0);
   if (ATTRIBUTES.some((a) => choices.points[a] < 0)) return 'Attributes cannot be lowered.';
-  if (spent !== CREATION_POINTS) return `Spend exactly ${CREATION_POINTS} attribute points.`;
+  const race = lookup(data.races, choices.raceId, 'race');
+  if (race.cultureId !== undefined && race.cultureId !== choices.cultureId) {
+    return `The ${race.name} do not live in that homeland.`;
+  }
+  const points = creationPoints(race);
+  if (spent !== points) return `Spend exactly ${points} attribute points.`;
   if (ATTRIBUTES.some((a) => BASE_ATTRIBUTE + choices.points[a] > MAX_CREATION_ATTRIBUTE)) {
     return `No attribute can start above ${MAX_CREATION_ATTRIBUTE}.`;
   }
@@ -220,37 +280,69 @@ export function problemWithChoices(
   if (traits.some((t) => t.opposite !== undefined && choices.traits.includes(t.opposite))) {
     return 'Those two traits contradict each other.';
   }
-  if (!startingClasses(data).some((c) => c.id === choices.classId)) {
-    return 'That class must be learned from a master.';
-  }
+  if (choices.classId !== firstClass(data).id) return 'Everyone starts as a Wanderer.';
   lookup(data.backgrounds, choices.backgroundId, 'background');
+  for (const [name, what] of [
+    [choices.givenName, 'a first name'],
+    [choices.familyName, 'a family name'],
+  ] as const) {
+    if (name.trim() === '') return `Choose ${what}.`;
+    if (name.trim().length > MAX_NAME_PART) {
+      return `Each name may be at most ${MAX_NAME_PART} characters long.`;
+    }
+  }
   return undefined;
+}
+
+/**
+ * The attributes, skill ranks, and health that choices lead to, also while
+ * some are not made yet.
+ */
+export function startingNumbers(
+  data: CharacterData,
+  choices: Pick<CharacterChoices, 'classId' | 'raceId' | 'points'> & { backgroundId?: string },
+): { attributes: Record<Attribute, number>; ranks: Record<Skill, number>; health: number } {
+  const characterClass = lookup(data.classes, choices.classId, 'class');
+  const race = lookup(data.races, choices.raceId, 'race');
+  const background = data.backgrounds[choices.backgroundId ?? ''];
+  const attributes = Object.fromEntries(
+    ATTRIBUTES.map((a) => [
+      a,
+      BASE_ATTRIBUTE +
+        choices.points[a] +
+        (race.attributes[a] ?? 0) +
+        (a === characterClass.mainAttribute ? 1 : 0),
+    ]),
+  ) as Record<Attribute, number>; // Safe: built from every attribute.
+  const ranks = Object.fromEntries(
+    SKILLS.map((s) => [
+      s,
+      (characterClass.skills[s] ?? 0) + (background?.skills[s] ?? 0) + (race.skills[s] ?? 0),
+    ]),
+  ) as Record<Skill, number>; // Safe: built from every skill.
+  return { attributes, ranks, health: maxHealth({ attributes, level: 1 }) };
 }
 
 /** Makes a level 1 character. Throws a RangeError if the choices break a rule. */
 export function createCharacter(data: CharacterData, choices: CharacterChoices): Character {
   const problem = problemWithChoices(data, choices);
   if (problem !== undefined) throw new RangeError(problem);
-  const characterClass = lookup(data.classes, choices.classId, 'class');
-  const background = lookup(data.backgrounds, choices.backgroundId, 'background');
+  const culture = lookup(data.cultures, choices.cultureId, 'culture');
+  const givenName = choices.givenName.trim();
+  const familyName = choices.familyName.trim();
 
-  const attributes = Object.fromEntries(
-    ATTRIBUTES.map((a) => [
-      a,
-      BASE_ATTRIBUTE + choices.points[a] + (a === characterClass.mainAttribute ? 1 : 0),
-    ]),
-  ) as Record<Attribute, number>; // Safe: built from every attribute.
+  const { attributes, ranks } = startingNumbers(data, choices);
   const skills = Object.fromEntries(
-    SKILLS.map((s) => [
-      s,
-      { rank: (characterClass.skills[s] ?? 0) + (background.skills[s] ?? 0), progress: 0 },
-    ]),
+    SKILLS.map((s) => [s, { rank: ranks[s], progress: 0 }]),
   ) as Character['skills']; // Safe: built from every skill.
 
   const character: Character = {
     id: choices.id,
-    name: choices.name,
+    name: fullName(culture, givenName, familyName),
+    givenName,
+    familyName,
     cultureId: choices.cultureId,
+    raceId: choices.raceId,
     classId: choices.classId,
     backgroundId: choices.backgroundId,
     appearance: choices.appearance,
@@ -266,7 +358,11 @@ export function createCharacter(data: CharacterData, choices: CharacterChoices):
 }
 
 /** Spends creation points at random, leaning toward a class's main attribute. */
-export function randomPoints(dice: Dice, mainAttribute: Attribute): Record<Attribute, number> {
+export function randomPoints(
+  dice: Dice,
+  mainAttribute: Attribute,
+  total = CREATION_POINTS,
+): Record<Attribute, number> {
   const points: Record<Attribute, number> = {
     might: 0,
     grace: 0,
@@ -275,7 +371,7 @@ export function randomPoints(dice: Dice, mainAttribute: Attribute): Record<Attri
     will: 0,
     charm: 0,
   };
-  for (let left = CREATION_POINTS; left > 0;) {
+  for (let left = total; left > 0;) {
     const attribute = dice.weighted(ATTRIBUTES, (a) => (a === mainAttribute ? 3 : 1));
     if (BASE_ATTRIBUTE + points[attribute] < MAX_CREATION_ATTRIBUTE) {
       points[attribute] += 1;
@@ -296,7 +392,7 @@ export function randomTraits(dice: Dice, data: CharacterData): string[] {
 }
 
 /** The most health a character can have. */
-export function maxHealth(character: Character): number {
+export function maxHealth(character: Pick<Character, 'attributes' | 'level'>): number {
   return 16 + 4 * character.attributes.grit + 4 * (character.level - 1);
 }
 

@@ -26,14 +26,15 @@
           "tier": {
             "type": "string",
             "enum": [
+              "first",
               "base",
               "advanced",
               "regional"
             ],
-            "description": "Base classes can be started as; advanced and regional ones are learned later."
+            "description": "Everyone starts in the one first class; the others are learned later."
           },
           "from": {
-            "description": "The classes that must be practised first. Left out for base classes.",
+            "description": "The classes that must be practised first. Left out for first and base classes.",
             "minItems": 1,
             "maxItems": 2,
             "type": "array",
@@ -64,6 +65,23 @@
               "charm"
             ],
             "description": "Starts one higher, and grows with every second level."
+          },
+          "secondAttribute": {
+            "description": "Also useful to it, when a class is recommended.",
+            "type": "string",
+            "enum": [
+              "might",
+              "grace",
+              "grit",
+              "wits",
+              "will",
+              "charm"
+            ]
+          },
+          "starter": {
+            "description": "The Adventurers' Company offers it to a Wanderer who joins.",
+            "type": "boolean",
+            "const": true
           },
           "skills": {
             "type": "object",

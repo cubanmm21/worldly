@@ -73,9 +73,9 @@ describe('sleep', () => {
     const game = structuredClone(newTestGame('sleep'));
     const player = game.characters['player'];
     if (!player) throw new Error('No player.');
-    player.health = 1; // of 36: Grit 5
+    player.health = 1; // of 40: Grit 6
     const rested = act(game, { type: 'sleep' });
     expect(rested.hour).toBe(8);
-    expect(rested.characters['player']?.health).toBe(10);
+    expect(rested.characters['player']?.health).toBe(11);
   });
 });

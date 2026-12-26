@@ -42,18 +42,29 @@ wearing what they wear. Continuing glides down into play without a cut.
 
 ## New campaign: making a hero
 
-The hero stands in the light on the right, in full 3D, and changes with every
-choice. The player can turn them around. Steps can be visited in any order:
+Seven full screens, one choice each (the owner's design, 2026-12-26). Behind
+them is the **real land of the world about to be played**: the edge of a town
+in the hero's homeland, in low sunlight, with the hero standing in it and
+townsfolk going about behind. Words are on the left; on a narrow window they
+are below the picture.
 
-1. **Homeland**: the six cultures, each with its look and what it is known for.
-2. **Calling**: the class, shown wearing its gear. Regional classes are open
-   only to their homeland.
-3. **Past**: background, two traits, and attribute points.
-4. **Looks**: build, skin, hair, face, colours. Then the name.
-5. **World**: a random seed, which can be changed to share a world.
+1. **Homeland.** Changing it moves the picture to that land. Three of its
+   people stand there, and a map of the world shows where it lies.
+2. **Race.** Everyone the homeland offers, side by side; the chosen one steps
+   forward.
+3. **Looks.** The hero up close or whole, turned by dragging. Hair, face, and
+   body choices are refined with the owner later.
+4. **Background.** The life led for years, not what happened yesterday.
+5. **Wanderer.** What a Wanderer is and begins with; attribute points; and the
+   recommended class, which changes as points are spent.
+6. **Two words.** The traits, in pairs of opposites. Someone from home says what
+   they think of the last one chosen.
+7. **Name.** First name and Family Name, in the order of the homeland. The
+   **world seed** is behind a button.
 
-**Surprise me** fills in everything at random, so a new campaign can start in
-two clicks.
+Steps open in order, and any earlier one can be revisited. **Leave the rest to
+fate** fills in whatever has not been chosen, so a campaign can start in a few
+clicks.
 
 ## The opening
 
@@ -80,6 +91,8 @@ seal, and each is remembered.
 
 - The hero's **past** decides what the letter means to them: the sender knows
   something from it (a debt, a name, a grave).
+- The tavern is also where the **Adventurers' Company** keeps its chapter, so the
+  same evening leads the Wanderer to their first calling.
 - At the tavern the person waiting is not who the letter said. What happens
   there leads into the **first quest** (M5) and is the first thread of the
   rebellion (M7).

@@ -119,7 +119,7 @@
           "text": "Haggle. You have paid worse people less",
           "when": [
             {
-              "background": "peddler"
+              "background": "merchant"
             }
           ],
           "goto": "delivered"
@@ -240,7 +240,7 @@
             {
               "any": [
                 {
-                  "background": "farmhand"
+                  "background": "farmer"
                 },
                 {
                   "background": "novice"

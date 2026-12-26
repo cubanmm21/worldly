@@ -169,7 +169,7 @@
           "text": "Suggest one of them ploughs it and the other keeps the straw",
           "when": [
             {
-              "background": "farmhand"
+              "background": "farmer"
             }
           ],
           "goto": "agreed"

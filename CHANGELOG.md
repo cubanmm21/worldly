@@ -43,6 +43,10 @@ Rules:
 ## [Unreleased]
 
 ### Added
+- Character creation in seven full screens over the living 3D land of the
+  hero's homeland, eight races, life-long backgrounds, a recommended class,
+  and the Adventurers' Company chapter, where a Wanderer takes up their first
+  class (M1-08).
 - Screens on a two-page book: character creation, settlements, journeys, a
   character sheet, and an ink map that zooms from villages to the whole
   world, with 11 place illustrations (M1-04).

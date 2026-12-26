@@ -2,6 +2,17 @@
   "$schema": "./classes.schema.json",
   "classes": [
     {
+      "id": "wanderer",
+      "name": "Wanderer",
+      "tier": "first",
+      "description": "No banner, no guild, no master. You have a good staff, a knife, and boots that have held so far. Everyone the Adventurers' Company ever took in came through its door as this.",
+      "mainAttribute": "grit",
+      "skills": {
+        "survival": 1,
+        "athletics": 1
+      }
+    },
+    {
       "id": "fighter",
       "name": "Fighter",
       "tier": "base",
@@ -10,7 +21,9 @@
       "skills": {
         "melee": 2,
         "athletics": 1
-      }
+      },
+      "starter": true,
+      "secondAttribute": "grit"
     },
     {
       "id": "ranger",
@@ -21,7 +34,9 @@
       "skills": {
         "archery": 2,
         "survival": 1
-      }
+      },
+      "starter": true,
+      "secondAttribute": "will"
     },
     {
       "id": "scholar",
@@ -32,7 +47,9 @@
       "skills": {
         "lore": 2,
         "medicine": 1
-      }
+      },
+      "starter": true,
+      "secondAttribute": "charm"
     },
     {
       "id": "cutpurse",
@@ -57,8 +74,8 @@
       }
     },
     {
-      "id": "wayfarer",
-      "name": "Wayfarer",
+      "id": "minstrel",
+      "name": "Minstrel",
       "tier": "base",
       "description": "Teller of tales, singer of songs, carrier of news. You keep hearts up, and doors open for you.",
       "mainAttribute": "charm",
@@ -168,7 +185,7 @@
       "id": "herald",
       "name": "Herald",
       "tier": "advanced",
-      "from": ["wayfarer"],
+      "from": ["minstrel"],
       "description": "Your voice carries over a battle, and people do what it says before they know why.",
       "mainAttribute": "charm",
       "skills": {

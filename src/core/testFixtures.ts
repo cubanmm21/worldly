@@ -60,15 +60,17 @@ export const testContent: GameContent = {
   scenes: { ...gameData.scenes, [testScene.id]: testScene },
 };
 
-/** A valid character for tests: an Alderman soldier. */
+/** A valid character for tests: a human merchant from Aldermark. */
 export const testCharacter: Omit<CharacterChoices, 'id'> = {
-  name: 'Ada',
+  givenName: 'Ada',
+  familyName: 'Marsh',
+  raceId: 'human',
   cultureId: 'aldermark',
-  classId: 'fighter',
-  backgroundId: 'peddler',
+  classId: 'wanderer',
+  backgroundId: 'merchant',
   appearance: randomAppearance(new Dice(seedRng('Ada')), 'aldermark'),
   traits: ['kind', 'curious'],
-  points: { might: 0, grace: 1, grit: 2, wits: 1, will: 1, charm: 1 },
+  points: { might: 1, grace: 1, grit: 2, wits: 1, will: 1, charm: 2 },
 };
 
 /** Games already made for each seed, since working out a world takes a moment. */

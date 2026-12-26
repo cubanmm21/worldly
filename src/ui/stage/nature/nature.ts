@@ -119,6 +119,11 @@ export class Nature {
     return this.#planter.trunkNear(x, z, margin);
   }
 
+  /** Keeps trees and bushes out of places, for pictures. Set it before anything there is built. */
+  set clearing(isClear: (x: number, z: number) => boolean) {
+    this.#planter.clearing = isClear;
+  }
+
   /** Frees everything. The object cannot be used afterwards. */
   dispose(): void {
     this.#forest.dispose();

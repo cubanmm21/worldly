@@ -36,6 +36,7 @@ const simpleConditions = [
   z.strictObject({ class: idSchema.describe('Someone in the party has this class.') }),
   z.strictObject({ background: idSchema.describe('The player has this background.') }),
   z.strictObject({ culture: idSchema.describe('The player comes from this culture.') }),
+  z.strictObject({ race: idSchema.describe('The player is of this race.') }),
   z.strictObject({ localCulture: idSchema.describe('This is the culture of the country here.') }),
   z.strictObject({
     placeKind: z
@@ -82,6 +83,7 @@ export function holds(condition: Condition, state: GameState, content: GameConte
   if ('class' in condition) return partyMembers(state).some((c) => c.classId === condition.class);
   if ('background' in condition) return playerOf(state).backgroundId === condition.background;
   if ('culture' in condition) return playerOf(state).cultureId === condition.culture;
+  if ('race' in condition) return playerOf(state).raceId === condition.race;
   if ('silver' in condition) return state.silver >= condition.silver;
   if ('day' in condition) return clockAt(state.hour).day >= condition.day;
   if ('season' in condition) return condition.season.includes(clockAt(state.hour).season);

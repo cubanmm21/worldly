@@ -1,0 +1,176 @@
+{
+  "$schema": "./races.schema.json",
+  "races": [
+    {
+      "id": "human",
+      "name": "Human",
+      "description": "There are humans in every port, field, and quarrel in the world. They live short lives in a hurry, and can become nearly anything before the end.",
+      "attributes": {},
+      "skills": {},
+      "extraPoints": 2,
+      "looks": {
+        "height": [91, 106],
+        "builds": [
+          "slight",
+          "average",
+          "average",
+          "average",
+          "average",
+          "sturdy",
+          "sturdy",
+          "heavy"
+        ],
+        "ears": "round",
+        "skins": [],
+        "hairs": [],
+        "eyes": []
+      }
+    },
+    {
+      "id": "elfin",
+      "name": "Elfin",
+      "description": "Tall, spare people who sleep with their eyes open and are slow to grow old. An Elfin never forgets a voice. They have lived among humans for so long that both have stopped asking who came first.",
+      "attributes": {
+        "grace": 1
+      },
+      "skills": {
+        "lore": 1
+      },
+      "extraPoints": 0,
+      "looks": {
+        "height": [102, 111],
+        "builds": ["slight", "slight", "average"],
+        "ears": "long",
+        "skins": [],
+        "hairs": ["#e8dfc8", "#c9b27a", "#5a4a40", "#2a2628", "#9aa3a8"],
+        "eyes": ["#7fae8a", "#b8a14e", "#8fa8c8", "#9a86b8"]
+      }
+    },
+    {
+      "id": "burrowen",
+      "name": "Burrowen",
+      "cultureId": "aldermark",
+      "description": "The old people of the downs, who were here before the castles. Small, broad, and strong for their size, with big hands and eyes that shine in the dark. Their halls are under the hills, and are warmer than yours.",
+      "attributes": {
+        "grit": 1
+      },
+      "skills": {
+        "survival": 1
+      },
+      "extraPoints": 0,
+      "looks": {
+        "height": [78, 86],
+        "builds": ["sturdy", "sturdy", "heavy"],
+        "ears": "pointed",
+        "skins": ["#b98a68", "#a57a5c", "#c99c78", "#8f6e58"],
+        "hairs": ["#6b4a2e", "#8a5a34", "#4a3a2c", "#a08a6a"],
+        "eyes": ["#d8a02c", "#c07a20", "#b8b04a"]
+      }
+    },
+    {
+      "id": "hrimborn",
+      "name": "Hrimborn",
+      "cultureId": "skerrin",
+      "description": "Born in the winter dark, they say, with frost already in their hair. Hrimborn stand a head above everyone and do not feel the cold. They laugh loudly, because they were taught as children to do everything else carefully.",
+      "attributes": {
+        "might": 1
+      },
+      "skills": {
+        "athletics": 1
+      },
+      "extraPoints": 0,
+      "looks": {
+        "height": [108, 116],
+        "builds": ["average", "sturdy", "sturdy", "heavy"],
+        "ears": "round",
+        "skins": ["#aabfd1", "#97b1c6", "#bccfda", "#8598b5"],
+        "hairs": ["#eef2f4", "#cfdbe2", "#a9bccb", "#e8dcb8"],
+        "eyes": ["#6fb4d8", "#a8d4e4", "#5b8fb0"]
+      }
+    },
+    {
+      "id": "tsukari",
+      "name": "Tsukari",
+      "cultureId": "kaihara",
+      "description": "Pale as paper lanterns, with silver eyes that are never quite still. Tsukari are born with white hair that darkens as they age, and are happiest after sunset. It is good luck to be visited by one, and good manners to leave a light on.",
+      "attributes": {
+        "will": 1
+      },
+      "skills": {
+        "stealth": 1
+      },
+      "extraPoints": 0,
+      "looks": {
+        "height": [92, 102],
+        "builds": ["slight", "slight", "average"],
+        "ears": "pointed",
+        "skins": ["#f0ece8", "#e4e0e6", "#dcd6e0"],
+        "hairs": ["#f4f2f0", "#c8c6d2", "#8d8aa0", "#4c485c"],
+        "eyes": ["#c8d0dc", "#a8b4cc", "#d8d4b8"]
+      }
+    },
+    {
+      "id": "marenti",
+      "name": "Marenti",
+      "cultureId": "valdoro",
+      "description": "The lagoon cities were theirs before they were cities. Marenti have sea-green skin and can hold a breath for as long as a song. They will tell you that everything is for sale, and mean it as a compliment.",
+      "attributes": {
+        "charm": 1
+      },
+      "skills": {
+        "persuasion": 1
+      },
+      "extraPoints": 0,
+      "looks": {
+        "height": [94, 106],
+        "builds": ["slight", "average", "average", "sturdy"],
+        "ears": "pointed",
+        "skins": ["#7fa89a", "#6d988f", "#94b8a4", "#5f8a8a"],
+        "hairs": ["#1f4a4c", "#2f6a5c", "#23303c", "#8a4a3c"],
+        "eyes": ["#e0b84a", "#58c0b0", "#d8dcc0"]
+      }
+    },
+    {
+      "id": "sahrim",
+      "name": "Sahrim",
+      "cultureId": "qasiri",
+      "description": "Copper-skinned, with eyes like coals that somebody has just blown on. A Sahrim runs warm, sleeps little, and cannot leave a question alone. Most of the great star charts are in their handwriting.",
+      "attributes": {
+        "wits": 1
+      },
+      "skills": {
+        "medicine": 1
+      },
+      "extraPoints": 0,
+      "looks": {
+        "height": [96, 107],
+        "builds": ["slight", "average", "average"],
+        "ears": "round",
+        "skins": ["#b0603a", "#9a4e30", "#c4744a", "#84402a"],
+        "hairs": ["#2a1614", "#4a1e18", "#7a2e1c", "#1a1416"],
+        "eyes": ["#f08a24", "#f0b030", "#e05a24"]
+      }
+    },
+    {
+      "id": "suvarin",
+      "name": "Suvarin",
+      "cultureId": "oruun",
+      "description": "A small, light, quick people with hair the colour of storm clouds. Horses like them at once. Suvarin children are given a bow before a name, and grown ones can tell you the wind with their eyes shut.",
+      "attributes": {
+        "grace": 1
+      },
+      "skills": {
+        "archery": 1
+      },
+      "extraPoints": 0,
+      "looks": {
+        "height": [82, 90],
+        "builds": ["slight", "average", "average"],
+        "ears": "round",
+        "skins": ["#c89a70", "#b48660", "#d8ac80"],
+        "hairs": ["#5a6c80", "#7a8c9c", "#3e4a5c", "#a4b0b8"],
+        "eyes": ["#58a8d8", "#80c0e0", "#4a88b8"]
+      }
+    }
+  ]
+}

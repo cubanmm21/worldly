@@ -264,6 +264,66 @@
         "at": "alchemist",
         "aside": 0
       }
+    },
+    {
+      "id": "odile",
+      "name": "Odile",
+      "home": "start",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 97,
+        "ears": "round",
+        "skin": "#d9a57e",
+        "hair": {
+          "style": "bun",
+          "colour": "#8d8a88"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 3,
+          "eyeColour": "#5c6a58",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#6f3b2c",
+          "second": "#d8c088"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "dress",
+          "colours": ["#6f3b2c", "#d8c088", "#3a2a1e"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#4a3524"]
+        },
+        "belt1": {
+          "piece": "book",
+          "colours": ["#5a3a24", "#c9a24a"]
+        },
+        "belt2": {
+          "piece": "pouch",
+          "colours": ["#5a3a24", "#c9a24a"]
+        }
+      },
+      "day": {
+        "at": "inn",
+        "aside": 1.8
+      },
+      "evening": {
+        "at": "inn",
+        "aside": -3.8
+      },
+      "night": {
+        "at": "inn",
+        "aside": 0
+      },
+      "sceneId": "resident-odile"
     }
   ]
 }

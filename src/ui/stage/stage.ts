@@ -21,6 +21,7 @@ import { FOG_CELL, FOG_COLUMNS, FOG_ROWS, isSeen } from '../../core/fog';
 import { landOf, METRES, type Land } from '../../core/land';
 import { playerOf } from '../../core/party';
 import { SECONDS_PER_HOUR } from '../../core/passTime';
+import { randomRace } from '../../core/race';
 import { residentPlaces, type ResidentPlace } from '../../core/residents';
 import type { GameState } from '../../core/state';
 import { clockAt } from '../../core/time';
@@ -169,11 +170,11 @@ export class Stage {
       (x, z) => cultureAt(this.#land, x, z),
       (x, z, into) => groundColour(this.#land.groundAt(x, z), x, z, into),
     );
-    this.#crowd = new Crowd(this.#land, this.#look, surface);
+    this.#crowd = new Crowd(this.#land, this.#look, surface, hooks.content.races);
     const player = playerOf(game);
     this.#hero = new Figure(
       player.appearance,
-      startingOutfit(player.classId, player.cultureId),
+      startingOutfit(player.classId, player.cultureId, player.appearance.cloth),
       this.#look,
     );
     this.#scene.add(
@@ -335,6 +336,8 @@ export class Stage {
         },
       }));
     }
+    const player = playerOf(game);
+    this.#hero.setOutfit(startingOutfit(player.classId, player.cultureId, player.appearance.cloth));
     this.#residents = residentPlaces(game, this.#hooks.content);
     this.#placeWaiting(game);
     this.#relabel();
@@ -468,7 +471,7 @@ export class Stage {
       return;
     }
     const lines = Object.values(this.#hooks.content.greetings).filter((g) =>
-      suits(g, Math.floor(this.#hour)),
+      suits(g, Math.floor(this.#hour), playerOf(this.#hooks.game())),
     );
     const line = lines[Math.floor(Math.random() * lines.length)];
     if (!line) return;
@@ -551,7 +554,8 @@ export class Stage {
       if (this.#waiting.has(id)) continue;
       const dice = new Dice(seedRng(`waiting:${game.seed}:${id}`));
       const culture = cultureAt(this.#land, x, z);
-      const appearance = randomAppearance(dice, culture);
+      const race = randomRace(dice, this.#hooks.content.races, culture);
+      const appearance = randomAppearance(dice, culture, race.looks);
       const figure = new Figure(
         appearance,
         { ...emptyOutfit(), ...townsfolkOutfit(dice, culture, appearance.form) },
@@ -744,7 +748,7 @@ function hourOf(game: GameState): number {
 }
 
 /** The culture whose land a spot is in. */
-function cultureAt({ world }: Land, x: number, z: number): string {
+export function cultureAt({ world }: Land, x: number, z: number): string {
   let best = Infinity;
   let id = '';
   for (const { site, cultureId } of world.countries) {

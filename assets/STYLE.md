@@ -60,7 +60,10 @@ not a historical period).
 - **Magic** is rare and feared. When it appears it is subtle: a faint
   unnatural light, frost, smoke, a wrong colour. Never fireballs or glowing
   runes. Resurrection is treated like necromancy and is shown as unsettling.
-- **Avoid:** elves, dwarves, and other fantasy peoples; dragons and other
+- **Peoples** are all humanoid and grounded: humans, the Elfin, and races of our
+  own, listed in [characters](../docs/design/characters.md#races). Never exact
+  copies of traditional fantasy races.
+- **Avoid:** dragons and other
   monsters unless the design calls for them; modern objects.
 
 ## Palette and order stages

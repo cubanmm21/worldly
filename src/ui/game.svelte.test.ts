@@ -52,7 +52,7 @@ describe('GameSession', () => {
 
     await session.returnToTitle();
     expect(session.characters).toEqual([
-      expect.objectContaining({ ok: true, name: 'Ada', day: 1 }),
+      expect.objectContaining({ ok: true, name: 'Ada Marsh', day: 1 }),
     ]);
   });
 
@@ -65,7 +65,7 @@ describe('GameSession', () => {
   it('rejects an empty name without starting', async () => {
     const store = memoryStore();
     const session = sessionFor(store);
-    expect(await session.startNewGame({ ...testCharacter, name: '  ' }, '')).toBe(false);
+    expect(await session.startNewGame({ ...testCharacter, givenName: '  ' }, '')).toBe(false);
     expect(session.problem).toBeDefined();
     expect(session.screen).toBe('title');
     expect(store.saves.size).toBe(0);

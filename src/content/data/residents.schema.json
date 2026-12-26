@@ -53,9 +53,19 @@
               },
               "height": {
                 "type": "integer",
-                "minimum": 88,
-                "maximum": 110,
+                "minimum": 76,
+                "maximum": 116,
                 "description": "Height as a percentage of the usual 1.75 m"
+              },
+              "ears": {
+                "default": "round",
+                "description": "Shape of the ears",
+                "type": "string",
+                "enum": [
+                  "round",
+                  "pointed",
+                  "long"
+                ]
               },
               "skin": {
                 "type": "string",
@@ -189,6 +199,7 @@
               "build",
               "form",
               "height",
+              "ears",
               "skin",
               "hair",
               "beard",

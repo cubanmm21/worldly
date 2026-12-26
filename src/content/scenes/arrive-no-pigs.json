@@ -41,10 +41,10 @@
             {
               "any": [
                 {
-                  "background": "farmhand"
+                  "background": "farmer"
                 },
                 {
-                  "background": "poacher"
+                  "background": "hunter"
                 },
                 {
                   "trait": "curious"
