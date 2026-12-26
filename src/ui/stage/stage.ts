@@ -82,6 +82,8 @@ const CLOCK_EVERY = 1;
 const AWAY_HOUR = 8;
 /** From this height of the camera names show, which is to say on the map. */
 const NAMES_FROM = 1000;
+/** How fast the camera turns around what a film shows, in radians a second. */
+const FILM_TURNS = 0.035;
 /** Core puts the party somewhere if it is this far from where the hero walks, in metres. */
 const PUT = 2;
 /** The hero moving farther than this at once is a journey, in metres. A shorter move is just a step. */
@@ -241,6 +243,8 @@ export class Stage {
   /** The marks over things to use nearby, by their IDs. */
   #pointLabels = new Map<string, Label>();
   readonly #heroAt = new Vector3();
+  /** The spot that a film shows instead of the hero, if it is on and has one. */
+  #filmed: Vector3 | undefined;
   readonly #cleanUp = new AbortController();
   readonly #steady = new Steady();
   #quality: Quality;
@@ -492,8 +496,7 @@ export class Stage {
 
     if (game !== this.#seen) this.#notice(game);
     // The camera looks for as long as the words last, unless the player takes it back sooner.
-    const filming = game.film.length > 0;
-    if (this.#rig.looking && !this.#speech.label && !filming) this.#rig.look(undefined);
+    if (this.#rig.looking && !this.#speech.label) this.#rig.look(undefined);
     if (this.#cinema && !this.#rig.looking) this.#show(undefined);
     // Dialogue holds the world still; everything else lets it run.
     const fighting = this.#fights.isOn;
@@ -512,13 +515,16 @@ export class Stage {
 
     const surface = (x: number, z: number): number => this.#caves.seenAt(x, z);
     this.#converse(seconds, game);
-    this.#rig.update(seconds, fighting ? this.#fights.watched : this.#heroAt, surface);
+    if (this.#filmed) this.#rig.turn(seconds * FILM_TURNS);
+    const watched = fighting ? this.#fights.watched : (this.#filmed ?? this.#heroAt);
+    this.#rig.update(seconds, watched, surface);
     const { camera, focus, distance, sight, cloud, height } = this.#rig;
     const near = sight === 'hero';
     if (sight !== this.#sight) this.#lookAt(sight);
     look.uPlayer.value.copy(fighting ? this.#fights.watched : this.#heroAt);
     // Walls and roofs open up in front of the hero, for as long as the hero can be made out.
-    look.uReveal.value = !near || distance > REVEAL_WITHIN ? 0 : this.#rig.close > LOW_FROM ? 2 : 1;
+    look.uReveal.value =
+      !near || this.#filmed || distance > REVEAL_WITHIN ? 0 : this.#rig.close > LOW_FROM ? 2 : 1;
     look.uHazeDensity.value =
       (0.0011 / Math.max(1, distance / 120)) * (1 - CLEARS * (near ? this.#rig.shown : 0));
     this.#frame += 1;
@@ -666,15 +672,7 @@ export class Stage {
     if (before && ((isTalking(game) && !before.scene) || (!game.journey && before.journey))) {
       this.#rig.comeHome();
     }
-    const [picture] = game.film;
-    if (picture && picture !== before?.film[0]) {
-      const { x: east, z: south } = picture;
-      this.#rig.comeHome();
-      this.#rig.look(
-        east === undefined || south === undefined ? undefined : { x: east, z: south },
-        'grand',
-      );
-    }
+    this.#film(game, before);
     if (
       !before ||
       game.visited.length !== before.visited.length ||
@@ -757,6 +755,23 @@ export class Stage {
     uFaces.value[0].set(this.#heroAt.x, this.#heroAt.y + 1.5, this.#heroAt.z);
     const ground = this.#ground.surfaceAt(them.x, them.z);
     uFaces.value[1].set(them.x, ground + (them.figure ? 1.5 : (them.tall ?? 0.5)), them.z);
+  }
+
+  /** Takes the camera to what a film shows, and back to the hero after it. */
+  #film(game: GameState, before: GameState | undefined): void {
+    const [picture] = modeOf(game) === 'film' ? game.film : [];
+    if (!picture) {
+      if (this.#filmed) this.#rig.cutTo(this.#heroAt);
+      this.#filmed = undefined;
+      return;
+    }
+    if (!before || modeOf(before) !== 'film') this.#rig.comeHome();
+    // One without a spot goes on with what is seen already.
+    const { x, z } = picture;
+    if (x === undefined || z === undefined) return;
+    if (this.#filmed?.x === x && this.#filmed.z === z) return;
+    this.#filmed = new Vector3(x, Math.max(0, this.#ground.surfaceAt(x, z)), z);
+    this.#rig.cutTo(this.#filmed);
   }
 
   /** Whom the dialogue under way is with, if they are on the stage. */

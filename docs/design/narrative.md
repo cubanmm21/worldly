@@ -220,7 +220,7 @@ once, as soon as its `when` holds. With a `sceneId` it waits until nobody talks 
 | `moveTo` | Puts the party at a place |
 | `hearOf` | The party is told of a site, so that the map shows it if it is marked once heard of |
 | `place`, `becomes` | Makes a settlement or site `whole`, `burning`, or `burnt` |
-| `film` | Words between black bars, with `at` for what the camera turns to and `title` for large words. Several come one after the other |
+| `film` | Words between black bars, with `at` for where the camera goes and `title` for large words. Several come one after the other. A paper that is opened at the same time is read first |
 | `endPrologue` | Shows the end. The player may walk on |
 
 They are asked for with `{ "chapter": "ash" }` (and `"orLater": true`), `{ "beaten": "<guards>" }`,
