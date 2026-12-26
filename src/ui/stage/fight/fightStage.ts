@@ -83,6 +83,8 @@ export interface FightHost {
   readonly hero: Actor;
   readonly heightAt: (x: number, z: number) => number;
   readonly thingsNear: (x: number, z: number, reach: number) => Thing[];
+  /** A companion as an actor. */
+  readonly memberOf: (id: string) => Actor | undefined;
   readonly act: (action: Action) => void;
   readonly onView: (view: FightView | undefined) => void;
   /** Labels have changed. */
@@ -483,6 +485,13 @@ export class FightStage {
       const facing = Math.atan2(f.faceX, f.faceZ);
       if (f.id === PLAYER_ID) this.#seat(f.id, hero, f, facing);
       else if (f.foeId !== null) this.#expect(f.id, f.foeId, f);
+      else if (!this.#seats.has(f.id)) {
+        const actor = this.#host.memberOf(f.id);
+        if (actor) {
+          this.#seat(f.id, actor, f, facing);
+          this.group.add(actor.group);
+        }
+      }
       // Whoever is not ready yet is finished now: everyone must be seen.
       const coming = this.#coming.get(f.id);
       if (coming) finishNow(coming);

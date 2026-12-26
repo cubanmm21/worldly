@@ -210,7 +210,7 @@ function begin(seed: string, query: URLSearchParams, hour: number, off: number):
         familyName: 'Marsh',
         raceId,
         cultureId: race?.cultureId ?? 'aldermark',
-        classId: query.get('class') ?? 'wanderer',
+        classId: 'wanderer',
         backgroundId: 'merchant',
         appearance: {
           ...randomAppearance(new Dice(seedRng('Ada')), 'aldermark', race?.looks),
@@ -294,8 +294,12 @@ function onOpenGround(made: GameState, query: URLSearchParams, hour: number): Ga
       best = { x, z };
     }
   }
-  const hero = made.characters[PLAYER_ID];
-  if (!hero) throw new Error('There is no hero.');
+  const born = made.characters[PLAYER_ID];
+  if (!born) throw new Error('There is no hero.');
+  // Everyone begins as a Wanderer, and finds another class later.
+  const classId = EARLY_CLASSES.find((c) => c === query.get('class')) ?? 'wanderer';
+  const { id, name, appearance, cultureId } = born;
+  const hero = { ...newHero(classId), id, name, appearance, cultureId };
   const others = EARLY_CLASSES.filter((c) => c !== hero.classId).map((classId, i) => ({
     ...newHero(classId),
     id: `friend-${classId}`,

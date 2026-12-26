@@ -305,6 +305,15 @@ export class Stage {
       hero: new PersonActor(this.#hero),
       heightAt: surface,
       thingsNear: (x, z, reach) => this.#nature.thingsNear(x, z, reach),
+      memberOf: (id) => {
+        const member = hooks.game().characters[id];
+        if (!member) return undefined;
+        const { appearance, classId, cultureId } = member;
+        const outfit = startingOutfit(classId, cultureId, appearance.cloth);
+        const figure = new Figure(appearance, outfit, this.#look);
+        figure.heightAt = surface;
+        return new PersonActor(figure, { owned: true });
+      },
       act: hooks.act,
       onView: hooks.onFight,
       onLabels: () => {
