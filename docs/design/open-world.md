@@ -9,8 +9,10 @@ is in [world](world.md); how it looks is in [STYLE.md](../../assets/STYLE.md).
 - **Walks** with WASD or the arrow keys. Shift runs.
 - **Clicks** the ground to walk there. Clicking a person, door, or object
   walks over to it and uses it. **E** uses whatever is nearest.
-- **Scrolls** to move the camera, from over the character's shoulder out to
-  the whole world, in one unbroken movement. The far view is the world map.
+- **Scrolls** to move the camera, from over the character's shoulder up about
+  100 feet, through clouds, and out onto a parchment world map. Scrolling in
+  goes down through the clouds again, anywhere on the map. See
+  [the way up](#the-way-up-from-the-street-to-the-map).
 - **Talks** in a dialogue box over the living world. Choices are made in
   dialogue and cutscenes, and in where the player goes and what they do. There
   is no separate book or text mode.
@@ -55,14 +57,48 @@ second. Core never reads a clock itself, so games stay reproducible. Walking
 to a neighbouring settlement takes about as many hours as travelling there by
 map.
 
+## The way up: from the street to the map
+
+The owner's design (2026-12-26). It replaces the 3D land that slowly turned
+into a map.
+
+1. **The land in 3D.** Scrolling out lifts the camera about 100 feet above
+   where it usually is.
+2. **Clouds.** Then cloud closes over the view from the edges inward until it
+   is all there is. It is quick, and never a cut or a loading screen.
+3. **The world map.** The cloud opens onto a **flat parchment map**: a drawing,
+   not a 3D view. It can be dragged and zoomed.
+
+**The map** looks like an old chart. What the party does not know is bare
+parchment, and the **edges always** carry sea creatures, strange beasts, and
+half-guessed drawings of things nobody has seen. A new campaign knows only the
+first town. What else is known at the start (coasts, countries, neighbours) is
+decided later, with the owner.
+
+**Down again, anywhere.** Scrolling in on any spot goes through the clouds and
+into the 3D land there.
+
+| Where | What is seen |
+|---|---|
+| Around the hero | Everything, in full colour and life |
+| Anywhere else | Only the bare shape of the land, in grey, as in the fog of war of older games: no towns, roads, plants, people, or names |
+
+While looking elsewhere the hero stays put, the clock runs, and a key or button
+goes back to them; so does walking. Being attacked or spoken to does too.
+
+**Only what is needed is made.** The outline of the world (where places lie) is
+decided once from the seed, because places must agree with each other. Land,
+roads, towns, and plants in detail are made only around what is being looked
+at, and let go again.
+
 ## Fog of war
 
 Each part of the world is in one of three states:
 
 | State | Seen as |
 |---|---|
-| Unknown | Blank parchment under drifting mist |
-| Remembered | Muted and still, as it was when last seen. No people |
+| Unknown | On the map, blank parchment. Zoomed in on, bare grey land |
+| Remembered | On the map, drawn as it was when last seen. Zoomed in on, bare grey land. On foot, muted and still at the edge of sight |
 | In sight | Full colour and life |
 
 The world goes on under the fog. The game keeps the hour each settlement was
@@ -81,7 +117,7 @@ back.
 
 ## Travel by map
 
-Zoomed out, clicking a settlement the player has been to, or one a road leads
+On the map, clicking a settlement the player has been to, or one a road leads
 to from here, offers to travel there. The party goes by road, hours pass, and
 encounters can stop them on the way. Ships sail between harbours.
 
@@ -105,8 +141,7 @@ every world must contain.
 ### Keeping the world large
 
 - The far map must not give the world away. Beyond what the party has seen or
-  heard of there is only blank parchment, and the camera zooms out only as far
-  as the known world reaches.
+  heard of there is only blank parchment and the mapmaker's monsters.
 - The opening starts from the hero's own country, not from the whole world.
 - Landmarks that can be seen from afar and are worth the walk matter more than
   size. Every hour of walking should bring something into view.
