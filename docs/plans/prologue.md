@@ -24,6 +24,24 @@ hand is in it exactly where it was put. Chance (dice, people's looks, what turns
 in each campaign. Later, regions beyond may be generated again; that is one constant. Old saves
 keep their worlds.
 
+## The land
+
+`worldly-template-3838`, chosen among some 7,000 worlds. Places are `[east, north]` in metres from
+Ashfield's square; the main road in comes from the south.
+
+- **Ashfield** (`place-52`, level 15 m) on a **headland**: sea from about 450 m east and 550 m north.
+- **Hills** west and north-west, up to 65 m; **farmland** south and east, sloping to the shore.
+- **Hartton** (`place-42`, village, 0, -490): plains, on the main road in. Handmade.
+- **Oakton** (`place-51`, small town, -480, 145): in the hills. Handmade.
+- **Crowford** (`place-55`, village, -337, 441): on the heights near the north shore, reached by Oakton.
+  By the generator at first, handmade if there is time.
+- **Beyond the edge:** Fenbridge (-1143, 140), Ravenstead (-1098, 415), Langton (361, -701), and the
+  south road to them. The edge runs about 150 m outside the outermost places: along the shore in the
+  north and east, near east -900 in the west, and near north -640 in the south.
+- **The cave** belongs in the western hills, between Oakton and Crowford or south-west of Oakton,
+  far enough that Ashfield cannot be seen from its mouth, with a rise on the way back from which
+  it can.
+
 ## Groundwork 1: the region (core)
 
 - `NewGameOptions` gets `luck`, a seed for the dice alone. The session uses the template world and
