@@ -14,11 +14,15 @@ import {
   metal,
   near,
   plain,
+  quilting,
   ramp,
+  speck,
   tone,
+  worked,
   type Painter,
 } from '../paint';
 import { moved, pick, turned, type Piece } from '../piece';
+import { tilingNoise } from '../../pixels';
 import { patch, type Finish, type Hang, type Point, type Ring, type Sculpt } from '../sculpt';
 
 /** A shape around the head that leaves the face open. */
@@ -36,6 +40,8 @@ interface CowlOptions {
   readonly rimSize?: number;
   /** Times finer than cloth it is painted. */
   readonly fine?: number;
+  /** The same for its rolled edge. */
+  readonly rimFine?: number;
 }
 
 /** Mail: how it shines, and how finely it is painted. */
@@ -54,6 +60,7 @@ const opening = (y: number): number => {
 /** Makes a hood or coif: closed over the crown, open at the face. */
 function cowl(s: Sculpt, options: CowlOptions): void {
   const { painter, finish, grow, forward = 0, point = 0, rim, rimSize = 0.011, fine = 1 } = options;
+  const { rimFine = 1 } = options;
   const low = 1.34;
   const high = 1.747 + grow;
   const place = (y: number, angle: number): Point => {
@@ -90,7 +97,7 @@ function cowl(s: Sculpt, options: CowlOptions): void {
   }
   s.tube(path, () => [rimSize, rimSize * 0.9], {
     hang: ([, y]) => neckHang(y),
-    patch: patch(4, 40, rim, finish),
+    patch: patch(4 * rimFine, 40 * rimFine, rim, finish),
     rows: 22,
     around: 5,
     side: [0, 0, 1],
@@ -144,6 +151,20 @@ const mantleHang: Hang = ([x, y]) => {
   ];
 };
 
+/** How many times finer than usual cloth on the head is painted. */
+const FINE = 4;
+
+/** A rolled edge, sewn over and over with a slanting thread. */
+function whipped(hex: string): Painter {
+  const main = ramp(hex);
+  return worked((at) => {
+    const thread = (at.y + at.x) % 7;
+    const light = 0.54 + (tilingNoise(at.u * 3, at.v * 20, 20, 41) - 0.5) * 0.2 + speck(at) * 0.04;
+    if (thread === 0) return { shades: main, value: light + 0.22, high: 1.2 };
+    return { shades: main, value: light - (thread === 1 ? 0.24 : 0), high: thread === 1 ? 0 : 0.8 };
+  });
+}
+
 /** A deep hood with a short cape. */
 const hood: Piece = {
   colours: ['#4f6638', '#a9803c'],
@@ -151,14 +172,25 @@ const hood: Piece = {
   hides: ['ears'],
   make: ({ sculpt: s, person }, colours) => {
     const [main, trim] = [pick(colours, 0), pick(colours, 1)];
-    mantle(s, cloth(main, { folds: 9, depth: 0.8, hem: { colour: trim, pixels: 2 } }), {});
+    mantle(s, cloth(main, { folds: 9, depth: 0.8, hem: { colour: trim, pixels: 7 }, woven: 5 }), {
+      fine: FINE,
+    });
     cowl(s, {
       grow: 0.024,
       forward: 0.034,
       point: 0.045,
-      painter: cloth(main, { folds: 6, depth: 0.5, base: 0.56 }),
-      rim: cloth(trim, { folds: 1, base: 0.6 }),
+      painter: cloth(main, {
+        folds: 6,
+        depth: 0.6,
+        base: 0.56,
+        woven: 5,
+        // Two halves, sewn together over the crown and down the back.
+        seams: (at) => [[at.x - at.w / 2, at.y]],
+      }),
+      rim: whipped(trim),
       rimSize: 0.013,
+      fine: FINE,
+      rimFine: FINE,
     });
     // A little hair shows at the brow.
     if (person.hair.style !== 'bald') fringe(s, person.hair.colour);
@@ -215,17 +247,29 @@ const coifCap: Piece = {
   hides: ['ears'],
   make: ({ sculpt: s, person }, colours) => {
     const main = pick(colours, 0);
-    const seam = ramp(main);
     const painter = cloth(main, {
       folds: 5,
-      depth: 0.35,
+      depth: 0.5,
       base: 0.6,
-      over: (at, value) => (Math.abs(at.u - 0.5) < 0.012 ? tone(seam, value - 0.25, at, 0) : null),
+      woven: 3,
+      hem: { colour: main, pixels: 6 },
+      // Three pieces of linen: one over the middle, and one for each side.
+      seams: (at) => {
+        const over =
+          Math.abs(Math.sin((at.u - 0.5) * Math.PI * 2)) * Math.cos((at.v * Math.PI) / 2);
+        return [[(over - 0.34) * 46, at.y]];
+      },
     });
+    // The lowest row is the hem turned in.
+    const lip = s.far ? 0 : 0.006;
+    const rows = lip ? 9 : 8;
+    const climb = (v: number): number => (lip ? Math.max(0, (v * rows - 1) / 8) : v);
     s.surface(
       22,
-      8,
-      (u, v) => {
+      rows,
+      (u, row) => {
+        const v = climb(row);
+        const grow = lip && row * rows < 0.5 ? 0.013 - lip : 0.013;
         const angle = (u - 0.5) * Math.PI * 2;
         const a = Math.abs(angle);
         const low =
@@ -235,7 +279,7 @@ const coifCap: Piece = {
               ? 1.655 - ((a - 0.7) / 0.65) * 0.185
               : 1.47 - (a - 1.35) * 0.035;
         const y = low + (1.747 - low) * Math.sin((v * Math.PI) / 2);
-        const ring = headAt(Math.min(1.7465, y), 0.013);
+        const ring = headAt(Math.min(1.7465, y), grow);
         if (v > 0.99) return [0, 1.763, -0.01];
         return [
           Math.sin(angle) * ring.x,
@@ -243,7 +287,12 @@ const coifCap: Piece = {
           Math.cos(angle) * (Math.cos(angle) < 0 ? (ring.back ?? ring.z) : ring.z),
         ];
       },
-      { hang: 'head', closed: true, patch: patch(60, 20, painter) },
+      {
+        hang: 'head',
+        closed: true,
+        rise: climb,
+        patch: patch(60 * FINE, 20 * FINE, painter),
+      },
     );
     for (const side of [-1, 1]) {
       s.tube(
@@ -256,7 +305,7 @@ const coifCap: Piece = {
         () => [0.009, 0.004],
         {
           hang: 'head',
-          patch: patch(3, 12, plain(main, 0.6)),
+          patch: patch(8, 48, cloth(main, { folds: 1, base: 0.62, woven: 1 })),
           rows: 5,
           around: 4,
           side: [0, 0, 1],
@@ -286,13 +335,6 @@ function ringBand(y: number, high: number, grow: number, thick = 0.008): Ring[] 
   ];
 }
 
-/** Linen quilted in small squares. */
-function padded(hex: string): Painter {
-  const main = ramp(hex);
-  return (at) =>
-    tone(main, at.y % 4 === 0 || at.x % 4 === 0 ? 0.3 : 0.56 + (at.y % 4 === 3 ? 0.14 : 0), at, 0);
-}
-
 /** A steel hat with a broad brim, over a quilted cap. */
 const kettleHelm: Piece = {
   colours: ['#858c94', '#e2d4b2'],
@@ -302,9 +344,11 @@ const kettleHelm: Piece = {
     const [steel, linen] = [pick(colours, 0), pick(colours, 1)];
     cowl(s, {
       grow: 0.012,
-      painter: padded(linen),
-      rim: plain(linen, 0.6),
+      painter: quilting(linen, { wide: 9, high: 9, swell: 2.6, base: 0.52 }),
+      rim: whipped(linen),
       rimSize: 0.009,
+      fine: FINE,
+      rimFine: FINE,
     });
     const put = partsOf(s, 'model.kettlehelm', [steel]);
     for (const name of partNames('model.kettlehelm')) put(name, 'head');

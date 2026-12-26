@@ -6,7 +6,8 @@
  * Depends on: core/appearance.ts, sculpt.ts, skeleton.ts, paint.ts.
  */
 import type { Appearance } from '../../../core/appearance';
-import { skin, skinRamp, tone, type Painter } from './paint';
+import type { Rgb } from '../pixels';
+import { skin, skinRamp, tone, touched, type Dab, type Painter } from './paint';
 import {
   patch,
   PIXELS,
@@ -488,6 +489,8 @@ export interface SleeveOptions {
   readonly around?: number;
   /** How many times as fine as usual its picture is. */
   readonly fine?: number;
+  /** Turns its open upper edge in by this much, in metres, so that it shows how thick it is. */
+  readonly lip?: number;
 }
 
 /** Where arms and sleeves begin, in metres down from the shoulder joint: just under the slope of the neck. */
@@ -521,6 +524,7 @@ export function sleeves(s: Sculpt, m: Measures, options: SleeveOptions): void {
     rows = 9,
     around = 10,
     fine = 1,
+    lip: turnedIn,
   } = options;
   const thick = typeof grow === 'number' ? () => grow : grow;
   const more = (down: number): number =>
@@ -534,6 +538,7 @@ export function sleeves(s: Sculpt, m: Measures, options: SleeveOptions): void {
   const lip = rings[0] as Ring;
   rings.unshift({ ...lip, y: lip.y + 0.012, x: lip.x * 0.6, z: lip.z * 0.6 });
   if (from < 0) rings.push({ y: -from + 0.007, x: 0, z: 0 });
+  else if (turnedIn && !s.far) rings.push(armRing(m, from + 0.001, more(from) - turnedIn));
   for (const side of SIDES) {
     const layer = { around: `arm${side}`, thick: (y: number): number => more(-y) };
     s.cover(layer, -to, -from);
@@ -552,17 +557,22 @@ export interface LeggingOptions {
   readonly to?: number;
   readonly grow?: number | ((y: number) => number);
   readonly rows?: number;
+  /** How many times as fine as usual its picture is. */
+  readonly fine?: number;
+  /** Turns its upper edge in by this much, in metres, so that it shows how thick it is. */
+  readonly lip?: number;
 }
 
 /** Makes something that wraps both legs, such as hose. */
 export function leggings(s: Sculpt, m: Measures, options: LeggingOptions): void {
-  const { painter, finish, from = 0.06, to = 0.86, grow = 0, rows = 7 } = options;
+  const { painter, finish, from = 0.06, to = 0.86, grow = 0, rows = 7, fine = 1, lip } = options;
   const more = typeof grow === 'number' ? () => grow : grow;
-  const worn = patch(20, (to - from) * PIXELS.body, painter, finish);
+  const worn = patch(20 * fine, (to - from) * PIXELS.body * fine, painter, finish);
   const rings: Ring[] = [];
   for (const y of limbRows(from, to, rows, JOINT.knee, KNEE.reach)) {
     rings.push(legRing(m, y, more(y)));
   }
+  if (lip && !s.far) rings.push(legRing(m, to - 0.001, more(to) - lip));
   for (const side of SIDES) {
     const layer = { around: `leg${side}`, thick: more };
     s.cover(layer, from, to);
@@ -616,8 +626,10 @@ export function hands(
   grow = 0,
   /** Fingers painted in their own way, and the size of their picture in pixels. */
   own?: { readonly painter: Painter; readonly size: readonly [number, number] },
+  /** How many times as fine as usual the picture of the palm is. */
+  fine = 1,
 ): void {
-  const palm = patch(14, 9, painter, finish);
+  const palm = patch(14 * fine, 9 * fine, painter, finish);
   const finger = own ? patch(...own.size, own.painter) : patch(7, 9, painter, finish);
   const k = handSize(m);
   const g = grow;
@@ -745,22 +757,34 @@ const FOOT: readonly (readonly [number, number, number, number])[] = [
   [0.18, 0.0, 0.03, 0],
 ];
 
+/** Where the sole of a shoe begins: the cosine of the angle from the top of the foot. */
+export const SOLE = -0.55;
+
 /** Makes both feet in shoes. `toe` stretches the tip. */
 export function feet(
   s: Sculpt,
   painter: Painter,
-  options: { finish?: Finish; toe?: number; grow?: number; sole?: string; thick?: number } = {},
+  options: {
+    finish?: Finish;
+    toe?: number;
+    grow?: number;
+    sole?: string;
+    thick?: number;
+    /** How many times as fine as usual its picture is. */
+    fine?: number;
+  } = {},
 ): void {
-  const { finish, toe = 0, grow = 0, sole = '#3a2a20', thick = 0.018 } = options;
+  const { finish, toe = 0, grow = 0, sole = '#3a2a20', thick = 0.018, fine = 1 } = options;
   const soleRamp = skinRamp(sole);
+  // The underside and a rim around it are the sole.
+  const isSole = (dab: Dab): boolean => Math.cos((dab.u - 0.5) * Math.PI * 2) < SOLE;
+  const paint = (dab: Dab): Rgb | null =>
+    isSole(dab) ? tone(soleRamp, 0.35 + dab.v * 0.2, dab) : painter(dab);
+  const { touch } = painter;
   const top = patch(
-    16,
-    14,
-    (dab) => {
-      // The underside and a rim around it are the sole.
-      const rim = Math.cos((dab.u - 0.5) * Math.PI * 2) < -0.55;
-      return rim ? tone(soleRamp, 0.35 + dab.v * 0.2, dab) : painter(dab);
-    },
+    16 * fine,
+    14 * fine,
+    touch ? touched(paint, (dab) => (isSole(dab) ? { high: 1.5 } : touch(dab))) : paint,
     finish,
   );
   const g = grow;
@@ -821,6 +845,8 @@ export interface SkirtOptions {
   readonly pixels?: number;
   /** How many times as fine as usual its picture is. */
   readonly fine?: number;
+  /** Turns the hem in by this much, in metres, so that it shows how thick it is. */
+  readonly lip?: number;
 }
 
 /** How far wide thighs push whatever hangs around them out at the hips, in metres from the middle. */
@@ -836,7 +862,11 @@ export function skirt(s: Sculpt, m: Measures, options: SkirtOptions): void {
   const beneath = m.spread > 0 ? m.spread * Math.max(0, 0.87 - hem) + 0.006 : 0;
   const flare = Math.max(options.flare, beneath);
   const long = top - hem;
-  const { rows = Math.max(3, Math.round(long / 0.1)), around = 26 } = options;
+  const { rows: plainRows = Math.max(3, Math.round(long / 0.1)), around = 26 } = options;
+  // The turned-in hem is one more row, below the others, with a sliver of the picture.
+  const lip = s.far ? 0 : (options.lip ?? 0);
+  const rows = plainRows + (lip ? 1 : 0);
+  const climb = (v: number): number => (lip ? Math.max(0, (v * rows - 1) / plainRows) : v);
   const waist = torsoAt(m, top, grow);
   const usual = torsoAt(m, 0.87, grow + (m.spread > 0 ? 0.016 : 0.008));
   // Wide thighs push a skirt out from the hips down.
@@ -853,7 +883,9 @@ export function skirt(s: Sculpt, m: Measures, options: SkirtOptions): void {
   s.surface(
     around,
     rows,
-    (u, v) => {
+    (u, row) => {
+      const v = climb(row);
+      const inward = lip && row * rows < 0.5 ? lip : 0;
       const y = hem + long * v;
       const gap = open ? open[1] + (open[0] - open[1]) * v : 0;
       const angle = open ? Math.PI + (u - 0.5) * 2 * (Math.PI - gap) : (u - 0.5) * Math.PI * 2;
@@ -862,9 +894,9 @@ export function skirt(s: Sculpt, m: Measures, options: SkirtOptions): void {
       return ringPoint(
         {
           y: y + Math.abs(ripple) * 0.3 * (1 - v),
-          x: swell(y, waist.x, hips.x) + ripple,
-          z: swell(y, waist.z, hips.z) + ripple,
-          back: swell(y, waist.back ?? waist.z, hips.back ?? hips.z) + ripple,
+          x: swell(y, waist.x, hips.x) + ripple - inward,
+          z: swell(y, waist.z, hips.z) + ripple - inward,
+          back: swell(y, waist.back ?? waist.z, hips.back ?? hips.z) + ripple - inward,
           square: 2.15,
         },
         angle,
@@ -873,6 +905,7 @@ export function skirt(s: Sculpt, m: Measures, options: SkirtOptions): void {
     {
       hang: hangSkirt,
       closed: !open,
+      rise: climb,
       patch: patch((options.pixels ?? 60) * fine, long * PIXELS.body * 1.1 * fine, painter, finish),
     },
   );
@@ -891,9 +924,12 @@ export function band(
     readonly thick?: number;
     /** How much lower the front hangs. */
     readonly dip?: number;
+    /** The size of its picture in pixels, all the way round and over both edges. */
+    readonly size?: readonly [number, number];
   },
 ): void {
   const { painter, finish, y, high, grow, thick = 0.012, dip = 0 } = options;
+  const { size = [48, Math.max(3, high * PIXELS.body * 1.6)] } = options;
   const low = torsoAt(m, y - high / 2, grow);
   const up = torsoAt(m, y + high / 2, grow);
   const out = (ring: Ring, more: number): Ring => ({
@@ -905,7 +941,7 @@ export function band(
   s.loft([out(low, -0.01), out(low, thick), out(up, thick), out(up, -0.01)], {
     around: 20,
     hang: hangTorso,
-    patch: patch(48, Math.max(3, high * PIXELS.body * 1.6), painter, finish),
+    patch: patch(...size, painter, finish),
     ...(dip === 0
       ? {}
       : { warp: ([px, py, pz]: Point): Point => [px, py - dip * Math.max(0, pz) * 8, pz] }),

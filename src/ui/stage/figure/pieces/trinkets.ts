@@ -2,13 +2,14 @@
  * Small things: charms and pouches on the belt, amulets and torcs at the
  * neck, and rings. Small on the road, but clear when the camera comes close.
  *
- * Depends on: body.ts, paint.ts, piece.ts, sculpt.ts, skeleton.ts.
+ * Depends on: body.ts, clothes.ts, paint.ts, piece.ts, sculpt.ts, skeleton.ts.
  */
 import { torsoAt } from '../body';
-import { fur, leather, metal, plain, ramp, tone, wood } from '../paint';
+import { creases, fur, leather, metal, near, plain, ramp, tone, wood } from '../paint';
 import { moved, pick, turned, type Piece, type Workshop } from '../piece';
-import { patch, type Hang, type Point } from '../sculpt';
+import { along, patch, type Hang, type Point } from '../sculpt';
 import { handSpace } from '../skeleton';
+import { fitting } from './clothes';
 
 const SHINY = { metal: 1 };
 /** Where the belt sits, and where its three hooks are around the body. */
@@ -26,7 +27,17 @@ function onBelt(shop: Workshop, work: (hang: string) => void): void {
   });
 }
 
-/** A leather pouch with a flap and a clasp. */
+/** How a flap bends over a pouch from behind, seen from the side: height and how far out, in metres. */
+const FLAP: readonly Point[] = [
+  [0, 0.004, 0.003],
+  [0, 0.0115, 0.018],
+  [0, 0.001, 0.041],
+  [0, -0.024, 0.0565],
+  [0, -0.05, 0.0625],
+  [0, -0.074, 0.0615],
+];
+
+/** A leather pouch with a sewn flap, closed with a strap and a stud. */
 const pouch: Piece = {
   colours: ['#6e4526', '#d0a044'],
   make: (shop, colours) => {
@@ -45,22 +56,59 @@ const pouch: Piece = {
         {
           around: 10,
           hang,
-          patch: patch(18, 9, (at) => {
-            const flap = at.v > 0.5 - Math.max(0, 0.16 - Math.abs(at.u - 0.5)) * 0.8;
-            const edge =
-              Math.abs(at.v - (0.5 - Math.max(0, 0.16 - Math.abs(at.u - 0.5)) * 0.8)) < 0.07;
-            return edge
-              ? tone(main, 0.1, at, 0)
-              : tone(main, (flap ? 0.66 : 0.46) + (at.v - 0.5) * 0.1, at, 0.3);
-          }),
+          patch: patch(
+            64,
+            36,
+            leather(hide, false, 0.44, {
+              bend: (at) => creases(at, 0.3, 0.3, 2, 12) * 0.7,
+              worn: (at) => near(at.v, 0.16, 0.14) * 0.6,
+              // The front is sewn to the back along both sides.
+              seams: (at) => [[(Math.abs(at.u - 0.5) - 0.23) * at.w]],
+            }),
+          ),
         },
       );
-      s.ball([0, -0.066, 0.06], [0.009, 0.009, 0.006], {
-        hang,
-        patch: patch(3, 3, metal(brass, { base: 0.7 }), SHINY),
-        around: 6,
-        rows: 3,
-      });
+      // Pushes the outermost points past the edge, where they turn in to show the thickness.
+      const edge = (t: number, reach: number): number => Math.min(1, t * reach);
+      const side = (u: number): number => Math.sign(u - 0.5) * edge(Math.abs(u - 0.5) * 2, 1.32);
+      const strap = 4;
+      s.surface(
+        8,
+        7,
+        (u, v) => {
+          const across = side(u);
+          const down = edge(v, 7 / 6);
+          const { y, z } = along(FLAP, down);
+          const cut = Math.abs(u - 0.5) > 0.47 || v > 0.97 ? 0.0045 : 0;
+          // Rounded at its lower corners, and bent back at the sides like what it covers.
+          const short = down * down * Math.pow(Math.abs(across), 3) * 0.02;
+          return [
+            across * (0.046 + Math.sin(down * Math.PI) * 0.005),
+            y + short,
+            z - Math.pow(Math.abs(across), 4) * 0.02 * down - cut,
+          ];
+        },
+        {
+          hang,
+          across: (u) => 0.5 + side(u) / 2,
+          rise: (v) => edge(v, 7 / 6),
+          patch: patch(
+            26,
+            32,
+            leather(hide, false, 0.56, {
+              sewn: { high: 3, sides: 3 },
+              worn: (at) => near(at.v, 0.45, 0.2) * 0.6,
+              over: (at, value) => {
+                const off = Math.abs(at.x + 0.5 - at.w / 2);
+                if (off > strap || at.v < 0.3) return null;
+                if (off > strap - 1) return { shades: main, value: value - 0.36, high: 0.6 };
+                return { shades: main, value: value - 0.1, high: 2.6, rough: 0.7 };
+              },
+            }),
+          ),
+        },
+      );
+      fitting(s, 'stud', [brass, hide], hang, ([x, y, z]) => [x, y - 0.061, z + 0.0625]);
     });
   },
 };

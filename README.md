@@ -146,6 +146,7 @@ list appears in the game's credits.
 | `model.armingsword` | A one-handed sword with a fullered, tapering blade, a brass guard, a grip wound in leather cord, and a wheel pommel. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/swords.py) |
 | `model.mace` | A mace with seven pierced steel flanges, a wooden haft held by riveted straps, a leather grip, and brass fittings. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/mace.py) |
 | `model.kettlehelm` | A wide-brimmed kettle helm with a comb, a riveted band, and a rolled edge. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kettlehelm.py) |
+| `model.leather` | The hard parts of leather gear: a buckle with its tongue, a turned stud, splinted shin guards, and beaten knee caps. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/leather.py) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License

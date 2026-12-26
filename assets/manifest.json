@@ -300,6 +300,16 @@
         "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/kettlehelm.py)",
         "prompt": "A soldier's kettle helm, beaten by hand, at the level of detail of the great helm, baked onto few triangles in sharp pixels."
       }
+    },
+    {
+      "id": "model.leather",
+      "path": "models/leather.json",
+      "description": "The hard parts of leather gear: a buckle with its tongue, a turned stud, splinted shin guards, and beaten knee caps.",
+      "source": "ai",
+      "ai": {
+        "tool": "Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/leather.py)",
+        "prompt": "A buckle and stud shared by every belt, strap, and pouch, and splinted greaves with knee caps, at the level of detail of the knight's plate, baked onto few triangles in sharp pixels."
+      }
     }
   ]
 }

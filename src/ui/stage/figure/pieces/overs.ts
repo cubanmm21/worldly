@@ -6,10 +6,19 @@
  */
 import { Vector3 } from 'three';
 import { hangTorso, skirt, torso, type Measures } from '../body';
-import { cloth, leather, near, ramp, tone, type Dab, type Painter } from '../paint';
+import {
+  cloth,
+  leather,
+  near,
+  ramp,
+  tone,
+  type Dab,
+  type LeatherOptions,
+  type Painter,
+} from '../paint';
 import { pick, type Piece } from '../piece';
 import { patch, type Point, type Sculpt } from '../sculpt';
-import { belt, onBody, strip } from './clothes';
+import { belt, buckle, flatFace, onBody, strip } from './clothes';
 
 const around = (at: Dab): number => Math.abs(at.u - 0.5) * 2;
 
@@ -37,6 +46,9 @@ function over(m: Measures, places: readonly Place[], grow: number): Point[] {
   return points;
 }
 
+/** How broad straps are worked: a line of stitches along both edges. */
+const STRAP: LeatherOptions = { sewn: { sides: 4 } };
+
 /** A flat strap that lies on the body along a line. */
 function lay(
   s: Sculpt,
@@ -47,13 +59,14 @@ function lay(
 ): void {
   s.tube(line, () => [wide, 0.006], {
     hang: hangTorso,
-    patch: patch(4, 28, painter),
+    patch: patch(18, 180, painter),
     rows,
     around: 6,
-    square: 3,
-    // Its width runs across the way it goes, flat against the body.
+    square: 5,
+    across: flatFace(1 / 6),
+    // Its width runs across the way it goes, flat against the body, with its face outwards.
     side: (at, forward) =>
-      new Vector3(at.x, Math.max(0, at.y - 1.24) * 2.5, at.z).cross(forward).normalize(),
+      new Vector3(at.x, Math.max(0, at.y - 1.24) * 2.5, at.z).cross(forward).negate().normalize(),
   });
 }
 
@@ -64,7 +77,7 @@ const harness: Piece = {
   open: true,
   make: ({ sculpt: s, body: m }, colours) => {
     const [hide, brass] = [pick(colours, 0), pick(colours, 1)];
-    const strap = leather(hide, false, 0.5);
+    const strap = leather(hide, false, 0.5, STRAP);
     const middle = 1.15;
     for (const x of [-1, 1]) {
       // Over the shoulder and down to the ring, then under the arm and round.
@@ -158,19 +171,10 @@ const baldric: Piece = {
         ),
       ],
       0.019,
-      leather(hide, false, 0.62),
+      leather(hide, false, 0.56, STRAP),
       26,
     );
-    const [x, y, z] = onBody(m, 1.14, 0.12, 0.022);
-    s.block([x, y, z], [0.03, 0.026, 0.007], {
-      hang: hangTorso,
-      patch: patch(
-        4,
-        4,
-        (at) => tone(ramp(brass), at.x === 1 && at.y > 0 && at.y < 3 ? 0.08 : 0.7, at, 0),
-        { metal: 0.8 },
-      ),
-    });
+    buckle(s, m, 1.14, 0.017, brass, { angle: 0.12, size: 1.05, hide });
   },
 };
 

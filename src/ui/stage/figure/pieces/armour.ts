@@ -5,42 +5,41 @@
  *
  * Depends on: body.ts, paint.ts, piece.ts, sculpt.ts, skeleton.ts, clothes.ts.
  */
-import { armSize, band, hangSkirt, offArm, skirt, sleeves, torso, torsoAt } from '../body';
+import {
+  armSize,
+  band,
+  hangSkirt,
+  hangTorso,
+  offArm,
+  skirt,
+  sleeves,
+  torso,
+  torsoAt,
+} from '../body';
 import {
   cloth,
+  creases,
   leather,
   mail as mailPaint,
   MAIL_FINE,
   near,
+  quilting,
   ramp,
   scales,
   tone,
   type Dab,
+  type Grain,
   type Painter,
+  type Ramp,
+  type Seam,
 } from '../paint';
 import { moved, pick, turned, type Piece } from '../piece';
 import { patch } from '../sculpt';
 import { armSpace, SIDES } from '../skeleton';
-import { belt, collar, onBody, strip, tail } from './clothes';
+import { belt, buckled, collar, onBody, onTrunk, strip, tail } from './clothes';
 import { plate } from './plate';
 
 const around = (at: Dab): number => Math.abs(at.u - 0.5) * 2;
-
-/** Cloth stitched into padded channels. */
-function quilt(hex: string, wide: number, high = 0): Painter {
-  const main = ramp(hex);
-  return (at) => {
-    const across = at.x % wide;
-    const channel = across === 0 ? -0.34 : near(across, (wide + 1) / 2, wide / 2) * 0.2;
-    const stitch = high > 0 && at.y % high === 0 ? -0.2 : 0;
-    return tone(
-      main,
-      0.5 + channel + stitch + (at.v - 0.5) * 0.24 + near(around(at), 0.5, 0.14) * -0.08,
-      at,
-      0.2,
-    );
-  };
-}
 
 /** Rounded scales, each row hiding the top of the one below it. */
 function roundScales(hex: string, gap: string): Painter {
@@ -59,27 +58,59 @@ function roundScales(hex: string, gap: string): Painter {
   };
 }
 
-/** A thick quilted coat, split at the front for riding and walking. */
+/** How many times finer than usual leather and quilting are painted: about 210 pixels to the metre. */
+const FINE = 4;
+/** How far up the picture of a sleeve that ends at the wrist its elbow is. */
+const ELBOW = 0.46;
+
+/** A strip of leather sewn over an edge, `off` pixels in from it and `wide` pixels broad; null further in. */
+function binding(
+  hide: Ramp,
+  off: number,
+  wide: number,
+  along: number,
+  value: number,
+): Grain | null {
+  if (off > wide) return null;
+  if (off === wide) return { shades: hide, value: 0.08, high: 0 };
+  if (off === wide - 2) {
+    const thread = ((along % 4) + 4) % 4 < 3;
+    return { shades: hide, value: value + (thread ? 0.24 : -0.2), high: thread ? 3 : 1.6 };
+  }
+  return { shades: hide, value: value + (off === 0 ? -0.14 : 0.04), high: off === 0 ? 1.2 : 2.6 };
+}
+
+/** A thick quilted coat bound in leather, split for riding, and closed with buckled straps. */
 const gambeson: Piece = {
   colours: ['#a8472f', '#6e4526'],
   bulk: 0.018,
   make: ({ sculpt: s, body: m, covered }, colours) => {
     const [main, strap] = [pick(colours, 0), pick(colours, 1)];
-    const quilted = quilt(main, 4);
-    const dark = ramp(main);
-    const lace = ramp('#e0cfa2');
+    const hide = ramp(strap);
+    const iron = '#b9bfc4';
     torso(s, m, {
       grow: 0.018,
-      painter: (at) => {
-        const a = around(at);
-        if (a < 0.02) return at.y % 3 === 0 ? tone(lace, 0.7, at, 0) : tone(dark, 0.08, at, 0);
-        return quilted(at);
-      },
+      fine: FINE,
+      painter: quilting(main, {
+        wide: 8,
+        // It wrinkles where the belt draws it in.
+        bend: (at) => creases(at, 0.34, 0.16, 3, 2) * 0.6,
+        // The bound edge of the front, lying over the other side.
+        over: (at, value) => {
+          const from = at.x - at.w / 2 + 3;
+          return from < 0 ? null : binding(hide, from, 6, at.y, value - 0.04);
+        },
+      }),
     });
     sleeves(s, m, {
       to: 0.42,
       grow: 0.012,
-      painter: quilt(main, 3, 5),
+      fine: FINE,
+      painter: quilting(main, {
+        wide: 8,
+        bend: (at) => creases(at, ELBOW, 0.2, 4, 1),
+        over: (at, value) => binding(hide, Math.max(0, at.y - 3), 6, at.x, value),
+      }),
     });
     skirt(s, m, {
       hem: 0.56,
@@ -87,42 +118,123 @@ const gambeson: Piece = {
       grow: 0.018,
       waves: [0.006, 8],
       open: [0.02, 0.26],
-      painter: (at) => (at.y < 2 ? tone(dark, 0.25 + at.y * 0.2, at, 0) : quilt(main, 4)(at)),
+      fine: FINE,
+      lip: 0.007,
+      painter: quilting(main, {
+        wide: 8,
+        over: (at, value) => {
+          const side = Math.min(at.x, at.w - 1 - at.x);
+          return side < at.y
+            ? binding(hide, side, 5, at.y, value)
+            : binding(hide, at.y, 5, at.x, value);
+        },
+      }),
     });
-    if (!covered) belt(s, m, 0.022, strap, { metal: '#b9bfc4' });
-    collar(s, quilt(main, 3), { high: 1.392, wide: 0.076 });
+    if (!covered) {
+      for (const y of [1.03, 1.12, 1.21]) {
+        buckled(s, {
+          on: onTrunk(m, y, 0, 0.02),
+          hang: hangTorso,
+          long: 0.115,
+          high: 0.024,
+          metal: iron,
+          hide: strap,
+        });
+      }
+      belt(s, m, 0.022, strap, { metal: iron });
+    }
+    collar(s, quilting(main, { wide: 8 }), { high: 1.392, wide: 0.076, fine: FINE });
   },
 };
 
-/** A close vest of thick leather, laced up the front, with a short split skirt. */
+/** Half the opening of a jerkin, and how far its facing reaches from the middle, in pixels. */
+const LACED = { open: 6, eyelet: 10, facing: 14 } as const;
+/** How many pixels there are from one crossing of its lace to the next. */
+const CROSSING = 11;
+
+/** The laced front of a jerkin: a cord crossing over the gap, through eyelets in a doubled edge. */
+function lacing(at: Dab, hide: Ramp, value: number): Grain | null {
+  const from = at.x + 0.5 - at.w / 2;
+  const far = Math.abs(from);
+  if (far > LACED.facing) return null;
+  // Two cords, one leaning each way.
+  const rise = (((at.y % CROSSING) + 0.5) / CROSSING) * 2 - 1;
+  const lean = from / LACED.eyelet;
+  const corded =
+    far <= LACED.eyelet && Math.min(Math.abs(rise - lean), Math.abs(rise + lean)) < 0.17;
+  if (corded) {
+    const above = Math.abs(rise - lean) < 0.17;
+    return { shades: hide, value: (above ? 0.98 : 0.84) - (at.y & 1) * 0.08, high: above ? 4 : 3 };
+  }
+  if (far <= LACED.open) return { shades: hide, value: far > LACED.open - 1 ? 0.02 : 0.1, high: 0 };
+  if (far > LACED.eyelet - 1.6 && far < LACED.eyelet + 1.6 && Math.abs(rise) > 0.76) {
+    return { shades: hide, value: 0.04, high: 0.4 };
+  }
+  const line = Math.abs(far - LACED.facing + 1) < 0.6;
+  if (line) {
+    const thread = at.y % 4 < 3;
+    return { shades: hide, value: value + (thread ? 0.24 : -0.2), high: thread ? 2.8 : 1.4 };
+  }
+  return { shades: hide, value: value + 0.02, high: 2.4, rough: 0.7 };
+}
+
+/** A close vest of thick leather, laced up the front, with layered shoulders and a short split skirt. */
 const jerkin: Piece = {
   colours: ['#8a6a3e', '#4a3020'],
   bulk: 0.012,
   flare: 0.12,
   make: ({ sculpt: s, body: m, covered }, colours) => {
     const [main, strap] = [pick(colours, 0), pick(colours, 1)];
-    const hide = leather(main, true);
     const dark = ramp(strap);
     torso(s, m, {
       to: 1.3,
       grow: 0.012,
-      painter: (at) => {
-        const a = around(at);
-        // Laced over a gap at the front, with a seam down each side.
-        if (a < 0.05) return tone(dark, at.y % 3 === 0 ? 0.85 : 0.18, at, 0);
-        if (a < 0.075 || Math.abs(a - 0.5) < 0.012) return tone(dark, 0.4, at, 0);
-        return hide(at);
-      },
+      fine: FINE,
+      painter: leather(main, true, 0.5, {
+        bend: (at) => creases(at, 0.36, 0.15, 3, 4) * (0.35 + around(at) * 0.65),
+        worn: (at) => near(around(at), 0.24, 0.16) * near(at.v, 0.72, 0.22) * 0.6,
+        // A seam down each side, one shaping the chest, and one across the back of the shoulders.
+        seams: (at) => {
+          const a = around(at);
+          const half = at.w / 2;
+          const list: Seam[] = [[(0.5 - a) * half, at.y]];
+          if (at.v > 0.36) list.push([(a - 0.2 - (at.v - 0.36) * 0.34) * half, at.y]);
+          if (a > 0.5) list.push([at.y - at.h * 0.78, at.x]);
+          else if (a > 0.2 && at.v < 0.4) list.push([at.y - at.h * 0.36, at.x]);
+          return list;
+        },
+        over: (at, value) => lacing(at, dark, value),
+      }),
     });
-    // Caps over the shoulders.
-    sleeves(s, m, { to: 0.07, grow: 0.012, rows: 4, painter: hide });
+    // Two caps over the shoulders, the upper one lying on the lower.
+    const caps = [
+      { to: 0.074, grow: 0.0075, rows: 4 },
+      { to: 0.04, grow: 0.012, rows: 3 },
+    ];
+    for (const cap of caps) {
+      sleeves(s, m, {
+        ...cap,
+        fine: FINE,
+        painter: leather(main, false, 0.53, {
+          sewn: { low: 6 },
+          worn: (at) => near(at.v, 0.5, 0.3) * 0.5,
+        }),
+      });
+    }
     skirt(s, m, {
       hem: 0.66,
       flare: 0.04,
       grow: 0.012,
       waves: [0.003, 6],
       open: [0.02, 0.2],
-      painter: hide,
+      fine: FINE,
+      lip: 0.005,
+      painter: leather(main, false, 0.5, {
+        sewn: { low: 3, sides: 3 },
+        bend: (at) => creases(at, 0.8, 0.3, 2, 9) * 0.5,
+        // Cut in panels, so that it falls well.
+        seams: (at) => [0.18, 0.36, 0.5, 0.64, 0.82].map((u): Seam => [(at.u - u) * at.w, at.y]),
+      }),
     });
     if (!covered) belt(s, m, 0.014, strap);
   },
