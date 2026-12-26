@@ -255,7 +255,18 @@
           "at": {
             "settlement": "ashfield",
             "thing": "well"
-          }
+          },
+          "view": {
+            "from": {
+              "settlement": "ashfield",
+              "at": [23, 208]
+            },
+            "high": 1,
+            "aim": 4.5,
+            "lens": 22,
+            "drift": 0.15
+          },
+          "stays": 6
         }
       ]
     },
@@ -460,6 +471,42 @@
         }
       ],
       "sceneId": "hollow-before"
+    },
+    {
+      "id": "over-the-rim",
+      "when": [
+        {
+          "quest": "the-silent-village",
+          "stage": "the-rim"
+        },
+        {
+          "near": {
+            "site": "rooks-hollow",
+            "spot": "rim"
+          },
+          "within": 7
+        }
+      ],
+      "effects": [
+        {
+          "film": "A bowl in the ground, and in it a village.",
+          "at": {
+            "site": "rooks-hollow",
+            "spot": "by-the-fire"
+          },
+          "view": {
+            "from": {
+              "site": "rooks-hollow",
+              "spot": "rim"
+            },
+            "high": 4.5,
+            "aim": 1,
+            "lens": 36,
+            "drift": 0.3
+          },
+          "stays": 7
+        }
+      ]
     },
     {
       "id": "battle-dawn",

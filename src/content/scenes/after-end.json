@@ -38,10 +38,40 @@
               "setFlag": "a5-prologue-over"
             },
             {
-              "film": "No one is coming. No one knows you were here."
+              "film": "No one is coming. No one knows you were here.",
+              "at": {
+                "settlement": "ashfield",
+                "thing": "well"
+              },
+              "view": {
+                "from": {
+                  "settlement": "ashfield",
+                  "at": [9, -13]
+                },
+                "high": 1.1,
+                "aim": 1.6,
+                "lens": 30,
+                "drift": 0.12
+              },
+              "stays": 7
             },
             {
-              "film": "The fire does not care."
+              "film": "The fire does not care.",
+              "at": {
+                "settlement": "ashfield",
+                "thing": "well"
+              },
+              "view": {
+                "from": {
+                  "settlement": "ashfield",
+                  "at": [23, 208]
+                },
+                "high": 1,
+                "aim": 4.5,
+                "lens": 22,
+                "drift": 0.15
+              },
+              "stays": 8
             },
             {
               "endPrologue": true

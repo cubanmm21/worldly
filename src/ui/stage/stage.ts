@@ -981,7 +981,7 @@ export class Stage {
       drift: view.drift,
     };
     // Clouds hide the way there. From then on one picture simply follows the other.
-    if (wasOn && shot) this.#rig.film(shot);
+    if (wasOn && shot) this.#rig.followWith(this.#filmed, shot);
     else this.#rig.cutTo(this.#filmed, shot);
   }
 

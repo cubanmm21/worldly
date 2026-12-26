@@ -517,6 +517,18 @@ describe('a film', () => {
     run(rig, 3);
     expect(rig.isFilming).toBe(false);
   });
+
+  it('opens on the second picture if the first was passed over behind the clouds', () => {
+    const rig = newRig();
+    run(rig, 1);
+    rig.cutTo(view.aim, view);
+    const second = { ...view, lens: 40 };
+    rig.followWith(view.aim, second);
+    run(rig, 3);
+    expect(rig.camera.fov).toBe(40);
+    rig.followWith(view.aim, view);
+    expect(rig.camera.fov).toBe(18);
+  });
 });
 
 describe('looking at something', () => {

@@ -485,7 +485,16 @@ export class CameraRig {
     };
   }
 
-  /** Stands where a film wants it at once, as one picture follows another. Without a view it is itself again. */
+  /**
+   * One picture of a film follows another at once. While clouds still close before the first, they
+   * open on the later one instead.
+   */
+  followWith(target: Vector3, view: FilmView): void {
+    if (this.#jump) this.cutTo(target, view);
+    else this.film(view);
+  }
+
+  /** Stands where a film wants it at once. Without a view it is itself again. */
   film(view: FilmView | undefined): void {
     this.#film = view;
     this.#filmed = 0;
