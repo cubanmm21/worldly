@@ -226,6 +226,15 @@ export class CaveView {
     /** Stones of the face: the same bulge wherever two pieces of it meet. */
     const bulge = (x: number, z: number, row: number): number =>
       row === 0 ? 0 : (hash(Math.round(x * 1.7), Math.round(z * 1.7), row) - 0.35) * FACE.out;
+    /** The way into the room from a spot on its edge. Neighbours agree on it, so no crack opens. */
+    const inward = (x: number, z: number): Edge => {
+      const away = (px: number, pz: number): number =>
+        land.sites.caveAt(px, pz)?.hollow.roofed ?? 0;
+      const dx = away(x - FACE.step, z) - away(x + FACE.step, z);
+      const dz = away(x, z - FACE.step) - away(x, z + FACE.step);
+      const long = Math.hypot(dx, dz) || 1;
+      return [dx / long, dz / long];
+    };
     const wall = (a: Edge, b: Edge): void => {
       const [dx, dz] = [b[0] - a[0], b[1] - a[1]];
       const long = Math.hypot(dx, dz);
@@ -233,13 +242,12 @@ export class CaveView {
       // Where a cutting meets the rooms there is the way in, and no wall.
       const middle = land.sites.caveAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)?.hollow;
       if (!middle || middle.open < 0.5) return;
-      // The room lies to the right of the way from a to b.
-      const [nx, nz] = [-dz / long, dx / long];
       const first = positions.length / 3;
       for (let row = 0; row <= FACE.rows; row++) {
         for (const [x, z] of [a, b]) {
           const hollow = land.sites.caveAt(x, z)?.hollow;
           const floor = hollow?.floor ?? 0;
+          const [nx, nz] = inward(x, z);
           const out = bulge(x, z, row);
           const y = floor - 0.15 + ((CUT + 0.4) * row) / FACE.rows;
           positions.push(x + nx * out - left, y, z + nz * out - top);

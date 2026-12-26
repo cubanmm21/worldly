@@ -159,10 +159,14 @@ export function patch(site: Site, radius: number, tints: readonly [string, strin
   for (let ring = 0; ring < last; ring++) {
     for (let i = 0; i < sides; i++) {
       const roll = hash(i, ring, salt + 5);
-      const tint = [tints[0], roll > 0.6 ? tints[1] : tints[0], tints[1], TRODDEN][ring] ?? TRODDEN;
+      const tint =
+        [tints[0], tints[0], roll > 0.5 ? tints[0] : tints[1], roll > 0.5 ? tints[1] : TRODDEN][
+          ring
+        ] ?? TRODDEN;
+      const uneven = ring < 2 ? 0.03 : 0.1;
       m.quad(at(ring + 1, i), at(ring + 1, i + 1), at(ring, i + 1), at(ring, i), {
         skin: 'plain',
-        tint: darker(tint, 0.9 + hash(i, ring, salt + 3) * 0.14),
+        tint: darker(tint, 0.97 - uneven / 2 + hash(i, ring, salt + 3) * uneven),
       });
     }
   }
@@ -225,14 +229,14 @@ export function nest(site: Site, x: number, z: number, size = 1): void {
     );
     m.lathe(
       [
-        [0.52 * size, 0.1],
-        [0.44 * size, 0.23],
-        [0.2 * size, 0.29],
+        [0.64 * size, 0.08],
+        [0.56 * size, 0.2],
+        [0.3 * size, 0.31],
         [0.001, 0.3],
       ],
       8,
       { skin: 'felt', tint: site.pick(HIDES), low: 0.8 },
-      { squash: 0.6 },
+      { squash: 0.64, boxy: 2.8 },
     );
     m.at(0.3 * size, 0.16, 0.1, 0.4, () =>
       m.box(0, 0, 0, 0.34 * size, 0.1, 0.42 * size, { skin: 'cloth', tint: site.pick(RAGS) }),
