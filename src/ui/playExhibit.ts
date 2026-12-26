@@ -281,6 +281,8 @@ function onOpenGround(made: GameState, query: URLSearchParams, hour: number): Ga
     for (let dz = -to; dz <= to; dz += step) {
       if (Math.hypot(dx, dz) < from) continue;
       const [x, z] = [plan.x + dx, plan.z + dz];
+      // Clear of every settlement, whose walls would be in the way.
+      if (land.towns.some((town) => land.metresTo(town, x, z) < FIELD * 2)) continue;
       const middle = land.heightAt(x, z);
       let rough = 0;
       for (let i = 0; i < 16; i++) {
