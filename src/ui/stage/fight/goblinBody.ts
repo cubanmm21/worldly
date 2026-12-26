@@ -783,7 +783,44 @@ function crest(s: Sculpt, looks: GoblinLooks): void {
       },
     );
   }
+  if (!hatted) mop(s, looks, singed, paint(21));
   quills(s, looks, hatted, singed);
+}
+
+/** Rows of bristles from side to side of the head, so that the crest is thick from the front too. */
+function mop(
+  s: Sculpt,
+  looks: GoblinLooks,
+  singed: number,
+  paint: Parameters<typeof fringe>[2]['paint'],
+): void {
+  const top = hull(SKULL, 2);
+  for (let row = 0; row < 5; row++) {
+    const along = 0.6 - row * 0.1;
+    const wide = 0.075 + Math.min(row, 2) * 0.018;
+    fringe(
+      s,
+      (u) => {
+        // Burnt off on one side, the rest crowds to the other.
+        const aside = singed === 0 ? (u - 0.5) * 2 : -singed * u;
+        const [x, y, z] = top.point(0.5 + aside * wide, along);
+        return {
+          at: [x, y + JOINT.head - 0.006, z],
+          out: [aside * 0.55, 0.9, 0],
+          lie: [0, 0.1, -0.35 - row * 0.12],
+        };
+      },
+      {
+        paint,
+        round: 0.14,
+        long: (0.115 + (row === 1 || row === 2 ? 0.025 : 0)) * looks.mane,
+        lift: 1,
+        wild: 0.5,
+        pieces: 7,
+        hang: 'head',
+      },
+    );
+  }
 }
 
 /** Stiff quills that stand up out of the bristles, from between the eyes to the loins. */

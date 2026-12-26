@@ -15,6 +15,7 @@ import { leaf } from '../animal/dogForm';
 import { cloth, plain, ramp, tone, wood, type Painter } from '../figure/paint';
 import { patch, type Hang, type Point, type Sculpt } from '../figure/sculpt';
 import { gripSpace, SIDES, sign, type Side } from '../figure/skeleton';
+import { tilingNoise } from '../pixels';
 import { hash } from '../random';
 
 /** What a goblin is among the others, which its body, gear, and way of fighting follow. */
@@ -50,7 +51,7 @@ export const REACHES: Readonly<Partial<Record<Rank, readonly [up: number, down: 
 export const BOTH_HANDS: ReadonlySet<Rank> = new Set(['cleavers', 'drum']);
 
 const IRON = '#8b8f96';
-const RUST = ramp('#8a4a2a');
+const RUST = ramp('#6b4a38');
 const BRASS = '#c89a44';
 const ROPE = ramp('#a08a5a');
 
@@ -62,8 +63,10 @@ const blade = (wide: number, high: number, keen = true): ReturnType<typeof patch
     high,
     (at) => {
       if (keen && at.u > 0.4 && at.u < 0.6) return tone(shades, 0.95, at, 0);
-      const spot = hash(at.x >> 1, at.y >> 1, 23);
-      return spot > 0.78 ? tone(RUST, 0.45, at) : tone(shades, 0.4 + spot * 0.2, at, 0.1);
+      const cloud = tilingNoise(at.u * 6, at.v * 6, 6, 23) + (hash(at.x, at.y, 23) - 0.5) * 0.3;
+      return cloud > 0.62
+        ? tone(RUST, 0.3 + cloud * 0.2, at, 0.1)
+        : tone(shades, 0.32 + cloud * 0.35, at, 0.1);
     },
     { metal: 0.75 },
   );
