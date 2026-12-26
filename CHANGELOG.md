@@ -61,6 +61,7 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- A finely made great helm and heater shield, and finer mail hoods (M1-14).
 - A full suit of plate for the knight, finely made in Blender and laid around every
   build, over a padded coat and mail (M1-14).
 - Hands close around what they hold, and both stay on a two-handed weapon through a

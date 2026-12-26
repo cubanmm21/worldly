@@ -141,6 +141,8 @@ list appears in the game's credits.
 | `reference.longsword` | The quality bar for gear, for whoever makes more of it; not shown in the game. In each pair, the first longsword on the left and the one the owner approved on the right. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py) |
 | `model.longsword` | A longsword with a fullered blade, a brass guard with turned rings, a grip wound in leather cord, and a wheel pommel. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/longsword.py) |
 | `model.plate` | The plates of a knight's suit, laid flat: breast, plackart, back, hoops, tassets, collar, shoulders, arms, gauntlets, legs, and shoes, with flutes, gilt borders, rivets, and buckled straps. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/plate.py) |
+| `model.greathelm` | A great helm of riveted steel plates that lap over each other, with holes for breath and a gilt cross that frames the slits for the eyes. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/greathelm.py) |
+| `model.heater` | A curved heater shield with raised, painted arms on a patterned field, a studded iron rim, a quilted pad, and a hand strap. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/heater.py) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License

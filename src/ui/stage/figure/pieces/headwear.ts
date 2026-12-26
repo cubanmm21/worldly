@@ -1,14 +1,16 @@
 /**
  * Hats, hoods, and helmets.
  *
- * Depends on: skull.ts, paint.ts, piece.ts, sculpt.ts.
+ * Depends on: skull.ts, fur.ts, models.ts, paint.ts, piece.ts, sculpt.ts.
  */
 import { headAt } from '../skull';
+import { partNames, partsOf } from '../models';
 import { frosted, furTrim, pelt } from '../fur';
 import {
   cloth,
   leather,
   mail as mailPaint,
+  MAIL_FINE,
   metal,
   near,
   plain,
@@ -32,7 +34,12 @@ interface CowlOptions {
   /** Colour of the rolled edge around the face. */
   readonly rim?: Painter;
   readonly rimSize?: number;
+  /** Times finer than cloth it is painted. */
+  readonly fine?: number;
 }
+
+/** Mail: how it shines, and how finely it is painted. */
+const MAIL = { finish: { metal: 0.55 }, fine: MAIL_FINE } as const;
 
 /** Half the opening for the face, in radians, by height above the chin. */
 const opening = (y: number): number => {
@@ -46,7 +53,7 @@ const opening = (y: number): number => {
 
 /** Makes a hood or coif: closed over the crown, open at the face. */
 function cowl(s: Sculpt, options: CowlOptions): void {
-  const { painter, finish, grow, forward = 0, point = 0, rim, rimSize = 0.011 } = options;
+  const { painter, finish, grow, forward = 0, point = 0, rim, rimSize = 0.011, fine = 1 } = options;
   const low = 1.34;
   const high = 1.747 + grow;
   const place = (y: number, angle: number): Point => {
@@ -70,7 +77,7 @@ function cowl(s: Sculpt, options: CowlOptions): void {
       if (v > 0.99) return [0, high + point * 0.5, -0.012 - point];
       return place(y, angle);
     },
-    { hang: ([, y]) => neckHang(y), patch: patch(60, 26, painter, finish) },
+    { hang: ([, y]) => neckHang(y), patch: patch(60 * fine, 26 * fine, painter, finish) },
   );
   if (!rim) return;
   // A rolled edge gives the cloth its thickness.
@@ -103,9 +110,11 @@ const neckHang = (y: number): readonly (readonly [string, number])[] => {
 function mantle(
   s: Sculpt,
   painter: Painter,
-  options: { finish?: Finish; hem?: number; wide?: number },
+  options: { finish?: Finish; hem?: number; wide?: number; fine?: number },
 ): void {
-  const { finish, hem = 1.16, wide = 0.262 } = options;
+  const { finish, hem = 1.16, wide = 0.262, fine = 1 } = options;
+  // Whatever closes around the neck is under it.
+  s.cover({ around: 'neck', thick: () => Infinity }, hem, 1.42);
   s.surface(
     26,
     6,
@@ -121,7 +130,7 @@ function mantle(
       const z = 0.078 + (0.168 - 0.078) * out + ripple;
       return [Math.sin(angle) * x, y - Math.abs(Math.cos(angle)) * 0.03 * t, Math.cos(angle) * z];
     },
-    { hang: mantleHang, closed: true, patch: patch(60, 14, painter, finish) },
+    { hang: mantleHang, closed: true, patch: patch(60 * fine, 14 * fine, painter, finish) },
   );
 }
 const mantleHang: Hang = ([x, y]) => {
@@ -183,12 +192,11 @@ const coif: Piece = {
   hides: ['ears'],
   make: ({ sculpt: s }, colours) => {
     const [steel, trim] = [pick(colours, 0), pick(colours, 1)];
-    const finish = { metal: 0.55 };
-    mantle(s, mailPaint(steel, 0.46, trim), { finish, hem: 1.225, wide: 0.225 });
+    mantle(s, mailPaint(steel, 0.36, trim, 5), { ...MAIL, hem: 1.225, wide: 0.225 });
     cowl(s, {
       grow: 0.014,
-      painter: mailPaint(steel, 0.5),
-      finish,
+      painter: mailPaint(steel, 0.38),
+      ...MAIL,
       rim: leather('#6e4526', false, 0.55),
       rimSize: 0.009,
     });
@@ -450,55 +458,9 @@ const greatHelm: Piece = {
   hides: ['face'],
   make: ({ sculpt: s }, colours) => {
     const [steel, brass] = [pick(colours, 0), pick(colours, 1)];
-    const main = ramp(steel);
-    const shiny = metal(steel, { base: 0.55 });
-    const slit = (y: number): boolean => Math.abs(y - 1.543) < 0.011;
-    const painter: Painter = (at) => {
-      const y = 1.335 + at.v * 0.455;
-      const a = Math.abs(at.u - 0.5) * 2;
-      if (slit(y) && a > 0.03 && a < 0.36) return [16, 12, 18];
-      if (y > 1.4 && y < 1.5 && a > 0.07 && a < 0.27 && at.y % 3 === 0 && at.x % 3 === 0)
-        return [24, 18, 24];
-      if (Math.abs(y - 1.6) < 0.007) return tone(main, 0.2, at, 0);
-      if (Math.abs(y - 1.625) < 0.008) return tone(main, at.x % 4 === 0 ? 1 : 0.6, at, 0);
-      return shiny(at);
-    };
-    s.loft(
-      [
-        { y: 1.335, x: 0.15, z: 0.175, back: 0.15 },
-        { y: 1.42, x: 0.162, z: 0.192, back: 0.17 },
-        { y: 1.54, x: 0.17, z: 0.19, back: 0.182 },
-        { y: 1.62, x: 0.17, z: 0.178, back: 0.182 },
-        { y: 1.735, x: 0.146, z: 0.146, back: 0.156 },
-        { y: 1.772, x: 0.128, z: 0.128, back: 0.136 },
-        { y: 1.79, x: 0, z: 0 },
-      ],
-      { around: 22, hang: 'head', patch: patch(64, 42, painter, { metal: 1 }) },
-    );
-    const gold = patch(4, 24, metal(brass, { base: 0.62 }), { metal: 1 });
-    s.tube(
-      [
-        [0, 1.345, 0.178],
-        [0, 1.43, 0.195],
-        [0, 1.54, 0.193],
-        [0, 1.63, 0.18],
-        [0, 1.74, 0.148],
-      ],
-      () => [0.013, 0.007],
-      { hang: 'head', patch: gold, rows: 8, around: 4 },
-    );
-    for (const y of [1.522, 1.566]) {
-      s.tube(
-        [-1.15, -0.6, 0, 0.6, 1.15].map((a): Point => [
-          Math.sin(a) * 0.171,
-          y,
-          Math.cos(a) * 0.194,
-        ]),
-        () => [0.0075, 0.006],
-        { hang: 'head', patch: gold, rows: 10, around: 4, side: [0, 1, 0] },
-      );
-    }
-    mantle(s, mailPaint(steel, 0.44, brass), { finish: { metal: 0.55 }, hem: 1.21, wide: 0.24 });
+    const put = partsOf(s, 'model.greathelm', colours);
+    for (const name of partNames('model.greathelm')) put(name, 'head');
+    mantle(s, mailPaint(steel, 0.36, brass, 5), { ...MAIL, hem: 1.21, wide: 0.24 });
   },
 };
 

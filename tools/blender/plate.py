@@ -317,19 +317,14 @@ for p in plates:
 N, A = kit.bake(sc, lows, highs, size, alone=True, reach=0.02, lift=0.006)
 curve, lean = kit.curves(N), kit.leans(N)
 H = size[1]; tones = np.zeros((H, W)); zones = np.zeros((H, W), np.uint8)
-long = np.repeat(rng.random((H // 24 + 1, W)), 24, 0)[:H]      # polishing marks run up a plate
+long = kit.streaks(rng, size)
 for p in plates:
     x0, y0, x1, y1 = rects[p.name]
     uu, vv = np.meshgrid((np.arange(x1 - x0) + 0.5) / (x1 - x0), 1 - (np.arange(y1 - y0) + 0.5) / (y1 - y0))
     px, py, d = p.place(uu, vv)
     zone = p.zone(px, py, d) if p.zone else np.zeros_like(uu)
     cut = np.s_[y0:y1, x0:x1]
-    base = np.choose(zone, [0.64, 0.60, 0.42])
-    t = base + np.clip(curve[cut] * 0.85, -0.30, 0.28) - (1 - A[cut]) * 0.70 + (long[cut] - 0.5) * 0.06
-    t = np.where(zone == HIDE, t + (rng.random(t.shape) - 0.5) * 0.14, t)
-    # Dirt gathers along every step between two materials, as it does behind a border.
-    step = (np.abs(np.gradient(zone.astype(float), axis=0)) + np.abs(np.gradient(zone.astype(float), axis=1))) > 0
-    t = np.where(step & (zone == STEEL), t - 0.22, t)
+    t = kit.paint(rng, long[cut], curve[cut], A[cut], zone, [0.64, 0.60, 0.42], (HIDE,))
     if p.shade: t = t - 0.5 * p.shade(px, py, d)
     tones[cut] = np.clip(t, 0, 1); zones[cut] = zone
 parts = []
