@@ -38,9 +38,11 @@ on. Its foundation is laid first (M1-20): who speaks, and whom the world remembe
 3. **Ties between them** (proposed): each pair may pick how they know each other: siblings, old
    friends, rivals, one in the other's debt. Conversations can use it.
 4. The game begins when all are ready. All of them have lived in Ashfield all their lives, so all
-   walk in on the same road, and **the Prologue happens to all of them**, not to the host alone.
+   walk in on the same road, and **all of them live through the Prologue**. Its warrant falls on the main
+   player.
 
-"Host" then only means whose machine keeps the campaign.
+"Host" then only means whose machine keeps the campaign, and whom the main story hunts. It gives no
+other say.
 
 ## Reputation: whom the world remembers
 
@@ -70,8 +72,13 @@ given that you can do things in the world and have a bounty and story line to cl
 - Each can be **cleared by a story**, never only by a fee: find the witness, make it good, catch who
   really did it, win a pardon, or live with it.
 - Friends can help with that story, take the blame, or make it worse.
-- The warrant after the Prologue is the first and greatest of them, by the same rules. It is part
-  of [the fugitive](ashfield.md#the-fugitive), and only the main story ends it.
+- **The main story puts the first and greatest bounty on the main player's head** (the owner,
+  2026-12-26): the warrant after the Prologue. It works by the same rules, is part of the fugitive's
+  life in [Ashfield](ashfield.md), and only the main story ends it. So every campaign has a bounty
+  from early on, and the system must be there by then.
+- In co-op the warrant names the main player alone. Friends lived through the same night, but are
+  not wanted for it (proposed). They can go where the main player cannot: into a guarded town, to a
+  shop, to a witness. Whoever is seen helping may end up with a bounty of their own.
 
 ## How it works
 

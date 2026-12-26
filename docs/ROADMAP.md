@@ -77,7 +77,7 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-18 | Lineage instead of homeland: the hero has lived in Ashfield all their life. New words for the step in creation and for every background, and an opening that fits someone who is at home there (see [starting](design/starting.md#lineage-not-homeland)). Written with the owner | M1-16 | todo |
 | M1-19 | The dialogue camera: over the shoulder or wherever both speakers are seen best, worked out for each spot, with changes between the speakers; and mouths that move while people talk. Asked for by the owner, 2026-12-26 | M1-15 | in progress |
 | M1-20 | Conversations know who speaks and what was said: a speaker for each conversation, one-time choices as a mark in the data, and a memory of who made which. The foundation of [co-op](design/coop.md), and useful alone: nobody repeats themselves | M1-19 | todo |
-| M1-21 | Reputation: people, places, and factions remember each character they dealt with, and the Company as a whole; word travels; it shows in what people say and do. Bounties on a character or the Company, each with a story to clear it. Starts with its design doc, from the outline in [co-op](design/coop.md#reputation-whom-the-world-remembers) | M1-20 | todo |
+| M1-21 | Reputation: people, places, and factions remember each character they dealt with, and the Company as a whole; word travels; it shows in what people say and do. Bounties on a character or the Company, each with a story to clear it. Needed by the time the Prologue ends (M1-13), whose warrant is the first of them. Starts with its design doc, from the outline in [co-op](design/coop.md#reputation-whom-the-world-remembers) | M1-20 | todo |
 
 ## M3: Fight
 
