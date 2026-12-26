@@ -150,6 +150,9 @@ The opening can be skipped with any key.
 
 ## While playing
 
+Settings carry the names players know from other games (Depth of Field, Bloom, Shadow
+Quality), with no explanations beside them (the owner's word, 2026-12-26).
+
 **Esc** opens a menu: resume, character, settings, and leave to the main menu
 (which saves). By the owner's choice the clock keeps running while menus are
 open; this may change once there are dangers in the world.

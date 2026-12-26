@@ -64,6 +64,7 @@ Rules:
 - The edge of the world no longer shows beside the map (M1-09).
 
 ### Changed
+- Settings have their usual names and are grouped into Audio, Interface, Display, and Graphics (M1-06).
 - People's faces have real relief, finer eyes, and proper beards; hands have
   fingers; bodies, necks, and joints are better shaped (M1-08).
 - The view from high up is now a flat parchment map instead of a far 3D view.
