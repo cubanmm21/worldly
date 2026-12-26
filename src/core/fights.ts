@@ -6,15 +6,15 @@
  * The stage plays what happened. It asks `newsOf` for it, which is never saved:
  * whoever loads a game sees the fight as it stands.
  *
- * Depends on: fight/ (the rules), appearance.ts (what people wear), bands.ts,
- * effects.ts (experience), ids.ts, land.ts, medicine.ts, party.ts, passTime.ts, schema.ts, time.ts, turn.ts;
+ * Depends on: fight/ (the rules), companions.ts, gear.ts (what people wear), bands.ts,
+ * applyEffects.ts (experience), guards.ts, scene.ts, ids.ts, land.ts, medicine.ts, party.ts, passTime.ts, schema.ts, time.ts, turn.ts;
  * state.ts and content.ts (types).
  */
-import { startingOutfit } from './appearance';
 import { distanceTo, STARTING_DISTANCE } from './bands';
-import { PLAYER_ID, type Character } from './character';
+import { PLAYER_ID } from './character';
+import { mourn } from './companions';
 import type { GameContent } from './content';
-import { awardXp } from './effects';
+import { awardXp } from './applyEffects';
 import {
   act,
   aftermath,
@@ -32,11 +32,14 @@ import {
   type Fighter,
   type Standing,
 } from './fight';
+import { outfitOf } from './gear';
+import { afterGuards, alliesAgainst, guardOf, named } from './guards';
 import { idSchema } from './ids';
 import { landOf } from './land';
 import { injure } from './medicine';
 import { partyMembers, playerOf } from './party';
 import { passTime } from './passTime';
+import { goOnAfterFight } from './scene';
 import { z } from './schema';
 import type { GameState } from './state';
 import { clockAt } from './time';
@@ -49,6 +52,9 @@ const KEPT_BY_YIELDING = 0.5;
 const HOURS_OUT_COLD = 6;
 /** How far around a spot is searched for one to stand on, in metres. */
 const SEARCH = 12;
+
+/** How far from the hero others of the party can be as a fight begins, in metres. */
+const FOLLOWS_WITHIN = 14;
 
 /** What grows or lies on a battlefield and is not part of the land: core does not know it. */
 const THINGS = {
@@ -69,6 +75,11 @@ export type Thing = z.infer<typeof thingSchema>;
 export const MAX_THINGS = 800;
 /** Schema for all of them. The reducer checks what the stage sends with it. */
 const thingsSchema = z.array(thingSchema).max(MAX_THINGS);
+
+/** Schema for where members of the party stand as a fight begins, by their IDs. */
+const placesSchema = z.record(idSchema, z.strictObject({ x: z.number(), z: z.number() }));
+/** Where members of the party stand as a fight begins, by their IDs. */
+export type Places = z.infer<typeof placesSchema>;
 
 /** Schema for the fight of a game, with the ground it is on. */
 export const gameFightSchema = z.strictObject({
@@ -134,54 +145,79 @@ export function boutOf(state: GameState, content: GameContent): Bout | undefined
   return { fight, content, field: fieldOf(state, fight.centre, things) };
 }
 
-/** What a member of the party wears and carries. */
-function outfitOf(character: Character): ReturnType<typeof startingOutfit> {
-  const { classId, cultureId, appearance } = character;
-  return startingOutfit(classId, cultureId, appearance.cloth);
+/** What one of some people carries of what all have, by their place among them from 0. */
+function shareOf(all: number, i: number, people: number): number {
+  return Math.floor(all / people) + (i < all % people ? 1 : 0);
+}
+
+/** Where a member of the party stands: where the stage says, if that can be, or by the hero. */
+function placeIn(state: GameState, sent: Places[string] | undefined): { x: number; z: number } {
+  const { x, z } = state.position;
+  if (!sent) return { x, z };
+  const isNear = (sent.x - x) ** 2 + (sent.z - z) ** 2 <= FOLLOWS_WITHIN ** 2;
+  return isNear && landOf(state).canStand(sent.x, sent.z) ? sent : { x, z };
 }
 
 /** Begins a fight with a band nearby. Throws if it is too far away. */
-export function startFight(turn: Turn, bandId: string, by: Beginner, sent: readonly Thing[]): void {
+export function startFight(
+  turn: Turn,
+  bandId: string,
+  by: Beginner,
+  sent: readonly Thing[],
+  sentPlaces: Places = {},
+): void {
   const { state, content, dice } = turn;
   const band = state.bands.find((b) => b.id === bandId);
   if (!band) throw new Error('There is nobody to fight.');
-  if (distanceTo(band, state) > STARTING_DISTANCE) throw new Error('That is too far away.');
+  // Whom a scene has attack is there already.
+  const called = state.call === bandId;
+  if (!called && distanceTo(band, state) > STARTING_DISTANCE)
+    throw new Error('That is too far away.');
   const things = thingsSchema.parse(sent);
+  const places = placesSchema.parse(sentPlaces);
 
   const { x, z } = state.position;
-  const party = partyMembers(state).map((member) =>
+  const guard = guardOf(content, band);
+  const members = partyMembers(state);
+  const party = members.map((member, i) =>
     characterFighter(
       content,
       member,
-      { outfit: outfitOf(member), ...state.supplies },
-      { x, z },
+      {
+        outfit: outfitOf(content, member),
+        bandages: shareOf(state.supplies.bandages, i, members.length),
+        draughts: shareOf(state.supplies.draughts, i, members.length),
+      },
+      placeIn(state, places[member.id]),
       member.id === PLAYER_ID,
     ),
   );
-  const foes = band.foes.map((f) => foeFighter(content, f.foeId, f.id, f));
+  const own = [...party, ...(guard ? alliesAgainst(turn, guard) : [])];
+  const foes = band.foes.map((f) => named(content, foeFighter(content, f.foeId, f.id, f)));
   const centre = { x: (x + band.x) / 2, z: (z + band.z) / 2 };
   const field = fieldOf(state, centre, things);
   const dark = clockAt(state.hour).isNight;
   // Whoever begins may do so before the others know they are there.
-  const [comers, watchers] = by === 'party' ? [party, foes] : [foes, party];
+  const [comers, watchers] = by === 'party' ? [own, foes] : [foes, own];
   const chance = chanceUnnoticed(comers, watchers, {
     dark,
     trees: field.standsAt(x, z) !== undefined || things.length > MANY_TREES,
     above: heightOf(field, comers) - heightOf(field, watchers),
   });
   // A band that waits in the open seldom takes anyone unawares.
-  const surprises = dice.chance(by === 'party' ? chance : chance / 2);
+  const surprises = !called && dice.chance(by === 'party' ? chance : chance / 2);
   const step = beginFight(
     {
       rng: dice.state,
       centre,
       dark,
-      fighters: [...party, ...foes],
+      fighters: [...own, ...foes],
       unnoticed: surprises ? (by === 'party' ? 'party' : 'foes') : undefined,
     },
     field,
     content,
   );
+  state.call = null;
   state.fight = { bandId, things, fight: step.fight };
   state.bands = state.bands.filter((b) => b.id !== bandId);
   NEWS.set(step.fight, step.events);
@@ -216,8 +252,10 @@ export function leaveFight(turn: Turn): void {
   const hero = fight.fighters.find((f) => f.id === PLAYER_ID);
   if (hero) {
     state.position = standNear(state, hero);
-    state.supplies = { bandages: hero.bandages, draughts: hero.draughts };
   }
+  const total = (of: (f: Fighter) => number): number =>
+    fight.fighters.reduce((sum, f) => sum + (state.party.includes(f.id) ? of(f) : 0), 0);
+  state.supplies = { bandages: total((f) => f.bandages), draughts: total((f) => f.draughts) };
   for (const { id, alive, health, injuryId } of after.party) {
     const member = state.characters[id];
     if (!member) continue;
@@ -232,8 +270,7 @@ export function leaveFight(turn: Turn): void {
       state.fallen = { hour: state.hour, to: nameOfFoe(fight, content) };
       return;
     }
-    state.party = state.party.filter((other) => other !== id);
-    notice(turn, `${member.name} is dead.`);
+    mourn(turn, member);
   }
 
   const { kind } = fight.ending ?? { kind: 'parted' };
@@ -246,7 +283,11 @@ export function leaveFight(turn: Turn): void {
     notice(turn, `You learn from it: ${after.xp} experience.`);
     awardXp(turn, after.xp);
   }
-  if (kind === 'won') {
+  const guard = guardOf(content, { id: bandId });
+  if (guard) {
+    afterGuards(turn, guard, fight.fighters, kind === 'won');
+  }
+  if (kind === 'won' && !guard) {
     const purse = content.bands[kindOf(bandId, content)]?.silver;
     const found = purse ? dice.int(purse.least, Math.max(purse.least, purse.most)) : 0;
     if (found > 0) {
@@ -259,6 +300,7 @@ export function leaveFight(turn: Turn): void {
   } else if (kind === 'yielded') {
     lose(KEPT_BY_YIELDING, (silver) => `They let you go, and keep ${silver} silver.`);
   }
+  goOnAfterFight(turn, kind === 'won');
 }
 
 /** The kind of a band, from its ID: the kind, the hour, and a number. */

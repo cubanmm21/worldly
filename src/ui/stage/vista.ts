@@ -444,6 +444,7 @@ export class Vista {
       z: z - outZ * 25,
       hour,
       residents: [],
+      isElsewhere: () => false,
       seenFrom: (px, _, pz) => Math.hypot(px - x, pz - z) + 15,
       deadline: start + BUILDING,
     });

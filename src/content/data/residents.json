@@ -4,7 +4,6 @@
     {
       "id": "miguel",
       "name": "Miguel",
-      "home": "start",
       "appearance": {
         "build": "average",
         "form": "broad",
@@ -54,24 +53,35 @@
           "colours": ["#c9a04a", "#3f7a8a"]
         }
       },
-      "day": {
-        "at": "board",
-        "aside": 1.6
-      },
-      "evening": {
-        "at": "inn",
-        "aside": -2.4
-      },
-      "sceneId": "resident-miguel",
-      "night": {
-        "at": "house",
-        "aside": 0
-      }
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "thing": "board",
+            "aside": 1.6
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": -2.4
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "house",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "resident-miguel"
+        }
+      ]
     },
     {
       "id": "angelle",
       "name": "Angelle",
-      "home": "start",
       "appearance": {
         "build": "average",
         "form": "broad",
@@ -121,24 +131,35 @@
           "colours": ["#c9a04a"]
         }
       },
-      "day": {
-        "at": "house",
-        "aside": 1.4
-      },
-      "evening": {
-        "at": "inn",
-        "aside": -1.2
-      },
-      "sceneId": "resident-angelle",
-      "night": {
-        "at": "house",
-        "aside": 0
-      }
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "building": "house",
+            "aside": 1.4
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": -1.2
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "house",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "resident-angelle"
+        }
+      ]
     },
     {
       "id": "christian",
       "name": "Christian",
-      "home": "start",
       "appearance": {
         "build": "heavy",
         "form": "broad",
@@ -188,24 +209,35 @@
           "colours": ["#5a3d26"]
         }
       },
-      "day": {
-        "at": "smith",
-        "aside": 1.8
-      },
-      "evening": {
-        "at": "inn",
-        "aside": 2.4
-      },
-      "sceneId": "resident-christian",
-      "night": {
-        "at": "smith",
-        "aside": 0
-      }
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "building": "smith",
+            "aside": 1.8
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 2.4
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "smith",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "resident-christian"
+        }
+      ]
     },
     {
       "id": "jake",
       "name": "Jake",
-      "home": "start",
       "appearance": {
         "build": "average",
         "form": "broad",
@@ -251,24 +283,35 @@
           "colours": ["#6b3a26", "#e2c078"]
         }
       },
-      "day": {
-        "at": "alchemist",
-        "aside": 1.4
-      },
-      "evening": {
-        "at": "inn",
-        "aside": 4
-      },
-      "sceneId": "resident-jake",
-      "night": {
-        "at": "alchemist",
-        "aside": 0
-      }
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "building": "alchemist",
+            "aside": 1.4
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 4
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "alchemist",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "resident-jake"
+        }
+      ]
     },
     {
       "id": "odile",
       "name": "Odile",
-      "home": "start",
       "appearance": {
         "build": "average",
         "form": "curved",
@@ -311,19 +354,31 @@
           "colours": ["#5a3a24", "#c9a24a"]
         }
       },
-      "day": {
-        "at": "inn",
-        "aside": 1.8
-      },
-      "evening": {
-        "at": "inn",
-        "aside": -3.8
-      },
-      "night": {
-        "at": "inn",
-        "aside": 0
-      },
-      "sceneId": "resident-odile"
+      "stays": [
+        {
+          "day": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 1.8
+          },
+          "evening": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": -3.8
+          },
+          "night": {
+            "settlement": "ashfield",
+            "building": "inn",
+            "aside": 0,
+            "indoors": true
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "sceneId": "resident-odile"
+        }
+      ]
     }
   ]
 }

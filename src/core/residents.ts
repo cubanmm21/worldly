@@ -1,110 +1,211 @@
 /**
- * Residents: handcrafted people who live in a certain kind of place in every
- * world, by name and with their own dialogue. The first are the owner's
- * friends in the first village (docs/design/people.md).
+ * Residents: handcrafted people, by name and with their own dialogue. Each lives
+ * anywhere in a settlement, camp, or site, keeps hours, may walk a round, and
+ * comes, goes, or says something else as the story goes on. The first are the
+ * owner's friends in the first village (docs/design/people.md). How to write
+ * one is in docs/design/narrative.md.
  *
- * Depends on: schema.ts (Zod), ids.ts, appearance.ts, land.ts, scene.ts,
- * time.ts, townPlan.ts, turn.ts, world.ts.
+ * Depends on: schema.ts (Zod), ids.ts, appearance.ts, conditions.ts, land.ts,
+ * places.ts, scene.ts, time.ts, townPlan.ts, turn.ts.
  */
 import { appearanceSchema, OUTFIT_SLOTS, wornSchema } from './appearance';
+import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
+import { isElsewhere } from './guardLog';
 import { idSchema, nameSchema } from './ids';
 import { landOf } from './land';
+import { beside, findPlace, placeFields, placeProblem, placeSchema, settlementOf } from './places';
+import type { Spot } from './places';
+import { memberOf } from './party';
 import { startScene } from './scene';
 import { z } from './schema';
 import type { GameState } from './state';
 import { clockAt } from './time';
-import { doorOf } from './townPlan';
+import { FIXTURE_KINDS, BUILDING_USES } from './townPlan';
 import type { Turn } from './turn';
 
-/** Where a resident can spend part of the day. */
-const HAUNTS = [
-  'inn',
-  'shrine',
-  'house',
-  'smith',
-  'alchemist',
-  'store',
-  'healer',
-  'well',
-  'stall',
-  'board',
-] as const;
-/** The hours of the day spent at work. The evening place comes after, then home to bed. */
+export type { Spot } from './places';
+
+/** The hours of the day spent at work. The evening comes after, then the night. */
 const WORK_FROM = 7;
 const WORK_UNTIL = 18;
 const BED_FROM = 23;
+/** Minutes of the clock that someone on a round has for each spot, unless their data says otherwise. */
+const ROUND_MINUTES = 40;
+/** How near the party must be to where someone belongs to talk to them, in metres. */
+const TALK_WITHIN = 90;
 
-/** Schema for a spot beside a building or thing. */
+/** Schema for a spot beside a building or thing of the first village. */
 export const hauntSchema = z.strictObject({
-  at: z.enum(HAUNTS).describe('The building or thing they stand by.'),
+  at: z.enum([...BUILDING_USES, ...FIXTURE_KINDS]).describe('The building or thing they stand by.'),
   aside: z.number().min(-8).max(8).describe('How far to the side of its door or front, in metres.'),
 });
+
+/** Schema for where someone spends a part of the day. */
+const staySchema = z
+  .strictObject({
+    ...placeFields,
+    patrol: z
+      .array(placeSchema)
+      .min(2)
+      .max(12)
+      .optional()
+      .describe('Instead of one place: a round of places, walked one after the other, for ever.'),
+    minutes: z
+      .int()
+      .min(5)
+      .max(600)
+      .optional()
+      .describe(
+        'For a round: minutes of the clock for each place, the way there included. 40 if left out.',
+      ),
+    indoors: z
+      .literal(true)
+      .optional()
+      .describe('They are behind the door there, so that nobody sees or talks to them.'),
+  })
+  .superRefine((stay, context) => {
+    const { patrol, minutes } = stay;
+    const message = patrol
+      ? Object.keys(placeFields).some((field) => field in stay)
+        ? 'Give either one place or a "patrol", not both.'
+        : undefined
+      : minutes !== undefined
+        ? '"minutes" only goes with "patrol".'
+        : placeProblem(stay);
+    if (message !== undefined) context.addIssue({ code: 'custom', message });
+  })
+  .describe('Where they are.');
+type Stay = z.infer<typeof staySchema>;
+
+const when = z.array(conditionSchema).min(1).optional();
 
 /** Schema for one resident. */
 export const residentSchema = z
   .strictObject({
     id: idSchema.describe('Unique resident ID.'),
     name: nameSchema.describe('Name shown to the player.'),
-    home: z.enum(['start']).describe('Which settlement: "start" is the first village.'),
     appearance: appearanceSchema,
     outfit: z.partialRecord(z.enum(OUTFIT_SLOTS), wornSchema).describe('What they wear.'),
-    day: hauntSchema.describe('Where they are by day.'),
-    evening: hauntSchema.describe('Where they are once work is done.'),
-    night: hauntSchema.describe('The door behind which they sleep.'),
-    sceneId: idSchema.describe('The dialogue that begins when the player talks to them.'),
+    stays: z
+      .array(
+        z.strictObject({
+          when: when.describe('Only while all of these hold. Always if left out.'),
+          day: staySchema.describe('Where they are by day, from 7 to 18.'),
+          evening: staySchema.optional().describe('From 18 to 23. As by day if left out.'),
+          night: staySchema.optional().describe('From 23 to 7. As in the evening if left out.'),
+        }),
+      )
+      .describe(
+        'Where they live. The first that fits counts. While none does, they are not in the world: so people arrive, leave, or move.',
+      ),
+    scenes: z
+      .array(
+        z.strictObject({
+          when: when.describe('Only while all of these hold for whoever talks to them.'),
+          sceneId: idSchema.describe('The dialogue.'),
+        }),
+      )
+      .describe(
+        'What begins when someone talks to them: the first that fits. While none does, they only greet.',
+      ),
   })
   .describe('A handcrafted person who is in every world.');
 /** A handcrafted person who is in every world. */
 export type Resident = z.infer<typeof residentSchema>;
 
-/** A spot where someone can stand, and the way they face there, as a unit vector. */
-export interface Spot {
-  readonly x: number;
-  readonly z: number;
-  readonly faceX: number;
-  readonly faceZ: number;
-}
-
 /** A resident and where they are now. */
 export interface ResidentPlace extends Spot {
   readonly resident: Resident;
-  readonly settlementId: string;
-  /** Whether they are in bed, so that nobody can see or talk to them. */
+  /** The settlement they are in, if any. */
+  readonly settlementId?: string;
+  /** Whether they are behind a door, so that nobody can see or talk to them. */
   readonly indoors: boolean;
 }
 
-/** Where every resident is at this hour. */
+/** Where every resident who is in the world is now. */
 export function residentPlaces(state: GameState, content: GameContent): ResidentPlace[] {
-  const { hour } = clockAt(state.hour);
-  const part =
-    hour >= WORK_FROM && hour < WORK_UNTIL
-      ? 'day'
-      : hour >= WORK_UNTIL && hour < BED_FROM
-        ? 'evening'
-        : 'night';
-  return Object.values(content.residents).map((resident) => {
-    const settlementId = state.world.startId;
-    const spot = hauntSpot(state, settlementId, resident[part]);
-    return { resident, settlementId, ...spot, indoors: part === 'night' };
-  });
+  return Object.values(content.residents).flatMap((r) => residentPlace(state, content, r) ?? []);
 }
 
-/** Begins the dialogue of a resident of the settlement the player is in. */
-export function talk(turn: Turn, residentId: string): void {
+/** Where a resident is now, or undefined while they are not in the world. */
+export function residentPlace(
+  state: GameState,
+  content: GameContent,
+  resident: Resident,
+): ResidentPlace | undefined {
+  if (isElsewhere(state, content, resident.id)) return undefined;
+  const stay = stayOf(state, content, resident);
+  const place = stay?.patrol ? stay.patrol[turnOfRound(state, stay)] : stay;
+  const spot = place && findPlace(state, content, place);
+  if (!stay || !place || !spot) return undefined;
+  const settlementId =
+    place.settlement === undefined ? undefined : settlementOf(state, content, place.settlement);
+  return {
+    resident,
+    ...(settlementId !== undefined && { settlementId }),
+    ...spot,
+    indoors: stay.indoors ?? false,
+  };
+}
+
+/** Where someone spends this part of the day. */
+function stayOf(state: GameState, content: GameContent, resident: Resident): Stay | undefined {
+  const life = resident.stays.find((s) => allHold(s.when, state, content));
+  if (!life) return undefined;
+  const { hour } = clockAt(state.hour);
+  if (hour >= WORK_FROM && hour < WORK_UNTIL) return life.day;
+  const evening = life.evening ?? life.day;
+  return hour >= WORK_UNTIL && hour < BED_FROM ? evening : (life.night ?? evening);
+}
+
+/** Which place of their round someone is at, by the clock, so that everyone sees the same. */
+function turnOfRound(state: GameState, { patrol, minutes = ROUND_MINUTES }: Stay): number {
+  return Math.floor((state.hour * 60 + state.minute) / minutes) % (patrol?.length ?? 1);
+}
+
+/** The dialogue that someone of the party would have with a resident now, if any. */
+export function sceneWith(
+  state: GameState,
+  content: GameContent,
+  resident: Resident,
+  who?: Parameters<typeof allHold>[3],
+): string | undefined {
+  // Whoever is with the party has things to say of their own.
+  const scenes = state.party.includes(resident.id)
+    ? (content.companions[resident.id]?.scenes ?? [])
+    : resident.scenes;
+  return scenes.find((s) => allHold(s.when, state, content, who))?.sceneId;
+}
+
+/** Begins the dialogue of a resident who is near. */
+export function talk(turn: Turn, residentId: string, by?: string): void {
   const { state, content } = turn;
-  const place = residentPlaces(state, content).find((p) => p.resident.id === residentId);
-  if (!place || place.indoors || !state.inTown || state.placeId !== place.settlementId) {
+  const speaker = memberOf(state, by);
+  const resident = Object.hasOwn(content.residents, residentId)
+    ? content.residents[residentId]
+    : undefined;
+  const place = resident && residentPlace(state, content, resident);
+  const isHere = place && !place.indoors && isNear(state, place);
+  if (!resident || (!isHere && !state.party.includes(residentId))) {
     throw new Error(`"${residentId}" is not here.`);
   }
-  startScene(turn, place.resident.sceneId);
+  const sceneId = sceneWith(state, content, resident, speaker);
+  if (sceneId === undefined) throw new Error(`"${residentId}" has nothing to say.`);
+  startScene(turn, sceneId, { by: speaker.id, with: { kind: 'person', id: residentId } });
+}
+
+/** Whether someone is near: in the same settlement, or not far from the party. */
+function isNear(state: GameState, { settlementId, x, z }: ResidentPlace): boolean {
+  if (state.inTown && state.placeId === settlementId) return true;
+  return (state.position.x - x) ** 2 + (state.position.z - z) ** 2 <= TALK_WITHIN ** 2;
 }
 
 /** The spot beside a building or thing of a settlement, on ground where one can stand. */
 export function hauntSpot(
   state: GameState,
   settlementId: string,
-  { at, aside }: Resident['day'],
+  { at, aside }: z.infer<typeof hauntSchema>,
 ): Spot {
   const land = landOf(state);
   const plan = land.planOf(settlementId);
@@ -113,16 +214,5 @@ export function hauntSpot(
   // Every settlement has houses, so there is always somewhere.
   const thing = building ?? fixture ?? plan.buildings[0];
   if (!thing) throw new Error(`The settlement "${settlementId}" is empty.`);
-  const { faceX, faceZ } = thing;
-  const front =
-    'depth' in thing ? doorOf(thing) : { x: thing.x + faceX * 1.9, z: thing.z + faceZ * 1.9 };
-  // Step farther from the wall until nothing is in the way.
-  for (let out = 0.5; out < 6; out += 0.5) {
-    for (const side of [aside, aside * 0.5, 0, -aside]) {
-      const x = front.x + faceX * out - faceZ * side;
-      const z = front.z + faceZ * out + faceX * side;
-      if (land.canStand(x, z)) return { x, z, faceX, faceZ };
-    }
-  }
-  return { ...front, faceX, faceZ };
+  return beside(land, thing, aside);
 }

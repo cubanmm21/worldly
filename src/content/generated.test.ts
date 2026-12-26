@@ -46,8 +46,8 @@ describe('generated files are up to date (run `npm run generate` if not)', () =>
   });
 
   it.each(Object.entries(tables))('src/content/data/%s.schema.json', async (name, table) => {
-    await expect(schemaFile(fileSchema(name, table.entry))).toMatchFileSnapshot(
-      `./data/${name}.schema.json`,
-    );
+    await expect(
+      schemaFile(fileSchema(name, table.entry, 'mayBeEmpty' in table)),
+    ).toMatchFileSnapshot(`./data/${name}.schema.json`);
   });
 });

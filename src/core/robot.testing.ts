@@ -12,6 +12,8 @@
  * remarks.ts, save.ts, scene.ts, travel.ts, wayfinding.ts, world.ts, testFixtures.ts.
  */
 import type { Action } from './actions';
+import { OUTFIT_SLOTS } from './appearance';
+import type { GameContent } from './content';
 import { animalPlaces } from './animals';
 import { Dice } from './dice';
 import { distanceTo, STARTING_DISTANCE } from './bands';
@@ -29,30 +31,46 @@ import { viewPassage } from './scene';
 import type { GameState } from './state';
 import { newTestGame, testContent } from './testFixtures';
 import { seaFare } from './travel';
-import { findWay } from './wayfinding';
+import { pointPlaces, POINT_REACH } from './points';
+import { residentPlaces, sceneWith } from './residents';
+import { findWay, type Step } from './wayfinding';
 import { exitsFrom } from './world';
 
 /** Everything the player could do now. */
-export function possibleActions(state: GameState): Action[] {
+export function possibleActions(state: GameState, content: GameContent = testContent): Action[] {
   switch (modeOf(state)) {
     case 'over':
       return [];
     case 'fight':
-      return fightingIn(state);
+      return fightingIn(state, content);
     case 'scene':
-      return (viewPassage(state, testContent)?.choices ?? []).map((c) => ({
+      return (viewPassage(state, content)?.choices ?? []).map((c) => ({
         type: 'choose',
         choiceId: c.id,
       }));
+    case 'film':
+      return [{ type: 'watched' }];
+    case 'reading':
+      return [{ type: 'read', paperId: null }];
+    case 'called':
+      return [{ type: 'fight', bandId: state.call ?? '', by: 'them', things: [] }];
+    case 'ending':
+      return [{ type: 'walk-on' }];
     case 'journey':
       return state.journey?.sea
         ? [{ type: 'travel-on' }]
-        : [{ type: 'travel-on' }, { type: 'turn-back' }, { type: 'sleep' }];
+        : [
+            { type: 'travel-on' },
+            { type: 'turn-back' },
+            { type: 'sleep' },
+            ...peopleAndPoints(state, content),
+          ];
     case 'wild':
       return [
         ...stepsFrom(state),
         ...remarksIn(state),
         ...treatmentsIn(state),
+        ...peopleAndPoints(state, content),
         { type: 'pass-time', minutes: 30 },
         { type: 'sleep' },
       ];
@@ -61,6 +79,7 @@ export function possibleActions(state: GameState): Action[] {
         ...stepsFrom(state),
         ...remarksIn(state),
         ...treatmentsIn(state),
+        ...peopleAndPoints(state, content),
         { type: 'greet', personId: 'folk-1' },
         { type: 'pass-time', minutes: 30 },
         { type: 'sleep' },
@@ -69,6 +88,37 @@ export function possibleActions(state: GameState): Action[] {
           .map((e): Action => ({ type: 'set-out', to: e.to.id })),
       ];
   }
+}
+
+/** Residents to talk to and things to use beside the party, by anyone in it. */
+function peopleAndPoints(state: GameState, content: GameContent): Action[] {
+  const isBeside = ({ x, z }: Step): boolean =>
+    (x - state.position.x) ** 2 + (z - state.position.z) ** 2 <= POINT_REACH ** 2;
+  return partyMembers(state).flatMap((who) => [
+    ...Object.values(content.residents)
+      .filter(
+        (r) =>
+          r.id !== who.id &&
+          state.party.includes(r.id) &&
+          sceneWith(state, content, r, who) !== undefined,
+      )
+      .map((r): Action => ({ type: 'talk', residentId: r.id, by: who.id })),
+    ...Object.keys(state.pack).map((gearId): Action => ({ type: 'wear', gearId, by: who.id })),
+    ...OUTFIT_SLOTS.filter((slot) => who.worn[slot] !== undefined).map((slot): Action => ({
+      type: 'take-off',
+      slot,
+      by: who.id,
+    })),
+    ...residentPlaces(state, content)
+      .filter(
+        (p) =>
+          !p.indoors && isBeside(p) && sceneWith(state, content, p.resident, who) !== undefined,
+      )
+      .map((p): Action => ({ type: 'talk', residentId: p.resident.id, by: who.id })),
+    ...pointPlaces(state, content)
+      .filter(isBeside)
+      .map((p): Action => ({ type: 'use', pointId: p.point.id, by: who.id })),
+  ]);
 }
 
 /** The injuries that could be bound now. */
@@ -82,8 +132,8 @@ function treatmentsIn(state: GameState): Action[] {
 }
 
 /** What a mind would do in the fight now, for either side. */
-function fightingIn(state: GameState): Action[] {
-  const bout = boutOf(state, testContent);
+function fightingIn(state: GameState, content: GameContent): Action[] {
+  const bout = boutOf(state, content);
   if (!bout || bout.fight.ending) return [{ type: 'leave-fight' }];
   const thinking = decide(bout);
   let next = thinking.next();
@@ -131,19 +181,24 @@ function stepsFrom(state: GameState): Action[] {
 }
 
 /** Plays `steps` random actions and returns the final state. Throws on any problem. */
-export function playRandomly(seed: string, steps: number, start = newTestGame(seed)): GameState {
+export function playRandomly(
+  seed: string,
+  steps: number,
+  start = newTestGame(seed),
+  content: GameContent = testContent,
+): GameState {
   // The robot's own dice, so its choices do not disturb the game's.
   const dice = new Dice(seedRng(`robot:${seed}`));
   let state = start;
   for (let step = 0; step < steps; step++) {
-    const actions = possibleActions(state);
+    const actions = possibleActions(state, content);
     if (modeOf(state) === 'over') return state;
     if (actions.length === 0) {
       throw new Error(`Stuck at step ${step}: ${JSON.stringify(state.scene ?? state.journey)}`);
     }
-    state = applyAction(state, dice.pick(actions), testContent);
+    state = applyAction(state, dice.pick(actions), content);
     if (step % 25 === 0 || step === steps - 1) {
-      const loaded = parseSave(serializeSave(state), testContent);
+      const loaded = parseSave(serializeSave(state), content);
       if (!loaded.ok) throw new Error(`Step ${step} cannot be saved: ${loaded.error.message}`);
     }
   }

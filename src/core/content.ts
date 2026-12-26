@@ -9,10 +9,19 @@ import type { Animal } from './animals';
 import type { BandKind } from './bands';
 import type { CharacterData } from './character';
 import type { Layout } from './layout';
+import type { Companion } from './companions';
+import type { Gear } from './gear';
+import type { Guard } from './guards';
+import type { Counter, Evidence, Paper } from './keepsakes';
+import type { Point } from './points';
+import type { Quest } from './quests';
+import type { Chapter, Cue } from './story';
+import type { Region } from './region';
 import type { Remark } from './remarks';
 import type { FightContent } from './fight/fight';
 import type { Resident } from './residents';
 import type { SceneLibrary } from './scene';
+import type { Site } from './sites';
 import type { PlaceText } from './world';
 
 /** All game data, each kind by ID. */
@@ -22,10 +31,27 @@ export interface GameContent extends CharacterData, FightContent {
   /** Kinds of groups of enemies. */
   readonly bands: Readonly<Record<string, BandKind>>;
   readonly scenes: SceneLibrary;
+  /** Things in the world to use. */
+  readonly points: Readonly<Record<string, Point>>;
+  /** The chapters of the story, in order. */
+  readonly chapters: Readonly<Record<string, Chapter>>;
+  /** What happens by itself, once. */
+  readonly cues: Readonly<Record<string, Cue>>;
+  readonly companions: Readonly<Record<string, Companion>>;
+  readonly gear: Readonly<Record<string, Gear>>;
+  readonly guards: Readonly<Record<string, Guard>>;
+  readonly counters: Readonly<Record<string, Counter>>;
+  readonly evidence: Readonly<Record<string, Evidence>>;
+  readonly papers: Readonly<Record<string, Paper>>;
+  readonly quests: Readonly<Record<string, Quest>>;
   /** Short lines said in a bubble, greetings among them. */
   readonly remarks: Readonly<Record<string, Remark>>;
-  /** Settlements that are laid out the same in every world. */
+  /** Settlements that are laid out by hand. */
   readonly layouts: Readonly<Record<string, Layout>>;
+  /** Places made by hand outside the settlements of the template world. */
+  readonly sites: Readonly<Record<string, Site>>;
+  /** The parts of the template world made by hand: how far the hero can go, and extra ways. */
+  readonly region: Readonly<Record<string, Region>>;
   /** Animals that are in every world. */
   readonly animals: Readonly<Record<string, Animal>>;
   /** People who are in every world. */

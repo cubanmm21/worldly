@@ -8,6 +8,7 @@
   content/gameData.ts, and platform (the save store).
 -->
 <script lang="ts">
+  import type { GameContent } from '../core/content';
   import { gameData } from '../content/gameData';
   import { getSaveStore } from '../platform';
   import { GameSession } from './game.svelte';
@@ -16,7 +17,16 @@
   import PlayScreen from './PlayScreen.svelte';
   import TitleScreen from './TitleScreen.svelte';
 
-  const session = new GameSession({ store: getSaveStore(), content: gameData });
+  const {
+    content = gameData,
+  }: {
+    /** All game data. Only given to try other data while developing. */
+    content?: GameContent;
+  } = $props();
+
+  // It stays the same for as long as the page is open.
+  // svelte-ignore state_referenced_locally
+  const session = new GameSession({ store: getSaveStore(), content });
   void session.refresh();
 
   /** Whether a fight is on. It has its own music, until it is decided. */

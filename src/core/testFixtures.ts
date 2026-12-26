@@ -7,7 +7,7 @@
  */
 import { gameData } from '../content/gameData';
 import { randomAppearance } from './appearance';
-import type { CharacterChoices } from './character';
+import { PLAYER_ID, type CharacterChoices } from './character';
 import type { GameContent } from './content';
 import { Dice } from './dice';
 import { seedRng } from './rng';
@@ -98,5 +98,14 @@ function makeGame(seed: string): GameState {
 
 /** Starts a game that is reading the test scene. */
 export function newSceneGame(seed: string): GameState {
-  return { ...newTestGame(seed), scene: { sceneId: testScene.id, passageId: testScene.start } };
+  return {
+    ...newTestGame(seed),
+    scene: {
+      sceneId: testScene.id,
+      passageId: testScene.start,
+      speakerId: PLAYER_ID,
+      with: null,
+      after: null,
+    },
+  };
 }

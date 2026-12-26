@@ -7,24 +7,33 @@
  * To add a kind of data: write its schema in core, add it to `tables`, and
  * run `npm run generate` to make its JSON Schema.
  *
- * Depends on: core schemas; the JSON files in data/; scenes.ts.
+ * Depends on: core schemas; the JSON files in data/; scenes.ts, storyChecks.ts.
  */
 import { backgroundSchema, classSchema, traitSchema } from '../core/character';
 import { bandKindSchema } from '../core/bands';
 import type { GameContent } from '../core/content';
-import type { Condition } from '../core/conditions';
 import { cultureSchema, TERRAINS } from '../core/culture';
+import { regionSchema, type Region } from '../core/region';
 import { remarkSchema, type Remark } from '../core/remarks';
 import { abilitySchema } from '../core/fight/abilities';
 import { foeSchema } from '../core/fight/foes';
 import { armourSchema, FISTS, weaponSchema } from '../core/fight/gear';
 import { injurySchema } from '../core/fight/injuries';
+import { companionSchema } from '../core/companions';
+import { gearSchema } from '../core/gear';
+import { guardSchema } from '../core/guards';
+import { counterSchema, evidenceSchema, paperSchema } from '../core/keepsakes';
+import { chapterSchema, cueSchema } from '../core/story';
+import { pointSchema } from '../core/points';
+import { questSchema } from '../core/quests';
 import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
-import { firstLayout, useLayouts } from '../core/land';
+import { edgeLineId } from '../core/edge';
+import { firstLayout, useHandmade } from '../core/land';
 import { applyHandwork, handworkSchema } from '../core/handwork';
 import { layoutSchema, type Layout } from '../core/layout';
 import { residentSchema } from '../core/residents';
+import { siteLineId, siteSchema, type Site } from '../core/sites';
 import { z } from '../core/schema';
 import { idSchema } from '../core/ids';
 import { unknownPlaceholders } from '../core/text';
@@ -42,13 +51,26 @@ import layouts from './data/layouts.json';
 import foes from './data/foes.json';
 import injuries from './data/injuries.json';
 import places from './data/places.json';
+import chapters from './data/chapters.json';
+import counters from './data/counters.json';
+import cues from './data/cues.json';
+import evidence from './data/evidence.json';
+import guards from './data/guards.json';
+import papers from './data/papers.json';
+import companions from './data/companions.json';
+import gear from './data/gear.json';
+import points from './data/points.json';
+import quests from './data/quests.json';
 import races from './data/races.json';
+import region from './data/region.json';
 import remarks from './data/remarks.json';
 import animals from './data/animals.json';
 import residents from './data/residents.json';
+import sites from './data/sites.json';
 import traits from './data/traits.json';
 import weapons from './data/weapons.json';
 import { scenes } from './scenes';
+import { storyProblems } from './storyChecks';
 
 /** Schema for a line that the interface shows by itself. */
 const lineSchema = z
@@ -65,6 +87,8 @@ const MOST_WORDS = 10;
 interface Table {
   readonly entry: z.ZodType<{ id: string }>;
   readonly file: unknown;
+  /** Whether a game without any is still a game. */
+  readonly mayBeEmpty?: true;
 }
 
 /** Every data file, by name. The file data/<name>.json holds a list called <name>. */
@@ -83,18 +107,33 @@ export const tables = {
   foes: { entry: foeSchema, file: foes },
   injuries: { entry: injurySchema, file: injuries },
   places: { entry: placeTextSchema, file: places },
+  chapters: { entry: chapterSchema, file: chapters, mayBeEmpty: true },
+  counters: { entry: counterSchema, file: counters, mayBeEmpty: true },
+  cues: { entry: cueSchema, file: cues, mayBeEmpty: true },
+  evidence: { entry: evidenceSchema, file: evidence, mayBeEmpty: true },
+  guards: { entry: guardSchema, file: guards, mayBeEmpty: true },
+  papers: { entry: paperSchema, file: papers, mayBeEmpty: true },
+  companions: { entry: companionSchema, file: companions, mayBeEmpty: true },
+  gear: { entry: gearSchema, file: gear, mayBeEmpty: true },
+  points: { entry: pointSchema, file: points, mayBeEmpty: true },
+  quests: { entry: questSchema, file: quests, mayBeEmpty: true },
   races: { entry: raceSchema, file: races },
+  region: { entry: regionSchema, file: region },
   remarks: { entry: remarkSchema, file: remarks },
   residents: { entry: residentSchema, file: residents },
+  sites: { entry: siteSchema, file: sites },
   traits: { entry: traitSchema, file: traits },
   weapons: { entry: weaponSchema, file: weapons },
 } satisfies Record<string, Table>;
 
 /** The schema of a whole data file: its entries under the file's own name. */
-export function fileSchema(name: string, entry: z.ZodType): z.ZodType {
+export function fileSchema(name: string, entry: z.ZodType, mayBeEmpty = false): z.ZodType {
   return z.strictObject({
     $schema: z.string().optional().describe("Path to this file's JSON Schema, for editors."),
-    [name]: z.array(entry).min(1).describe('Every entry. Each ID may appear once.'),
+    [name]: z
+      .array(entry)
+      .min(mayBeEmpty ? 0 : 1)
+      .describe('Every entry. Each ID may appear once.'),
   });
 }
 
@@ -106,8 +145,9 @@ export function loadTable<T extends { id: string }>(
   name: string,
   entry: z.ZodType<T>,
   file: unknown,
+  mayBeEmpty = false,
 ): Readonly<Record<string, T>> {
-  const parsed = fileSchema(name, entry).safeParse(file);
+  const parsed = fileSchema(name, entry, mayBeEmpty).safeParse(file);
   if (!parsed.success) {
     throw new Error(
       `src/content/data/${name}.json has problems:\n${z.prettifyError(parsed.error)}`,
@@ -162,20 +202,8 @@ export function brokenLinks(data: GameContent): string[] {
   for (const r of Object.values(data.races)) {
     if (r.cultureId !== undefined) need(data.cultures, r.cultureId, `Race "${r.id}"`);
   }
-  /** Records problems with what conditions name. */
-  const checkConditions = (conditions: readonly Condition[], where: string): void => {
-    for (const c of conditions.flatMap(simpleOnes)) {
-      if ('trait' in c) need(data.traits, c.trait, where);
-      if ('class' in c) need(data.classes, c.class, where);
-      if ('background' in c) need(data.backgrounds, c.background, where);
-      if ('culture' in c) need(data.cultures, c.culture, where);
-      if ('race' in c) need(data.races, c.race, where);
-      if ('localCulture' in c) need(data.cultures, c.localCulture, where);
-    }
-  };
   for (const r of Object.values(data.remarks)) {
     const where = `Remark "${r.id}"`;
-    checkConditions(r.when ?? [], where);
     if (r.who?.trait !== undefined) need(data.traits, r.who.trait, where);
     if (r.who?.class !== undefined) need(data.classes, r.who.class, where);
     if (r.who?.background !== undefined) need(data.backgrounds, r.who.background, where);
@@ -183,8 +211,28 @@ export function brokenLinks(data: GameContent): string[] {
     if (r.dog?.id !== undefined) need(data.animals, r.dog.id, where);
     problems.push(...remarkProblems(r).map((problem) => `${where} ${problem}`));
   }
-  for (const r of Object.values(data.residents)) {
-    need(data.scenes, r.sceneId, `Resident "${r.id}"`);
+  for (const s of Object.values(data.sites)) {
+    if (s.culture !== undefined) need(data.cultures, s.culture, `Site "${s.id}"`);
+    if (Object.hasOwn(data.layouts, s.id)) problems.push(`Site "${s.id}" has the ID of a layout.`);
+    for (const [name, ids] of [
+      ['building', s.buildings.map((b) => b.id)],
+      ['spot', s.spots.map((spot) => spot.id)],
+    ] as const) {
+      const twice = ids.find((id, i) => ids.indexOf(id) !== i);
+      if (twice !== undefined) problems.push(`Site "${s.id}" has two ${name}s "${twice}".`);
+    }
+  }
+  const homes = Object.values(data.layouts).map((l) => l.home);
+  for (const l of Object.values(data.layouts)) {
+    if (homes.filter((h) => h === l.home).length > 1) {
+      problems.push(`Layout "${l.id}" shares the settlement "${l.home}" with another.`);
+    }
+    if (l.home === 'start' && !l.streets.some((s) => s.id === 'south')) {
+      problems.push(`Layout "${l.id}" needs a street to the south.`);
+    }
+    if (l.home !== 'start' && l.hidden) {
+      problems.push(`Layout "${l.id}" has a hidden camp, which only the first village can have.`);
+    }
   }
   for (const a of Object.values(data.animals)) {
     need(data.scenes, a.sceneId, `Animal "${a.id}"`);
@@ -204,17 +252,7 @@ export function brokenLinks(data: GameContent): string[] {
   for (const kind of SETTLEMENT_KINDS) {
     for (const terrain of TERRAINS) need(data.places, `${kind}-${terrain}`, 'The place list');
   }
-  for (const scene of Object.values(data.scenes)) {
-    const where = `Scene "${scene.id}"`;
-    checkConditions(
-      [
-        ...(scene.event?.when ?? []),
-        ...Object.values(scene.passages).flatMap((p) => p.choices.flatMap((c) => c.when ?? [])),
-      ],
-      where,
-    );
-  }
-  return problems;
+  return [...problems, ...storyProblems(data)];
 }
 
 /** What is wrong with one remark beyond its shape, to follow its name in a sentence. */
@@ -238,13 +276,6 @@ function remarkProblems(r: Remark): string[] {
   ];
 }
 
-/** The conditions inside a condition that combines others, or just itself. */
-function simpleOnes(condition: Condition): Condition[] {
-  if ('not' in condition) return [condition.not];
-  if ('any' in condition) return condition.any;
-  return [condition];
-}
-
 /** The lines told over the map as a campaign begins, in order. */
 export const openingLines = Object.values(loadTable('opening', lineSchema, tables.opening.file));
 /** What a new player is taught, in order. The stage tells when each has been done once. */
@@ -252,21 +283,39 @@ export const hintLines = Object.values(loadTable('hints', lineSchema, tables.hin
 
 /** The layouts as they were first built, before anything was changed by hand. */
 export const drawnLayouts = loadTable('layouts', layoutSchema, tables.layouts.file);
-/** What was changed by hand, by the ID of the layout it belongs to. */
+/** The sites as they were first built, before anything was changed by hand. */
+export const drawnSites = loadTable('sites', siteSchema, tables.sites.file);
+/** What was changed by hand, by the ID of the layout or site it belongs to. */
 export const handworks = loadTable('handwork', handworkSchema, tables.handwork.file);
 
-/** The layouts with everything that was changed by hand. */
-function finishedLayouts(): Readonly<Record<string, Layout>> {
+/** Layouts or sites with everything that was changed by hand. */
+function finished<T extends Layout | Site>(
+  drawn: Readonly<Record<string, T>>,
+): Readonly<Record<string, T>> {
   return Object.fromEntries(
-    Object.values(drawnLayouts).map((layout) => {
-      const own = handworks[layout.id];
-      return [layout.id, own ? applyHandwork(layout, own).layout : layout];
+    Object.values(drawn).map((one) => {
+      const own = handworks[one.id];
+      return [one.id, own ? applyHandwork(one, own).layout : one];
     }),
   );
 }
 
+/** What the hero says about sites, and at the edges of the region, as remarks like any other. */
+function placeLines(all: readonly Site[], regions: readonly Region[]): Record<string, Remark> {
+  const line = (id: string, text: string, moment: Remark['moment']): [string, Remark] => [
+    id,
+    { id, text, moment, by: ['hero'] },
+  ];
+  return Object.fromEntries([
+    ...all.flatMap((s) => s.says.map((text, i) => line(siteLineId(s.id, i), text, 'site'))),
+    ...regions.flatMap((e) => e.lines.map((text, i) => line(edgeLineId(e.id, i), text, 'edge'))),
+  ]);
+}
+
 /** Loads and checks everything. */
 function loadGameData(): GameContent {
+  const allSites = finished(drawnSites);
+  const regions = loadTable('region', regionSchema, tables.region.file);
   const data: GameContent = {
     abilities: loadTable('abilities', abilitySchema, tables.abilities.file),
     animals: loadTable('animals', animalSchema, tables.animals.file),
@@ -275,12 +324,27 @@ function loadGameData(): GameContent {
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
-    layouts: finishedLayouts(),
+    layouts: finished(drawnLayouts),
+    sites: allSites,
+    region: regions,
     foes: loadTable('foes', foeSchema, tables.foes.file),
     injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
+    chapters: loadTable('chapters', chapterSchema, tables.chapters.file, true),
+    counters: loadTable('counters', counterSchema, tables.counters.file, true),
+    cues: loadTable('cues', cueSchema, tables.cues.file, true),
+    evidence: loadTable('evidence', evidenceSchema, tables.evidence.file, true),
+    guards: loadTable('guards', guardSchema, tables.guards.file, true),
+    papers: loadTable('papers', paperSchema, tables.papers.file, true),
+    companions: loadTable('companions', companionSchema, tables.companions.file, true),
+    gear: loadTable('gear', gearSchema, tables.gear.file, true),
+    points: loadTable('points', pointSchema, tables.points.file, true),
+    quests: loadTable('quests', questSchema, tables.quests.file, true),
     races: loadTable('races', raceSchema, tables.races.file),
-    remarks: loadTable('remarks', remarkSchema, tables.remarks.file),
+    remarks: {
+      ...loadTable('remarks', remarkSchema, tables.remarks.file),
+      ...placeLines(Object.values(allSites), Object.values(regions)),
+    },
     residents: loadTable('residents', residentSchema, tables.residents.file),
     traits: loadTable('traits', traitSchema, tables.traits.file),
     weapons: loadTable('weapons', weaponSchema, tables.weapons.file),
@@ -292,7 +356,7 @@ function loadGameData(): GameContent {
   }
   // Throws if there is none.
   firstLayout(data.layouts);
-  useLayouts(data.layouts);
+  useHandmade(data);
   return data;
 }
 

@@ -102,19 +102,19 @@ export function dropDistantEncounters(state: GameState): void {
 }
 
 /** Begins the encounter of whoever calls out to the player here. Returns whether anyone does. */
-export function hail(turn: Turn): boolean {
+export function hail(turn: Turn, by?: string): boolean {
   const { state } = turn;
   const { x, z } = state.position;
   const caller = state.encounters.find(
     (e) => e.hails !== undefined && (e.x - x) ** 2 + (e.z - z) ** 2 <= e.hails ** 2,
   );
   if (!caller) return false;
-  begin(turn, caller);
+  begin(turn, caller, by);
   return true;
 }
 
 /** Begins an encounter the player is standing beside. */
-export function meet(turn: Turn, encounterId: string): void {
+export function meet(turn: Turn, encounterId: string, by?: string): void {
   const { state } = turn;
   const encounter = state.encounters.find((e) => e.id === encounterId);
   if (!encounter) throw new Error(`No encounter "${encounterId}" is waiting.`);
@@ -122,11 +122,11 @@ export function meet(turn: Turn, encounterId: string): void {
   if ((encounter.x - x) ** 2 + (encounter.z - z) ** 2 > MEETING_DISTANCE ** 2) {
     throw new Error('That is too far away.');
   }
-  begin(turn, encounter);
+  begin(turn, encounter, by);
 }
 
 /** Takes an encounter off the list and starts its scene. */
-function begin(turn: Turn, encounter: Encounter): void {
+function begin(turn: Turn, encounter: Encounter, by?: string): void {
   turn.state.encounters = turn.state.encounters.filter((e) => e.id !== encounter.id);
-  startScene(turn, encounter.sceneId);
+  startScene(turn, encounter.sceneId, { by, with: { kind: 'waiting', id: encounter.id } });
 }

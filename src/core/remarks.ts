@@ -15,7 +15,7 @@
  * sight: add it to `SIGHTS` and to `sightsInTown` or `sightsInTheWild`.
  *
  * Depends on: schema.ts (Zod), ids.ts, character.ts, conditions.ts, dice.ts,
- * rng.ts, land.ts, party.ts, text.ts, time.ts, world.ts; content.ts, state.ts
+ * rng.ts, land.ts, party.ts, sites.ts, text.ts, time.ts, world.ts; content.ts, state.ts
  * and turn.ts (types).
  */
 import { maxHealth, PLAYER_ID, type Character } from './character';
@@ -25,9 +25,10 @@ import { Dice } from './dice';
 import { idSchema } from './ids';
 import { clearFog } from './fog';
 import { landOf, type Land } from './land';
-import { playerOf } from './party';
+import { partyMembers, playerOf } from './party';
 import { seedRng } from './rng';
 import { z } from './schema';
+import { isNoticeable, siteLineId, type PlacedSite } from './sites';
 import type { GameState } from './state';
 import { fillText } from './text';
 import { clockAt, DAWN, DAY, NIGHTFALL } from './time';
@@ -81,7 +82,7 @@ const RIVER = { depth: 0.3, inland: 80 } as const;
 /** How many times likelier a line is for each thing about the speaker that it asks for. */
 const OWN_VOICE = 2;
 
-/** Who can say a remark. Companions join in milestone M4; their lines may be written before. */
+/** Who can say a remark. */
 export const REMARK_SPEAKERS = ['hero', 'companion', 'folk'] as const;
 /** When a remark can be said. */
 export const REMARK_MOMENTS = [
@@ -92,6 +93,8 @@ export const REMARK_MOMENTS = [
   'hurt',
   'dog',
   'sight',
+  'site',
+  'edge',
   'nightfall',
   'morning',
   'chat',
@@ -148,12 +151,12 @@ export const remarkSchema = z
       .array(z.enum(REMARK_SPEAKERS))
       .min(1)
       .describe(
-        'Who can say it: "hero" to themselves, a "companion" (from M4 on), or "folk", the people of a settlement.',
+        'Who can say it: "hero" to themselves, a "companion" who is with them, or "folk", the people of a settlement.',
       ),
     moment: z
       .enum(REMARK_MOMENTS)
       .describe(
-        'When it fits. "greeted": the player greets them. "new-land", "new-place", "old-place": just arrived in a country or settlement never seen, or one seen long ago. "hurt": the hero has lost half their health. "dog": a dog is near. "sight": something comes into view. "nightfall", "morning": the hour has just come. "chat": two people stand together. "quiet": nothing has happened for a while.',
+        'When it fits. "greeted": the player greets them. "new-land", "new-place", "old-place": just arrived in a country or settlement never seen, or one seen long ago. "hurt": the hero has lost half their health. "dog": a dog is near. "sight": something comes into view. "site", "edge": made from the lines in sites.json and region.json; do not write them here. "nightfall", "morning": the hour has just come. "chat": two people stand together. "quiet": nothing has happened for a while.',
       ),
     sight: z.enum(SIGHTS).optional().describe('For "sight": what has come into view.'),
     dog: z
@@ -182,6 +185,7 @@ export const remarkSchema = z
       .describe('Every condition must hold. They are about the world and the player.'),
     who: z
       .strictObject({
+        companion: idSchema.optional().describe('Only this companion.'),
         background: idSchema.optional().describe('They have this background.'),
         class: idSchema.optional().describe('They have this class.'),
         race: idSchema.optional().describe('They are of this race.'),
@@ -297,6 +301,15 @@ export function remark(turn: Turn, around: Around, pace: Pace): void {
   const seen = pointedOut(turn.state, turn.content)?.settlement;
   const town = seen && landOf(turn.state).towns.find((t) => t.settlement.id === seen.id);
   if (town) clearFog(turn.state.explored, town.x, town.z, town.radius + SEEN_AROUND);
+}
+
+/** Has the hero say one of some lines at once, rather one not said lately. */
+export function murmur({ state, content }: Turn, ids: readonly string[]): void {
+  const known = ids.filter((id) => Object.hasOwn(content.remarks, id));
+  const fresh = known.filter((id) => isRested(state.remarks.said, id, state, 1));
+  const other = known.filter((id) => id !== state.remarks.latest?.id);
+  const lines = [fresh, other, known].find((list) => list.length > 0);
+  if (lines) say(state, { id: diceFor(state).pick(lines), by: PLAYER_ID });
 }
 
 /** Has one of the townsfolk answer the player's greeting. They always do. */
@@ -431,7 +444,13 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
     .filter((person) => person.away <= EARSHOT)
     .sort((a, b) => a.away - b.away);
   const [closest] = near;
-  const everyone = closest ? [hero, folk(closest.id)] : [hero];
+  const party = [
+    hero,
+    ...partyMembers(state)
+      .filter((m) => m.id !== PLAYER_ID)
+      .map((character): Speaker => ({ id: character.id, kind: 'companion', character })),
+  ];
+  const everyone = closest ? [...party, folk(closest.id)] : party;
   const { hour } = clockAt(state.hour);
   const { arrival } = state.remarks;
   const list: Happening[] = [{ moment: 'quiet', speakers: everyone }];
@@ -467,7 +486,19 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
   for (const { sight, ...rest } of state.inTown
     ? sightsInTown(state, around.facing)
     : sightsInTheWild(state, around.facing)) {
-    list.push({ moment: 'sight', speakers: [hero], fits: (r) => r.sight === sight, ...rest });
+    list.push({ moment: 'sight', speakers: party, fits: (r) => r.sight === sight, ...rest });
+  }
+  for (const placed of state.inTown ? [] : sitesAhead(state, around.facing)) {
+    const { id, says } = placed.site;
+    list.push({
+      moment: 'site',
+      speakers: [hero],
+      key: siteKey(id),
+      rest: NOTICED_REST.place,
+      about: { x: placed.x, z: placed.z },
+      first: isNewSite(state, placed),
+      fits: (r) => says.some((_, i) => r.id === siteLineId(id, i)),
+    });
   }
   for (const [i, a] of near.entries()) {
     const other = near.slice(i + 1).find((b) => apart(a, b) <= TOGETHER);
@@ -524,16 +555,39 @@ const isUnseen = ({ visited, remarks }: GameState, id: string): boolean =>
 
 /** Whether a settlement comes into view for the first time. That does not wait for a quiet moment. */
 const isNewPlaceAhead = (state: GameState, facing: Spot): boolean =>
-  !state.inTown && townsAhead(state, facing).some((t) => isUnseen(state, t.settlement.id));
+  !state.inTown &&
+  (townsAhead(state, facing).some((t) => isUnseen(state, t.settlement.id)) ||
+    sitesAhead(state, facing).some((s) => isNewSite(state, s)));
 
-/** What the last remark points out, and the settlement it is, if it is one. */
+/** The name of a site in `noticed`. */
+const siteKey = (id: string): string => `site-${id}`;
+
+/** Sites in view that the hero has something to say about. */
+const sitesAhead = (state: GameState, facing: Spot): PlacedSite[] =>
+  landOf(state).sites.all.filter(
+    (s) =>
+      s.site.says.length > 0 &&
+      state.found[s.site.id]?.seen !== undefined &&
+      isNoticeable(s, state.position, facing),
+  );
+
+/** Whether a site was seen for the first time just now, and nothing was said about it yet. */
+const isNewSite = ({ found, remarks, hour }: GameState, { site }: PlacedSite): boolean =>
+  remarks.noticed[siteKey(site.id)] === undefined && hour - (found[site.id]?.seen ?? hour) < DAY;
+
+/** What the last remark points out, and the settlement or site it is, if it is one. */
 export function pointedOut(
   state: GameState,
   content: GameContent,
-): { about: Spot; settlement?: Settlement } | undefined {
+): { about: Spot; settlement?: Settlement; site?: PlacedSite } | undefined {
   const { latest } = state.remarks;
-  if (!latest?.about || content.remarks[latest.id]?.moment !== 'sight') return undefined;
+  const moment = latest && content.remarks[latest.id]?.moment;
+  if (!latest?.about || (moment !== 'sight' && moment !== 'site')) return undefined;
   const { about } = latest;
+  if (moment === 'site') {
+    const site = landOf(state).sites.all.find((s) => s.x === about.x && s.z === about.z);
+    return { about, ...(site && { site }) };
+  }
   const town = landOf(state).towns.find((t) => t.x === about.x && t.z === about.z);
   return { about, ...(town && { settlement: town.settlement }) };
 }
@@ -587,6 +641,7 @@ function isLike(who: Remark['who'], character: Character | undefined): boolean {
   if (!who) return true;
   if (!character) return false;
   return (
+    (who.companion === undefined || character.id === who.companion) &&
     (who.background === undefined || character.backgroundId === who.background) &&
     (who.class === undefined || character.classId === who.class) &&
     (who.race === undefined || character.raceId === who.race) &&
@@ -598,8 +653,8 @@ function isLike(who: Remark['who'], character: Character | undefined): boolean {
 const isIdle = (moment: Moment): boolean => moment === 'chat' || moment === 'quiet';
 
 /** The dice for the next remark, apart from the dice of the game. */
-const diceFor = ({ seed, remarks }: GameState): Dice =>
-  new Dice(seedRng(`remark:${seed}:${remarks.count}`));
+const diceFor = ({ luck, seed, remarks }: GameState): Dice =>
+  new Dice(seedRng(`remark:${luck ?? seed}:${remarks.count}`));
 
 const folk = (id: string): Speaker => ({ id, kind: 'folk' });
 

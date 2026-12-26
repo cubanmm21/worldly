@@ -156,3 +156,10 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
 - After edits by script, a running vite server can go on serving an old file. If a change does not
   show, `curl` the module from the server first, then restart it.
 - `GROUP`, `CLASS`, `RANK`, and `SEED` narrow `npm run fights`, so its rows can run side by side.
+- **Looking at a place in a hidden browser pane:** set `session.game.position`, fill `explored` (or fog
+  covers it), then call `worldly.stage.draw(time)` in a loop, 17 ms further each time, until
+  `stage.busy` is false. Only then take the picture.
+- `conditions.ts` and `effects.ts` must not import a file that uses their schemas at its top level, or
+  loading fails with "reading '_zod'". Give the part of the state a small file, as `guardLog.ts`.
+- CSS `rotate` comes before `transform` and turns a `translate` too. Rotate a pseudo-element instead.
+- Load a save made in the middle of a fight, a scene, and a film. It found what no test had.

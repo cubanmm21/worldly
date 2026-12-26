@@ -309,7 +309,7 @@ export class Grass implements Layer {
     };
     const settled = this.#planter
       .townsNear(x0 + PATCH / 2, z0 + PATCH / 2)
-      .some((t) => Math.hypot(t.x - x0, t.z - z0) < t.radius * 2.2 + PATCH * 1.5);
+      .some((t) => Math.hypot(t.x - x0, t.z - z0) < t.worked + PATCH * 1.5);
 
     const spots: number[] = [];
     const shapes: number[] = [];
