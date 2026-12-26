@@ -16,7 +16,7 @@ import type { Site } from './site';
 import type { Style } from './style';
 
 /** A spoked wheel standing upright, its axle along x. */
-function wheel(m: Mason, x: number, y: number, z: number, radius: number): void {
+export function wheel(m: Mason, x: number, y: number, z: number, radius: number): void {
   const spokes = 10;
   const at = (i: number, r: number): readonly [number, number] => {
     const a = (i / spokes) * Math.PI * 2;
@@ -268,7 +268,11 @@ function lamp(site: Site, style: Style): void {
   }
 }
 
-function cart(site: Site, style: Style): void {
+/** Half the width of a cart from wheel to wheel, and how high its axle is, how far back, and how big its wheels are, in metres. */
+export const AXLE = { wide: 0.8, high: 0.55, back: -0.1, wheel: 0.55 } as const;
+
+/** The bed of a cart with its shafts and its load, without axle and wheels. */
+export function cartBody(site: Site, style: Style): void {
   const { mason: m } = site;
   const load = site.rand();
   m.placed(0, 0.72, 0, [1, 0, 0], [0, 0.995, -0.1], () => {
@@ -305,9 +309,14 @@ function cart(site: Site, style: Style): void {
       crate(m, -0.25, 0.1, 0.55, 0.55);
     }
   });
-  m.beam([-0.8, 0.55, -0.1], [0.8, 0.55, -0.1], 0.1, style.wood);
-  wheel(m, -0.8, 0.55, -0.1, 0.55);
-  wheel(m, 0.8, 0.55, -0.1, 0.55);
+}
+
+function cart(site: Site, style: Style): void {
+  const { mason: m } = site;
+  const { wide, high, back, wheel: size } = AXLE;
+  cartBody(site, style);
+  m.beam([-wide, high, back], [wide, high, back], 0.1, style.wood);
+  for (const way of [-1, 1]) wheel(m, way * wide, high, back, size);
   m.box(0, 0, 1.3, 0.09, 0.55, 0.09, style.wood);
 }
 

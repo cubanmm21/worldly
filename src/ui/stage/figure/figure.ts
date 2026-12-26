@@ -382,6 +382,8 @@ export class Figure {
   /** The height of the ground of the world, for a limp body. Null for level ground. */
   heightAt: ((x: number, z: number) => number) | null = null;
 
+  /** Whether they pull or push a cart. */
+  cart: 'haul' | 'push' | null = null;
   /** How they stand about while they do nothing else. */
   manner: Manner = 'ease';
 
@@ -755,6 +757,7 @@ export class Figure {
       shoulder: measure(this.#person).shoulder,
       self: this.#self,
       manner: this.manner,
+      cart: this.cart,
     });
     // Everyone blinks every few seconds, now and then twice.
     const beat = this.#time / 3.4 + this.#self * 5;

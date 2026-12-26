@@ -23,7 +23,7 @@ import {
 } from './fightPoses';
 import { movementOf, MOVES, STILL, type Move } from './fightMoves';
 import type { Hold } from './piece';
-import { between, carry, ease, idle, moveArm, plant, setArm, type Moment } from './poseKit';
+import { atCart, between, carry, ease, idle, moveArm, plant, setArm, type Moment } from './poseKit';
 import { HIP_WIDE, JOINT, SIDES, sign, type Side } from './skeleton';
 import type { Stance } from './stance';
 
@@ -36,6 +36,7 @@ export const POSES = [
   'use',
   'sit',
   'tend',
+  'camp',
   'sleep',
   'ready',
   'shoot',
@@ -162,6 +163,7 @@ function gait(out: Stance, now: Moment): void {
         arm.thumb.lerp(arm.thumb.clone().set(0.05, 0.45, 0.9), run * 0.75);
     }
   }
+  atCart(out, now);
 }
 
 /** Talking: gestures with a free hand, nods, and a moving mouth. */
@@ -202,6 +204,10 @@ function stand(out: Stance, now: Moment): void {
   plant(out);
   carry(out, now);
   idle(out, now, RESTLESS[manner]);
+  if (now.cart) {
+    atCart(out, now);
+    return;
+  }
   if (manner === 'ease') return;
   const { L, R } = out.arms;
   const free = { L: now.off === 'empty', R: now.main === 'empty' };
@@ -215,7 +221,7 @@ function stand(out: Stance, now: Moment): void {
     out.twist.x -= 0.05;
   } else if (manner === 'hilt') {
     // The left hand lies on the pommel of the sword at that hip, the weight on the other leg.
-    if (free.L) setArm(L, [0.055, -0.205, 0.125], [-0.5, 0.1, 0.85], 0.5, [1, -0.1, -0.7]);
+    if (free.L) setArm(L, [0.085, -0.225, 0.1], [-0.5, 0.1, 0.85], 0.5, [1, -0.1, -0.7]);
     out.hips.x -= 0.018;
     out.tilt.z += 0.03;
     out.twist.z -= 0.03;
@@ -309,6 +315,31 @@ function tend(out: Stance, held: Moment): void {
   setArm(out.arms.L, [0.03, -0.3, 0.25], [-0.8, 0.2, 0.6], 0.25, [1, -0.1, -0.6]);
 }
 
+/** Sitting on the ground with the knees up and the arms around them, as by a fire. */
+function camp(out: Stance, held: Moment): void {
+  const now: Moment = { ...held, main: 'empty', off: 'empty' };
+  plant(out, 0.03, 0);
+  carry(out, now);
+  out.stowed = 1;
+  idle(out, now, 0.8);
+  out.hips.y = 0.135 - JOINT.pelvis;
+  out.hips.z = -0.2;
+  out.tilt.x = -0.16;
+  out.twist.x += 0.34;
+  out.look.x -= 0.08;
+  // One leg is drawn up more than the other, not the same one for everybody.
+  const near: Side = now.self > 0.5 ? 'L' : 'R';
+  for (const side of SIDES) {
+    const leg = out.legs[side];
+    leg.foot.set(HIP_WIDE + 0.05, JOINT.ankle, side === near ? 0.27 : 0.38);
+    leg.knee.set(0.3, 1, 0.4);
+    leg.yaw = 0.25;
+  }
+  setArm(out.arms[near], [-0.02, -0.215, 0.3], [-0.9, 0.1, 0.35], 0.45, [1, -0.5, -0.2]);
+  const other: Side = near === 'L' ? 'R' : 'L';
+  setArm(out.arms[other], [0.0, -0.265, 0.3], [-0.9, 0.15, 0.3], 0.3, [1, -0.5, -0.2]);
+}
+
 /** Lying on the back, asleep. */
 function sleep(out: Stance, now: Moment): void {
   plant(out, 0.03, 0);
@@ -340,6 +371,7 @@ export const POSE_WRITERS: Readonly<Record<Pose, (out: Stance, now: Moment) => v
   use,
   sit,
   tend,
+  camp,
   sleep,
   ready: onGuard,
   shoot,

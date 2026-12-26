@@ -8,8 +8,10 @@
 import type { Animal } from './animals';
 import type { BandKind } from './bands';
 import type { CharacterData } from './character';
+import type { Column } from './column';
 import type { Layout } from './layout';
 import type { PersonLook } from './looks';
+import type { Post } from './posts';
 import type { Remark } from './remarks';
 import type { FightContent } from './fight/fight';
 import type { Resident } from './residents';
@@ -29,6 +31,10 @@ export interface GameContent extends CharacterData, FightContent {
   readonly layouts: Readonly<Record<string, Layout>>;
   /** How named people and soldiers look. */
   readonly looks: Readonly<Record<string, PersonLook>>;
+  /** Soldiers of the camps and the village. */
+  readonly posts: Readonly<Record<string, Post>>;
+  /** Soldiers on the march. */
+  readonly columns: Readonly<Record<string, Column>>;
   /** Animals that are in every world. */
   readonly animals: Readonly<Record<string, Animal>>;
   /** People who are in every world. */

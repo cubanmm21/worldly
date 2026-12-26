@@ -2033,6 +2033,178 @@
       "moment": "chat",
       "from": 17,
       "until": 22
+    },
+    {
+      "id": "soldier-day-1",
+      "text": "Move along, please.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 5,
+      "until": 18
+    },
+    {
+      "id": "soldier-day-2",
+      "text": "Mind the tent ropes. Everyone else does not.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 5,
+      "until": 18
+    },
+    {
+      "id": "soldier-day-3",
+      "text": "Nothing to see. I have looked.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 5,
+      "until": 18
+    },
+    {
+      "id": "soldier-day-4",
+      "text": "Boots dry at last. Do not jinx it.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 5,
+      "until": 18
+    },
+    {
+      "id": "soldier-day-5",
+      "text": "Ask the sergeant. Then tell me the answer.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 5,
+      "until": 18
+    },
+    {
+      "id": "soldier-day-6",
+      "text": "Third helm this year. It still does not fit.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 5,
+      "until": 18
+    },
+    {
+      "id": "soldier-day-7",
+      "text": "Lovely village. Wish we were not standing on it.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 5,
+      "until": 18
+    },
+    {
+      "id": "soldier-day-8",
+      "text": "Sorry about your well.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 5,
+      "until": 18
+    },
+    {
+      "id": "soldier-evening-1",
+      "text": "Stew again. It has a name now.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 17,
+      "until": 23
+    },
+    {
+      "id": "soldier-evening-2",
+      "text": "Four hours on, and my feet know it.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 17,
+      "until": 23
+    },
+    {
+      "id": "soldier-evening-3",
+      "text": "You would not have a dry sock, would you?",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 17,
+      "until": 23
+    },
+    {
+      "id": "soldier-night-1",
+      "text": "Who goes? Oh. Go on, then.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 21,
+      "until": 6
+    },
+    {
+      "id": "soldier-night-2",
+      "text": "Cold one. Keep to the lamps.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 21,
+      "until": 6
+    },
+    {
+      "id": "soldier-night-3",
+      "text": "Quiet night. I like them quiet.",
+      "by": ["soldier"],
+      "moment": "greeted",
+      "from": 21,
+      "until": 6
+    },
+    {
+      "id": "soldier-chat-1",
+      "text": "What is in the stew?",
+      "by": ["soldier"],
+      "moment": "chat",
+      "answer": "Best not to know its name."
+    },
+    {
+      "id": "soldier-chat-2",
+      "text": "You snore, you know.",
+      "by": ["soldier"],
+      "moment": "chat",
+      "answer": "I was guarding. Loudly."
+    },
+    {
+      "id": "soldier-chat-3",
+      "text": "How far did we march today?",
+      "by": ["soldier"],
+      "moment": "chat",
+      "answer": "Ask my left boot."
+    },
+    {
+      "id": "soldier-chat-4",
+      "text": "Got a letter from home?",
+      "by": ["soldier"],
+      "moment": "chat",
+      "answer": "Two. Both about the cow."
+    },
+    {
+      "id": "soldier-chat-5",
+      "text": "Sergeant says polish it again.",
+      "by": ["soldier"],
+      "moment": "chat",
+      "answer": "It was polished yesterday."
+    },
+    {
+      "id": "soldier-chat-6",
+      "text": "Swap you a watch?",
+      "by": ["soldier"],
+      "moment": "chat",
+      "answer": "For what, your cooking?"
+    },
+    {
+      "id": "scout-1",
+      "text": "Good day.",
+      "by": ["scout"],
+      "moment": "greeted"
+    },
+    {
+      "id": "scout-2",
+      "text": "The captain is busy.",
+      "by": ["scout"],
+      "moment": "greeted"
+    },
+    {
+      "id": "scout-3",
+      "text": "Another time.",
+      "by": ["scout"],
+      "moment": "greeted"
     }
   ]
 }

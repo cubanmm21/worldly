@@ -52,6 +52,18 @@ export function clockAt(gameHour: number): Clock {
   };
 }
 
+/** The hours of the day spent at work. The evening comes after, then the night. */
+const WORK_FROM = 7;
+const WORK_UNTIL = 18;
+const BED_FROM = 23;
+
+/** Which part of the day people live by: work from 7 to 18, the evening until 23, and the night. */
+export function shiftOf(gameHour: number): 'day' | 'evening' | 'night' {
+  const { hour } = clockAt(gameHour);
+  if (hour >= WORK_FROM && hour < WORK_UNTIL) return 'day';
+  return hour >= WORK_UNTIL && hour < BED_FROM ? 'evening' : 'night';
+}
+
 /** Hours from a moment until the clock next shows `hourOfDay` (1 to 24). */
 export function hoursUntil(gameHour: number, hourOfDay: number): number {
   const wait = (hourOfDay - clockAt(gameHour).hour + DAY) % DAY;

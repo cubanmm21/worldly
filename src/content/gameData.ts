@@ -13,6 +13,7 @@ import { backgroundSchema, classSchema, traitSchema } from '../core/character';
 import { bandKindSchema } from '../core/bands';
 import type { GameContent } from '../core/content';
 import type { Condition } from '../core/conditions';
+import { columnSchema } from '../core/column';
 import { cultureSchema, TERRAINS } from '../core/culture';
 import { remarkSchema, type Remark } from '../core/remarks';
 import { abilitySchema } from '../core/fight/abilities';
@@ -25,6 +26,7 @@ import { firstLayout, useLayouts } from '../core/land';
 import { applyHandwork, handworkSchema } from '../core/handwork';
 import { layoutSchema, type Layout } from '../core/layout';
 import { lookSchema } from '../core/looks';
+import { postSchema, spotIdsOf } from '../core/posts';
 import { residentSchema } from '../core/residents';
 import { z } from '../core/schema';
 import { idSchema } from '../core/ids';
@@ -35,6 +37,7 @@ import armour from './data/armour.json';
 import bands from './data/bands.json';
 import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
+import columns from './data/columns.json';
 import cultures from './data/cultures.json';
 import hints from './data/hints.json';
 import opening from './data/opening.json';
@@ -44,6 +47,7 @@ import foes from './data/foes.json';
 import injuries from './data/injuries.json';
 import looks from './data/looks.json';
 import places from './data/places.json';
+import posts from './data/posts.json';
 import races from './data/races.json';
 import remarks from './data/remarks.json';
 import animals from './data/animals.json';
@@ -77,6 +81,7 @@ export const tables = {
   bands: { entry: bandKindSchema, file: bands },
   backgrounds: { entry: backgroundSchema, file: backgrounds },
   classes: { entry: classSchema, file: classes },
+  columns: { entry: columnSchema, file: columns },
   cultures: { entry: cultureSchema, file: cultures },
   hints: { entry: lineSchema, file: hints },
   opening: { entry: lineSchema, file: opening },
@@ -86,6 +91,7 @@ export const tables = {
   foes: { entry: foeSchema, file: foes },
   injuries: { entry: injurySchema, file: injuries },
   places: { entry: placeTextSchema, file: places },
+  posts: { entry: postSchema, file: posts },
   races: { entry: raceSchema, file: races },
   remarks: { entry: remarkSchema, file: remarks },
   residents: { entry: residentSchema, file: residents },
@@ -189,6 +195,34 @@ export function brokenLinks(data: GameContent): string[] {
   for (const r of Object.values(data.residents)) {
     need(data.scenes, r.sceneId, `Resident "${r.id}"`);
   }
+  for (const p of Object.values(data.posts)) {
+    const where = `Post "${p.id}"`;
+    for (const id of p.looks) need(data.looks, id, where);
+    for (const { when, day, evening, night } of p.stays) {
+      checkConditions(when ?? [], where);
+      for (const duty of [day, evening ?? day, night ?? day]) {
+        const spots: readonly { settlement?: string | undefined; spot?: string | undefined }[] =
+          duty.patrol ?? [duty];
+        for (const { settlement, spot } of spots) {
+          if (settlement === undefined || spot === undefined) continue;
+          need(data.layouts, settlement, where);
+          const layout = data.layouts[settlement];
+          if (layout && !spotIdsOf(layout).includes(spot)) {
+            problems.push(
+              `${where} names the spot "${spot}", which "${settlement}" does not have.`,
+            );
+          }
+        }
+      }
+    }
+  }
+  for (const c of Object.values(data.columns)) {
+    const where = `Column "${c.id}"`;
+    need(data.layouts, c.settlement, where);
+    for (const id of c.ranks.flatMap((r) => r.looks)) need(data.looks, id, where);
+    checkConditions([...(c.when ?? []), ...(c.halts ?? []), ...(c.disperses ?? [])], where);
+    if (c.until >= c.from) problems.push(`${where} must begin farther out than it halts.`);
+  }
   for (const a of Object.values(data.animals)) {
     need(data.scenes, a.sceneId, `Animal "${a.id}"`);
     for (const id of a.people) need(data.residents, id, `Animal "${a.id}"`);
@@ -277,12 +311,14 @@ function loadGameData(): GameContent {
     bands: loadTable('bands', bandKindSchema, tables.bands.file),
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
+    columns: loadTable('columns', columnSchema, tables.columns.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
     layouts: finishedLayouts(),
     looks: loadTable('looks', lookSchema, tables.looks.file),
     foes: loadTable('foes', foeSchema, tables.foes.file),
     injuries: loadTable('injuries', injurySchema, tables.injuries.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
+    posts: loadTable('posts', postSchema, tables.posts.file),
     races: loadTable('races', raceSchema, tables.races.file),
     remarks: loadTable('remarks', remarkSchema, tables.remarks.file),
     residents: loadTable('residents', residentSchema, tables.residents.file),

@@ -20,7 +20,7 @@ import {
   type Dab,
   type Painter,
 } from '../paint';
-import { moved, pick, turned, type Piece, type Workshop } from '../piece';
+import { inHand, moved, pick, turned, type Piece, type Workshop } from '../piece';
 import { patch, ringPoint, type Point } from '../sculpt';
 import { armSpace, SIDES } from '../skeleton';
 import { aroundArm, lifted, overShoulder } from '../wrap';
@@ -373,5 +373,80 @@ const ledger: Piece = {
   },
 };
 
+/** How a banner is made: its pole above and below the hand, where the cloth begins, and its size, in metres. */
+const BANNER = { up: 1.75, down: 0.98, top: 1.62, long: 0.98, wide: 0.27 } as const;
+
+/** A banner on a lance: crimson with the crown's sun, hanging from a bar. Colours: cloth, sun, and wood. */
+const bannerPole: Piece = {
+  colours: [ARMY.crimson, ARMY.gold, '#6a4c34'],
+  hold: 'pole',
+  style: 'spear',
+  make: (shop, colours) => {
+    const { sculpt: s, side } = shop;
+    const [main, gold] = [ramp(pick(colours, 0)), ramp(pick(colours, 1))];
+    const wood = ramp(colours[2] ?? '#6a4c34');
+    const { up, down, top, long, wide } = BANNER;
+    const hang = `grip${side}` as const;
+    const grain = patch(10, 120, (at) =>
+      tone(wood, 0.42 + Math.sin(at.x * 2.1 + at.v * 9) * 0.14, at),
+    );
+    inHand(shop, () => {
+      s.tube(
+        [
+          [0, -down, 0],
+          [0, up, 0],
+        ],
+        (v) => [v > 0.98 ? 0.007 : 0.0135, v > 0.98 ? 0.007 : 0.0135],
+        { hang, patch: grain, rows: 4, around: 6 },
+      );
+      s.ball([0, up + 0.02, 0], [0.03, 0.055, 0.03], {
+        hang,
+        patch: patch(12, 12, (at) => tone(gold, 0.62, at, 0)),
+        around: 6,
+        rows: 4,
+      });
+      // The bar the cloth hangs from stands out to the front, so the cloth is seen from the side of the road.
+      s.tube(
+        [
+          [-wide - 0.03, top, 0.03],
+          [wide + 0.03, top, 0.03],
+        ],
+        () => [0.011, 0.011],
+        { hang, patch: grain, rows: 2, around: 5 },
+      );
+      s.surface(
+        6,
+        7,
+        (u, v) => {
+          const across = (u - 0.5) * 2;
+          const low = 1 - v;
+          // Two tails, and folds that grow toward them.
+          const cut =
+            low > 0.8 ? Math.max(0, 1 - Math.abs(across) * 2.2) * 0.13 * ((low - 0.8) / 0.2) : 0;
+          return [
+            across * wide,
+            top - low * long + cut,
+            0.035 + Math.sin(across * 4.2 + low * 3) * 0.03 * low,
+          ];
+        },
+        {
+          hang,
+          patch: patch(56, 100, (at) => {
+            const [x, y] = [(at.u - 0.5) * wide * 2, (at.v - 0.62) * long];
+            const far = Math.hypot(x, y);
+            const angle = Math.atan2(x, y);
+            const ray = 0.135 + 0.05 * Math.max(0, Math.cos(angle * 12));
+            const edge = Math.min(at.x, at.w - 1 - at.x, at.y, at.h - 1 - at.y);
+            const fold = 0.46 + Math.sin(at.u * 8.4 + (1 - at.v) * 3) * 0.14 * (1 - at.v * 0.6);
+            if (edge < 3) return tone(gold, edge === 1 ? 0.62 : 0.4, at, 0);
+            if (far < 0.095 || (far > 0.112 && far < ray)) return tone(gold, fold + 0.14, at, 0.1);
+            return tone(main, fold, at);
+          }),
+        },
+      );
+    });
+  },
+};
+
 /** Things held in a hand, by id. */
-export const SOLDIERS_HELD: Readonly<Record<string, Piece>> = { ledger };
+export const SOLDIERS_HELD: Readonly<Record<string, Piece>> = { ledger, banner: bannerPole };

@@ -89,7 +89,8 @@
                       "twinBraids",
                       "topknot",
                       "bun",
-                      "shavedSides"
+                      "shavedSides",
+                      "swept"
                     ],
                     "description": "How the hair is worn"
                   },
@@ -97,6 +98,11 @@
                     "type": "string",
                     "pattern": "^#[0-9a-f]{6}$",
                     "description": "Colour of hair, brows, and beard"
+                  },
+                  "loose": {
+                    "description": "Strands that came loose fall beside the face, for hair that is tied back.",
+                    "type": "boolean",
+                    "const": true
                   },
                   "grey": {
                     "description": "Going grey at the \"temples\", or \"salted\" with grey all over. Not if left out.",

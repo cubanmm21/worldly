@@ -36,6 +36,8 @@ import { playerOf } from '../../core/party';
 import { SECONDS_PER_HOUR } from '../../core/passTime';
 import { randomRace } from '../../core/race';
 import { animalPlaces, type AnimalPlace } from '../../core/animals';
+import { columnNow, marchOf, tentsFor } from '../../core/column';
+import { postPlaces, type PostPlace } from '../../core/posts';
 import { residentPlaces, type ResidentPlace } from '../../core/residents';
 import type { GameState } from '../../core/state';
 import { clockAt } from '../../core/time';
@@ -48,6 +50,8 @@ import { Clouds } from './clouds';
 import { Gauge } from './gauge';
 import { Pack, type PackAnimal } from './animal/pack';
 import { Crowd, type Person } from './crowd';
+import { Garrison } from './garrison';
+import { Marching } from './marching';
 import { Person as PersonActor } from './fight/person';
 import { FightStage } from './fight/fightStage';
 import { Figure } from './figure/figure';
@@ -195,6 +199,7 @@ export class Stage {
   readonly #labels: Labels;
   readonly #walker: Walker;
   readonly #crowd: Crowd;
+  readonly #garrison: Garrison;
   /** Where everyone on foot was in the last frame. */
   readonly #stood = new WeakMap<object, { x: number; z: number }>();
   readonly #pack: Pack;
@@ -208,6 +213,9 @@ export class Stage {
   /** Where whoever the hero is talking to is, for the camera. */
   #partner: { readonly x: number; readonly z: number } | undefined;
   #residents: readonly ResidentPlace[] = [];
+  #posts: readonly PostPlace[] = [];
+  #marching: Marching | undefined;
+  #marchingDoes: 'march' | 'halt' | 'disperse' | undefined;
   #animals: readonly AnimalPlace[] = [];
   readonly #heroAt = new Vector3();
   readonly #cleanUp = new AbortController();
@@ -276,6 +284,13 @@ export class Stage {
       hooks.quality,
     );
     this.#crowd = new Crowd(this.#land, this.#look, surface, hooks.content.races, hooks.quality);
+    this.#garrison = new Garrison(
+      this.#land,
+      this.#look,
+      surface,
+      hooks.content.looks,
+      hooks.quality,
+    );
     this.#pack = new Pack(this.#land, this.#look, surface);
     const player = playerOf(game);
     this.#hero = new Figure(
@@ -307,6 +322,7 @@ export class Stage {
       buildMotes(this.#look),
       this.#nature.group,
       this.#crowd.group,
+      this.#garrison.group,
       this.#pack.group,
       this.#fights.group,
       this.#hero.group,
@@ -366,6 +382,8 @@ export class Stage {
     this.#settlements.configure(quality);
     this.#nature.configure(quality);
     this.#crowd.configure(quality);
+    this.#garrison.configure(quality);
+    this.#marching?.configure(quality);
     this.#finish.configure(quality);
     this.#steady.share = 1;
     this.#resize();
@@ -375,7 +393,8 @@ export class Stage {
   get busy(): boolean {
     if (this.#rig.sight === 'map') return this.#chart.busy;
     if (this.#rig.sight === 'away') return this.#ground.busy;
-    return [this.#ground, this.#settlements, this.#nature, this.#crowd].some((part) => part.busy);
+    const parts = [this.#ground, this.#settlements, this.#nature, this.#crowd, this.#garrison];
+    return parts.some((part) => part.busy) || (this.#marching?.busy ?? false);
   }
 
   /** Brings the view back to the hero. */
@@ -398,6 +417,8 @@ export class Stage {
     this.#settlements.dispose();
     this.#nature.dispose();
     this.#crowd.dispose();
+    this.#garrison.dispose();
+    this.#marching?.dispose();
     this.#pack.dispose();
     this.#fights.dispose();
     this.#hero.dispose();
@@ -495,6 +516,17 @@ export class Stage {
       seenFrom: this.#seenFrom,
       deadline: start + allowed,
     });
+    const soldiers = {
+      seconds,
+      x: this.#heroAt.x,
+      z: this.#heroAt.z,
+      seenFrom: this.#seenFrom,
+      deadline: start + allowed,
+    };
+    this.#garrison.update({ ...soldiers, posts: this.#posts });
+    if (this.#marching && this.#marchingDoes) {
+      this.#marching.update({ ...soldiers, doing: this.#marchingDoes });
+    }
     this.#pack.update({
       seconds,
       x: this.#heroAt.x,
@@ -605,10 +637,39 @@ export class Stage {
     this.#hero.setOutfit(startingOutfit(player.classId, player.cultureId, player.appearance.cloth));
     this.#residents = residentPlaces(game, this.#hooks.content);
     this.#animals = animalPlaces(game, this.#hooks.content);
+    this.#posts = postPlaces(game, this.#hooks.content);
+    this.#noticeColumn(game);
     this.#placeWaiting(game, before);
     if (game.scene) this.#speech.hush();
     else if (before && game.remarks.count !== before.remarks.count) this.#hear(game);
     this.#relabel();
+  }
+
+  /** Sees to it that the column core wants on the road is there, and no other. */
+  #noticeColumn(game: GameState): void {
+    const now = columnNow(game, this.#hooks.content);
+    this.#marchingDoes = now?.doing;
+    if (now?.column === this.#marching?.column) return;
+    this.#marching?.dispose();
+    this.#marching = undefined;
+    if (!now) return;
+    const home = this.#land.world.settlements.find((s) => s.id === game.world.startId);
+    this.#marching = new Marching(now.column, marchOf(game, now.column), {
+      land: this.#land,
+      look: this.#look,
+      heightAt: (x, z) => this.#ground.surfaceAt(x, z),
+      looks: this.#hooks.content.looks,
+      tents: tentsFor(game),
+      cultureId: home ? countryOf(this.#land.world, home).cultureId : 'aldermark',
+      quality: this.#quality,
+    });
+    this.#near.add(this.#marching.group);
+  }
+
+  /** Everyone on foot around the hero who is no companion and no foe. */
+  get #folk(): readonly Person[] {
+    const marching = this.#marching?.people ?? [];
+    return [...this.#crowd.people, ...this.#garrison.people, ...marching];
   }
 
   /** Goes over to a fight that has begun, or back from one that is over. */
@@ -702,7 +763,7 @@ export class Stage {
     const around: Around = {
       facing: { x: Math.sin(facing), z: Math.cos(facing) },
       // Handcrafted people speak for themselves, in their dialogue. Out of view nobody would see it.
-      people: this.#crowd.people
+      people: this.#folk
         .filter((p) => !p.resident && this.#seenFrom(p.x, this.#heroAt.y, p.z) !== Infinity)
         .map(({ id, x, z }) => ({ id, x, z })),
       animals: this.#pack.near.map(({ id, x, z, doing }) => ({ id, x, z, doing })),
@@ -753,7 +814,7 @@ export class Stage {
   /** The figure of someone who speaks, and where they are from now on. */
   #speakerOf(id: string): Speaker | undefined {
     if (id === PLAYER_ID) return this.#heroSpeaks;
-    return this.#crowd.people.find((p) => p.id === id);
+    return this.#folk.find((p) => p.id === id);
   }
 
   #placeHero(): void {
@@ -795,7 +856,7 @@ export class Stage {
           this.#hooks.act({ type: 'meet', encounterId: e.id });
         },
       })),
-      ...this.#crowd.people.map((person) => ({
+      ...this.#folk.map((person) => ({
         id: `person:${person.id}`,
         x: person.x,
         z: person.z,
@@ -827,7 +888,9 @@ export class Stage {
   /** Talks to someone in a settlement: a dialogue for residents, a line in passing for others. */
   #speakTo(person: Person): void {
     const { x, z } = this.#walker;
-    this.#crowd.greet(person, x, z);
+    if (!this.#garrison.greet(person, x, z) && !this.#marching?.greet(person)) {
+      this.#crowd.greet(person, x, z);
+    }
     if (person.resident) {
       if (this.#hooks.game().inTown) {
         this.#partner = person;
@@ -921,7 +984,7 @@ export class Stage {
       this.#stood.set(key, was);
     };
     add(this.#hero, this.#heroAt, 1);
-    for (const person of this.#crowd.people) add(person, person, 1);
+    for (const person of this.#folk) add(person, person, 1);
     for (const seat of this.#fights.walkers) add(seat, seat, 1);
     for (const animal of this.#pack.near) add(animal, animal, 0.6);
     this.#nature.tread(seconds, x, z, list);

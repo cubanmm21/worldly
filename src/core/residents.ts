@@ -13,7 +13,7 @@ import { landOf } from './land';
 import { startScene } from './scene';
 import { z } from './schema';
 import type { GameState } from './state';
-import { clockAt } from './time';
+import { shiftOf } from './time';
 import { doorOf } from './townPlan';
 import type { Turn } from './turn';
 
@@ -30,11 +30,6 @@ const HAUNTS = [
   'stall',
   'board',
 ] as const;
-/** The hours of the day spent at work. The evening place comes after, then home to bed. */
-const WORK_FROM = 7;
-const WORK_UNTIL = 18;
-const BED_FROM = 23;
-
 /** Schema for a spot beside a building or thing. */
 export const hauntSchema = z.strictObject({
   at: z.enum(HAUNTS).describe('The building or thing they stand by.'),
@@ -76,13 +71,7 @@ export interface ResidentPlace extends Spot {
 
 /** Where every resident is at this hour. */
 export function residentPlaces(state: GameState, content: GameContent): ResidentPlace[] {
-  const { hour } = clockAt(state.hour);
-  const part =
-    hour >= WORK_FROM && hour < WORK_UNTIL
-      ? 'day'
-      : hour >= WORK_UNTIL && hour < BED_FROM
-        ? 'evening'
-        : 'night';
+  const part = shiftOf(state.hour);
   return Object.values(content.residents).map((resident) => {
     const settlementId = state.world.startId;
     const spot = hauntSpot(state, settlementId, resident[part]);
