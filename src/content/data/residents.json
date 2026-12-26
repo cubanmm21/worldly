@@ -6200,7 +6200,7 @@
           },
           "evening": {
             "settlement": "stowbridge",
-            "spot": "stall-south"
+            "spot": "wash-line"
           },
           "night": {
             "settlement": "stowbridge",
@@ -6729,7 +6729,7 @@
           },
           "evening": {
             "settlement": "kingstead",
-            "spot": "pond-side"
+            "spot": "north-shutters"
           },
           "night": {
             "settlement": "kingstead",
