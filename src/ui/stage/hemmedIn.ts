@@ -38,8 +38,8 @@ const BETTER = 0.08;
 const HANDS_OFF = 6;
 /** How fast it turns at most, in radians a second, how strongly it is drawn, and how gently it starts and stops, per second. */
 const SWING = { most: 0.62, drawn: 1.3, gentle: 2.2 } as const;
-/** How quickly it comes nearer, and goes back, per second. */
-const COMING = { in: 1.7, out: 0.8 } as const;
+/** How quickly it comes nearer, and goes back, per second. It gathers speed and slows down again. */
+const COMING = { in: 3, out: 1.6 } as const;
 /** It goes back out only after this many seconds of a free view, so that it does not breathe between houses. */
 const LINGERS = 1.6;
 /** How high a floor is, and what a roof adds, in metres: near its eaves, and in the middle half of it. */
@@ -180,6 +180,8 @@ export class HemmedIn {
   /** Seconds for which it could have been farther out. */
   #could = 0;
   #nearer = 0;
+  /** How fast it is coming nearer, per second. */
+  #pace = 0;
   #speed = 0;
   /** How far it has turned by itself since the player began to hold the keys they hold. */
   #turned = 0;
@@ -203,16 +205,25 @@ export class HemmedIn {
     if (Math.abs(this.#speed) < 0.002) this.#speed = 0;
     const turn = this.#speed * seconds;
     this.#turned += turn;
-    const rate = this.#nearerGoal > this.#nearer ? COMING.in : COMING.out;
-    this.#nearer += (this.#nearerGoal - this.#nearer) * (1 - Math.exp(-seconds * rate));
+    this.#ease(seconds, this.#nearerGoal);
     return { turn, nearer: this.#nearer };
+  }
+
+  /** A spring that does not swing past its goal: unlike a plain blend it also starts gently. */
+  #ease(seconds: number, goal: number): void {
+    const rate = goal > this.#nearer ? COMING.in : COMING.out;
+    const off = this.#nearer - goal;
+    const step = (this.#pace + rate * off) * seconds;
+    const fades = Math.exp(-rate * seconds);
+    this.#pace = (this.#pace - rate * step) * fades;
+    this.#nearer = Math.max(0, Math.min(1, goal + (off + step) * fades));
   }
 
   /** Lets go of everything, for a view that is none of its business. */
   rest(seconds: number): number {
     this.#yaw = undefined;
     this.#speed = 0;
-    this.#nearer *= Math.exp(-seconds * COMING.in);
+    this.#ease(seconds, 0);
     return this.#nearer;
   }
 
