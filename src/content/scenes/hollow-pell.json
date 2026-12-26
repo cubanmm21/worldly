@@ -1,0 +1,64 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "hollow-pell",
+  "title": "The Oak",
+  "with": "hadley-roke",
+  "start": "pell",
+  "passages": {
+    "pell": {
+      "text": "Pell is sitting with his back against the oak and his bow across his knees, just as he sits when he is about to tell you how far it was.\n\nHe does not say anything. Wen has her hand on his neck. She takes it away.",
+      "effects": [
+        {
+          "setFlag": "a3-pell-dead"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Stand still a moment",
+          "goto": "far"
+        }
+      ]
+    },
+    "far": {
+      "text": "Had looks at the tree with the floor in it, and back.\n\n\"A hundred and seven,\" he says. \"He'd want it said.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a3-pell-hat"
+            }
+          ],
+          "text": "Had looks at the tree with the floor in it, and back.\n\n\"A hundred and seven,\" he says. \"He'd want it said.\" He takes the coppers that were for the hat, and puts them back in Pell's pocket, and buttons it."
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Look to Calt",
+          "goto": "calt"
+        }
+      ]
+    },
+    "calt": {
+      "voice": "calt",
+      "text": "\"Later,\" says Calt. He says it to all of you, and to himself. \"We'll do this later, and properly. Shields. They're coming out.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go",
+          "effects": [
+            {
+              "setFlag": "a3-stage-two"
+            },
+            {
+              "advanceQuest": "the-silent-village",
+              "to": "the-camp"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

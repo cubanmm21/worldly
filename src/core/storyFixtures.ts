@@ -130,7 +130,7 @@ const guards = read(guardSchema, [
   {
     id: 'cart-thieves',
     name: 'Thieves',
-    foes: [{ foeId: 'bandit', as: 'the-thief' }, { foeId: 'scrattling' }],
+    foes: [{ foeId: 'bandit', as: 'the-thief' }, { foeId: 'goblin' }],
     allies: [{ foeId: 'bandit-spearman', as: 'bram' }],
     flag: 'thieves-beaten',
     silver: 12,
@@ -378,26 +378,69 @@ const scenes = read(sceneSchema, [
       },
     },
   },
+  {
+    // His own talk belongs to a quest of the game.
+    id: 'miguel-sample',
+    title: 'Miguel',
+    start: 'hello',
+    passages: {
+      hello: {
+        text: '"Later! I have a notice about a goose to finish."',
+        choices: [{ id: 'leave', text: 'Leave Miguel to the goose.', end: true }],
+      },
+    },
+  },
 ]);
 
-/** The chapters of the real story, which others name, held back so that only the sample's begin. */
-const realChapters = Object.fromEntries(
-  Object.values(gameData.chapters).map((c) => [c.id, { ...c, when: [{ day: 100_000 }] }]),
+/** Whether something is said or done whatever the story of the game has come to. */
+const always = ({ when }: { readonly when?: readonly unknown[] | undefined }): boolean =>
+  !when?.length;
+
+/** Who lives in Ashfield whatever happens there: the dogs are theirs. */
+const LIVE_HERE: readonly string[] = ['miguel', 'angelle', 'christian', 'jake'];
+/** The people of the game as they are without its story, so that the sample stands on its own. */
+const bystanders = Object.fromEntries(
+  Object.values(gameData.residents)
+    .filter((r) => r.stays.some(always) && LIVE_HERE.includes(r.id))
+    .map((r) => [
+      r.id,
+      {
+        ...r,
+        stays: r.stays.filter(always),
+        scenes: r.id === 'miguel' ? [{ sceneId: 'miguel-sample' }] : r.scenes.filter(always),
+      },
+    ]),
+);
+const chatter = Object.fromEntries(
+  Object.entries(gameData.remarks).filter(
+    ([, r]) =>
+      always(r) && !Object.keys(gameData.companions).some((id) => JSON.stringify(r).includes(id)),
+  ),
+);
+/** What they and the animals have to say then. */
+const small = Object.fromEntries(
+  [
+    ...Object.values(bystanders).flatMap((r) => r.scenes.map((x) => x.sceneId)),
+    ...Object.values(gameData.animals).map((a) => a.sceneId),
+  ].flatMap((id) => (gameData.scenes[id] ? [[id, gameData.scenes[id]]] : [])),
 );
 
-/** The real game data with the sample story added. Only the sample's chapters and cues happen. */
+/** The real game data with the sample story added. */
 export const storyContent: GameContent = {
   ...gameData,
-  residents: { ...gameData.residents, ...residents },
-  points: { ...gameData.points, ...points },
-  quests: { ...gameData.quests, ...quests },
-  scenes: { ...gameData.scenes, ...scenes },
-  companions: { ...gameData.companions, ...companions },
-  gear: { ...gameData.gear, ...gear },
-  chapters: { ...chapters, ...realChapters },
+  residents: { ...bystanders, ...residents },
+  remarks: chatter,
+  points,
+  quests,
+  scenes: { ...small, ...scenes },
+  companions,
+  gear,
+  chapters,
   cues,
-  guards: { ...gameData.guards, ...guards },
-  counters: { ...gameData.counters, ...counters },
-  papers: { ...gameData.papers, ...papers },
-  evidence: { ...gameData.evidence, ...evidence },
+  // The sample has no soldiers on the march: its cues do not lead them.
+  columns: {},
+  guards,
+  counters,
+  papers,
+  evidence,
 };

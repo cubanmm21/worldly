@@ -104,7 +104,7 @@ class Player {
   /** Comes home, with everything on the road behind. */
   home(): this {
     this.talk('idony-marsh', 'leave').talk('vane', 'name', 'yes', 'raids', 'on', 'yes', 'go');
-    this.goTo({ settlement: 'ashfield', at: [20, -194] })
+    this.goTo({ settlement: 'ashfield', at: [0, -222] })
       .say('down')
       .done();
     // Into the square, so that everyone in the village is near.
@@ -131,12 +131,12 @@ describe('the road', () => {
     p.talk('udall', 'captain', 'what', 'go').done();
     expect(p.has('p-soldier-praise-vane')).toBe(true);
 
-    p.goTo({ settlement: 'ashfield', at: [9.6, -237] });
+    p.goTo({ settlement: 'ashfield', at: [0, -246] });
     expect(p.game.scene?.sceneId).toBe('road-vane');
     p.say('both', 'on', 'elder', 'on', 'reward', 'on', 'thanks').done();
     expect(p.quest('the-silent-village')).toBe('rise');
 
-    p.goTo({ settlement: 'ashfield', at: [20, -194] });
+    p.goTo({ settlement: 'ashfield', at: [0, -222] });
     expect(p.game.scene?.sceneId).toBe('road-rise');
     p.say('count', 'down').done();
     expect(p.game.chapter).toBe('muster');
@@ -161,7 +161,9 @@ describe('the muster', () => {
     expect(countOf(p.game, gameData, 'a1-calt-bond')).toBe(3);
     p.say('why', 'back', 'ready', 'now', 'sleep').done();
     expect(p.has('a1-ready')).toBe(true);
-    expect(p.quest('the-silent-village')).toBe('done');
+    // The second half takes it from here (prologue.test.ts).
+    expect(p.game.chapter).toBe('briefing');
+    expect(p.quest('the-silent-village')).toBe('hear-the-records');
   });
 
   it('has an evening with the Captain, and what was asked for comes true', () => {

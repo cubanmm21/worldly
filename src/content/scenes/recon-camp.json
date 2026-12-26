@@ -1,0 +1,91 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "recon-camp",
+  "title": "No Fire Tonight",
+  "with": "calt",
+  "start": "camp",
+  "passages": {
+    "camp": {
+      "text": "There is no fire. There is bread, and a great deal of dark, and under the dark a drum. It is not loud. You had taken it for your own blood.\n\n\"Mara's going to have a look,\" says Calt. \"She'd like company. She'd never say so.\"\n\n\"I wouldn't,\" says Mara.",
+      "effects": [
+        {
+          "setFlag": "a2-watching-hollow"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"I'll go.\"",
+          "goto": "go"
+        },
+        {
+          "id": "patrol",
+          "text": "\"There's a round, with a lame one at the back. I know when it passes.\"",
+          "when": [
+            {
+              "flag": "a2-patrol-cycles"
+            }
+          ],
+          "goto": "knows"
+        },
+        {
+          "id": "stay",
+          "text": "\"She'll be quieter without me.\"",
+          "goto": "stay"
+        }
+      ]
+    },
+    "knows": {
+      "voice": "mara-venn",
+      "text": "\"Dusk,\" says Mara. \"So they've been by.\" She looks nearly happy. \"That's an hour nobody else has got.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go with her",
+          "goto": "go"
+        }
+      ]
+    },
+    "go": {
+      "text": "\"Look at everything. Touch nothing. If it goes wrong, come back in a straight line and bring it with you,\" says Calt. \"We'll be up.\"",
+      "choices": [
+        {
+          "id": "follow",
+          "text": "Follow Mara up the slope",
+          "effects": [
+            {
+              "setFlag": "a3-scouting"
+            },
+            {
+              "advanceQuest": "the-silent-village",
+              "to": "the-rim"
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "stay": {
+      "text": "She is gone between one drumbeat and the next, and for two hours nobody says anything about it. Then she is sitting beside you.\n\n\"Twenty-five,\" says Mara. \"Two in the trees, one on a rock. Way in on this side, way out on the east. Big shelter on a platform. That's where the drum is.\"",
+      "effects": [
+        {
+          "setFlag": "a3-recon-done"
+        },
+        {
+          "hours": 2
+        },
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "the-plan"
+        }
+      ],
+      "choices": [
+        {
+          "id": "plan",
+          "text": "Come in close to Calt",
+          "end": true
+        }
+      ]
+    }
+  }
+}

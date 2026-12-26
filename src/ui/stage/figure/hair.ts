@@ -10,7 +10,16 @@ import type { Appearance } from '../../../core/appearance';
 import { hash } from '../random';
 import type { Work } from '../work';
 import { faceOf, headAt } from './skull';
-import { drape, HAT_LINE, hairlineRoots, middleParting, parting, whorl, type Roots } from './drape';
+import {
+  drape,
+  type Drape,
+  HAT_LINE,
+  hairlineRoots,
+  middleParting,
+  parting,
+  whorl,
+  type Roots,
+} from './drape';
 import { FUR_PIXELS, plaited, tresses } from './fur';
 import { plain } from './paint';
 import {
@@ -197,6 +206,16 @@ const swingLoose =
     return [...sums];
   };
 
+/** How much of someone's hair has gone grey at an angle around the head, or undefined for none. */
+function greyOf({ hair: { grey } }: Appearance): ((angle: number) => number) | undefined {
+  if (!grey) return undefined;
+  return (angle) => {
+    const a = Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle)));
+    const temple = Math.max(0, 1 - Math.abs(a - 1.2) / 0.62);
+    return grey === 'temples' ? temple * 0.85 : 0.42 + temple * 0.4;
+  };
+}
+
 /** A loose hairstyle: how it is parted and cut. */
 interface Loose {
   /** Parted, or growing from the crown to all sides. */
@@ -262,8 +281,25 @@ const LOOSE: Readonly<Partial<Record<Appearance['hair']['style'], Loose>>> = {
   },
 };
 
+/** Short hair around the sides and the back, under hair that is swept over the top. */
+const NEAT: Loose = {
+  roots: whorl,
+  reach: 1.0,
+  side: 1.565,
+  back: 1.475,
+  out: 0.013,
+  fold: 0.006,
+  locks: 17,
+  ragged: 0.03,
+};
+
 /** Loose hair in two layers: a dark one beneath, and one over it that is cut a little shorter. */
-function* looseHair(s: Sculpt, colour: string, cut: Loose, hatted: boolean): Work {
+function* looseHair(
+  s: Sculpt,
+  { colour, grey }: Pick<Drape, 'colour' | 'grey'>,
+  cut: Loose,
+  hatted: boolean,
+): Work {
   const { roots, reach, side, back, out, fold, locks, ragged, fringe } = cut;
   const end =
     (up: number) =>
@@ -271,7 +307,15 @@ function* looseHair(s: Sculpt, colour: string, cut: Loose, hatted: boolean): Wor
       const t = Math.max(0, Math.min(1, (Math.abs(angle) - 1.6) / 0.7));
       return side + (back - side) * t * t * (3 - 2 * t) + up;
     };
-  const shared = { colour, roots, hatted, hang: swingLoose, to: Math.PI * 2 - reach, from: reach };
+  const shared = {
+    colour,
+    grey,
+    roots,
+    hatted,
+    hang: swingLoose,
+    to: Math.PI * 2 - reach,
+    from: reach,
+  };
   drape(s, {
     ...shared,
     end: end(0),
@@ -288,6 +332,7 @@ function* looseHair(s: Sculpt, colour: string, cut: Loose, hatted: boolean): Wor
   yield;
   drape(s, {
     colour,
+    grey,
     roots: whorl,
     from: -reach - 0.1,
     to: reach + 0.1,
@@ -307,6 +352,7 @@ export function* hair(s: Sculpt, person: Appearance, shown: HairShown): Work {
   const { style, colour } = person.hair;
   if (style === 'bald' || shown === 'none') return;
   const all = shown === 'all';
+  const grey = greyOf(person);
   const usual = hairline(1.655, 1.53, 1.41);
   /** Strands for something made by hand: a tail, a knot, a braid. */
   const strands = (across: number, long: number, locks: number, ragged = 0): Patch =>
@@ -328,6 +374,7 @@ export function* hair(s: Sculpt, person: Appearance, shown: HairShown): Work {
   ): void => {
     drape(s, {
       colour,
+      grey,
       // The fine hair of the hairline itself stays on the scalp.
       roots: hairlineRoots((angle) => line(angle) + 0.012),
       from: -reach,
@@ -371,14 +418,50 @@ export function* hair(s: Sculpt, person: Appearance, shown: HairShown): Work {
   }
 
   // The scalp under the hair, so that no skin shows between locks.
-  const scalp = tresses({ colour, locks: 22, ragged: 4, dim: style === 'cropped' ? 0 : 0.12 });
+  const scalp = tresses({
+    colour,
+    grey: grey && ((u) => grey((u - 0.5) * Math.PI * 2)),
+    locks: 22,
+    ragged: 4,
+    dim: style === 'cropped' ? 0 : 0.12,
+  });
   cap(s, all, patch(150, 40, scalp), usual, () => (style === 'cropped' && all ? 0.008 : 0.005));
   if (style === 'cropped') return;
   yield;
 
+  // Strands that came loose from what is tied back.
+  if (person.hair.loose && all) {
+    for (const side of [-1, 1]) {
+      const wisp = strands(0.05, 0.2, 2, 0.03);
+      const [from, by] = [side * 0.075, side * 0.139];
+      lock(
+        s,
+        wisp,
+        [
+          [from, 1.672, 0.122],
+          [side * 0.118, 1.625, 0.118],
+          [by, 1.55, 0.088],
+          [by * 1.02, 1.49 - side * 0.012, 0.08],
+          [side * 0.128, 1.435 - side * 0.02, 0.092],
+        ],
+        0.0125,
+        0.006,
+        swingSide(side),
+        6,
+      );
+    }
+  }
+
+  if (style === 'swept') {
+    // Combed up and back from the brow over the top, short at the sides and behind.
+    yield* looseHair(s, { colour, grey }, NEAT, !all);
+    gather([0, 1.655, -0.142], (angle) => usual(angle) + 0.004, 5, 0.034, 1.35);
+    return;
+  }
+
   const cut = LOOSE[style];
   if (cut) {
-    yield* looseHair(s, colour, cut, !all);
+    yield* looseHair(s, { colour, grey }, cut, !all);
     return;
   }
 
@@ -466,6 +549,7 @@ export function* hair(s: Sculpt, person: Appearance, shown: HairShown): Work {
   for (const side of [-1, 1]) {
     drape(s, {
       colour,
+      grey,
       roots: middleParting,
       from: side > 0 ? 0.05 : Math.PI + 0.02,
       to: side > 0 ? Math.PI - 0.02 : Math.PI * 2 - 0.05,
@@ -536,7 +620,8 @@ export function beard(s: Sculpt, person: Appearance): void {
   const kind = person.beard;
   if (kind === 'none' || kind === 'stubble') return;
   const { colour } = person.hair;
-  const tuft = patch(20, 24, tresses({ colour, locks: 2 }));
+  const grey = person.hair.grey === 'salted' ? () => 0.45 : undefined;
+  const tuft = patch(20, 24, tresses({ colour, grey, locks: 2 }));
   const onFace = faceOf(person);
   const chin = onFace(1.4, 0);
   const lip = onFace(1.447, 0);
@@ -595,7 +680,7 @@ export function beard(s: Sculpt, person: Appearance): void {
     },
     {
       hang: kind === 'short' ? 'head' : swingBeard,
-      patch: patch(100, 40, tresses({ colour, locks: 14, shine: 0.5 })),
+      patch: patch(100, 40, tresses({ colour, grey, locks: 14, shine: 0.5 })),
     },
   );
   if (kind === 'braided') {

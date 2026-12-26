@@ -68,6 +68,14 @@
         {
           "id": "part",
           "text": "\"Go home to Jory for a while.\"",
+          "when": [
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
           "goto": "part"
         },
         {

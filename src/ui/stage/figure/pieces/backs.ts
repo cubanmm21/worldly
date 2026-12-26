@@ -14,7 +14,7 @@ import { CLOAK_LINK, JOINT } from '../skeleton';
 import { onBody, strip } from './clothes';
 
 /** Which bones move a cloak: the chest on top, three swinging columns below. */
-const hangCloak: Hang = ([x, y]) => {
+export const hangCloak: Hang = ([x, y]) => {
   const free = Math.max(0, Math.min(1, (JOINT.cloak + 0.03 - y) / 0.1));
   const across = Math.max(0, Math.min(2, 1 - x / 0.17));
   const left = Math.min(1, Math.floor(across));
@@ -102,6 +102,7 @@ function clasp(s: Sculpt, m: Measures, bulk: number, colour: string): void {
 
 /** A long woollen cloak with a border. */
 const cloak: Piece = {
+  cloak: 0.03,
   colours: ['#a8472f', '#e2c078'],
   make: (shop, colours) => {
     const [main, trim] = [pick(colours, 0), pick(colours, 1)];
@@ -123,6 +124,7 @@ const cloak: Piece = {
 
 /** A short cape to the hips. */
 const capelet: Piece = {
+  cloak: 0.03,
   colours: ['#3a2a34', '#93304a'],
   make: (shop, colours) => {
     const [main, trim] = [pick(colours, 0), pick(colours, 1)];
@@ -137,6 +139,7 @@ const capelet: Piece = {
 
 /** A heavy cloak with a great collar of fur. */
 const furCloak: Piece = {
+  cloak: 0.075,
   colours: ['#7a5f46', '#4d6b82'],
   make: (shop, colours) => {
     const { sculpt: s, body: m, bulk } = shop;

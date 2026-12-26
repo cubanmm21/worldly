@@ -1,0 +1,39 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "walk-night-sela",
+  "title": "A Smell of Rain",
+  "with": "sela-thorne",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "walk-night-sela"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"Two behind us,\" says Sela. \"Since the ford. The ones who got away.\" She has not even turned her head. \"They won't come near. I think they only want to know where people go.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Look back at the trees",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Still there,\" says Sela. \"One's got the other's coat.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Look back at the trees",
+          "end": true
+        }
+      ]
+    }
+  }
+}

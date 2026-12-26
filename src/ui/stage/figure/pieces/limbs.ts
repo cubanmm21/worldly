@@ -140,7 +140,7 @@ function vamp(main: string): Painter {
 
 /** Tall boots with a turned-down cuff, and a buckled strap around the ankle. */
 const boots: Piece = {
-  colours: ['#6e4526', '#8a6038'],
+  colours: ['#6e4526', '#8a6038', '#d0a044'],
   make: ({ sculpt: s, body: m }, colours) => {
     const [main, cuff] = [pick(colours, 0), colours[1] ?? pick(colours, 0)];
     feet(s, vamp(main), { grow: 0.004, fine: FINE });
@@ -184,7 +184,7 @@ const boots: Piece = {
       const angle = side === 'L' ? 1.05 : -1.05;
       const { x: round } = legRing(m, ankle, 0.02);
       s.within(legSpace(side), () => {
-        fitting(s, 'buckle', ['#d0a044', DARK_HIDE], `foot${side}`, ([x, y, z]) =>
+        fitting(s, 'buckle', [colours[2] ?? '#d0a044', DARK_HIDE], `foot${side}`, ([x, y, z]) =>
           ringPoint(legRing(m, ankle + y * 0.72, 0.0205 + z * 0.8), angle + (x * 0.72) / round),
         );
       });

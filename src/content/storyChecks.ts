@@ -53,6 +53,13 @@ export function allConditions(data: GameContent): Asked[] {
         conditions: s.when ?? [],
       })),
     ),
+    ...Object.values(data.posts).flatMap((p) =>
+      p.stays.map((s) => ({ where: `Post "${p.id}"`, conditions: s.when ?? [] })),
+    ),
+    ...Object.values(data.columns).map((c) => ({
+      where: `Column "${c.id}"`,
+      conditions: [...(c.when ?? []), ...(c.halts ?? []), ...(c.disperses ?? [])],
+    })),
     ...Object.values(data.points).map((p) => ({
       where: `Point "${p.id}"`,
       conditions: p.when ?? [],
@@ -202,7 +209,11 @@ function brokenPlace(data: GameContent, place: Place): string | undefined {
   const camps = [...layout.camps, layout.checkpoint?.camp, layout.hidden?.camp].filter(
     (c) => c !== undefined,
   );
-  const spots = [...layout.spots, ...camps.flatMap((c) => c.spots)].map((s) => s.id);
+  const spots = [
+    ...layout.spots,
+    ...camps.flatMap((c) => c.spots),
+    ...layout.buildings.flatMap((b) => b.inside?.spots ?? []),
+  ].map((s) => s.id);
   if (spot !== undefined && !spots.includes(spot)) {
     return `is at the spot "${spot}", which "${settlement}" does not have. It has: ${spots.join(', ')}.`;
   }

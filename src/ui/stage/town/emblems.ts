@@ -2,7 +2,7 @@
  * Emblems: the pictures on shop signs, banners, and the notice board, drawn
  * as small pixel pictures.
  *
- * Signs are 16 by 16 pixels and banners 16 by 32, set side by side in one
+ * Signs are 16 by 16 pixels and banners 16 by 32, four to a row in one
  * skin. Use `signPart` and `bannerPart` to pick one.
  *
  * Depends on: pixels.ts, random.ts.
@@ -81,6 +81,114 @@ const SIGNS = {
     '.......b........',
     '.....bbbbb......',
     '....bbbbbbb.....',
+    '................',
+    '................',
+  ],
+  loaf: [
+    '................',
+    '................',
+    '................',
+    '................',
+    '.....yyyyyy.....',
+    '...yyyyyyyyyy...',
+    '..yywyyywyyywy..',
+    '.yyywyyywyyywyy.',
+    '.yyyywyyywyyywy.',
+    '.ggggggggggggg..',
+    '..bbbbbbbbbbb...',
+    '................',
+    '....g..g..g.....',
+    '................',
+    '................',
+    '................',
+  ],
+  barrel: [
+    '................',
+    '....bbbbbbbb....',
+    '...bnbbnbbnbb...',
+    '..kkkkkkkkkkkk..',
+    '..bnbbbnbbbnbb..',
+    '..bnbbbnbbbnbb..',
+    '..kkkkkkkkkkkk..',
+    '..bnbbyybbbnbb..',
+    '..bnbbyybbbnbb..',
+    '..kkkkkkkkkkkk..',
+    '..bnbbbnbbbnbb..',
+    '...bnbbnbbnbb...',
+    '....bbbbbbbb....',
+    '................',
+    '................',
+    '................',
+  ],
+  shears: [
+    '................',
+    '..i..........i..',
+    '..ii........ii..',
+    '...ii......ii...',
+    '....ii....ii....',
+    '.....ii..ii.....',
+    '......iiii......',
+    '.......ii.......',
+    '......iiii......',
+    '....rrr..rrr....',
+    '...r..r..r..r...',
+    '...r..r..r..r...',
+    '....rr....rr....',
+    '................',
+    '................',
+    '................',
+  ],
+  saw: [
+    '................',
+    '................',
+    '.bbb............',
+    '.b.bb...........',
+    '.b..biiiiiii....',
+    '.b..biiiiiiiii..',
+    '.bbbbiiiiiiiiii.',
+    '..bb.i.i.i.i.i..',
+    '................',
+    '......nn........',
+    '.....nnnn.......',
+    '..bbbbbbbbbbbb..',
+    '..nnnnnnnnnnnn..',
+    '................',
+    '................',
+    '................',
+  ],
+  cleaver: [
+    '................',
+    '................',
+    '.iiiiiiiiii.....',
+    '.iiiiiiiiiii....',
+    '.i.iiiiiiiii....',
+    '.iiiiiiiiiiibbb.',
+    '.iiiiiiiiiiibbb.',
+    '.iiiiiiiiii.....',
+    '................',
+    '....rrrrrr......',
+    '...rrwwwrrr.....',
+    '...rrwwwrrr.....',
+    '....rrrrrr......',
+    '................',
+    '................',
+    '................',
+  ],
+  hide: [
+    '................',
+    '..bb......bb....',
+    '...bbb..bbb.....',
+    '....bbbbbb......',
+    '.b..bnnnnb..b...',
+    '.bbbbnnnnbbbb...',
+    '..bbbnnnnbbb....',
+    '....bnnnnb......',
+    '....bnnnnb......',
+    '..bbbnnnnbbb....',
+    '.bbbbnnnnbbbb...',
+    '.b..bbbbbb..b...',
+    '......bb........',
+    '......bb........',
     '................',
     '................',
   ],
@@ -263,21 +371,22 @@ function draw(p: Painting, rows: readonly string[], x: number, top: number): voi
 export function paintSigns(p: Painting): void {
   p.rect(0, 0, 64, 64, BOARD, 128);
   SIGN_NAMES.forEach((name, i) => {
-    const x = i * 16;
-    p.rect(x, 0, 16, 16, BOARD_EDGE, 200);
+    const [x, y] = [(i % 4) * 16, Math.floor(i / 4) * 16];
+    p.rect(x, y, 16, 16, BOARD_EDGE, 200);
     for (let dy = 1; dy < 15; dy++) {
       for (let dx = 1; dx < 15; dx++) {
         const worn = 0.93 + hash(x + dx, dy) * 0.07;
-        p.set(x + dx, dy, [BOARD[0] * worn, BOARD[1] * worn, BOARD[2] * worn], 128);
+        p.set(x + dx, y + dy, [BOARD[0] * worn, BOARD[1] * worn, BOARD[2] * worn], 128);
       }
     }
-    draw(p, SIGNS[name], x, 15);
+    draw(p, SIGNS[name], x, y + 15);
   });
 }
 
 /** Where a shop sign's picture is in the `signs` skin. */
 export function signPart(name: SignPicture): readonly [number, number, number, number] {
-  return [SIGN_NAMES.indexOf(name) * 16, 0, 16, 16];
+  const i = SIGN_NAMES.indexOf(name);
+  return [(i % 4) * 16, Math.floor(i / 4) * 16, 16, 16];
 }
 
 /** Paints every banner into one skin. */

@@ -255,6 +255,54 @@ const overRobe: Piece = {
   },
 };
 
+/** Two straps that cross on the chest and the back, buckled, and a belt slung low to the left. */
+export function crossed(s: Sculpt, m: Measures, hide: string, metal: string): void {
+  const strap = leather(hide, false, 0.5, STRAP);
+  for (const x of [-1, 1]) {
+    const off = x > 0 ? 0.0105 : 0.008;
+    const line = [
+      ...over(
+        m,
+        [
+          [0.98, x * -1.5],
+          [1.06, x * -0.8],
+          [1.14, x * -0.06],
+          [1.23, x * 0.58],
+          [1.27, x * 0.78],
+        ],
+        off,
+      ),
+      shoulderTop(x * 0.104, m.under),
+      ...over(
+        m,
+        [
+          [1.24, Math.PI - x * 0.75],
+          [1.1, Math.PI + x * 0.3],
+          [0.98, Math.PI + x * 1.4],
+        ],
+        off,
+      ),
+    ];
+    lay(s, line, 0.0125, strap, 22);
+    buckle(s, m, 1.195, off + 0.006, metal, { angle: x * 0.33, size: 0.6, hide });
+  }
+  lay(
+    s,
+    over(
+      m,
+      Array.from({ length: 9 }, (_, i): Place => {
+        const angle = (i / 8) * Math.PI * 2;
+        return [0.9 - Math.sin(angle) * 0.03, angle];
+      }),
+      0.03,
+    ),
+    0.017,
+    strap,
+    26,
+  );
+  buckle(s, m, 0.893, 0.036, metal, { angle: 0.2, size: 0.8, hide });
+}
+
 /** Straps, by id. */
 export const STRAPS: Readonly<Record<string, Piece>> = { harness, baldric };
 /** Garments worn over everything else, by id. */

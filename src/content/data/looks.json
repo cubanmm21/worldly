@@ -1,0 +1,1367 @@
+{
+  "$schema": "./looks.schema.json",
+  "looks": [
+    {
+      "id": "vane",
+      "note": "Captain Aldric Vane, who commands the battle group.",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 106,
+        "ears": "round",
+        "skin": "#e2b48e",
+        "hair": {
+          "style": "cropped",
+          "colour": "#4a4644",
+          "grey": "salted"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 0,
+          "mouth": 1,
+          "eyeColour": "#8a949c",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#3a3a3e", "#2e2320"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#5a6068", "#5a6068", "#2e2320"]
+        },
+        "armour": {
+          "piece": "captainPlate",
+          "colours": ["#4b4c50", "#d8a840", "#8e2630", "#d8a840"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "back": {
+          "piece": "sunCloak",
+          "colours": ["#8e2630", "#d8a840"]
+        },
+        "mainHand": {
+          "piece": "baton",
+          "colours": ["#2a2a30", "#d8a840"]
+        }
+      }
+    },
+    {
+      "id": "hest",
+      "note": "Lieutenant Corra Hest, northern company.",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 101,
+        "ears": "round",
+        "skin": "#e0b08a",
+        "hair": {
+          "style": "ponytail",
+          "colour": "#2c211c",
+          "loose": true
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 2,
+          "nose": 0,
+          "mouth": 2,
+          "eyeColour": "#6f7d62",
+          "mark": "none",
+          "scars": ["cheek", "jaw"]
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#3a3a3e", "#2e2320"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#5a6068", "#5a6068", "#2e2320"]
+        },
+        "armour": {
+          "piece": "servedPlate",
+          "colours": ["#4b4c50", "#8e2630", "#8e2630", "#d8a840"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "back": {
+          "piece": "shoulderDrape",
+          "colours": ["#8e2630", "#d8a840"]
+        },
+        "belt1": {
+          "piece": "sheathedSword",
+          "colours": ["#6a6f78", "#3a2a20"]
+        }
+      },
+      "manner": "behind"
+    },
+    {
+      "id": "rhys",
+      "note": "Lieutenant Davan Rhys, eastern company.",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 104,
+        "ears": "round",
+        "skin": "#ecc3a0",
+        "hair": {
+          "style": "swept",
+          "colour": "#8a6238"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 0,
+          "mouth": 1,
+          "eyeColour": "#5d7f9a",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#3a3a3e", "#2e2320"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#5a6068", "#5a6068", "#2e2320"]
+        },
+        "armour": {
+          "piece": "paradePlate",
+          "colours": ["#5a5c64", "#d8a840", "#8e2630", "#d8a840"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "back": {
+          "piece": "shoulderDrape",
+          "colours": ["#9a2430", "#d8a840"]
+        },
+        "belt1": {
+          "piece": "dressSword",
+          "colours": ["#d8dce2", "#d8a840", "#26272c"]
+        }
+      },
+      "manner": "hilt"
+    },
+    {
+      "id": "mast",
+      "note": "Lieutenant Owyn Mast, western company.",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 100,
+        "ears": "round",
+        "skin": "#dba883",
+        "hair": {
+          "style": "cropped",
+          "colour": "#8f8b86"
+        },
+        "beard": "short",
+        "face": {
+          "eyes": 3,
+          "brows": 3,
+          "nose": 2,
+          "mouth": 0,
+          "eyeColour": "#5f6a70",
+          "mark": "lines",
+          "worn": true
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#3a3a3e", "#2e2320"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#5a6068", "#5a6068", "#2e2320"]
+        },
+        "armour": {
+          "piece": "servedPlate",
+          "colours": ["#4b4c50", "#7c4246", "#7c4246", "#d8a840"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "back": {
+          "piece": "shoulderDrape",
+          "colours": ["#7c4246", "#b8964e"]
+        },
+        "offHand": {
+          "piece": "carriedHelm",
+          "colours": ["#5f5d5a", "#8a8780"]
+        },
+        "ring2": {
+          "piece": "wristCord",
+          "colours": ["#5a3a28", "#9a8a68"]
+        }
+      }
+    },
+    {
+      "id": "calt",
+      "note": "Squad Leader Brennan Calt, northern company.",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 102,
+        "ears": "round",
+        "skin": "#cf9a72",
+        "hair": {
+          "style": "short",
+          "colour": "#2b211d",
+          "grey": "temples"
+        },
+        "beard": "stubble",
+        "face": {
+          "eyes": 1,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#3f2a1c",
+          "mark": "lines",
+          "worn": true
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#3a3a3e", "#2e2320"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#565b62", "#565b62", "#2e2320"]
+        },
+        "armour": {
+          "piece": "squadScale",
+          "colours": ["#46474c", "#2e2320", "#8a8f96", "#8e2630"]
+        },
+        "straps": {
+          "piece": "squadCord",
+          "colours": ["#a62c36"]
+        },
+        "neck": {
+          "piece": "neckCloth",
+          "colours": ["#8e2630"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#33343a"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "hands": {
+          "piece": "bracers",
+          "colours": ["#4a3426", "#8a8f96"]
+        },
+        "belt1": {
+          "piece": "sheathedSword",
+          "colours": ["#6a6f78", "#3a2a20"]
+        },
+        "belt2": {
+          "piece": "pouch",
+          "colours": ["#4a3426", "#8a8f96"]
+        },
+        "ring2": {
+          "piece": "wristCord",
+          "colours": ["#6a4630", "#c2b08a"]
+        }
+      }
+    },
+    {
+      "id": "mara-venn",
+      "note": "Corporal Mara Venn, tracker, second in the squad.",
+      "appearance": {
+        "build": "slight",
+        "form": "curved",
+        "height": 100,
+        "ears": "round",
+        "skin": "#c98f68",
+        "hair": {
+          "style": "braid",
+          "colour": "#3a2a20"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 2,
+          "eyeColour": "#6a5a34",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "padding": {
+          "piece": "jerkin",
+          "colours": ["#4a3830", "#2e2320"]
+        },
+        "back": {
+          "piece": "capelet",
+          "colours": ["#4a4a40", "#3a3a32"]
+        },
+        "neck": {
+          "piece": "neckCloth",
+          "colours": ["#8e2630"]
+        },
+        "belt1": {
+          "piece": "sheathedSword",
+          "colours": ["#6a6f78", "#5c6068", "#3a2a20"]
+        },
+        "belt2": {
+          "piece": "knife",
+          "colours": ["#4a3426", "#8a8f96"]
+        },
+        "hands": {
+          "piece": "bracers",
+          "colours": ["#4a3426", "#8a8f96"]
+        }
+      },
+      "manner": "folded"
+    },
+    {
+      "id": "pell-harker",
+      "note": "Pell Harker, archer of the squad.",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 107,
+        "ears": "round",
+        "skin": "#e8b896",
+        "hair": {
+          "style": "shaggy",
+          "colour": "#a05a2c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#5f7a4a",
+          "mark": "freckles"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#74222b", "#3a3a3e", "#3a2a20", "#7a7f86"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "back": {
+          "piece": "quiver",
+          "colours": ["#4a3426", "#8e2630"]
+        },
+        "mainHand": {
+          "piece": "bow",
+          "colours": ["#6a4630"]
+        },
+        "hands": {
+          "piece": "bracers",
+          "colours": ["#4a3426", "#8a8f96"]
+        },
+        "belt1": {
+          "piece": "knife",
+          "colours": ["#4a3426", "#8a8f96"]
+        },
+        "neck": {
+          "piece": "neckCloth",
+          "colours": ["#5a5a5e"]
+        }
+      }
+    },
+    {
+      "id": "joss-tilney",
+      "note": "Joss Tilney, spearman, the youngest of the squad.",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 98,
+        "ears": "round",
+        "skin": "#efc4a4",
+        "hair": {
+          "style": "short",
+          "colour": "#c49a5a"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 2,
+          "brows": 0,
+          "nose": 0,
+          "mouth": 0,
+          "eyeColour": "#6f94b0",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#74222b", "#3a3a3e", "#3a2a20", "#7a7f86"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "head": {
+          "piece": "kettleHelm",
+          "colours": ["#6a6f78", "#3a2a20"]
+        },
+        "mainHand": {
+          "piece": "spear",
+          "colours": ["#6a4c34", "#9aa0a8"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#4a3426", "#8a8f96"]
+        }
+      }
+    },
+    {
+      "id": "dorran-keck",
+      "note": "Dorran Keck, shield bearer of the squad.",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 116,
+        "ears": "round",
+        "skin": "#b07a54",
+        "hair": {
+          "style": "bald",
+          "colour": "#2a1e1a"
+        },
+        "beard": "full",
+        "face": {
+          "eyes": 1,
+          "brows": 1,
+          "nose": 3,
+          "mouth": 2,
+          "eyeColour": "#3f2a1c",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#74222b", "#3a3a3e", "#3a2a20", "#7a7f86"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#565b62", "#565b62", "#2e2320"]
+        },
+        "offHand": {
+          "piece": "heaterShield",
+          "colours": ["#8e2630", "#3a3a3e"]
+        },
+        "mainHand": {
+          "piece": "mace",
+          "colours": ["#6a6f78", "#4a3426"]
+        },
+        "hands": {
+          "piece": "gloves",
+          "colours": ["#4a3426"]
+        }
+      }
+    },
+    {
+      "id": "wen-alder",
+      "note": "Wen Alder, field surgeon of the squad.",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 96,
+        "ears": "round",
+        "skin": "#d8a884",
+        "hair": {
+          "style": "bob",
+          "colour": "#5f5650",
+          "grey": "temples"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 3,
+          "brows": 0,
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#5a4a3a",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#8c8472", "#3a3a3e", "#3a2a20", "#7a7f86"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "back": {
+          "piece": "satchel",
+          "colours": ["#6a4630", "#8a8f96"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#6a4630", "#8a8f96"]
+        },
+        "belt2": {
+          "piece": "book",
+          "colours": ["#4a2c26", "#8a8f96"]
+        },
+        "neck": {
+          "piece": "neckCloth",
+          "colours": ["#8e2630"]
+        }
+      },
+      "manner": "behind"
+    },
+    {
+      "id": "hadley-roke",
+      "note": "Hadley Roke, veteran of the squad.",
+      "appearance": {
+        "build": "sturdy",
+        "form": "broad",
+        "height": 99,
+        "ears": "round",
+        "skin": "#d49a74",
+        "hair": {
+          "style": "cropped",
+          "colour": "#6a5a4c",
+          "grey": "salted"
+        },
+        "beard": "moustache",
+        "face": {
+          "eyes": 3,
+          "brows": 0,
+          "nose": 3,
+          "mouth": 3,
+          "eyeColour": "#4f6a78",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "padding": {
+          "piece": "jerkin",
+          "colours": ["#5a3426", "#3a2a20"]
+        },
+        "straps": {
+          "piece": "baldric",
+          "colours": ["#3a2a20", "#8a8f96"]
+        },
+        "neck": {
+          "piece": "neckCloth",
+          "colours": ["#8e2630"]
+        },
+        "belt1": {
+          "piece": "sheathedSword",
+          "colours": ["#6a6f78", "#5c6068", "#3a2a20"]
+        },
+        "mainHand": {
+          "piece": "axe",
+          "colours": ["#6a4c34", "#8a9098"]
+        },
+        "hands": {
+          "piece": "bracers",
+          "colours": ["#4a3426", "#8a8f96"]
+        }
+      }
+    },
+    {
+      "id": "ansel-pry",
+      "note": "Ansel Pry, clerk of the crown.",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 99,
+        "ears": "round",
+        "skin": "#e6c0a0",
+        "hair": {
+          "style": "swept",
+          "colour": "#5a4a3e"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 0,
+          "nose": 2,
+          "mouth": 1,
+          "eyeColour": "#6a6a62",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "longCoat",
+          "colours": ["#2f3440", "#6a675e", "#8a7a58"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#26282e"]
+        },
+        "feet": {
+          "piece": "shoes",
+          "colours": ["#2a2220"]
+        },
+        "head": {
+          "piece": "feltCap",
+          "colours": ["#2a2e38"]
+        },
+        "offHand": {
+          "piece": "ledger",
+          "colours": ["#4a2c26", "#8a8f96"]
+        },
+        "belt1": {
+          "piece": "pouch",
+          "colours": ["#3a2a24", "#8a7a58"]
+        }
+      }
+    },
+    {
+      "id": "scout-1",
+      "note": "A scout who answers to the captain.",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 105,
+        "ears": "round",
+        "skin": "#d2a27e",
+        "hair": {
+          "style": "cropped",
+          "colour": "#2c2522"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 2,
+          "nose": 1,
+          "mouth": 2,
+          "eyeColour": "#6a7278",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#37302c",
+          "second": "#4a4540"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3632", "#29231f"]
+        },
+        "armour": {
+          "piece": "scoutCoat",
+          "colours": ["#37302c", "#29231f", "#5a5a5c"]
+        },
+        "straps": {
+          "piece": "crossStraps",
+          "colours": ["#241f1c", "#5a5a5c"]
+        },
+        "head": {
+          "piece": "scoutHood",
+          "colours": ["#2c2927", "#4a4540"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#26242a"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#241e1c", "#2e2622", "#5a5a5c"]
+        },
+        "hands": {
+          "piece": "gloves",
+          "colours": ["#2a2320"]
+        },
+        "belt1": {
+          "piece": "sheathedSword",
+          "colours": ["#5a5c60", "#4a4c50", "#241f1c"]
+        }
+      },
+      "manner": "behind"
+    },
+    {
+      "id": "scout-2",
+      "note": "A scout who answers to the captain.",
+      "appearance": {
+        "build": "slight",
+        "form": "curved",
+        "height": 101,
+        "ears": "round",
+        "skin": "#c08a64",
+        "hair": {
+          "style": "cropped",
+          "colour": "#2c2522"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 1,
+          "nose": 0,
+          "mouth": 2,
+          "eyeColour": "#5a4a34",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#37302c",
+          "second": "#4a4540"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3632", "#29231f"]
+        },
+        "armour": {
+          "piece": "scoutCoat",
+          "colours": ["#37302c", "#29231f", "#5a5a5c"]
+        },
+        "straps": {
+          "piece": "crossStraps",
+          "colours": ["#241f1c", "#5a5a5c"]
+        },
+        "head": {
+          "piece": "scoutHood",
+          "colours": ["#2c2927", "#4a4540"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#26242a"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#241e1c", "#2e2622", "#5a5a5c"]
+        },
+        "hands": {
+          "piece": "gloves",
+          "colours": ["#2a2320"]
+        },
+        "belt1": {
+          "piece": "sheathedSword",
+          "colours": ["#5a5c60", "#4a4c50", "#241f1c"]
+        }
+      },
+      "manner": "behind"
+    },
+    {
+      "id": "scout-3",
+      "note": "A scout who answers to the captain.",
+      "appearance": {
+        "build": "sturdy",
+        "form": "broad",
+        "height": 102,
+        "ears": "round",
+        "skin": "#e0b494",
+        "hair": {
+          "style": "cropped",
+          "colour": "#2c2522"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 3,
+          "brows": 2,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#7a8a8a",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#37302c",
+          "second": "#4a4540"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3632", "#29231f"]
+        },
+        "armour": {
+          "piece": "scoutCoat",
+          "colours": ["#37302c", "#29231f", "#5a5a5c"]
+        },
+        "straps": {
+          "piece": "crossStraps",
+          "colours": ["#241f1c", "#5a5a5c"]
+        },
+        "head": {
+          "piece": "scoutHood",
+          "colours": ["#2c2927", "#4a4540"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#26242a"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#241e1c", "#2e2622", "#5a5a5c"]
+        },
+        "hands": {
+          "piece": "gloves",
+          "colours": ["#2a2320"]
+        },
+        "belt1": {
+          "piece": "sheathedSword",
+          "colours": ["#5a5c60", "#4a4c50", "#241f1c"]
+        }
+      },
+      "manner": "behind"
+    },
+    {
+      "id": "soldier-spear",
+      "note": "A soldier on watch or on the march, with a spear.",
+      "appearance": {
+        "build": "average",
+        "form": "broad",
+        "height": 102,
+        "ears": "round",
+        "skin": "#d8a27c",
+        "hair": {
+          "style": "short",
+          "colour": "#4a3426"
+        },
+        "beard": "stubble",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#5a4a34",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#74222b", "#3a3a3e", "#3a2a20", "#7a7f86"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "head": {
+          "piece": "kettleHelm",
+          "colours": ["#6a6f78", "#3a2a20"]
+        },
+        "mainHand": {
+          "piece": "spear",
+          "colours": ["#6a4c34", "#9aa0a8"]
+        }
+      },
+      "manner": "attention"
+    },
+    {
+      "id": "soldier-spear-2",
+      "note": "A soldier on watch or on the march, with a spear.",
+      "appearance": {
+        "build": "slight",
+        "form": "curved",
+        "height": 99,
+        "ears": "round",
+        "skin": "#c48a62",
+        "hair": {
+          "style": "bun",
+          "colour": "#2c211c"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 1,
+          "brows": 1,
+          "nose": 0,
+          "mouth": 1,
+          "eyeColour": "#4a3a2a",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#74222b", "#3a3a3e", "#3a2a20", "#7a7f86"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "head": {
+          "piece": "kettleHelm",
+          "colours": ["#6a6f78", "#3a2a20"]
+        },
+        "mainHand": {
+          "piece": "spear",
+          "colours": ["#6a4c34", "#9aa0a8"]
+        }
+      },
+      "manner": "attention"
+    },
+    {
+      "id": "soldier-sword",
+      "note": "A soldier with a sword at the side.",
+      "appearance": {
+        "build": "sturdy",
+        "form": "broad",
+        "height": 100,
+        "ears": "round",
+        "skin": "#e4b492",
+        "hair": {
+          "style": "cropped",
+          "colour": "#7a5a38"
+        },
+        "beard": "short",
+        "face": {
+          "eyes": 3,
+          "brows": 1,
+          "nose": 2,
+          "mouth": 2,
+          "eyeColour": "#5f7a8a",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#74222b", "#3a3a3e", "#3a2a20", "#7a7f86"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "belt1": {
+          "piece": "sheathedSword",
+          "colours": ["#6a6f78", "#5c6068", "#3a2a20"]
+        }
+      }
+    },
+    {
+      "id": "soldier-cap",
+      "note": "A soldier off watch, in a cap.",
+      "appearance": {
+        "build": "average",
+        "form": "curved",
+        "height": 98,
+        "ears": "round",
+        "skin": "#e8bc98",
+        "hair": {
+          "style": "bob",
+          "colour": "#8a5a34"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 0,
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#5f6f4a",
+          "mark": "freckles"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#74222b", "#3a3a3e", "#3a2a20", "#7a7f86"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "head": {
+          "piece": "coifCap",
+          "colours": ["#4a4a4e"]
+        }
+      }
+    },
+    {
+      "id": "soldier-cook",
+      "note": "A soldier who cooks for the camp.",
+      "appearance": {
+        "build": "heavy",
+        "form": "broad",
+        "height": 99,
+        "ears": "round",
+        "skin": "#d49a74",
+        "hair": {
+          "style": "bald",
+          "colour": "#5a4030"
+        },
+        "beard": "moustache",
+        "face": {
+          "eyes": 3,
+          "brows": 0,
+          "nose": 3,
+          "mouth": 1,
+          "eyeColour": "#4a3a2a",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#9a917c", "#3a3a3e", "#3a2a20", "#7a7f86"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        }
+      }
+    },
+    {
+      "id": "soldier-groom",
+      "note": "A soldier who tends the horses.",
+      "appearance": {
+        "build": "slight",
+        "form": "broad",
+        "height": 101,
+        "ears": "round",
+        "skin": "#a86e4a",
+        "hair": {
+          "style": "shaggy",
+          "colour": "#1e1816"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 1,
+          "mouth": 1,
+          "eyeColour": "#3a2618",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "neck": {
+          "piece": "neckCloth",
+          "colours": ["#8e2630"]
+        }
+      }
+    },
+    {
+      "id": "drill-sergeant",
+      "note": "A sergeant who drills the soldiers.",
+      "appearance": {
+        "build": "sturdy",
+        "form": "broad",
+        "height": 103,
+        "ears": "round",
+        "skin": "#cf966e",
+        "hair": {
+          "style": "cropped",
+          "colour": "#5a5048",
+          "grey": "salted"
+        },
+        "beard": "moustache",
+        "face": {
+          "eyes": 1,
+          "brows": 2,
+          "nose": 3,
+          "mouth": 2,
+          "eyeColour": "#5a5a50",
+          "mark": "lines"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#74222b", "#3a3a3e", "#3a2a20", "#7a7f86"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "padding": {
+          "piece": "mail",
+          "colours": ["#565b62", "#565b62", "#2e2320"]
+        },
+        "belt1": {
+          "piece": "sheathedSword",
+          "colours": ["#6a6f78", "#5c6068", "#3a2a20"]
+        },
+        "mainHand": {
+          "piece": "baton",
+          "colours": ["#4a3426", "#6a6f78"]
+        }
+      },
+      "manner": "behind"
+    },
+    {
+      "id": "soldier-banner",
+      "note": "A soldier who carries a banner.",
+      "appearance": {
+        "build": "sturdy",
+        "form": "broad",
+        "height": 106,
+        "ears": "round",
+        "skin": "#e2b08a",
+        "hair": {
+          "style": "cropped",
+          "colour": "#3a2c24"
+        },
+        "beard": "none",
+        "face": {
+          "eyes": 0,
+          "brows": 1,
+          "nose": 1,
+          "mouth": 2,
+          "eyeColour": "#5f7a8a",
+          "mark": "none"
+        },
+        "cloth": {
+          "main": "#3a3a3e",
+          "second": "#8e2630"
+        }
+      },
+      "outfit": {
+        "body": {
+          "piece": "armingCoat",
+          "colours": ["#3a3a3e", "#2e2320"]
+        },
+        "over": {
+          "piece": "tabard",
+          "colours": ["#74222b", "#3a3a3e", "#3a2a20", "#7a7f86"]
+        },
+        "legs": {
+          "piece": "breeches",
+          "colours": ["#303034"]
+        },
+        "feet": {
+          "piece": "boots",
+          "colours": ["#2e2320", "#3a2c26", "#7a7f86"]
+        },
+        "head": {
+          "piece": "kettleHelm",
+          "colours": ["#6a6f78", "#3a2a20"]
+        },
+        "mainHand": {
+          "piece": "banner",
+          "colours": ["#8e2630", "#d8a840", "#6a4c34"]
+        }
+      },
+      "manner": "attention"
+    }
+  ]
+}

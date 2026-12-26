@@ -1,0 +1,83 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-morning",
+  "title": "Into the Trees",
+  "with": "calt",
+  "start": "light",
+  "passages": {
+    "light": {
+      "text": "Light comes down through the leaves in coins. Nobody mentions it.\n\n\"Dusk tomorrow, at the cairn,\" says Calt. \"So we have today, and as much of tomorrow as we care to walk back again. Mara goes first. If the forest gets quiet, I'd like it noted that I said so first.\"",
+      "choices": [
+        {
+          "id": "mara",
+          "text": "Walk behind Mara, and watch how she looks",
+          "effects": [
+            {
+              "setFlag": "a2-walked-with-mara"
+            },
+            {
+              "practise": {
+                "skill": "survival",
+                "amount": 1
+              }
+            }
+          ],
+          "goto": "mara"
+        },
+        {
+          "id": "joss",
+          "text": "Walk beside Joss",
+          "effects": [
+            {
+              "setFlag": "a2-walked-with-joss"
+            }
+          ],
+          "goto": "joss"
+        },
+        {
+          "id": "calt",
+          "text": "Walk with Calt",
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "calt"
+        }
+      ]
+    },
+    "mara": {
+      "voice": "mara-venn",
+      "text": "She never looks where you would look. She looks at the edges of things: a stalk, a rim of mud, the underside of a leaf.\n\n\"What broke it,\" she says. \"Not what it is. What broke it.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Follow her",
+          "end": true
+        }
+      ]
+    },
+    "joss": {
+      "voice": "joss-tilney",
+      "text": "\"So if one jumps out,\" says Joss, \"do I shout first, or—\"\n\n\"Point first,\" says Had. \"Then shout. Otherwise it's only conversation.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Keep up",
+          "end": true
+        }
+      ]
+    },
+    "calt": {
+      "text": "\"I read a trail about as well as I sing,\" says Calt. \"So I watch Mara. When she slows down, I start worrying. It saves time.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Watch Mara",
+          "end": true
+        }
+      ]
+    }
+  }
+}

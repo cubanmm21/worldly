@@ -13,8 +13,8 @@ import type { Sculpt } from './sculpt';
 import type { Work } from '../work';
 import { gripSpace, type Side } from './skeleton';
 
-/** How something is held, which decides how arms carry it. */
-export type Hold = 'empty' | 'blade' | 'long' | 'pole' | 'bow' | 'shield' | 'torch';
+/** How something is held, which decides how arms carry it. `tuck` is under the arm, against the side. */
+export type Hold = 'empty' | 'blade' | 'long' | 'pole' | 'bow' | 'shield' | 'torch' | 'tuck';
 
 /** How a weapon is fought with. Several weapons may share one; blows.ts has the blows of each. */
 export type Style =
@@ -73,6 +73,8 @@ export interface Piece {
   readonly hips?: number;
   /** For base layers: the lowest height at which bare skin shows at the neck, if it is open. */
   readonly neckline?: number;
+  /** For cloth that swings from the shoulders behind: how thick it lies on the back, in metres. */
+  readonly cloak?: number;
   /** For layers: worn open or narrow, so that what is beneath stays in view. */
   readonly open?: boolean;
   /** Covers these parts completely, so they are not made at all. */

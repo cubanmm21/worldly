@@ -181,13 +181,18 @@ export interface Tress {
   readonly shine?: number;
   /** How much darker it is, for hair beneath other hair. */
   readonly dim?: number;
+  /** The share of its strands that have gone grey at a place across it, 0 to 1. */
+  readonly grey?: ((u: number) => number) | undefined;
   readonly salt?: number;
 }
 
+/** What hair goes grey to. */
+const GREY = '#a7a29b';
+
 /** Long hair: fine strands in soft locks, dark at the roots, uneven at the ends. */
 export function tresses(options: Tress): Painter {
-  const { colour, locks = 1, ragged = 0, shine = 0.7, dim = 0, salt = 1 } = options;
-  const main = ramp(colour);
+  const { colour, locks = 1, ragged = 0, shine = 0.7, dim = 0, grey, salt = 1 } = options;
+  const [main, pale] = [ramp(colour), ramp(GREY)];
   /** One strand, a pixel wide, that wanders a little on its way down. */
   const strand = (at: Dab, own: number): number => {
     const x = Math.floor(at.x + Math.sin(at.v * 7 + own * 9) * 1.6);
@@ -206,7 +211,9 @@ export function tresses(options: Tress): Painter {
       const band = near(at.v, shine + wave, 0.13) * (0.2 + fine * 0.2);
       const root = Math.max(0, (at.v - 0.88) / 0.12) * 0.16;
       const value = 0.46 - dim + (own - 0.5) * 0.1 + fine * 0.2 + band - root - aside ** 6 * 0.12;
-      return tone(main, value, at, 0);
+      // Whole strands go grey, so it is counted by column.
+      const gone = grey !== undefined && hash(at.x, salt, 35) < grey(at.u);
+      return tone(gone ? pale : main, gone ? value + 0.04 : value, at, 0);
     },
     (at) => {
       const { aside, own } = lockAt(at.u, locks, salt);

@@ -31,19 +31,19 @@ const HIDE = '#5a3a24';
 const MIRROR = new Matrix4().makeScale(-1, 1, 1);
 
 /** Makes a half on the left, and the same on the right. */
-function twice(s: Sculpt, make: () => void): void {
+export function twice(s: Sculpt, make: () => void): void {
   make();
   s.within(MIRROR, make);
 }
 
 /** Bones that share a stiff plate between them: every point the same. */
-const shared =
+export const shared =
   (...weights: Weights): (() => Weights) =>
   () =>
     weights;
 
 /** Hides layers of an arm or leg that lie wholly under plates. */
-const hide = (s: Sculpt, around: string, low: number, high: number): void => {
+export const hide = (s: Sculpt, around: string, low: number, high: number): void => {
   s.cover({ around, thick: () => Infinity }, low, high);
 };
 

@@ -15,7 +15,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "\"{name}. Sit down. I can still offer you that.\" Osric Wend looks about him. \"Well. I can offer you the floor. I've got the crate.\"\n\nHe has been given the kitchen. There are boots going to and fro in the rest of his house.\n\n\"You walked to Stowbridge and told them,\" he says. \"I heard. I'd like to have seen their faces.\"",
+      "text": "\"{name}. Sit down. I can still offer you that.\" Osric Wend looks about him. \"Well. I can offer you the floor. I've got the crate.\"\n\nHe has been given a corner. The rest of his hall belongs to the Army's maps, and there are boots going to and fro.\n\n\"You walked to Stowbridge and told them,\" he says. \"I heard. I'd like to have seen their faces.\"",
       "choices": [
         {
           "id": "they",

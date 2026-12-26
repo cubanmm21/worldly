@@ -1,0 +1,43 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "walk-smoke-two",
+  "title": "Midday",
+  "start": "lines",
+  "passages": {
+    "lines": {
+      "text": "There are four of them now.",
+      "versions": [
+        {
+          "when": [
+            {
+              "companion": "nell-ketch",
+              "is": "with"
+            }
+          ],
+          "text": "There are four of them now. Nell has stopped practising."
+        },
+        {
+          "when": [
+            {
+              "companion": "garrick-stoll",
+              "is": "with"
+            }
+          ],
+          "text": "There are four of them now. Garrick looks once, and after that he looks at the road."
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "text": "Walk",
+          "effects": [
+            {
+              "setFlag": "a4-midday"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

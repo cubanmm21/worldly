@@ -1,0 +1,23 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-door",
+  "title": "Your Door",
+  "start": "post",
+  "passages": {
+    "post": {
+      "text": "The door is gone. The post is still standing, and it has a number on it, in chalk.",
+      "choices": [
+        {
+          "id": "hand",
+          "text": "Put your hand on it",
+          "end": true
+        },
+        {
+          "id": "leave",
+          "text": "Leave it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

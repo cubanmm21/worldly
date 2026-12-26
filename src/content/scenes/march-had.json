@@ -1,0 +1,57 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-had",
+  "title": "Had Roke",
+  "with": "hadley-roke",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a2-watching-hollow"
+        }
+      ],
+      "passage": "last"
+    },
+    {
+      "when": [
+        {
+          "flag": "a2-day-two"
+        }
+      ],
+      "passage": "wood"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"Ten years I've followed that man,\" says Had Roke, with a nod at Calt. \"I keep thinking he knows where he's going.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "\"Does he?\"",
+          "end": true
+        }
+      ]
+    },
+    "wood": {
+      "text": "\"What we want now,\" says Had, \"is a nice, clean, well-lit sort of forest.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Walk on",
+          "end": true
+        }
+      ]
+    },
+    "last": {
+      "text": "\"Eight to one says he gives the speech about the ears,\" whispers Had. \"He loves that speech.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave him his odds",
+          "end": true
+        }
+      ]
+    }
+  }
+}

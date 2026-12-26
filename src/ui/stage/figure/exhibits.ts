@@ -14,6 +14,8 @@
  *   dark tile; &until=1.2 ends it there. Any slot can be changed as above, and &form=curved
  *   and &build= too. &from=90 and &force=1 say where a blow came from, in degrees, and how
  *   hard it was. &after=fall does another thing first. &face= turns everyone.
+ * - ?show=looks&who=vane,hest: people of src/content/data/looks.json side by side, each standing
+ *   in their own manner, or in &pose=walk. &far=1 shows them as from afar, and &face= turns everyone.
  * - ?show=walk: one figure of each culture, walking or running on the spot.
  *
  * Depends on: figure.ts, fight/person.ts, core/appearance.ts, core/dice.ts, core/rng.ts.
@@ -33,6 +35,7 @@ import {
   type Outfit,
 } from '../../../core/appearance';
 import { Dice } from '../../../core/dice';
+import { outfitOf } from '../../../core/looks';
 import { seedRng } from '../../../core/rng';
 import { DEEDS, type Deed } from '../fight/actor';
 import { Person } from '../fight/person';
@@ -179,6 +182,27 @@ export function showFigure(look: Look): Promise<Shown> {
   }
   const shown = show(figures);
   return Promise.resolve(at === null ? shown : { group: shown.group, update: () => undefined });
+}
+
+/** People of the story and soldiers, side by side, as they stand about. */
+export async function showLooks(look: Look): Promise<Shown> {
+  const { gameData } = await import('../../../content/gameData');
+  const query = new URLSearchParams(location.search);
+  const wanted = query.get('who')?.split(',') ?? Object.keys(gameData.looks);
+  const people = wanted.flatMap((id) => gameData.looks[id] ?? []);
+  const apart = Number(query.get('apart') ?? 1);
+  const figures = people.map((person, i) => {
+    const figure = new Figure(person.appearance, outfitOf(person), look);
+    figure.speed = Number(query.get('speed') ?? 0);
+    figure.coarse = query.has('far');
+    figure.group.position.x = (i - (people.length - 1) / 2) * apart;
+    figure.group.rotation.y = (Number(query.get('face') ?? 0) * Math.PI) / 180;
+    figure.manner = person.manner ?? 'ease';
+    const pose = POSES.find((name) => name === query.get('pose')) ?? 'stand';
+    figure.play(pose, { loop: true });
+    return figure;
+  });
+  return show(figures);
 }
 
 /** Seconds between two pictures while time is wound on to the moment asked for. */

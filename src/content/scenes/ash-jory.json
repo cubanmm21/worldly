@@ -1,0 +1,227 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-jory",
+  "title": "Jory Ketch",
+  "with": "jory-ketch",
+  "start": "jory",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "ash-jory"
+        }
+      ],
+      "passage": "again"
+    },
+    {
+      "when": [
+        {
+          "companion": "nell-ketch",
+          "is": "with"
+        }
+      ],
+      "passage": "nell"
+    },
+    {
+      "when": [
+        {
+          "companion": "nell-ketch",
+          "is": "dead"
+        }
+      ],
+      "passage": "lost"
+    }
+  ],
+  "passages": {
+    "jory": {
+      "text": "Jory Ketch is throwing earth on something that has long since finished burning.\n\n\"A hundred and fifty of them,\" he says. \"With buckets. I counted those buckets. They hung them up in rows.\" The spade stops. \"Da wouldn't come out of the yard. He said he'd only just sat down. So Nell went in to fetch him.\"",
+      "effects": [
+        {
+          "count": "a5-survivor-count",
+          "by": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "board",
+          "text": "Take the blue wheel off your back",
+          "when": [
+            {
+              "evidence": "ketch-tailboard"
+            }
+          ],
+          "goto": "board"
+        },
+        {
+          "id": "spoke",
+          "text": "Give him the blue spoke",
+          "when": [
+            {
+              "evidence": "ketch-spoke"
+            },
+            {
+              "not": {
+                "evidence": "ketch-tailboard"
+              }
+            }
+          ],
+          "goto": "board"
+        },
+        {
+          "id": "found",
+          "text": "\"It was goblins, Jory. We found all of it. It's true.\"",
+          "goto": "true"
+        },
+        {
+          "id": "spade",
+          "text": "Find another spade",
+          "goto": "spade"
+        }
+      ]
+    },
+    "nell": {
+      "text": "Jory Ketch looks up from his spade, and sees Nell. He opens his mouth to shout.\n\nShe has got as far as \"look what I\". Then she looks behind him, at the yard, and back at him, and he shakes his head.\n\nHe drops the spade. They stand there holding each other up, two people of just the same height.",
+      "effects": [
+        {
+          "count": "a5-survivor-count",
+          "by": 1
+        },
+        {
+          "setFlag": "a5-nell-home"
+        }
+      ],
+      "choices": [
+        {
+          "id": "board",
+          "text": "Set the blue wheel down where they'll find it",
+          "when": [
+            {
+              "evidence": "ketch-tailboard"
+            }
+          ],
+          "goto": "board"
+        },
+        {
+          "id": "spoke",
+          "text": "Lay the blue spoke by the gate",
+          "when": [
+            {
+              "evidence": "ketch-spoke"
+            },
+            {
+              "not": {
+                "evidence": "ketch-tailboard"
+              }
+            }
+          ],
+          "goto": "board"
+        },
+        {
+          "id": "go",
+          "text": "Leave them be",
+          "end": true
+        }
+      ]
+    },
+    "lost": {
+      "text": "Jory Ketch sees you. He looks past you, at the road. He looks for quite a small person, in his other coat.\n\nHe goes on looking, so that you needn't say it.",
+      "effects": [
+        {
+          "count": "a5-survivor-count",
+          "by": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "board",
+          "text": "Take the blue wheel off your back",
+          "when": [
+            {
+              "evidence": "ketch-tailboard"
+            }
+          ],
+          "goto": "board"
+        },
+        {
+          "id": "spoke",
+          "text": "Give him the blue spoke",
+          "when": [
+            {
+              "evidence": "ketch-spoke"
+            },
+            {
+              "not": {
+                "evidence": "ketch-tailboard"
+              }
+            }
+          ],
+          "goto": "board"
+        },
+        {
+          "id": "say",
+          "text": "\"She walked up to them, Jory. She said, 'That's ours.'\"",
+          "goto": "spade"
+        },
+        {
+          "id": "spade",
+          "text": "Find another spade",
+          "goto": "spade"
+        }
+      ]
+    },
+    "board": {
+      "text": "He knows it before you have turned it round. He puts his hand flat on the paint.\n\n\"I said nobody would look,\" says Jory. He sounds furious about it. He sits down in the ash with his back against the thing, and shuts his eyes, and his hand goes on finding the edge of the wheel, round and round.",
+      "effects": [
+        {
+          "setFlag": "a5-wheel-returned"
+        },
+        {
+          "endQuest": "blue-wheel",
+          "as": "done"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Sit down by him",
+          "end": true
+        },
+        {
+          "id": "go",
+          "text": "Leave him with it",
+          "end": true
+        }
+      ]
+    },
+    "true": {
+      "text": "\"I know it's true,\" says Jory. \"We said it was true.\" He looks down at the spade, as though you had handed it to him. \"Did somebody need telling?\"",
+      "choices": [
+        {
+          "id": "spade",
+          "text": "Find another spade",
+          "goto": "spade"
+        }
+      ]
+    },
+    "spade": {
+      "text": "You throw earth, side by side. It does no good. He moves over, so that you've got the better place.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Lean the spade on the wall",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"It wasn't even a good cart,\" says Jory.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Leave him",
+          "end": true
+        }
+      ]
+    }
+  }
+}

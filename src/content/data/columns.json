@@ -1,0 +1,56 @@
+{
+  "$schema": "./columns.schema.json",
+  "columns": [
+    {
+      "id": "road-column",
+      "settlement": "ashfield",
+      "from": 300,
+      "until": 244,
+      "pace": "hero",
+      "when": [
+        {
+          "flag": "column-on-road"
+        }
+      ],
+      "halts": [
+        {
+          "flag": "column-halted"
+        }
+      ],
+      "disperses": [
+        {
+          "flag": "column-dispersed"
+        }
+      ],
+      "ranks": [
+        {
+          "looks": ["soldier-cap"]
+        },
+        {
+          "looks": ["soldier-banner", "soldier-banner"],
+          "gap": 2.4
+        },
+        {
+          "looks": ["soldier-spear", "soldier-spear-2", "soldier-spear"],
+          "times": 5
+        },
+        {
+          "looks": ["soldier-sword", "soldier-groom", "soldier-cap"],
+          "cart": true
+        },
+        {
+          "looks": ["soldier-sword", "soldier-groom"],
+          "cart": true
+        },
+        {
+          "looks": ["soldier-banner"],
+          "gap": 2
+        },
+        {
+          "looks": ["soldier-spear-2", "soldier-spear", "soldier-spear"],
+          "times": 3
+        }
+      ]
+    }
+  ]
+}

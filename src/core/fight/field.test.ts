@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { landOf } from '../land';
 import { newTestGame } from '../testFixtures';
 import { apart, footing, strideCost, toward, viewBetween } from './field';
-import { fieldOnLand } from './landField';
+import { FIELD_RADIUS, fieldOnLand } from './landField';
 import { sketch } from './sketch.testing';
 
 const at = (x: number, z: number) => ({ x, z });
@@ -86,8 +86,8 @@ describe('the real land', () => {
 
   it('knows houses from the small things standing about', () => {
     const near = <T extends { x: number; z: number }>(list: readonly T[]): T[] =>
-      list.filter((b) => apart(b, home) < 25);
-    for (const b of near(plan.buildings)) {
+      list.filter((b) => apart(b, home) < FIELD_RADIUS - 1);
+    for (const b of near(plan.buildings).filter((b) => !b.inside)) {
       expect(field.standsAt(b.x, b.z)).toMatchObject({ solid: true, top: Infinity });
     }
     const wells = near(plan.fixtures).filter((f) => f.kind === 'well');
@@ -96,7 +96,11 @@ describe('the real land', () => {
   });
 
   it('takes what the stage knows, such as trunks', () => {
-    const spot = { x: home.x + 60, z: home.z };
+    // Out on the open ground, clear of every house.
+    const spot = Array.from({ length: 40 }, (_, i) => 40 + i * 3)
+      .map((away) => ({ x: home.x + away, z: home.z }))
+      .find((p) => plan.buildings.every((b) => apart(b, p) > 12) && !plan.blocks(p.x, p.z));
+    if (!spot) throw new Error('There must be open ground near the square.');
     const trunk = { kind: 'trunk', name: 'an oak', top: 8, solid: true };
     const wood = fieldOnLand(land, spot, (x, z) =>
       apart({ x, z }, spot) < 0.6 ? trunk : undefined,

@@ -62,6 +62,14 @@
         {
           "id": "part",
           "text": "\"Keep to the wood for now.\"",
+          "when": [
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
           "goto": "part"
         },
         {

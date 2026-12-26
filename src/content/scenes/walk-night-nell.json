@@ -1,0 +1,39 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "walk-night-nell",
+  "title": "What to Say First",
+  "with": "nell-ketch",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "walk-night-nell"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"Jory will shout,\" says Nell. \"That's all right. He shouts, and then he makes soup. I shall say, 'look what I've got', and he'll say, 'where have you been', and I'll say...\" She stops there. She tries it from the beginning again, under her breath.",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Tell her what you'll say to yours",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I'm going to be so nice to him,\" says Nell. \"He'll think I'm ill.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Tell her what you'll say to yours",
+          "end": true
+        }
+      ]
+    }
+  }
+}

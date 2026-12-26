@@ -1,0 +1,19 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-osric",
+  "title": "Osric Wend",
+  "with": "osric-wend",
+  "start": "sleep",
+  "passages": {
+    "sleep": {
+      "text": "He is asleep, with his mouth open, breathing in little sips. Toqui has lain down along his good side.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Let him sleep",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -4,7 +4,7 @@
  * ground while it does, and looks the same each time for a seed.
  *
  * Depends on: vitest, three.js, foes.json, core (appearance, fight/foes),
- * actor.ts, beast.ts, foe.ts, outlaw.ts, scrattling.ts, animal/wolf.ts.
+ * actor.ts, beast.ts, foe.ts, outlaw.ts, goblin.ts, animal/wolf.ts.
  */
 import { SkinnedMesh, Vector3, type BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';

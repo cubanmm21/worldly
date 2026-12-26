@@ -15,7 +15,7 @@
  * sight: add it to `SIGHTS` and to `sightsInTown` or `sightsInTheWild`.
  *
  * Depends on: schema.ts (Zod), ids.ts, character.ts, conditions.ts, dice.ts,
- * rng.ts, land.ts, party.ts, sites.ts, text.ts, time.ts, world.ts; content.ts, state.ts
+ * rng.ts, land.ts, party.ts, posts.ts, sites.ts, text.ts, time.ts, world.ts; content.ts, state.ts
  * and turn.ts (types).
  */
 import { maxHealth, PLAYER_ID, type Character } from './character';
@@ -26,6 +26,7 @@ import { idSchema } from './ids';
 import { clearFog } from './fog';
 import { landOf, type Land } from './land';
 import { partyMembers, playerOf } from './party';
+import { POST_VOICES, voiceOf } from './posts';
 import { seedRng } from './rng';
 import { z } from './schema';
 import { isNoticeable, siteLineId, type PlacedSite } from './sites';
@@ -83,7 +84,7 @@ const RIVER = { depth: 0.3, inland: 80 } as const;
 const OWN_VOICE = 2;
 
 /** Who can say a remark. */
-export const REMARK_SPEAKERS = ['hero', 'companion', 'folk'] as const;
+export const REMARK_SPEAKERS = ['hero', 'companion', 'folk', ...POST_VOICES] as const;
 /** When a remark can be said. */
 export const REMARK_MOMENTS = [
   'greeted',
@@ -151,7 +152,7 @@ export const remarkSchema = z
       .array(z.enum(REMARK_SPEAKERS))
       .min(1)
       .describe(
-        'Who can say it: "hero" to themselves, a "companion" who is with them, or "folk", the people of a settlement.',
+        'Who can say it: "hero" to themselves, a "companion" who is with them, "folk", the people of a settlement, a "soldier", or a "scout".',
       ),
     moment: z
       .enum(REMARK_MOMENTS)
@@ -312,11 +313,14 @@ export function murmur({ state, content }: Turn, ids: readonly string[]): void {
   if (lines) say(state, { id: diceFor(state).pick(lines), by: PLAYER_ID });
 }
 
-/** Has one of the townsfolk answer the player's greeting. They always do. */
+/** Has one of the townsfolk or soldiers answer the player's greeting. They always do. */
 export function greet(turn: Turn, personId: string): void {
   const { state, content } = turn;
   const fitting = Object.values(content.remarks).filter(
-    (r) => r.moment === 'greeted' && suits(r, state, content),
+    (r) =>
+      r.moment === 'greeted' &&
+      r.by.includes(voiceOf(content, personId) ?? 'folk') &&
+      suits(r, state, content),
   );
   const fresh = fitting.filter((r) => isRested(state.remarks.said, r.id, state, GREETING_REST));
   const lines = fresh.length > 0 ? fresh : fitting;
@@ -450,7 +454,8 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
       .filter((m) => m.id !== PLAYER_ID)
       .map((character): Speaker => ({ id: character.id, kind: 'companion', character })),
   ];
-  const everyone = closest ? [...party, folk(closest.id)] : party;
+  const other = (id: string): Speaker => ({ id, kind: voiceOf(content, id) ?? 'folk' });
+  const everyone = closest ? [...party, other(closest.id)] : party;
   const { hour } = clockAt(state.hour);
   const { arrival } = state.remarks;
   const list: Happening[] = [{ moment: 'quiet', speakers: everyone }];
@@ -501,9 +506,13 @@ function happenings(state: GameState, content: GameContent, around: Around): Hap
     });
   }
   for (const [i, a] of near.entries()) {
-    const other = near.slice(i + 1).find((b) => apart(a, b) <= TOGETHER);
-    if (!other) continue;
-    list.push({ moment: 'chat', speakers: [folk(a.id)], to: other.id });
+    const speaker = other(a.id);
+    // People talk with their own: soldiers with soldiers.
+    const partner = near
+      .slice(i + 1)
+      .find((b) => apart(a, b) <= TOGETHER && other(b.id).kind === speaker.kind);
+    if (!partner) continue;
+    list.push({ moment: 'chat', speakers: [speaker], to: partner.id });
     break;
   }
   return list;
@@ -655,8 +664,6 @@ const isIdle = (moment: Moment): boolean => moment === 'chat' || moment === 'qui
 /** The dice for the next remark, apart from the dice of the game. */
 const diceFor = ({ luck, seed, remarks }: GameState): Dice =>
   new Dice(seedRng(`remark:${luck ?? seed}:${remarks.count}`));
-
-const folk = (id: string): Speaker => ({ id, kind: 'folk' });
 
 /** Whether something in a memory is long enough ago, or not in it. */
 function isRested(

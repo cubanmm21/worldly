@@ -26,6 +26,75 @@
       },
       "scenes": [
         {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "sceneId": "march-night-idony"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-idony"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "sceneId": "recon-night-idony"
+        },
+        {
+          "when": [
+            {
+              "chapter": "silence"
+            }
+          ],
+          "sceneId": "silence-idony"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-road-south"
+            }
+          ],
+          "sceneId": "walk-night-idony"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hill"
+            },
+            {
+              "not": {
+                "flag": "a5-split"
+              }
+            }
+          ],
+          "sceneId": "hill-idony"
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-idony"
+        },
+        {
           "sceneId": "companion-idony"
         }
       ]
@@ -56,6 +125,75 @@
       },
       "scenes": [
         {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "sceneId": "march-night-nell"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-nell"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "sceneId": "recon-night-nell"
+        },
+        {
+          "when": [
+            {
+              "chapter": "silence"
+            }
+          ],
+          "sceneId": "silence-nell"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-road-south"
+            }
+          ],
+          "sceneId": "walk-night-nell"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hill"
+            },
+            {
+              "not": {
+                "flag": "a5-split"
+              }
+            }
+          ],
+          "sceneId": "hill-nell"
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-nell"
+        },
+        {
           "sceneId": "companion-nell"
         }
       ]
@@ -85,6 +223,75 @@
       },
       "scenes": [
         {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "sceneId": "march-night-garrick"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-garrick"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "sceneId": "recon-night-garrick"
+        },
+        {
+          "when": [
+            {
+              "chapter": "silence"
+            }
+          ],
+          "sceneId": "silence-garrick"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-road-south"
+            }
+          ],
+          "sceneId": "walk-night-garrick"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hill"
+            },
+            {
+              "not": {
+                "flag": "a5-split"
+              }
+            }
+          ],
+          "sceneId": "hill-garrick"
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-garrick"
+        },
+        {
           "sceneId": "companion-garrick"
         }
       ]
@@ -113,6 +320,75 @@
         "survival": 2
       },
       "scenes": [
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "sleep-at-the-edge"
+            }
+          ],
+          "sceneId": "march-night-sela"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-small-fire"
+            },
+            {
+              "flag": "a2-second-night"
+            }
+          ],
+          "sceneId": "wood-night-sela"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "before-dawn"
+            }
+          ],
+          "sceneId": "recon-night-sela"
+        },
+        {
+          "when": [
+            {
+              "chapter": "silence"
+            }
+          ],
+          "sceneId": "silence-sela"
+        },
+        {
+          "when": [
+            {
+              "quest": "the-silent-village",
+              "stage": "the-road-south"
+            }
+          ],
+          "sceneId": "walk-night-sela"
+        },
+        {
+          "when": [
+            {
+              "chapter": "hill"
+            },
+            {
+              "not": {
+                "flag": "a5-split"
+              }
+            }
+          ],
+          "sceneId": "hill-sela"
+        },
+        {
+          "when": [
+            {
+              "chapter": "ash",
+              "orLater": true
+            }
+          ],
+          "sceneId": "ash-sela"
+        },
         {
           "sceneId": "companion-sela"
         }

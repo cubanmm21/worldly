@@ -1,13 +1,13 @@
 /**
  * Makes the body of any enemy of foes.json, bit by bit, ready to be told what
- * to do in a fight (actor.ts). Wolves are built like the dogs, scrattlings on
+ * to do in a fight (actor.ts). Wolves are built like the dogs, goblins on
  * the skeleton of people with a body of their own, and bandits are people.
  *
  * Each looks a little different for each seed, and always the same for one.
  * Distances and lighting are up to whoever calls: set `coarse` far away.
  *
  * Depends on: core/fight/foes.ts (type), animal/wolf.ts, beast.ts, outlaw.ts,
- * scrattling.ts, standIn.ts, figure/figure.ts, look.ts, random.ts, work.ts.
+ * goblin.ts, standIn.ts, figure/figure.ts, look.ts, random.ts, work.ts.
  */
 import type { Foe } from '../../../core/fight/foes';
 import { wolfLooks } from '../animal/wolf';
@@ -17,7 +17,7 @@ import { hash } from '../random';
 import type { Work } from '../work';
 import { raiseBeast, type FoeActor } from './beast';
 import { outlaw } from './outlaw';
-import { raiseScrattling } from './scrattling';
+import { raiseGoblin } from './goblin';
 import { Person } from './person';
 
 export type { FoeActor } from './beast';
@@ -39,7 +39,7 @@ export function* raiseFoe(foe: Foe, id: string, self: string | number, look: Loo
   if (foe.kind === 'beast') {
     actor = yield* raiseBeast(wolfLooks(foe.height, foe.leader, seed), look, hash(seed, 3));
   } else if (foe.kind === 'creature') {
-    actor = yield* raiseScrattling(foe, seed, look);
+    actor = yield* raiseGoblin(foe, seed, look);
   } else {
     const { person, outfit } = outlaw(foe, self);
     const figure = yield* raiseFigure(person, outfit, look);

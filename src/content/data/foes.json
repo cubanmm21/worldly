@@ -323,8 +323,8 @@
       "xp": 50
     },
     {
-      "id": "scrattling",
-      "name": "Scrattling",
+      "id": "goblin",
+      "name": "Goblin",
       "description": "Waist-high and all elbows, on broad, splayed feet. Alone, it runs. It is seldom alone.",
       "kind": "creature",
       "attributes": {
@@ -355,8 +355,8 @@
       "xp": 12
     },
     {
-      "id": "scrattling-slinger",
-      "name": "Scrattling stone-thrower",
+      "id": "goblin-slinger",
+      "name": "Goblin stone-thrower",
       "description": "It has filled its cheeks with pebbles, and spits them into its palm one at a time.",
       "kind": "creature",
       "attributes": {

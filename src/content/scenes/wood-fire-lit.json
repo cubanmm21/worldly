@@ -1,0 +1,24 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-fire-lit",
+  "title": "A Small Fire",
+  "with": "calt",
+  "start": "fire",
+  "passages": {
+    "fire": {
+      "text": "Calt looks at the sky, then at the trees, then at Joss, whose teeth can be heard.\n\n\"A small one,\" he says. \"In a hole. If I can read by it, it's too big.\"\n\nIt is no bigger than a hat. Everyone sits as near to it as they can without seeming to.",
+      "effects": [
+        {
+          "setFlag": "a2-second-night"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Find a place by the fire",
+          "end": true
+        }
+      ]
+    }
+  }
+}

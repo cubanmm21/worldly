@@ -3,9 +3,10 @@
  * unchanged, and every kind of bad save text must be refused with a readable
  * error instead of reaching the game.
  *
- * Depends on: vitest, save.ts, state.ts, reducer.ts.
+ * Depends on: vitest, content/gameData.ts, save.ts, state.ts, reducer.ts.
  */
 import { describe, expect, it } from 'vitest';
+import { gameData } from '../content/gameData';
 import { applyAction } from './reducer';
 import { MAX_SAVE_LENGTH, parseSave, serializeSave, type SaveErrorKind } from './save';
 import { MAX_SEED_LENGTH, SAVE_FORMAT_VERSION } from './state';
@@ -38,6 +39,20 @@ describe('serializeSave and parseSave', () => {
     const result = parseSave(serializeSave(state), testContent);
     if (!result.ok) throw new Error(result.error.message);
     expect(result.state.rng).toEqual(state.rng);
+  });
+
+  it('knows the goblins by the name they had before', () => {
+    const band = (name: string) => ({
+      id: `${name}-gang-8-77`,
+      kindId: `${name}-gang`,
+      x: 1,
+      z: 2,
+      foes: [{ id: `${name}-gang-8-77-0`, foeId: `${name}-slinger`, x: 1, z: 2 }],
+    });
+    const save = { ...validSaveObject(), bands: [band('scrattling')] };
+    const result = parseSave(JSON.stringify(save), gameData);
+    if (!result.ok) throw new Error(result.error.message);
+    expect(result.state.bands).toEqual([band('goblin')]);
   });
 
   it('refuses to write an invalid state', () => {

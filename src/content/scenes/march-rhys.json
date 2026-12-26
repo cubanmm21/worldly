@@ -1,0 +1,34 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-rhys",
+  "title": "Lieutenant Rhys",
+  "with": "rhys",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "\"The Guild! Off to the deep wood, I hear. I envy you. I have the east, which is a turnip field, and then another.\" He glances at the Captain's window. \"But somebody must, and I did put my hand up.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "\"Enjoy the turnips, Lieutenant.\"",
+          "end": true
+        },
+        {
+          "id": "records",
+          "text": "\"What did you think of the elder's records?\"",
+          "goto": "records"
+        }
+      ]
+    },
+    "records": {
+      "text": "\"Oh, very sad. Very sad.\" The glance again. \"The Captain was so good with him, I thought.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave him to it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

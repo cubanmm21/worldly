@@ -31,7 +31,7 @@ const GROUPS = [
   ['bandit', 'bandit-archer'],
   ['bandit-captain', 'bandit-spearman', 'bandit-archer'],
   ['wolf', 'old-wolf', 'wolf'],
-  ['scrattling', 'scrattling', 'scrattling-slinger', 'scrattling'],
+  ['goblin', 'goblin', 'goblin-slinger', 'goblin'],
 ] as const;
 const SPOT = { x: 0, z: 0 };
 /** Who plays at random, in turn. */

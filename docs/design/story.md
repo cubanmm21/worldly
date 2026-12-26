@@ -16,7 +16,7 @@ For the owner's review. "Bible" and "earlier word" are both the owner's.
 | **Who is the hero?** | An expeditioner who joins the column two days from Ashfield | Has lived in Ashfield all their life | Both. The hero walked to the lodge in the next town to be taken on, and comes **home with the column**. Vane is delighted: "You grew up here? Then you must tell me about it." It is their own village that burns |
 | **The Guild** | A Pathfinder's Guild; the lodge keeps a ledger line | The Adventurers' Company; the hero is not accepted yet | One and the same. Its lodge gives people **on trial** a writ of attachment as *expeditioners*. A countersigned writ makes them members. The clerk takes the writ "for filing", so it is never countersigned |
 | **What waits in the north** | A raiding camp in a hollow | A main cave, as a main quest | One place, **the Rooks' Hollow**. The camp is as written. Its command platform stands before the mouth of a cave, where the band keeps its loot, its prisoners' goats, and the raid map |
-| **The monsters** | Goblins, the Rooks | "Scrattlings", a name of the assistant's | **Goblins.** The small raiders already built are they |
+| **The monsters** | Goblins, the Rooks | "Scrattlings", a name of the assistant's | **Goblins.** The small raiders already built are they, and are called so everywhere now |
 | **What the world is told of the hero** | Nothing: they are ghosts, and only a *category* waits for them | A bounty on the hero, a rebel | The Prologue ends as the bible has it: nobody knows they were there. The bounty comes after it, when they first speak up and fall into the box Vane prepared |
 | **Why Ashfield burns** | Decided before the march | The same | As the bible has it |
 | **The four friends and three dogs** | Not in it | Live in Ashfield, never die | They get out every time, and are among those found in the ash, whatever the player chose |
@@ -132,6 +132,55 @@ uses that.
 | `[-14, -24]` | **A goat pen** with a low wall to sit on, too large for the goats in it. Not one burnt thing in the whole village: that is what gives it away | `king-goatherd` |
 | `store` | The reeve's house and yard: a small fence, a bucket. It can be any house | `king-reeve` |
 
+## Places the story needs: the wood and after
+
+What the chapters from `briefing` to `after` ask of the world. All sites and spots exist in
+`sites.json`, **bare**: open ground and the spots, so that the story can be played. Whoever builds one
+furnishes it and may move it, but keeps the IDs. Where `[east, north]` is given, it is only a proposal, in metres
+from the square of Ashfield, along the ways that exist. **Every site needs level, open ground 6 m
+around its middle:** the seven of the squad stand in a ring there, by measure.
+
+| Site | Where | Spots | What must be there to be seen |
+|---|---|---|---|
+| `north-road` | `[-6, 165]` | `milestone`, where Calt walks ahead | A road wide enough for a company; a ditch beside it |
+| `crest` (exists) | | `overlook`; new: `from-the-north`, the foot of the hill coming home | The whole village in one look: hero's roof, well, barn, hall, north fields. At the end the fire, and the far edge |
+| `first-camp` | `[-20, 372]`, the wood's southern edge | `cairn`, `lantern` (Hest), `blanket`, `blaze` | A waist-high **cairn** of loose stones, one of them flat and reddish. Trees ten paces past the camp. March: tents, a cook fire, a rope around it. **On the way back all of it gone:** raked ashes, turf put back, trodden grass, one brown road of boots going south, a beech with the bark cut away and chalk on the white |
+| `stripped-trees` | `[30, 445]` | `the-pear` | Crab apple, wild plum, and a pear, all without one fruit; the thin top branches bent down and tied with grass; a scrap of sacking high up |
+| `ford` (exists) | | `south-bank`, `north-bank` | Knee-deep over gravel, a gravel bar to the far side; both banks trodden to mud, with many small prints, cloven ones, and two long scrapes as of wheels; ferns beyond. On the way back boots, all going north |
+| `second-camp` | `[42, 628]` | `blanket` | A fire no bigger than a hat, in a hole, with room for eleven around it |
+| `buried-fire` | `[-30, 690]` | `embers`, `holly` | A round clearing that nobody can see into. Turned earth, embers and goat bones under it, and a cart's **tailboard, split, with a blue wheel painted on it, one spoke green**. A holly, under which it is found again |
+| `the-stake` | `[10, 775]` | none | The biggest tree of the wood. At its foot a stake with crow feathers and small bones, that turn a little; more of them in a curve, behind a holly and beyond. No birds, no flies |
+| `last-camp` | `[75, 790]`, where the ground begins to drop | `by-calt`, `blanket` | No fire. A flat stone. A drum from the Hollow, faint |
+| `rooks-hollow` (exists) | | `south-way`, `east-way`, `by-the-fire`, `on-the-platform`, and new: `rim`, `beside-the-rim`, `under-the-oak`, `by-the-oak`, `the-seven`, `map-wall`, `sacks`, `wheel`, `banner`, `weapons`, `fallen`, `calts-pack`, `by-calt` | See below |
+| `dark-fields` | `[-200, -40]`, west of the village | none | A hedge, a gate that is shut, a wheel rut, open grass. No light |
+
+**The Rooks' Hollow** is a village: roofs, washing on a line, a pot over the fire, three goats in a
+rope pen by the east way, which is cut through thorns. From `rim` one sees all of it: a floor built in
+one tree, a foot hanging out of another, a big rock with a guard on it, the big shelter on its
+platform with a stair, and behind it the cave. Also: a big **oak** by the south way, with soft ground
+beside it; a skin on the wall of the big shelter (`map-wall`); grain sacks that say ASHFIELD (`sacks`);
+a cart wheel with blue on its hub, leaning on a shelter with a wet shirt over it (`wheel`); a banner of
+crow feathers on army canvas (`banner`); a rack at the height of a belt with small weapons in a heap
+(`weapons`); a lean-to beside the platform that comes down in the fight, near the stores (`by-calt`).
+
+**After the fight** the dead must lie there, whole and quiet: Pell against the oak with his bow across
+his knees; Joss under Wen's cloak; Dorran on the stair, kneeling behind his shield; Mara by the stores;
+Wen beside Calt; Had far out on the east way. Once the hero lets their tags be taken, all seven lie by
+the oak (`the-seven`). Then, by what was chosen: `a3-squad-buried` seven graves, `a3-squad-cairn` a
+waist-high cairn, `a3-squad-covered` seven red cloaks with stones on the corners.
+
+**Ashfield, from the last hill** (`hill`): deep in the fire, not catching. Its smoke must be seen from
+the wood's edge on: a thin line at `a4-slept`, four at `a4-morning`, one wide column at `a4-midday`. At
+the far western edge eight figures stand still, dark against it, one a little ahead. He turns, they turn
+with him, and they walk west into the dark within thirty seconds. No voices, no music, no words on what
+to do: going down to the village (within 100 m of the square) or to `dark-fields` is the choice.
+
+**In the ash** (`ash`, `after`): the well, the shrine, the smithy, and parts of walls still stand. The
+hero's doorpost with a chalked number and no door; the hall down over a cellar hatch, with a beam
+across it and the dog Toqui on top; a hatch behind the shrine where Maud lifts children out; the notice
+board on its face, names on its back in charcoal; children in a row under one long cloak by a wall, the
+dog Nezuko along the front of them; buckets hung up in rows; a long line of people sitting by the wall.
+
 ## Systems the story asks for
 
 The bible's 14.4, and what carries each.
@@ -150,6 +199,36 @@ Facts are kept as flags with the bible's names (14.3), with a dash for the under
 `a1-met-maud`, `a2-sign1-found`, `a3-map-taken`. Every scene that the bible lists in 14.2 names its
 number in its `title`'s note, so that nothing is lost.
 
+## How the second half hangs together
+
+From the moment the hero tells Calt that they are ready (flag `a1-ready`) the main quest is one chain:
+**chapters** (`briefing`, `march`, `wood`, `recon`, `hollow`, `silence`, `walk`, `hill`, `ash`, `after`),
+**stages** of `the-silent-village`, and **cues**, which start a scene when the hero comes to a place.
+`src/content/prologue.test.ts` walks it to the end in seven ways. Whoever changes a name finds out there.
+
+- **The clock.** Day 1 briefing and march, 2 trees and ford, 3 pit and stake, 4 the fight at dawn, 5 the
+  way back, 6 the hill at dusk. Every bed sets the hour; cues move it on to dusk, never back.
+- **No italics.** The dialogue shows stars as stars, so stress is left to the words.
+- **The squad goes ahead.** At each stage they already stand where it happens. Mara, Wen: she. Pell,
+  Joss, Dorran, Had, Calt: he. Joss's sister is Gwen, his mother is Mum. The Ketches' father is Da.
+- **Calt's bond** is the counter `a1-calt-bond`. The first half may raise it by three; `march` and `wood`
+  offer as much again to those who did not ask there. Who heard of the cord in camp has the flag
+  `a1-calt-family`, and the road then asks after the daughter and not after the cord.
+- **What the second half reads of the first:** `a1-ready`, `a1-calt-asked-why`, `a1-calt-family`,
+  `a1-calt-bond`, `p-soldier-praise-vane`, `a1-herbs-taken`, `a1-ketch-cart-known`, and the quest
+  `blue-wheel`, which ends when Jory has the tailboard or a spoke back.
+- **The fights** are three guards with the squad beside the party (`hollow-lookouts`, `hollow-camp`,
+  `hollow-platform`), until the battle in stages takes their place. It begins by one of the ways
+  `dawn`, `infiltration`, `lure` (flags `a3-plan-...`). Between its stages come the scenes
+  `hollow-pell` and `hollow-joss`, and after it `hollow-quiet`. A death counts once its scene is there:
+  `a3-pell-dead`, `a3-joss-dead`, `a3-dorran-dead`, `a3-mara-dead`, `a3-wen-dead`, `a3-had-dead`,
+  `a3-calt-dead`. Mara, Wen, Had, and Calt always outlive the battle and die in `hollow-quiet`.
+- **The choice on the hill** is made by walking. Within 100 m of the square it is `a5-hill-choice-village`,
+  at the dark fields `a5-hill-choice-chase`. Companions can be sent the other way, by talking to one of
+  them: `a5-hill-choice-split`. There is no mark and no task that says what to do.
+- **If Nell was not brought along,** she went in to fetch her father. If she fell on the way, Jory sees
+  that she is not there. Nobody says that it could have gone otherwise.
+
 ## Names in the data
 
 So that everyone building at the same time means the same thing.
@@ -167,8 +246,8 @@ So that everyone building at the same time means the same thing.
   `a5-hill-choice-village`. New ones follow the same pattern.
 - **Counters** (`a1-calt-bond`, the pace clock) as the systems hold them; if there is none, as flags
   `a1-calt-bond-1` to `-3`.
-- **Sites:** `south-rise`, `north-crest`, `first-camp`, `stripped-trees`, `the-ford`, `buried-fire`,
-  `the-stake`, `rooks-hollow`, `cold-camp`.
+- **Sites:** `south-rise`, `crest`, `north-road`, `first-camp`, `stripped-trees`, `ford`, `second-camp`,
+  `buried-fire`, `the-stake`, `last-camp`, `rooks-hollow`, `dark-fields`, `cold-camp` (that of the Few).
 
 ### What the first half holds
 

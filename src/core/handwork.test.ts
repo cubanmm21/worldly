@@ -71,8 +71,8 @@ describe('applying handwork', () => {
       cleared: [{ at: [30, 40], radius: 8 }],
       things: [{ kind: 'cart', at: [31, 45], faces: [0, 1] }],
     });
-    expect(after.plants).toHaveLength(1);
-    expect(after.cleared[0]).toMatchObject({ x: after.plants[0]?.x, radius: 8 });
+    expect(after.plants).toHaveLength(before.plants.length + 1);
+    expect(after.cleared.at(-1)).toMatchObject({ x: after.plants.at(-1)?.x, radius: 8 });
     expect(after.fixtures.length).toBeGreaterThan(before.fixtures.length);
   });
 

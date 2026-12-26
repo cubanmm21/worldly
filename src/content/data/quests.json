@@ -25,7 +25,7 @@
           "journal": "The Captain sent me ahead. From the top of the rise one can see all of Ashfield.",
           "where": {
             "settlement": "ashfield",
-            "at": [20, -194]
+            "at": [0, -222]
           },
           "doneWhen": [
             {
@@ -78,10 +78,203 @@
           "journal": "We march north in the morning. Until then there is time to see everybody, and to find others who will come.",
           "where": {
             "person": "calt"
+          }
+        },
+        {
+          "id": "hear-the-records",
+          "task": "Go to the elder’s hall",
+          "journal": "Three companies march today. Before that the elder is to show his records to the officers, in his own hall. I said that I would be there.",
+          "where": {
+            "settlement": "ashfield",
+            "building": "hall"
+          }
+        },
+        {
+          "id": "march-out",
+          "task": "Go up the north road with Calt’s squad",
+          "journal": "They heard Osric out. Lieutenant Hest asked him why it was always the east fence. North is hers, and the squad has the point. Calt will be ahead of everybody else.",
+          "where": {
+            "site": "north-road",
+            "spot": "milestone"
+          }
+        },
+        {
+          "id": "first-camp",
+          "task": "Go on to the edge of the wood",
+          "journal": "You can see all of Ashfield from the last hill. Calt says that one should always look back from there. The company camps where the trees begin.",
+          "where": {
+            "site": "first-camp"
+          }
+        },
+        {
+          "id": "sleep-at-the-edge",
+          "task": "Get some sleep",
+          "journal": "The squads go in at first light, each its own way. Calt’s has the deep wood. Everybody is to be back at the cairn by dusk on the third day.",
+          "where": {
+            "site": "first-camp",
+            "spot": "blanket"
+          }
+        },
+        {
+          "id": "first-sign",
+          "task": "Follow Mara into the wood",
+          "journal": "Day two. Mara goes first. We have today, and as much of tomorrow as we care to walk back again.",
+          "where": {
+            "site": "stripped-trees"
+          }
+        },
+        {
+          "id": "second-sign",
+          "task": "Go on to the ford",
+          "journal": "Fruit trees, picked bare to the top by small hands. Whoever did it was carrying it somewhere.",
+          "where": {
+            "site": "ford",
+            "spot": "south-bank"
+          }
+        },
+        {
+          "id": "the-small-fire",
+          "task": "Find somewhere for the night",
+          "journal": "A dozen of them go over the ford and back, laden one way and light the other. Calt says that it isn’t a raiding party. It is a rotation.",
+          "where": {
+            "site": "second-camp"
+          }
+        },
+        {
+          "id": "third-sign",
+          "task": "Go on north",
+          "journal": "Day three. Dusk today, at the cairn. We are still walking the other way.",
+          "where": {
+            "site": "buried-fire"
+          }
+        },
+        {
+          "id": "fourth-sign",
+          "task": "Go on, quietly",
+          "journal": "A buried fire, less than a day old, and the tailboard of the Ketches’ cart.",
+          "where": {
+            "site": "the-stake"
+          }
+        },
+        {
+          "id": "cold-camp",
+          "task": "Go on to where the ground drops",
+          "journal": "There is a line of stakes, and we are inside it. We could turn round, half a day late, with a good story. We are going on. Calt wants it in ink.",
+          "where": {
+            "site": "last-camp"
+          }
+        },
+        {
+          "id": "the-rim",
+          "task": "Go up to the rim with Mara",
+          "journal": "There are drums. Mara is going to have a look, and I am going with her.",
+          "where": {
+            "site": "rooks-hollow",
+            "spot": "rim"
+          }
+        },
+        {
+          "id": "the-plan",
+          "task": "Go back to Calt",
+          "journal": "Twenty-five of them, in a camp with roofs and washing, and one who commands. Seven of us, and whoever is with me.",
+          "where": {
+            "site": "last-camp"
+          }
+        },
+        {
+          "id": "before-dawn",
+          "task": "Rest until it is time",
+          "journal": "We know how we will go in. Calt told us that we are allowed to be frightened.",
+          "where": {
+            "site": "last-camp",
+            "spot": "blanket"
+          }
+        },
+        {
+          "id": "the-lookouts",
+          "task": "Go in",
+          "journal": "First light.",
+          "where": {
+            "site": "rooks-hollow",
+            "spot": "south-way"
+          }
+        },
+        {
+          "id": "the-camp",
+          "task": "Go on to the fire",
+          "journal": "Pell Harker is dead. A hundred and seven paces.",
+          "where": {
+            "site": "rooks-hollow",
+            "spot": "by-the-fire"
+          }
+        },
+        {
+          "id": "the-platform",
+          "task": "Go on to the platform",
+          "journal": "Joss Tilney is dead. He was on my left, and then he was in front of me.",
+          "where": {
+            "site": "rooks-hollow",
+            "spot": "on-the-platform"
+          }
+        },
+        {
+          "id": "what-is-left",
+          "task": "See to what is left",
+          "journal": "Dorran held the stair. Mara, Wen, and Had died within reach of Calt, and Calt last. The camp is taken. Everything we came to find is here."
+        },
+        {
+          "id": "home",
+          "task": "Go home",
+          "journal": "I have what I can carry. The way back is south, over the ford, to the cairn, where Lieutenant Hest will be waiting.",
+          "where": {
+            "site": "first-camp",
+            "spot": "blaze"
+          }
+        },
+        {
+          "id": "the-road-south",
+          "task": "Rest here for the night",
+          "journal": "She waited the whole night, and then she did what the book says. The company has gone back to Ashfield.",
+          "where": {
+            "site": "first-camp",
+            "spot": "blanket"
+          }
+        },
+        {
+          "id": "the-last-hill",
+          "task": "Go home",
+          "journal": "Nobody is waiting for us. It is a day’s walk.",
+          "where": {
+            "site": "crest",
+            "spot": "overlook"
+          }
+        },
+        {
+          "id": "the-hill",
+          "task": "Ashfield",
+          "journal": "I looked back from the last hill."
+        },
+        {
+          "id": "the-dark",
+          "task": "The dark",
+          "journal": "They went west."
+        },
+        {
+          "id": "the-ash",
+          "task": "Ashfield",
+          "journal": "It went from door to door, by the numbers."
+        },
+        {
+          "id": "the-well",
+          "task": "The well",
+          "journal": "There is nobody else to ask.",
+          "where": {
+            "settlement": "ashfield",
+            "thing": "well"
           },
           "doneWhen": [
             {
-              "flag": "a1-ready"
+              "flag": "a5-prologue-over"
             }
           ]
         }
@@ -106,8 +299,51 @@
               "flag": "a1-vane-evening"
             }
           ]
+        },
+        {
+          "id": "seven-names",
+          "task": "Take the tags of the seven",
+          "from": "what-is-left",
+          "doneWhen": [
+            {
+              "flag": "a3-tags-taken"
+            }
+          ]
+        },
+        {
+          "id": "the-dead",
+          "task": "See to the dead",
+          "from": "what-is-left",
+          "doneWhen": [
+            {
+              "flag": "a4-squad-laid-to-rest"
+            }
+          ]
+        },
+        {
+          "id": "the-map",
+          "task": "Find what Calt went to fetch",
+          "from": "what-is-left",
+          "doneWhen": [
+            {
+              "evidence": "raid-map"
+            }
+          ]
+        },
+        {
+          "id": "the-sacks",
+          "task": "Take a sack with Ashfield’s name",
+          "from": "what-is-left",
+          "doneWhen": [
+            {
+              "evidence": "ashfield-sack"
+            }
+          ]
         }
-      ]
+      ],
+      "endings": {
+        "done": "I walked to Stowbridge to fetch help, and it came. Nobody knows that I was in the wood when it did what it did. I know it."
+      }
     },
     {
       "id": "blue-wheel",
@@ -126,16 +362,12 @@
         {
           "id": "look",
           "task": "Look for a blue wheel, in the north",
-          "journal": "It was taken in the third raid: a farm cart, with a wheel painted on its tailboard. Blue. I held the paint pot when it was made.",
-          "doneWhen": [
-            {
-              "near": {
-                "site": "rooks-hollow"
-              }
-            }
-          ]
+          "journal": "It was taken in the third raid: a farm cart, with a wheel painted on its tailboard. Blue. I held the paint pot when it was made."
         }
-      ]
+      ],
+      "endings": {
+        "done": "Jory has his father’s blue wheel back."
+      }
     },
     {
       "id": "a-pass-and-a-calling",

@@ -1,0 +1,65 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-bed",
+  "title": "Under the Oak",
+  "start": "bed",
+  "passages": {
+    "bed": {
+      "text": "There is nobody to take the first watch. You sit up, waiting to be told who has the second.",
+      "versions": [
+        {
+          "when": [
+            {
+              "any": [
+                {
+                  "companion": "idony-marsh",
+                  "is": "with"
+                },
+                {
+                  "companion": "nell-ketch",
+                  "is": "with"
+                },
+                {
+                  "companion": "garrick-stoll",
+                  "is": "with"
+                },
+                {
+                  "companion": "sela-thorne",
+                  "is": "with"
+                }
+              ]
+            }
+          ],
+          "text": "Nobody has said who has the first watch. It was always Calt who said. You look at each other, and then you say it."
+        }
+      ],
+      "choices": [
+        {
+          "id": "sleep",
+          "text": "Sleep, if you can",
+          "effects": [
+            {
+              "untilHour": 6
+            },
+            {
+              "health": 40
+            },
+            {
+              "setFlag": "a3-rested"
+            },
+            {
+              "advanceQuest": "the-silent-village",
+              "to": "home"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "not",
+          "text": "Not yet",
+          "end": true
+        }
+      ]
+    }
+  }
+}

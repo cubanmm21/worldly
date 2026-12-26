@@ -149,7 +149,7 @@ function aboutMovement(key: string): Option[] {
 }
 
 /** Gear that is so small, or so simple, that it is best seen by itself first. */
-const ALONE = new Set<KindId>(['weapon', 'shield', 'belt', 'neck', 'ring']);
+const ALONE = new Set<KindId>(['weapon', 'shield', 'carried', 'belt', 'neck', 'ring']);
 /** Gear that is not covered by anything if nothing else is worn. */
 const BARE = new Set<KindId>(['body', 'legs', 'feet', 'hands', 'neck', 'ring', 'belt']);
 
@@ -184,6 +184,7 @@ export function optionsOf(asset: Asset, picks: Picks): Option[] {
   const moving = (which: Option): Option[] => [which, ...aboutMovement(pickOf(which, picks))];
   switch (asset.kind) {
     case 'person':
+    case 'look':
       return [...moving(MOVEMENT), DETAIL];
     case 'class': {
       const home = gameData.classes[asset.key]?.cultureId ?? 'aldermark';
@@ -219,6 +220,7 @@ export function optionsOf(asset: Asset, picks: Picks): Option[] {
     }
     case 'weapon':
     case 'shield':
+    case 'carried':
     case 'head':
     case 'body':
     case 'padding':
@@ -312,8 +314,8 @@ export function optionsOf(asset: Asset, picks: Picks): Option[] {
       return [option('dog', 'Dog', named(gameData.animals)), ...aboutMovement(asset.key)];
     case 'wolf-movement':
       return [option('foe', 'Wolf', foesOf('beast')), ...aboutMovement(asset.key)];
-    case 'scrattling-movement':
-      return [option('foe', 'Scrattling', foesOf('creature')), ...aboutMovement(asset.key)];
+    case 'goblin-movement':
+      return [option('foe', 'Goblin', foesOf('creature')), ...aboutMovement(asset.key)];
     case 'model':
       return [DETAIL];
     case 'sign':

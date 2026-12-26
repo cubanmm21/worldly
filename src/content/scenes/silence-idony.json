@@ -1,0 +1,39 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-idony",
+  "title": "What It Proves",
+  "with": "idony-marsh",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "silence-idony"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Idony has ruled a page into two. She writes a thing on the left, and what it proves beside it, and she presses so hard that the pen goes through.\n\n\"I've left the other column,\" she says. \"For what they'll put. I want to see them side by side.\" She wipes her nose on her wrist. It leaves ink.",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Sit beside her",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I wrote down what he said,\" says Idony. \"The last thing. I haven't said it was the last. I've only left some room under it.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Sit beside her",
+          "end": true
+        }
+      ]
+    }
+  }
+}

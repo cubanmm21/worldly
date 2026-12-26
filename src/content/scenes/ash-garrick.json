@@ -1,0 +1,54 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-garrick",
+  "title": "What He Saw",
+  "with": "garrick-stoll",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "ash-garrick"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"I looked back,\" says Garrick.\n\nYou wait.\n\n\"From the road. That other village. I've said for six years that I never looked back, and I did. And there was smoke, and I thought, 'that'll be a hayrick'.\" He takes off his old belt, with the army buckle. \"I thought that. I got the words ready, and I thought them.\"",
+      "choices": [
+        {
+          "id": "there",
+          "text": "\"You're here now.\"",
+          "end": true
+        },
+        {
+          "id": "name",
+          "text": "\"What was it called?\"",
+          "goto": "name"
+        }
+      ]
+    },
+    "name": {
+      "text": "\"Marrick,\" says Garrick. \"It was called Low Marrick.\" He says it again, more loudly. Then he goes off to carry something heavy.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Let him go",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"His name was Aldous,\" says Garrick. \"The man at the well. I did know it.\"",
+      "choices": [
+        {
+          "id": "stay",
+          "text": "\"Aldous,\" you say after him",
+          "end": true
+        }
+      ]
+    }
+  }
+}

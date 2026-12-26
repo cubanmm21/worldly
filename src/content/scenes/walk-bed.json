@@ -1,0 +1,73 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "walk-bed",
+  "title": "A Cold Camp",
+  "start": "night",
+  "passages": {
+    "night": {
+      "text": "No fire. There's no reason not to have one. It is just that nobody has said so.\n\nYou had it ready, what you would say to Hest, all the way through the wood. \"Nobody's waiting for us.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a3-token-taken"
+            }
+          ],
+          "text": "No fire. There's no reason not to have one. The wooden wolf turns over in your fingers by itself.\n\nYou had it ready, what you would say to Hest, all the way through the wood. \"Nobody's waiting for us.\""
+        },
+        {
+          "when": [
+            {
+              "any": [
+                {
+                  "companion": "idony-marsh",
+                  "is": "with"
+                },
+                {
+                  "companion": "nell-ketch",
+                  "is": "with"
+                },
+                {
+                  "companion": "garrick-stoll",
+                  "is": "with"
+                },
+                {
+                  "companion": "sela-thorne",
+                  "is": "with"
+                }
+              ]
+            }
+          ],
+          "text": "No fire. There's no reason not to have one. It is just that nobody has suggested it.\n\n\"Nobody's waiting for us,\" somebody says. You look round to see who, and they are all looking at you."
+        }
+      ],
+      "choices": [
+        {
+          "id": "sleep",
+          "text": "Lie down",
+          "effects": [
+            {
+              "untilHour": 6
+            },
+            {
+              "health": 25
+            },
+            {
+              "setFlag": "a4-slept"
+            },
+            {
+              "advanceQuest": "the-silent-village",
+              "to": "the-last-hill"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "not",
+          "text": "Sit up a little longer",
+          "end": true
+        }
+      ]
+    }
+  }
+}

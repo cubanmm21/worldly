@@ -73,6 +73,14 @@
         {
           "id": "part",
           "text": "\"You should stay here for now.\"",
+          "when": [
+            {
+              "not": {
+                "chapter": "march",
+                "orLater": true
+              }
+            }
+          ],
           "goto": "part"
         },
         {

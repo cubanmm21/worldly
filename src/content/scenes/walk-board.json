@@ -1,0 +1,31 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "walk-board",
+  "title": "The Tailboard",
+  "start": "board",
+  "passages": {
+    "board": {
+      "text": "Here is the round clearing, and the holly you put it under. The wheel is as blue as it was.",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take it home",
+          "effects": [
+            {
+              "setFlag": "a2-ketch-cart-recovered"
+            },
+            {
+              "evidence": "ketch-tailboard"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "leave",
+          "text": "Leave it",
+          "end": true
+        }
+      ]
+    }
+  }
+}
