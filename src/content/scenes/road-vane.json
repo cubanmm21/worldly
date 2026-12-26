@@ -15,7 +15,7 @@
   ],
   "passages": {
     "hail": {
-      "text": "An officer in a crimson cloak is asking a private whether his brother's letter ever came. He waits for the whole answer. Then he turns, and you have all of his attention.\n\n\"You're the lodge's people. Good. I asked for the lodge by name. The Army has a great many eyes, and very few of them ever look at the ground.\"\n\nHe tucks the baton under his arm. \"Aldric Vane. Your first name, if you'll allow me. I find I serve people better when I remember them.\"",
+      "text": "An officer in a crimson cloak is asking a private whether his brother's letter ever came. He waits for the whole answer. Then he turns, and you have all of his attention.\n\n\"You're the lodge's people. Good. I asked for the lodge by name. The Army has a great many eyes, and very few of them ever look at the ground.\"\n\n\"Aldric Vane,\" he says. \"Your first name, if you'll allow me. I find I serve people better when I remember them.\"",
       "choices": [
         {
           "id": "name",
