@@ -306,7 +306,10 @@ function roadIn(seed: string, world: World, out: number): { x: number; z: number
   const home = land.towns.find((t) => t.settlement.id === world.startId);
   if (!home) throw new Error('The first village is missing.');
   const points = outwardFrom(roadInto(land, world.startId), world.startId);
-  const next = points.findIndex(({ x, z }) => (land.townAt(x, z) ?? home) !== home);
+  const others = land.towns.filter((t) => t !== home);
+  const next = points.findIndex(({ x, z }) =>
+    others.some((t) => (t.x - x) ** 2 + (t.z - z) ** 2 < t.radius ** 2),
+  );
   const way = next > 0 ? points.slice(0, next) : points;
   const spot = way.find((p) => (p.x - home.x) ** 2 + (p.z - home.z) ** 2 >= out ** 2) ?? way.at(-1);
   return spot ? { x: spot.x, z: spot.z } : { x: home.x, z: home.z };
