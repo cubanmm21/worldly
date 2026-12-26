@@ -655,6 +655,11 @@
                   "not": {
                     "way": "lure"
                   }
+                },
+                {
+                  "not": {
+                    "way": "dawn"
+                  }
                 }
               ]
             },
@@ -901,7 +906,7 @@
             },
             {
               "kind": "goblin-warrior",
-              "count": 5,
+              "count": 4,
               "at": {
                 "from": "fire-pit",
                 "x": 0,

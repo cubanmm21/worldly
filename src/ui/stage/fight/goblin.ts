@@ -38,6 +38,8 @@ import { goblinLooks, goblinRig, sculptGoblin, SLING } from './goblinBody';
 import { BOTH_HANDS, DRUM, rankOf, REACHES, type Rank } from './goblinGear';
 import { createExtra, goblinDeed, variantOf, type Extra, type GoblinDeed } from './goblinDeeds';
 
+/** Seconds after a body came to rest in which its ears, and what it held, settle too. */
+const SETTLED = 0.6;
 /** How tall it stands in its crouch, ears aside, in metres of the figure it is sculpted as. */
 const CROUCHED = 1.3;
 /** How much one differs in height from the next, as a share. */
@@ -124,6 +126,8 @@ export class Goblin implements FoeActor {
   #doing: GoblinDeed;
   #options: Required<Omit<DeedOptions, 'already'>> = { variant: 0, from: 0, force: 0.5 };
   #age = 0;
+  /** Seconds since its body came to rest, or 0. */
+  #rested = 0;
   #time = 0;
   #stride = 0;
   #blend = 1;
@@ -207,6 +211,9 @@ export class Goblin implements FoeActor {
   }
 
   update(seconds: number): void {
+    // A body that has come to rest stays as it is: late in a battle most of them do.
+    this.#rested = this.#doll?.resting ? this.#rested + seconds : 0;
+    if (this.#rested > SETTLED) return;
     this.#time += seconds;
     this.#age += seconds;
     this.#stride = (this.#stride + cadence(this.speed / this.#scale) * seconds) % 1;

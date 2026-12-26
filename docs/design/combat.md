@@ -312,6 +312,7 @@ what is its own; the same seed always gives the same body.
 | --- | --- | --- |
 | Wolf, old wolf | The dogs' skeleton, gaits, and fur, with a wolf's measures (`animal/wolf.ts`) | Long legs, narrow chest, a ruff, a head held low, lips drawn back. The old one is bigger and grey, with scars and a torn ear. |
 | Goblins | The skeleton people have, with a body and stances of its own (`goblinBody.ts`, `goblinDeeds.ts`) | Wide ragged ears that open forward, pale glaring eyes, a bristling hump, long claws, splayed feet. In a hurry it goes on all fours. |
+| Goblins of the Rooks | The same body, with gear of its own for each rank (`goblinGear.ts`) | All wear a crow feather. Warriors have a worn sickle, others a pitchfork twice their height. The crossbow keeps one eye shut. The fire-thrower is singed on one side, with pots on its belt. The commando is black with soot and has two cleavers. Skreel has lost an ear, has a scar, and wears a plough horse's harness. Nib is smaller than the drum. |
 | Goblin slinger | The same | Full cheeks, a coloured shawl, and a sling. It spits a stone into its palm before each throw. |
 | Bandits | People, in the outfit of the data (`outlaw.ts`) | Stern, scarred, or sooty faces, uncut hair, faded cloth. From afar: a bare head and an axe, a wide helmet and a spear, a green hood and a bow, a red fur cloak and a shield. |
 
@@ -364,6 +365,42 @@ the head, is measured each frame and rests on the ground.
 `offHand`, `from` (degrees), `force`, and `after` (a deed before it) can be set; see
 `figure/exhibits.ts`. `person.test.ts` plays every blow of every style and measures weapons in the
 body, palms off handles, feet that slide, and anything in the ground.
+
+## Battles of a story
+
+A battle is one long fight in stages, told as it is fought. It is data (`battles.json`; the shape and
+its words are in `fight/battleData.ts`), run by `fight/battle.ts`. How a scene begins one is in
+[narrative.md](narrative.md#battles).
+
+**What others do, and what was chosen.** Total War and Divinity script big fights as triggers on a map;
+Baldur's Gate 3 has allies act by themselves but one by one, which makes large fights slow; Octopath
+splits a story fight into separate ones. Chosen: conditions and deeds in data, inside one fight, so
+that wounds, fires, and the dead carry over from stage to stage. Not chosen: a script language (nobody
+could check it), and commands for allies (they are people, not pieces).
+
+- **Friends** fight with the same minds as enemies, by role: archer, shield, surgeon. They have a blue
+  square where companions have a green circle, and a blue ring on the ground. Chance cannot kill someone
+  marked `kept`; they get up after the stage. The story can.
+- **Moments** come when their conditions hold (a round, who is down, how many are left). `sure` ones
+  come before the stage ends in any case. A **set death** (`fall`) is played out: they run there or in
+  front of the hero, say what they say, and are hit. It has no reward sound, and nothing calls it a
+  failure.
+- **Things** (`props.json`) can burn, be opened, or be dragged to safety. Fire spreads by chance to what
+  is near. At a site a thing can *stand for* one that the place has (`stands`): it is then used where it
+  is, and not drawn again.
+- **Morale.** The drum calls back those who ran. When the chief falls, the band runs for the way out and
+  is gone after two rounds.
+- **Trying again.** A battle that is not won puts the party at its `retreat`. The cue that called for it
+  can do so again, and stages whose flags are set are passed over.
+
+**Keeping it quick.** Core decides up to four turns ahead while earlier ones are shown, and with more
+than eight standing, turns of others overlap in three lanes at 1.3 times the speed. A turn of someone
+else takes 1.2 s on average, and a round of the largest stage 14 s, without holding Hurry
+(`staging.test.ts`). A decision in the crowd: usually 1.2 ms, 99 of 100 under 6.8, longest 8.1.
+
+**What it costs to draw** is in [performance.md](performance.md).
+
+`npm run battles` plays the camp of the Rooks. BALANCE
 
 ## The dead
 

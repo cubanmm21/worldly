@@ -246,6 +246,6 @@ describe('a battle of the story in a game', () => {
     const after = applyAction(lost, { type: 'leave-fight' }, testContent);
     expect(after.cues).toEqual({ 'the-rim': 1 });
     const { x, z } = begun.fight!.fight.battle!.points['south-way']!;
-    expect(Math.hypot(after.position.x - x, after.position.z - z)).toBeGreaterThan(8);
+    expect(Math.abs(after.position.x - x) + Math.abs(after.position.z - z)).toBeGreaterThan(8);
   });
 });

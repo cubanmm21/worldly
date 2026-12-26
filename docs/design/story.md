@@ -116,7 +116,7 @@ The site also has spots for the battle (`south-wood`, `south-entry`, `east-entry
 the cave a door is cut into the rock with only rock behind it, its step is worn, and beside it are
 seven small left hands. Nobody explains it.
 
-What changes is in `dressings.json`: `hollow-at-ease` until `hollow-platform` is beaten, `hollow-after`
+What changes is in `dressings.json`: `hollow-at-ease` until the camp is taken (`a3-camp-taken`), `hollow-goats` until the fight begins, `hollow-after`
 from then on, and `hollow-graves`, `hollow-cairn`, or `hollow-cloaks` with the flags `a3-squad-buried`,
 `a3-squad-cairn`, and `a3-squad-covered`.
 
@@ -174,12 +174,15 @@ From the moment the hero tells Calt that they are ready (flag `a1-ready`) the ma
 - **What the second half reads of the first:** `a1-ready`, `a1-calt-asked-why`, `a1-calt-family`,
   `a1-calt-bond`, `p-soldier-praise-vane`, `a1-herbs-taken`, `a1-ketch-cart-known`, and the quest
   `blue-wheel`, which ends when Jory has the tailboard or a spoke back.
-- **The fights** are three guards with the squad beside the party (`hollow-lookouts`, `hollow-camp`,
-  `hollow-platform`), until the battle in stages takes their place. It begins by one of the ways
-  `dawn`, `infiltration`, `lure` (flags `a3-plan-...`). Between its stages come the scenes
-  `hollow-pell` and `hollow-joss`, and after it `hollow-quiet`. A death counts once its scene is there:
-  `a3-pell-dead`, `a3-joss-dead`, `a3-dorran-dead`, `a3-mara-dead`, `a3-wen-dead`, `a3-had-dead`,
-  `a3-calt-dead`. Mara, Wen, Had, and Calt always outlive the battle and die in `hollow-quiet`.
+- **The fight** is the battle `rooks-camp`, begun by one of four cues: `dawn`, `infiltration` (the hero
+  passed the test in `hollow-before`: `a3-lookouts-down`), `lure` (`a3-round-taken`), and `loud` when one of
+  those two went wrong. Between its stages come `hollow-pell` and `hollow-joss`, and after it, on
+  `a3-camp-taken`, `hollow-quiet`. The battle sets `a3-pell-dead`, `a3-joss-dead`, `a3-dorran-dead`,
+  `a3-sacks-saved`, and `a3-sacks-all-saved`; `hollow-quiet` sets `a3-mara-dead`, `a3-wen-dead`,
+  `a3-had-dead`, `a3-calt-dead`. Mara, Wen, Had, and Calt always outlive the battle.
+- **Pell can live through it:** if the last lookout falls within three rounds of an infiltration. Then
+  `hollow-pell-lives` comes instead (flag `a3-pell-lived`, stage `the-camp-seven`), and he goes with Had
+  in `hollow-quiet`.
 - **The choice on the hill** is made by walking. Within 100 m of the square it is `a5-hill-choice-village`,
   at the dark fields `a5-hill-choice-chase`. Companions can be sent the other way, by talking to one of
   them: `a5-hill-choice-split`. There is no mark and no task that says what to do.

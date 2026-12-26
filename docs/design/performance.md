@@ -94,6 +94,12 @@ The Rooks' Hollow at 8:00, with 25 goblins about, on a machine that was busy wit
 | In the middle, in a fight | 18.9 ms, 308 draws, 1.21 M | 22.5 and 18.4 ms, 365 draws, 1.44 M |
 | Far room of the cave, night, no goblins | not measured | 10.0 ms, 307 draws, 1.44 M |
 
+The battle itself, there, with 15 standing and 31 bodies in view (window 1482 x 1249): 12.8 to 13.4 ms
+for a frame, 413 draws, 1.69 M triangles. Without its bodies 11.6 ms, 339 draws. Its own work takes about
+5.7 ms of a frame: posing, and up to 3 ms of thinking while others act. Two things were wasteful: four
+goats in their pen were 72 meshes, each drawn again for its shadow, and are 4 now; and dead goblins
+were posed anew in every frame, and now rest.
+
 Found by measuring, and worth remembering:
 
 - Every action once rebuilt the whole 3D world (`WorldView.svelte` now raises

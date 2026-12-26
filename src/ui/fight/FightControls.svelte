@@ -365,7 +365,11 @@
     {:else if !fight.ending}
       <div class="theirs">
         <span class="emblem">
-          <Emblem initials={names.get(who.id)?.initials ?? '?'} side={who.side} isFriend={who.ally} />
+          <Emblem
+            initials={names.get(who.id)?.initials ?? '?'}
+            side={who.side}
+            isFriend={who.ally}
+          />
         </span>
         <span>{possessive(title)} turn</span>
         <button

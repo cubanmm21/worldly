@@ -3,9 +3,18 @@
  * seconds and from a few metres away, so they are plain shapes with legs that
  * swing, all of one herd in a handful of meshes.
  *
- * Depends on: three.js, core/fight (types), random.ts, staging.ts (ways).
+ * Depends on: three.js (with its geometry merging), core/fight (types), random.ts, staging.ts (ways).
  */
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, type BufferGeometry } from 'three';
+import {
+  BoxGeometry,
+  BufferAttribute,
+  Color,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  type BufferGeometry,
+} from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Spot } from '../../../core/fight';
 import { hash } from '../random';
 import { along } from './staging';
@@ -44,6 +53,8 @@ const HIPS = [
   [0.09, -0.3],
   [-0.09, -0.3],
 ] as const;
+/** How high the hips are, in metres. */
+const HIP = 0.52;
 
 /** Goats in a pen: how many, how far from its middle, and how they nod, in radians. */
 const PENNED = { many: 4, apart: 0.75, nod: 0.05 } as const;
@@ -133,38 +144,37 @@ export class Herd {
         x: middle.x + (x + hash(i, 61) - 0.5) * PENNED.apart,
         z: middle.z + (z + hash(i, 62) - 0.5) * PENNED.apart,
       };
-      herd.#raise([at], i, 0);
+      herd.#raise([at], i, 0, false);
     }
     herd.update(0);
     return herd;
   }
 
-  #raise(way: readonly Spot[], number: number, behind: number): void {
+  #raise(way: readonly Spot[], number: number, behind: number, legsSwing = true): void {
     const group = new Group();
-    const coat = this.#keep(
-      new MeshStandardMaterial({ color: COATS[number % COATS.length] ?? COATS[0], roughness: 1 }),
-    );
-    const horn = this.#keep(new MeshStandardMaterial({ color: HORN, roughness: 0.8 }));
-    const put = (part: readonly number[], material: MeshStandardMaterial): void => {
-      const [w = 0, h = 0, d = 0, x = 0, y = 0, z = 0] = part;
-      const mesh = new Mesh(this.#keep(new BoxGeometry(w, h, d)), material);
-      mesh.position.set(x, y, z);
+    const material = this.#keep(new MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+    const coat = new Color(COATS[number % COATS.length] ?? COATS[0]);
+    const horn = new Color(HORN);
+    const put = (into: Group, boxes: BufferGeometry[]): void => {
+      const mesh = new Mesh(this.#keep(mergeGeometries(boxes)), material);
+      for (const one of boxes) one.dispose();
       mesh.castShadow = true;
-      group.add(mesh);
+      into.add(mesh);
     };
-    for (const part of BODY) put(part, coat);
+    const leg = (x = 0, y = 0, z = 0): BufferGeometry => box([...LEG, x, y - LEG[1] / 2, z], coat);
+    const parts = BODY.map((part) => box(part, coat));
     for (const side of [1, -1]) {
-      for (const [w, h, d, x, y, z] of HORNS) put([w, h, d, x * side, y, z], horn);
+      for (const [w, h, d, x, y, z] of HORNS) parts.push(box([w, h, d, x * side, y, z], horn));
       const [w, h, d, x, y, z] = EARS;
-      put([w, h, d, x * side, y, z], coat);
+      parts.push(box([w, h, d, x * side, y, z], coat));
     }
-    const legs = HIPS.map(([x, z]) => {
+    // One mesh for a goat that stands: each more is drawn twice, once for its shadow.
+    if (!legsSwing) parts.push(...HIPS.map(([x, z]) => leg(x, HIP, z)));
+    put(group, parts);
+    const legs = (legsSwing ? HIPS : []).map(([x, z]) => {
       const hip = new Group();
-      hip.position.set(x, 0.52, z);
-      const leg = new Mesh(this.#keep(new BoxGeometry(...LEG)), coat);
-      leg.position.y = -LEG[1] / 2;
-      leg.castShadow = true;
-      hip.add(leg);
+      hip.position.set(x, HIP, z);
+      put(hip, [leg()]);
       group.add(hip);
       return hip;
     });
@@ -177,4 +187,15 @@ export class Herd {
     this.#made.push(made);
     return made;
   }
+}
+
+/** A box of one colour: its size, and where its middle is. */
+function box(part: readonly number[], colour: Color): BufferGeometry {
+  const [w = 0, h = 0, d = 0, x = 0, y = 0, z = 0] = part;
+  const made = new BoxGeometry(w, h, d).translate(x, y, z);
+  const { count } = made.getAttribute('position');
+  const colours = Float32Array.from({ length: count * 3 }, (_, i) =>
+    i % 3 === 0 ? colour.r : i % 3 === 1 ? colour.g : colour.b,
+  );
+  return made.setAttribute('color', new BufferAttribute(colours, 3));
 }
