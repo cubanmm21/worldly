@@ -141,7 +141,7 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
     const liked = choices.find((c) => prefers.includes(key(c.id)) && !taken.has(key(c.id)));
     const choice =
       liked ??
-      choices.toSorted((a, b) => (taken.get(key(a.id)) ?? 0) - (taken.get(key(b.id)) ?? 0))[0];
+      [...choices].sort((a, b) => (taken.get(key(a.id)) ?? 0) - (taken.get(key(b.id)) ?? 0))[0];
     if (!choice) throw new Error(`Nothing to choose in ${sceneId}/${passageId}.`);
     taken.set(key(choice.id), (taken.get(key(choice.id)) ?? 0) + 1);
     act({ type: 'choose', choiceId: choice.id });
@@ -184,7 +184,7 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
     }
     // Beds and the way to the end come last.
     const last = /blanket|well|rim$/;
-    for (const { point } of pointPlaces(now, gameData).toSorted(
+    for (const { point } of [...pointPlaces(now, gameData)].sort(
       (a, b) => Number(last.test(a.point.id)) - Number(last.test(b.point.id)),
     )) {
       const use = once(point.id, () => {
