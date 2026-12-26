@@ -21,7 +21,7 @@ in progress. See [CLAUDE.md](../CLAUDE.md) for the workflow.
 | M6 | The Company | Founding a company, hero roster, paid missions, resurrection | todo |
 | M7 | Rebellion | Main story, from [Ashfield](design/ashfield.md) on, and the decay of civil order | todo |
 | M8 | [Co-op](design/coop.md) | Friends invited at the start of a campaign or later, a party designed together, every player with full agency. A key factor of the game: its foundation is M1-20 and M1-21, and a small trial over a network comes long before the rest | todo |
-| M8 | Release polish | Art pass, settings, accessibility, Steam readiness | todo |
+| M9 | Release polish | Art pass, settings, accessibility, Steam readiness | todo |
 
 Systems covered by each milestone are described in the
 [design overview](design/overview.md#systems).

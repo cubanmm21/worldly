@@ -41,7 +41,7 @@ grows more dangerous as the story moves forward.
 | 9 | Quests | Context-aware quests offered by settlements when their conditions are met. | M5 |
 | 10 | Company | Optional founding, a roster of heroes to draw party members from, paid missions that risk heroes' lives, resurrection. | M6 |
 | 11 | Main story and world order | The rebellion arc. Civil order decays over time and with events, changing danger, prices, quests, and settlements. | M7 |
-| 12 | Saves, settings, menus | Launch, main menu, campaigns, the opening, options, accessibility. See [starting](starting.md). | M0, M1, M8 |
+| 12 | Saves, settings, menus | Launch, main menu, campaigns, the opening, options, accessibility. See [starting](starting.md). | M0, M1, M9 |
 
 ## Architecture
 

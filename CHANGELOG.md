@@ -14,14 +14,14 @@ Versions have the form `X.Y.Z`, based on
 release is published (a tagged build on GitHub Releases). Merging a pull
 request never changes it.
 
-**Before 1.0 (milestones M0 to M8): `0.Y.Z`**
+**Before 1.0 (milestones M0 to M9): `0.Y.Z`**
 
 - **Y** is the number of completed milestones. Each milestone ends in a
   playable release: the end of M0 is `0.1.0`, the end of M1 is `0.2.0`, and so
   on up to the end of M7, which is `0.8.0`.
 - **Z** counts fix releases published between milestones. It resets to 0 when
   Y goes up.
-- The end of M8 (release polish) is the public launch, `1.0.0`.
+- The end of M9 (release polish) is the public launch, `1.0.0`.
 
 **From 1.0: `X.Y.Z`**
 
