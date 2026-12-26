@@ -27,6 +27,11 @@ export interface Shelf {
 const SIZES: Readonly<Partial<Record<BuildingUse, readonly [number, number, number]>>> = {
   wall: [7, 1.6, 2],
   tower: [4.4, 4.4, 3],
+  silo: [6.4, 6.4, 3],
+  windmill: [8.4, 8.4, 1],
+  watchtower: [4.6, 4.6, 1],
+  shed: [6, 4.6, 1],
+  cellar: [4.4, 4.6, 1],
 };
 const USUAL_SIZE = [8, 7, 1] as const;
 const FIELD_SIZE: At = [22, 16];
