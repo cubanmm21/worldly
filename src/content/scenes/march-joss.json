@@ -1,0 +1,57 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-joss",
+  "title": "Joss Tilney",
+  "with": "joss-tilney",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a2-watching-hollow"
+        }
+      ],
+      "passage": "last"
+    },
+    {
+      "when": [
+        {
+          "flag": "a2-day-two"
+        }
+      ],
+      "passage": "wood"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"Is it always like this?\" says Joss Tilney. \"Walking?\"\n\n\"No,\" says Had Roke behind him. \"Sometimes it rains.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Walk on",
+          "end": true
+        }
+      ]
+    },
+    "wood": {
+      "text": "Joss has his spear at the angle in the drill book. He sees you looking, checks it, and moves it half an inch.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "\"That's it.\"",
+          "end": true
+        }
+      ]
+    },
+    "last": {
+      "text": "\"Dorran says the trick is to be tired,\" whispers Joss. \"I'm very tired. How long does it take?\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Sit by him for a minute",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "walk-ford",
+  "title": "The Ford",
+  "start": "prints",
+  "passages": {
+    "prints": {
+      "text": "The mud on the south bank has kept everything. There are Dorran's, like two boats, and Joss's beside them, taking three steps to his two. There is the place where Pell walked backwards so as to go on talking. They all go north.\n\nNobody has trodden on them since.",
+      "effects": [
+        {
+          "setFlag": "a4-ford"
+        }
+      ],
+      "choices": [
+        {
+          "id": "round",
+          "text": "Go round",
+          "end": true
+        },
+        {
+          "id": "stop",
+          "text": "Stop here for a minute",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-christian",
+  "title": "Christian",
+  "with": "christian",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "ash-christian"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Christian is passing buckets to nobody. The other end of the line has gone to sit down.\n\n\"The forge is all right,\" says Christian. \"That's funny, isn't it? It's the one place that was *built* for it.\" A bucket goes into your hands. \"Hobb's horses are out as well. I took the pins out of the stable door on Tuesday. I meant to put new ones in.\"",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Be the other end of the line",
+          "goto": "line"
+        },
+        {
+          "id": "hands",
+          "text": "\"Let me see your hands.\"",
+          "goto": "hands"
+        }
+      ]
+    },
+    "hands": {
+      "text": "Christian looks at them, with interest. \"They'll do,\" is the verdict. \"I need them. People are going to be wanting hinges.\"",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take the bucket",
+          "goto": "line"
+        }
+      ]
+    },
+    "line": {
+      "text": "You pass buckets. Neither of you says that there isn't anything left to put out. You get a good rhythm going.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Put down the bucket",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Hinges,\" says Christian. \"And nails. We'll need such a lot of *nails*.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Pass one more bucket",
+          "end": true
+        }
+      ]
+    }
+  }
+}

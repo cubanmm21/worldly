@@ -1,0 +1,34 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-mast",
+  "title": "Lieutenant Mast",
+  "with": "mast",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "He is walking his picket line with his helmet under his arm, and he stops because you have.\n\n\"North,\" he says. He looks at the fields. \"It's good ground, this. I told your elder so. Hold onto it, I said.\"",
+      "choices": [
+        {
+          "id": "how",
+          "text": "\"Hold on to it how?\"",
+          "goto": "how"
+        },
+        {
+          "id": "leave",
+          "text": "Walk on",
+          "end": true
+        }
+      ]
+    },
+    "how": {
+      "text": "\"Well,\" says Mast. He seems to have had an answer ready once. \"Dry socks. That's my advice about the north.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Walk on",
+          "end": true
+        }
+      ]
+    }
+  }
+}

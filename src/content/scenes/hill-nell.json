@@ -1,0 +1,60 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "hill-nell",
+  "title": "Nell",
+  "with": "nell-ketch",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "\"Jory,\" says Nell.",
+      "choices": [
+        {
+          "id": "stay",
+          "text": "Take her arm",
+          "end": true
+        },
+        {
+          "id": "village",
+          "text": "\"Go. Find him. I'm going after those men.\"",
+          "effects": [
+            {
+              "setFlag": "a5-split"
+            },
+            {
+              "setFlag": "a5-sent-to-village"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "chase",
+          "text": "\"I'll find him. See where they go.\"",
+          "goto": "no"
+        }
+      ]
+    },
+    "no": {
+      "text": "She shakes her head. She goes on shaking it.",
+      "choices": [
+        {
+          "id": "stay",
+          "text": "\"Together, then.\"",
+          "end": true
+        },
+        {
+          "id": "village",
+          "text": "\"Go. Find him. I'm going after those men.\"",
+          "effects": [
+            {
+              "setFlag": "a5-split"
+            },
+            {
+              "setFlag": "a5-sent-to-village"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

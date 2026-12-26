@@ -1,0 +1,58 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-cairn",
+  "title": "The Cairn",
+  "start": "cairn",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a1-cairn-stone"
+        }
+      ],
+      "passage": "done"
+    }
+  ],
+  "passages": {
+    "cairn": {
+      "text": "A heap of stones as high as your waist. Nobody built it. People going into the wood put a stone on, and some of them took one off again coming home.",
+      "choices": [
+        {
+          "id": "stone",
+          "text": "Put a stone on",
+          "effects": [
+            {
+              "setFlag": "a1-cairn-stone"
+            }
+          ],
+          "goto": "stone"
+        },
+        {
+          "id": "leave",
+          "text": "Leave it as it is",
+          "end": true
+        }
+      ]
+    },
+    "stone": {
+      "text": "It is a flat one, reddish. You would know it again.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Go back to the camp",
+          "end": true
+        }
+      ]
+    },
+    "done": {
+      "text": "Your stone is where you put it, near the top.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Go back to the camp",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-night-nell",
+  "title": "The Blue Wheel",
+  "with": "nell-ketch",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "wood-night-nell"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"I've been thinking about that wheel,\" says Nell. \"It was you who ran out of blue. That's why there's a green spoke.\"\n\nShe holds up a finger before you can speak. \"I was *six*.\" She is laughing. Then she has stopped, and is looking at the dark between two trees. \"Da paints it every spring. Always with the one green.\"",
+      "choices": [
+        {
+          "id": "dad",
+          "text": "\"How is your father?\"",
+          "goto": "dad"
+        },
+        {
+          "id": "find",
+          "text": "\"We'll know it when we see it, then.\"",
+          "goto": "find"
+        },
+        {
+          "id": "sit",
+          "text": "Look at the dark with her",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I still say it was you who used up the blue,\" says Nell.",
+      "choices": [
+        {
+          "id": "dad",
+          "text": "\"How is your father?\"",
+          "goto": "dad"
+        },
+        {
+          "id": "find",
+          "text": "\"We'll know it when we see it, then.\"",
+          "goto": "find"
+        },
+        {
+          "id": "sit",
+          "text": "Look at the dark with her",
+          "end": true
+        }
+      ]
+    },
+    "dad": {
+      "text": "\"Same. He sits in the yard where it used to stand.\" She gets up and shakes out her skirts, though there is nothing on them. \"I'm going to go and lose some money to Pell.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Let her go",
+          "end": true
+        }
+      ]
+    },
+    "find": {
+      "text": "\"From a mile off.\" She bumps you with her shoulder. \"You really were a terrible painter.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Bump her back",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-night-sela",
+  "title": "Outside the Rope",
+  "with": "sela-thorne",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "march-night-sela"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Sela has put her blanket down on the far side of the rope, where it is not the army's grass.\n\n\"There's a fence in there,\" she says. \"Not a wooden one. The deer walk up to it and turn round.\"",
+      "choices": [
+        {
+          "id": "warden",
+          "text": "\"Is that what you told the warden?\"",
+          "goto": "warden"
+        },
+        {
+          "id": "far",
+          "text": "\"How far in?\"",
+          "goto": "far"
+        },
+        {
+          "id": "leave",
+          "text": "Leave her to listen",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Listen,\" says Sela. So you do. She nods. You seem to have said something sensible.",
+      "choices": [
+        {
+          "id": "warden",
+          "text": "\"Is that what you told the warden?\"",
+          "goto": "warden"
+        },
+        {
+          "id": "far",
+          "text": "\"How far in?\"",
+          "goto": "far"
+        },
+        {
+          "id": "leave",
+          "text": "Leave her to listen",
+          "end": true
+        }
+      ]
+    },
+    "warden": {
+      "text": "\"He asked what I'd been doing there. That was all of the inquiry.\" She holds up her fingers. \"Eleven silver.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave her to listen",
+          "end": true
+        }
+      ]
+    },
+    "far": {
+      "text": "\"Two days, the way they'll walk. One, the way I would.\" She looks past you at Mara Venn, who is looking at the trees. \"That one, too.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave her to listen",
+          "end": true
+        }
+      ]
+    }
+  }
+}

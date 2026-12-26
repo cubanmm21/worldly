@@ -1,0 +1,79 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-night-idony",
+  "title": "By Lantern Light",
+  "with": "idony-marsh",
+  "start": "page",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "march-night-idony"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "page": {
+      "text": "Idony is copying out the orders, and she is cross with them.\n\n\"*Monster or separatist.* You could come home with either, and it would fit.\" She blows on the ink. \"It's beautifully drafted. I was let go for less.\"",
+      "choices": [
+        {
+          "id": "let",
+          "text": "\"Why *were* you let go?\"",
+          "goto": "let"
+        },
+        {
+          "id": "us",
+          "text": "\"What have you put down about us?\"",
+          "goto": "us"
+        },
+        {
+          "id": "leave",
+          "text": "Let her write",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I'm on Tuesday,\" says Idony, without looking up. \"It was a long one.\"",
+      "choices": [
+        {
+          "id": "let",
+          "text": "\"Why *were* you let go?\"",
+          "goto": "let"
+        },
+        {
+          "id": "us",
+          "text": "\"What have you put down about us?\"",
+          "goto": "us"
+        },
+        {
+          "id": "leave",
+          "text": "Let her write",
+          "end": true
+        }
+      ]
+    },
+    "let": {
+      "text": "\"I took the minutes of a meeting. It was all there: who said what, and in which order.\" She rules a line. \"They'd wanted to know what had been *decided*. I said that nothing had. I'd written that down, too.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Let her write",
+          "end": true
+        }
+      ]
+    },
+    "us": {
+      "text": "\"*Arrived. Turnip.*\" She turns the ledger so that you can see. \"I'll put more once somebody does something.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Let her write",
+          "end": true
+        }
+      ]
+    }
+  }
+}

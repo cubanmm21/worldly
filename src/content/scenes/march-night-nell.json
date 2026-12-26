@@ -1,0 +1,79 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-night-nell",
+  "title": "Not Sleeping",
+  "with": "nell-ketch",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "march-night-nell"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"Jory thinks I'm in Kingstead, seeing about a goat.\" Nell has a heel of bread, and breaks it in two without asking whether you want half. \"He knows I'm not. He put this in my bag.\"",
+      "choices": [
+        {
+          "id": "home",
+          "text": "\"You can still go home.\"",
+          "goto": "home"
+        },
+        {
+          "id": "cart",
+          "text": "\"We'll find the cart.\"",
+          "goto": "cart"
+        },
+        {
+          "id": "leave",
+          "text": "Eat your half",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"It's too quiet,\" says Nell. \"At home there's always something falling over.\"",
+      "choices": [
+        {
+          "id": "home",
+          "text": "\"You can still go home.\"",
+          "goto": "home"
+        },
+        {
+          "id": "cart",
+          "text": "\"We'll find the cart.\"",
+          "goto": "cart"
+        },
+        {
+          "id": "leave",
+          "text": "Eat your half",
+          "end": true
+        }
+      ]
+    },
+    "home": {
+      "text": "\"So can you.\" She laughs, too loudly, and somebody in a tent says *shh*. \"See, that's why. I did that all winter. Laughed, and got told to shh. I'd like to do something else for a bit.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Eat your half",
+          "end": true
+        }
+      ]
+    },
+    "cart": {
+      "text": "\"I don't want the cart, you turnip. It had a wheel that stuck.\" She looks at the trees. \"I want to ask them what they *wanted* with it.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Eat your half",
+          "end": true
+        }
+      ]
+    }
+  }
+}

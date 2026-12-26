@@ -1,0 +1,54 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-sela",
+  "title": "Eight Pairs",
+  "with": "sela-thorne",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "ash-sela"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"Same boot,\" says Sela. \"All eight. Same nails, same wear. Somebody buys them all at once and sees that they're looked after.\" She has been right round the village, on the outside. \"They stood there for an hour. They never shifted their feet.\"",
+      "choices": [
+        {
+          "id": "when",
+          "text": "\"Which way?\"",
+          "goto": "way"
+        },
+        {
+          "id": "stay",
+          "text": "\"Sit down, Sela.\"",
+          "end": true
+        }
+      ]
+    },
+    "way": {
+      "text": "\"West. Then nothing. It's good, that,\" she says, with her eyes on the dark. \"I'd know it again.\"",
+      "choices": [
+        {
+          "id": "stay",
+          "text": "\"So would I.\"",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"There was a goose got out,\" says Sela. \"I've put it with the children.\"",
+      "choices": [
+        {
+          "id": "stay",
+          "text": "Look at the goose",
+          "end": true
+        }
+      ]
+    }
+  }
+}

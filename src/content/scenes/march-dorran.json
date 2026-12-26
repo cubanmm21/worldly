@@ -1,0 +1,57 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-dorran",
+  "title": "Dorran Keck",
+  "with": "dorran-keck",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a2-watching-hollow"
+        }
+      ],
+      "passage": "last"
+    },
+    {
+      "when": [
+        {
+          "flag": "a2-day-two"
+        }
+      ],
+      "passage": "wood"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Dorran Keck nods. He is carrying his own pack, his shield, and what looks a good deal like Joss's pack.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Nod back",
+          "end": true
+        }
+      ]
+    },
+    "wood": {
+      "text": "A branch hangs across the path. Dorran holds it up until everybody has gone by, then lets it down again without a sound.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Go by",
+          "end": true
+        }
+      ]
+    },
+    "last": {
+      "text": "He makes room for you on the log, of which he is the greater part.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Sit a while",
+          "end": true
+        }
+      ]
+    }
+  }
+}

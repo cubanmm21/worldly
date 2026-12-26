@@ -1,0 +1,130 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-trees",
+  "title": "The Stripped Trees",
+  "with": "mara-venn",
+  "start": "trees",
+  "passages": {
+    "trees": {
+      "text": "Crab apple, wild plum, a pear that somebody planted once and forgot. There is not one fruit on them. There is not one on the ground, either.\n\n\"Well?\" says Mara. She has stopped a little way off, so as not to be asked.",
+      "choices": [
+        {
+          "id": "stalks",
+          "text": "Look at what broke them, as she showed you",
+          "when": [
+            {
+              "flag": "a2-walked-with-mara"
+            }
+          ],
+          "effects": [
+            {
+              "practise": {
+                "skill": "survival",
+                "amount": 2
+              }
+            }
+          ],
+          "goto": "hands"
+        },
+        {
+          "id": "read",
+          "text": "Look closely at the twigs",
+          "test": {
+            "skill": "survival",
+            "difficulty": 13,
+            "success": "hands",
+            "failure": "birds"
+          }
+        },
+        {
+          "id": "high",
+          "text": "Climb up, and see how high it goes",
+          "test": {
+            "skill": "athletics",
+            "difficulty": 12,
+            "success": "high",
+            "failure": "birds"
+          }
+        },
+        {
+          "id": "leave",
+          "text": "\"It's autumn. Trees go bare.\"",
+          "goto": "birds"
+        }
+      ]
+    },
+    "high": {
+      "text": "All the way up. The thin branches at the top have been bent down and tied there with grass, so that somebody short could pick them.\n\nOn one of them hangs a scrap of sacking, with half a letter stencilled on it.",
+      "effects": [
+        {
+          "practise": {
+            "skill": "athletics",
+            "amount": 1
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Take the scrap down with you",
+          "effects": [
+            {
+              "setFlag": "a2-sacking"
+            }
+          ],
+          "goto": "hands"
+        }
+      ]
+    },
+    "hands": {
+      "text": "The stalks are twisted off, not bitten. It took hands to do that: small ones, and a lot of them.\n\n\"Picked,\" says Mara. \"Not eaten. There's no cores.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Show Calt",
+          "goto": "calt"
+        }
+      ]
+    },
+    "birds": {
+      "text": "Pell says birds. Had says wasps. You say something yourself, and it is no better, and then Pell defends the birds with some heat.\n\nThe light has moved by the time Mara, who has been standing there all along, holds up a stalk. \"Twisted,\" she says.",
+      "effects": [
+        {
+          "count": "pace",
+          "by": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Look at Calt",
+          "goto": "calt"
+        }
+      ]
+    },
+    "calt": {
+      "voice": "calt",
+      "text": "\"Deer eat from the bottom up. Blight doesn't strip a tree to the last crab apple. Somebody wanted all of it, and had somewhere to carry it.\" He puts a bare twig in his pocket. \"Has anyone here ever eaten a crab apple?\"\n\n\"Once,\" says Wen.\n\n\"There you are, then. How hungry is that?\"",
+      "effects": [
+        {
+          "count": "pace",
+          "by": 1
+        },
+        {
+          "setFlag": "a2-sign1-found"
+        },
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "second-sign"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "walk-night-garrick",
+  "title": "Sentry",
+  "with": "garrick-stoll",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "walk-night-garrick"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Garrick is walking the picket line. There isn't one. He turns at the corner post, where it would be.\n\n\"Go to sleep,\" he says. \"Somebody should.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Walk one length with him",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I used to be sorry for whoever had to bring the news,\" says Garrick. He turns at the corner. \"It never struck me that it would be nobody.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Walk one length with him",
+          "end": true
+        }
+      ]
+    }
+  }
+}

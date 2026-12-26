@@ -1,0 +1,57 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-wen",
+  "title": "Wen Alder",
+  "with": "wen-alder",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a2-watching-hollow"
+        }
+      ],
+      "passage": "last"
+    },
+    {
+      "when": [
+        {
+          "flag": "a2-day-two"
+        }
+      ],
+      "passage": "wood"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"Blisters come to me *before* they burst,\" says Wen Alder. \"I say it every time. I might as well tell the blisters.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Promise",
+          "end": true
+        }
+      ]
+    },
+    "wood": {
+      "text": "\"If you mean to fall in something, do it before noon,\" says Wen. \"The light's better.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Mind your feet",
+          "end": true
+        }
+      ]
+    },
+    "last": {
+      "text": "Wen has laid out her rolls of linen on a cloth. She counts them, puts them away, and takes them out again.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Leave her to it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

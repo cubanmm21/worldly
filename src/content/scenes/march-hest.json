@@ -1,0 +1,104 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-hest",
+  "title": "Lieutenant Hest",
+  "with": "hest",
+  "start": "road",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a2-first-camp"
+        }
+      ],
+      "passage": "camp"
+    }
+  ],
+  "passages": {
+    "road": {
+      "text": "\"Calt has the point, and you're with Calt. If you can hear the company, you're too close to it.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "\"Lieutenant.\"",
+          "end": true
+        }
+      ]
+    },
+    "camp": {
+      "text": "\"Ask, if you're going to. I've a picket to walk.\"",
+      "effects": [
+        {
+          "setFlag": "a1-hest-camp"
+        }
+      ],
+      "choices": [
+        {
+          "id": "late",
+          "text": "\"What if somebody is late to the cairn?\"",
+          "goto": "late"
+        },
+        {
+          "id": "records",
+          "text": "\"You read all of his papers.\"",
+          "goto": "records"
+        },
+        {
+          "id": "captain",
+          "text": "\"What's it like, serving under Vane?\"",
+          "goto": "captain"
+        },
+        {
+          "id": "leave",
+          "text": "Leave her to it",
+          "end": true
+        }
+      ]
+    },
+    "late": {
+      "text": "\"I wait out the night. Then I leave word on that tree, march home, and say so. That's the book.\" She looks you over, boots first. \"It's not a bad book. Don't be late.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "camp"
+        },
+        {
+          "id": "leave",
+          "text": "Leave her to it",
+          "end": true
+        }
+      ]
+    },
+    "records": {
+      "text": "\"He wrote them to be read.\" She shrugs, and the plate shrugs with her. \"Somebody ought to have, a while ago. I'd like to know who sat on it. After.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "camp"
+        },
+        {
+          "id": "leave",
+          "text": "Leave her to it",
+          "end": true
+        }
+      ]
+    },
+    "captain": {
+      "text": "\"He asked me once what I thought, and then he did it. I've been a soldier nineteen years.\" She turns up her lantern. \"It was the one time.\"",
+      "choices": [
+        {
+          "id": "more",
+          "text": "Ask something else",
+          "goto": "camp"
+        },
+        {
+          "id": "leave",
+          "text": "Leave her to it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-sacks",
+  "title": "The Sacks",
+  "start": "sacks",
+  "passages": {
+    "sacks": {
+      "text": "Grain sacks, thrown down anywhere. ASHFIELD, says each of them, and a number, and the year. You have stencilled that word yourself, with your tongue between your teeth, and the brush always ran on the F.\n\nThe bottom ones are still full.",
+      "choices": [
+        {
+          "id": "one",
+          "text": "Empty one out, fold it, and take it",
+          "effects": [
+            {
+              "evidence": "ashfield-sack"
+            },
+            {
+              "setFlag": "a3-goods-documented"
+            }
+          ],
+          "goto": "took"
+        },
+        {
+          "id": "count",
+          "text": "Count them first",
+          "goto": "count"
+        },
+        {
+          "id": "leave",
+          "text": "Leave them where they are",
+          "end": true
+        }
+      ]
+    },
+    "count": {
+      "text": "Forty-one, and eleven more that burnt. You count them again, aloud, since somebody ought to have heard it.",
+      "choices": [
+        {
+          "id": "one",
+          "text": "Empty one out, fold it, and take it",
+          "effects": [
+            {
+              "evidence": "ashfield-sack"
+            },
+            {
+              "setFlag": "a3-goods-documented"
+            },
+            {
+              "setFlag": "a3-sacks-counted"
+            }
+          ],
+          "goto": "took"
+        },
+        {
+          "id": "leave",
+          "text": "Leave them where they are",
+          "end": true
+        }
+      ]
+    },
+    "took": {
+      "text": "The barley makes a small hill on the ground. A goat comes over to have a look at it, and then at you.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "\"Go on, then.\"",
+          "end": true
+        }
+      ]
+    }
+  }
+}

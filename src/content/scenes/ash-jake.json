@@ -1,0 +1,79 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-jake",
+  "title": "Jake",
+  "with": "jake",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "ash-jake"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Jake has no eyebrows. There's a small brass bird sitting on his shoulder.\n\n\"So,\" says Jake. \"You remember the blue one.\"",
+      "choices": [
+        {
+          "id": "did",
+          "text": "\"What did it do?\"",
+          "goto": "blue"
+        },
+        {
+          "id": "not",
+          "text": "\"You said never to touch it.\"",
+          "goto": "blue"
+        }
+      ]
+    },
+    "blue": {
+      "text": "\"It makes a door.\" He holds his arms out to show you how big. \"Where there wasn't one. That's all it's for. I never could think who'd want such a thing.\" He looks across at the people sitting along the wall, and moves his lips. \"Twenty-six,\" says Jake.",
+      "choices": [
+        {
+          "id": "shake",
+          "text": "Shake his hand",
+          "goto": "shake"
+        },
+        {
+          "id": "shop",
+          "text": "\"And the shop?\"",
+          "goto": "shop"
+        }
+      ]
+    },
+    "shop": {
+      "text": "\"Oh, that's gone.\" He thinks about it. \"It went up beautifully. Green, for the most part. The children were very taken with it.\"",
+      "choices": [
+        {
+          "id": "shake",
+          "text": "Shake his hand",
+          "goto": "shake"
+        }
+      ]
+    },
+    "shake": {
+      "text": "He hangs on to it. \"I keep wanting to put the kettle on,\" he says. \"Isn't it ridiculous.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Stay until he lets go",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "The brass bird turns its head, thinks about you, and winds down.\n\n\"It only needed warming,\" says Jake.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Wind it up for him",
+          "end": true
+        }
+      ]
+    }
+  }
+}

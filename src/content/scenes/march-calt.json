@@ -1,0 +1,459 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-calt",
+  "title": "On the North Road",
+  "with": "calt",
+  "start": "point",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a2-first-camp"
+        }
+      ],
+      "passage": "camp"
+    },
+    {
+      "when": [
+        {
+          "heard": "march-calt"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "point": {
+      "text": "Fifty people walk behind you, and Calt keeps forty yards ahead of them, where it is quieter. Somebody back there says *goblins* in the voice people use for *geese*.\n\n\"Hear that? They think it's beneath them. I've always found a goblin is exactly the right height for the back of the knee.\"",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"You asked for this one. We're out of earshot now.\"",
+          "when": [
+            {
+              "not": {
+                "said": "march-calt/again/why"
+              }
+            },
+            {
+              "not": {
+                "said": "march-calt/camp/why"
+              }
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "setFlag": "a1-calt-asked-why"
+            },
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "why"
+        },
+        {
+          "id": "cord",
+          "text": "\"Who made you the cord?\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-calt-family"
+              }
+            },
+            {
+              "not": {
+                "said": "march-calt/again/cord"
+              }
+            },
+            {
+              "not": {
+                "said": "march-calt/camp/cord"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "cord"
+        },
+        {
+          "id": "wolf",
+          "text": "\"How old is she, who made you the wolf?\"",
+          "when": [
+            {
+              "flag": "a1-calt-family"
+            },
+            {
+              "not": {
+                "said": "march-calt/again/wolf"
+              }
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "age"
+        },
+        {
+          "id": "believe",
+          "text": "\"Do you believe Osric Wend?\"",
+          "when": [
+            {
+              "not": {
+                "said": "march-calt/again/believe"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "believe"
+        },
+        {
+          "id": "vane",
+          "text": "\"What's the Captain like?\"",
+          "when": [
+            {
+              "not": {
+                "said": "march-calt/again/vane"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "vane"
+        },
+        {
+          "id": "on",
+          "text": "Walk on beside him",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Still here,\" says Calt. \"That's two of us.\"",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"You asked for this one. We're out of earshot now.\"",
+          "when": [
+            {
+              "not": {
+                "said": "march-calt/point/why"
+              }
+            },
+            {
+              "not": {
+                "said": "march-calt/camp/why"
+              }
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "setFlag": "a1-calt-asked-why"
+            },
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "why"
+        },
+        {
+          "id": "cord",
+          "text": "\"Who made you the cord?\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-calt-family"
+              }
+            },
+            {
+              "not": {
+                "said": "march-calt/point/cord"
+              }
+            },
+            {
+              "not": {
+                "said": "march-calt/camp/cord"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "cord"
+        },
+        {
+          "id": "wolf",
+          "text": "\"How old is she, who made you the wolf?\"",
+          "when": [
+            {
+              "flag": "a1-calt-family"
+            },
+            {
+              "not": {
+                "said": "march-calt/point/wolf"
+              }
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "age"
+        },
+        {
+          "id": "believe",
+          "text": "\"Do you believe Osric Wend?\"",
+          "when": [
+            {
+              "not": {
+                "said": "march-calt/point/believe"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "believe"
+        },
+        {
+          "id": "vane",
+          "text": "\"What's the Captain like?\"",
+          "when": [
+            {
+              "not": {
+                "said": "march-calt/point/vane"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "vane"
+        },
+        {
+          "id": "on",
+          "text": "Walk on",
+          "end": true
+        }
+      ]
+    },
+    "why": {
+      "text": "He looks back to see how far earshot goes.\n\n\"Four of these in a year and a half. A village comes up short, somebody in the city says *separatists*, and off we trot. Two of the four had some. Real ones, with pikes under the hay.\" He walks a few steps. \"This one felt different before I'd left the garrison.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "companion": "garrick-stoll",
+              "is": "with"
+            }
+          ],
+          "text": "He looks back to see how far earshot goes.\n\n\"Four of these in a year and a half. A village comes up short, somebody in the city says *separatists*, and off we trot. Two of the four had some. Real ones, with pikes under the hay.\" He walks a few steps. \"This one felt different before I'd left the garrison.\"\n\nGarrick has stopped whistling."
+        }
+      ],
+      "choices": [
+        {
+          "id": "how",
+          "text": "\"Different how?\"",
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "eyes"
+        },
+        {
+          "id": "others",
+          "text": "\"And the other two?\"",
+          "goto": "others"
+        },
+        {
+          "id": "on",
+          "text": "Let him keep the rest",
+          "goto": "again"
+        }
+      ]
+    },
+    "eyes": {
+      "text": "\"A man with pikes under his hay watches my hands. Your people look over my shoulder.\" He tips his head up the road. \"North. They're not angry enough, and they're much too scared, and it's not even *us* they're scared of. You've no idea how insulting that is.\"",
+      "choices": [
+        {
+          "id": "others",
+          "text": "\"What did you find in the other two?\"",
+          "goto": "others"
+        },
+        {
+          "id": "on",
+          "text": "Walk on a while",
+          "goto": "again"
+        }
+      ]
+    },
+    "others": {
+      "text": "\"Farmers,\" says Calt.\n\nHe moves the strap of his pack from one shoulder to the other, and then back.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Walk on a while",
+          "goto": "again"
+        }
+      ]
+    },
+    "cord": {
+      "text": "He turns his wrist over: braided leather, with a wooden bead on it that may be a wolf.\n\n\"My daughter. She thinks I fight monsters. I'd like to keep that story intact as long as possible.\"",
+      "effects": [
+        {
+          "setFlag": "a1-calt-family"
+        },
+        {
+          "count": "a1-calt-bond",
+          "by": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "goblins",
+          "text": "\"You're about to.\"",
+          "goto": "goblins"
+        },
+        {
+          "id": "age",
+          "text": "\"How old is she?\"",
+          "goto": "age"
+        }
+      ]
+    },
+    "goblins": {
+      "text": "That stops him for half a step. \"So I am,\" says Calt. \"Well. That's one letter I shan't have to make up.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Walk on",
+          "goto": "again"
+        }
+      ]
+    },
+    "age": {
+      "text": "\"Nine. She checks.\" He pulls his sleeve down over the cord. \"Last time I'd fought a troll, and she wanted to know what it had been *wearing*.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Walk on",
+          "goto": "again"
+        }
+      ]
+    },
+    "believe": {
+      "text": "\"I believe the dog had pups,\" says Calt. \"You don't make that up. A man who's lying to an officer says the fence was weak.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Walk on",
+          "goto": "again"
+        }
+      ]
+    },
+    "vane": {
+      "text": "\"Captain Vane always gets results.\"\n\nHe says it as he might tell you that it rains on fair days. Then he points out a ditch.",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "p-soldier-praise-vane"
+            }
+          ],
+          "text": "\"Captain Vane always gets results.\"\n\nYou have heard those very words on the road. The other man was proud of them. Calt says it as he might tell you that it rains on fair days, and then he points out a ditch."
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Mind the ditch",
+          "goto": "again"
+        }
+      ]
+    },
+    "camp": {
+      "text": "\"Bowl, blanket, boots off,\" says Calt. \"In that order. I've seen it done the other way round.\"",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"You asked for this one. Why?\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-calt-asked-why"
+              }
+            },
+            {
+              "not": {
+                "said": "march-calt/point/why"
+              }
+            },
+            {
+              "not": {
+                "said": "march-calt/again/why"
+              }
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "setFlag": "a1-calt-asked-why"
+            },
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "why"
+        },
+        {
+          "id": "cord",
+          "text": "\"Who made you the cord?\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a1-calt-family"
+              }
+            },
+            {
+              "not": {
+                "said": "march-calt/point/cord"
+              }
+            },
+            {
+              "not": {
+                "said": "march-calt/again/cord"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "cord"
+        },
+        {
+          "id": "rules",
+          "text": "\"Say the squad's rules again.\"",
+          "goto": "rules"
+        },
+        {
+          "id": "leave",
+          "text": "Go and find a blanket",
+          "end": true
+        }
+      ]
+    },
+    "rules": {
+      "text": "\"Nobody's left behind who can be carried. Nobody's lied to who can be told the truth.\" He holds out a bowl. \"This is turnip. There, you see? Already it costs me something.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Take the bowl",
+          "end": true
+        }
+      ]
+    }
+  }
+}

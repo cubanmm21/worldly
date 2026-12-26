@@ -1,0 +1,136 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-dead",
+  "title": "The Seven",
+  "start": "seven",
+  "passages": {
+    "seven": {
+      "text": "You have brought them together by the oak, where the ground is soft and it is out of the smoke. Dorran took a long time.\n\nYou could carry one of them home. You could not carry seven. You know what each of them would say about that.",
+      "choices": [
+        {
+          "id": "bury",
+          "text": "Dig",
+          "hours": 5,
+          "effects": [
+            {
+              "setFlag": "a3-squad-buried"
+            }
+          ],
+          "goto": "bury"
+        },
+        {
+          "id": "cairn",
+          "text": "Lay stones over them",
+          "hours": 3,
+          "effects": [
+            {
+              "setFlag": "a3-squad-cairn"
+            }
+          ],
+          "goto": "cairn"
+        },
+        {
+          "id": "cover",
+          "text": "Cover them with their cloaks",
+          "hours": 1,
+          "effects": [
+            {
+              "setFlag": "a3-squad-covered"
+            }
+          ],
+          "goto": "cover"
+        },
+        {
+          "id": "wait",
+          "text": "Not yet",
+          "end": true
+        }
+      ]
+    },
+    "bury": {
+      "text": "There is a spade by the goblins' midden, and it's a good one. You put Joss next to Dorran. You put Had on Calt's right, where he always walked.\n\nWhen it is done you scrape the spade clean, because somebody will want it.",
+      "effects": [
+        {
+          "setFlag": "a4-squad-laid-to-rest"
+        }
+      ],
+      "choices": [
+        {
+          "id": "song",
+          "text": "Sing Dorran's song, both verses",
+          "when": [
+            {
+              "flag": "a2-dorran-verse"
+            }
+          ],
+          "goto": "song"
+        },
+        {
+          "id": "silent",
+          "text": "Stand there a while",
+          "end": true
+        }
+      ]
+    },
+    "cairn": {
+      "text": "You carry them from the stream bed, and there are never enough. You learn to tell the good ones by the sound. When it is done it is as high as your waist, and anyone coming this way would think that people had been putting stones on it for years.",
+      "effects": [
+        {
+          "setFlag": "a4-squad-laid-to-rest"
+        }
+      ],
+      "choices": [
+        {
+          "id": "song",
+          "text": "Sing Dorran's song, both verses",
+          "when": [
+            {
+              "flag": "a2-dorran-verse"
+            }
+          ],
+          "goto": "song"
+        },
+        {
+          "id": "silent",
+          "text": "Stand there a while",
+          "end": true
+        }
+      ]
+    },
+    "cover": {
+      "text": "Seven red cloaks. You turn the edges in, and put stones on the corners against the wind. From the top of the slope it looks like a camp asleep.",
+      "effects": [
+        {
+          "setFlag": "a4-squad-laid-to-rest"
+        }
+      ],
+      "choices": [
+        {
+          "id": "song",
+          "text": "Sing Dorran's song, both verses",
+          "when": [
+            {
+              "flag": "a2-dorran-verse"
+            }
+          ],
+          "goto": "song"
+        },
+        {
+          "id": "silent",
+          "text": "Stand there a while",
+          "end": true
+        }
+      ]
+    },
+    "song": {
+      "text": "You do not sing it well. It seems wrong to.",
+      "choices": [
+        {
+          "id": "silent",
+          "text": "Stand there a while",
+          "end": true
+        }
+      ]
+    }
+  }
+}

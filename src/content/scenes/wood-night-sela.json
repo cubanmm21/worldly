@@ -1,0 +1,59 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-night-sela",
+  "title": "Company",
+  "with": "sela-thorne",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "wood-night-sela"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Sela and Mara sit side by side with their backs to the fire. Neither has said a word since the ford.\n\n\"Don't mind us,\" says Sela. \"We were talking.\"",
+      "choices": [
+        {
+          "id": "about",
+          "text": "\"What about?\"",
+          "goto": "about"
+        },
+        {
+          "id": "leave",
+          "text": "Leave them to it",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "Sela puts a finger to her lips. Something far away has stopped doing something.",
+      "choices": [
+        {
+          "id": "about",
+          "text": "\"What about?\"",
+          "goto": "about"
+        },
+        {
+          "id": "leave",
+          "text": "Leave them to it",
+          "end": true
+        }
+      ]
+    },
+    "about": {
+      "text": "Sela looks at Mara. Mara lifts one shoulder.\n\n\"She says there's no owl,\" says Sela. \"I said there was none last night, either.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Listen for the owl",
+          "end": true
+        }
+      ]
+    }
+  }
+}

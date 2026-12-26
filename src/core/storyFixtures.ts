@@ -130,7 +130,7 @@ const guards = read(guardSchema, [
   {
     id: 'cart-thieves',
     name: 'Thieves',
-    foes: [{ foeId: 'bandit', as: 'the-thief' }, { foeId: 'scrattling' }],
+    foes: [{ foeId: 'bandit', as: 'the-thief' }, { foeId: 'goblin' }],
     allies: [{ foeId: 'bandit-spearman', as: 'bram' }],
     flag: 'thieves-beaten',
     silver: 12,

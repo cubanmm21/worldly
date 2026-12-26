@@ -1,0 +1,188 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-night-calt",
+  "title": "The Fifth Page",
+  "with": "calt",
+  "start": "book",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "wood-night-calt"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "book": {
+      "text": "A small book shuts on Calt's finger as you sit down, so that he will not lose the place.\n\n\"Four villages,\" he says. \"I write down what felt wrong with each. It's dull reading. There's a good deal of weather in it.\"",
+      "choices": [
+        {
+          "id": "wrong",
+          "text": "\"What felt wrong?\"",
+          "when": [
+            {
+              "not": {
+                "said": "wood-night-calt/again/wrong"
+              }
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "wrong"
+        },
+        {
+          "id": "girl",
+          "text": "\"What will you tell your daughter about this one?\"",
+          "when": [
+            {
+              "flag": "a1-calt-family"
+            },
+            {
+              "not": {
+                "said": "wood-night-calt/again/girl"
+              }
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "girl"
+        },
+        {
+          "id": "rules",
+          "text": "\"Why those two rules?\"",
+          "when": [
+            {
+              "not": {
+                "said": "wood-night-calt/again/rules"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "rules"
+        },
+        {
+          "id": "sleep",
+          "text": "Leave him to his book",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"You again,\" says Calt, and moves over.",
+      "choices": [
+        {
+          "id": "wrong",
+          "text": "\"What felt wrong?\"",
+          "when": [
+            {
+              "not": {
+                "said": "wood-night-calt/book/wrong"
+              }
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "wrong"
+        },
+        {
+          "id": "girl",
+          "text": "\"What will you tell your daughter about this one?\"",
+          "when": [
+            {
+              "flag": "a1-calt-family"
+            },
+            {
+              "not": {
+                "said": "wood-night-calt/book/girl"
+              }
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "count": "a1-calt-bond",
+              "by": 1
+            }
+          ],
+          "goto": "girl"
+        },
+        {
+          "id": "rules",
+          "text": "\"Why those two rules?\"",
+          "when": [
+            {
+              "not": {
+                "said": "wood-night-calt/book/rules"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "rules"
+        },
+        {
+          "id": "sleep",
+          "text": "Leave him to his book",
+          "end": true
+        }
+      ]
+    },
+    "wrong": {
+      "text": "He opens it, and does not look at it.\n\n\"Two of them had rebels and two had farmers. And four times we marched home, and I waited to feel that somebody had been *told* something.\" He shuts it again. \"I'm not a clever man. I only notice when a thing's the same that ought to be different.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "companion": "garrick-stoll",
+              "is": "with"
+            }
+          ],
+          "text": "He opens it, and does not look at it.\n\n\"Two of them had rebels and two had farmers. And four times we marched home, and I waited to feel that somebody had been *told* something.\" He sees that Garrick is listening, and shuts the book again. \"I only notice when a thing's the same that ought to be different.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Sit a while",
+          "goto": "again"
+        }
+      ]
+    },
+    "girl": {
+      "text": "\"That they were nine feet tall. That Had fell in the creek.\" He turns the bead on his wrist. \"That somebody from the village came with us, and knew the way. She'll want to know what you're called, so mind how you go on. I shall have to give you a good end.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Make me taller, too.\"",
+          "goto": "again"
+        }
+      ]
+    },
+    "rules": {
+      "text": "\"I was carried once,\" says Calt. \"And I was lied to once. I've had time to compare them.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Sit a while",
+          "goto": "again"
+        }
+      ]
+    }
+  }
+}

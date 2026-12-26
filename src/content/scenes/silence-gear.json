@@ -1,0 +1,85 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-gear",
+  "title": "Weapons in a Heap",
+  "start": "gear",
+  "passages": {
+    "gear": {
+      "text": "Knives, slings, spears cut down to size, three crossbows, and a rack for them, with pegs. The pegs are at the height of your belt. Whoever ran this place wanted things put away.",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take the smallest crossbow",
+          "effects": [
+            {
+              "evidence": "rooks-crossbow"
+            }
+          ],
+          "goto": "took"
+        },
+        {
+          "id": "count",
+          "text": "Count the dead",
+          "goto": "count"
+        },
+        {
+          "id": "leave",
+          "text": "Leave it",
+          "end": true
+        }
+      ]
+    },
+    "took": {
+      "text": "It is a good piece of work, and it would fit a child.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Put it in your pack",
+          "end": true
+        }
+      ]
+    },
+    "count": {
+      "text": "You walk all round the Hollow, and out along the east path, and you count. You do it properly, touching each one on the shoulder.\n\nTwenty-three. Two got away, then. You find that you are glad to know it.",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a3-calt-last-words-counted"
+            }
+          ],
+          "text": "You told him twenty-five. So you walk all round the Hollow, and out along the east path, and you count.\n\nTwenty-three. Two got away, then. \"Twenty-three, and two,\" you say, in the direction of the stores, so that it's right."
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "a3-counted"
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take the smallest crossbow",
+          "when": [
+            {
+              "not": {
+                "evidence": "rooks-crossbow"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "evidence": "rooks-crossbow"
+            }
+          ],
+          "goto": "took"
+        },
+        {
+          "id": "leave",
+          "text": "Leave it",
+          "end": true
+        }
+      ]
+    }
+  }
+}

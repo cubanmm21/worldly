@@ -1,0 +1,286 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "briefing-records",
+  "title": "The Records",
+  "with": "osric-wend",
+  "start": "table",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "briefing-records"
+        }
+      ],
+      "passage": "table"
+    }
+  ],
+  "passages": {
+    "table": {
+      "text": "The big table is full of the Captain's maps, so Osric Wend waits. When a corner comes free he unties an oilskin case and lays out his papers along the edge, in order, as far as the wood goes.\n\n\"Ten moons,\" he says to Lieutenant Hest. \"I kept them by the moon. It seemed fairer than by the raid.\"",
+      "choices": [
+        {
+          "id": "wait",
+          "text": "Stand back and let him be heard",
+          "goto": "hest"
+        },
+        {
+          "id": "speak",
+          "text": "\"I was here for those nights. He has left nothing out.\"",
+          "goto": "witness"
+        },
+        {
+          "id": "officers",
+          "text": "Watch the officers instead of the papers",
+          "goto": "officers"
+        }
+      ]
+    },
+    "officers": {
+      "voice": "osric-wend",
+      "text": "\"They begin here,\" says Osric.\n\nLieutenant Rhys is looking at the Captain. When the Captain bends over the papers, Rhys bends too. Lieutenant Mast has found something in the floorboards and is giving it his whole attention.",
+      "choices": [
+        {
+          "id": "rhys",
+          "text": "\"What do you make of it, Lieutenant Rhys?\"",
+          "goto": "rhys"
+        },
+        {
+          "id": "mast",
+          "text": "\"Lieutenant Mast?\"",
+          "goto": "mast"
+        },
+        {
+          "id": "hest",
+          "text": "Look at Hest",
+          "goto": "hest"
+        }
+      ]
+    },
+    "rhys": {
+      "voice": "rhys",
+      "text": "\"Very thorough.\" His eyes go to Captain Vane, and come back with a smile on them. \"I'm sure the Captain has it in hand.\"",
+      "choices": [
+        {
+          "id": "mast",
+          "text": "\"And you, Lieutenant Mast?\"",
+          "goto": "mast"
+        },
+        {
+          "id": "hest",
+          "text": "Leave it there",
+          "goto": "hest"
+        }
+      ]
+    },
+    "mast": {
+      "voice": "mast",
+      "text": "Mast comes up slowly from the floor.\n\n\"Thirty years I've been told why there's no harvest,\" he says. \"First time anyone brought paper.\" It sounds like the beginning of something. It isn't.",
+      "choices": [
+        {
+          "id": "hest",
+          "text": "Turn back to the table",
+          "goto": "hest"
+        }
+      ]
+    },
+    "witness": {
+      "voice": "hest",
+      "text": "Everyone turns round. Only Osric does not look surprised.\n\n\"Good,\" says Hest. \"How many did you see at once? See, not hear.\"",
+      "choices": [
+        {
+          "id": "five",
+          "text": "\"Five. By the light of a burning rick. I heard more.\"",
+          "effects": [
+            {
+              "setFlag": "a1-witness-honest"
+            }
+          ],
+          "goto": "noted"
+        },
+        {
+          "id": "many",
+          "text": "\"Enough to walk off with a cart.\"",
+          "goto": "noted"
+        },
+        {
+          "id": "dark",
+          "text": "\"None. I had a door shut and my back against it.\"",
+          "effects": [
+            {
+              "setFlag": "a1-witness-honest"
+            }
+          ],
+          "goto": "noted"
+        }
+      ]
+    },
+    "noted": {
+      "voice": "hest",
+      "text": "Hest writes it down as you said it, and puts *{name}* beside it.\n\n\"That's a witness,\" she tells the room. Then she draws the first sheet toward her.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Let her read",
+          "goto": "hest"
+        }
+      ]
+    },
+    "hest": {
+      "voice": "hest",
+      "text": "She does not skim. She reads the first sheet to the bottom, then the second. The others had not planned to stand this long.\n\n\"You've tallied these by moon. Walk me through the third one. I want to understand it, not just file it.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Listen to the third moon",
+          "goto": "third"
+        }
+      ]
+    },
+    "third": {
+      "voice": "osric-wend",
+      "text": "\"Four raids. The second night, the ninth, the seventeenth, the twenty-fourth.\" He has not looked at the sheet. \"Over the east fence every time. That was the night of the Ketches' cart.\"\n\n\"Why the east fence?\" says Hest.\n\nNobody has ever asked him that. He has to think. \"The dog on the north side had pups,\" says Osric.",
+      "effects": [
+        {
+          "setFlag": "a1-read-elder-records"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tally",
+          "text": "Read the tally over her arm",
+          "effects": [
+            {
+              "read": "the-tally"
+            }
+          ],
+          "goto": "tally"
+        },
+        {
+          "id": "replies",
+          "text": "\"What are the other sheets?\"",
+          "goto": "replies"
+        },
+        {
+          "id": "on",
+          "text": "Say nothing",
+          "goto": "vane"
+        }
+      ]
+    },
+    "tally": {
+      "voice": "hest",
+      "text": "\"Six raids by the sixth moon. Eight by the ninth.\" Hest puts a finger on a line and keeps it there. \"They took the *seed* grain?\"\n\n\"We ate what we had meant to plant,\" says Osric. \"Then we wrote again.\"",
+      "choices": [
+        {
+          "id": "replies",
+          "text": "\"What are the other sheets?\"",
+          "goto": "replies"
+        },
+        {
+          "id": "on",
+          "text": "Say nothing",
+          "goto": "vane"
+        }
+      ]
+    },
+    "replies": {
+      "voice": "osric-wend",
+      "text": "He squares the corners before he passes them over. Six sheets, one size, one fold.\n\n\"I thought at first that my letter had gone to the wrong man,\" he says. \"I thought so until the fourth.\"\n\nHest turns one over to see if there is anything on the back.",
+      "effects": [
+        {
+          "read": "the-reply"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Wait for the Captain",
+          "goto": "vane"
+        }
+      ]
+    },
+    "vane": {
+      "voice": "vane",
+      "text": "Captain Vane has stood at the end of the table all this while, and has not interrupted once.\n\n\"Master Wend, I want you to hear me say this plainly. I have read every report you sent. Every one.\" He waits until the old man looks up. \"Thank you. It can't have been easy to go on writing.\"\n\nOsric sits down. It is his own chair, and he checks first that nobody minds.",
+      "choices": [
+        {
+          "id": "now",
+          "text": "\"So what happens now?\"",
+          "goto": "orders"
+        },
+        {
+          "id": "six",
+          "text": "\"He wrote six times, Captain. Nobody came.\"",
+          "goto": "six"
+        },
+        {
+          "id": "quiet",
+          "text": "Stand by Osric's chair",
+          "goto": "six"
+        }
+      ]
+    },
+    "six": {
+      "voice": "vane",
+      "text": "\"No. Nobody did.\" Vane lets that stand. He does not look away from it, or from you.\n\n\"I can't give him back half a year, {name}. What I can do is be thorough now.\" He says it to Osric as much as to you. The old man nods, several times.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"Then let's be thorough.\"",
+          "goto": "orders"
+        },
+        {
+          "id": "nod",
+          "text": "Nod, and leave it",
+          "goto": "orders"
+        }
+      ]
+    },
+    "orders": {
+      "voice": "hest",
+      "text": "Hest gives the papers back in the order they came.\n\n\"We search. We report what we see. That's the whole job. North's mine, sir.\"\n\n\"Take what time you need, Lieutenant,\" says Vane. \"Just not too much.\" Then, lower, to you: \"It's your home. I'd consider it a favor if you came and told me yourself what you find. I get a great deal of writing.\"",
+      "choices": [
+        {
+          "id": "promise",
+          "text": "\"You'll have it from me, Captain.\"",
+          "effects": [
+            {
+              "setFlag": "a1-promised-vane"
+            }
+          ],
+          "goto": "horns"
+        },
+        {
+          "id": "calt",
+          "text": "\"You'll have it from Sergeant Calt. It's his squad.\"",
+          "goto": "horns"
+        },
+        {
+          "id": "nod",
+          "text": "\"If I find it.\"",
+          "goto": "horns"
+        }
+      ]
+    },
+    "horns": {
+      "voice": "osric-wend",
+      "text": "Three horns sound outside: north, east, and west.\n\nOsric is tying up the oilskin. He does the knot, undoes it, and does it again. \"Third moon,\" he says to himself. \"She *asked*.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go and find Calt",
+          "effects": [
+            {
+              "advanceQuest": "the-silent-village",
+              "to": "march-out"
+            },
+            {
+              "setFlag": "a1-briefing-done"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

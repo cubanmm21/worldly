@@ -1,0 +1,64 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-map",
+  "title": "The Skin on the Wall",
+  "start": "map",
+  "passages": {
+    "map": {
+      "text": "A skin, two feet across, scratched with a knife point. It looks like nothing. Then it looks like home.\n\nThat ring is the houses. That square is the hall. Every farm has a sign of its own, and beside every sign there are strokes: three here, ten there. A line comes winding down out of the north, with a crow's feather drawn beside it, over and over.",
+      "effects": [
+        {
+          "read": "the-raid-map"
+        }
+      ],
+      "choices": [
+        {
+          "id": "own",
+          "text": "Look for your own house",
+          "goto": "own"
+        },
+        {
+          "id": "take",
+          "text": "Take it down, and roll it up",
+          "effects": [
+            {
+              "evidence": "raid-map"
+            },
+            {
+              "setFlag": "a3-map-taken"
+            }
+          ],
+          "goto": "take"
+        }
+      ]
+    },
+    "own": {
+      "text": "There it is, second in from the east fence. Somebody has drawn the chimney. Four strokes.\n\nYou remember three of them.",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take it down, and roll it up",
+          "effects": [
+            {
+              "evidence": "raid-map"
+            },
+            {
+              "setFlag": "a3-map-taken"
+            }
+          ],
+          "goto": "take"
+        }
+      ]
+    },
+    "take": {
+      "text": "It goes inside your shirt. It is the one thing here that he would have walked back into the fire for.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go out again",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-maud",
+  "title": "Maud Fennick",
+  "with": "maud-fennick",
+  "start": "children",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "ash-maud"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "children": {
+      "text": "Maud Fennick comes up out of the ground behind the shrine, backwards, brushing off her skirt. She reaches down, and lifts out a child, and then another.\n\n\"There's more turnip than cellar down there,\" she says. \"Don't *stand* about, {name}. Take this one.\"",
+      "effects": [
+        {
+          "count": "a5-survivor-count",
+          "by": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take the child",
+          "goto": "take"
+        },
+        {
+          "id": "see",
+          "text": "\"What did you see, Maud?\"",
+          "goto": "see"
+        }
+      ]
+    },
+    "take": {
+      "text": "It is a small boy, very hot and cross. He looks at the fire over your shoulder. \"Is it finished?\" he says.",
+      "choices": [
+        {
+          "id": "say",
+          "text": "\"Nearly.\"",
+          "goto": "again"
+        },
+        {
+          "id": "hold",
+          "text": "Hold on to him",
+          "goto": "again"
+        }
+      ]
+    },
+    "see": {
+      "text": "\"Boots,\" she says. \"Through the grating. They went by, and stopped, and went by. Nobody shouted. I thought, well, that's all right, then, if nobody's *shouting*.\"",
+      "effects": [
+        {
+          "setFlag": "a5-maud-told"
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take the child from her",
+          "goto": "take"
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Somebody has to see to them,\" says Maud. She has torn her apron into strips, and has run out of apron.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Hand her your sleeve",
+          "end": true
+        }
+      ]
+    }
+  }
+}

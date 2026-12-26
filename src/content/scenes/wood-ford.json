@@ -1,0 +1,209 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-ford",
+  "title": "The Ford",
+  "with": "mara-venn",
+  "start": "bank",
+  "passages": {
+    "bank": {
+      "text": "The creek is knee-deep over gravel, and both its banks have been walked to porridge.\n\n\"Not there,\" says Mara. \"Or there.\" She looks round for somewhere you may put your feet. It is not a large place.",
+      "choices": [
+        {
+          "id": "sort",
+          "text": "Sort the tracks with her",
+          "test": {
+            "skill": "survival",
+            "difficulty": 13,
+            "success": "count",
+            "failure": "muddle"
+          }
+        },
+        {
+          "id": "hoof",
+          "text": "Look only for what isn't a foot",
+          "test": {
+            "skill": "survival",
+            "difficulty": 10,
+            "success": "hoof",
+            "failure": "muddle"
+          }
+        },
+        {
+          "id": "lore",
+          "text": "Count the toes",
+          "test": {
+            "skill": "lore",
+            "difficulty": 13,
+            "success": "count",
+            "failure": "muddle"
+          }
+        },
+        {
+          "id": "leave",
+          "text": "\"You read it. I'll keep the others off.\"",
+          "goto": "muddle"
+        }
+      ]
+    },
+    "hoof": {
+      "text": "Two cloven prints, sharp and deep, going north. Something that did not want to go. Beside them run two long scrapes, as far apart as wheels.\n\n\"Goats,\" says Mara. \"And a cart, some time back. Now the rest is easier.\"",
+      "effects": [
+        {
+          "practise": {
+            "skill": "survival",
+            "amount": 1
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Count the rest",
+          "goto": "count"
+        }
+      ]
+    },
+    "muddle": {
+      "text": "You have eleven goblins, or one who was very nervous.\n\nMara wipes out your count with the flat of her hand and starts again, with one heel, and then the next. She says each of them aloud, for your sake. The sun gets on with its day.",
+      "effects": [
+        {
+          "count": "pace",
+          "by": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Follow her finger",
+          "goto": "count"
+        }
+      ]
+    },
+    "count": {
+      "text": "\"About a dozen,\" she says. \"Going north they sink in. Coming south they hardly mark. Full hands, and then empty ones. Two days old. This one's three.\"\n\nOut in the water a bar of gravel runs over to the far bank.",
+      "effects": [
+        {
+          "practise": {
+            "skill": "survival",
+            "amount": 2
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "far",
+          "text": "Wade out along the gravel, and look at the other side",
+          "test": {
+            "skill": "athletics",
+            "difficulty": 14,
+            "success": "cycle",
+            "failure": "slip"
+          }
+        },
+        {
+          "id": "on",
+          "text": "\"That's enough to go on.\"",
+          "goto": "calt"
+        }
+      ]
+    },
+    "cycle": {
+      "text": "On the far side it is the same nine or ten feet, over and over. One of them drags a heel. They come down to drink in the last of the dusk and again before light, and nobody else does.\n\n\"That's a round,\" says Mara. \"And he's always at the back.\" It saves you half an afternoon.",
+      "effects": [
+        {
+          "count": "pace",
+          "by": -1
+        },
+        {
+          "setFlag": "a2-patrol-cycles"
+        },
+        {
+          "practise": {
+            "skill": "athletics",
+            "amount": 1
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Wade back",
+          "goto": "calt"
+        }
+      ]
+    },
+    "slip": {
+      "text": "The gravel is not gravel just there. You go in to the waist, and you do it loudly.\n\nAcross the water something small stands up out of the ferns. It looks at you with its whole face. Then it is gone, north, before Pell has an arrow on the string.",
+      "effects": [
+        {
+          "setFlag": "a2-alerted-scout"
+        },
+        {
+          "health": -2
+        },
+        {
+          "count": "pace",
+          "by": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Climb out",
+          "goto": "seen"
+        }
+      ]
+    },
+    "seen": {
+      "voice": "calt",
+      "text": "\"Sixty yards,\" says Pell. \"I'd have had it at fifty.\"\n\nCalt is watching the ferns close. \"Well, now we're expected,\" he says. \"I never like to drop in on people.\" He holds out a hand and pulls you up the bank. \"Boots. Wring them. Go on, there's time for that.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Wring out your boots",
+          "goto": "calt"
+        }
+      ]
+    },
+    "calt": {
+      "voice": "calt",
+      "text": "He has let the two of you work, and said nothing. Now he says it to the water.\n\n\"That's not one raiding party. That's a rotation.\"",
+      "effects": [
+        {
+          "count": "pace",
+          "by": 1
+        },
+        {
+          "setFlag": "a2-sign2-found"
+        },
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "the-small-fire"
+        }
+      ],
+      "choices": [
+        {
+          "id": "what",
+          "text": "\"What's the difference?\"",
+          "goto": "party"
+        },
+        {
+          "id": "go",
+          "text": "Go on",
+          "end": true
+        }
+      ]
+    },
+    "party": {
+      "voice": "calt",
+      "text": "\"A party goes home,\" says Calt.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go on",
+          "end": true
+        }
+      ]
+    }
+  }
+}

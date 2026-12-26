@@ -1,0 +1,208 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "recon-plan",
+  "title": "Twigs on the Ground",
+  "with": "calt",
+  "start": "count",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "recon-plan"
+        }
+      ],
+      "passage": "plan"
+    }
+  ],
+  "passages": {
+    "count": {
+      "text": "Calt breaks twigs, and lays out the Hollow with them on a flat stone.\n\n\"Five and twenty. I had been hoping for a number I could say cheerfully.\" He looks at his twigs. \"I'll be plain. This isn't a job for seven and whoever's fool enough to be standing next to seven. We're not equipped for it, and we're going to do it. So let's do it well.\"",
+      "choices": [
+        {
+          "id": "pell",
+          "text": "Look at Pell",
+          "goto": "bet"
+        },
+        {
+          "id": "plan",
+          "text": "\"How?\"",
+          "goto": "plan"
+        }
+      ]
+    },
+    "bet": {
+      "voice": "pell-harker",
+      "text": "Pell already has the stick out. He runs his thumb down the notches, and his face changes.\n\n\"Nobody,\" he says, much struck. \"Nobody said twenty-five.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "flag": "a2-bet-twenty-five"
+            }
+          ],
+          "text": "Pell already has the stick out. He runs his thumb down the notches, stops, and looks up at you.\n\n\"On the *nose*,\" he says bitterly. He gives you a handful of coppers, counted twice. \"That was my hat.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "plan",
+          "text": "\"So how do we do it?\"",
+          "when": [
+            {
+              "not": {
+                "flag": "a2-bet-twenty-five"
+              }
+            }
+          ],
+          "goto": "plan"
+        },
+        {
+          "id": "take",
+          "text": "Take the coppers",
+          "when": [
+            {
+              "flag": "a2-bet-twenty-five"
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "silver": 1
+            }
+          ],
+          "goto": "plan"
+        },
+        {
+          "id": "hat",
+          "text": "\"Keep it. Buy the hat.\"",
+          "when": [
+            {
+              "flag": "a2-bet-twenty-five"
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "setFlag": "a3-pell-hat"
+            }
+          ],
+          "goto": "plan"
+        }
+      ]
+    },
+    "plan": {
+      "text": "\"One way in here. One there. Lookouts.\" He sets down three acorns. \"I know how *I'd* do it. I want to hear how you would.\"",
+      "choices": [
+        {
+          "id": "quiet",
+          "text": "\"We take the lookouts first, in the dark, without a sound.\"",
+          "goto": "quiet"
+        },
+        {
+          "id": "dawn",
+          "text": "\"Both ways in, at first light, together.\"",
+          "goto": "dawn"
+        },
+        {
+          "id": "lure",
+          "text": "\"Draw off that round, and make it a smaller camp.\"",
+          "goto": "lure"
+        },
+        {
+          "id": "fire",
+          "text": "\"Burn them out.\"",
+          "goto": "fire"
+        },
+        {
+          "id": "ask",
+          "text": "\"What do you have to bring home?\"",
+          "goto": "evidence"
+        }
+      ]
+    },
+    "fire": {
+      "text": "\"No.\" It is the shortest thing he has ever said to you. \"Fire eats the evidence. I don't want to explain a pile of ash to a Captain.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Look at the twigs again",
+          "goto": "plan"
+        }
+      ]
+    },
+    "evidence": {
+      "text": "\"Not ears,\" murmurs Had to no one.\n\n\"Not ears,\" says Calt. \"Ears prove nothing. Any man with a knife can collect ears. I want the grain sacks with Ashfield's marks on them, and I want whatever they've written down. And I want the bodies left where they are, so that anybody who cares to can come and count.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Look at the twigs again",
+          "goto": "plan"
+        }
+      ]
+    },
+    "quiet": {
+      "text": "\"I'd sooner keep us in one lump,\" says Calt. He takes one acorn away, and looks at how it is without it. \"But it's good. All right. You and Mara go up first. When it stops being quiet, and it will, the rest of us come in by the south, with a lot of noise.\"",
+      "effects": [
+        {
+          "setFlag": "a3-plan-infiltration"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"And until then?\"",
+          "goto": "last"
+        }
+      ]
+    },
+    "dawn": {
+      "text": "\"South and east.\" He puts his finger on the second gap. \"We're the noise, at the front. You're what's behind them when they turn round to leave.\" He nods slowly. \"They'll be half awake. So will we. It's as near to fair as we'll get.\"",
+      "effects": [
+        {
+          "setFlag": "a3-plan-dawn"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"And until then?\"",
+          "goto": "last"
+        }
+      ]
+    },
+    "lure": {
+      "text": "\"It's slow,\" says Calt. \"They come by before light. If we're neat, that's four who never get to the porridge. If we're not, everyone gets up early.\" He moves one twig off the stone altogether. \"Neat, then.\"",
+      "effects": [
+        {
+          "setFlag": "a3-plan-lure"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "\"And until then?\"",
+          "goto": "last"
+        }
+      ]
+    },
+    "last": {
+      "text": "\"Until then, nobody lies there being brave,\" says Calt. \"You're allowed to be frightened. It's only good manners to be quiet about it.\"\n\nHe sweeps the twigs off the stone. The acorns he keeps.",
+      "effects": [
+        {
+          "setFlag": "a3-planned"
+        },
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "before-dawn"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Lie down for an hour or two",
+          "end": true
+        }
+      ]
+    }
+  }
+}

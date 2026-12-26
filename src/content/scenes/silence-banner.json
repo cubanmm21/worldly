@@ -1,0 +1,28 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "silence-banner",
+  "title": "Skreel's Banner",
+  "start": "banner",
+  "passages": {
+    "banner": {
+      "text": "Crow feathers, a great many of them, sewn in rows upon a strip of army canvas. The stitches are tiny. Somebody worked on this for a whole winter, by a fire, and had opinions about the edges.",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Take it",
+          "effects": [
+            {
+              "evidence": "rooks-banner"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "leave",
+          "text": "Leave it over her",
+          "end": true
+        }
+      ]
+    }
+  }
+}

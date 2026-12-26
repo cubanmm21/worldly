@@ -1,0 +1,75 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-crest",
+  "title": "The Top of the Rise",
+  "with": "calt",
+  "start": "look",
+  "passages": {
+    "look": {
+      "text": "Calt lets the company go by, and turns round.\n\nThere is Ashfield, all of it, in one look: the roofs, the well, the big barn, and the north fields with the black patches in them.\n\n\"Always look back from the last hill,\" he says. \"Then you know what to aim for coming home.\"",
+      "effects": [
+        {
+          "setFlag": "a1-crest-seen"
+        }
+      ],
+      "choices": [
+        {
+          "id": "mine",
+          "text": "\"That roof is mine.\"",
+          "effects": [
+            {
+              "setFlag": "a1-calt-knows-house"
+            }
+          ],
+          "goto": "mine"
+        },
+        {
+          "id": "what",
+          "text": "\"What do you look for?\"",
+          "goto": "smoke"
+        },
+        {
+          "id": "on",
+          "text": "Look, and say nothing",
+          "goto": "on"
+        }
+      ]
+    },
+    "mine": {
+      "text": "\"Which?\" It matters to him to get it right. He counts from the well with one finger, loses his place, and counts again. \"Got it. Good chimney.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Walk on",
+          "goto": "on"
+        }
+      ]
+    },
+    "smoke": {
+      "text": "\"Smoke. Where it ought to be, and none where it oughtn't.\" He counts chimneys. \"Somebody's late with breakfast, by the shrine. Otherwise I'd call that a village.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Walk on",
+          "goto": "on"
+        }
+      ]
+    },
+    "on": {
+      "text": "Below, a door opens and someone very small lets out a hen.\n\n\"Come on,\" says Calt. \"Before I start wanting one.\"",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Take the road north",
+          "effects": [
+            {
+              "advanceQuest": "the-silent-village",
+              "to": "first-camp"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

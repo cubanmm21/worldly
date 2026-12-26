@@ -1,0 +1,116 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-night-dorran",
+  "title": "The Second Verse",
+  "with": "dorran-keck",
+  "start": "hum",
+  "starts": [
+    {
+      "when": [
+        {
+          "flag": "a2-dorran-verse"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hum": {
+      "text": "Dorran is singing under his breath. For once it isn't the one about the ten thousand men. He sees you, and stops.",
+      "choices": [
+        {
+          "id": "hum",
+          "text": "Hum the next line",
+          "goto": "knows"
+        },
+        {
+          "id": "sit",
+          "text": "Sit down, and say nothing",
+          "goto": "quiet"
+        },
+        {
+          "id": "ask",
+          "text": "\"What is it?\"",
+          "goto": "knows"
+        }
+      ]
+    },
+    "quiet": {
+      "text": "You sit. He sits. It starts up again, very low. Of this one, too, he seems to have only the one verse.",
+      "effects": [
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-dorran"
+        }
+      ],
+      "choices": [
+        {
+          "id": "knows",
+          "text": "You know the second. Sing it for him",
+          "goto": "verse"
+        },
+        {
+          "id": "leave",
+          "text": "Let him sing",
+          "end": true
+        }
+      ]
+    },
+    "knows": {
+      "text": "\"Ploughing song. My mum's.\" It is more than he has said since the road. \"*Up with the lark and down with the sun, the field's the same size when the ploughing is done.*\" He frowns. \"There's a second verse. I lost it.\"\n\nEveryone in Ashfield knows the second verse.",
+      "choices": [
+        {
+          "id": "verse",
+          "text": "Teach him",
+          "goto": "verse"
+        },
+        {
+          "id": "leave",
+          "text": "\"It'll come back to you.\"",
+          "effects": [
+            {
+              "setFlag": "a2-squad-bond"
+            },
+            {
+              "setFlag": "a2-night-dorran"
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "verse": {
+      "text": "*The gate wants a hinge and the roof wants a thatch, and the wind has gone off with the string of the latch.*\n\nDorran says it over without any tune, moving his lips. He goes through it three times. Then he turns his face away from the fire, and is busy with a strap.",
+      "effects": [
+        {
+          "setFlag": "a2-dorran-verse"
+        },
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-dorran"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Sit with him",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"*The string of the latch*,\" sings Dorran, to nobody. He has the words now. The tune is no better.",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Join in",
+          "end": true
+        }
+      ]
+    }
+  }
+}

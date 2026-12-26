@@ -1,0 +1,49 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "march-vane",
+  "title": "Captain Vane",
+  "with": "vane",
+  "start": "hello",
+  "passages": {
+    "hello": {
+      "text": "\"{name}. You'll want to be on the road.\" He puts down his pen for you all the same. \"Sergeant Calt counts heads every morning. I'd hate to be the reason he comes up one short.\"",
+      "choices": [
+        {
+          "id": "osric",
+          "text": "\"Look after Master Wend while we're gone.\"",
+          "goto": "osric"
+        },
+        {
+          "id": "family",
+          "text": "\"Do you ever get used to waiting here?\"",
+          "goto": "wait"
+        },
+        {
+          "id": "leave",
+          "text": "Take your leave",
+          "end": true
+        }
+      ]
+    },
+    "osric": {
+      "text": "\"I'm sitting at his table and eating his eggs. I have an obligation.\" He smiles, and writes something down. It is quite possibly *eggs*.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Take your leave",
+          "end": true
+        }
+      ]
+    },
+    "wait": {
+      "text": "\"No. One sends good people up a road and then studies a map as if it might move.\" He looks at the map. \"Go well. Come and tell me.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Take your leave",
+          "end": true
+        }
+      ]
+    }
+  }
+}

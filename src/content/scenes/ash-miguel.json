@@ -1,0 +1,70 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-miguel",
+  "title": "Miguel",
+  "with": "miguel",
+  "start": "list",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "ash-miguel"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "list": {
+      "text": "The notice board is lying on its face. Miguel is writing on the back of it with a burnt stick: names, down one side, in big letters. A good many have a line beside them. Then, near the top, comes *{name}*, with a space.\n\nThe stick stops. Miguel looks round, and does not say anything at all, and draws the line. It takes two goes.",
+      "effects": [
+        {
+          "count": "a5-survivor-count",
+          "by": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "who",
+          "text": "\"Who's got out?\"",
+          "goto": "who"
+        },
+        {
+          "id": "hold",
+          "text": "Hold on to Miguel",
+          "goto": "hold"
+        }
+      ]
+    },
+    "hold": {
+      "text": "You get soot all down your front. Noxus is trying to climb up both of you at once.",
+      "choices": [
+        {
+          "id": "who",
+          "text": "\"Who's got out?\"",
+          "goto": "who"
+        }
+      ]
+    },
+    "who": {
+      "text": "\"Angelle's got nine of them in the lee of the wall, and she's feeding them. I don't know what. I didn't ask.\" Miguel goes down the board with the stick, one name after another. \"Jake got the whole inn out by the back. The inn hasn't *got* a back. You'll have to ask him.\"",
+      "choices": [
+        {
+          "id": "help",
+          "text": "\"Give me the other half of the names.\"",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I keep thinking of somebody else to put,\" says Miguel. \"It's a good thing that it's a big board.\"",
+      "choices": [
+        {
+          "id": "help",
+          "text": "Read the names through with Miguel",
+          "end": true
+        }
+      ]
+    }
+  }
+}

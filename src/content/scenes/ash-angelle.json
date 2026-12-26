@@ -1,0 +1,69 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-angelle",
+  "title": "Angelle",
+  "with": "angelle",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "ash-angelle"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "\"There you are.\" Angelle takes your chin in her hand, turns your face to the light, and wipes it with her thumb. It makes no difference whatever. \"Have you eaten?\"\n\nBehind her there are children in a row under one long cloak. Nezuko lies all along the front of them, like a wall.",
+      "choices": [
+        {
+          "id": "no",
+          "text": "\"No.\"",
+          "goto": "eat"
+        },
+        {
+          "id": "yes",
+          "text": "\"I'm all right.\"",
+          "goto": "eat"
+        },
+        {
+          "id": "dead",
+          "text": "\"They're all dead, Angelle. The whole squad.\"",
+          "goto": "dead"
+        }
+      ]
+    },
+    "eat": {
+      "text": "\"No,\" she tells you. It is an onion, baked black. She peels it for you, and stands there until it's gone. It is the best thing you have ever eaten, and you have to look at the ground.\n\nHer hand is on the back of your neck. \"I know,\" says Angelle.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Give her back the string of onions",
+          "end": true
+        }
+      ]
+    },
+    "dead": {
+      "text": "She doesn't say that she is sorry. She asks what they were called. You tell her, and she says each of them after you, as she would with a child who was new.\n\n\"There,\" she says. \"Now I've got them, too.\" Then she gives you an onion.",
+      "choices": [
+        {
+          "id": "go",
+          "text": "Eat it",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"Sit,\" says Angelle. \"One minute. They'll still need you in a minute.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Sit",
+          "end": true
+        }
+      ]
+    }
+  }
+}

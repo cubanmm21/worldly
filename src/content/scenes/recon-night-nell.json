@@ -1,0 +1,39 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "recon-night-nell",
+  "title": "Quiet Hands",
+  "with": "nell-ketch",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "recon-night-nell"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Nell is not laughing. She is holding it in with both hands over her mouth, and her eyes are streaming. \"Sorry,\" she gets out. \"*Sorry.* Had said 'porridge.'\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Sit close until it passes",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "Nell has her head on her pack. \"If I snore, kick me,\" she says. \"If I don't, kick me too.\"",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Sit close until it passes",
+          "end": true
+        }
+      ]
+    }
+  }
+}

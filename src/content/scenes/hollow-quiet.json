@@ -1,0 +1,477 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "hollow-quiet",
+  "title": "The Quiet",
+  "with": "calt",
+  "start": "drum",
+  "passages": {
+    "drum": {
+      "text": "The drum has stopped. You had left off hearing it, and now you can hear that it isn't there.\n\nDorran is still on the stair. He is on one knee behind his shield, with the edge of it jammed in the wood, and nothing has got past him. Nothing has moved him, either. He is still holding it.",
+      "effects": [
+        {
+          "setFlag": "a3-dorran-dead"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Go to him",
+          "goto": "hand"
+        },
+        {
+          "id": "wait",
+          "text": "Stay where you are",
+          "goto": "hand"
+        }
+      ]
+    },
+    "hand": {
+      "text": "Calt lays his palm flat on the front of the shield, as you might on a horse.\n\n\"Four,\" he says. He has counted. \"All right. I'll have that map, and then we'll see to our own.\" He wipes his face, looks at his hand, and finds something to be amused at in it. \"Did you see that goat?\"",
+      "choices": [
+        {
+          "id": "goat",
+          "text": "\"I saw the goat.\"",
+          "goto": "walk"
+        },
+        {
+          "id": "sit",
+          "text": "Sit down. Your legs have decided it",
+          "goto": "walk"
+        },
+        {
+          "id": "with",
+          "text": "\"I'll come with you.\"",
+          "goto": "walk"
+        }
+      ]
+    },
+    "walk": {
+      "text": "He walks across to the big shelter. There is a lean-to beside it that has come down in the fight, all hides and poles, and somebody lying half under it. He gets down on one knee to see whether they are alive.\n\nIt is quite quiet. One of the goats has found a sack.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Look at the sky",
+          "goto": "arrow"
+        }
+      ]
+    },
+    "arrow": {
+      "text": "Calt grunts, not loudly, like a man who has bitten on a stone.\n\nHe puts his hand up to his shoulder, where the scales leave off. Mostly, he looks surprised.",
+      "effects": [
+        {
+          "setFlag": "a3-calt-hit"
+        },
+        {
+          "hours": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "run",
+          "text": "Run",
+          "goto": "run"
+        }
+      ]
+    },
+    "run": {
+      "voice": "wen-alder",
+      "text": "Mara is there first. She has him under the arms and is hauling him back behind the stores, and she puts herself between him and the hides, because that is the side it came from. She gets him all the way. Then she sits down.\n\n\"Mine,\" says Wen. She is already kneeling in the open, where the light is. \"Hold that. *There*. Harder.\"",
+      "choices": [
+        {
+          "id": "hold",
+          "text": "Hold it where she shows you",
+          "goto": "wen"
+        }
+      ]
+    },
+    "wen": {
+      "voice": "hadley-roke",
+      "text": "\"There's three of them,\" says Had. He is not joking. It is strange to hear. \"East path. They can still see her.\"\n\nHe looks at Calt for longer than he has time for. Then he runs, roaring, straight at them, and they turn round to look at *him*.\n\nIt goes on for a little. Then no more arrows come.",
+      "effects": [
+        {
+          "setFlag": "a3-mara-dead"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Wait for him to come back",
+          "goto": "alone"
+        }
+      ]
+    },
+    "alone": {
+      "text": "He does not come back.\n\nWen's hands have stopped. She is still leaning over Calt, with her forehead on his chest, and you have to move her. The linen is all used up, the seventh roll and the one for luck.\n\nCalt is looking at you.",
+      "effects": [
+        {
+          "setFlag": "a3-wen-dead"
+        },
+        {
+          "setFlag": "a3-had-dead"
+        }
+      ],
+      "choices": [
+        {
+          "id": "medicine",
+          "text": "See to the wound yourself",
+          "once": true,
+          "test": {
+            "skill": "medicine",
+            "difficulty": 14,
+            "success": "slow",
+            "failure": "deep"
+          }
+        },
+        {
+          "id": "pray",
+          "text": "Pray",
+          "when": [
+            {
+              "any": [
+                {
+                  "trait": "devout"
+                },
+                {
+                  "background": "acolyte"
+                }
+              ]
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/slow/pray"
+              }
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/deep/pray"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "pray"
+        },
+        {
+          "id": "carry",
+          "text": "\"You're getting up. I'm carrying you.\"",
+          "when": [
+            {
+              "not": {
+                "said": "hollow-quiet/slow/carry"
+              }
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/deep/carry"
+              }
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/pray/carry"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "carry"
+        },
+        {
+          "id": "hand",
+          "text": "Take his hand",
+          "goto": "last"
+        }
+      ]
+    },
+    "slow": {
+      "text": "You find the place, and press there, and it slows. You are doing it right. He tells you so, with his eyebrows.\n\nIt is only that it goes in too far, and in the wrong direction, and there is no more of it that you can reach.",
+      "choices": [
+        {
+          "id": "pray",
+          "text": "Pray",
+          "when": [
+            {
+              "any": [
+                {
+                  "trait": "devout"
+                },
+                {
+                  "background": "acolyte"
+                }
+              ]
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/alone/pray"
+              }
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/deep/pray"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "pray"
+        },
+        {
+          "id": "carry",
+          "text": "\"You're getting up. I'm carrying you.\"",
+          "when": [
+            {
+              "not": {
+                "said": "hollow-quiet/alone/carry"
+              }
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/deep/carry"
+              }
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/pray/carry"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "carry"
+        },
+        {
+          "id": "hand",
+          "text": "Take his hand",
+          "goto": "last"
+        }
+      ]
+    },
+    "deep": {
+      "text": "You do what Wen was doing. Then you do the next thing, that she would have done. After that there isn't a next thing.\n\n\"That's good,\" says Calt. \"That's better, that.\"",
+      "choices": [
+        {
+          "id": "pray",
+          "text": "Pray",
+          "when": [
+            {
+              "any": [
+                {
+                  "trait": "devout"
+                },
+                {
+                  "background": "acolyte"
+                }
+              ]
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/alone/pray"
+              }
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/slow/pray"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "pray"
+        },
+        {
+          "id": "carry",
+          "text": "\"You're getting up. I'm carrying you.\"",
+          "when": [
+            {
+              "not": {
+                "said": "hollow-quiet/alone/carry"
+              }
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/slow/carry"
+              }
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/pray/carry"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "carry"
+        },
+        {
+          "id": "hand",
+          "text": "Take his hand",
+          "goto": "last"
+        }
+      ]
+    },
+    "pray": {
+      "text": "You say the words. You have said them over calves and over neighbours, and you say them now with all the weight you have. His breath gets easier. It does not get longer.",
+      "choices": [
+        {
+          "id": "carry",
+          "text": "\"You're getting up. I'm carrying you.\"",
+          "when": [
+            {
+              "not": {
+                "said": "hollow-quiet/alone/carry"
+              }
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/slow/carry"
+              }
+            },
+            {
+              "not": {
+                "said": "hollow-quiet/deep/carry"
+              }
+            }
+          ],
+          "once": true,
+          "goto": "carry"
+        },
+        {
+          "id": "hand",
+          "text": "Take his hand",
+          "goto": "last"
+        }
+      ]
+    },
+    "carry": {
+      "text": "You get an arm under him, and he comes up, and he makes a sound that you will remember. You put him down again.\n\n\"I know,\" says Calt. \"I know the rule. I made it up.\" He gets his breath. \"It says *can*.\"",
+      "choices": [
+        {
+          "id": "hand",
+          "text": "Take his hand",
+          "goto": "last"
+        }
+      ]
+    },
+    "last": {
+      "text": "\"Did we count them?\" says Calt. \"Tell me we counted them.\"",
+      "versions": [
+        {
+          "when": [
+            {
+              "count": "a1-calt-bond",
+              "atLeast": 3
+            },
+            {
+              "flag": "a1-calt-family"
+            }
+          ],
+          "text": "\"The wrist cord,\" says Calt. \"My daughter. Tell her I wasn't running.\""
+        },
+        {
+          "when": [
+            {
+              "count": "a1-calt-bond",
+              "atLeast": 2
+            }
+          ],
+          "text": "\"Don't carry me,\" says Calt. \"Carry the map.\" He is cross about it."
+        },
+        {
+          "when": [
+            {
+              "count": "a1-calt-bond",
+              "atLeast": 1
+            }
+          ],
+          "text": "\"Show it to Hest,\" says Calt. \"She reads things.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "counted",
+          "text": "\"Twenty-five. Every one.\"",
+          "when": [
+            {
+              "count": "a1-calt-bond",
+              "atMost": 0
+            }
+          ],
+          "effects": [
+            {
+              "setFlag": "a3-calt-last-words-counted"
+            }
+          ],
+          "goto": "gone"
+        },
+        {
+          "id": "daughter",
+          "text": "\"I'll tell her. I'll tell her about the monsters.\"",
+          "when": [
+            {
+              "count": "a1-calt-bond",
+              "atLeast": 3
+            },
+            {
+              "flag": "a1-calt-family"
+            }
+          ],
+          "effects": [
+            {
+              "setFlag": "a3-calt-last-words-cord"
+            }
+          ],
+          "goto": "gone"
+        },
+        {
+          "id": "map",
+          "text": "\"I'll carry it.\"",
+          "when": [
+            {
+              "count": "a1-calt-bond",
+              "atLeast": 2
+            }
+          ],
+          "effects": [
+            {
+              "setFlag": "a3-calt-last-words-map"
+            }
+          ],
+          "goto": "gone"
+        },
+        {
+          "id": "hest",
+          "text": "\"I'll put it in her hand.\"",
+          "when": [
+            {
+              "count": "a1-calt-bond",
+              "atLeast": 1
+            }
+          ],
+          "effects": [
+            {
+              "setFlag": "a3-calt-last-words-hest"
+            }
+          ],
+          "goto": "gone"
+        },
+        {
+          "id": "hold",
+          "text": "Hold on to him",
+          "goto": "gone"
+        }
+      ]
+    },
+    "gone": {
+      "text": "He is looking over your shoulder. You turn round, but there is only the sky up there, getting light.\n\nWhen you turn back, he isn't looking at it.",
+      "effects": [
+        {
+          "setFlag": "a3-calt-dead"
+        },
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "what-is-left"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "text": "Stay with him",
+          "end": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-night-garrick",
+  "title": "A Man at a Well",
+  "with": "garrick-stoll",
+  "start": "hello",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "wood-night-garrick"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "hello": {
+      "text": "Garrick waits until the others are talking about the pig.\n\n\"You asked which village,\" says Garrick, to the fire. \"Six years ago. We were there nine days. There was a man at the well who gave me water, every morning. The day we were to go he wouldn't look at me. And I thought: ask him. And I had a tent to strike.\"",
+      "choices": [
+        {
+          "id": "what",
+          "text": "\"What had happened to him?\"",
+          "goto": "what"
+        },
+        {
+          "id": "why",
+          "text": "\"Is that why you left?\"",
+          "goto": "why"
+        },
+        {
+          "id": "sit",
+          "text": "Hand him the water",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I've said more tonight than in a year,\" says Garrick. \"It gives me a thirst.\"",
+      "choices": [
+        {
+          "id": "what",
+          "text": "\"What had happened to him?\"",
+          "goto": "what"
+        },
+        {
+          "id": "why",
+          "text": "\"Is that why you left?\"",
+          "goto": "why"
+        },
+        {
+          "id": "sit",
+          "text": "Hand him the water",
+          "end": true
+        }
+      ]
+    },
+    "what": {
+      "text": "\"I don't know,\" says Garrick. \"That's what I am telling you.\"",
+      "choices": [
+        {
+          "id": "why",
+          "text": "\"Is that why you left?\"",
+          "goto": "why"
+        },
+        {
+          "id": "sit",
+          "text": "Hand him the water",
+          "end": true
+        }
+      ]
+    },
+    "why": {
+      "text": "\"I handed in my cord that same week. They gave me a good character. Captain Vane signed it himself, and asked after my shoulder.\" He turns the cup round. \"I tell people it *was* the shoulder.\"",
+      "choices": [
+        {
+          "id": "name",
+          "text": "\"What was the village called?\"",
+          "goto": "name"
+        },
+        {
+          "id": "sit",
+          "text": "Fill his cup",
+          "end": true
+        }
+      ]
+    },
+    "name": {
+      "text": "He opens his mouth to say it. You can see it there. Then Had laughs at something, and Garrick shakes his head, and drinks his water.",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Let it be",
+          "end": true
+        }
+      ]
+    }
+  }
+}

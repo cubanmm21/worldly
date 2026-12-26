@@ -1,0 +1,128 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "wood-night-joss",
+  "title": "What It's Like",
+  "with": "joss-tilney",
+  "start": "ask",
+  "starts": [
+    {
+      "when": [
+        {
+          "heard": "wood-night-joss"
+        }
+      ],
+      "passage": "again"
+    }
+  ],
+  "passages": {
+    "ask": {
+      "text": "Joss is getting ready to ask something. You can tell by his ears.\n\n\"What's it like, really? Being an adventurer?\"",
+      "choices": [
+        {
+          "id": "week",
+          "text": "\"I've been one for about a week.\"",
+          "goto": "week"
+        },
+        {
+          "id": "walking",
+          "text": "\"Mostly it's walking.\"",
+          "goto": "walking"
+        },
+        {
+          "id": "brave",
+          "text": "\"You see things nobody at home would believe.\"",
+          "goto": "brave"
+        }
+      ]
+    },
+    "week": {
+      "text": "He stares at you. Then he laughs, and claps a hand over it. \"I've been a soldier for *two*,\" he whispers. \"I thought it was only me.\"",
+      "effects": [
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-joss"
+        }
+      ],
+      "choices": [
+        {
+          "id": "afraid",
+          "text": "\"Are you afraid?\"",
+          "goto": "afraid"
+        },
+        {
+          "id": "sit",
+          "text": "Share the blanket",
+          "end": true
+        }
+      ]
+    },
+    "walking": {
+      "text": "\"That's what they said about the army.\" He thinks it over. \"It's true about the army.\"",
+      "effects": [
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-joss"
+        }
+      ],
+      "choices": [
+        {
+          "id": "afraid",
+          "text": "\"Are you afraid?\"",
+          "goto": "afraid"
+        },
+        {
+          "id": "sit",
+          "text": "Share the blanket",
+          "end": true
+        }
+      ]
+    },
+    "brave": {
+      "text": "\"I'd have to tell it right, then. My sister Gwen doesn't believe anything.\" He looks into the little fire, and you can see him starting to tell it.",
+      "effects": [
+        {
+          "setFlag": "a2-squad-bond"
+        },
+        {
+          "setFlag": "a2-night-joss"
+        }
+      ],
+      "choices": [
+        {
+          "id": "afraid",
+          "text": "\"Are you afraid?\"",
+          "goto": "afraid"
+        },
+        {
+          "id": "sit",
+          "text": "Leave him to it",
+          "end": true
+        }
+      ]
+    },
+    "afraid": {
+      "text": "\"No,\" says Joss. Then: \"I wrote to Mum that they've put me with the stores. Gwen will know I'm lying.\" He turns his spear round. The point is polished like a spoon. \"I couldn't sleep, so I did that. Then I did Dorran's.\"",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "\"It's a good edge.\"",
+          "end": true
+        }
+      ]
+    },
+    "again": {
+      "text": "\"I'm practising being tired,\" says Joss, wide awake.",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Wish him luck",
+          "end": true
+        }
+      ]
+    }
+  }
+}

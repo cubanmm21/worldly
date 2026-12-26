@@ -1,0 +1,173 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "hollow-before",
+  "title": "Before Light",
+  "with": "calt",
+  "start": "heads",
+  "passages": {
+    "heads": {
+      "text": "Calt counts heads. He does it every morning, with his lips. This morning he does it twice.\n\n\"Seven of mine, and yours,\" he says. \"I want that number at breakfast.\"",
+      "choices": [
+        {
+          "id": "mara",
+          "text": "Go up ahead with Mara, and see to the lookouts",
+          "when": [
+            {
+              "flag": "a3-plan-infiltration"
+            }
+          ],
+          "test": {
+            "skill": "stealth",
+            "difficulty": 14,
+            "success": "quiet",
+            "failure": "loud"
+          }
+        },
+        {
+          "id": "round",
+          "text": "Lie in the ferns by the path, and wait for the round",
+          "when": [
+            {
+              "flag": "a3-plan-lure"
+            }
+          ],
+          "test": {
+            "skill": "survival",
+            "difficulty": 14,
+            "success": "neat",
+            "failure": "loud"
+          }
+        },
+        {
+          "id": "east",
+          "text": "Go round to the east side",
+          "when": [
+            {
+              "flag": "a3-plan-dawn"
+            }
+          ],
+          "goto": "east"
+        },
+        {
+          "id": "joss",
+          "text": "A word with Joss first",
+          "once": true,
+          "goto": "joss"
+        },
+        {
+          "id": "calt",
+          "text": "\"At breakfast, Sergeant.\"",
+          "goto": "ready"
+        }
+      ]
+    },
+    "joss": {
+      "voice": "joss-tilney",
+      "text": "\"Would you tell it to Gwen? After?\" He has been saving it up. \"She'd believe *you*.\"",
+      "choices": [
+        {
+          "id": "yes",
+          "text": "\"I'll tell her you were taller.\"",
+          "goto": "grin"
+        },
+        {
+          "id": "you",
+          "text": "\"You'll tell her yourself.\"",
+          "goto": "grin"
+        }
+      ]
+    },
+    "grin": {
+      "voice": "joss-tilney",
+      "text": "He grins. Dorran reaches over and turns his collar the right way out.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Go back to Calt",
+          "goto": "heads"
+        }
+      ]
+    },
+    "quiet": {
+      "voice": "mara-venn",
+      "text": "The foot in the tree stops swinging. The one on the rock has slept through its last watch. Mara comes down out of the leaves, and holds up two fingers.\n\nTwo. There were three. Far over on the left, something winds a crossbow.",
+      "effects": [
+        {
+          "setFlag": "a3-lookouts-down"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Get down",
+          "goto": "start"
+        }
+      ]
+    },
+    "neat": {
+      "voice": "hadley-roke",
+      "text": "Four go by, and the lame one behind them. None of them goes back. It is over before the drum has finished what it was saying.\n\n\"Nobody will miss them until the porridge,\" whispers Had. Then a bird that isn't one calls from the Hollow, twice, and waits for its answer.",
+      "effects": [
+        {
+          "setFlag": "a3-round-taken"
+        }
+      ],
+      "choices": [
+        {
+          "id": "on",
+          "text": "Look at each other",
+          "goto": "start"
+        }
+      ]
+    },
+    "east": {
+      "text": "You leave them by the big oak, all seven, looking at you over their shields. Then there are only thorns, and the pale strip of sky. On the far side Pell gives an owl's call. It is a terrible owl.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Now",
+          "goto": "start"
+        }
+      ]
+    },
+    "loud": {
+      "text": "A stick is a small thing. You would not have thought that it had so much to say.\n\nThe drum stops. \"Well, that's *that*,\" says Had behind you, in his ordinary voice, and gets up.",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Get up",
+          "goto": "start"
+        }
+      ]
+    },
+    "ready": {
+      "text": "\"Good,\" says Calt. He takes the acorns out of his pocket, looks at them, and puts them back. \"Quietly, until it isn't.\"",
+      "choices": [
+        {
+          "id": "on",
+          "text": "Follow him down",
+          "goto": "start"
+        }
+      ]
+    },
+    "start": {
+      "text": "Grey light, wet leaves, and somebody shouting a word that means *up*.",
+      "effects": [
+        {
+          "setFlag": "a3-assault"
+        },
+        {
+          "advanceQuest": "the-silent-village",
+          "to": "the-lookouts"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "Go",
+          "end": true
+        }
+      ]
+    }
+  }
+}

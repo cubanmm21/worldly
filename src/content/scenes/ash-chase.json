@@ -1,0 +1,198 @@
+{
+  "$schema": "../scene.schema.json",
+  "id": "ash-chase",
+  "title": "Into the Dark",
+  "start": "run",
+  "passages": {
+    "run": {
+      "text": "Behind you it is as light as noon, and ahead there is nothing whatever. They were at that hedge. You run at that hedge.",
+      "effects": [
+        {
+          "setFlag": "a5-chased"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fast",
+          "text": "Run",
+          "test": {
+            "skill": "athletics",
+            "difficulty": 14,
+            "success": "near",
+            "failure": "wall"
+          }
+        },
+        {
+          "id": "track",
+          "text": "Look for where they went through",
+          "test": {
+            "skill": "survival",
+            "difficulty": 14,
+            "success": "near",
+            "failure": "wall"
+          }
+        },
+        {
+          "id": "on",
+          "text": "Keep going",
+          "goto": "wall"
+        }
+      ]
+    },
+    "wall": {
+      "text": "There's a gate, and it is shut. They had stopped to shut it.\n\nBeyond it the grass is not even bent. You go on, in a direction. Then you are standing in the middle of a field, with your hands open, and it's quiet, and they were never going to be here.",
+      "choices": [
+        {
+          "id": "look",
+          "text": "Look at the gate again",
+          "goto": "kit"
+        }
+      ]
+    },
+    "near": {
+      "text": "You are gaining. You can hear them, eight people going at one pace, and nobody breathing hard. Then you can hear seven. Then you hear nothing.\n\nThe field is just a field. One pair of boots was a little behind the others.",
+      "choices": [
+        {
+          "id": "wait",
+          "text": "Stand quite still, and listen for the eighth",
+          "goto": "eighth"
+        },
+        {
+          "id": "look",
+          "text": "Look at the ground",
+          "goto": "kit"
+        }
+      ]
+    },
+    "kit": {
+      "text": "Something small is lying in the wheel rut: a buckle, black, very well made. Every buckle in the army has a stamp on the back. This one has a smooth place where the stamp was.",
+      "effects": [
+        {
+          "evidence": "unmarked-buckle"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "Go back to the light",
+          "effects": [
+            {
+              "setFlag": "a5-chase-over"
+            }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "eighth": {
+      "text": "He is lying along the bottom of the hedge, with his hood up. When you take hold of his collar he looks at your hand as if it were weather.\n\nA plain face, neither young nor old. You are looking straight at him, and already you'd have trouble describing it.",
+      "effects": [
+        {
+          "setFlag": "a5-rearwatch-caught"
+        }
+      ],
+      "choices": [
+        {
+          "id": "who",
+          "text": "\"Who are you?\"",
+          "goto": "nobody"
+        },
+        {
+          "id": "why",
+          "text": "\"There were *children* down there.\"",
+          "goto": "nobody"
+        },
+        {
+          "id": "name",
+          "text": "\"I know who was standing in front.\"",
+          "goto": "name"
+        }
+      ]
+    },
+    "nobody": {
+      "text": "He thinks about whether that is something he has to answer. It isn't.",
+      "choices": [
+        {
+          "id": "press",
+          "text": "Make him look at the fire",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 15,
+            "success": "broke",
+            "failure": "held"
+          }
+        },
+        {
+          "id": "let",
+          "text": "Let go of him",
+          "goto": "held"
+        }
+      ]
+    },
+    "name": {
+      "text": "For the first time he looks at your face, and not at your hand. \"No,\" he says. \"You don't.\"",
+      "choices": [
+        {
+          "id": "press",
+          "text": "Make him look at the fire",
+          "test": {
+            "skill": "persuasion",
+            "difficulty": 15,
+            "success": "broke",
+            "failure": "held"
+          }
+        },
+        {
+          "id": "let",
+          "text": "Let go of him",
+          "goto": "held"
+        }
+      ]
+    },
+    "broke": {
+      "text": "It is a while before he speaks. \n\n\"There's a few of us. That's all he calls it. *The Few.* You're chosen. You don't know what that's like.\" The light moves on his face. \"I had a list. It only said numbers.\"\n\nHe seems to hear himself. After that there is nobody there to talk to.",
+      "effects": [
+        {
+          "setFlag": "a5-rearwatch-broke"
+        }
+      ],
+      "choices": [
+        {
+          "id": "after",
+          "text": "\"Say that again.\"",
+          "goto": "gone"
+        }
+      ]
+    },
+    "held": {
+      "text": "\"I serve the one who decides,\" he says.\n\nHe does not say it to hurt you. You might have asked him the way.",
+      "choices": [
+        {
+          "id": "after",
+          "text": "\"Who decides?\"",
+          "goto": "gone"
+        }
+      ]
+    },
+    "gone": {
+      "text": "He does something with his shoulder, gently, and you are holding a coat. You did not see him get up. By the time you have turned round, there's the hedge, and the field.\n\nIt is a good coat. There's a smooth place on the back of the buckle, where the stamp was.",
+      "effects": [
+        {
+          "evidence": "unmarked-buckle"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "Go back to the light",
+          "effects": [
+            {
+              "setFlag": "a5-chase-over"
+            }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}
