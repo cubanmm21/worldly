@@ -159,6 +159,7 @@ export class Followers {
     walker.haste = HASTE;
     const resident = this.#content.residents[id];
     figure.heightAt = this.#heightAt;
+    figure.manner = resident?.manner ?? 'ease';
     this.group.add(figure.group);
     this.#people.push({
       id,

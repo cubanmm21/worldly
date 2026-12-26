@@ -6,14 +6,15 @@
  * one is in docs/design/narrative.md.
  *
  * Depends on: schema.ts (Zod), ids.ts, appearance.ts, conditions.ts, land.ts,
- * places.ts, scene.ts, time.ts, townPlan.ts, turn.ts.
+ * looks.ts (types), places.ts, scene.ts, time.ts, townPlan.ts, turn.ts.
  */
-import { appearanceSchema, OUTFIT_SLOTS, wornSchema } from './appearance';
+import { appearanceSchema, OUTFIT_SLOTS, wornSchema, type Appearance } from './appearance';
 import { allHold, conditionSchema } from './conditions';
 import type { GameContent } from './content';
 import { isElsewhere } from './guardLog';
 import { idSchema, nameSchema } from './ids';
 import { landOf } from './land';
+import type { Manner } from './looks';
 import { beside, findPlace, placeFields, placeProblem, placeSchema, settlementOf } from './places';
 import type { Spot } from './places';
 import { memberOf } from './party';
@@ -85,8 +86,16 @@ export const residentSchema = z
   .strictObject({
     id: idSchema.describe('Unique resident ID.'),
     name: nameSchema.describe('Name shown to the player.'),
-    appearance: appearanceSchema,
-    outfit: z.partialRecord(z.enum(OUTFIT_SLOTS), wornSchema).describe('What they wear.'),
+    look: idSchema
+      .optional()
+      .describe(
+        'How they look, wear, and stand, by its ID in looks.json. Left out, it is the look with their own ID, if there is one.',
+      ),
+    appearance: appearanceSchema.optional().describe('For whoever has no look.'),
+    outfit: z
+      .partialRecord(z.enum(OUTFIT_SLOTS), wornSchema)
+      .optional()
+      .describe('What they wear, for whoever has no look.'),
     stays: z
       .array(
         z.strictObject({
@@ -111,8 +120,31 @@ export const residentSchema = z
       ),
   })
   .describe('A handcrafted person who is in every world.');
-/** A handcrafted person who is in every world. */
-export type Resident = z.infer<typeof residentSchema>;
+/** A resident as the data has them. */
+type ResidentEntry = z.infer<typeof residentSchema>;
+/** A handcrafted person who is in every world, dressed. */
+export interface Resident extends Omit<ResidentEntry, 'look' | 'appearance' | 'outfit'> {
+  readonly appearance: Appearance;
+  readonly outfit: NonNullable<ResidentEntry['outfit']>;
+  /** How they stand about. At ease if it is not set. */
+  readonly manner?: Manner | undefined;
+}
+
+/** A resident with their look on. A look counts for more than clothes of their own. */
+export function dressed(
+  { look: named, appearance, outfit, ...rest }: ResidentEntry,
+  looks: GameContent['looks'],
+): Resident {
+  const id = named ?? rest.id;
+  const look = Object.hasOwn(looks, id) ? looks[id] : undefined;
+  if (look) {
+    return { ...rest, appearance: look.appearance, outfit: look.outfit, manner: look.manner };
+  }
+  if (named !== undefined || !appearance) {
+    throw new Error(`Resident "${rest.id}" has no look: there is no "${id}" in looks.json.`);
+  }
+  return { ...rest, appearance, outfit: outfit ?? {} };
+}
 
 /** A resident and where they are now. */
 export interface ResidentPlace extends Spot {

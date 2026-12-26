@@ -5,12 +5,13 @@
  * Depends on: vitest, testFixtures.ts, places.ts, points.ts, residents.ts.
  */
 import { describe, expect, it } from 'vitest';
+import { gameData } from '../content/gameData';
 import type { GameContent } from './content';
 import { landOf } from './land';
 import { findPlace, isAt, placeSchema, type Place } from './places';
 import { pointPlaces, pointSchema } from './points';
 import { applyAction } from './reducer';
-import { residentPlace, residentSchema } from './residents';
+import { dressed, residentPlace, residentSchema } from './residents';
 import { TEMPLATE_SEED } from './handwork';
 import { createGame, type GameState } from './state';
 import { hoursUntil } from './time';
@@ -78,9 +79,22 @@ describe('a place', () => {
   });
 });
 
+/** A resident as the game's data would have them. */
+const residentOf = (entry: unknown) => dressed(residentSchema.parse(entry), gameData.looks);
+
 describe('a resident', () => {
+  it('wears the look with their ID, or the one named, or clothes of their own', () => {
+    const base = { id: 'calt', name: 'Calt', stays: [], scenes: [] };
+    const { calt, 'scout-1': scout } = gameData.looks;
+    expect(residentOf(base)).toMatchObject({ outfit: calt?.outfit, manner: calt?.manner });
+    expect(residentOf({ ...base, look: 'scout-1' }).appearance).toEqual(scout?.appearance);
+    expect(residentOf({ ...miguel }).outfit).toEqual(miguel?.outfit);
+    expect(() => residentOf({ ...base, look: 'nobody' })).toThrow('no look');
+    expect(() => residentOf({ ...base, id: 'stranger' })).toThrow('no look');
+  });
+
   it('moves, leaves, and says other things as the story goes on', () => {
-    const guide = residentSchema.parse({
+    const guide = residentOf({
       ...miguel,
       stays: [
         { when: [{ flag: 'gone' }], day: { site: 'far-away', spot: 'x' } },
@@ -106,7 +120,7 @@ describe('a resident', () => {
 
   it('walks a round by the clock', () => {
     const round = ['hall-door', 'chapter-door'].map((spot) => ({ settlement: 'ashfield', spot }));
-    const guard = residentSchema.parse({
+    const guard = residentOf({
       ...miguel,
       stays: [{ day: { patrol: round, minutes: 30 } }],
     });

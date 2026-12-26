@@ -19,7 +19,7 @@ import { guardSchema } from './guards';
 import { counterSchema, evidenceSchema, paperSchema } from './keepsakes';
 import { pointSchema } from './points';
 import { questSchema } from './quests';
-import { residentSchema } from './residents';
+import { dressed, residentSchema } from './residents';
 import { sceneSchema } from './scene';
 import { chapterSchema, cueSchema } from './story';
 import type { z } from './schema';
@@ -34,7 +34,7 @@ const read = <T extends { readonly id: string }>(
 
 const { appearance, outfit } = gameData.residents['angelle'] ?? {};
 
-const residents = read(residentSchema, [
+const entries = read(residentSchema, [
   {
     id: 'wren',
     name: 'Wren',
@@ -63,6 +63,7 @@ const residents = read(residentSchema, [
     scenes: [],
   },
 ]);
+const residents = byId(Object.values(entries).map((entry) => dressed(entry, gameData.looks)));
 
 const companions = read(companionSchema, [
   {

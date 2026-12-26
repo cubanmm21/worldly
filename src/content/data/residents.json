@@ -504,51 +504,6 @@
     {
       "id": "calt",
       "name": "Sergeant Calt",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
       "stays": [
         {
           "when": [
@@ -880,51 +835,6 @@
     {
       "id": "mara-venn",
       "name": "Mara Venn",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
       "stays": [
         {
           "when": [
@@ -1192,51 +1102,6 @@
     {
       "id": "pell-harker",
       "name": "Pell Harker",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
       "stays": [
         {
           "when": [
@@ -1505,51 +1370,6 @@
     {
       "id": "joss-tilney",
       "name": "Joss Tilney",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
       "stays": [
         {
           "when": [
@@ -1818,51 +1638,6 @@
     {
       "id": "dorran-keck",
       "name": "Dorran Keck",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
       "stays": [
         {
           "when": [
@@ -2131,51 +1906,6 @@
     {
       "id": "wen-alder",
       "name": "Wen Alder",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
       "stays": [
         {
           "when": [
@@ -2444,51 +2174,6 @@
     {
       "id": "hadley-roke",
       "name": "Had Roke",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
       "stays": [
         {
           "when": [
@@ -2757,51 +2442,6 @@
     {
       "id": "vane",
       "name": "Captain Vane",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
       "stays": [
         {
           "when": [
@@ -2849,51 +2489,6 @@
     {
       "id": "hest",
       "name": "Lieutenant Hest",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
       "stays": [
         {
           "when": [
@@ -2958,51 +2553,6 @@
     {
       "id": "rhys",
       "name": "Lieutenant Rhys",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
       "stays": [
         {
           "when": [
@@ -3050,51 +2600,6 @@
     {
       "id": "mast",
       "name": "Lieutenant Mast",
-      "appearance": {
-        "build": "average",
-        "form": "broad",
-        "height": 100,
-        "skin": "#f0c8a2",
-        "hair": {
-          "style": "cropped",
-          "colour": "#8f5a2c"
-        },
-        "beard": "none",
-        "face": {
-          "eyes": 0,
-          "brows": 0,
-          "nose": 2,
-          "mouth": 2,
-          "eyeColour": "#6a4526",
-          "mark": "none"
-        },
-        "cloth": {
-          "main": "#b98234",
-          "second": "#6b3a26"
-        }
-      },
-      "outfit": {
-        "body": {
-          "piece": "tunic",
-          "colours": ["#b98234", "#6b3a26", "#6b4a30"]
-        },
-        "legs": {
-          "piece": "hose",
-          "colours": ["#5a5048"]
-        },
-        "feet": {
-          "piece": "shoes",
-          "colours": ["#6b4a30"]
-        },
-        "belt1": {
-          "piece": "pouch",
-          "colours": ["#6b4a30", "#c9a04a"]
-        },
-        "head": {
-          "piece": "feltCap",
-          "colours": ["#6b3a26", "#e2c078"]
-        }
-      },
       "stays": [
         {
           "when": [

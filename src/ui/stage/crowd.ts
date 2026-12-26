@@ -213,6 +213,7 @@ export class Crowd {
   /** Takes in a resident who was somewhere else. They walk to where they belong. */
   adopt(resident: ResidentPlace['resident'], { figure, x, z, facing }: Handed): void {
     figure.setOutfit({ ...emptyOutfit(), ...resident.outfit });
+    figure.manner = resident.manner ?? 'ease';
     figure.play('stand');
     this.#met.add(resident.id);
     const at = { x, z };
@@ -353,6 +354,7 @@ export class Crowd {
     const { resident, x, z, faceX, faceZ } = place;
     const outfit = { ...emptyOutfit(), ...resident.outfit };
     const figure = yield* raiseFigure(resident.appearance, outfit, this.#look);
+    figure.manner = resident.manner ?? 'ease';
     const person = this.#make(
       resident.id,
       figure,

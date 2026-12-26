@@ -35,7 +35,7 @@ import { applyHandwork, handworkSchema } from '../core/handwork';
 import { layoutSchema, type Layout } from '../core/layout';
 import { lookSchema } from '../core/looks';
 import { postSchema, spotIdsOf } from '../core/posts';
-import { residentSchema } from '../core/residents';
+import { dressed, residentSchema } from '../core/residents';
 import { siteLineId, siteSchema, type Site } from '../core/sites';
 import { z } from '../core/schema';
 import { idSchema } from '../core/ids';
@@ -351,6 +351,7 @@ function placeLines(all: readonly Site[], regions: readonly Region[]): Record<st
 function loadGameData(): GameContent {
   const allSites = finished(drawnSites);
   const regions = loadTable('region', regionSchema, tables.region.file);
+  const allLooks = loadTable('looks', lookSchema, tables.looks.file);
   const data: GameContent = {
     abilities: loadTable('abilities', abilitySchema, tables.abilities.file),
     animals: loadTable('animals', animalSchema, tables.animals.file),
@@ -376,14 +377,19 @@ function loadGameData(): GameContent {
     gear: loadTable('gear', gearSchema, tables.gear.file, true),
     points: loadTable('points', pointSchema, tables.points.file, true),
     quests: loadTable('quests', questSchema, tables.quests.file, true),
-    looks: loadTable('looks', lookSchema, tables.looks.file),
+    looks: allLooks,
     posts: loadTable('posts', postSchema, tables.posts.file),
     races: loadTable('races', raceSchema, tables.races.file),
     remarks: {
       ...loadTable('remarks', remarkSchema, tables.remarks.file),
       ...placeLines(Object.values(allSites), Object.values(regions)),
     },
-    residents: loadTable('residents', residentSchema, tables.residents.file),
+    residents: Object.fromEntries(
+      Object.values(loadTable('residents', residentSchema, tables.residents.file)).map((r) => [
+        r.id,
+        dressed(r, allLooks),
+      ]),
+    ),
     traits: loadTable('traits', traitSchema, tables.traits.file),
     weapons: loadTable('weapons', weaponSchema, tables.weapons.file),
     scenes,
