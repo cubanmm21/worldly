@@ -1,5 +1,5 @@
 /**
- * Tests for bubbles and whoever speaks in them (speech.ts, and placeBubble in
+ * Tests for bubbles and whoever speaks in them (speech.ts, and placeBubble, placeGoal in
  * labels.ts): where a bubble goes, how long it stays, answers, and heads that
  * turn; and that settings for remarks survive nonsense.
  *
@@ -142,5 +142,17 @@ describe('settings', () => {
     for (const bad of [null, 'off', { often: 'always', size: 'large' }]) {
       expect(choicesFrom(bad)).toEqual({ often: 'normal', size: 'medium', cinematic: true });
     }
+  });
+});
+
+describe('the mark of a goal', () => {
+  it('is over the goal, or at the edge on its side', () => {
+    expect(placeGoal({ x: 0.2, y: -0.4, z: 0.5 })).toEqual({ x: 0.2, y: -0.4 });
+    const right = placeGoal({ x: 5, y: 1, z: 0.5 });
+    expect(right.x).toBeCloseTo(0.95);
+    expect(right.y).toBeCloseTo(0.19);
+    // Behind the camera everything is seen the wrong way around.
+    expect(placeGoal({ x: 0.1, y: 0.1, z: 1.2 }).x).toBeLessThan(0);
+    expect(placeGoal({ x: 0, y: 0, z: 1.2 }).y).toBeLessThan(0);
   });
 });

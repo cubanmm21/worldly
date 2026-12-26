@@ -1056,7 +1056,9 @@ export class Stage {
   #followPeople(): void {
     for (const { label, personId } of this.#questLabels) {
       const person =
-        personId === undefined ? undefined : this.#crowd.people.find((p) => p.id === personId);
+        personId === undefined
+          ? undefined
+          : [...this.#followers.people, ...this.#crowd.people].find((p) => p.id === personId);
       if (person) label.at.copy(person.figure.group.position).y += OVERHEAD;
     }
   }
@@ -1347,7 +1349,7 @@ export class Stage {
       ...this.#placeLabels,
       ...this.#encounterLabels,
       ...(this.#fights.isOn ? [] : this.#pointLabels.values()),
-      ...this.#questLabels.map((q) => q.label),
+      ...(this.#fights.isOn ? [] : this.#questLabels.map((q) => q.label)),
       ...this.#fights.labels,
       ...(this.#bubble && !this.#cinema ? [this.#bubble] : []),
     ]);

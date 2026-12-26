@@ -42,13 +42,13 @@
     right: 1.25rem;
     display: grid;
     max-width: min(17rem, 45vw);
-    padding: 0.15rem 0.75rem 0.25rem 0;
+    padding: 0.25rem 0.75rem 0.35rem;
     text-align: right;
     color: #f4e6bf;
     text-shadow:
       0 1px 3px rgb(16 10 6 / 0.95),
       0 0 8px rgb(16 10 6 / 0.6);
-    background: none;
+    background: rgb(43 33 24 / 0.5);
     border: none;
     border-right: 3px solid var(--ochre);
     cursor: pointer;
