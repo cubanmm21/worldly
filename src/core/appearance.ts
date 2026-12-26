@@ -714,11 +714,16 @@ export function startingOutfit(
   // Safe: every culture lists at least one pair of dyes.
   const [usual, usualTrim] = folk.dyes[0] as readonly [string, string];
   const [main, second] = [cloth?.main ?? usual, cloth?.second ?? usualTrim];
-  const outfit = OUTFIT_OF_CLASS.get(classId)?.(main, second) ?? {
-    body: wear('tunic', main, second, LEATHER),
-    legs: wear(folk.legs, '#5a5048'),
-    feet: wear(folk.feet, LEATHER),
-  };
+  const dress = OUTFIT_OF_CLASS.get(classId);
+  // Checked as a function, not just as present: CodeQL only accepts a call by name this way.
+  const outfit =
+    typeof dress === 'function'
+      ? dress(main, second)
+      : {
+          body: wear('tunic', main, second, LEATHER),
+          legs: wear(folk.legs, '#5a5048'),
+          feet: wear(folk.feet, LEATHER),
+        };
   return { ...emptyOutfit(), ...outfit };
 }
 
