@@ -10,9 +10,9 @@
         {
           "near": {
             "settlement": "ashfield",
-            "at": [2.6, -300]
+            "at": [1.7, -298]
           },
-          "within": 13
+          "within": 9
         }
       ],
       "sceneId": "road-home"
@@ -49,7 +49,7 @@
             "site": "south-halt",
             "spot": "captain"
           },
-          "within": 14
+          "within": 9
         }
       ],
       "sceneId": "road-vane"

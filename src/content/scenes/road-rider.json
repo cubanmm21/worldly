@@ -2,6 +2,7 @@
   "$schema": "../scene.schema.json",
   "id": "road-rider",
   "title": "A Sealed Dispatch",
+  "with": "dispatch-rider",
   "start": "hail",
   "starts": [
     {

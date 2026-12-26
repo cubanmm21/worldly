@@ -223,7 +223,7 @@ function read({ companions, prefers, never = [], down }: Reader): Walk {
   for (const at of [
     [0, -304],
     [-6, -289],
-    [2, -262],
+    [8, -262],
     [0, -222],
   ] as [number, number][]) {
     go({ settlement: 'ashfield', at });

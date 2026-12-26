@@ -101,6 +101,8 @@ const OPENING_HEIGHT = 1900;
 const FIGHT_DISTANCE = 23;
 /** How near someone who called out comes to talk, in metres. */
 const TALKING_DISTANCE = 1.9;
+/** From how far on somebody who called out walks over to the hero, in metres. */
+const COMES_OVER = 3;
 /** How far the hero goes before someone they have talked to is taken out of the world, in metres. */
 const LEFT_BEHIND = 90;
 /** Seconds the words about a new place stay longer, for the camera to get there first. */
@@ -407,7 +409,8 @@ export class Stage {
       (x, z) => this.#isBarred(x, z),
       (x, z) => {
         this.#edge.note(x, z);
-        hooks.act({ type: 'walk', x, z });
+        // The step before may have made someone call out: then the hero stays where that was.
+        if (!isTalking(hooks.game())) hooks.act({ type: 'walk', x, z });
       },
     );
     // Outside a settlement, begin by looking the way on: to whoever is about to call out, or
@@ -780,7 +783,11 @@ export class Stage {
     this.#posts = postPlaces(game, this.#hooks.content);
     this.#noticeColumn(game);
     this.#placeWaiting(game, before);
-    if (!game.scene) this.#partner = undefined;
+    if (game.scene && !before?.scene) this.#beckon(game);
+    if (!game.scene) {
+      this.#partner = undefined;
+      if (before?.scene) this.#crowd.call(undefined);
+    }
     // Whoever joins in the middle of a dialogue goes from the crowd to the followers.
     else if (game.party.length !== before?.party.length) {
       this.#partner = this.#partnerIn(game) ?? this.#partner;
@@ -861,6 +868,27 @@ export class Stage {
     if (this.#filmed?.x === x && this.#filmed.z === z) return;
     this.#filmed = new Vector3(x, Math.max(0, this.#ground.surfaceAt(x, z)), z);
     this.#rig.cutTo(this.#filmed);
+  }
+
+  /** Has a resident who called out from some way off come to the hero to talk. */
+  #beckon(game: GameState): void {
+    const partner = this.#partnerIn(game);
+    const person = this.#crowd.people.find((p) => p === partner);
+    if (!person || this.#partner) return;
+    const { x, z } = this.#walker;
+    const far = Math.hypot(person.x - x, person.z - z);
+    this.#walker.stop();
+    this.#walker.facing = Math.atan2(person.x - x, person.z - z);
+    if (far < COMES_OVER) return;
+    // Straight ahead, or a little to one side where something stands in the way.
+    const ahead = Math.atan2(person.x - x, person.z - z);
+    const to = [0, 0.5, -0.5, 1, -1, 1.6, -1.6]
+      .map((aside) => ({
+        x: x + Math.sin(ahead + aside) * TALKING_DISTANCE,
+        z: z + Math.cos(ahead + aside) * TALKING_DISTANCE,
+      }))
+      .find((spot) => this.#land.canWalk(x, z, spot.x, spot.z));
+    if (to) this.#crowd.call(person, to, x, z);
   }
 
   /** Whom the dialogue under way is with, if they are on the stage. */

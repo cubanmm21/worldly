@@ -2,6 +2,7 @@
   "$schema": "../scene.schema.json",
   "id": "road-vane",
   "title": "The Captain at the Halt",
+  "with": "vane",
   "start": "hail",
   "starts": [
     {

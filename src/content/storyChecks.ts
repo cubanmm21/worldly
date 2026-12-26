@@ -503,7 +503,17 @@ export function storyProblems(data: GameContent): string[] {
     }
   });
   for (const c of Object.values(data.cues)) {
-    if (c.sceneId !== undefined) need(data.scenes, c.sceneId, `Cue "${c.id}"`);
+    if (c.sceneId === undefined) continue;
+    need(data.scenes, c.sceneId, `Cue "${c.id}"`);
+    // Nobody was talked to, so whoever calls out would stay where they are, out of the picture.
+    const teller = Object.values(data.residents).find((r) =>
+      r.scenes.some((s) => s.sceneId === c.sceneId),
+    );
+    if (teller && data.scenes[c.sceneId]?.with === undefined) {
+      problems.push(
+        `Scene "${c.sceneId}" is begun by a cue and needs "with", as for "${teller.id}".`,
+      );
+    }
   }
   for (const d of Object.values(data.dressings)) need(data.sites, d.site, `Dressing "${d.id}"`);
   for (const c of Object.values(data.counters)) {

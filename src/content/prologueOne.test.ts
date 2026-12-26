@@ -18,6 +18,7 @@ import { seedRng } from '../core/rng';
 import { createGame, type GameState } from '../core/state';
 import { testCharacter } from '../core/testFixtures';
 import { hoursUntil } from '../core/time';
+import { realm } from '../core/world';
 import { gameData } from './gameData';
 
 /** Somebody who plays: a game, and short ways to act in it. */
@@ -115,6 +116,17 @@ class Player {
 const player = (): Player => new Player();
 
 describe('the road', () => {
+  it('begins outside of any town, on the way home through Aldermark', () => {
+    const { game } = new Player();
+    expect(game.inTown).toBe(false);
+    expect(game.notices.join()).not.toContain('You reach');
+    expect(realm(game.world).name).toBe('Aldermark');
+    // On the crown of the old bridge, with the way home in sight.
+    const bridge = findPlace(game, gameData, { site: 'old-bridge', spot: 'bridge-crown' })!;
+    const { x, z } = game.position;
+    expect(Math.hypot(x - bridge.x, z - bridge.z)).toBeLessThan(4);
+  });
+
   it('says from the first moment who the hero is, and lets each be met in turn', () => {
     const p = player();
     expect(p.game.chapter).toBe('road');
@@ -131,7 +143,7 @@ describe('the road', () => {
     p.talk('udall', 'captain', 'what', 'go').done();
     expect(p.has('p-soldier-praise-vane')).toBe(true);
 
-    p.goTo({ settlement: 'ashfield', at: [2, -262] });
+    p.goTo({ settlement: 'ashfield', at: [8, -262] });
     expect(p.game.scene?.sceneId).toBe('road-vane');
     p.say('both', 'on', 'elder', 'on', 'reward', 'on', 'thanks').done();
     expect(p.quest('the-silent-village')).toBe('rise');
