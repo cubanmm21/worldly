@@ -244,8 +244,10 @@ const BOARD_EDGE = rgb('#6b4b2e');
 /** Banner cloth is white here; the coat's tint colours it, and darkens the picture a little. */
 const CLOTH = rgb('#ffffff');
 
-const SIGN_NAMES = Object.keys(SIGNS) as SignPicture[];
-const BANNER_NAMES = Object.keys(BANNERS) as BannerPicture[];
+/** Every picture of a sign. */
+export const SIGN_NAMES = Object.keys(SIGNS) as SignPicture[];
+/** Everyone who has a banner. */
+export const BANNER_NAMES = Object.keys(BANNERS) as BannerPicture[];
 
 /** Paints rows of letters with their top left at x, top. */
 function draw(p: Painting, rows: readonly string[], x: number, top: number): void {

@@ -359,8 +359,9 @@ const PAINTERS = {
 /** The name of a texture. */
 export type Skin = keyof typeof PAINTERS;
 
-const NAMES = Object.keys(PAINTERS) as Skin[];
-const LAYERS = new Map(NAMES.map((name, i) => [name, i]));
+/** Every texture, in the order of the layers. */
+export const SKINS = Object.keys(PAINTERS) as Skin[];
+const LAYERS = new Map(SKINS.map((name, i) => [name, i]));
 
 /** The place of a skin in the array texture. */
 export function skinLayer(skin: Skin): number {
@@ -374,13 +375,13 @@ let shared: DataArrayTexture | undefined;
 export function skinTexture(): DataArrayTexture {
   if (shared) return shared;
   const layer = SKIN_PIXELS * SKIN_PIXELS * 4;
-  const data = new Uint8Array(layer * NAMES.length);
-  NAMES.forEach((name, i) => {
+  const data = new Uint8Array(layer * SKINS.length);
+  SKINS.forEach((name, i) => {
     const painting = new Painting(SKIN_PIXELS, SKIN_PIXELS);
     PAINTERS[name](painting);
     data.set(painting.data, i * layer);
   });
-  const texture = new DataArrayTexture(data, SKIN_PIXELS, SKIN_PIXELS, NAMES.length);
+  const texture = new DataArrayTexture(data, SKIN_PIXELS, SKIN_PIXELS, SKINS.length);
   texture.colorSpace = SRGBColorSpace;
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
