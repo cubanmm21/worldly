@@ -150,6 +150,11 @@ list appears in the game's credits.
 | `model.norsehelm` | A northern helm: an iron bowl under ridged brass bands, a browband with an engraved twist, a knob, and a guard of nasal, brows, and bows around the eyes. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/norsehelm.py) |
 | `model.roundshield` | A round shield of planks painted in a whirl of two colours, chipped and cut, with an iron boss and clamped rim, laths behind, and a bound grip. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/roundshield.py) |
 | `model.axe` | A bearded axe with a brass knot let into its cheeks, riveted langets, a wedged ash haft, a grip bound in crossed leather, and a brass butt. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/axe.py) |
+| `model.scale` | Parts of a coat of scales, laid flat: bands of overlapping, riveted scales, a shoulder cap with a leather yoke, stitched binding, and a toggle. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/rows.py) |
+| `model.lamellar` | Parts of a lamellar armour, laid flat: bands of small laced plates, a bound shoulder guard, stitched binding, and a polished disc for the chest. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/rows.py) |
+| `model.sabre` | A curved riding sabre with a fuller, a broader last third, a cross guard with drooping, beaded ends, and an angled grip with a cap and a ring. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/sabre.py) |
+| `model.turban` | A turban of four rolls of pleated linen with a woven stripe, wound over a ribbed cap, with a jewel in a beaded setting. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/turban.py) |
+| `model.furhat` | The crown of a pointed felt hat: six panels with piped seams and embroidered clouds, and a turned brass knob. | Claude (Anthropic): modelled in Blender by a script written by the AI assistant (tools/blender/furhat.py) |
 <!-- ART-DISCLOSURE:END -->
 
 ## License

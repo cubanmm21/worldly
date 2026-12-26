@@ -213,7 +213,7 @@ function woundShaft(s: Sculpt, m: Measures, painter: Painter): void {
     s.cover(layer, from, to);
     s.within(legSpace(side), () => {
       s.surface(
-        10,
+        8,
         TURNS * 2,
         (u, v) => {
           const y = Math.max(from, Math.min(to, from + v * long - (1 - u) * climb));
@@ -328,7 +328,7 @@ const furBoots: Piece = {
             girth: 0.12,
             long: 0.04,
             rings: 2,
-            pieces: 10,
+            pieces: 8,
             hang: hangLeg(side),
           },
         );

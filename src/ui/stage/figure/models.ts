@@ -44,13 +44,27 @@ export function modelPaint(
   );
 }
 
-/** Gives the parts of a model by name, each with one picture however often it is used. */
+/** How a material answers the light: 0 to 1, as in content/model.ts. */
+export interface Surface {
+  readonly metal: number;
+  readonly rough: number;
+}
+
+/**
+ * Gives the parts of a model by name, each with one picture however often it is used.
+ * `made` changes what a material is, by its number: leather scales instead of brass.
+ */
 export function partsOf(
   s: Sculpt,
   id: string,
   colours: readonly string[],
+  made: Readonly<Record<number, Surface>> = {},
 ): (name: string, hang: Hang, wrap?: Wrap) => void {
-  const model = assetModel(id);
+  const found = assetModel(id);
+  const model: Model = {
+    ...found,
+    materials: found.materials.map((material, i) => ({ ...material, ...made[i] })),
+  };
   const worn = new Map<string, Patch>();
   return (name, hang, wrap) => {
     const part = model.parts.find((one) => one.name === name);

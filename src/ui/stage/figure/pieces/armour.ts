@@ -1,13 +1,12 @@
 /**
  * Protection for the body, in two layers: padding (gambeson, leather jerkin,
- * and mail) and armour (scale and lamellar here; plate and samurai armour in
- * files of their own). Each piece makes only itself, shaped over whatever is
- * worn beneath it.
+ * and mail), and armour, which has files of its own. Each piece makes only
+ * itself, shaped over whatever is worn beneath it.
  *
- * Depends on: body.ts, paint.ts, piece.ts, sculpt.ts, skeleton.ts, clothes.ts,
- * plate.ts, samurai.ts.
+ * Depends on: body.ts, paint.ts, piece.ts, clothes.ts, plate.ts,
+ * samurai.ts, scales.ts.
  */
-import { armSize, hangTorso, offArm, skirt, sleeves, torso } from '../body';
+import { hangTorso, skirt, sleeves, torso } from '../body';
 import {
   creases,
   leather,
@@ -16,39 +15,18 @@ import {
   near,
   quilting,
   ramp,
-  scales,
-  tone,
   type Dab,
   type Grain,
-  type Painter,
   type Ramp,
   type Seam,
 } from '../paint';
 import { pick, type Piece } from '../piece';
-import { patch } from '../sculpt';
-import { armSpace, SIDES } from '../skeleton';
 import { belt, buckled, collar, onTrunk } from './clothes';
 import { plate } from './plate';
 import { samuraiArmour } from './samurai';
+import { lamellar, scale } from './scales';
 
 const around = (at: Dab): number => Math.abs(at.u - 0.5) * 2;
-
-/** Rounded scales, each row hiding the top of the one below it. */
-function roundScales(hex: string, gap: string): Painter {
-  const main = ramp(hex);
-  const dark = ramp(gap);
-  return (at) => {
-    const row = Math.floor(at.y / 4);
-    const down = at.y % 4;
-    const across = (at.x + (row % 2) * 2) % 4;
-    const light = (at.v - 0.5) * 0.16 - near(around(at), 0.5, 0.14) * 0.08;
-    // The lower corners are cut away, which makes the edge round.
-    if (across === 0)
-      return tone(down === 0 ? dark : main, [0.1, 0.3, 0.44, 0.2][down] ?? 0, at, 0);
-    const lip = across === 2 ? 0.92 : 0.7;
-    return tone(main, ([lip, 0.66, 0.5, 0.22][down] ?? 0.5) + light, at, 0);
-  };
-}
 
 /** How many times finer than usual leather and quilting are painted: about 210 pixels to the metre. */
 const FINE = 4;
@@ -272,100 +250,6 @@ const mail: Piece = {
       fine: MAIL_FINE,
     });
     if (!covered) belt(s, m, 0.018, strap, { high: 0.05 });
-  },
-};
-
-/** A coat of rounded scales with short sleeves, on a leather backing. */
-const scale: Piece = {
-  colours: ['#c09a4a', '#6e4526'],
-  bulk: 0.016,
-  flare: 0.14,
-  make: ({ sculpt: s, body: m, covered }, colours) => {
-    const [plates, back] = [pick(colours, 0), pick(colours, 1)];
-    const rows = roundScales(plates, back);
-    const bound = ramp(back);
-    const finish = { metal: 0.6 };
-    const edge =
-      (painter: Painter): Painter =>
-      (at) =>
-        at.y === 0 ? tone(bound, 0.45, at, 0) : painter(at);
-    torso(s, m, {
-      to: 1.31,
-      grow: 0.016,
-      finish,
-      painter: (at) => (at.y >= at.h - 2 ? tone(bound, 0.6, at, 0) : rows(at)),
-    });
-    sleeves(s, m, { to: 0.15, grow: 0.014, rows: 5, finish, painter: edge(rows) });
-    skirt(s, m, {
-      hem: 0.6,
-      flare: 0.04,
-      grow: 0.016,
-      waves: [0.003, 8],
-      open: [0.01, 0.22],
-      finish,
-      painter: edge(rows),
-    });
-    if (!covered) belt(s, m, 0.02, back, { high: 0.05 });
-  },
-};
-
-/** Rows of laced plates with broad shoulder flaps. */
-const lamellar: Piece = {
-  colours: ['#8a5638', '#e0a83c'],
-  bulk: 0.018,
-  flare: 0.16,
-  make: ({ sculpt: s, body: m, covered }, colours) => {
-    const [plates, trim] = [pick(colours, 0), pick(colours, 1)];
-    const rows = scales(plates, trim, { wide: 3, high: 4 });
-    const edge = ramp(trim);
-    torso(s, m, {
-      from: 0.9,
-      to: 1.27,
-      grow: (y) => 0.014 + near(y, 1.13, 0.14) * 0.006,
-      finish: { metal: 0.5 },
-      painter: (at) => (at.y >= at.h - 1 || at.y === 0 ? tone(edge, 0.62, at, 0) : rows(at)),
-    });
-    skirt(s, m, {
-      top: 0.93,
-      hem: 0.55,
-      flare: 0.06,
-      grow: 0.018,
-      waves: [0.003, 6],
-      open: [0.16, 0.42],
-      finish: { metal: 0.5 },
-      painter: (at) =>
-        at.y < 1 || at.x < 1 || at.x >= at.w - 1
-          ? tone(edge, 0.6, at, 0)
-          : scales(plates, trim, { wide: 3, high: 4 })(at),
-    });
-    // Flaps over the shoulders, wrapped a little around the arm.
-    const flap = patch(
-      18,
-      16,
-      (at) =>
-        at.y === 0 || at.x === 0 || at.x === at.w - 1
-          ? tone(edge, 0.62, at, 0)
-          : scales(plates, trim, { wide: 3, high: 4 })(at),
-      { metal: 0.5 },
-    );
-    for (const side of SIDES) {
-      s.within(armSpace(side, m.shoulder), () => {
-        const r = armSize(m, 0.05) + offArm(m) + 0.016;
-        s.surface(
-          8,
-          5,
-          (u, v) => {
-            const angle = Math.PI / 2 + (u - 0.5) * 2.9;
-            const y = 0.062 - (1 - v) * 0.2;
-            const close = y > 0.01 ? Math.cos(((y - 0.01) / 0.06) * 1.25) : 1;
-            const wide = r + (1 - v) * 0.02;
-            return [Math.sin(angle) * wide * close, y, Math.cos(angle) * (wide + 0.012) * close];
-          },
-          { hang: `upperArm${side}`, patch: flap },
-        );
-      });
-    }
-    if (!covered) belt(s, m, 0.022, '#4a3020', { y: 0.955 });
   },
 };
 

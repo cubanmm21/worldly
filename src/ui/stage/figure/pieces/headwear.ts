@@ -6,7 +6,7 @@
 import { Matrix4 } from 'three';
 import { headAt } from '../skull';
 import { partNames, partsOf } from '../models';
-import { frosted, furTrim, pelt } from '../fur';
+import { fringe as furFringe, frosted, furTrim, pelt } from '../fur';
 import {
   cloth,
   leather,
@@ -21,6 +21,7 @@ import {
   tone,
   touched,
   worked,
+  type Dab,
   type Painter,
 } from '../paint';
 import { moved, pick, turned, type Piece } from '../piece';
@@ -461,46 +462,30 @@ const kabuto: Piece = {
   },
 };
 
+/** Linen gathered in long pleats, with a woven stripe and a fringe at its lower end. */
+function pleated(hex: string, stripe: string): Painter {
+  const [main, other] = [ramp(hex), ramp(stripe)];
+  /** Pleats gather towards the top. */
+  const wave = ({ u, v }: Dab): number => Math.sin((u * 6 + Math.sin(v * 5) * 0.35) * Math.PI * 2);
+  const FRINGE = 7;
+  return touched(
+    (at) => {
+      if (at.y < FRINGE && (at.x % 3 === 2 || (at.x % 3 === 0 && at.y === 0))) return null;
+      const band = at.y >= FRINGE + 3 && at.y < FRINGE + 9 && at.y !== FRINGE + 5;
+      return tone(band ? other : main, 0.6 + wave(at) * 0.14 + (at.v - 0.5) * 0.1, at, 0.35);
+    },
+    (at) => ({ high: at.y < FRINGE ? (at.x % 3 === 1 ? 0.8 : 0.2) : wave(at) * 1.3, rough: 0.92 }),
+  );
+}
+
 /** Wound cloth over a small cap, with a tail behind and a jewel in front. */
 const turban: Piece = {
   colours: ['#efe4c8', '#2f7a80', '#d0a044'],
   hair: 'none',
   make: ({ sculpt: s, person }, colours) => {
     const [main, cap, gold] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#d0a044'];
-    const wrap = patch(54, 7, cloth(main, { folds: 11, depth: 0.8, base: 0.6 }));
-    s.loft(
-      [
-        { y: 1.68, x: 0.12, z: 0.12, back: 0.13 },
-        { y: 1.77, x: 0.1, z: 0.1, back: 0.108 },
-        { y: 1.825, x: 0.055, z: 0.055, back: 0.06 },
-        { y: 1.852, x: 0, z: 0 },
-      ],
-      { around: 14, hang: 'head', patch: patch(36, 12, cloth(cap, { folds: 6, depth: 0.5 })) },
-    );
-    // Rolls of cloth, each tilted its own way.
-    const rolls = [
-      [1.64, 0.148, 0.034, 0.1, 0.16],
-      [1.668, 0.142, 0.036, 0.16, -0.24],
-      [1.7, 0.13, 0.036, 0.05, 0.24],
-      [1.738, 0.106, 0.034, 0.14, -0.14],
-    ] as const;
-    for (const [y, radius, thick, back, lean] of rolls) {
-      s.within(moved(0, y, -0.006).multiply(turned(-back, 0, lean)), () => {
-        s.loft(
-          Array.from({ length: 7 }, (_, i): Ring => {
-            const t = (i / 6) * Math.PI - Math.PI / 2;
-            const out = Math.cos(t) * thick;
-            return {
-              y: Math.sin(t) * thick * 1.02,
-              x: radius + out - 0.01,
-              z: radius + out - 0.006,
-              back: radius + out + 0.004,
-            };
-          }),
-          { around: 18, hang: 'head', patch: wrap },
-        );
-      });
-    }
+    const put = partsOf(s, 'model.turban', [main, cap, gold, person.cloth.second]);
+    for (const name of partNames('model.turban')) put(name, 'head');
     // The tail, on the hair bones so it swings.
     s.tube(
       [
@@ -523,12 +508,11 @@ const turban: Piece = {
                   ['hair2', (y - 1.24) / 0.16],
                   ['hair3', 1 - (y - 1.24) / 0.16],
                 ],
-        patch: patch(9, 22, cloth(main, { folds: 2, hem: { colour: cap, pixels: 3 } })),
+        patch: patch(54, 110, pleated(main, cap)),
         rows: 7,
         around: 6,
       },
     );
-    jewel(s, [0, 1.7, 0.182], gold, person.cloth.second);
   },
 };
 
@@ -553,42 +537,20 @@ function jewel(s: Sculpt, [x, y, z]: Point, gold: string, gem: string): void {
   });
 }
 
+/** Where rows of long fur grow on an ear flap: height, distance from the middle of the head, half width. */
+const FLAP_FUR = [
+  { y: 1.485, x: 0.168, wide: 0.04 },
+  { y: 1.535, x: 0.172, wide: 0.044 },
+] as const;
+
 /** A pointed felt hat with a thick fur brim and ear flaps. */
 const furHat: Piece = {
   colours: ['#9a3c2c', '#6b4a34', '#d0a044'],
   hair: 'below',
   make: ({ sculpt: s }, colours) => {
     const [felt, hide, gold] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#d0a044'];
-    const trim = ramp(gold);
-    s.loft(
-      [
-        { y: 1.64, x: 0.15, z: 0.15, back: 0.162 },
-        { y: 1.735, x: 0.128, z: 0.128, back: 0.14 },
-        { y: 1.81, x: 0.076, z: 0.078, back: 0.085 },
-        { y: 1.87, x: 0.028, z: 0.03 },
-        { y: 1.895, x: 0, z: 0 },
-      ],
-      {
-        around: 16,
-        steps: 1,
-        hang: 'head',
-        patch: patch(
-          48,
-          24,
-          cloth(felt, {
-            folds: 4,
-            depth: 0.3,
-            over: (at, value) => (at.x % 12 === 0 ? tone(trim, value, at, 0) : null),
-          }),
-        ),
-      },
-    );
-    s.ball([0, 1.902, 0], [0.022, 0.022, 0.022], {
-      hang: 'head',
-      patch: patch(6, 6, metal(gold, { base: 0.62 }), { metal: 1 }),
-      around: 8,
-      rows: 5,
-    });
+    const put = partsOf(s, 'model.furhat', [felt, hide, gold]);
+    for (const name of partNames('model.furhat')) put(name, 'head');
     furTrim(
       s,
       (u, t, swell) => {
@@ -613,13 +575,43 @@ const furHat: Piece = {
         hang: 'head',
       },
     );
+    const fur = { colour: hide, tips: frosted(hide) };
+    const flap = patch(60, 46, pelt({ colour: hide }));
+    // Flaps for the ears, hung from under the brim, with two rows of long fur.
     for (const side of [-1, 1]) {
-      s.ball([side * 0.158, 1.545, -0.03], [0.026, 0.085, 0.055], {
-        hang: 'head',
-        patch: patch(60, 40, pelt({ colour: hide, tips: frosted(hide) })),
-        around: 8,
-        rows: 6,
-      });
+      s.tube(
+        [
+          [side * 0.15, 1.65, -0.025],
+          [side * 0.174, 1.575, -0.025],
+          [side * 0.17, 1.51, -0.022],
+          [side * 0.165, 1.47, -0.02],
+        ],
+        (v) => [0.05 - v * 0.012, 0.015 - v * 0.004],
+        { hang: 'head', patch: flap, rows: 3, around: 6, side: [0, 0, 1] },
+      );
+      for (const { y, x, wide } of FLAP_FUR) {
+        furFringe(
+          s,
+          (u) => {
+            const [across, out] = [Math.sin(u * Math.PI * 2), Math.cos(u * Math.PI * 2)];
+            return {
+              at: [side * (x + out * 0.013), y, -0.022 + across * wide],
+              out: [side * out, 0, across],
+              lie: [0, -1, 0],
+            };
+          },
+          {
+            paint: (clumps) => pelt({ ...fur, ...clumps }),
+            round: 0.2,
+            long: 0.05,
+            lift: 0.16,
+            pieces: 8,
+            closed: true,
+            wild: 0.4,
+            hang: 'head',
+          },
+        );
+      }
     }
   },
 };
