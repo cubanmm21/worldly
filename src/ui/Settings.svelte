@@ -1,12 +1,13 @@
 <!--
-  The settings: music and graphics. Used from the menu while playing, where
+  The settings: music, remarks, and graphics. Used from the menu while playing, where
   every change shows at once behind it, and from the title screen.
 
-  Depends on: graphics.svelte.ts, music.svelte.ts, stage/quality.ts.
+  Depends on: graphics.svelte.ts, music.svelte.ts, remarks.svelte.ts, stage/quality.ts.
 -->
 <script lang="ts">
   import { FRAME_LIMITS, graphics, PART_NAMES, type Part } from './graphics.svelte';
   import { music } from './music.svelte';
+  import { OFTEN, remarks, WORD_SIZES } from './remarks.svelte';
   import { PRESET_NAMES, type PresetName } from './stage/quality';
 
   /** Called to go back. */
@@ -17,6 +18,16 @@
     medium: 'Medium',
     high: 'High',
     ultra: 'Ultra',
+  };
+  const HOW_OFTEN: Record<(typeof OFTEN)[number], string> = {
+    off: 'Off',
+    fewer: 'Fewer',
+    normal: 'Normal',
+  };
+  const SIZES: Record<(typeof WORD_SIZES)[number], string> = {
+    small: 'Small',
+    medium: 'Medium',
+    large: 'Large',
   };
   /** What each part is called, and what it changes. */
   const PARTS: Record<Part, { name: string; about: string }> = {
@@ -65,6 +76,31 @@
       />
     </label>
   {/if}
+
+  <label class="row">
+    <span>Remarks <small>Short words above people's heads as you go</small></span>
+    <select
+      value={remarks.choices.often}
+      onchange={(event) => {
+        const wanted = event.currentTarget.value;
+        remarks.set({ often: OFTEN.find((o) => o === wanted) ?? 'normal' });
+      }}
+    >
+      {#each OFTEN as often (often)}<option value={often}>{HOW_OFTEN[often]}</option>{/each}
+    </select>
+  </label>
+  <label class="row">
+    <span>Size of their words</span>
+    <select
+      value={remarks.choices.size}
+      onchange={(event) => {
+        const wanted = event.currentTarget.value;
+        remarks.set({ size: WORD_SIZES.find((s) => s === wanted) ?? 'medium' });
+      }}
+    >
+      {#each WORD_SIZES as size (size)}<option value={size}>{SIZES[size]}</option>{/each}
+    </select>
+  </label>
 
   <fieldset class="presets">
     <legend>Graphics</legend>

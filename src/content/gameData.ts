@@ -13,22 +13,26 @@ import { backgroundSchema, classSchema, traitSchema } from '../core/character';
 import type { GameContent } from '../core/content';
 import type { Condition } from '../core/conditions';
 import { cultureSchema, TERRAINS } from '../core/culture';
-import { greetingSchema } from '../core/greeting';
+import { remarkSchema, type Remark } from '../core/remarks';
 import { raceSchema } from '../core/race';
 import { animalSchema } from '../core/animals';
 import { residentSchema } from '../core/residents';
 import { z } from '../core/schema';
+import { unknownPlaceholders } from '../core/text';
 import { SETTLEMENT_KINDS, placeTextSchema } from '../core/world';
 import backgrounds from './data/backgrounds.json';
 import classes from './data/classes.json';
 import cultures from './data/cultures.json';
-import greetings from './data/greetings.json';
 import places from './data/places.json';
 import races from './data/races.json';
+import remarks from './data/remarks.json';
 import animals from './data/animals.json';
 import residents from './data/residents.json';
 import traits from './data/traits.json';
 import { scenes } from './scenes';
+
+/** The most words of a remark nobody asked for (docs/design/narrative.md). */
+const MOST_WORDS = 10;
 
 /** One kind of data: the schema of an entry, and the contents of its file. */
 interface Table {
@@ -42,9 +46,9 @@ export const tables = {
   backgrounds: { entry: backgroundSchema, file: backgrounds },
   classes: { entry: classSchema, file: classes },
   cultures: { entry: cultureSchema, file: cultures },
-  greetings: { entry: greetingSchema, file: greetings },
   places: { entry: placeTextSchema, file: places },
   races: { entry: raceSchema, file: races },
+  remarks: { entry: remarkSchema, file: remarks },
   residents: { entry: residentSchema, file: residents },
   traits: { entry: traitSchema, file: traits },
 } satisfies Record<string, Table>;
@@ -114,9 +118,26 @@ export function brokenLinks(data: GameContent): string[] {
   for (const r of Object.values(data.races)) {
     if (r.cultureId !== undefined) need(data.cultures, r.cultureId, `Race "${r.id}"`);
   }
-  for (const g of Object.values(data.greetings)) {
-    if (g.trait !== undefined) need(data.traits, g.trait, `Greeting "${g.id}"`);
-    if (g.race !== undefined) need(data.races, g.race, `Greeting "${g.id}"`);
+  /** Records problems with what conditions name. */
+  const checkConditions = (conditions: readonly Condition[], where: string): void => {
+    for (const c of conditions.flatMap(simpleOnes)) {
+      if ('trait' in c) need(data.traits, c.trait, where);
+      if ('class' in c) need(data.classes, c.class, where);
+      if ('background' in c) need(data.backgrounds, c.background, where);
+      if ('culture' in c) need(data.cultures, c.culture, where);
+      if ('race' in c) need(data.races, c.race, where);
+      if ('localCulture' in c) need(data.cultures, c.localCulture, where);
+    }
+  };
+  for (const r of Object.values(data.remarks)) {
+    const where = `Remark "${r.id}"`;
+    checkConditions(r.when ?? [], where);
+    if (r.who?.trait !== undefined) need(data.traits, r.who.trait, where);
+    if (r.who?.class !== undefined) need(data.classes, r.who.class, where);
+    if (r.who?.background !== undefined) need(data.backgrounds, r.who.background, where);
+    if (r.who?.race !== undefined) need(data.races, r.who.race, where);
+    if (r.dog?.id !== undefined) need(data.animals, r.dog.id, where);
+    problems.push(...remarkProblems(r).map((problem) => `${where} ${problem}`));
   }
   for (const r of Object.values(data.residents)) {
     need(data.scenes, r.sceneId, `Resident "${r.id}"`);
@@ -130,20 +151,36 @@ export function brokenLinks(data: GameContent): string[] {
   }
   for (const scene of Object.values(data.scenes)) {
     const where = `Scene "${scene.id}"`;
-    const conditions = [
-      ...(scene.event?.when ?? []),
-      ...Object.values(scene.passages).flatMap((p) => p.choices.flatMap((c) => c.when ?? [])),
-    ].flatMap(simpleOnes);
-    for (const c of conditions) {
-      if ('trait' in c) need(data.traits, c.trait, where);
-      if ('class' in c) need(data.classes, c.class, where);
-      if ('background' in c) need(data.backgrounds, c.background, where);
-      if ('culture' in c) need(data.cultures, c.culture, where);
-      if ('race' in c) need(data.races, c.race, where);
-      if ('localCulture' in c) need(data.cultures, c.localCulture, where);
-    }
+    checkConditions(
+      [
+        ...(scene.event?.when ?? []),
+        ...Object.values(scene.passages).flatMap((p) => p.choices.flatMap((c) => c.when ?? [])),
+      ],
+      where,
+    );
   }
   return problems;
+}
+
+/** What is wrong with one remark beyond its shape, to follow its name in a sentence. */
+function remarkProblems(r: Remark): string[] {
+  const long = [r.text, r.answer ?? ''].some((t) => t.split(/\s+/).length > MOST_WORDS);
+  const unknown = [r.text, r.answer ?? ''].flatMap(unknownPlaceholders);
+  return [
+    ...(long && r.moment !== 'greeted' ? [`is longer than ${MOST_WORDS} words.`] : []),
+    ...unknown.map((name) => `uses the unknown placeholder {${name}}.`),
+    ...((r.sight !== undefined) === (r.moment === 'sight')
+      ? []
+      : ['needs "sight" for sights only.']),
+    ...((r.answer !== undefined) === (r.moment === 'chat')
+      ? []
+      : ['needs "answer" for chat only.']),
+    ...(r.dog !== undefined && r.moment !== 'dog' ? ['has "dog" at another moment.'] : []),
+    ...((r.from === undefined) === (r.until === undefined)
+      ? []
+      : ['needs both "from" and "until".']),
+    ...(r.who && r.by.includes('folk') ? ['asks who townsfolk are, which nobody knows.'] : []),
+  ];
 }
 
 /** The conditions inside a condition that combines others, or just itself. */
@@ -160,9 +197,9 @@ function loadGameData(): GameContent {
     backgrounds: loadTable('backgrounds', backgroundSchema, tables.backgrounds.file),
     classes: loadTable('classes', classSchema, tables.classes.file),
     cultures: loadTable('cultures', cultureSchema, tables.cultures.file),
-    greetings: loadTable('greetings', greetingSchema, tables.greetings.file),
     places: loadTable('places', placeTextSchema, tables.places.file),
     races: loadTable('races', raceSchema, tables.races.file),
+    remarks: loadTable('remarks', remarkSchema, tables.remarks.file),
     residents: loadTable('residents', residentSchema, tables.residents.file),
     traits: loadTable('traits', traitSchema, tables.traits.file),
     scenes,

@@ -8,7 +8,7 @@
  * after a release, `SAVE_FORMAT_VERSION` goes up (see docs/design/saves.md).
  *
  * Depends on: schema.ts (Zod), ids.ts, rng.ts, character.ts, world.ts,
- * worldgen.ts, encounters.ts, fog.ts, land.ts, walking.ts, scene.ts and
+ * worldgen.ts, encounters.ts, fog.ts, land.ts, remarks.ts, walking.ts, scene.ts and
  * turn.ts (to begin the first scene).
  */
 import {
@@ -23,6 +23,7 @@ import { encountersSchema } from './encounters';
 import { clearFog, exploredSchema, unexplored } from './fog';
 import { idSchema } from './ids';
 import { landOf } from './land';
+import { noRemarks, remarksStateSchema } from './remarks';
 import { seedRng } from './rng';
 import { startScene } from './scene';
 import { z } from './schema';
@@ -108,6 +109,8 @@ export const gameStateSchema = z
     flags: z
       .record(idSchema, hour)
       .describe('What scenes remember: each flag, with the hour it was set.'),
+    // Saves from before there were remarks begin with none said.
+    remarks: remarksStateSchema.default(noRemarks),
     notices: z
       .array(z.string().max(500))
       .max(MAX_NOTICES)
@@ -159,6 +162,7 @@ export function createGame({ seed, character }: NewGameOptions, content: GameCon
     scene: null,
     sceneHistory: {},
     flags: {},
+    remarks: noRemarks(),
     notices: [],
   };
   // Of the whole world, the hero knows the first town and the land around it.

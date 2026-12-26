@@ -33,6 +33,61 @@ export function between(from: number, to: number): (distance: number) => number 
   };
 }
 
+/** Pixels kept between a bubble and the edges of the picture. The top has the clock and buttons. */
+const EDGE = { side: 10, top: 64, bottom: 10 } as const;
+/** Pixels between a bubble and a mark it makes room for. */
+const GAP = 6;
+/** Half the width of a mark over someone's head, in pixels. */
+const MARK = 15;
+/** Pixels from the corner of a bubble within which its tail does not fit. */
+const TAIL = 16;
+/** How far past the edge someone can be and still be heard, as a share of half the picture. */
+const HEARD = 1.05;
+
+/** A box on the screen, in pixels: its middle, and half its size. */
+export interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+/**
+ * Where a bubble of some size goes so that its tail points at a spot: above
+ * it, inside the picture, and above any box it would cover. `tail` is how far
+ * the tail is from the bubble's middle.
+ */
+export function placeBubble(
+  spot: { readonly x: number; readonly y: number },
+  size: { readonly w: number; readonly h: number },
+  picture: { readonly width: number; readonly height: number },
+  taken: readonly Box[],
+): Box & { readonly tail: number } {
+  const [w, h] = [size.w / 2, size.h / 2];
+  const clamp = (value: number, from: number, to: number): number =>
+    Math.max(from, Math.min(Math.max(from, to), value));
+  const x = clamp(spot.x, EDGE.side + w, picture.width - EDGE.side - w);
+  let y = spot.y - h;
+  // From the lowest up, so that making room for one never lands on the next.
+  for (const box of [...taken].sort((a, b) => b.y - a.y)) {
+    const covers = Math.abs(box.x - x) < box.w + w && Math.abs(box.y - y) < box.h + h + GAP;
+    if (covers) y = box.y - box.h - h - GAP;
+  }
+  y = clamp(y, EDGE.top + h, picture.height - EDGE.bottom - h);
+  return { x, y, w, h, tail: clamp(spot.x - x, TAIL - w, w - TAIL) };
+}
+
+/** Makes a bubble only as wide as its longest line, which CSS alone cannot do. */
+function hug(element: HTMLElement): void {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const { paddingLeft, borderLeftWidth, fontSize } = getComputedStyle(element);
+  const around = 2 * (parseFloat(paddingLeft) + parseFloat(borderLeftWidth));
+  // In the size of the letters, so that it still fits after a change in the settings.
+  const wide = (range.getBoundingClientRect().width + around + 1) / parseFloat(fontSize);
+  element.style.width = `${wide.toFixed(2)}em`;
+}
+
 /** Kinds that may overlap others. */
 const FREE: ReadonlySet<string> = new Set(['mark', 'you', 'speech']);
 
@@ -74,13 +129,27 @@ export class Labels {
    * camera, and `strength` how much of any label is seen, from 0 to 1.
    */
   update(camera: Camera, up: number, strength: number, width: number, height: number): void {
-    const taken: { x: number; y: number; w: number; h: number }[] = [];
-    const ordered = [...this.#elements].sort(([a], [b]) => a.rank - b.rank);
+    const taken: Box[] = [];
+    // Bubbles come last, because they make room for everything else.
+    const last = (label: Label): number => (label.kind === 'speech' ? 1 : 0);
+    const ordered = [...this.#elements].sort(([a], [b]) => last(a) - last(b) || a.rank - b.rank);
     for (const [label, element] of ordered) {
       const share = label.shown(up) * strength;
       const p = this.#spot.copy(label.at).project(camera);
       const x = (p.x * 0.5 + 0.5) * width;
       const y = (0.5 - p.y * 0.5) * height + (label.drop ?? 0);
+      if (label.kind === 'speech') {
+        const heard = share > 0.02 && p.z < 1 && Math.max(Math.abs(p.x), Math.abs(p.y)) < HEARD;
+        element.hidden = !heard;
+        if (!heard) continue;
+        if (element.style.width === '') hug(element);
+        const size = { w: element.offsetWidth, h: element.offsetHeight };
+        const at = placeBubble({ x, y }, size, { width, height }, taken);
+        element.style.opacity = share.toFixed(2);
+        element.style.setProperty('--tail', `${at.tail.toFixed(1)}px`);
+        element.style.transform = `translate(-50%, -50%) translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
+        continue;
+      }
       let shown = share > 0.02 && p.z < 1 && Math.abs(p.x) < 1.15 && Math.abs(p.y) < 1.15;
       if (shown && !FREE.has(label.kind)) {
         const w = label.text.length * 4.6 + 8;
@@ -90,6 +159,7 @@ export class Labels {
       }
       element.hidden = !shown;
       if (!shown) continue;
+      if (label.kind === 'mark') taken.push({ x, y, w: MARK, h: MARK });
       element.style.opacity = share.toFixed(2);
       element.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }

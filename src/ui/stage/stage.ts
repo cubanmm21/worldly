@@ -4,7 +4,7 @@
  * the picture (ground, sky, plants, towns, people) is its own file; this one
  * only decides what is near enough to need.
  *
- * Depends on: three.js, core (state, land, time, world, actions), and the
+ * Depends on: three.js, core (state, land, time, world, actions, remarks), and the
  * other files in this folder.
  */
 import {
@@ -30,6 +30,7 @@ import type { GameContent } from '../../core/content';
 import { Dice } from '../../core/dice';
 import { FOG_CELL, isSeen } from '../../core/fog';
 import { landOf, METRES, type Land } from '../../core/land';
+import { PLAYER_ID } from '../../core/character';
 import { playerOf } from '../../core/party';
 import { SECONDS_PER_HOUR } from '../../core/passTime';
 import { randomRace } from '../../core/race';
@@ -37,7 +38,7 @@ import { animalPlaces, type AnimalPlace } from '../../core/animals';
 import { residentPlaces, type ResidentPlace } from '../../core/residents';
 import type { GameState } from '../../core/state';
 import { clockAt } from '../../core/time';
-import { suits } from '../../core/greeting';
+import { nextRemark, wordsOf, type Around, type Pace } from '../../core/remarks';
 import { seedRng } from '../../core/rng';
 import { countryOf, exitsFrom } from '../../core/world';
 import { CameraRig, MAP_HEIGHT, USUAL_DISTANCE, type Sight } from './cameraRig';
@@ -58,6 +59,7 @@ import type { Quality } from './quality';
 import { buildBridges } from './roads';
 import { Settlements } from './settlements';
 import { Sky } from './sky';
+import { Speech, type Speaker } from './speech';
 import { Steady } from './steady';
 import { Walker } from './walker';
 
@@ -75,8 +77,6 @@ const JOURNEY = 60;
 const BODY = 0.25;
 /** How near someone must be to talk to, in metres. */
 const REACH = 3.4;
-/** How long a line said in passing stays, in seconds. */
-const SPEECH_SECONDS = 5;
 /** Metres of camera distance within which things in front of the hero open up. */
 const REVEAL_WITHIN = 140;
 /** Milliseconds of each frame for building the world, and the shares of it by which each part stops. */
@@ -117,6 +117,8 @@ export interface StageHooks {
   readonly content: GameContent;
   /** How finely to draw, at first. `configure` changes it. */
   readonly quality: Quality;
+  /** How often people speak unasked, as the player set it. */
+  readonly remarks: () => Pace | 'off';
   /** Applies an action to the game. */
   readonly act: (action: Action) => void;
   /** Shows what E would do now, or nothing. */
@@ -160,6 +162,7 @@ export class Stage {
   readonly #stood = new WeakMap<object, { x: number; z: number }>();
   readonly #pack: Pack;
   readonly #hero: Figure;
+  readonly #heroSpeaks: Speaker;
   /** People waiting with something to say, by encounter. */
   readonly #waiting = new Map<string, Figure>();
   #residents: readonly ResidentPlace[] = [];
@@ -190,8 +193,9 @@ export class Stage {
   };
   #placeLabels: Label[] = [];
   #offered: Target | undefined;
-  /** What a passer-by is saying, if anyone is. */
-  #speech: { person: Person; until: number; label: Label } | undefined;
+  /** What anyone nearby is saying, and the bubble last put among the labels. */
+  readonly #speech = new Speech();
+  #bubble: Label | undefined;
   #sinceClock = 0;
   #last = 0;
   /** The time of day last shown, which eases after jumps in time. */
@@ -235,6 +239,8 @@ export class Stage {
       startingOutfit(player.classId, player.cultureId, player.appearance.cloth),
       this.#look,
     );
+    // `heroAt` is moved every frame, so this always says where the hero is.
+    this.#heroSpeaks = new HeroSpeaker(this.#hero, this.#heroAt);
     this.#chart = new Chart(this.#land, this.#look, game.seed);
     this.#rig.explored = this.#chart.explored;
     this.#clouds = new Clouds(this.#look);
@@ -418,7 +424,8 @@ export class Stage {
       deadline: start + allowed,
     });
     if (near) this.#tread(seconds);
-    this.#follow();
+    this.#speech.update(seconds);
+    if (this.#speech.label !== this.#bubble) this.#relabel();
     this.#chart.work(start + allowed);
     this.#rig.ready = !this.busy;
 
@@ -514,6 +521,8 @@ export class Stage {
     this.#residents = residentPlaces(game, this.#hooks.content);
     this.#animals = animalPlaces(game, this.#hooks.content);
     this.#placeWaiting(game);
+    if (game.scene) this.#speech.hush();
+    else if (before && game.remarks.count !== before.remarks.count) this.#hear(game);
     this.#relabel();
   }
 
@@ -582,6 +591,48 @@ export class Stage {
     const minutes = (this.#sinceClock / SECONDS_PER_HOUR) * 60;
     this.#sinceClock = 0;
     this.#hooks.act({ type: 'pass-time', minutes });
+    this.#listenFor();
+  }
+
+  /** Asks core whether someone has something to say about what is around. */
+  #listenFor(): void {
+    const pace = this.#hooks.remarks();
+    if (pace === 'off' || this.#sight !== 'hero') return;
+    const { facing } = this.#walker;
+    const around: Around = {
+      facing: { x: Math.sin(facing), z: Math.cos(facing) },
+      // Handcrafted people speak for themselves, in their dialogue. Out of view nobody would see it.
+      people: this.#crowd.people
+        .filter((p) => !p.resident && this.#seenFrom(p.x, this.#heroAt.y, p.z) !== Infinity)
+        .map(({ id, x, z }) => ({ id, x, z })),
+      animals: this.#pack.near.map(({ id, x, z, doing }) => ({ id, x, z, doing })),
+    };
+    // Asked first, because nearly always nobody does, and an action copies the whole game.
+    if (nextRemark(this.#hooks.game(), this.#hooks.content, around, pace)) {
+      this.#hooks.act({ type: 'remark', around, pace });
+    }
+  }
+
+  /** Shows what core had someone say. */
+  #hear(game: GameState): void {
+    const saying = game.remarks.latest;
+    const words = saying && wordsOf(saying, game, this.#hooks.content);
+    const speaker = saying && this.#speakerOf(saying.by);
+    if (!words || !speaker) return;
+    const other = saying.to === undefined ? undefined : this.#speakerOf(saying.to);
+    const about = saying.about ?? other;
+    this.#speech.say(
+      { who: speaker, text: words.text, ...(about && { about }) },
+      ...(other && words.answer !== undefined
+        ? [{ who: other, text: words.answer, about: speaker }]
+        : []),
+    );
+  }
+
+  /** The figure of someone who speaks, and where they are from now on. */
+  #speakerOf(id: string): Speaker | undefined {
+    if (id === PLAYER_ID) return this.#heroSpeaks;
+    return this.#crowd.people.find((p) => p.id === id);
   }
 
   #placeHero(): void {
@@ -657,23 +708,7 @@ export class Stage {
       }
       return;
     }
-    const lines = Object.values(this.#hooks.content.greetings).filter((g) =>
-      suits(g, Math.floor(this.#hour), playerOf(this.#hooks.game())),
-    );
-    const line = lines[Math.floor(Math.random() * lines.length)];
-    if (!line) return;
-    this.#speech = {
-      person,
-      until: this.#look.uTime.value + SPEECH_SECONDS,
-      label: {
-        at: new Vector3(),
-        text: line.text,
-        kind: 'speech',
-        rank: 0,
-        shown: between(0, 90),
-      },
-    };
-    this.#relabel();
+    this.#hooks.act({ type: 'greet', personId: person.id });
   }
 
   /** Walks over to someone and talks to them. */
@@ -743,19 +778,6 @@ export class Stage {
     this.#nature.tread(seconds, x, z, list);
   }
 
-  /** Keeps the names and words over people's heads in place. */
-  #follow(): void {
-    const speech = this.#speech;
-    if (speech) {
-      const { person, label, until } = speech;
-      label.at.set(person.x, this.#ground.surfaceAt(person.x, person.z) + 2.25, person.z);
-      if (this.#look.uTime.value > until) {
-        this.#speech = undefined;
-        this.#relabel();
-      }
-    }
-  }
-
   /** Puts a person in the world for each encounter waiting there. */
   #placeWaiting(game: GameState): void {
     for (const [id, figure] of this.#waiting) {
@@ -783,11 +805,12 @@ export class Stage {
   }
 
   #relabel(): void {
+    this.#bubble = this.#speech.label;
     this.#labels.set([
       this.#you,
       ...this.#placeLabels,
       ...this.#encounterLabels,
-      ...(this.#speech ? [this.#speech.label] : []),
+      ...(this.#bubble ? [this.#bubble] : []),
     ]);
   }
 
@@ -952,6 +975,25 @@ export class Stage {
     this.#look.uHeight.value = height * ratio;
     this.#rig.camera.aspect = width / height;
     this.#rig.camera.updateProjectionMatrix();
+  }
+}
+
+/** The hero, as someone who speaks from wherever they are. */
+class HeroSpeaker implements Speaker {
+  readonly figure: Figure;
+  readonly #at: Vector3;
+
+  constructor(figure: Figure, at: Vector3) {
+    this.figure = figure;
+    this.#at = at;
+  }
+
+  get x(): number {
+    return this.#at.x;
+  }
+
+  get z(): number {
+    return this.#at.z;
   }
 }
 

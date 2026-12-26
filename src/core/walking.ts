@@ -2,12 +2,13 @@
  * Walking: moving through the world step by step. Core has the last word on
  * where the player can go; the stage only shows it. See docs/design/open-world.md.
  *
- * Depends on: encounters.ts, fog.ts, land.ts, time.ts, turn.ts,
+ * Depends on: encounters.ts, fog.ts, land.ts, remarks.ts, time.ts, turn.ts,
  * world.ts; state.ts (type).
  */
 import { addEncounterAhead, addTownEncounters, dropDistantEncounters } from './encounters';
 import { clearFog } from './fog';
 import { landOf } from './land';
+import { noteArrival } from './remarks';
 import type { GameState } from './state';
 import { clockAt } from './time';
 import { notice, type Turn } from './turn';
@@ -64,6 +65,7 @@ export function moveTo(turn: Turn, x: number, z: number): void {
   state.placeId = town.id;
   if (entering) {
     clearFog(state.explored, x, z, land.planOf(town.id).radius * 2);
+    noteArrival(state, town);
     const isNew = !state.visited.includes(town.id);
     if (isNew) state.visited.push(town.id);
     notice(turn, isNew ? `You reach ${town.name}.` : `You are back in ${town.name}.`);

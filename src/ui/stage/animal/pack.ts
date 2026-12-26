@@ -62,6 +62,8 @@ export interface PackAnimal {
   readonly name: string;
   readonly x: number;
   readonly z: number;
+  /** What it is doing now. */
+  readonly doing: DogPose;
 }
 
 interface Roaming extends PackAnimal {
@@ -71,6 +73,7 @@ interface Roaming extends PackAnimal {
   readonly spot: AnimalPlace;
   x: number;
   z: number;
+  doing: DogPose;
   facing: number;
   /** Metres a second, now. */
   speed: number;
@@ -194,6 +197,7 @@ export class Pack {
       spot: next,
       x: next.x,
       z: next.z,
+      doing: 'stand',
       facing: Math.atan2(next.faceX, next.faceZ),
       speed: 0,
       way: [],
@@ -378,10 +382,12 @@ export class Pack {
       // Running dogs cut corners instead of stopping at each.
       if (left - step < (gait === 'run' ? 0.35 : 0.08)) one.way.shift();
       dog.speed = one.speed;
+      one.doing = gait;
       dog.play(gait);
     } else if (now && now.then !== 'run') {
       one.speed = 0;
       if (now.face !== undefined) this.#turn(one, now.face, seconds * 5);
+      one.doing = now.then;
       dog.play(now.then);
     }
 
