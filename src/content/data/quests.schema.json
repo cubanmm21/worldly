@@ -4228,6 +4228,11 @@
                   "type": "string",
                   "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
                 },
+                "until": {
+                  "description": "The stage from which it is too late: what was not done by then is no longer shown.",
+                  "type": "string",
+                  "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
                 "doneWhen": {
                   "description": "It is done once all of these hold.",
                   "minItems": 1,

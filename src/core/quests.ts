@@ -67,6 +67,9 @@ const taskSchema = z.strictObject({
   from: idSchema
     .optional()
     .describe('The stage from which it is shown. From the start if left out.'),
+  until: idSchema
+    .optional()
+    .describe('The stage from which it is too late: what was not done by then is no longer shown.'),
   doneWhen: conditions.optional().describe('It is done once all of these hold.'),
   effects: z.array(effectSchema).optional().describe('What it brings.'),
 });
@@ -99,6 +102,13 @@ export const questSchema = z
       const twice = ids.find((id, i) => ids.indexOf(id) !== i);
       if (twice === undefined) continue;
       context.addIssue({ code: 'custom', message: `The ID "${twice}" is used twice.` });
+    }
+    for (const { id, from, until } of optional) {
+      for (const stage of [from, until]) {
+        if (stage === undefined || stages.some((s) => s.id === stage)) continue;
+        const message = `The task "${id}" names the stage "${stage}", which does not exist.`;
+        context.addIssue({ code: 'custom', message });
+      }
     }
   })
   .describe('A quest.');
@@ -144,6 +154,8 @@ export function questView(
   const { id, title, kind, stages, optional = [], endings } = quest;
   const at = stages.findIndex((s) => s.id === log.stage);
   const now = stages[at];
+  /** Whether the quest has come as far as a stage. */
+  const isPast = (stage: string): boolean => stages.findIndex((s) => s.id === stage) <= at;
   const giver = quest.giver === undefined ? undefined : content.residents[quest.giver]?.name;
   const last = log.ended ? endings?.[log.ended.how] : undefined;
   return {
@@ -157,8 +169,10 @@ export function questView(
     ],
     ...(!log.ended && now && { task: fill(now.task) }),
     optional: optional
-      .filter((t) => t.from === undefined || stages.findIndex((s) => s.id === t.from) <= at)
-      .map((t) => ({ task: fill(t.task), done: Object.hasOwn(log.tasks, t.id) })),
+      .filter((t) => t.from === undefined || isPast(t.from))
+      .map((t) => ({ ...t, done: Object.hasOwn(log.tasks, t.id) }))
+      .filter((t) => t.done || t.until === undefined || !isPast(t.until))
+      .map(({ task, done }) => ({ task: fill(task), done })),
     ...(log.ended && { ended: log.ended.how }),
     followed: state.followed === id,
   };
