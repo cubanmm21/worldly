@@ -327,6 +327,8 @@ export class Stage {
       heightAt: surface,
       thingsNear: (x, z, reach) => this.#nature.thingsNear(x, z, reach),
       memberOf: (id) => {
+        // A game that was saved in the middle of a fight begins with nobody there yet.
+        this.#gather(hooks.game());
         const person = this.#followers.need(id);
         return person && new PersonActor(person.figure, { owned: true });
       },
@@ -547,6 +549,7 @@ export class Stage {
       Math.min(420, Math.max(26, distance * 1.15)),
     );
 
+    this.#followers.work(start + allowed);
     this.#fights.update(seconds, this.#heroAt, start + allowed);
     if (!fighting) this.#pose(seconds);
     else this.#heroAt.copy(this.#hero.group.position);
@@ -561,7 +564,6 @@ export class Stage {
       seenFrom: this.#seenFrom,
       deadline: start + allowed,
     });
-    this.#followers.work(start + allowed);
     if (!fighting) {
       this.#followers.update({
         seconds,
@@ -784,7 +786,10 @@ export class Stage {
   /** Has the companions of the party there, and lets those go who left it. */
   #attend(game: GameState): void {
     // In a fight they are where the fight has them.
-    if (game.fight) return;
+    if (!game.fight) this.#gather(game);
+  }
+
+  #gather(game: GameState): void {
     this.#followers.attend(
       partyMembers(game).filter((m) => m.id !== PLAYER_ID),
       this.#walker,
@@ -1326,7 +1331,7 @@ export class Stage {
       this.#you,
       ...this.#placeLabels,
       ...this.#encounterLabels,
-      ...this.#pointLabels.values(),
+      ...(this.#fights.isOn ? [] : this.#pointLabels.values()),
       ...this.#questLabels.map((q) => q.label),
       ...this.#fights.labels,
       ...(this.#bubble && !this.#cinema ? [this.#bubble] : []),

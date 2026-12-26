@@ -213,14 +213,15 @@ export class Followers {
     if (person) person.walker.facing = Math.atan2(x - person.x, z - person.z);
   }
 
-  /** Makes figures until a moment, as `performance.now()` counts. */
+  /** Makes figures until a moment, as `performance.now()` counts, and at least one step of one. */
   work(deadline: number): void {
     for (const [id, work] of this.#coming) {
-      while (performance.now() < deadline) {
+      do {
         if (!work.next().done) continue;
         this.#coming.delete(id);
         break;
-      }
+      } while (performance.now() < deadline);
+      if (performance.now() >= deadline) return;
     }
   }
 
