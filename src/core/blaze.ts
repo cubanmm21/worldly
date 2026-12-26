@@ -61,10 +61,13 @@ export const fireSchema = z
     spread: clock.describe(
       'When the last building catches, on the clock. They go in the order of the numbers in chalk on their doors.',
     ),
+    wind: atSchema.describe(
+      'The way the smoke leans: [east, north]. Its length is how strongly, 1 being usual.',
+    ),
     lasts: clock.describe('How much of the clock one building burns, until only its walls stand.'),
     also: z
       .array(z.strictObject({ building: idSchema, from: clock }))
-      .describe('Buildings without a number that burn as well, and when they catch.'),
+      .describe('Buildings that catch out of turn, or have no number, and when they do.'),
     spared: z.array(idSchema).describe('Buildings that the fire leaves standing.'),
     stages: z.array(stageSchema).min(1).describe('In the order of the story. The last one counts.'),
     barriers: z.array(barrierSchema).max(20),

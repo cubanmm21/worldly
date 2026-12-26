@@ -10,7 +10,8 @@
  */
 import { Group, Mesh, Vector3, type BufferGeometry, type PerspectiveCamera } from 'three';
 import { isWithin, type Inside } from '../../../core/interior';
-import type { Building, BuildingUse, Spot, TownPlan } from '../../../core/townPlan';
+import type { Building, BuildingUse, FixtureKind, Spot, TownPlan } from '../../../core/townPlan';
+import { TAGS } from '../blaze/fire';
 import type { Look } from '../look';
 import { hash, sequence } from '../random';
 import type { Work } from '../work';
@@ -165,6 +166,11 @@ export function* raiseTown(
 
   yield;
   const fixtures = [...plan.fixtures, ...plan.camps.flatMap((c) => c.fixtures)];
+  // Some of them go with the story, and are told apart by a number.
+  const tagOf = (i: number, kind: FixtureKind): number => {
+    if (i >= plan.fixtures.length) return TAGS.camp;
+    return kind === 'board' ? TAGS.felled : 0;
+  };
   for (const [i, f] of fixtures.entries()) {
     if (i % FIXTURES_AT_ONCE === FIXTURES_AT_ONCE - 1) yield;
     const y = hallAt(f)?.floor ?? heightAt(f.x, f.z);
@@ -176,8 +182,10 @@ export function* raiseTown(
       groundAround(f, y),
     );
     mason.shiftU = 0;
+    mason.building = isFixed ? tagOf(i, f.kind) : 0;
     inFrame(f, y, () => placeFixture(site, f.kind, style));
   }
+  mason.building = 0;
   for (const f of plan.fields) {
     yield;
     const y = heightAt(f.x, f.z);

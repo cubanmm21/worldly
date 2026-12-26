@@ -265,7 +265,10 @@ export function chimney(
   cap: Coat,
 ): void {
   const { mason: m } = site;
-  m.box(x, y0, z, size, y1 - y0, size * 0.85, { ...coat, upright: false }, 'sides');
+  // Inside the house it goes down to the hearth, which shows once a fire has taken the rest.
+  const foot = site.rooms ? y0 : Math.min(0, y0);
+  const stack: Coat = { ...coat, upright: false };
+  m.as('thing', () => m.box(x, foot, z, size, y1 - foot, size * 0.85, stack, 'sides'));
   m.box(x, y1 - 0.12, z, size + 0.16, 0.16, size * 0.85 + 0.16, cap);
   for (const dx of [-0.2, 0.2]) {
     m.at(x + dx * size, y1 + 0.04, z, 0, () =>

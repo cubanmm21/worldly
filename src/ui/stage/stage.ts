@@ -50,6 +50,7 @@ import { CameraRig, MAP_HEIGHT, USUAL_DISTANCE, type Sight } from './cameraRig';
 import { CaveView } from './caveView';
 import { Chart, SIGN_PIXELS } from './chart/chart';
 import { Clouds } from './clouds';
+import { BlazeView } from './blaze/blaze';
 import { EdgeGuard } from './edge';
 import { Followers, type Handed } from './followers';
 import { Gauge } from './gauge';
@@ -209,6 +210,7 @@ export class Stage {
   readonly #ground: Ground;
   readonly #caves: CaveView;
   readonly #settlements: Settlements;
+  readonly #blaze: BlazeView;
   readonly #nature: Nature;
   readonly #finish: Finish;
   readonly #chart: Chart;
@@ -314,6 +316,9 @@ export class Stage {
       this.#ground.surfaceAt(x, z),
     );
     const surface = (x: number, z: number): number => this.#surfaceAt(x, z);
+    this.#blaze = new BlazeView(this.#look, hooks.content, this.#settlements, (x, z) =>
+      this.#ground.surfaceAt(x, z),
+    );
     this.#nature = new Nature(
       this.#land,
       this.#look,
@@ -378,6 +383,7 @@ export class Stage {
       this.#caves.group,
       buildBridges(this.#land, this.#look),
       buildMotes(this.#look),
+      this.#blaze.group,
       this.#nature.group,
       this.#crowd.group,
       this.#followers.group,
@@ -442,6 +448,7 @@ export class Stage {
     this.#quality = quality;
     this.#sky.configure(quality);
     this.#settlements.configure(quality);
+    this.#blaze.configure(quality);
     this.#nature.configure(quality);
     this.#crowd.configure(quality);
     this.#garrison.configure(quality);
@@ -459,6 +466,7 @@ export class Stage {
       this.#ground,
       this.#caves,
       this.#settlements,
+      this.#blaze,
       this.#nature,
       this.#crowd,
       this.#garrison,
@@ -484,6 +492,7 @@ export class Stage {
     this.#labels.dispose();
     this.#caves.dispose();
     this.#ground.dispose();
+    this.#blaze.dispose();
     this.#settlements.dispose();
     this.#nature.dispose();
     this.#crowd.dispose();
@@ -571,6 +580,7 @@ export class Stage {
     if (sight !== 'map') this.#ground.update(camera.position, start + allowed * share);
     this.#caves.update(seconds, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
     this.#settlements.update(camera, this.#heroAt.x, this.#heroAt.z, start + allowed * TOWN_SHARE);
+    this.#blaze.update(seconds, start + allowed * TOWN_SHARE);
     if (near) this.#nature.update(focus.x, focus.z, distance, start + allowed * NATURE_SHARE);
 
     // The clock can jump by hours; the sun then sweeps across instead.
@@ -579,6 +589,7 @@ export class Stage {
     const gap = ((((target - this.#hour) % 24) + 36) % 24) - 12;
     this.#hour =
       (this.#hour + (Math.abs(gap) < 0.05 ? gap : gap * (1 - Math.exp(-seconds * 2.2))) + 24) % 24;
+    this.#sky.burn(this.#blaze, camera.position);
     this.#sky.update(
       sight === 'away' ? AWAY_HOUR : this.#hour,
       focus,
@@ -701,6 +712,8 @@ export class Stage {
       this.#rig.open = this.#chart.open;
     } else if (game.visited.length !== before.visited.length) this.#chart.note(game);
     if (game.flags !== before?.flags) this.#settlements.notice(game.flags);
+    // The morning after comes behind closed clouds.
+    if (this.#blaze.notice(game)) this.#rig.cutTo(this.#heroAt);
     this.#noticeFight(game, before);
     const { x, z } = game.position;
     // Core moved the party farther than a walk would: a journey, for example, or a scene that

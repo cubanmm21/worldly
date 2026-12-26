@@ -127,12 +127,23 @@ const CHALK: Coat = { skin: 'plain', tint: '#f4f0e4' };
 /** The size of a digit, the room it takes, and the breadth of a stroke, in metres. */
 const [WIDE, TALL, ROOM, BROAD] = [0.17, 0.3, 0.24, 0.036] as const;
 
-/** Writes a number with its middle at x, y on the current wall, `z` out from it. */
-export function chalkNumber(m: Mason, number: number, x: number, y: number, z: number): void {
+/**
+ * Writes a number with its middle at x, y on the current wall, `z` out from it. `always`
+ * makes it part of what it is written on, instead of coming with all other numbers.
+ */
+export function chalkNumber(
+  m: Mason,
+  number: number,
+  x: number,
+  y: number,
+  z: number,
+  always = false,
+): void {
   const digits = [...String(number)].map(Number);
   // No two were written with quite the same hand.
   const lean = (hash(number, 3) - 0.5) * 0.16;
-  m.chalk(() => {
+  const write = (build: () => void): void => (always ? m.detail(build) : m.chalk(build));
+  write(() => {
     m.placed(
       x,
       y,

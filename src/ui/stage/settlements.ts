@@ -118,6 +118,22 @@ export class Settlements {
       .reduce<Vector3 | undefined>((a, b) => (a && far(a) <= far(b) ? a : b), undefined);
   }
 
+  /** The model of the settlement in the middle of a spot, once it stands. */
+  modelAt(x: number, z: number): TownModel | undefined {
+    const place = this.#places.find((p) => p.x === x && p.z === z);
+    return place && this.#built.get(place.id)?.model;
+  }
+
+  /** Puts out the lamps and hearths of a settlement, as nobody is left to tend them. */
+  quench(x: number, z: number): void {
+    const place = this.#places.find((p) => p.x === x && p.z === z);
+    const built = place && this.#built.get(place.id);
+    if (!built) return;
+    built.model.lamps.length = 0;
+    built.smoke.geometry.setDrawRange(0, 0);
+    this.#gatherLamps();
+  }
+
   /** Builds everything near a spot at once, for the first frame. */
   settle(x: number, z: number): void {
     for (let town = this.#missing(x, z); town; town = this.#missing(x, z)) {

@@ -4,8 +4,10 @@
     {
       "id": "ashfield",
       "spread": 0.45,
+      "wind": [-0.85, 0.4],
       "lasts": 0.5,
       "also": [
+        { "building": "hall", "from": 0.2 },
         { "building": "silo-1", "from": 0.06 },
         { "building": "silo-2", "from": 0.08 },
         { "building": "silo-3", "from": 0.1 },

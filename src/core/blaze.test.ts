@@ -97,8 +97,8 @@ describe('the fire of Ashfield', () => {
     const share = (id: string): number =>
       burntShare(blaze, catches(buildings.find((b) => b.id === id)!));
     expect(share('tithe-barn')).toBe(1);
-    expect(share('hall')).toBeGreaterThan(0.2);
-    expect(share('hall')).toBeLessThan(share('house-13'));
+    expect(share('house-57')).toBeGreaterThan(0.2);
+    expect(share('house-57')).toBeLessThan(share('house-13'));
     expect(share('shrine')).toBe(0);
     expect(share('smithy')).toBe(0);
     // Deep in the fire: nearly every house burns or has burnt.

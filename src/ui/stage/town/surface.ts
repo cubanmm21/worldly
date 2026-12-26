@@ -4,18 +4,19 @@
  * to each texture pixel, make windows glow at night, and move cloth and crops
  * in the wind. They also leave things out: the roof and the near walls of the
  * building the hero is in (`OPENED`), and crops where their other shape stands
- * in for them (`CROPS_NEAR`).
+ * in for them (`CROPS_NEAR`), and whatever a fire has taken (blaze/fire.ts).
  *
  * Every corner carries its part (`PARTS`) and the number of its building in
  * `aSkin.z` and `aSkin.w`, so one building can be changed without touching the
- * model. Whatever burns a house down one day belongs here too.
+ * model.
  *
  * Depends on: three.js, look.ts, skins.ts, mason.ts (the attributes it
- * writes), indoors.ts (where walls are cut), core/interior.ts.
+ * writes), blaze/fire.ts, indoors.ts (where walls are cut), core/interior.ts.
  */
 import { DoubleSide, FrontSide, MeshStandardMaterial, Vector2, Vector4 } from 'three';
 import { WALL } from '../../../core/interior';
-import { dress, type Look } from '../look';
+import { BURN_GLSL, BURN_VERTEX, BURN_VERTEX_HEAD } from '../blaze/fire';
+import { dress, type DressOptions, type Look } from '../look';
 import { CUT, LOW_CUT, PARTITION_CUT } from './indoors';
 import { PARTS } from './mason';
 import { SKIN_PIXELS, skinLayer, skinTexture } from './skins';
@@ -27,13 +28,15 @@ attribute vec4 aSkin;
 varying vec2 vSkinUv;
 varying vec4 vTint;
 flat varying float vLayer;
-flat varying vec2 vPart;`;
+flat varying vec2 vPart;
+${BURN_VERTEX_HEAD}`;
 
 const VERTEX = /* glsl */ `
 vSkinUv = aSkinUv;
 vTint = aTint;
 vLayer = aSkin.x;
 vPart = aSkin.zw;
+${BURN_VERTEX}
 if (aSkin.y > 0.0) {
   vec4 root = vec4(transformed, 1.0);
   #ifdef USE_INSTANCING
@@ -80,19 +83,23 @@ void lookInside(vec3 eye) {
   if (cut && up > ${LOW_CUT.toFixed(2)}) discard;
 }
 
+bool isCrop() { return vPart.x > ${PARTS.farCrop}.0 - 0.5 && vPart.x < ${PARTS.nearCrop}.0 + 0.5; }
+
 /** Lets crops up close and crops from afar take turns, pixel by pixel. */
 void changeCrops() {
-  if (vPart.x < ${PARTS.farCrop}.0 - 0.5) return;
+  if (!isCrop()) return;
   float far = smoothstep(uCropsNear * 0.72, uCropsNear, length(vViewPosition));
   float dots = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
   bool isFar = vPart.x < ${PARTS.farCrop}.0 + 0.5;
   if (isFar ? dots >= far : dots < far) discard;
-}`;
+}
+${BURN_GLSL}`;
 
 /** Colour: the skin, times its tint, a little uneven from place to place. */
 const PAINT = /* glsl */ `
 lookInside(cameraPosition);
 changeCrops();
+burnDown(max(step(abs(vLayer - ${skinLayer('planks').toFixed(1)}), 0.5), step(abs(vLayer - ${skinLayer('painted').toFixed(1)}), 0.5)));
 vec3 skinAt = vec3(vSkinUv, floor(vLayer + 0.5));
 vec4 texel = texture(uSkins, skinAt);
 float weather = lookNoise(vWorld.xz * 0.45 + vWorld.y * 0.6) * 0.6
@@ -105,11 +112,28 @@ if (abs(vLayer - ${skinLayer('banners').toFixed(1)}) < 0.5) {
 }
 vec3 worn = texel.rgb * tint * (0.84 + 0.3 * weather);
 // Skin and tint multiply, which deepens colours; this brings them back to painted earth tones.
-diffuseColor.rgb = mix(vec3(dot(worn, vec3(0.3, 0.55, 0.15))), worn, 0.84) * 1.22;`;
+diffuseColor.rgb = mix(vec3(dot(worn, vec3(0.3, 0.55, 0.15))), worn, 0.84) * 1.22;
+if (charred > 0.0) {
+  vec3 coal = vec3(0.022, 0.019, 0.018) * (0.55 + 1.3 * texel.a);
+  diffuseColor.rgb = mix(diffuseColor.rgb, coal + diffuseColor.rgb * 0.05, charred);
+}
+// Fences, hay, crops, and whatever else stood about. Joined to the \`if\` above with an
+// \`else\`, this crashes the shader compiler of Direct3D, and all graphics with it.
+if (charred <= 0.0 && vPart.y < 0.5) {
+  float much = scorchAt(vWorld.xz);
+  if (isCrop() && vPart.x > ${PARTS.nearCrop}.0 - 0.5 && much > 0.25 + 0.5 * lookHash(floor(vWorld.xz * 5.0))) discard;
+  if (vPart.x < ${PARTS.ruin}.0 - 0.5) diffuseColor.rgb = scorched(diffuseColor.rgb, vWorld, much * 0.9);
+}`;
 
 /** Relief from the skin's alpha, then light from glass and fire. */
 const GLOW = /* glsl */ `
-if (vTint.a > 0.01) {
+if (vTint.a > 0.01 && vBurnt.w > 0.5) {
+  // Nobody lights a lamp any more. Behind the windows of a burning house there is fire.
+  float glass = smoothstep(0.3, 0.9, texel.a) * step(0.5, vPart.y);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012), smoothstep(0.05, 0.3, vBurnt.x) * glass);
+  float licks = lookNoise(vWorld.xz * 1.7 + vec2(vWorld.y * 1.4 - uTime * 3.4, uTime));
+  totalEmissiveRadiance += mix(vec3(1.9, 0.42, 0.05), vec3(3.6, 1.7, 0.4), licks) * glass * vBurnt.y * (0.35 + licks);
+} else if (vTint.a > 0.01) {
   roughnessFactor = 0.32;
   float flicker = 0.9 + 0.1 * sin(uTime * 9.0 + vWorld.x * 3.0) * sin(uTime * 5.3 + vWorld.z * 2.0);
   bool always = vTint.a > 0.95;
@@ -135,8 +159,23 @@ if (vTint.a > 0.01) {
   // A sliver of a face can have no direction at all, which would leave a black dot.
   if (!(dot(normal, normal) > 0.5)) normal = vec3(0.0, 0.0, 1.0);
   // Blades catch the light as the whole field does, not each by itself.
-  if (vPart.x > ${PARTS.farCrop}.0 - 0.5) normal = normalize(mix(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.75));
+  if (isCrop()) normal = normalize(mix(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.75));
+}
+if (emberEdge > 0.0 || charred > 0.2) {
+  // Wood goes on glowing in its cracks, more where the fire is eating.
+  float alive = lookNoise(vWorld.xz * 0.8 + vec2(uTime * 0.35, vWorld.y * 0.9 - uTime * 0.5));
+  float crack = smoothstep(0.62, 0.9, lookNoise(floor(vWorld.xz * 9.0) * 0.41 + floor(vWorld.y * 9.0) * 0.53));
+  float hot = max(emberEdge * 1.5, crack * charred * 0.8) * vBurnt.y * (0.35 + alive);
+  totalEmissiveRadiance += vec3(2.4, 0.5, 0.06) * hot;
 }`;
+
+/** How the shadows of a burning town are drawn: what has burnt away throws none. */
+export const BURN_SHADOW: DressOptions = {
+  vertexHead: `attribute vec4 aSkin; flat varying vec2 vPart; ${BURN_VERTEX_HEAD}`,
+  vertex: `vPart = aSkin.zw; ${BURN_VERTEX}`,
+  fragmentHead: `flat varying vec2 vPart; ${BURN_GLSL}`,
+  cut: 'burnDown(0.0);',
+};
 
 /** The building that is cut open, if any: where its middle and floor are, and its number (0 is none). */
 export const OPENED = {

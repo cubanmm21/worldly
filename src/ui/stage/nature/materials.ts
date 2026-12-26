@@ -310,6 +310,9 @@ export function grassSkin(
         float own = smoothstep(0.12, 0.26, (most - least) / max(most, 0.02));
         vec3 grown = mix(vRoot, vTip, smoothstep(0.0, 0.75, vHigh)) * mix(1.0, most * 1.5, smoothstep(0.0, 0.45, vHigh));
         diffuseColor.rgb = mix(grown, diffuseColor.rgb, own);
+        float much = scorchAt(vWorld.xz);
+        if (much > 0.3 + 0.5 * lookHash(floor(vWorld.xz * 3.0))) discard;
+        diffuseColor.rgb = scorched(diffuseColor.rgb, vWorld, much);
       }`,
     glow: `float leafy = 0.25 * vHigh; ${THROUGH_GLSL}`,
   });

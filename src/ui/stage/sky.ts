@@ -15,6 +15,7 @@ import {
   ShaderMaterial,
   SphereGeometry,
   Vector3,
+  Vector4,
 } from 'three';
 import type { Look } from './look';
 import type { Quality } from './quality';
@@ -167,6 +168,8 @@ export class Sky {
   readonly #sun = new DirectionalLight('#ffffff', 3);
   readonly #fill = new HemisphereLight('#ffffff', '#806040', 1);
   readonly #base = new AmbientLight('#ffffff', 0.12);
+  /** How grey the sky is after a fire, from 0 to 1. */
+  #pall = 0;
   readonly #dome: Mesh<SphereGeometry, ShaderMaterial>;
 
   constructor(look: Look) {
@@ -190,6 +193,7 @@ export class Sky {
           uSunDirection: { value: this.direction },
           uNight: look.uNight,
           uTime: look.uTime,
+          uFireWay: { value: new Vector4() },
         },
         vertexShader: /* glsl */ `
           varying vec3 vWay;
@@ -201,7 +205,7 @@ export class Sky {
         fragmentShader: /* glsl */ `
           varying vec3 vWay;
           uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uSunColour;
-          uniform vec3 uSunDirection; uniform float uNight; uniform float uTime;
+          uniform vec3 uSunDirection; uniform float uNight; uniform float uTime; uniform vec4 uFireWay;
           float h(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
           void main() {
             vec3 way = normalize(vWay);
@@ -209,10 +213,15 @@ export class Sky {
             vec3 colour = mix(uHorizon, uZenith, pow(up, 0.55));
             float glow = max(dot(way, normalize(uSunDirection)), 0.0);
             colour += uSunColour * (pow(glow, 12.0) * 0.22 + smoothstep(0.9993, 0.9997, glow) * 1.4) * mix(1.0, 0.5, uNight);
+            // A great fire shines on the underside of the clouds over it.
+            float toward = max(dot(normalize(way.xz + 0.0001), uFireWay.xy), 0.0);
+            float under = exp(-max(way.y, 0.0) * uFireWay.w) * pow(toward, 5.0) * uFireWay.z;
+            float pulse = 0.9 + 0.1 * sin(uTime * 2.3) * sin(uTime * 1.1);
+            colour += vec3(0.62, 0.17, 0.028) * under * pulse * mix(0.25, 1.0, uNight);
             // Stars sit in little cells of the sky and twinkle.
             vec3 cell = floor(way * 190.0);
             float star = step(0.9975, h(cell)) * smoothstep(0.05, 0.35, way.y);
-            colour += star * uNight * (0.55 + 0.45 * sin(uTime * 2.0 + h(cell + 3.0) * 40.0));
+            colour += star * uNight * (1.0 - min(1.0, under * 2.0)) * (0.55 + 0.45 * sin(uTime * 2.0 + h(cell + 3.0) * 40.0));
             gl_FragColor = vec4(colour, 1.0);
           }`,
       }),
@@ -263,9 +272,27 @@ export class Sky {
     blend('horizon', uniforms['uHorizon']?.value as Color);
     (uniforms['uSunColour']?.value as Color).copy(this.#sun.color);
 
+    if (this.#pall > 0) {
+      // Low cloud and smoke: no sun to speak of, and everything one grey.
+      const { pall } = EMBERS;
+      const light = 1 - 0.62 * nightAt(hour);
+      const much = this.#pall * 0.86;
+      this.#sun.intensity *= 1 - 0.8 * this.#pall;
+      this.#sun.color.lerp(SCRATCH.set(pall), much);
+      this.#fill.color.lerp(SCRATCH.set(pall), much);
+      this.#fill.groundColor.lerp(SCRATCH.set('#5c5a5a'), much);
+      for (const [name, dim] of [
+        ['uZenith', 0.62],
+        ['uHorizon', 0.86],
+      ] as const) {
+        const colour = uniforms[name]?.value as Color;
+        colour.lerp(SCRATCH.set(pall).multiplyScalar(dim * light), much);
+      }
+    }
+
     const look = this.#look;
     look.uHaze.value.copy(uniforms['uHorizon']?.value as Color);
-    look.uNight.value = 1 - smooth(4.8, 6.4, hour) * (1 - smooth(18.8, 20.6, hour));
+    look.uNight.value = nightAt(hour);
     look.uMist.value.set('#d9c79c').lerp(SCRATCH.set('#3c4568'), look.uNight.value * 0.85);
 
     // The shadow camera moves in whole pixels, or shadow edges would shimmer.
@@ -300,6 +327,30 @@ export class Sky {
     shadow.autoUpdate = !this.#wide && this.#frame % this.#every === 0;
   }
 
+  /** Takes what a great fire does to the sky: its glow from where `eye` is, and the grey of the morning after. */
+  burn(
+    fire: {
+      readonly strength: number;
+      readonly ash: number;
+      readonly middle: { readonly x: number; readonly z: number } | undefined;
+    },
+    eye: Vector3,
+  ): void {
+    this.#pall = fire.middle ? smooth(0, 1, fire.ash) : 0;
+    const way = this.#dome.material.uniforms['uFireWay']?.value as Vector4;
+    if (!fire.middle) return void way.set(0, 0, 0, 1);
+    const [dx, dz] = [fire.middle.x - eye.x, fire.middle.z - eye.z];
+    const far = Math.max(1, Math.hypot(dx, dz));
+    // From near by it stands high in the sky, from far away it is a low glow.
+    const near = 1 / (1 + (far / 420) ** 2);
+    way.set(
+      dx / far,
+      dz / far,
+      fire.strength * (0.35 + 0.9 * near) * EMBERS.glow,
+      3 + 9 * (1 - near),
+    );
+  }
+
   /** Takes the settings that concern shadows. */
   configure({ shadowPixels, shadowEvery }: Quality): void {
     this.#every = shadowEvery;
@@ -321,8 +372,14 @@ export class Sky {
   }
 }
 
+/** What a great fire leaves in the sky: the strength of its glow, and the grey of its smoke by day. */
+const EMBERS = { glow: 1, pall: '#a9a7a6' } as const;
 const SCRATCH = new Color();
 const AXES = { right: new Vector3(), up: new Vector3() };
+
+/** 0 by day, 1 at night, by the hour. */
+const nightAt = (hour: number): number =>
+  1 - smooth(4.8, 6.4, hour) * (1 - smooth(18.8, 20.6, hour));
 
 /** 0 below `from`, 1 above `to`, and a smooth curve between. */
 function smooth(from: number, to: number, value: number): number {
