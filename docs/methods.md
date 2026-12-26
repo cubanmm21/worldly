@@ -106,3 +106,13 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
   once and try many things on it.
 - Give a helper work with files of its own, and say which those are. Work that
   touches the same files, or that needs one eye for the look, stays in one pair of hands.
+
+## Fights, and anything else that is played from events
+
+- Test the showing against the rules: play whole fights with stand-in actors that only note
+  what they are told, and after every action compare what is shown with what core says
+  (`staging.test.ts`). It found nothing the day it was written, and will later.
+- Agree on the contract between the parts first (`actor.ts`, `view.ts`), with a stand-in for
+  each part that is not there yet. Then rules, movements, creatures, and controls can be built
+  at the same time, and the whole can be played long before they are done.
+- A mind that plays the hero as well (`decide`) lets a whole fight be watched in seconds.

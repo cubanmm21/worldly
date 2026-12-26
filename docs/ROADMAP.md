@@ -15,7 +15,7 @@ in progress. See [CLAUDE.md](../CLAUDE.md) for the workflow.
 | M0 | Foundation | Title screen, new game, one scene, save and load, installers on Releases | done |
 | M1 | A walk in the world | Create a character and walk a seamless 3D world of generated settlements, with fog of war, people, and encounters | in progress |
 | M2 | Survive | Food, water, sleep, mood; items, money, and shops; living as a [fugitive](design/ashfield.md#the-fugitive) | todo |
-| M3 | Fight | Turn-based tactical combat in the world itself: cover, height, shoving, breakables, fire; injuries and medicine; then a pass over fighting movements, such as hit reactions | todo |
+| M3 | Fight | Turn-based tactical combat in the world itself: cover, height, shoving, breakables, fire; injuries and medicine; then a pass over fighting movements, such as hit reactions | in progress |
 | M4 | Companions | Generated recruits with stories, party, relationships, [remarks](design/narrative.md#remarks-short-words-above-a-head) on the road, permanent death | todo |
 | M5 | Work | Context-aware quests offered by settlements, and the secret questlines of Jake and Christian ([people.md](design/people.md)) | todo |
 | M6 | The Company | Founding a company, hero roster, paid missions, resurrection | todo |
@@ -71,6 +71,24 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-14 | The gear round: fine textures with relief, and modelled detail, on all armour, weapons, clothes, and accessories, for every class and background, near enough to admire (see [figures](design/figures.md#detail)). Goes before M1-11, whose uniforms are built from it. Armour, weapons, and shields are done; clothes, cloaks, jewellery, holders, and the body pass are left | M1-09 | in progress |
 | M1-15 | Movement and bearing: weapons drawn and put away, stances by class and gear, small idle movements, living eyes, and looking at what matters (see [figures](design/figures.md#carried-drawn-and-at-rest)); short remarks in bubbles for townsfolk, landmarks, and the lone hero (see [narrative](design/narrative.md#remarks-short-words-above-a-head)). The dogs go first, now (part 1 of the plan); people right after M1-14, and their remarks are in. | M1-14 | in progress |
 | M1-13 | The night Ashfield burns, the end of every campaign's introduction: the stranger, the shot from the hill, the burning village and what can be saved from it, the survivors' town, and the warrant (see [Ashfield](design/ashfield.md#the-night-ashfield-burns)). Goes before M1-10 | M1-08, M1-11 | todo |
+
+## M3: Fight
+
+Begun before M2 at the owner's wish (2026-12-26). See [combat](design/combat.md).
+**When M3-01 to M3-06 are in, the run stops**: the owner and the assistant go through the
+whole game together and decide what needs review and polish before anything new is begun.
+
+| ID | Task | Depends on | Status |
+|---|---|---|---|
+| M3-01 | The rules of a fight: turns, movement, sight, cover, height, shoving, damage, minds for the enemies | M1-05 | done |
+| M3-02 | Fights in the world: bands of enemies on the road and in the wild, beginning, aiming, playing out, and ending a fight | M3-01 | done |
+| M3-03 | The controls of a fight: order of turns, actions, odds at the pointer, how it ended | M3-01 | done |
+| M3-04 | Fighting movements for people: blows by weapon, being hit, blocking, falling, dying | M3-01 | done |
+| M3-05 | Enemies: wolves, scrattlings, bandits | M3-01 | done |
+| M3-06 | Injuries that weaken and heal, binding them, and the death of the hero | M3-02 | done |
+| M3-07 | Things that break, fire, and other surfaces; throwing | M3-02 | todo |
+| M3-08 | Abilities for the Scholar, the Ranger, and the Wanderer: today only the Fighter has one of their own, so the Scholar and the Wanderer are weak alone | M3-02 | todo |
+| M3-09 | Tuning with the robot, and the detail pass | M3-07, M3-08 | todo |
 
 ## Later (unscheduled)
 
