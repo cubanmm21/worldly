@@ -48,21 +48,26 @@ downed. Cloaks, hair, and belt charms swing with movement.
 
 ## Bodies and layered armour
 
-The owner's direction, 2026-12-26. To build next:
+The owner's direction, 2026-12-26.
 
-- **Every piece is shaped from the wearer's own measurements**, never from a
-  fixed size, so that it fits any race, build, and form by itself. Feminine
-  bodies have a clear bust, waist, hips, and thighs, and armour follows them.
-- **Outfits are worn in layers**, from the skin outward, and each shows where
-  the one above leaves off:
+- **Every piece is shaped from the wearer's own measurements** (`measure`),
+  never from a fixed size, so it fits any race, build, and form by itself.
+  Feminine bodies have a clear bust, waist, hips, and thighs. Cloth follows
+  the bust; thick layers and armour bridge it in one curve (`bustAt`).
+- **Outfits are worn in layers**, from the skin outward (`OUTFIT_LAYERS`):
 
-| Layer | Examples |
+| Slot | Pieces |
 |---|---|
-| Base | Shirt and hose, under-suit, robe |
-| Padding | Gambeson, leather jerkin |
-| Armour | Mail, scale, lamellar, plate |
-| Fastening | Straps, belts, cords |
-| Over | Surcoat, over-robe, cloak |
+| `body` | Tunic, dress, robe, kimono, deel, doublet, long coat, under-suit |
+| `padding` | Gambeson, leather jerkin, mail (so plate can go over it) |
+| `armour` | Scale, plate, lamellar, samurai armour |
+| `straps` | Harness, baldric |
+| `over` | Surcoat, over-robe. Cloaks go on the back |
 
-  Samurai armour is the first full example: the under-suit covers the body and
-  shows between the lacquered plates.
+- **A piece makes only itself**, and gives its sizes as if on bare skin. It is
+  handed a body *already wearing* the layers beneath (`wearing`), so any
+  layers can be combined without special cases. A layer with another closed
+  over it is pressed flatter and hides its belt. Skirts are never narrower
+  than those beneath them.
+- To check a fit: `gallery.html?show=fit&wear=samurai,robe` shows clothes on
+  seven bodies, from the smallest to the tallest.

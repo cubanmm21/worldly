@@ -4,7 +4,17 @@
  *
  * Depends on: body.ts, paint.ts, piece.ts, sculpt.ts.
  */
-import { band, bustAt, hangTorso, skirt, sleeves, torso, torsoAt, type Measures } from '../body';
+import {
+  band,
+  bustAt,
+  hangTorso,
+  offSkin,
+  skirt,
+  sleeves,
+  torso,
+  torsoAt,
+  type Measures,
+} from '../body';
 import {
   cloth,
   leather,
@@ -49,7 +59,7 @@ export function strip(
 /** A point on the clothed torso at a height and angle. */
 export function onBody(m: Measures, y: number, angle: number, grow: number): Point {
   const [x, high, z] = ringPoint(torsoAt(m, y, grow), angle);
-  return [x, high, z > 0 ? z + bustAt(m, x, y, grow) : z];
+  return [x, high, z > 0 ? z + bustAt(m, x, y, offSkin(m, grow)) : z];
 }
 
 /** A buckle at the front of a belt. */
@@ -168,8 +178,9 @@ export function undershirt({ sculpt: s, body: m, person }: Workshop): void {
 const tunic: Piece = {
   colours: ['#a8472f', '#e2c078', '#6e4526'],
   bulk: 0.012,
+  flare: 0.15,
   hides: ['arms'],
-  make: ({ sculpt: s, body: m, person }, colours) => {
+  make: ({ sculpt: s, body: m, person, covered }, colours) => {
     const [main, trim, strap] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#6e4526'];
     const flesh = skinRamp(person.skin);
     const edge = ramp(trim);
@@ -200,7 +211,7 @@ const tunic: Piece = {
         hem: { colour: trim, pixels: 3 },
       }),
     });
-    belt(s, m, 0.018, strap);
+    if (!covered) belt(s, m, 0.018, strap);
   },
 };
 
@@ -210,7 +221,7 @@ const dress: Piece = {
   bulk: 0.01,
   hides: ['arms'],
   flare: 0.24,
-  make: ({ sculpt: s, body: m, person }, colours) => {
+  make: ({ sculpt: s, body: m, person, covered }, colours) => {
     const [main, trim] = [pick(colours, 0), pick(colours, 1)];
     const flesh = skinRamp(person.skin);
     const edge = ramp(trim);
@@ -261,7 +272,8 @@ const dress: Piece = {
         },
       }),
     });
-    band(s, m, { painter: plain(trim, 0.6), y: 0.95, high: 0.03, grow: 0.012, dip: 0.02 });
+    if (!covered)
+      band(s, m, { painter: plain(trim, 0.6), y: 0.95, high: 0.03, grow: 0.012, dip: 0.02 });
   },
 };
 
@@ -271,7 +283,7 @@ const robe: Piece = {
   bulk: 0.018,
   hides: ['arms'],
   flare: 0.15,
-  make: ({ sculpt: s, body: m, person }, colours) => {
+  make: ({ sculpt: s, body: m, person, covered }, colours) => {
     const [main, trim, sash] = [pick(colours, 0), pick(colours, 1), colours[2] ?? pick(colours, 1)];
     const flesh = skinRamp(person.skin);
     const edge = ramp(trim);
@@ -310,13 +322,15 @@ const robe: Piece = {
         },
       }),
     });
-    band(s, m, {
-      painter: cloth(sash, { folds: 9, depth: 0.4 }),
-      y: 0.955,
-      high: 0.075,
-      grow: 0.02,
-    });
-    tail(s, m, sash, 0.075, 0.955);
+    if (!covered) {
+      band(s, m, {
+        painter: cloth(sash, { folds: 9, depth: 0.4 }),
+        y: 0.955,
+        high: 0.075,
+        grow: 0.02,
+      });
+    }
+    if (!covered) tail(s, m, sash, 0.075, 0.955);
     collar(s, cloth(trim, { folds: 2 }), { open: 0.45 });
   },
 };
@@ -390,11 +404,31 @@ function kimonoSleeves(s: Sculpt, m: Measures, main: string, trim: string): void
   }
 }
 
+/** The bow of a wide sash, behind. */
+function bow(s: Sculpt, m: Measures, colour: string): void {
+  const back = -(torsoAt(m, 0.99, 0.02).back ?? 0.1);
+  const silk = cloth(colour, { folds: 2 });
+  for (const side of [-1, 1]) {
+    s.ball([side * 0.05, 1.0, back - 0.02], [0.055, 0.036, 0.026], {
+      hang: 'spine',
+      patch: patch(10, 6, silk),
+      around: 8,
+      rows: 4,
+    });
+  }
+  s.ball([0, 0.99, back - 0.03], [0.022, 0.03, 0.022], {
+    hang: 'spine',
+    patch: patch(5, 5, silk),
+    around: 6,
+    rows: 4,
+  });
+}
+
 /** A wrapped kimono with a wide sash. */
 const kimono: Piece = {
   colours: ['#3f5a80', '#e8dcc0', '#8c3b46'],
   bulk: 0.014,
-  make: ({ sculpt: s, body: m, person }, colours) => {
+  make: ({ sculpt: s, body: m, person, covered }, colours) => {
     const [main, trim, obi] = [pick(colours, 0), pick(colours, 1), colours[2] ?? pick(colours, 1)];
     const flesh = skinRamp(person.skin);
     const edge = ramp(trim);
@@ -435,32 +469,19 @@ const kimono: Piece = {
         },
       }),
     });
-    band(s, m, {
-      painter: cloth(obi, {
-        folds: 5,
-        depth: 0.25,
-        over: (at, value) => (Math.abs(at.v - 0.5) < 0.1 ? tone(edge, value + 0.1, at, 0) : null),
-      }),
-      y: 0.985,
-      high: 0.115,
-      grow: 0.016,
-    });
-    // The bow of the sash, behind.
-    const back = -(torsoAt(m, 0.99, 0.02).back ?? 0.1);
-    for (const side of [-1, 1]) {
-      s.ball([side * 0.05, 1.0, back - 0.02], [0.055, 0.036, 0.026], {
-        hang: 'spine',
-        patch: patch(10, 6, cloth(obi, { folds: 2 })),
-        around: 8,
-        rows: 4,
+    if (!covered) {
+      band(s, m, {
+        painter: cloth(obi, {
+          folds: 5,
+          depth: 0.25,
+          over: (at, value) => (Math.abs(at.v - 0.5) < 0.1 ? tone(edge, value + 0.1, at, 0) : null),
+        }),
+        y: 0.985,
+        high: 0.115,
+        grow: 0.016,
       });
     }
-    s.ball([0, 0.99, back - 0.03], [0.022, 0.03, 0.022], {
-      hang: 'spine',
-      patch: patch(5, 5, cloth(obi, { folds: 2 })),
-      around: 6,
-      rows: 4,
-    });
+    if (!covered) bow(s, m, obi);
     collar(s, cloth(trim, { folds: 1, base: 0.66 }), { low: 1.31, high: 1.375, open: 0.75 });
   },
 };
@@ -471,7 +492,7 @@ const deel: Piece = {
   bulk: 0.018,
   hides: ['arms'],
   flare: 0.12,
-  make: ({ sculpt: s, body: m }, colours) => {
+  make: ({ sculpt: s, body: m, covered }, colours) => {
     const [main, trim] = [pick(colours, 0), pick(colours, 1)];
     const sash = colours[2] === '#6e4526' ? trim : (colours[2] ?? trim);
     const edge = ramp(trim);
@@ -508,14 +529,16 @@ const deel: Piece = {
         },
       }),
     });
-    band(s, m, {
-      painter: cloth(sash, { folds: 11, depth: 0.7 }),
-      y: 0.955,
-      high: 0.1,
-      grow: 0.022,
-      thick: 0.016,
-    });
-    tail(s, m, sash, -0.09, 0.95);
+    if (!covered) {
+      band(s, m, {
+        painter: cloth(sash, { folds: 11, depth: 0.7 }),
+        y: 0.955,
+        high: 0.1,
+        grow: 0.022,
+        thick: 0.016,
+      });
+    }
+    if (!covered) tail(s, m, sash, -0.09, 0.95);
     collar(s, plain(trim, 0.55), { low: 1.31, high: 1.388, wide: 0.07 });
   },
 };
@@ -526,7 +549,7 @@ const longCoat: Piece = {
   bulk: 0.022,
   hides: ['arms'],
   flare: 0.12,
-  make: ({ sculpt: s, body: m }, colours) => {
+  make: ({ sculpt: s, body: m, covered }, colours) => {
     const [main, vest, trim] = [pick(colours, 0), pick(colours, 1), pick(colours, 2)];
     const inner = ramp(vest);
     const edge = ramp(trim);
@@ -548,7 +571,7 @@ const longCoat: Piece = {
       waves: [0.01, 7],
       painter: cloth(vest, { folds: 8, salt: 19, hem: { colour: trim, pixels: 1 } }),
     });
-    belt(s, m, 0.014, '#4a3020', { high: 0.034 });
+    if (!covered) belt(s, m, 0.014, '#4a3020', { high: 0.034 });
     // The coat itself, open down the front.
     const open = (y: number): number => 0.36 + Math.max(0, y - 1.12) * 0.9;
     const rows = 9;
@@ -630,8 +653,9 @@ const longCoat: Piece = {
 const doublet: Piece = {
   colours: ['#93304a', '#e6bd5c'],
   bulk: 0.014,
+  flare: 0.24,
   hides: ['arms'],
-  make: ({ sculpt: s, body: m }, colours) => {
+  make: ({ sculpt: s, body: m, covered }, colours) => {
     const [main, trim] = [pick(colours, 0), pick(colours, 1)];
     const edge = ramp(trim);
     const main7 = ramp(main);
@@ -674,8 +698,55 @@ const doublet: Piece = {
       waves: [0.014, 9],
       painter: cloth(main, { folds: 12, depth: 0.9, salt: 18, hem: { colour: trim, pixels: 2 } }),
     });
-    belt(s, m, 0.016, '#4a3020', { high: 0.032 });
+    if (!covered) belt(s, m, 0.016, '#4a3020', { high: 0.032 });
     collar(s, plain(trim, 0.6), { high: 1.385, wide: 0.068, open: 0.3 });
+  },
+};
+
+/**
+ * A close suit worn under armour: crossed at the throat, bound at the wrists,
+ * and short enough to fight in. It shows wherever the plates leave off.
+ */
+const underSuit: Piece = {
+  colours: ['#3f4a68', '#e8dcc0', '#33302f'],
+  bulk: 0.012,
+  hides: ['arms'],
+  flare: 0.16,
+  make: ({ sculpt: s, body: m, person, covered }, colours) => {
+    const [main, trim, cord] = [pick(colours, 0), pick(colours, 1), colours[2] ?? '#33302f'];
+    const flesh = skinRamp(person.skin);
+    const edge = ramp(trim);
+    torso(s, m, {
+      grow: 0.012,
+      painter: drape(main, 12, (at, value) => {
+        const y = torsoY(at);
+        const x = (at.u - 0.5) * 2;
+        const left = (y - 1.12) * 0.42;
+        if (Math.abs(x) < left - 0.03) return tone(flesh, 0.6, at, 0.2);
+        if (Math.abs(x) < left + 0.03) return tone(edge, value + 0.08, at, 0);
+        return null;
+      }),
+    });
+    sleeves(s, m, {
+      to: 0.34,
+      grow: (d) => 0.014 + near(d, 0.22, 0.16) * 0.016,
+      painter: cloth(main, { folds: 4, depth: 0.9, salt: 31 }),
+    });
+    // Wrapped with cord from the forearm to the wrist.
+    sleeves(s, m, {
+      from: 0.32,
+      grow: 0.008,
+      rows: 3,
+      painter: (at) => tone(at.y % 2 ? ramp(cord) : ramp(main), 0.5 + at.v * 0.2, at, 0),
+    });
+    skirt(s, m, {
+      hem: 0.5,
+      flare: 0.055,
+      waves: [0.014, 9],
+      painter: cloth(main, { folds: 12, depth: 1, salt: 32, hem: { colour: trim, pixels: 1 } }),
+    });
+    if (!covered) belt(s, m, 0.018, cord);
+    collar(s, cloth(trim, { folds: 1, base: 0.66 }), { low: 1.31, high: 1.372, open: 0.7 });
   },
 };
 
@@ -688,4 +759,5 @@ export const CLOTHES: Readonly<Record<string, Piece>> = {
   deel,
   longCoat,
   doublet,
+  underSuit,
 };

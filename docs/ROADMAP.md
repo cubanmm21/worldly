@@ -64,6 +64,8 @@ Everything else in [CLAUDE.md](../CLAUDE.md) still applies.
 | M1-06 | The stage: the 3D world drawn with three.js, with a walking 3D character on a shared skeleton (see [figures](design/figures.md)), one camera from street to world map, lighting, plants, and buildings | M1-05 | in progress |
 | M1-07 | Life in the world: townsfolk, encounters, dialogue over the world, wild sites, and travel by map. The book screens are removed | M1-06 | in progress |
 | M1-08 | Starting the game: the menu over a living scene, campaigns, making a hero in 3D, the opening descent, and settings (see [starting](design/starting.md)). Go through the four friends' looks with the owner first (see [people](design/people.md)) | M1-07 | todo |
+| M1-09 | Physics and performance: research, measurements, and budgets (`docs/design/performance.md`); optimization and graphics settings; movement of hair, cloth, gear, grass, and small stones | M1-08 | todo |
+| M1-10 | Detail pass over every existing system, one at a time, by the standard in [CLAUDE.md](../CLAUDE.md#quality-bar): land and water, sky and light, plants, towns, figures and animation, animals, crowds, camera and controls, dialogue and scenes, clock and travel, saves, interface, and audio | M1-09 | todo |
 
 ## Later (unscheduled)
 

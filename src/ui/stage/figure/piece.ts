@@ -18,11 +18,14 @@ export type Hold = 'empty' | 'blade' | 'long' | 'pole' | 'bow' | 'shield' | 'tor
 /** What a piece is given to sculpt with. */
 export interface Workshop {
   readonly sculpt: Sculpt;
+  /** The wearer. For a layer of clothing, already wearing the layers beneath it. */
   readonly body: Measures;
   readonly person: Appearance;
   readonly outfit: Outfit;
   /** How far the clothes stand off the chest, so cloaks and straps lie on top. */
   readonly bulk: number;
+  /** Whether another layer closes over this one, hiding its belt and pressing it flat. */
+  readonly covered: boolean;
   /** The hand or finger side, for things held and rings. */
   readonly side: Side;
   /** Which belt hook this is (1 to 3), for things on the belt. */
@@ -37,10 +40,12 @@ export interface Piece {
   readonly colours: readonly string[];
   readonly hold?: Hold;
   readonly hair?: HairShown;
-  /** For body pieces: how far it stands off the chest, in metres. */
+  /** For layers: how far it stands off what is beneath, in metres. */
   readonly bulk?: number;
-  /** For body pieces: how far skirts spread behind for each metre below the hips. */
+  /** For layers: how far skirts spread for each metre below the hips. */
   readonly flare?: number;
+  /** For layers: worn open or narrow, so that what is beneath stays in view. */
+  readonly open?: boolean;
   /** Covers these parts completely, so they are not made at all. */
   readonly hides?: readonly ('arms' | 'hands' | 'ears' | 'face')[];
 }

@@ -45,12 +45,48 @@ export interface Measures {
   readonly thighs: number;
   /** Half the distance between the shoulder joints, in metres. */
   readonly shoulder: number;
+  /** How far the layers already worn stand off the skin, in metres; see `wearing`. */
+  readonly under: number;
+  /** How far the skirts already worn spread, for each metre below the hips. */
+  readonly spread: number;
+  /** Whether something is worn over this layer, pressing it flat. */
+  readonly pressed: boolean;
 }
+
+/** How much of its thickness a layer keeps with something over it. */
+export const PRESSED = 0.5;
+/** The widest a pressed sleeve can be, in metres off the arm. */
+const PRESSED_SLEEVE = 0.013;
+/** Layers stand off the arm less than off the chest, up to this many metres. */
+const MOST_ON_ARMS = 0.02;
+
+/**
+ * The body as the next layer finds it, already wearing one this thick. Pieces
+ * give sizes as if on bare skin; shaped on this body they lie on top of
+ * whatever is beneath, so any layers can be worn together.
+ */
+export function wearing(m: Measures, worn: { bulk?: number; flare?: number }): Measures {
+  return {
+    ...m,
+    under: m.under + (worn.bulk ?? 0) * (m.pressed ? PRESSED : 1),
+    spread: Math.max(m.spread, worn.flare ?? 0),
+  };
+}
+
+/** How far off the skin something `grow` metres thick lies, with the layers under it. */
+export const offSkin = (m: Measures, grow: number): number =>
+  m.under + (m.pressed ? grow * PRESSED : grow);
+
+/** How far the layers beneath stand off the arms. */
+export const offArm = (m: Measures): number => Math.min(m.under, MOST_ON_ARMS);
+
+/** Nothing worn yet. */
+const BARE = { under: 0, spread: 0, pressed: false } as const;
 
 const BUILD_SIZES: Readonly<
   Record<
     Appearance['build'],
-    Omit<Measures, 'bust' | 'thighs' | 'shoulder'> & { readonly wide: number }
+    Omit<Measures, 'bust' | 'thighs' | 'shoulder' | keyof typeof BARE> & { readonly wide: number }
   >
 > = {
   slight: { chest: 0.92, waist: 0.88, hips: 0.92, limbs: 0.88, belly: 0, wide: 0.172 },
@@ -74,9 +110,10 @@ const FEMININE = {
 /** The measures of a person. */
 export function measure({ build, form }: Appearance): Measures {
   const { wide, ...size } = BUILD_SIZES[build];
-  if (form === 'broad') return { ...size, bust: 0, thighs: 1, shoulder: wide };
+  if (form === 'broad') return { ...size, ...BARE, bust: 0, thighs: 1, shoulder: wide };
   return {
     ...size,
+    ...BARE,
     chest: size.chest * FEMININE.chest,
     waist: size.waist * FEMININE.waist,
     hips: size.hips * FEMININE.hips,
@@ -129,8 +166,13 @@ export function torsoRings(m: Measures): Ring[] {
   ];
 }
 
-/** The ring around the torso at a height, made larger by `grow` metres. */
+/** The ring around the torso at a height, for something `grow` metres thick over what is worn. */
 export function torsoAt(m: Measures, y: number, grow = 0): Ring {
+  return skinAt(m, y, offSkin(m, grow));
+}
+
+/** The ring around the bare torso at a height, made larger by `grow` metres. */
+function skinAt(m: Measures, y: number, grow = 0): Ring {
   const rings = torsoRings(m);
   let i = rings.findIndex((ring) => ring.y > y) - 1;
   if (i < 0) i = y < 0.8 ? 0 : rings.length - 2;
@@ -221,13 +263,14 @@ const BUST_ROWS = [1.085, 1.11, 1.13, 1.175, 1.195] as const;
 /** Makes a torso, or a garment that follows it. */
 export function torso(s: Sculpt, m: Measures, options: TorsoOptions): void {
   const { painter, finish, grow = 0, from = 0.74, to = 1.352, warp } = options;
-  const more = typeof grow === 'number' ? () => grow : grow;
+  const thick = typeof grow === 'number' ? () => grow : grow;
+  const more = (y: number): number => offSkin(m, thick(y));
   // The bust needs more rows to be round.
-  const shaped = [...torsoRings(m), ...(m.bust > 0 ? BUST_ROWS.map((y) => torsoAt(m, y)) : [])];
+  const shaped = [...torsoRings(m), ...(m.bust > 0 ? BUST_ROWS.map((y) => skinAt(m, y)) : [])];
   const inside = shaped
     .sort((a, b) => a.y - b.y)
     .filter((ring) => ring.y > from + 0.012 && ring.y < to - 0.012);
-  const rings = [torsoAt(m, from), ...inside, torsoAt(m, to)].map((ring) => {
+  const rings = [skinAt(m, from), ...inside, skinAt(m, to)].map((ring) => {
     const extra = more(ring.y);
     return {
       ...ring,
@@ -308,7 +351,9 @@ export interface SleeveOptions {
 /** Makes something that wraps both arms, such as sleeves. */
 export function sleeves(s: Sculpt, m: Measures, options: SleeveOptions): void {
   const { painter, finish, from = -0.036, to = 0.445, grow = 0, rows = 9, around = 10 } = options;
-  const more = typeof grow === 'number' ? () => grow : grow;
+  const thick = typeof grow === 'number' ? () => grow : grow;
+  const more = (down: number): number =>
+    offArm(m) + (m.pressed ? Math.min(PRESSED_SLEEVE, thick(down)) : thick(down));
   const worn = patch(around * 1.8, (to - from) * PIXELS.body * 1.1, painter, finish);
   const rings: Ring[] = [];
   for (let i = 0; i <= rows; i++) {
@@ -505,22 +550,19 @@ export interface SkirtOptions {
 
 /** Makes a skirt, the lower part of a robe, or the tails of a coat. */
 export function skirt(s: Sculpt, m: Measures, options: SkirtOptions): void {
-  const {
-    painter,
-    finish,
-    top = 0.96,
-    hem,
-    grow = 0.012,
-    flare,
-    open,
-    waves = [0.012, 7],
-  } = options;
+  const { painter, finish, top = 0.96, hem, grow = 0.012, open } = options;
+  // Folds are pressed nearly flat under another layer.
+  const loose = options.waves ?? [0.012, 7];
+  const waves = [m.pressed ? loose[0] * 0.3 : loose[0], loose[1]] as const;
+  // Never narrower than the skirts beneath.
+  const beneath = m.spread > 0 ? m.spread * Math.max(0, 0.87 - hem) + 0.006 : 0;
+  const flare = Math.max(options.flare, beneath);
   const long = top - hem;
   const { rows = Math.max(3, Math.round(long / 0.1)), around = 26 } = options;
   const waist = torsoAt(m, top, grow);
-  const usual = torsoAt(m, 0.87, grow + 0.008);
+  const usual = torsoAt(m, 0.87, grow + (m.spread > 0 ? 0.016 : 0.008));
   // Wide thighs push a skirt out from the hips down.
-  const thigh = HIP_WIDE + legSize(m, 0.76) * 0.96 + grow + 0.004;
+  const thigh = HIP_WIDE + legSize(m, 0.76) * 0.96 + offSkin(m, grow) + 0.004;
   const reach = thigh - flare * (0.11 / Math.max(0.11, 0.87 - hem));
   const hips = { ...usual, x: Math.max(usual.x, reach) };
   const swell = (y: number, from: number, wide: number): number => {

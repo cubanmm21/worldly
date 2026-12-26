@@ -107,10 +107,20 @@ export const raceLooksSchema = z
 /** How a race differs in body from the people around it. */
 export type RaceLooks = z.infer<typeof raceLooksSchema>;
 
+/**
+ * The layers of clothing on the body, from the skin outward: a base (a tunic,
+ * robe, or suit), padding (or mail, under plate), armour, straps, and
+ * something over it all. Cloaks go on the back.
+ */
+export const OUTFIT_LAYERS = ['body', 'padding', 'armour', 'straps', 'over'] as const;
+
+/** One layer of clothing on the body. */
+export type OutfitLayer = (typeof OUTFIT_LAYERS)[number];
+
 /** Every place on the body where something can be worn. */
 export const OUTFIT_SLOTS = [
   'head',
-  'body',
+  ...OUTFIT_LAYERS,
   'legs',
   'feet',
   'hands',
@@ -143,6 +153,10 @@ const slot = wornSchema.nullable();
 export const outfitSchema = z.object({
   head: slot,
   body: slot,
+  padding: slot,
+  armour: slot,
+  straps: slot,
+  over: slot,
   legs: slot,
   feet: slot,
   hands: slot,
@@ -194,7 +208,7 @@ const ALDERMARK: Folk = {
     ['#b98234', '#6b3a26'],
     ['#7d5538', '#cfae70'],
   ],
-  bodies: { broad: ['tunic', 'tunic', 'gambeson'], curved: ['dress', 'dress', 'tunic'] },
+  bodies: { broad: ['tunic', 'tunic', 'longCoat'], curved: ['dress', 'dress', 'tunic'] },
   heads: ['hood', 'feltCap', 'coifCap', '', ''],
   legs: 'hose',
   feet: 'shoes',
@@ -390,6 +404,10 @@ export function emptyOutfit(): Outfit {
   return {
     head: null,
     body: null,
+    padding: null,
+    armour: null,
+    straps: null,
+    over: null,
     legs: null,
     feet: null,
     hands: null,
@@ -412,7 +430,8 @@ const wear = (piece: string, ...colours: string[]): Worn => ({ piece, colours })
 const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => Partial<Outfit>>> = {
   fighter: (main) => ({
     head: wear('kettleHelm', IRON, LINEN),
-    body: wear('gambeson', main, LEATHER),
+    body: wear('tunic', '#c9b48a', main, LEATHER),
+    padding: wear('gambeson', main, LEATHER),
     legs: wear('hose', '#5a5048'),
     feet: wear('boots', LEATHER),
     hands: wear('gloves', LEATHER),
@@ -423,7 +442,9 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   }),
   ranger: (main, second) => ({
     head: wear('hood', '#4f6638', '#a9803c'),
-    body: wear('tunic', '#8a6a3e', '#4f6638', LEATHER),
+    body: wear('tunic', '#4f6638', '#a9803c', LEATHER),
+    padding: wear('jerkin', '#8a6a3e', LEATHER),
+    straps: wear('baldric', DARK_LEATHER, BRASS),
     legs: wear('hose', '#5a4a34'),
     feet: wear('boots', LEATHER),
     hands: wear('bracers', LEATHER, second),
@@ -492,7 +513,9 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   }),
   guardian: (main, second) => ({
     head: wear('greatHelm', STEEL, BRASS),
-    body: wear('plate', STEEL, main, second),
+    body: wear('tunic', main, second),
+    padding: wear('mail', STEEL, second),
+    armour: wear('plate', STEEL, second),
     legs: wear('greaves', STEEL, '#4a4440'),
     feet: wear('sabatons', STEEL),
     hands: wear('gauntlets', STEEL, LEATHER),
@@ -501,7 +524,9 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   }),
   reaver: (main) => ({
     head: wear('norseHelm', '#5a5652', IRON),
-    body: wear('mail', '#5a5652', main, DARK_LEATHER),
+    body: wear('tunic', main, '#6b5a48'),
+    padding: wear('mail', '#5a5652', IRON),
+    straps: wear('harness', DARK_LEATHER, IRON),
     legs: wear('trousers', '#4a4038', DARK_LEATHER),
     feet: wear('furBoots', DARK_LEATHER, '#6b5a48'),
     hands: wear('bracers', DARK_LEATHER, IRON),
@@ -512,7 +537,9 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   }),
   outrider: (_main, second) => ({
     head: wear('feltCap', '#6b4a34', '#e6dcc0'),
-    body: wear('gambeson', '#7a6a44', LEATHER),
+    body: wear('deel', '#7a6a44', second),
+    padding: wear('jerkin', LEATHER, DARK_LEATHER),
+    straps: wear('baldric', DARK_LEATHER, BRASS),
     legs: wear('trousers', '#5a4a34', LEATHER),
     feet: wear('boots', LEATHER, second),
     hands: wear('bracers', LEATHER, BRASS),
@@ -523,7 +550,9 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   }),
   warden: (_main, second) => ({
     head: wear('hood', '#3f4f3c', '#8a7a4a'),
-    body: wear('lamellar', LEATHER, '#4f6638', second),
+    body: wear('tunic', '#4f6638', second),
+    armour: wear('scale', LEATHER, '#a9803c'),
+    straps: wear('harness', DARK_LEATHER, BRASS),
     legs: wear('trousers', '#4a4a34', LEATHER),
     feet: wear('furBoots', LEATHER, '#7a6a50'),
     hands: wear('bracers', LEATHER, IRON),
@@ -535,6 +564,7 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   sage: (_main, second) => ({
     head: wear('circlet', '#b9bfc4', '#5a7aa8'),
     body: wear('robe', '#4a4568', second, '#8a7aa0'),
+    over: wear('overRobe', '#33344a', '#b9bfc4'),
     legs: wear('hose', '#3a3440'),
     feet: wear('shoes', DARK_LEATHER),
     back: wear('cloak', '#33344a', second),
@@ -557,7 +587,9 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   }),
   shadow: () => ({
     head: wear('hood', '#2f2d3a', '#4a4660'),
-    body: wear('gambeson', '#3a3644', DARK_LEATHER),
+    body: wear('underSuit', '#3a3644', '#4a4660', '#2c2a32'),
+    padding: wear('jerkin', '#33282a', '#4a4660'),
+    straps: wear('harness', '#5a4640', IRON),
     legs: wear('hose', '#2c2a32'),
     feet: wear('boots', '#33282a'),
     hands: wear('gloves', '#33282a'),
@@ -581,6 +613,7 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   herald: (main, second) => ({
     head: wear('feltCap', main, '#f0e4c4'),
     body: wear('doublet', main, second),
+    over: wear('surcoat', main, second, BRASS),
     legs: wear('hose', second),
     feet: wear('boots', LEATHER),
     hands: wear('gloves', '#d8bd8c'),
@@ -592,7 +625,9 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   }),
   knight: (main, second) => ({
     head: wear('coif', STEEL, BRASS),
-    body: wear('plate', STEEL, main, second),
+    body: wear('tunic', main, second),
+    padding: wear('mail', STEEL, BRASS),
+    armour: wear('plate', STEEL, second),
     legs: wear('greaves', STEEL, '#5a4c44'),
     feet: wear('sabatons', STEEL),
     hands: wear('gauntlets', STEEL, LEATHER),
@@ -603,7 +638,9 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   }),
   huskarl: (main) => ({
     head: wear('norseHelm', IRON, BRASS),
-    body: wear('mail', IRON, main, LEATHER),
+    body: wear('tunic', main, '#e2d2a6'),
+    padding: wear('mail', IRON, BRASS),
+    straps: wear('baldric', LEATHER, BRASS),
     legs: wear('trousers', '#6a5a48', LEATHER),
     feet: wear('furBoots', LEATHER, '#a58a68'),
     hands: wear('bracers', LEATHER, BRASS),
@@ -616,7 +653,8 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   }),
   samurai: (main) => ({
     head: wear('kabuto', '#3a3238', main === '#8c3b46' ? main : '#a83a34', BRASS),
-    body: wear('samuraiArmour', '#a83a34', '#33302f', BRASS, '#3f4a68'),
+    body: wear('underSuit', '#3f4a68', '#e8dcc0', '#33302f'),
+    armour: wear('samuraiArmour', '#a83a34', '#33302f', BRASS, '#e8dcc0'),
     legs: wear('greaves', '#3a3238', '#3f4a68'),
     feet: wear('sandals', '#c9aa6a', '#e8dcc0'),
     hands: wear('bracers', '#3a3238', BRASS),
@@ -638,7 +676,9 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   }),
   faris: (main, second) => ({
     head: wear('turban', '#efe4c8', '#2f7a80', BRASS),
-    body: wear('lamellar', BRASS, '#2f6f86', '#efe4c8'),
+    body: wear('underSuit', '#2f6f86', '#efe4c8', BRASS),
+    padding: wear('mail', '#b9bfc4', BRASS),
+    armour: wear('scale', BRASS, '#8a4a2a'),
     legs: wear('trousers', '#efe4c8', second),
     feet: wear('boots', '#8a4a2a'),
     hands: wear('bracers', BRASS, '#2f6f86'),
@@ -649,7 +689,8 @@ const CLASS_OUTFITS: Readonly<Record<string, (main: string, second: string) => P
   }),
   keshik: (main, second) => ({
     head: wear('furHat', '#9a3c2c', '#6b4a34', BRASS),
-    body: wear('lamellar', '#8a5638', '#33688c', second),
+    body: wear('deel', '#33688c', second),
+    armour: wear('lamellar', '#8a5638', second),
     legs: wear('trousers', '#5a4636'),
     feet: wear('boots', LEATHER, second),
     hands: wear('bracers', LEATHER, BRASS),

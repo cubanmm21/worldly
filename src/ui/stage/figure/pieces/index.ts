@@ -6,24 +6,28 @@
  */
 import type { OutfitSlot } from '../../../../core/appearance';
 import type { Piece } from '../piece';
-import { ARMOUR } from './armour';
+import { ARMOUR, PADDING } from './armour';
 import { BACKS } from './backs';
 import { CLOTHES } from './clothes';
 import { HEADWEAR } from './headwear';
 import { FOOTWEAR, HANDWEAR, LEGWEAR } from './limbs';
 import { BELT_THINGS, NECK_THINGS, RINGS } from './trinkets';
+import { OVERS, STRAPS } from './overs';
 import { SHIELDS, WEAPONS } from './weapons';
 
 /** A set of pieces, by id. */
 type Shelf = Readonly<Record<string, Piece>>;
 
-const BODIES: Shelf = { ...CLOTHES, ...ARMOUR };
 const HELD: Shelf = { ...WEAPONS, ...SHIELDS };
 
 /** Every piece that fits each slot. */
 export const PIECES: Readonly<Record<OutfitSlot, Shelf>> = {
   head: HEADWEAR,
-  body: BODIES,
+  body: CLOTHES,
+  padding: PADDING,
+  armour: ARMOUR,
+  straps: STRAPS,
+  over: OVERS,
   legs: LEGWEAR,
   feet: FOOTWEAR,
   hands: HANDWEAR,

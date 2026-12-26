@@ -4,7 +4,7 @@
  * - ?show=figure&class=knight&pose=ready: one figure. Any slot can be
  *   changed, for example &head=greatHelm&mainHand=mace, or left empty with
  *   &head=none. &pose=all shows every pose side by side. &culture=, &folk=1 (townsfolk), and &seed= choose who it is.
- * - ?show=fit&wear=plate,mail: clothes, one kind in each row, on bodies of every build.
+ * - ?show=fit&wear=robe,samurai: a base garment or a class's layers in each row, on bodies of every build.
  *   &wear=none shows the bodies in their shirts, and &face= turns everyone.
  * - ?show=walk: one figure of each culture, walking or running on the spot.
  *
@@ -13,6 +13,7 @@
 import { Group } from 'three';
 import {
   emptyOutfit,
+  OUTFIT_LAYERS,
   OUTFIT_SLOTS,
   randomAppearance,
   startingOutfit,
@@ -24,6 +25,7 @@ import { Dice } from '../../../core/dice';
 import { seedRng } from '../../../core/rng';
 import type { Look } from '../look';
 import { Figure } from './figure';
+import { PIECES } from './pieces';
 import { ONCE, POSES, type Pose } from './poses';
 
 /** Something for the gallery to show. */
@@ -172,6 +174,15 @@ const BODIES = [
   ['broad', 'heavy', 80],
 ] as const;
 
+const CLASSES_AND_ADVANCED = new Set<string>([...CLASSES, ...ADVANCED].map(([id]) => id));
+
+/** Only the clothing layers of what a class wears. */
+function layersOfClass(id: string): Partial<Outfit> {
+  const culture = [...CLASSES, ...ADVANCED].find(([name]) => name === id)?.[1] ?? 'aldermark';
+  const outfit = startingOutfit(id, culture);
+  return Object.fromEntries(OUTFIT_LAYERS.map((layer) => [layer, outfit[layer]]));
+}
+
 /** Clothes on bodies of every shape, to see that they fit. */
 export function showFit(look: Look): Promise<Shown> {
   const query = new URLSearchParams(location.search);
@@ -182,7 +193,8 @@ export function showFit(look: Look): Promise<Shown> {
       const person = { ...someone('fit', 'aldermark', String(i)), form, build, height };
       const outfit: Outfit = {
         ...emptyOutfit(),
-        ...(piece === 'none' ? {} : { body: { piece, colours: [] } }),
+        ...(CLASSES_AND_ADVANCED.has(piece) ? layersOfClass(piece) : {}),
+        ...(piece in PIECES.body ? { body: { piece, colours: [] } } : {}),
       };
       const figure = new Figure(person, outfit, look);
       figure.group.position.set((i - (BODIES.length - 1) / 2) * 0.85, 0, row * -1.6);

@@ -93,6 +93,18 @@ A milestone is not done when its tests pass. Before marking it done:
   write it would.
 - Look at every new image at the size it is shown.
 
+**Every system gets a detail pass** (the owner's standard, 2026-12-26), whether
+it exists already or is new. It is not done until all four are:
+
+1. **Research.** Look up how the industry solves it, and write down in its
+   design doc what was chosen, what was not, and why.
+2. **Performance.** Measure it in the real game before and after, against the
+   budgets in `docs/design/performance.md`. Consider culling, detail by
+   distance, and memory, and give players a setting where machines differ.
+3. **Detail.** Look at it up close and in motion, and refine it until it holds
+   up at the nearest distance a player can see it from.
+4. **Proof.** Tests for its rules, and a play-through of it in the real app.
+
 ## Security rules
 
 - The Tauri app may only access its own save folder. Grant no other

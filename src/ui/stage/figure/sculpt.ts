@@ -283,8 +283,7 @@ export class Sculpt {
 
   /**
    * A tube along a path. `half` gives its half width and half thickness at
-   * `v`, from the start of the path (0) to its end (1). `side` is roughly the
-   * direction of its width.
+   * `v`, from the start of the path (0) to its end (1).
    */
   tube(
     path: readonly Point[],
@@ -292,7 +291,8 @@ export class Sculpt {
     options: ShapeOptions & {
       readonly around?: number;
       readonly rows?: number;
-      readonly side?: Point;
+      /** Roughly the direction of its width; for straps, by the place on the path. */
+      readonly side?: Point | ((at: Vector3, forward: Vector3) => Vector3);
       readonly square?: number;
       readonly capped?: boolean;
     },
@@ -304,13 +304,13 @@ export class Sculpt {
       square = 2,
       capped = true,
     } = options;
-    const wide = new Vector3(...side);
     const frames = Array.from({ length: rows + 1 }, (_, r) => {
       const v = r / rows;
       const p = along(path, v);
       const forward = along(path, Math.min(1, v + 0.02))
         .sub(along(path, Math.max(0, v - 0.02)))
         .normalize();
+      const wide = typeof side === 'function' ? side(p, forward) : new Vector3(...side);
       const x = wide.clone().addScaledVector(forward, -wide.dot(forward)).normalize();
       return { p, x, z: new Vector3().crossVectors(x, forward), v };
     });

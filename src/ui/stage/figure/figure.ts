@@ -22,14 +22,26 @@ import {
   type DataTexture,
 } from 'three';
 import {
+  OUTFIT_LAYERS,
   OUTFIT_SLOTS,
   type Appearance,
   type Outfit,
+  type OutfitLayer,
   type OutfitSlot,
 } from '../../../core/appearance';
 import { dress, type Look } from '../look';
 import { hash } from '../random';
-import { bareHands, feet, hands, leggings, measure, sleeves, torso } from './body';
+import {
+  bareHands,
+  feet,
+  hands,
+  leggings,
+  measure,
+  sleeves,
+  torso,
+  PRESSED,
+  wearing,
+} from './body';
 import { beard, hair } from './hair';
 import { head } from './head';
 import { skin } from './paint';
@@ -87,6 +99,8 @@ export interface PlayOptions {
 /** Seconds to blend from one pose to the next, unless told otherwise. */
 const BLEND = 0.15;
 /** How fast people walk and run if nobody sets a speed, in metres a second. */
+/** How thick the shirt is that is worn under everything, in metres. */
+const SHIRT = 0.006;
 const USUAL_SPEED = { walk: 1.3, run: 3.6 } as const;
 
 /** A finished mesh and texture, shared by everyone who looks the same. */
@@ -107,14 +121,57 @@ function pieceIn(outfit: Outfit, slot: OutfitSlot): { piece: Piece; colours: str
   return { piece, colours: piece.colours.map((usual, i) => worn.colours[i] ?? usual) };
 }
 
+const isLayer = (slot: OutfitSlot): slot is OutfitLayer =>
+  (OUTFIT_LAYERS as readonly string[]).includes(slot);
+
+/** How thick all the layers worn are together, and how far their skirts spread. */
+function layersOf(outfit: Outfit): { bulk: number; flare: number } {
+  let [bulk, flare] = [0, 0.06];
+  let covered = false;
+  for (const slot of [...OUTFIT_LAYERS].reverse()) {
+    const piece = pieceIn(outfit, slot)?.piece;
+    const own = piece ? (piece.bulk ?? 0) : slot === 'body' ? SHIRT : 0;
+    bulk += covered ? own * PRESSED : own;
+    flare = Math.max(flare, piece?.flare ?? 0);
+    covered ||= piece !== undefined && !piece.open;
+  }
+  return { bulk, flare };
+}
+
+/** Puts on the layers from the skin outward, each shaped over the ones before. */
+function dressUp(shop: Workshop): void {
+  let { body } = shop;
+  OUTFIT_LAYERS.forEach((slot, i) => {
+    const found = pieceIn(shop.outfit, slot);
+    if (!found && slot !== 'body') return;
+    const covered = OUTFIT_LAYERS.slice(i + 1).some((above) => {
+      const over = pieceIn(shop.outfit, above);
+      return over !== null && !over.piece.open;
+    });
+    const layer = { ...shop, body: { ...body, pressed: covered }, covered };
+    if (found) found.piece.make(layer, found.colours);
+    else undershirt(layer);
+    body = wearing(layer.body, found?.piece ?? { bulk: SHIRT });
+  });
+}
+
 /** Sculpts a whole person. */
 function sculptPerson(rig: Rig, person: Appearance, outfit: Outfit): Sculpt {
   const sculpt = new Sculpt(rig);
   const body = measure(person);
   const worn = OUTFIT_SLOTS.map((slot) => ({ slot, found: pieceIn(outfit, slot) }));
   const hidden = new Set(worn.flatMap(({ found }) => found?.piece.hides ?? []));
-  const bulk = pieceIn(outfit, 'body')?.piece.bulk ?? 0.006;
-  const shop: Workshop = { sculpt, body, person, outfit, bulk, side: 'R', hook: 0 };
+  const { bulk } = layersOf(outfit);
+  const shop: Workshop = {
+    sculpt,
+    body,
+    person,
+    outfit,
+    bulk,
+    covered: false,
+    side: 'R',
+    hook: 0,
+  };
 
   const flesh = skin(person.skin);
   head(sculpt, person, !hidden.has('ears'));
@@ -127,10 +184,10 @@ function sculptPerson(rig: Rig, person: Appearance, outfit: Outfit): Sculpt {
   if (!hidden.has('hands')) hands(sculpt, body, bareHands(person.skin));
   if (!outfit.legs) leggings(sculpt, body, { painter: flesh });
   if (!outfit.feet) feet(sculpt, flesh, { sole: person.skin, thick: 0 });
-  if (!outfit.body) undershirt(shop);
+  dressUp(shop);
 
   for (const { slot, found } of worn) {
-    if (!found) continue;
+    if (!found || isLayer(slot)) continue;
     const side: Side = slot === 'offHand' || slot === 'ring2' ? 'L' : 'R';
     const hook = slot.startsWith('belt') ? Number(slot.slice(4)) : 0;
     found.piece.make({ ...shop, side, hook }, found.colours);
@@ -275,7 +332,7 @@ export class Figure {
     };
     const back = outfit.back?.piece ?? '';
     const cloaked = back === 'cloak' || back === 'furCloak' || back === 'capelet';
-    const { bulk = 0, flare = 0.06 } = pieceIn(outfit, 'body')?.piece ?? {};
+    const { bulk, flare } = layersOf(outfit);
     this.#sway = new Sway(
       bulk + (back === 'furCloak' ? 0.075 : cloaked ? 0.03 : 0),
       cloaked,
