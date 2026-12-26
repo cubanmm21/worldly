@@ -6450,13 +6450,7 @@
         },
         {
           "kind": "boarded",
-          "at": [8.4, 46.95],
-          "faces": [0, 1],
-          "variety": 4
-        },
-        {
-          "kind": "boarded",
-          "at": [-9.2, 46.95],
+          "at": [-10.2, 46.95],
           "faces": [0, 1],
           "variety": 5
         },
@@ -6578,7 +6572,7 @@
         },
         {
           "id": "north-shutters",
-          "at": [8.4, 48.6],
+          "at": [-10.2, 48.6],
           "faces": [0, -1],
           "note": "Whoever looks at the nailed shutters."
         },
@@ -7508,13 +7502,13 @@
         },
         {
           "kind": "boarded",
-          "at": [17.36, 13.6],
+          "at": [17.3, 10.3],
           "faces": [-1, 0.02],
           "variety": 20
         },
         {
           "kind": "closed-notice",
-          "at": [16.2, 6.6],
+          "at": [16.6, 6.2],
           "faces": [-1, 0]
         },
         {
@@ -7971,7 +7965,7 @@
         },
         {
           "id": "granary-step",
-          "at": [16.4, 10.6],
+          "at": [15.4, 7.8],
           "faces": [-1, 0],
           "note": "The merchant before the empty store."
         },

@@ -22,16 +22,16 @@ const OLD_STONE: Coat = { skin: 'ashlar', tint: '#cfc6b0', low: 0.7 };
 const RUBBLE: Coat = { skin: 'rubble', tint: '#c9c0aa', low: 0.6 };
 const DARK: Coat = { skin: 'plain', tint: '#2a251e' };
 
-/** Length of one side of the bridge, and how far the ground falls beside it, in metres. */
-const BRIDGE = { long: 13, drop: 2.9 } as const;
+/** Length of one side of the bridge, how deep it is founded, and how high its arches spring, in metres. */
+const BRIDGE = { long: 13, foot: 0.6, spring: 0.9 } as const;
 /** The arches of one side: where the middle of each is, and its half width. */
 const ARCHES = [
-  [-3.7, 1.35],
-  [0, 1.75],
-  [3.7, 1.35],
+  [-4.2, 1.45],
+  [0, 2.05],
+  [4.2, 1.45],
 ] as const;
 /** How high an arch is over where it springs, for each metre of half its width. */
-const ARCH_RISE = 0.82;
+const ARCH_RISE = 0.95;
 
 /**
  * One side of an old stone bridge: a parapet on the road, and under it the wall
@@ -40,16 +40,27 @@ const ARCH_RISE = 0.82;
 const bridgeSide: Maker = (site) => {
   const { mason: m, rand } = site;
   const half = BRIDGE.long / 2;
-  // The road over it rises a little; the parapet follows it.
-  const deck = (x: number): number => site.ground(x, -0.9);
-  const spring = -BRIDGE.drop + 0.75;
+  // The road over it rises a little; the parapet follows the middle of it.
+  const deck = (x: number): number => site.ground(x, -2.75);
+  const bed = site.ground(0, 2);
+  const foot = bed - BRIDGE.foot;
+  const spring = bed + BRIDGE.spring;
   const wall = (a: number, b: number, ya: number, yb: number): void => {
-    m.quad([a, ya, 0.3], [b, yb, 0.3], [b, deck(b) + 0.1, 0.3], [a, deck(a) + 0.1, 0.3], OLD_STONE);
+    const top = 0.1;
+    m.polygon(
+      [
+        [a, ya, 0.3],
+        [b, yb, 0.3],
+        [b, deck(b) + top, 0.3],
+        [a, deck(a) + top, 0.3],
+      ],
+      OLD_STONE,
+    );
   };
   // Piers down to the bed, and between them what is over each arch.
   let pier = -half;
   for (const [at, wide] of ARCHES) {
-    wall(pier, at - wide, -BRIDGE.drop - 0.5, -BRIDGE.drop - 0.5);
+    wall(pier, at - wide, foot, foot);
     pier = at + wide;
     const steps = 12;
     const edge = (i: number): [number, number] => {
@@ -61,10 +72,19 @@ const bridgeSide: Maker = (site) => {
       wall(xa, xb, ya, yb);
     }
   }
-  wall(pier, half, -BRIDGE.drop - 0.5, -BRIDGE.drop - 0.5);
+  wall(pier, half, foot, foot);
   for (const [at, wide] of ARCHES) {
     // The arch goes back into the dark, and a ring of cut stones stands out around it.
-    m.box(at, -BRIDGE.drop - 0.4, -0.55, wide * 2 + 0.1, BRIDGE.drop + 0.1, 0.1, DARK, 'post');
+    m.box(
+      at,
+      foot,
+      -0.55,
+      wide * 2 + 0.1,
+      spring - foot + wide * ARCH_RISE + 0.1,
+      0.1,
+      DARK,
+      'post',
+    );
     const stones = 9;
     const on = (i: number, r: number): P3 => {
       const angle = (i / stones) * Math.PI;
@@ -81,7 +101,7 @@ const bridgeSide: Maker = (site) => {
       m.quad(p, q, [q[0], q[1], -0.5], [p[0], p[1], -0.5], RUBBLE);
     }
     for (const way of [-1, 1]) {
-      m.box(at + way * (wide + 0.22), -BRIDGE.drop - 0.5, 0.3, 0.42, 1.25, 0.5, OLD_STONE);
+      m.box(at + way * (wide + 0.2), foot, 0.3, 0.36, spring - foot, 0.5, OLD_STONE);
     }
   }
   // The parapet, in lengths, with one coping stone gone.
@@ -91,6 +111,8 @@ const bridgeSide: Maker = (site) => {
     const [mid, slope] = [(a + b) / 2, (deck(b) - deck(a)) / (b - a)];
     m.placed(mid, (deck(a) + deck(b)) / 2, 0, [1, slope, 0], [0, 1, 0], () => {
       m.box(0, -0.4, 0, b - a + 0.02, 1.12, 0.5, RUBBLE, 'noBottom');
+      // A kerb, over the edge of the earth that the road lies on.
+      m.box(0, -0.5, -0.86, b - a + 0.02, 0.54, 1.3, { ...OLD_STONE, tint: '#a89c86' }, 'noBottom');
       if (i !== 5) m.box(0, 0.72, 0, b - a - 0.03, 0.17, 0.66, OLD_STONE);
     });
   }
@@ -181,10 +203,10 @@ const boarded: Maker = (site) => {
     const y = 0.45 + i * 0.52;
     const tilt = (rand() - 0.5) * 0.24;
     const tint = darker('#b89c78', 0.85 + rand() * 0.25);
-    m.beam([-0.95, y - tilt, 0.05], [0.95, y + tilt, 0.05], 0.05, { skin: 'planks', tint }, 0.24);
+    m.beam([-0.95, y - tilt, 0.05], [0.95, y + tilt, 0.05], 0.24, { skin: 'planks', tint }, 0.05);
     m.detail(() => {
       for (const way of [-1, 1])
-        m.box(way * 0.8, y + way * tilt * 0.84, 0.09, 0.05, 0.05, 0.02, IRON);
+        m.box(way * 0.8, y + way * tilt * 0.84 - 0.14, 0.085, 0.05, 0.05, 0.02, IRON);
     });
   }
 };
@@ -337,8 +359,21 @@ const goat: Maker = (site) => {
   const grazes = !lies && site.chance(0.55);
   const size = site.between(0.82, 1.05);
   m.at(0, lies ? -0.36 * size : 0, 0, 0, () => {
-    m.box(0, 0.42 * size, -0.05, 0.3 * size, 0.34 * size, 0.82 * size, coat);
-    m.box(0, 0.4 * size, 0.24 * size, 0.33 * size, 0.38 * size, 0.28 * size, coat);
+    // Body, chest, and belly, from tail to shoulders.
+    m.placed(0, 0.62 * size, -0.44 * size, [1, 0, 0], [0, 0, 1], () =>
+      m.lathe(
+        [
+          [0.001, -0.03],
+          [0.13 * size, 0],
+          [0.175 * size, 0.1 * size],
+          [0.182 * size, 0.72 * size],
+          [0.13 * size, 0.84 * size],
+          [0.001, 0.88 * size],
+        ],
+        8,
+        coat,
+      ),
+    );
     if (!lies) {
       for (const x of [-0.1, 0.1]) {
         for (const z of [-0.36, 0.28]) m.box(x * size, 0, z * size, 0.075, 0.46 * size, 0.08, coat);
