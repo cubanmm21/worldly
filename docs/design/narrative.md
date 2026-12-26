@@ -67,8 +67,7 @@ in a bubble as they go. This is colour, never the story: whatever matters is
 said in dialogue.
 
 - **Who:** companions first (M4), the hero's own murmured thoughts when alone,
-  and townsfolk, who already greet the player this way (`greetings.json`,
-  `core/greeting.ts`). Remarks extend that, with more moments and speakers.
+  and townsfolk, whose greetings are remarks like any other.
 - **When:** a landmark or place of interest comes into view, a new land or town
   is entered, the weather turns, night falls, someone is hungry or hurt, an old
   place is seen again, after a fight, a dog does something, or it has simply been
@@ -84,6 +83,31 @@ said in dialogue.
   which fades by itself, is never clicked, and stays out of the way of names.
   Settings can turn remarks down or off, and set their size.
 - Data only: a line, its moment, conditions, and who may say it.
+
+**Built (M1-15):** the lone hero and townsfolk. The rules are in
+`src/core/remarks.ts`, the lines in `src/content/data/remarks.json`, and the
+bubble and the turning head in `src/ui/stage/speech.ts`.
+
+- **Moments:** greeted, a new land (told on reaching its first settlement), a new
+  place, an old place, hurt (half of full health lost), a dog and what it is doing, a
+  sight ahead, nightfall, morning, two townsfolk standing together (one line and an
+  answer), and quiet. Weather, hunger, and "after a fight" wait until the game has
+  them.
+- **Who decides:** the stage tells core which townsfolk and dogs are near, since only
+  the stage knows them, and core picks the line and the speaker.
+- **Pauses** run on time played, not slept: at least 90 seconds, and nearly three
+  minutes when nothing happens; "fewer" is about three times that. A stroll of a real
+  hour brings about 24 remarks, or 8 to 9 with "fewer". Dialogue makes it less.
+- **Not again** for twelve days of the game, over three hours of play. A greeting may
+  come back after one day.
+- **Dice of their own,** drawn from the seed and the number of remarks so far, so
+  that turning remarks off never changes what happens in a world.
+- **Greetings** answer the player, so they come at once, may be longer than ten
+  words, and stay when remarks are off.
+- The four friends, and others with dialogue, say nothing unasked.
+- **Companions (M4):** lines may already name `companion` as a speaker, with `who`
+  for their background, class, race, and traits. What they need is a place in
+  `happenings`.
 
 ## Checks
 
