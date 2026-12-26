@@ -49,6 +49,19 @@ took their place on 2026-12-26, on a **wholly uncovered world**:
 | Map, near | 3.6, 6.1 / 0.6, 1.0 | 4, 0.01 M |
 | Map, whole | 2.8, 5.4 / 0.6, 1.2 | 4, 0.01 M |
 
+**Soldiers**, 2026-12-26, on the same machine while it was busy with other work, so compare only
+within the table. "Soldiers" is the time spent on them each frame, usual and slowest 5%:
+
+| Scene | Without them: draws, triangles | With them | Soldiers |
+|---|---|---|---|
+| Camp, noon | 232, 0.68 M | 258, 0.79 M | 0.8, 1.1 ms |
+| Camp, night | 230, 0.67 M | 253, 0.78 M | 0.7, 1.3 ms |
+| Village, noon | 257, 0.89 M | 272, 0.99 M | 0.8, 1.0 ms |
+| Column of about 30 with two carts | not measured | 212, 0.52 M | 1.0, 1.3 ms |
+
+A named figure has 6,500 to 10,000 triangles (1,900 to 2,900 from afar), a soldier 5,200 to 6,800
+(1,600 to 2,000).
+
 - Surveying the whole world for the map takes about a second of work in all,
   spread over some 140 frames, and happens once per sitting.
 - Scrolling from the street to the map and back, three times over: usual frame
