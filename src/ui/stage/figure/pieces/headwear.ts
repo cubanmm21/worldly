@@ -1,8 +1,9 @@
 /**
  * Hats, hoods, and helmets.
  *
- * Depends on: skull.ts, fur.ts, models.ts, paint.ts, piece.ts, sculpt.ts.
+ * Depends on: three.js, skull.ts, fur.ts, models.ts, paint.ts, piece.ts, sculpt.ts.
  */
+import { Matrix4 } from 'three';
 import { headAt } from '../skull';
 import { partNames, partsOf } from '../models';
 import { frosted, furTrim, pelt } from '../fur';
@@ -16,6 +17,7 @@ import {
   plain,
   ramp,
   tone,
+  touched,
   type Painter,
 } from '../paint';
 import { moved, pick, turned, type Piece } from '../piece';
@@ -445,127 +447,29 @@ const greatHelm: Piece = {
   },
 };
 
-/** A ridged bowl with a flaring neck guard and a golden crest. */
+/** Halves that a helmet has on both sides are made for the wearer's left, and mirrored. */
+const KABUTO_PAIRS: readonly string[] = ['wing', 'horn'];
+
+/** A ridged and riveted bowl with a laced neck guard, wings that turn back, and golden horns. */
 const kabuto: Piece = {
   colours: ['#3a3238', '#a83a34', '#d0a044'],
   hair: 'none',
   hides: ['ears'],
   make: ({ sculpt: s }, colours) => {
-    const [iron, lace, gold] = [pick(colours, 0), pick(colours, 1), pick(colours, 2)];
-    const main = ramp(iron);
-    const cord = ramp(lace);
-    const bright = ramp(gold);
-    dome(s, iron, 0.028, 1.632, 1.812, (at) => {
-      if (at.y < 2) return tone(bright, 0.5 + at.y * 0.25, at, 0);
-      const rib = at.x % 5 === 0;
-      return tone(
-        main,
-        rib ? 0.95 : 0.4 + near(at.v, 0.55, 0.25) * 0.24 - (at.x % 5 === 1 ? 0.2 : 0),
-        at,
-        0.2,
-      );
-    });
-    s.ball([0, 1.815, -0.006], [0.026, 0.014, 0.026], {
-      hang: 'head',
-      patch: patch(6, 4, metal(gold, { base: 0.62 }), { metal: 1 }),
-      around: 8,
-      rows: 3,
-    });
-    // The neck guard: three flaring rows of laced plates, open at the face.
-    const guard = patch(
-      54,
-      6,
-      (at) => {
-        if (at.x < 1 || at.x >= at.w - 1) return tone(bright, 0.62, at, 0);
-        if (at.y === 5) return tone(main, 0.8, at, 0);
-        if (at.y === 0) return tone(main, 0.25, at, 0);
-        return tone(cord, 0.42 + at.y * 0.09 - (at.x % 2) * 0.18, at, 0);
-      },
-      { metal: 0.25 },
+    const lace = pick(colours, 1);
+    const silk = ramp(lace);
+    const twisted = touched(
+      (at) => tone(silk, (at.x + at.y) % 4 === 0 ? 0.26 : 0.62, at, 0),
+      (at) => ({ high: (at.x + at.y) % 4 === 0 ? 0 : 0.8 }),
     );
-    for (let i = 2; i >= 0; i--) {
-      const top = 1.638 - i * 0.056;
-      const open = 0.98 - i * 0.05;
-      s.surface(
-        18,
-        2,
-        (u, v) => {
-          const angle = Math.PI + (u - 0.5) * 2 * (Math.PI - open);
-          const wide = 0.17 + i * 0.026 + (1 - v) * 0.036;
-          return [Math.sin(angle) * wide, top - (1 - v) * 0.075, Math.cos(angle) * (wide + 0.004)];
-        },
-        { hang: 'head', patch: guard },
-      );
+    const put = partsOf(s, 'model.kabuto', [pick(colours, 0), lace, pick(colours, 2)]);
+    for (const name of partNames('model.kabuto')) {
+      put(name, 'head');
+      if (!KABUTO_PAIRS.includes(name)) continue;
+      s.within(new Matrix4().makeScale(-1, 1, 1), () => {
+        put(name, 'head');
+      });
     }
-    // Turned-back wings beside the brow.
-    const wing = patch(
-      7,
-      9,
-      (at) =>
-        at.x === 0 || at.y === 0 || at.x === 6 || at.y === 8
-          ? tone(bright, 0.62, at, 0)
-          : tone(cord, 0.5 + at.v * 0.2, at, 0),
-      { metal: 0.25 },
-    );
-    for (const side of [-1, 1]) {
-      s.surface(
-        3,
-        3,
-        (u, v) => {
-          const curl = u * 1.5;
-          return [
-            side * (0.15 + Math.sin(curl) * 0.055),
-            1.57 + v * 0.085 + u * 0.012,
-            0.1 + (1 - Math.cos(curl)) * -0.012 + u * 0.022,
-          ];
-        },
-        { hang: 'head', patch: wing },
-      );
-    }
-    // The peak over the brow.
-    s.surface(
-      10,
-      2,
-      (u, v) => {
-        const angle = (u - 0.5) * 2.1;
-        const out = (1 - v) * 0.05;
-        return [
-          Math.sin(angle) * (0.166 + out * 0.6),
-          1.64 - (1 - v) * 0.022,
-          Math.cos(angle) * (0.164 + out),
-        ];
-      },
-      {
-        hang: 'head',
-        patch: patch(
-          20,
-          4,
-          (at) => (at.y === 0 ? tone(bright, 0.7, at, 0) : tone(main, 0.5, at, 0)),
-          { metal: 0.6 },
-        ),
-      },
-    );
-    // Horns of gilt, rising from a small disc.
-    const horn = patch(5, 18, metal(gold, { base: 0.68 }), { metal: 1 });
-    for (const side of [-1, 1]) {
-      s.tube(
-        [
-          [side * 0.012, 1.672, 0.182],
-          [side * 0.07, 1.712, 0.2],
-          [side * 0.112, 1.79, 0.2],
-          [side * 0.112, 1.88, 0.185],
-          [side * 0.086, 1.945, 0.172],
-        ],
-        (v) => [0.024 * (1 - v * 0.72) * (v < 0.1 ? 0.8 : 1), 0.005],
-        { hang: 'head', patch: horn, rows: 9, around: 4, side: [0, 1, 0] },
-      );
-    }
-    s.ball([0, 1.684, 0.182], [0.027, 0.027, 0.012], {
-      hang: 'head',
-      patch: patch(6, 6, metal(gold, { base: 0.66 }), { metal: 1 }),
-      around: 8,
-      rows: 4,
-    });
     // Cords tied under the chin.
     for (const side of [-1, 1]) {
       s.tube(
@@ -575,10 +479,10 @@ const kabuto: Piece = {
           [side * 0.03, 1.365, 0.125],
           [0, 1.356, 0.126],
         ],
-        () => [0.0085, 0.0085],
+        () => [0.007, 0.007],
         {
           hang: 'head',
-          patch: patch(3, 12, plain(lace, 0.6)),
+          patch: patch(8, 72, twisted),
           rows: 5,
           around: 5,
           side: [0, 0, 1],
@@ -587,7 +491,7 @@ const kabuto: Piece = {
     }
     s.ball([0, 1.35, 0.128], [0.018, 0.016, 0.012], {
       hang: 'head',
-      patch: patch(4, 4, plain(lace, 0.6)),
+      patch: patch(14, 10, twisted),
       around: 6,
       rows: 3,
     });

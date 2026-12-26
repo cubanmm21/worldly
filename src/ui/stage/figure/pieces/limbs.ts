@@ -1,9 +1,10 @@
 /**
  * What is worn on legs, feet, and hands.
  *
- * Depends on: body.ts, paint.ts, piece.ts, skeleton.ts.
+ * Depends on: body.ts, models.ts, paint.ts, piece.ts, skeleton.ts.
  */
 import { feet, hands, leggings, legSize, sleeves } from '../body';
+import { partNames, partsOf } from '../models';
 import { cloth, fur, leather, metal, near, plain, ramp, tone, type Painter } from '../paint';
 import { pick, type Piece } from '../piece';
 import { patch } from '../sculpt';
@@ -143,17 +144,25 @@ const furBoots: Piece = {
   },
 };
 
-/** Straw sandals over split-toed socks. */
+/** Straw sandals, tied with rope over split-toed socks. Feet all have one size, so the model needs no fitting. */
 const sandals: Piece = {
   colours: ['#c9aa6a', '#e8dcc0'],
-  make: ({ sculpt, body }, colours) => {
+  make: ({ sculpt: s, body }, colours) => {
     const [straw, sock] = [pick(colours, 0), colours[1] ?? '#e8dcc0'];
-    const strap = ramp(straw);
+    const rope = ramp(straw);
     const white = cloth(sock, { folds: 2, depth: 0.3, base: 0.62 });
+    // Rope is wound twice around the ankle.
     const painter: Painter = (at) =>
-      at.y === 9 || at.y === 5 ? tone(strap, 0.4, at, 0) : white(at);
-    feet(sculpt, painter, { sole: straw });
-    leggings(sculpt, body, { from: 0.075, to: 0.19, grow: 0.008, rows: 3, painter: white });
+      at.v > 0.2 && at.v < 0.5
+        ? tone(rope, (at.y + at.x) % 3 === 0 ? 0.25 : 0.6, at, 0)
+        : white(at);
+    leggings(s, body, { from: 0.06, to: 0.19, grow: 0.0115, rows: 3, painter });
+    const put = partsOf(s, 'model.sandals', [straw, sock]);
+    for (const side of SIDES) {
+      s.within(legSpace(side), () => {
+        for (const name of partNames('model.sandals')) put(name, `foot${side}`);
+      });
+    }
   },
 };
 

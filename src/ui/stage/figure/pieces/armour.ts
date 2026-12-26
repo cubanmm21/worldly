@@ -1,13 +1,14 @@
 /**
  * Protection for the body, in two layers: padding (gambeson, leather jerkin,
- * and mail) and armour (scale, plate, lamellar, and samurai armour). Each
- * piece makes only itself, shaped over whatever is worn beneath it.
+ * and mail) and armour (scale and lamellar here; plate and samurai armour in
+ * files of their own). Each piece makes only itself, shaped over whatever is
+ * worn beneath it.
  *
- * Depends on: body.ts, paint.ts, piece.ts, sculpt.ts, skeleton.ts, clothes.ts.
+ * Depends on: body.ts, paint.ts, piece.ts, sculpt.ts, skeleton.ts, clothes.ts,
+ * plate.ts, samurai.ts.
  */
-import { armSize, band, hangSkirt, offArm, skirt, sleeves, torso, torsoAt } from '../body';
+import { armSize, offArm, skirt, sleeves, torso } from '../body';
 import {
-  cloth,
   leather,
   mail as mailPaint,
   MAIL_FINE,
@@ -18,11 +19,12 @@ import {
   type Dab,
   type Painter,
 } from '../paint';
-import { moved, pick, turned, type Piece } from '../piece';
+import { pick, type Piece } from '../piece';
 import { patch } from '../sculpt';
 import { armSpace, SIDES } from '../skeleton';
-import { belt, collar, onBody, strip, tail } from './clothes';
+import { belt, collar } from './clothes';
 import { plate } from './plate';
+import { samuraiArmour } from './samurai';
 
 const around = (at: Dab): number => Math.abs(at.u - 0.5) * 2;
 
@@ -262,127 +264,6 @@ const lamellar: Piece = {
       });
     }
     if (!covered) belt(s, m, 0.022, '#4a3020', { y: 0.955 });
-  },
-};
-
-/** Lacquered plates and bright lacing: cuirass, hanging skirts, and great square shoulder guards. */
-const samuraiArmour: Piece = {
-  colours: ['#a83a34', '#33302f', '#d0a044', '#e8dcc0'],
-  bulk: 0.022,
-  flare: 0.2,
-  make: ({ sculpt: s, body: m, covered }, colours) => {
-    const [lace, lacquer, gold, sash] = [
-      pick(colours, 0),
-      pick(colours, 1),
-      pick(colours, 2),
-      colours[3] ?? '#e8dcc0',
-    ];
-    const black = ramp(lacquer);
-    const cord = ramp(lace);
-    const bright = ramp(gold);
-    // Rows of dark plate showing under bands of upright lacing.
-    const laced: Painter = (at) => {
-      const down = at.y % 5;
-      const light = (at.v - 0.5) * 0.2 - near(around(at), 0.5, 0.1) * 0.1;
-      if (down === 4) return tone(black, 0.75 + light, at, 0);
-      if (down === 0) return tone(black, 0.3 + light, at, 0);
-      return tone(cord, 0.4 + down * 0.1 + light - (at.x % 2) * 0.16, at, 0);
-    };
-    const framed: Painter = (at) =>
-      at.x === 0 || at.x === at.w - 1 || at.y === 0 || at.y === at.h - 1
-        ? tone(bright, 0.6, at, 0)
-        : laced(at);
-
-    torso(s, m, {
-      from: 0.955,
-      to: 1.26,
-      grow: (y) => 0.014 + near(y, 1.1, 0.16) * 0.012,
-      finish: { metal: 0.25 },
-      painter: (at) => {
-        // A lacquered panel across the upper chest, with a crest.
-        const a = around(at);
-        if (at.y >= at.h - 1 || at.y === 0) return tone(bright, 0.62, at, 0);
-        if (at.v > 0.66 && a < 0.42) {
-          const crest = Math.hypot(a * 24, (at.v - 0.82) * 17);
-          if (crest < 2.3 && crest > 0.9) return tone(bright, 0.75, at, 0);
-          return tone(black, 0.42 + near(a, 0.2, 0.1) * 0.3, at, 0);
-        }
-        return laced(at);
-      },
-    });
-    for (const x of [-1, 1]) {
-      strip(
-        s,
-        [
-          onBody(m, 1.24, x * 0.5, 0.02),
-          onBody(m, 1.3, x * 0.85, 0.014),
-          onBody(m, 1.24, Math.PI - x * 0.5, 0.02),
-        ].map((p, i) => (i === 1 ? [x * 0.105, 1.338, 0] : p)),
-        0.022,
-        () => black[4] ?? null,
-        { thick: 0.01, rows: 8 },
-      );
-    }
-    // Splints on the forearm.
-    sleeves(s, m, {
-      from: 0.27,
-      grow: 0.005,
-      rows: 4,
-      finish: { metal: 0.5 },
-      painter: (at) => tone(black, at.x % 3 === 0 ? 0.12 : 0.5 + (at.y % 4 === 0 ? 0.3 : 0), at, 0),
-    });
-    // Seven hanging panels, each on the cloth bones below it.
-    const panel = patch(9, 15, framed, { metal: 0.25 });
-    for (let i = 0; i < 7; i++) {
-      const middle = (i / 7) * Math.PI * 2 + 0.0001;
-      const half = 0.4;
-      const top = torsoAt(m, 0.93, 0.016);
-      s.surface(
-        3,
-        4,
-        (u, v) => {
-          const angle = middle + (u - 0.5) * 2 * half;
-          const out = (1 - v) * Math.max(0.05, m.spread * 0.33);
-          return [
-            Math.sin(angle) * (top.x + 0.018 + out),
-            0.945 - (1 - v) * 0.33,
-            Math.cos(angle) * (top.z + 0.02 + out),
-          ];
-        },
-        { hang: hangSkirt, patch: panel },
-      );
-    }
-    // Great square shoulder guards.
-    const guard = patch(15, 16, framed, { metal: 0.25 });
-    for (const side of SIDES) {
-      s.within(
-        armSpace(side, m.shoulder)
-          .multiply(moved(0.014 + offArm(m) * 0.6, 0.035, 0))
-          .multiply(turned(0, 0, -0.08)),
-        () => {
-          s.surface(
-            6,
-            5,
-            (u, v) => {
-              const z = (u - 0.5) * 0.225;
-              const bend = 0.058 - Math.pow(Math.abs(u - 0.5) * 2, 2) * 0.03;
-              const top = Math.max(0, v - 0.8) * 5;
-              return [bend + (1 - v) * 0.018 - top * 0.035, 0.03 - (1 - v) * 0.24 + top * 0.01, z];
-            },
-            { hang: `upperArm${side}`, patch: guard },
-          );
-        },
-      );
-    }
-    if (!covered) {
-      band(s, m, {
-        painter: cloth(sash, { folds: 12, depth: 0.7 }),
-        y: 0.942,
-        high: 0.055,
-        grow: 0.02,
-      });
-      tail(s, m, sash, 0.0, 0.94);
-    }
   },
 };
 
