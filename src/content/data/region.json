@@ -1,0 +1,25 @@
+{
+  "$schema": "./region.schema.json",
+  "region": [
+    {
+      "id": "prologue",
+      "ring": [
+        [-900, -640],
+        [420, -640],
+        [460, -300],
+        [450, 60],
+        [330, 330],
+        [120, 560],
+        [-330, 680],
+        [-620, 560],
+        [-900, 360]
+      ],
+      "liftedBy": "prologue-over",
+      "lines": [
+        "I should turn back, before I miss my chance.",
+        "Not that way. Not yet.",
+        "Leave now, and it is all decided without me."
+      ]
+    }
+  ]
+}

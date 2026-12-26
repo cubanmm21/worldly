@@ -11,11 +11,7 @@
 import { it } from 'vitest';
 import { gameData } from '../src/content/gameData';
 import { TEMPLATE_SEED } from '../src/core/handwork';
-import { landOf, outwardFrom, roadInto } from '../src/core/land';
-import { frameToward, offMap, onMap } from '../src/core/layout';
-import { firstLayout } from '../src/core/land';
-import { settlementById } from '../src/core/world';
-import { generateWorld } from '../src/core/worldgen';
+import { landOf, worldFor } from '../src/core/land';
 
 const [midEast, midNorth] = (process.env['AT'] ?? '-250,0').split(',').map(Number) as [
   number,
@@ -29,18 +25,12 @@ const NEAR = 1500;
 
 it('shows the region', () => {
   const lines: string[] = [];
-  const world = generateWorld(
-    TEMPLATE_SEED,
-    Object.values(gameData.cultures),
-    firstLayout(gameData.layouts).name,
-  );
+  const world = worldFor(TEMPLATE_SEED, gameData);
   const land = landOf({ seed: TEMPLATE_SEED, world });
-  const start = land.towns.find((t) => t.settlement.id === world.startId)!;
-  const from = roadInto(land, world.startId);
-  const other = settlementById(world, from.from === world.startId ? from.to : from.from);
-  const frame = frameToward(start, { x: other.x * 10, z: other.y * 10 });
+  const start = land.home;
   const at = (p: { x: number; z: number }): string =>
-    offMap(frame, p)
+    land
+      .offMap(p)
       .map((n) => n.toFixed(0))
       .join(', ');
   const near = (p: { x: number; z: number }) => Math.hypot(p.x - start.x, p.z - start.z) < NEAR;
@@ -48,6 +38,10 @@ it('shows the region', () => {
   lines.push('Settlements:');
   for (const t of land.towns.filter(near)) {
     lines.push(`  ${t.settlement.id} ${t.settlement.name} (${t.settlement.kind}) ${at(t)}, level ${t.level.toFixed(1)}`);
+  }
+  lines.push('Sites:');
+  for (const { site, level } of land.sites.all) {
+    lines.push(`  ${site.id} (${site.kind}) ${site.at.join(', ')}, level ${level.toFixed(1)}`);
   }
   lines.push('Roads, a point every 50 m or so:');
   for (const r of land.roads) {
@@ -60,7 +54,7 @@ it('shows the region', () => {
   for (let j = 0; j < HIGH; j++) {
     const north = midNorth + ((HIGH - 1) / 2 - j) * STEP;
     const row = easts.map((east) => {
-      const { x, z } = onMap(frame, [east, north]);
+      const { x, z } = land.onMap([east, north]);
       const road = land.roadAt(x, z);
       return `${land.heightAt(x, z).toFixed(0)}${road && road.distance < Math.max(3, STEP / 3) ? '#' : ''}`.padStart(5);
     });
@@ -72,7 +66,7 @@ it('shows the region', () => {
     ['the first village', 0, 0],
     ['the western hills', -700, 100],
   ] as const) {
-    const middle = onMap(frame, [east, north]);
+    const middle = land.onMap([east, north]);
     const runs = Array.from({ length: 9 }, () => {
       const began = performance.now();
       let sum = 0;
@@ -85,6 +79,3 @@ it('shows the region', () => {
   }
   process.stdout.write(`\n${lines.join('\n')}\n`);
 }, 100_000);
-
-// Keeps the list of imports honest while nothing else uses it.
-void outwardFrom;

@@ -60,10 +60,12 @@ export interface RoadHit {
 
 /** Ground laid out by hand, which roads enter and leave only by its own ways. */
 export interface Approach {
-  readonly settlementId: string;
-  /** The way after its middle until a road is clear of it, toward another settlement. */
-  wayOut(toId: string): readonly Spot[];
-  /** Whether a spot lies on it, so that roads go around. */
+  /**
+   * The way after the middle of a settlement until a road is clear of it, toward another
+   * settlement. Empty if it was not laid out by hand.
+   */
+  wayOut(fromId: string, toId: string): readonly Spot[];
+  /** Whether a spot lies on such ground, so that roads go around. */
   covers(x: number, z: number): boolean;
 }
 
@@ -89,7 +91,7 @@ export function findRoadPaths(world: World, heightAt: HeightAt, approach?: Appro
     const a = settlementById(world, road.from);
     const b = settlementById(world, road.to);
     const out = (at: string, toId: string): readonly Spot[] =>
-      approach?.settlementId === at ? approach.wayOut(toId) : [];
+      approach?.wayOut(at, toId) ?? [];
     // From each middle to where the search begins: only the middle itself, for most.
     const [first, last] = [
       [{ x: a.x * METRES, z: a.y * METRES }, ...out(a.id, b.id)],

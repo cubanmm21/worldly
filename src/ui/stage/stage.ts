@@ -37,7 +37,7 @@ import { SECONDS_PER_HOUR } from '../../core/passTime';
 import { randomRace } from '../../core/race';
 import { animalPlaces, type AnimalPlace } from '../../core/animals';
 import { residentPlaces, type ResidentPlace } from '../../core/residents';
-import type { GameState } from '../../core/state';
+import { luckOf, type GameState } from '../../core/state';
 import { clockAt } from '../../core/time';
 import { nextRemark, pointedOut, wordsOf, type Around, type Pace } from '../../core/remarks';
 import { seedRng } from '../../core/rng';
@@ -970,7 +970,7 @@ export class Stage {
     }
     for (const { id, x, z } of game.encounters) {
       if (this.#waiting.has(id)) continue;
-      const dice = new Dice(seedRng(`waiting:${game.seed}:${id}`));
+      const dice = new Dice(seedRng(`waiting:${luckOf(game)}:${id}`));
       const culture = cultureAt(this.#land, x, z);
       const race = randomRace(dice, this.#hooks.content.races, culture);
       const appearance = randomAppearance(dice, culture, race.looks);

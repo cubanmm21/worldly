@@ -1,0 +1,253 @@
+{
+  "$schema": "./sites.schema.json",
+  "sites": [
+    {
+      "id": "sample-shrine",
+      "name": "the Sample Shrine",
+      "kind": "shrine",
+      "at": [150, -160],
+      "faces": [-1, 0],
+      "reach": 16,
+      "ground": [
+        {
+          "do": "level",
+          "height": 0.6,
+          "bank": 7,
+          "at": [150, -160],
+          "radius": 7
+        }
+      ],
+      "lanes": [
+        [
+          [136, -160],
+          [145, -160]
+        ]
+      ],
+      "yards": [
+        {
+          "at": [146, -160],
+          "faces": [-1, 0],
+          "size": [6, 4]
+        }
+      ],
+      "buildings": [
+        {
+          "id": "shrine",
+          "use": "shrine",
+          "at": [152, -160],
+          "faces": [-1, 0],
+          "size": [5, 6],
+          "floors": 1
+        }
+      ],
+      "fields": [],
+      "things": [
+        {
+          "kind": "lamp",
+          "at": [145, -157.6],
+          "faces": [-1, 0]
+        }
+      ],
+      "spots": [
+        {
+          "id": "before-the-door",
+          "at": [145, -160],
+          "faces": [1, 0],
+          "note": "Whoever prays here."
+        }
+      ],
+      "plants": [
+        {
+          "species": "oak",
+          "at": [156, -152],
+          "turn": 0,
+          "size": 1.1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [150, -160],
+          "radius": 9
+        }
+      ],
+      "seenFrom": 70,
+      "says": ["Someone still lights that lamp."],
+      "marked": "seen"
+    },
+    {
+      "id": "sample-hollow",
+      "name": "the Sample Hollow",
+      "kind": "cave",
+      "at": [-330, -262],
+      "faces": [0, -1],
+      "reach": 46,
+      "ground": [
+        {
+          "do": "cut",
+          "height": -5,
+          "bank": 13,
+          "rough": 2,
+          "at": [-330, -262],
+          "radius": 17
+        },
+        {
+          "do": "cut",
+          "height": [-4.8, -3, 0.5],
+          "bank": 5,
+          "rough": 0.6,
+          "line": [
+            [-330, -276],
+            [-328, -290],
+            [-330, -306]
+          ],
+          "width": 5
+        }
+      ],
+      "lanes": [
+        [
+          [-330, -304],
+          [-328, -290],
+          [-330, -274],
+          [-330, -248]
+        ]
+      ],
+      "yards": [
+        {
+          "at": [-330, -264],
+          "faces": [0, -1],
+          "size": [12, 10]
+        }
+      ],
+      "buildings": [],
+      "fields": [],
+      "things": [
+        {
+          "kind": "cook-fire",
+          "at": [-329, -265],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "tent",
+          "at": [-339, -261],
+          "faces": [1, 0]
+        },
+        {
+          "kind": "barrels",
+          "at": [-326.6, -243],
+          "faces": [-1, 0]
+        },
+        {
+          "kind": "brazier",
+          "at": [-328.8, -219],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "bedrolls",
+          "at": [-333.2, -217],
+          "faces": [1, 0]
+        },
+        {
+          "kind": "lamp",
+          "at": [-305, -216.5],
+          "faces": [0, -1]
+        },
+        {
+          "kind": "stores",
+          "at": [-302, -212],
+          "faces": [0, -1]
+        }
+      ],
+      "spots": [
+        {
+          "id": "by-the-fire",
+          "at": [-327, -267],
+          "faces": [-1, 1],
+          "note": "A guard."
+        },
+        {
+          "id": "far-room",
+          "at": [-304, -215],
+          "faces": [-1, 0],
+          "note": "Whoever waits at the end."
+        }
+      ],
+      "plants": [
+        {
+          "species": "bush",
+          "at": [-344, -279],
+          "turn": 20,
+          "size": 1.2
+        },
+        {
+          "species": "boulder",
+          "at": [-322, -288],
+          "turn": 70,
+          "size": 1.1
+        }
+      ],
+      "cleared": [
+        {
+          "at": [-330, -262],
+          "radius": 20
+        }
+      ],
+      "cave": {
+        "rooms": [
+          {
+            "id": "first-room",
+            "at": [-330, -219],
+            "radius": 6,
+            "floor": -5.6,
+            "height": 4.6
+          },
+          {
+            "id": "far-room",
+            "at": [-304, -215],
+            "faces": [0, -1],
+            "size": [13, 10],
+            "floor": -7,
+            "height": 4.2
+          }
+        ],
+        "passages": [
+          {
+            "id": "cutting",
+            "line": [
+              [-330, -250],
+              [-330, -237]
+            ],
+            "width": 4.4,
+            "floor": -5,
+            "open": true
+          },
+          {
+            "id": "mouth",
+            "line": [
+              [-330, -237],
+              [-329, -230],
+              [-330, -222]
+            ],
+            "width": 3.4,
+            "floor": [-5, -5.3, -5.6],
+            "height": 3
+          },
+          {
+            "id": "bend",
+            "line": [
+              [-326, -219],
+              [-318, -221],
+              [-313, -217],
+              [-308, -215]
+            ],
+            "width": 3,
+            "floor": [-5.6, -6.2, -6.8, -7],
+            "height": 2.8
+          }
+        ]
+      },
+      "seenFrom": 45,
+      "says": ["A hollow in the hill. And smoke."],
+      "marked": "heard"
+    }
+  ]
+}

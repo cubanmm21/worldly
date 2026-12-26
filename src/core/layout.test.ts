@@ -270,7 +270,7 @@ describe('Ashfield in the world', () => {
       }
 
       const cold = plan.camps.find((c) => c.isHidden) ?? expect.fail('no hidden camp');
-      expect(apart(cold, plan)).toBeGreaterThan(layout.hidden.distance[0] - 1);
+      expect(apart(cold, plan)).toBeGreaterThan((layout.hidden?.distance[0] ?? 0) - 1);
       expect(land.townAt(cold.x, cold.z)).toBeUndefined();
       // Straight from the edge of the village, around what is in the way.
       const reached = cold.spots.filter((p) => !canStandNear(land, p));

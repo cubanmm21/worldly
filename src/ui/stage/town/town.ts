@@ -51,9 +51,9 @@ export function* raiseTown(
   const mason = new Mason();
   const marks: Marks = { lamps: [], smoke: [] };
   const level = heightAt(plan.x, plan.z);
-  // Only a fixed layout keeps spots for people. Its buildings look the same in every world, and
-  // wherever they are moved to; elsewhere the place adds to the variety.
-  const isFixed = plan.spots.length > 0;
+  // What was laid out by hand looks the same in every world, and wherever it is moved to;
+  // elsewhere the place adds to the variety.
+  const { isFixed } = plan;
 
   /** The height of the ground around a spot, in that spot's own frame, from its height `y`. */
   const groundAround =

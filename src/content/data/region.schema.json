@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this file's JSON Schema, for editors.",
+      "type": "string"
+    },
+    "region": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Unique ID, such as the part of the story it belongs to."
+          },
+          "ring": {
+            "minItems": 3,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": -2500,
+                  "maximum": 2500
+                },
+                {
+                  "type": "number",
+                  "minimum": -2500,
+                  "maximum": 2500
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "description": "Its corners, in order around the region: [east, north] of the first village, in metres."
+          },
+          "liftedBy": {
+            "type": "string",
+            "pattern": "^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "The flag that takes it away for good."
+          },
+          "lines": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            },
+            "description": "What the hero may say on turning back: about ten words each."
+          }
+        },
+        "required": [
+          "id",
+          "ring",
+          "liftedBy",
+          "lines"
+        ],
+        "additionalProperties": false,
+        "description": "How far the hero can go until something has happened."
+      },
+      "description": "Every entry. Each ID may appear once."
+    }
+  },
+  "required": [
+    "region"
+  ],
+  "additionalProperties": false
+}
