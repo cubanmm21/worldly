@@ -114,6 +114,17 @@ for a frame, 413 draws, 1.69 M triangles. Without its bodies 11.6 ms, 339 draws.
 goats in their pen were 72 meshes, each drawn again for its shadow, and are 4 now; and dead goblins
 were posed anew in every frame, and now rest.
 
+Goats, the great room, and the gate (2026-12-26; window 1482 x 1249, a machine busy with other work, so
+times are rough):
+
+| Scene | Before | After |
+|---|---|---|
+| Kingstead's pen, 31 goats | 153 draws, 0.44 M | 157 draws, 0.49 M; with goats 16.9 ms, without 16.3 ms |
+| The great room, by the table | 14.8 to 16.1 ms, 150 to 153 draws, 0.51 to 0.53 M | 11.4 to 14.2 ms, 157 to 161 draws, 0.56 to 0.58 M |
+
+The herd's own work is 0.75 ms a frame for 31 goats. Their shape is made once, in about 235 ms spread
+over frames.
+
 Found by measuring, and worth remembering:
 
 - Every action once rebuilt the whole 3D world (`WorldView.svelte` now raises

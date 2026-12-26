@@ -38,8 +38,6 @@ or strike out. The story itself: [story bible](../design/story-bible.md); how it
 
 ## Found while joining (2026-12-26)
 
-- Kingstead's goats, and the three at the Hollow, are simple shapes that do not move. They need the
-  care the dogs had.
 - The door in the rock at the end of the cave is an addition to the bible: nobody explains it. Keep it?
-- In Ashfield's narrow lanes the camera often looks through houses, and the great room is rather bare.
-- Stowbridge's gate is grander than the low old wall it should be.
+- Right behind a house with no lane beside it, the camera still looks through a hole in the house.
+- The Hollow's pen has three goats, as the story says, and four once its battle begins.

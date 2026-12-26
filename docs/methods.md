@@ -196,3 +196,10 @@ among helpers whenever it can be. One suit of plate took most of an hour alone.
 - Flags that choose a scene's text must be set before the scene, not by its first passage.
 - Two banks close together turn a creek into a gorge: cut a wide, shallow valley first and the creek
   inside it. Whoever moves the ground checks trees placed by hand against the ways.
+- Judge whether a camera is calm by numbers: draw frames with a clock of your own while a key is held, and
+  look at how much its speed changes from one frame to the next. A plain exponential blend starts with a
+  jerk; a damped spring does not.
+- In the gallery's play exhibit, `before=0` puts the hero on a named spot. Otherwise they stand seven
+  metres in front of it, often inside a house. `hold=KeyD&play=3` walks.
+- Things on walls that may be cut away need faces only toward the room, or they float when seen from behind.
+- Many animals of one kind: one instanced mesh with their bones in a texture, not a skeleton for each.

@@ -50,6 +50,7 @@ Rules:
 - The box for typing a world's seed. Every campaign gets a world of its own, and keeps it (M1-04).
 
 ### Fixed
+- The hill over a cave no longer stands in the picture while the hero is inside (M1-22).
 - By night, lamps no longer burn the wall behind them white, and the bloom no longer washes over
   what is next to a light. Lamps, fires, and windows keep a small, soft halo.
 - The picture was stretched for moments while the camera moved to or from a conversation (M1-19).
@@ -73,6 +74,10 @@ Rules:
 - The edge of the world no longer shows beside the map (M1-09).
 
 ### Changed
+- Between houses the camera comes nearer and looks down more steeply, and turns along the lane while the
+  hero walks, unless the player moves it. Only a small hole is cut where a house still hides the hero (M1-22).
+- The elder's great room is furnished as the heart of the village (M1-22).
+- Stowbridge has the old, leaning gate and crumbling wall of a town that lost its money (M1-22).
 - Ashfield is a real farming town now, many times larger: lanes of homes with yards and gardens,
   a square with the elder's hall, tradespeople's houses, huge barns, granaries and silos, a
   windmill and a watchtower, and fields on every side, some of them scorched. The camps around
@@ -92,6 +97,8 @@ Rules:
   or ships lead to from where the hero has been are known by name only (M1-12).
 
 ### Added
+- Goats that graze, chew, look up, lie down, and wander on their ropes, with horns, beards, nine coats, and
+  kids, in Kingstead, the Hollow, and its battle (M1-22).
 - The second half of the Prologue's story, as data: ten chapters from the briefing in the elder's hall to
   the well in the ash, with 103 scenes, the squad of seven, what the companions say on every night, the
   evidence and the papers of the Hollow, and bare sites from the north road to the dark fields. A test
